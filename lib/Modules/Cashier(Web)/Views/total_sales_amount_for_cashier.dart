@@ -54,9 +54,12 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                                     dashPro.backSale();
                                   }else if(widget.fromWhere=="BM"){
                                     back(context);
+                                  }else if(widget.fromWhere=="sale"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
+                                    back(context);
                                   }
 
                                 },
@@ -219,7 +222,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          widget.fromWhere == "DASHBOARD"
+          widget.fromWhere == "DASHBOARD" ||widget.fromWhere == "sale"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());

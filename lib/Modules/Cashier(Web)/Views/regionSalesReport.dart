@@ -1,0 +1,590 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/penalty_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_creditCustomers.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statCard.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
+
+import '../../Head Cashier/views/DashboardScreen/views/salesByCashDetailScreen.dart';
+import 'coupon_book_sale_details_for_cashier.dart';
+import 'coupon_book_sale_for_cashier.dart';
+
+class RegionsalesReport extends StatefulWidget {
+  final String adminRegionId;
+  final String routeNumber;
+
+  const RegionsalesReport({
+    super.key,
+    required this.adminRegionId,
+    required this.routeNumber,
+  });
+
+  @override
+  State<RegionsalesReport> createState() => _RegionsalesreportState();
+}
+
+class _RegionsalesreportState extends State<RegionsalesReport> {
+  @override
+  void initState() {
+    super.initState();
+    // No fetch here; HomeScreenForHeadCashier triggers fetchSettlementCountForDate
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Visibility(
+              child: Container(
+                height: 56,
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    )
+                  ],
+                ),
+                // --- Start of change: Use Row with Spacer ---
+                child: Row(
+                  children: [
+                    // 1. Back Button (Left)
+                    IconButton(
+                      onPressed: () {
+                        finish(context);
+                      },
+                      icon: Icon(Icons.arrow_back_ios, size: 30),
+                    ),
+                    Text(
+                      'Region Sales Report',
+                      style: TextStyle(
+                        decoration: TextDecoration.none,
+                        color: Colors.black,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                // --- End of change ---
+              ),
+            ),
+            Consumer<HeadCashierDashboardScreenProvider>(
+              builder: (context, cashierMainPro, child) {
+                print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalRouteCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Closed', count: cashierMainPro.completedSettlementCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
+                  ],
+                );
+              },
+            ),
+            SizedBox(height: 15,),
+            Consumer<HeadCashierDashboardScreenProvider>(
+              builder: (context, cashierMainPro, child) {
+                // print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Total Executives',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            const SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Total Executives',
+                          count: cashierMainPro.totalExecutiveCount
+                      ),
+                    ),
+                    sizedBoxWT15,
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Executive Closed',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            const SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Executive Closed',
+                          count: cashierMainPro.executiveClosedCount
+                      ),
+                    ),
+                    sizedBoxWT15,
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Executive Pending',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            const SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Executive Pending',
+                          count: cashierMainPro.executivePendingCount
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            const Divider(
+              height: 5,
+              thickness: 5,
+              color: greyF3F3,
+            ),
+            const SizedBox(height: 16),
+            // WRAP THE PROBLEMATIC WIDGET WITH MATERIAL
+            Material(
+              color: Colors.transparent,
+              child: StatsGridForHeadCashier(adminRegionId: widget.adminRegionId),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class StatsGridForHeadCashier extends StatelessWidget {
+  String  adminRegionId;
+  StatsGridForHeadCashier({super.key,required this.adminRegionId});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final mainprovider = Provider.of<HeadCashierMainProvider>(context);
+    final cash = Provider.of<CashierProvider>(context);
+    return GridView(
+      shrinkWrap: true,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          mainAxisExtent: 120),
+      children: [
+        Consumer2<HeadCashierMainProvider,CashierProvider>(
+            builder: (context58,mainPro,cashierPro,child) {
+              return InkWell(
+                onTap: () async {
+                  // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
+                  await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId,context);
+                  callNext(TotalSalesAmountForCashier(fromWhere: 'sale',), context);
+                },
+                child: TotalAmountCardForHeadCashier(
+                    title: "Total Sales Amount",
+                    amount: amountFormat(mainPro.totalSalesAmount),
+                    amountColor: blue3F9D),
+              );
+            }
+        ),
+        Consumer2<HeadCashierMainProvider,CashierProvider>(
+            builder: (context58,mainPro,cashierPro,child) {
+              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount) - mainPro.depositReturnedAmount.abs();
+              return InkWell(
+                onTap: () async{
+                  await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
+                  callNext(TotalReceivedAmountForCashier(fromWhere: 'sale',), context);
+                },
+                child: TotalAmountCardForHeadCashier(
+                    title: "Total Received Amount",
+                    amount: totalReceivedAmount.toStringAsFixed(2),
+                    amountColor: Colors.green),
+              );
+            }
+        ),
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
+            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+            callNext(SalesByCashForCashier(fromWhere: 'sale'), context);
+
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFFFF7F1),
+            title: 'Sales By Cash',
+            count: mainprovider.totalSalesByCashAmountCount.toString(),
+            amount: mainprovider.totalSalesByCashAmount.toString(),
+            icon: "assets/finantialManager/salesbycash.png",
+            themeColor: orange770A,
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CARD',adminRegionId,firstDate,endDate);
+            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+            callNext(SalesByCardForCashier(fromWhere: 'sale'), context);
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFE6FAFF),
+            title: 'Sales By Card',
+            count: mainprovider.totalCountByCard.toString(),
+            amount: mainprovider.totalSalesByCardAmount.toString(),
+            icon: "assets/finantialManager/salesbycard.png",
+            themeColor: green7100,
+          ),
+        ),
+
+
+        // InkWell(
+        //   onTap: () {
+        //     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+        //     DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+        //     DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+        //     ;
+        //     mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
+        //     // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+        //     provider.showCorporateCustomersScreen();
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       color: Color(0xFFF0FCFF),
+        //       icon: "assets/finantialManager/corporatecustomer.png",
+        //       themeColor: blue8ED0,
+        //       title: 'Corporate Customers',
+        //       subTitle2: 'Bottle Quantity',
+        //       count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
+        //       notShowAED: true,
+        //       amount: mainprovider.totalSalesByCorporateCustomers.toString()),
+        // ),
+
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
+            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+           callNext(BottleLossForCashier(fromWhere: 'sale'), context);
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: red70000,
+              title: 'Bottle Lost',
+              count: mainprovider.totalPenaltyCount.toString(),
+              amount: mainprovider.totalPenalty.toString(),
+              color: Color(0xFFFFF0F0)),
+
+        ),
+
+        InkWell(
+          onTap: () async {
+            await mainprovider.fetchShortageOrExcessForHeadCashier(
+                adminRegionId, 'Shortage');
+            callNext(shortageExcess(fromWhere: 'sale', dataType: 'Shortage'), context);
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: Colors.redAccent,
+              title: 'Shortage',
+              count: mainprovider.shortageCount.toString(),
+              amount: mainprovider.shortageAmount.toString(),
+              color: Color(0xFFFFF5F5)),
+        ),
+        // InkWell(
+        //   onTap: () async {
+        //     print('adminRegionId $adminRegionId');
+        //     await mainprovider.fetchShortageOrExcessForHeadCashier(
+        //         adminRegionId, 'Excess');
+        //     callNext(HeadCashierShortageExcess(dataType: 'Excess', adminRegionId: adminRegionId), context);
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       icon: "assets/finantialManager/penalty.png",
+        //       themeColor: Colors.green,
+        //       title: 'Excess',
+        //       count: mainprovider.excessCount.toString(),
+        //       amount: mainprovider.excessAmount.toString(),
+        //       color: Color(0xFFF0FFF4)),
+        // ),
+        InkWell(
+          onTap: () {
+            print(' JR FHJBRHJRF ');
+            CashierProvider cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+            print(dateProvider.selectedDate.toString()+' FJRFNRJKFRNF ');
+
+            DateTime now = dateProvider.selectedDate;
+            DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+            DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,adminRegionId,'sale');
+            callNext(CouponSaleForCashier(fromWhere: 'sale'), context);
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFF5F0FF),
+            title: 'Sales By Coupon',
+            count: mainprovider.newcouponCount.toString(),
+            amount: '',
+            icon: "assets/finantialManager/couponbooksale.png",
+            themeColor: violet13A2,
+          ),
+        ),
+        Consumer<HeadCashierMainProvider>(
+          builder: (context, mainprovider, child) {
+            // Calculate VAT-inclusive total from coupon reports
+            double totalAmountWithVat = 0.0;
+            for (final report in mainprovider.couponReportListForHC) {
+              if (report.couponData.isEmpty) continue;
+              final couponMap = Map<String, dynamic>.from(report.couponData);
+
+              double couponSubtotal = 0;
+              for (final entry in couponMap.entries) {
+                final couponData = Map<String, dynamic>.from(entry.value);
+                final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                final price = (couponData['PRICE'] ?? 0).toDouble();
+                couponSubtotal += quantity * price;
+              }
+
+              final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+              final bool isExcluding = taxCategory == 'EXCLUDING';
+              final double vatAmount = report.vatAmount;
+
+              if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+                totalAmountWithVat += couponSubtotal + vatAmount;
+              } else {
+                totalAmountWithVat += couponSubtotal;
+              }
+            }
+
+            return InkWell(
+              onTap: () {
+                final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+                CashierProvider cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+                DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+                cashierProvider.fetchCouponBookSalesForCash(adminRegionId,routeNumbers.first, firstDate, endDate);
+                callNext(CouponBookSaleForCashier(fromWhere: 'sale'), context);
+              },
+              child: StatCardForHeadCashier(
+                color: Color(0xFFEFE9FF),
+                title: 'Coupon Book Sale',
+                count: mainprovider.totalCouponBookSaleCount.toString(),
+                amount: amountFormat(totalAmountWithVat > 0 ? totalAmountWithVat : mainprovider.totalCouponBookSaleAmount),
+                subTitle2: 'Payments',
+                icon: "assets/finantialManager/couponbooksale.png",
+                themeColor: violet13A2,
+              ),
+            );
+          },
+        ),
+
+        InkWell(
+          onTap: () async {
+            await cash.fetchDepositReturnsHeadCash(
+                adminRegionId);
+            callNext(DepositReturn(fromWhere: 'HC'), context);
+          },
+          child: StatCardForHeadCashier(
+            icon: "assets/images/company-enterprise-icon 1.png",
+            themeColor: Colors.blueAccent,
+            title: 'Deposit Returned',
+            count: mainprovider.depositReturnedCount.toString(),
+            amount: mainprovider.depositReturnedAmount.toString(),
+            color: const Color(0xFFEFF6FF), // light background
+            bottleCount: mainprovider.totalDepositReturnBottles.toString(),
+          ),
+        ),
+        InkWell(
+          onTap: () async {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            await cash.fetchCustomersCreditDash(adminRegionId,firstDate,endDate);
+            callNext(SalesByCreditCutomersForCashier(fromWhere: 'sale'), context);
+          },
+          child: StatCardForHeadCashier(
+            icon: "assets/images/company-enterprise-icon 1.png",
+            themeColor: Colors.blueAccent,
+            title: "Sales By Credit",
+            count: mainprovider.salesByCreditCountInfo.toString(),
+            amount: mainprovider.salesByCreditInfo.toString(),
+            color: const Color(0xFFEFF6FF),
+          ),
+        ),
+      ],
+    );
+  }
+}
+class StatusCard extends StatelessWidget {
+  const StatusCard({
+    super.key,
+    required this.title,
+    required this.count,
+    this.textColor,
+  });
+  final String title;
+  final Color? textColor;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+        borderRadius: BorderRadius.circular(13),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        children: [
+          Text_Widget(
+            text: title,
+            fontSize: 14,
+            fontweight: wt500,
+            color: textColor ?? black0000,
+          ),
+          sizedBoxHT10,
+          Text_Widget(
+            text: count.toString(),
+            fontSize: 21,
+            fontweight: wt600,
+            color: textColor ?? black0000,
+          ),
+        ],
+      ),
+    );
+  }
+}
