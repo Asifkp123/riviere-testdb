@@ -337,6 +337,8 @@ class AuthProviderForCashier with ChangeNotifier {
       String staffRegion= map["STAFF_REGION"]??"";
       String staffRegionId= map["STAFF_REGION_ID"]??"";
       String staffJobRole= map["STAFF_JOB_ROLE"]??"";
+      List staffRoutes = (map["STAFF_ROUTE"] ?? []) as List;
+      String firstRoute = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : "";
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
@@ -350,7 +352,7 @@ class AuthProviderForCashier with ChangeNotifier {
       //  case "com.spine.cashier":
 
       notifyListeners();
-      callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone, regionId: staffRegionId,),context);
+      callNextReplacement(CashierMainHomeScreen(userName: staffName, userId: staffId, userPhone:staffPhone, regionId: staffRegionId,regionName: staffRegion,routeNumber: firstRoute,),context);
      // break;
       //   default:
       //     break;

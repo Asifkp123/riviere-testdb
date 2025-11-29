@@ -45,6 +45,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                                   dashPro.backSale();
                                 }else if(fromWhere=="BM") {
                                   back(context);
+                                }else if(fromWhere=="sale"){
+                                  back(context);
                                 }
                                 else{
                                   hcDPro.backToPreviousScreen();
@@ -210,12 +212,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          fromWhere == "DASHBOARD"
+          fromWhere == "DASHBOARD" ||fromWhere == "sale"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+ hcProvider.shortageAmount) - hcProvider.depositReturnedAmount.abs()
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount) - hcProvider.depositReturnedAmount.abs()
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
@@ -227,7 +229,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             builder: (context, hcProvider, child) {
               return Text_Widget(
                 text: "${amountFormat(
-                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount+ hcProvider.shortageAmount) - hcProvider.depositReturnedAmount.abs()
+                    (hcProvider.totalSalesByCashAmount + hcProvider.totalSalesByCardAmount) - hcProvider.depositReturnedAmount.abs()
                 )} AED",
                 fontSize: 32,
                 fontweight: wt800,
@@ -251,7 +253,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               builder: (context32,cashier,child) {
                 return Text_Widget(
                   text: "${amountFormat(
-                      (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount+ cashier.shortageAmount) - cashier.depositReturnedAmount.abs()
+                      (cashier.totalSalesByCashAmount + cashier.totalSalesByCardAmount) - cashier.depositReturnedAmount.abs()
                   )} AED",
                   fontSize: 32,
                   fontweight: wt800,

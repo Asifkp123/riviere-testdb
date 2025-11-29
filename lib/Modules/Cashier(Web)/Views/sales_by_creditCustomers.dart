@@ -43,6 +43,8 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                                     dashPro.backSale();
                                   }else if(fromWhere=="BM"){
                                     back(context);
+                                  }else if(fromWhere=="sale"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
@@ -139,7 +141,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" || fromWhere=="sale"?
           SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
@@ -252,7 +254,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          fromWhere == "HC"
+          fromWhere == "HC"||fromWhere == "sale"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(

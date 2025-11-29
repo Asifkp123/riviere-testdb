@@ -43,6 +43,8 @@ class BottleLossForCashier extends StatelessWidget {
                                   dashPro.backSale();
                                 }else if(fromWhere=="BM"){
                                   back(context);
+                                }else if(fromWhere=="sale"){
+                                  back(context);
                                 }
                                 else{
                                   hcDPro.showBackHeadCashierInfo();
@@ -281,6 +283,18 @@ class BottleLossForCashier extends StatelessWidget {
               );
             },
           ):
+          fromWhere=="sale"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.totalPenaltyCount}', 'Count'),
+                  _buildSummaryColumn('${amountFormat(hcProvider.totalPenalty)} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 return Row(
@@ -375,6 +389,21 @@ class BottleLossForCashier extends StatelessWidget {
         fromWhere == "FINANCE" || fromWhere == "BM"
             ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34, financePro, child) {
+                return financePro.customersByPaymentTypeList.isNotEmpty
+                    ? ListView.builder(
+                  itemCount: financePro.customersByPaymentTypeList.length,
+                  padding: EdgeInsets.zero,
+                  itemBuilder: (context, index) =>
+                      _buildPaymentRow(financePro
+                          .customersByPaymentTypeList[index], index),
+                )
+                    : _noDataWidget(height);
+              }),
+        ):
+        fromWhere == "sale"
+            ? Expanded(
+          child: Consumer<HeadCashierMainProvider>(
               builder: (context34, financePro, child) {
                 return financePro.customersByPaymentTypeList.isNotEmpty
                     ? ListView.builder(
@@ -648,6 +677,8 @@ class shortageExcess extends StatelessWidget {
                                     dashPro.backSale();
                                   }else if(fromWhere=="BM"){
                                     back(context);
+                                  }else if(fromWhere=="sale"){
+                                    back(context);
                                   }
                                   else {
                                     hcDPro.showBackHeadCashierInfo();
@@ -750,7 +781,7 @@ class shortageExcess extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" || fromWhere=="sale"?
           SizedBox():
           fromWhere == "HC"
               ? Consumer<HeadCashierMainProvider>(
@@ -895,7 +926,7 @@ class shortageExcess extends StatelessWidget {
                 int count;
                 double totalAmount;
 
-                if (fromWhere == "HC") {
+                if (fromWhere == "HC"||fromWhere == "sale") {
                   final hcPro = Provider.of<HeadCashierMainProvider>(context21, listen: false);
                   count = hcPro.shortageCount ?? 0;
                   totalAmount = hcPro.shortageAmount ?? 0.0;
@@ -1012,6 +1043,56 @@ class shortageExcess extends StatelessWidget {
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
                   itemBuilder: (context, index) => _buildPaymentRow(
                       cashierPro.customersByPaymentTypeList[index], index
+                  ),
+                )
+                    : Container(
+                  height: height / 2,
+                  alignment: Alignment.center,
+                  child: Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
+        fromWhere == "sale"?
+        Expanded(
+          child: Consumer<HeadCashierMainProvider>(
+              builder: (context34, hcPro, child) {
+
+                List<Map<String, dynamic>> flattenedList = [];
+
+                for (var item in hcPro.customersByPaymentTypeList) {
+                  String route = item['route'] ?? '';
+                  List<dynamic> products = item['products'] ?? [];
+
+                  for (var product in products) {
+                    String productName = product['productName'] ?? '';
+                    int qty = (product['qty'] ?? 0).toInt();
+                    double price = (product['price'] ?? 0).toDouble();
+
+
+                    if (productName != 'Water') {
+                      flattenedList.add({
+                        'route': route,
+                        'product_name': productName,
+                        'quantity': qty,
+                        'price': price,
+                      });
+                    }
+                  }
+                }
+
+                return flattenedList.isNotEmpty
+                    ? ListView.separated(
+                  itemCount: flattenedList.length,
+                  padding: EdgeInsets.zero,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(
+                      flattenedList[index], index
                   ),
                 )
                     : Container(

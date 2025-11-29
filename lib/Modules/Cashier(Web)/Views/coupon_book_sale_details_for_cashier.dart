@@ -50,7 +50,9 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                               dashPro.backSale();
                             } else if (widget.fromWhere == "BM") {
                               back(context);
-                            } else {
+                            } else if (widget.fromWhere == "sale") {
+                              back(context);
+                            }else {
                               back(context);
                             }
                           },
