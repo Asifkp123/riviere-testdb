@@ -11296,8 +11296,8 @@ bool isShortageLoading = false;
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       _notificationSubscription = FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
+          // .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
+          .where('NOTIFICATION_JOB_ROLE', arrayContains: "Driver")
           .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
           .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
           .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
@@ -11313,7 +11313,9 @@ bool isShortageLoading = false;
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+          List<String> routesId = List<String>.from(data['NOTIFICATION_ROUTES_ID'] ?? []);
           List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+          if ((!regionIds.contains(regionId))&&(!routesId.contains(routeId))) continue;
 
           if (regionIds.contains(regionId)) {
             NotificationModel notification = NotificationModel(

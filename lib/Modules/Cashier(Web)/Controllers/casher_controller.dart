@@ -7196,49 +7196,102 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       String? userId = prefs.getString('userId');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      _notificationSubscription = FirebaseFirestore.instance
+      DateTime endDate = firstDate.add(
+        const Duration(hours: 23, minutes: 59, seconds: 59),
+      );
+
+      Stream<QuerySnapshot> stream = FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Cashier")
+          .where('NOTIFICATION_JOB_ROLE', arrayContains: "Cashier")
           .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
           .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
-          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
-          .snapshots()
-          .listen((querySnapshot) {
+          .snapshots();
+
+      _notificationSubscription = stream.listen((snapshot) {
         notificationList.clear();
         unreadCount = 0;
 
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        for (var doc in snapshot.docs) {
+          var data = doc.data() as Map<String, dynamic>;
 
-          List<String> regionIds =
-              List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+          // Filter by region in code
+          List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+          if (!regionIds.contains(regionId)) continue;
 
-          if (regionIds.contains(regionId)) {
-            NotificationModel notification = NotificationModel(
-              data['NOTIFICATION_ID'] ?? '',
-              data['NOTIFICATION_TITLE'] ?? '',
-              data['NOTIFICATION_DESCRIPTION'] ?? '',
-              (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
-              List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
-            );
-            notificationList.add(notification);
-            List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
-            if (!viewedBy.contains(userId)) {
-              unreadCount++;
-            }
+          NotificationModel notification = NotificationModel(
+            data['NOTIFICATION_ID'] ?? '',
+            data['NOTIFICATION_TITLE'] ?? '',
+            data['NOTIFICATION_DESCRIPTION'] ?? '',
+            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
+          );
+
+          notificationList.add(notification);
+
+          List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
+          if (!viewedBy.contains(userId)) {
+            unreadCount++;
           }
         }
-
         notifyListeners();
       });
     } catch (e) {
-      print('Error starting notification listener: $e');
+      print("Error starting notification listener: $e");
     }
   }
+
+
+  // void startNotificationListener() async {
+  //   try {
+  //     await _notificationSubscription?.cancel();
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('regionId');
+  //     String? userId = prefs.getString('userId');
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate =
+  //         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     _notificationSubscription = FirebaseFirestore.instance
+  //         .collection('NOTIFICATIONS')
+  //         .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
+  //         // .where('NOTIFICATION_JOB_ROLE', arrayContains: "Cashier")
+  //         .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
+  //         .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
+  //         .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+  //         .snapshots()
+  //         .listen((querySnapshot) {
+  //       notificationList.clear();
+  //       unreadCount = 0;
+  //
+  //       for (var doc in querySnapshot.docs) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //         List<String> regionIds =
+  //             List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+  //
+  //         if (regionIds.contains(regionId)) {
+  //           NotificationModel notification = NotificationModel(
+  //             data['NOTIFICATION_ID'] ?? '',
+  //             data['NOTIFICATION_TITLE'] ?? '',
+  //             data['NOTIFICATION_DESCRIPTION'] ?? '',
+  //             (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+  //                 DateTime.now(),
+  //             List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
+  //           );
+  //           notificationList.add(notification);
+  //           List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
+  //           if (!viewedBy.contains(userId)) {
+  //             unreadCount++;
+  //           }
+  //         }
+  //       }
+  //
+  //       notifyListeners();
+  //     });
+  //   } catch (e) {
+  //     print('Error starting notification listener: $e');
+  //   }
+  // }
 
   Future<void> markNotificationsAsRead() async {
     try {

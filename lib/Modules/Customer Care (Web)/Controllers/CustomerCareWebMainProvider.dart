@@ -21209,7 +21209,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       var query = await db
           .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", isEqualTo: "Customer Care")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer Care")
           .get();
 
       if (query.docs.isNotEmpty) {
