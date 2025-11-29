@@ -1024,7 +1024,8 @@ for(var element in filterSalesByCardList){
       String userId,
       DateTime startDate,
       DateTime endDate
-      ) async {
+      )
+  async {
     try {
       // Start loading state
       print("useris...........$userId");
