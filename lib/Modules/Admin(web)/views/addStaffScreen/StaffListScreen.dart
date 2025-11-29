@@ -554,54 +554,54 @@ class StaffListPage extends StatelessWidget {
                     isStatusFilter: true,
                   ),
                 ),
-
-                // Download button
-                InkWell(
-                  onTap: (){
-
-
-
-                   staffValue.downloadFilteredStaffReportAsExcel(staffValue.filteredStaffList);
-
-
-                  },
-                  child: Container(
-                    width: width / 9.14,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: width / 106.6,
-                      vertical: width / 128,
-                    ),
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0xFF333333),
-                          offset: Offset(0, 4),
-                          blurRadius: 10,
-                          spreadRadius: -2,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          "assets/images/excel icon.png",
-                          width: width / 53.33,
-                          height: width / 53.33,
-                        ),
-                        SizedBox(width: width / 300),
-                        Text_Widget(
-                          text: "Download",
-                          fontSize: width / 80,
-                          fontweight: wt500,
-                          color: whiteFFFF,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+///dont remove
+                // // Download button
+                // InkWell(
+                //   onTap: (){
+                //
+                //
+                //
+                //    staffValue.downloadFilteredStaffReportAsExcel(staffValue.filteredStaffList);
+                //
+                //
+                //   },
+                //   child: Container(
+                //     width: width / 9.14,
+                //     padding: EdgeInsets.symmetric(
+                //       horizontal: width / 106.6,
+                //       vertical: width / 128,
+                //     ),
+                //     decoration: BoxDecoration(
+                //       color: blue3F9D,
+                //       borderRadius: BorderRadius.circular(30),
+                //       boxShadow: const [
+                //         BoxShadow(
+                //           color: Color(0xFF333333),
+                //           offset: Offset(0, 4),
+                //           blurRadius: 10,
+                //           spreadRadius: -2,
+                //         ),
+                //       ],
+                //     ),
+                //     child: Row(
+                //       mainAxisAlignment: MainAxisAlignment.center,
+                //       children: [
+                //         Image.asset(
+                //           "assets/images/excel icon.png",
+                //           width: width / 53.33,
+                //           height: width / 53.33,
+                //         ),
+                //         SizedBox(width: width / 300),
+                //         Text_Widget(
+                //           text: "Download",
+                //           fontSize: width / 80,
+                //           fontweight: wt500,
+                //           color: whiteFFFF,
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
               ],
             ),
 
