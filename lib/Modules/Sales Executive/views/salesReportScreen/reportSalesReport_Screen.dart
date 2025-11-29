@@ -83,6 +83,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                   if(loginType=='BranchManager'){
                     userID=userId;
                   }
+                  print("ddddddddddddddddddddddd");
                   salesReportPro.fetchProductCounts(userId: userID,startDate:firstDate ,endDate: endDate, routeId: userID);
                   callNext(ProductWiseSaleScreen(userId: userID, routeId: userID,), context);
                 },
