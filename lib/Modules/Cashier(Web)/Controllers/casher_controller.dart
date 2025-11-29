@@ -4478,7 +4478,8 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL") {
+        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
+          print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -4553,18 +4554,41 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      customersByPaymentTypeList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': (data["CASH"] ?? 0).toDouble(),
-        'by card': (data["CARD"] ?? 0).toDouble(),
-        'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
-        'products': productsList,
-      });
+if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+  print("eeeeeeeeeeeeeee");
+  customersByPaymentTypeList.add({
+    'customer name': data["CUSTOMER_NAME"] ?? "",
+    'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    'customer id': data["CUSTOMER_ID"] ?? "",
+    'by cash': (data["CASH"] ?? 0).toDouble(),
+    'by card': (data["CARD"] ?? 0).toDouble(),
+    'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    'time': data["ADDED_BY_DATE"] != null
+        ? data["ADDED_BY_DATE"].toDate()
+        : DateTime.now(),
+    'products': productsList,
+  });
+}else if(agreementType == "LOST"){
+  print("fffffffffffffffff");
+
+  customersByPaymentTypeList.add({
+    'customer name': data["CUSTOMER_NAME"] ?? "",
+    'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    'customer id': data["CUSTOMER_ID"] ?? "",
+    'by cash': (data["CASH"] ?? 0).toDouble(),
+    'by card': (data["CARD"] ?? 0).toDouble(),
+    'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    'time': data["ADDED_BY_DATE"] != null
+        ? data["ADDED_BY_DATE"].toDate()
+        : DateTime.now(),
+    'products': productsList,
+  });
+}else{
+  print("rggggggggggggggggg");
+
+  continue;
+}
+
     }
 
     notifyListeners();
@@ -5087,7 +5111,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL") {
+        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -5162,18 +5186,40 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      customersByPaymentTypeList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': (data["CASH"] ?? 0).toDouble(),
-        'by card': (data["CARD"] ?? 0).toDouble(),
-        'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
-        'products': productsList,
-      });
+      if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+        print("eeeeeeeeeeeeeee");
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["CASH"] ?? 0).toDouble(),
+          'by card': (data["CARD"] ?? 0).toDouble(),
+          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+      }else if(agreementType == "LOST"){
+        print("fffffffffffffffff");
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["CASH"] ?? 0).toDouble(),
+          'by card': (data["CARD"] ?? 0).toDouble(),
+          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+      }else{
+        print("rggggggggggggggggg");
+
+        continue;
+      }
     }
 
     notifyListeners();
@@ -5411,9 +5457,10 @@ class CashierProvider with ChangeNotifier {
           }
 
           else if (agreementType == "RETURN") {
+            print("rfgf");
             if (depositCount > 0) {
               productsList.add({
-                'productName': "Five Gallon Deposit(Lost)",
+                'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
                 'price': -20.0,
                 'qty': depositCount.toDouble(),

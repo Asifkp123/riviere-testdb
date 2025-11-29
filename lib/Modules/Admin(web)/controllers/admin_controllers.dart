@@ -8496,38 +8496,13 @@ bool productLoading=false;
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-        List<String> routesNameForNotification = [];
-        List<String> routeIdsForNotification = [];
-        List<String> regionNameForNotification = [];
-        List<String> regionIdsForNotification = [];
 
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routesNameForNotification =
-              List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
-        }
 
-        if (map["NOTIFICATION_ROUTES_ID"] is List) {
-          routeIdsForNotification =
-              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
-        } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
-          routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
-        }
-
-        if (map["NOTIFICATION_REGION"] is List) {
-          regionNameForNotification =
-              List<String>.from(map["NOTIFICATION_REGION"]);
-        } else if (map["NOTIFICATION_REGION"] != null) {
-          regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
-        }
-
-        if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIdsForNotification =
-              List<String>.from(map["NOTIFICATION_REGION_ID"]);
-        } else if (map["NOTIFICATION_REGION_ID"] != null) {
-          regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
-        }
+        List<String> routesNameForNotification = toStringList(map["NOTIFICATION_ROUTES"]);
+        List<String> routeIdsForNotification   = toStringList(map["NOTIFICATION_ROUTES_ID"]);
+        List<String> regionNameForNotification = toStringList(map["NOTIFICATION_REGION"]);
+        List<String> regionIdsForNotification  = toStringList(map["NOTIFICATION_REGION_ID"]);
+        List<String> jobRoles                  = toStringList(map["NOTIFICATION_JOB_ROLE"]);
 
         String formattedTime = "";
         if (map["NOTIFICATION_ADDED_TIME"] != null) {
@@ -8542,7 +8517,7 @@ bool productLoading=false;
           map["NOTIFICATION_DESCRIPTION"] ?? '',
           map["NOTIFICATION_ADDED_BY"] ?? '',
           formattedTime,
-          map["NOTIFICATION_JOB_ROLE"] ?? '',
+          jobRoles,
           regionIdsForNotification,
           regionNameForNotification,
           routeIdsForNotification,
@@ -8563,7 +8538,17 @@ bool productLoading=false;
       notifyListeners();
     }
   }
+  List<String> toStringList(dynamic value) {
+    if (value == null) return [];
 
+    if (value is List) {
+      // Convert each item to String
+      return value.map((e) => e.toString()).toList();
+    }
+
+    // If single string → convert to one-item list
+    return [value.toString()];
+  }
   // filtter list for notification.........
 
   List<NotificationClass> get filteredStaffListForNotification =>
