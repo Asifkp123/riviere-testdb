@@ -527,11 +527,14 @@ String agreementIdOfCust = '';
         agreementIdOfCust = '';
         notifyListeners();
       }
+      print(agreementIdOfCust);
+      print("agreementIdOfCust");
     } catch (e) {
       print('❌ Error fetching AGREEMENT_ID: $e');
       agreementIdOfCust = '';
       notifyListeners();
     }
+
   }
 
   @override
