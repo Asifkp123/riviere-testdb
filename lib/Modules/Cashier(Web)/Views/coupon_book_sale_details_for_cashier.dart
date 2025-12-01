@@ -101,8 +101,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                           ),
                           child: Consumer<CashierProvider>(
                             builder: (context, cashierPro, child) {
-                              final summaries = _buildCouponSummaries(
-                                  cashierPro.couponBookSaleReportList);
+                              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
                               if (_selectedCouponName != null &&
                                   summaries.every((element) =>
                                       element.couponName !=

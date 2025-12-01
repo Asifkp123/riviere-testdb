@@ -100,7 +100,8 @@ class CustomerScreen extends StatelessWidget {
           const Spacer(),
           CustomSearchField(controller: adminPro.searchCustomerController, hintText: 'Search here'),
           const SizedBox(width: 15),
-          SearchButton(onTap:(){
+          SearchButton(
+              onTap:(){
             adminPro.fetchInitialCustomersDetailsReport(
               queryText: adminPro.searchCustomerController.text,
 
@@ -118,10 +119,10 @@ class CustomerScreen extends StatelessWidget {
             builder: (context46,adminPro,v,child) {
               return PrimaryButton_Widget(
                 height: 50,
-                width: 200,
-                text: 'Add Customer',
+                width: 250,
+                text: 'Add Existing Customer',
                 fontweight: FontWeight.w500,
-                fontSize: 19,
+                fontSize: 16.5,
                 onPressed: () {
                   print("d");
                   v.showAddCustomerScreen();

@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManage
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/couponBookDetailScreen.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/couponBookDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/corporateCustomerDetailScreen.dart';
 // import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
@@ -44,6 +44,7 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/widgets/custom_dropdown_widget.dart';
 import '../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../Cashier(Web)/Views/coupon_book_sale_details_for_cashier.dart';
 import '../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
@@ -1069,11 +1070,11 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                             : sidebarProvider.showCouponBookSaleDetailScreen ==
                                                                         true &&
                                                                     sidebarProvider.selectedIndex == 0
-                                                                ? CouponBookSaleDetailScreen(fromWhere: 'FINANCE',)/// coupon book sale
+                                                                ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)/// coupon book sale
                                                         : sidebarProvider.showCouponBookSaleDetailScreenFM ==
                                                                     true &&
                                                               sidebarProvider.selectedIndex == 1
-                                                           ? CouponBookSaleDetailScreen(fromWhere: 'FINANCE',)/// coupon book sale
+                                                           ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)/// coupon book sale
                                                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                     ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0

@@ -6979,6 +6979,106 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     }
   }
 
+  Future<void> fetchCouponBookSalesForFinAll(DateTime startDate, DateTime endDate,)
+  async {
+    isLoadingCouponBookSales = true;
+    notifyListeners();
+    try {
+      final countSnapshot = await db
+          .collection("BILLS")
+          .where("STATUS", isEqualTo: "COMPLETED")
+      // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+      //     .where("REGION_ID", isEqualTo: regionId)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      final amountSnapshot = await db
+          .collection("BILLS")
+      // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+      //     .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+
+      final listSnapshot = await db
+          .collection("BILLS")
+      // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+      //     .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      totalCouponBookSaleCount = countSnapshot.count ?? 0;
+
+      couponBookSaleReportList.clear();
+      couponBookSaleReportList = listSnapshot.docs
+          .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
+          .toList();
+
+      couponBookSaleReportList.sort((a, b) => b.saleDate.compareTo(a.saleDate));
+
+      // Calculate VAT-inclusive total amount
+      double totalAmountWithVat = 0.0;
+      if (couponBookSaleReportList.isNotEmpty) {
+        for (final report in couponBookSaleReportList) {
+          // Use couponAmountBook directly if available, otherwise calculate from couponData
+          double itemAmount = report.couponAmountBook;
+
+          if (itemAmount == 0 && report.couponData.isNotEmpty) {
+            // Fallback: calculate from couponData
+            final couponMap = Map<String, dynamic>.from(report.couponData);
+            double couponSubtotal = 0;
+            for (final entry in couponMap.entries) {
+              final couponData = Map<String, dynamic>.from(entry.value);
+              final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+              final price = (couponData['PRICE'] ?? 0).toDouble();
+              couponSubtotal += quantity * price;
+            }
+            itemAmount = couponSubtotal;
+          }
+
+          final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
+          final bool isExcluding = taxCategory == 'EXCLUDING';
+          final double vatAmount = report.vatAmount;
+
+          if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+            totalAmountWithVat += itemAmount + vatAmount;
+          } else {
+            totalAmountWithVat += itemAmount;
+          }
+        }
+      }
+
+      // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
+      // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
+      if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
+        totalCouponBookSaleAmount = totalAmountWithVat;
+      } else {
+        // Fallback to aggregate (without VAT) when list is empty
+        totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+      }
+
+      print(
+          "couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
+      print("totalAmountWithVat: $totalAmountWithVat");
+      print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
+    } catch (e, st) {
+      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+    } finally {
+      isLoadingCouponBookSales = false;
+      notifyListeners();
+    }
+  }
 
   List<SearchTabsModel> cashierSearchedTabList = [];
 
@@ -8268,7 +8368,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay,
-      DateTime endOfDay, String regionID, String from) async {
+      DateTime endOfDay, String regionID, String from)
+  async {
     try {
       couponLeafWiseReportMap.clear();
 

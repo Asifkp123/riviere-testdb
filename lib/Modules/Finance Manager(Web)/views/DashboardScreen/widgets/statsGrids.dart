@@ -33,8 +33,7 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
-            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
-                provider.shortageAmount) - provider.depositReturnedAmount.abs();
+            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -313,20 +312,23 @@ class StatsGrid extends StatelessWidget {
                     count: provider.depositReturnedCount.toString(),
                     amount: provider.depositReturnedAmount.toString(),
                     color: const Color(0xFFEFF6FF), // light background
+                    bottleCount: provider.totalDepositReturnBottles.toString(),
                   ),
                 ),
                 InkWell(
                   onTap: () {
                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
                     if(fromWhere=="BM"){
                       // provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
                       // callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
                     }else{
                       if (selectedRegionId == "All") {
-                        provider.fetchCouponSalesBook(firstDate,endDate,);
+                        cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate,);
                       }else{
-                        provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                        cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
                       }
 
                       value2.showCouponBookSaleScreen();
@@ -340,6 +342,7 @@ class StatsGrid extends StatelessWidget {
                     amount: provider.totalCouponBookSaleAmount.toString(),
                     icon: "assets/finantialManager/couponbooksale.png",
                     themeColor: Colors.black,
+                    payment: provider.totalCouponsFromData.toString(),
                   ),
                 ),
                 // InkWell(

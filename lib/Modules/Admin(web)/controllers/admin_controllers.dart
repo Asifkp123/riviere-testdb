@@ -1159,6 +1159,7 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
+
   ///clear suppliers
   void clearSupplierForAdmin() {
     supplierNameController.clear();
@@ -2423,7 +2424,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedBuildRoute(String route) {
     selectedBuildRoute = route;
-    fetchInitialLocations();
+    searchBuilding();
     notifyListeners();
   }
 

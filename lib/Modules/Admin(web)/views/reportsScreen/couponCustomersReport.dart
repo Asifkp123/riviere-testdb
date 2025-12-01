@@ -179,8 +179,10 @@ class CouponCustomersReport extends StatelessWidget {
                                             reportsPro.refreshCouponCustomerReport(adminPro);
                                           }),
                                           sizedBoxWT12,
-                                          ExcelDownloadButton(onTap: () {
-                                            reportsPro.downloadFilteredCustomerConsumptionAsExcelWeb(reportsPro.filterCouponCustomerList, );
+                                          ExcelDownloadButton(onTap: () async {
+                                            // if (!reportsPro.isDownloadingCustomerCsv) {
+                                              await reportsPro.downloadFilteredCustomerConsumptionAsCsvWeb(reportsPro.filterCouponCustomerList);
+                                            // }
                                           }),
                                         ],
                                       ),

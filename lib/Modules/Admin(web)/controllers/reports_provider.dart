@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
@@ -598,95 +600,105 @@ TextEditingController quantityController=TextEditingController();
     isUsingCouponCustomerAlgolia = false;
     notifyListeners();
   }
-  Future<void> downloadFilteredCustomerConsumptionAsExcelWeb(
+
+
+  bool _isDownloadingCustomerCsv = false;
+
+  Future<void> downloadFilteredCustomerConsumptionAsCsvWeb(
       List<CouponCustomersModel> filterCouponCustomerList,
       ) async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Sheet1'];
-
-    // 🧾 Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Customer Consumption Report';
-
-    // 📅 Date (Optional, if you want a date range)
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
-
-    // 🏷️ Headers
-    final headingsForCustomerConsumption = [
-      "SL",
-      'Region',
-      'Route',
-      'Coupon Name',
-      'Total Coupon Books',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Service Day',
-      'DSR Bottles',
-    ];
-
-    for (var i = 0; i < headingsForCustomerConsumption.length; i++) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headingsForCustomerConsumption[i];
-
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .cellStyle = CellStyle(
-        bold: true,
-        horizontalAlign: HorizontalAlign.Center,
-        backgroundColorHex: "#D9D9D9",
-      );
-
-      sheet.setColAutoFit(i);
+    if (_isDownloadingCustomerCsv) {
+      debugPrint('⏳ Download already in progress...');
+      return;
     }
+    _isDownloadingCustomerCsv = true;
 
-    // 📊 Fill Data
-    var row = 4;
-    var serial = 1;
-
-    for (var customer in filterCouponCustomerList) {
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = customer.regionName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = customer.route;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = customer.couponName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = customer.totalCouponBooks.toString();
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = customer.customerCategory;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = customer.customerName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = customer.customerId;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = customer.customerPhone;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = customer.deliveryDay;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = customer.dsrBottles.toString();
-
-      row++;
-      serial++;
-    }
-
-    // 💾 Save and Download
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final fileName =
-            "customer_consumption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+      debugPrint("🔍 CSV Download started - ${DateTime.now()}");
 
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+      // --- HEADERS (same as your excel headers) ---
+      final headings = [
+        "SL",
+        "Region",
+        "Route",
+        "Coupon Name",
+        "Total Coupon Books",
+        "Customer Type",
+        "Customer Name",
+        "Customer ID",
+        "Phone Number",
+        "Service Day",
+        "DSR Bottles",
+      ];
+
+      // Utility to escape CSV fields (wrap in quotes if needed and escape internal quotes)
+      String escapeCsvField(String? v) {
+        if (v == null) return '';
+        final needsQuotes = v.contains(',') || v.contains('\n') || v.contains('"');
+        var escaped = v.replaceAll('"', '""');
+        return needsQuotes ? '"$escaped"' : escaped;
       }
-    } catch (e) {
-      debugPrint('❌ Error generating Excel: $e');
+
+      // Build CSV content
+      final buffer = StringBuffer();
+
+      // Title row (optional)
+      buffer.writeln('Customer Consumption Report');
+      buffer.writeln('Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}');
+      buffer.writeln(); // empty row
+
+      // Header row
+      buffer.writeln(headings.map((h) => escapeCsvField(h)).join(','));
+
+      // Data rows
+      var serial = 1;
+      for (final customer in filterCouponCustomerList) {
+        final row = [
+          serial.toString(),
+          customer.regionName ?? '',
+          customer.route ?? '',
+          customer.couponName ?? '',
+          customer.totalCouponBooks?.toString() ?? '',
+          customer.customerCategory ?? '',
+          customer.customerName ?? '',
+          customer.customerId ?? '',
+          customer.customerPhone ?? '',
+          customer.deliveryDay ?? '',
+          customer.dsrBottles?.toString() ?? '',
+        ].map((f) => escapeCsvField(f)).join(',');
+        buffer.writeln(row);
+        serial++;
+      }
+
+      final csvString = buffer.toString();
+
+      // Convert to bytes and trigger download
+      final bytes = const Utf8Encoder().convert(csvString);
+      final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      final fileName =
+          "customer_consumption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+
+      html.Url.revokeObjectUrl(url);
+
+      debugPrint("✅ CSV Download triggered: $fileName");
+    } catch (e, st) {
+      debugPrint('❌ Error generating CSV: $e\n$st');
+    } finally {
+      _isDownloadingCustomerCsv = false;
+      debugPrint("🏁 CSV Download completed - ${DateTime.now()}");
     }
   }
+
+
+
+
+
 
   ///date filter
   DateTime? fromDate;
