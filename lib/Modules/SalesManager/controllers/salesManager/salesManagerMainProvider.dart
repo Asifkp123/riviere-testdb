@@ -12035,7 +12035,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Sales Manager")
+          .where('NOTIFICATION_JOB_ROLE', arrayContains: "Sales Manager")
           .get();
       salesNotifications.clear();
       for (var doc in querySnapshot.docs) {

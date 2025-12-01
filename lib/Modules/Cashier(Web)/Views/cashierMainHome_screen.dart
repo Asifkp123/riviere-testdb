@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/regionSalesReport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -35,13 +36,16 @@ import 'credit_settlement_screen.dart';
 import 'notifications.dart';
 
 class CashierMainHomeScreen extends StatelessWidget {
-  String userName, userId, userPhone, regionId;
+  String userName, userId, userPhone, regionId,regionName,routeNumber;
   CashierMainHomeScreen(
       {super.key,
       required this.userName,
       required this.userId,
       required this.userPhone,
-      required this.regionId});
+      required this.regionId,
+      required this.regionName,
+      required this.routeNumber,
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -313,47 +317,67 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (contextd,val,childd) {
                           return
 
-                            val.loaderOn?
+                            value.isFetchingSalesReport?
                             Center(child: SizedBox(
                                 width: 80,height: 90,
                                 child: Center(child: CircularProgressIndicator(
                                   color: Colors.blue,
                                 )))):
                             InkWell(
-                            onTap: () async {
-                              headProvider.buttonLoaderOn();
+                              // onTap: () async {
+                              //   headProvider.buttonLoaderOn();
+                              //
+                              //   DateTime firstDate = DateTime(
+                              //     dateProvider.selectedDate.year,
+                              //     dateProvider.selectedDate.month,
+                              //     dateProvider.selectedDate.day,
+                              //   );
+                              //   DateTime endDate = DateTime(
+                              //     dateProvider.selectedDate.year,
+                              //     dateProvider.selectedDate.month,
+                              //     dateProvider.selectedDate.day,
+                              //     23, 59, 59, 999,
+                              //   );
+                              //
+                              //   print("Fetching counts for date: $firstDate");
+                              //
+                              //   // Fetch data BEFORE navigating
+                              //   await Future.wait([
+                              //     headProvider.fetchHeadCashierRoutesByRegion(),
+                              //     headProvider.fetchExecutiveDetailsByRegion(),
+                              //     value.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate),
+                              //     value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate),
+                              //     // headProvider.fetchSettlementCountForDate(firstDate, endDate),
+                              //   ]);
+                              //   headProvider.buttonLoaderOff();
+                              //   // Navigate AFTER data is fetched
+                              //   if (context.mounted) {
+                              //     callNext(
+                              //       DashboardScreenForHeadCashier(adminRegionId: regionId,fromWhere: 'CashierReport',),
+                              //       context,
+                              //     );
+                              //   }
+                              // },
+                              onTap: () async {
 
-                              DateTime firstDate = DateTime(
-                                dateProvider.selectedDate.year,
-                                dateProvider.selectedDate.month,
-                                dateProvider.selectedDate.day,
-                              );
-                              DateTime endDate = DateTime(
-                                dateProvider.selectedDate.year,
-                                dateProvider.selectedDate.month,
-                                dateProvider.selectedDate.day,
-                                23, 59, 59, 999,
-                              );
-
-                              print("Fetching counts for date: $firstDate");
-
-                              // Fetch data BEFORE navigating
-                              await Future.wait([
-                                headProvider.fetchHeadCashierRoutesByRegion(),
-                                headProvider.fetchExecutiveDetailsByRegion(),
-                                value.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate),
-                                value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate),
-                                headProvider.fetchSettlementCountForDate(firstDate, endDate),
-                              ]);
-                              headProvider.buttonLoaderOff();
-                              // Navigate AFTER data is fetched
-                              if (context.mounted) {
-                                callNext(
-                                  DashboardScreenForHeadCashier(adminRegionId: regionId,fromWhere: 'CashierReport',),
-                                  context,
-                                );
-                              }
-                            },
+                                  DateTime firstDate = DateTime(
+                                    dateProvider.selectedDate.year,
+                                    dateProvider.selectedDate.month,
+                                    dateProvider.selectedDate.day,
+                                  );
+                                  DateTime endDate = DateTime(
+                                    dateProvider.selectedDate.year,
+                                    dateProvider.selectedDate.month,
+                                    dateProvider.selectedDate.day,
+                                    23, 59, 59, 999,
+                                  );
+                                headProvider.fetchHeadCashierRoutesByRegionForCash(regionName);
+                                    headProvider.fetchExecutiveDetailsByRegionForCash(regionName);
+                                     headProvider.fetchSettlementCountForDateForCash(firstDate, endDate, regionId);
+                                  value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate);
+                                  await value.fetchSeOrRouteSalesReportForCashier(regionId, firstDate, endDate);
+                               callNext(RegionsalesReport(adminRegionId: regionId,routeNumber: routeNumber,), context);
+                              },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 10),
