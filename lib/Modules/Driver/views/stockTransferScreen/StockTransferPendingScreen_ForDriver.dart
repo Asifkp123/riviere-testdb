@@ -893,21 +893,6 @@ void showRejectionDialog(BuildContext context, StockTransferClass item) {
         actions: [
           Consumer2<DriverProvider, StoreManagerWebProvider>(
             builder: (context, driverProv, storeManagerProv, child) {
-              // bool isRejectLoading = driverProv.isItemLoading(item.id ?? '') ||
-              //     (item.addedByType == "Driver"
-              //         ? driverProv.isCancellingDriverApp
-              //         : item.addedByType == "Sales Executive"
-              //         ? driverProv.isCancellingDriverApp
-              //         : storeManagerProv.isCancelling);
-              //
-              // if (isRejectLoading) {
-              //   return Center(
-              //     child: Image.asset(
-              //       'assets/loading.gif',
-              //       scale: 5,
-              //     ),
-              //   );
-              // }
 
               return
                 driverProv.isRejected?

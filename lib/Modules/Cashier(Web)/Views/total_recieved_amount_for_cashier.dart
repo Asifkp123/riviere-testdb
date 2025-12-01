@@ -142,7 +142,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM"|| fromWhere=="sale" ?
               SizedBox():
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {

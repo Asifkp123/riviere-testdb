@@ -33,8 +33,7 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
-            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
-                provider.shortageAmount) - provider.depositReturnedAmount.abs();
+            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -313,6 +312,7 @@ class StatsGrid extends StatelessWidget {
                     count: provider.depositReturnedCount.toString(),
                     amount: provider.depositReturnedAmount.toString(),
                     color: const Color(0xFFEFF6FF), // light background
+                    bottleCount: provider.totalDepositReturnBottles.toString(),
                   ),
                 ),
                 InkWell(
@@ -340,6 +340,7 @@ class StatsGrid extends StatelessWidget {
                     amount: provider.totalCouponBookSaleAmount.toString(),
                     icon: "assets/finantialManager/couponbooksale.png",
                     themeColor: Colors.black,
+                    payment: provider.totalCouponsFromData.toString(),
                   ),
                 ),
                 // InkWell(

@@ -107,7 +107,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       onTap: () async {
                                         final prefs = await SharedPreferences.getInstance();
                                         final staffRouteId = prefs.getStringList('routeId');
-                                        provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                        provider.decreaseDepositQuantity(context,userId,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -160,7 +160,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       onTap: () async {
                                         final prefs = await SharedPreferences.getInstance();
                                         final staffRouteId = prefs.getStringList('routeId');
-                                        provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                        print("useerid"+userId);
+                                        provider.increaseDepositQuantity(context,userId,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -209,7 +210,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         onTap: () async {
                                           final prefs = await SharedPreferences.getInstance();
                                           final staffRouteId = prefs.getStringList('routeId');
-                                          provider.decreaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                          provider.decreaseFacilityQuantity(context,userId,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
@@ -259,7 +260,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         onTap:() async {
                                           final prefs = await SharedPreferences.getInstance();
                                           final staffRouteId = prefs.getStringList('routeId');
-                                          provider.increaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                          provider.increaseFacilityQuantity(context,userId,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
