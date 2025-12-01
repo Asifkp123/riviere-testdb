@@ -12,6 +12,8 @@ import '../../../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../../Controllers/HeadCashierMainProvider.dart';
 import '../../../Controllers/headCashierDashboardScreenController.dart';
 
+
+
 class StatCardForHeadCashier extends StatelessWidget {
   final String title;
   final String? count;
@@ -24,6 +26,7 @@ class StatCardForHeadCashier extends StatelessWidget {
   // final Color iconColor;
   final Color themeColor;
   final String? bottleCount;
+  final String? payment;
 
   StatCardForHeadCashier({
     required this.title,
@@ -37,6 +40,7 @@ class StatCardForHeadCashier extends StatelessWidget {
     this.subTitle2,
     this.notShowAED = false,
     this.bottleCount,
+    this.payment,
   });
 
   @override
@@ -110,7 +114,7 @@ class StatCardForHeadCashier extends StatelessWidget {
                   ],
                 ),
                 Spacer(),
-              title== 'Sales By Coupon'?SizedBox.shrink():  Column(
+                title== 'Sales By Coupon'?SizedBox.shrink():  Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -122,10 +126,10 @@ class StatCardForHeadCashier extends StatelessWidget {
                                 fontWeight: wt600)),
                         notShowAED == false
                             ? Text(' AED',
-                                style: TextStyle(
-                                    fontSize: 17,
-                                    color: grey5454,
-                                    fontWeight: wt600))
+                            style: TextStyle(
+                                fontSize: 17,
+                                color: grey5454,
+                                fontWeight: wt600))
                             : SizedBox(),
                       ],
                     ),
@@ -160,6 +164,30 @@ class StatCardForHeadCashier extends StatelessWidget {
                     ],
                   ),
                 ],
+                if (payment != null) ...[
+                  Spacer(),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          payment!,
+                          style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.black,
+                              fontWeight: wt600
+                          )
+                      ),
+                      Text(
+                          'Total Coupons',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: grey5454,
+                              fontWeight: wt500
+                          )
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
         ],
@@ -167,8 +195,6 @@ class StatCardForHeadCashier extends StatelessWidget {
     );
   }
 }
-
-
 
 
 class HeadCashierShortageExcess extends StatelessWidget {

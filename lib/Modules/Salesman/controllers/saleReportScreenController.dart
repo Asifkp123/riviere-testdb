@@ -415,6 +415,7 @@ for(var element in filterSalesByCardList){
   })
   async {
     try {
+      print("addedddddddddddddd");
       productReportIsLoading = true;
       productReportPetBottles.clear();
       productReportAccessories.clear();
@@ -454,7 +455,7 @@ for(var element in filterSalesByCardList){
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles','Accessories','Others'])
           .get();
-
+      print("📦 Products fetched: ${productCategories.docs.length}");
       Map<String, List<Map<String, dynamic>>> productsByCategory = {
         'Pet Bottles': [],
         'Accessories': [],
@@ -468,7 +469,7 @@ for(var element in filterSalesByCardList){
 
       // Populate products with initial count of 0
       for (var doc in productCategories.docs) {
-
+        print("  - ${doc['PRODUCT_NAME']} (${doc['PRODUCT_ID']})");
         String categoryName = doc['PRODUCT_CATEGORY_NAME'];
         var productDetail = ProductDetail(
           productName: doc['PRODUCT_NAME'],
@@ -518,11 +519,15 @@ for(var element in filterSalesByCardList){
               double totalProductAmount = 0.0;
 
               for (var entry in productsData.entries) {
+                print("🔍 Processing: ${entry.key}");
                 print("eentered tooooooooooooooooooo petbottles");
                 final productInfo = entry.value;
-
+                print("   PRODUCT_ID from bill: ${productInfo['PRODUCT_ID']}");
+                print("   Looking for productId: $productId");
                 if (productInfo['PRODUCT_ID'] == productId) {
+                  print("   ✅ MATCH FOUND!");
                   final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  print("   Quantity: $productCount");
                   final String productSaleType = productInfo['PLAN'] ?? '';
                   final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
 
@@ -1019,7 +1024,8 @@ for(var element in filterSalesByCardList){
       String userId,
       DateTime startDate,
       DateTime endDate
-      ) async {
+      )
+  async {
     try {
       // Start loading state
       print("useris...........$userId");
