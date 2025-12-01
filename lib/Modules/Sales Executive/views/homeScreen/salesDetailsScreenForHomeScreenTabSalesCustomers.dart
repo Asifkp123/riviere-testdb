@@ -30,11 +30,17 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
-        (customerData.creditCustomerStatus?.isEmpty ?? true));
+    
+    // Show Delivery Note when customer is approved credit customer
+    final bool showDeliveryNote = customerData.approvedCreditCustomer == "YES";
     final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
     final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
     final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
+    
+    // Check if payment type is ONLY "Coupon" (case-insensitive check)
+    final List<dynamic> paymentTypes = customerData.paymentType;
+    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
+        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -773,6 +779,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT15,
+                    // Hide invoice section when payment is only coupon
+                    if (!isOnlyCouponPayment)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 15),
                       decoration: BoxDecoration(
@@ -1341,8 +1349,10 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                               return Column(
                                 children: [
-                                  // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                  if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                  // Show Subtotal and VAT breakdown ONLY for Tax Invoice (NOT Delivery Note)
+                                  // AND ONLY for EXCLUDING customers with taxable amount > 0
+                                  if (!showDeliveryNote &&
+                                      (customerData.customerTaxCategory == "EXCLUDING" ||
                                       (customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                       taxableAmount > 0) ...[
                                     Row(

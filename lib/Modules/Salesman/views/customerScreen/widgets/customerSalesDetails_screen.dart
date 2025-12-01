@@ -1823,8 +1823,9 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           thickness: 1,
                         ),
                         sizedBoxHT3,
-                        Consumer<SalesExecutiveProvider>(
-                          builder: (context56, provider, child) {
+                        Consumer2<SalesExecutiveProvider, SalesManProvider>(
+                          builder: (context56, provider, salesmanPro, child) {
+                            // Calculate deposit amounts (NO VAT on deposits)
                             final double fiveGallonDepositAmount =
                                 provider.depositQuantity * provider.fiveGallonBottlePrice;
                             final double accessoriesDepositAmount = provider.accessoriesList
@@ -1832,23 +1833,51 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                 .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
                             final double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
 
-                            final double baseTotal = provider.saleGrandTotalAmount;
-                            final double taxableAmount = baseTotal - totalDepositAmount;
-                            final waterPrice = customerData.customerPrice*(provider.facilityQuantity+provider.depositQuantity);
-                            final subTotalAmount = waterPrice+fiveGallonDepositAmount;
+                            // Calculate water price
+                            final waterPrice = customerData.customerPrice * (provider.facilityQuantity + provider.depositQuantity);
+
+                            // Calculate Pet Bottles amount (all selected pet bottles)
+                            double petBottlesAmount = provider.petBottleList
+                                .where((product) => product.isSelected)
+                                .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+                            // Calculate Accessories amount (Sale plan only, exclude Facility)
+                            double accessoriesSaleAmount = provider.accessoriesList
+                                .where((product) => product.isSelected && product.plans == 'Sale')
+                                .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+                            // ========== COUPON PRICE CALCULATION ==========
+                            // Calculate total coupon price from selected coupons
+                            double totalCouponPrice = 0.0;
+                            if (salesmanPro.getSelectedCouponItems().isNotEmpty) {
+                              totalCouponPrice = salesmanPro.getSelectedCouponItems()
+                                  .fold(0.0, (sum, coupon) => sum + coupon.couponPrice);
+                            }
+
+                            // Calculate subtotal including coupon prices (for display - excludes deposits)
+                            // Subtotal = Water + Pet Bottles + Accessories (Sale) + Coupons
+                            // Note: Deposits are NOT included in subtotal - they are shown separately
+                            double subtotalIncludingCoupon = waterPrice + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
+
+                            // Taxable amount = Subtotal (deposits already excluded, shown separately)
+                            // VAT is calculated on the subtotal, not on subtotal minus deposits
+                            double taxableAmount = subtotalIncludingCoupon;
+                            if (taxableAmount < 0) taxableAmount = 0;
+
                             double vatAmount = 0.0;
-                            double finalTotal = baseTotal;
+                            double finalTotal = provider.saleGrandTotalAmount;
 
                             final bool isExcludingTax = customerData.customerTaxCategory == "EXCLUDING" ||
                                 (customerData.customerTaxCategory?.isEmpty ?? true);
 
+                            // Calculate VAT ONLY on taxable items (excluding deposits)
                             if (isExcludingTax && taxableAmount > 0) {
-                              vatAmount = taxableAmount * 0.05;
-                              // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                              vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                             }
 
                             return Column(
                               children: [
+                                // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
                                 if (isExcludingTax && taxableAmount > 0) ...[
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1859,9 +1888,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
-                                        text: '${subTotalAmount.toStringAsFixed(2)} AED',
-
+                                        text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
@@ -1877,7 +1904,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: '${(waterPrice*0.05).toStringAsFixed(2)} AED',
+                                        text: '${vatAmount.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
@@ -1903,6 +1930,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   ],
                                   sizedBoxHT5,
                                 ],
+                                // Total - always shown
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [

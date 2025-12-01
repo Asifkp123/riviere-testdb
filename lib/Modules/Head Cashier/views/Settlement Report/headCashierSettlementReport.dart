@@ -497,39 +497,6 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                             SizedBox(
                                               width: width / 6,
                                               child: Text(
-                                                "Sales by Card",
-                                                style: GoogleFonts.poppins(
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text(
-                                                "Sales by Credit",
-                                                style: GoogleFonts.poppins(
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text(
-                                                "Sales by Cash",
-                                                style: GoogleFonts.poppins(
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text(
                                                 "Total Sales Amount",
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
@@ -552,7 +519,54 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                             SizedBox(
                                               width: width / 6,
                                               child: Text(
+                                                "Sales by Cash",
+                                                style: GoogleFonts.poppins(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 6,
+                                              child: Text(
+                                                "Sales by Card",
+                                                style: GoogleFonts.poppins(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 6,
+                                              child: Text(
+                                                "Sales by Credit",
+                                                style: GoogleFonts.poppins(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+
+
+
+                                            SizedBox(
+                                              width: width / 6,
+                                              child: Text(
                                                 "Sales by Coupon",
+                                                style: GoogleFonts.poppins(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 6,
+                                              child: Text(
+                                                "Coupon Book Sale",
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
                                                   fontWeight: FontWeight.w500,
@@ -593,17 +607,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            SizedBox(
-                                              width: width / 6,
-                                              child: Text(
-                                                "Coupon Book Sale",
-                                                style: GoogleFonts.poppins(
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
+
                                             SizedBox(
                                               width: width / 6,
                                               child: Text(
@@ -615,10 +619,12 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
+
+
                                             SizedBox(
-                                              width: width / 6,
+                                              width: width / 5.5,
                                               child: Text(
-                                                "Credit",
+                                                "Receivable Amount",
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
                                                   fontWeight: FontWeight.w500,
@@ -638,9 +644,9 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                               ),
                                             ),
                                             SizedBox(
-                                              width: width / 5.5,
+                                              width: width / 6,
                                               child: Text(
-                                                "Receivable Amount",
+                                                "Credit",
                                                 style: GoogleFonts.poppins(
                                                   color: black1111,
                                                   fontWeight: FontWeight.w500,
@@ -840,6 +846,99 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     alignment: Alignment.centerLeft,
                                                                     height: height / 15,
                                                                     child: Padding(
+                                                                      padding:
+                                                                      const EdgeInsets.only(left: 20),
+                                                                      child: Text(
+                                                                        (settlement.totalSalesAmount?? 0).toStringAsFixed(2),
+                                                                        style: GoogleFonts.poppins(
+                                                                          color: black1111,
+                                                                          fontWeight: FontWeight.w500,
+                                                                          fontSize: 12,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                TableCell(
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Padding(
+                                                                      padding:
+                                                                      const EdgeInsets.only(left: 20),
+                                                                      child: Text(
+                                                                        (settlement.cashReceived?? 0).toStringAsFixed(2),
+                                                                        style: GoogleFonts.poppins(
+                                                                          color: black1111,
+                                                                          fontWeight: FontWeight.w500,
+                                                                          fontSize: 12,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                TableCell(
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Padding(
+                                                                      padding: const EdgeInsets.only(left: 5),
+                                                                      child: Row(
+                                                                        mainAxisSize: MainAxisSize.min,
+                                                                        children: [
+                                                                          Flexible(
+                                                                            child: RichText(
+                                                                              text: TextSpan(
+                                                                                children: [
+                                                                                  TextSpan(
+                                                                                    text: settlement.salesByCash.toString(),
+                                                                                    style: TextStyle(
+                                                                                      fontSize: 12,
+                                                                                      fontWeight: wt500,
+                                                                                      color: black1111,
+                                                                                    ),
+                                                                                  ),
+                                                                                  TextSpan(
+                                                                                    text: ' AED',
+                                                                                    style: TextStyle(
+                                                                                      fontSize: 9,
+                                                                                      fontWeight: wt500,
+                                                                                      color: grey5454,
+                                                                                    ),
+                                                                                  ),
+                                                                                ],
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          const SizedBox(width: 5),
+                                                                          Container(
+                                                                            width: width / 30,
+                                                                            height: height / 40,
+                                                                            decoration: BoxDecoration(
+                                                                              borderRadius: BorderRadius.circular(5),
+                                                                              color: blueDBF3,
+                                                                            ),
+                                                                            child: Center(
+                                                                              child: Text(
+                                                                                settlement.salesByCashCount.toString(),
+                                                                                style: GoogleFonts.poppins(
+                                                                                  color: blue2C3F,
+                                                                                  fontWeight: FontWeight.w600,
+                                                                                  fontSize: 12,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                TableCell(
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Padding(
                                                                       padding: const EdgeInsets.only(left: 5),
                                                                       child: Row(
                                                                         mainAxisSize: MainAxisSize.min,
@@ -949,99 +1048,9 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment.centerLeft,
-                                                                    height: height / 15,
-                                                                    child: Padding(
-                                                                      padding: const EdgeInsets.only(left: 5),
-                                                                      child: Row(
-                                                                        mainAxisSize: MainAxisSize.min,
-                                                                        children: [
-                                                                          Flexible(
-                                                                            child: RichText(
-                                                                              text: TextSpan(
-                                                                                children: [
-                                                                                  TextSpan(
-                                                                                    text: settlement.salesByCash.toString(),
-                                                                                    style: TextStyle(
-                                                                                      fontSize: 12,
-                                                                                      fontWeight: wt500,
-                                                                                      color: black1111,
-                                                                                    ),
-                                                                                  ),
-                                                                                  TextSpan(
-                                                                                    text: ' AED',
-                                                                                    style: TextStyle(
-                                                                                      fontSize: 9,
-                                                                                      fontWeight: wt500,
-                                                                                      color: grey5454,
-                                                                                    ),
-                                                                                  ),
-                                                                                ],
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          const SizedBox(width: 5),
-                                                                          Container(
-                                                                            width: width / 30,
-                                                                            height: height / 40,
-                                                                            decoration: BoxDecoration(
-                                                                              borderRadius: BorderRadius.circular(5),
-                                                                              color: blueDBF3,
-                                                                            ),
-                                                                            child: Center(
-                                                                              child: Text(
-                                                                                settlement.salesByCashCount.toString(),
-                                                                                style: GoogleFonts.poppins(
-                                                                                  color: blue2C3F,
-                                                                                  fontWeight: FontWeight.w600,
-                                                                                  fontSize: 12,
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment.centerLeft,
-                                                                    height: height / 15,
-                                                                    child: Padding(
-                                                                      padding:
-                                                                      const EdgeInsets.only(left: 20),
-                                                                      child: Text(
-                                                                        (settlement.totalSalesAmount?? 0).toStringAsFixed(2),
-                                                                        style: GoogleFonts.poppins(
-                                                                          color: black1111,
-                                                                          fontWeight: FontWeight.w500,
-                                                                          fontSize: 12,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment.centerLeft,
-                                                                    height: height / 15,
-                                                                    child: Padding(
-                                                                      padding:
-                                                                      const EdgeInsets.only(left: 20),
-                                                                      child: Text(
-                                                                        (settlement.cashReceived?? 0).toStringAsFixed(2),
-                                                                        style: GoogleFonts.poppins(
-                                                                          color: black1111,
-                                                                          fontWeight: FontWeight.w500,
-                                                                          fontSize: 12,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
+
+
+
                                                                 TableCell(
                                                                   child: Container(
                                                                     alignment: Alignment.centerLeft,
@@ -1082,6 +1091,60 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           child: Center(
                                                                             child: Text(
                                                                               (settlement.salesByCouponCount?? 0).toStringAsFixed(2),
+                                                                              style: GoogleFonts.poppins(
+                                                                                color: blue2C3F,
+                                                                                fontWeight:
+                                                                                FontWeight.w600,
+                                                                                fontSize: 12,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                                TableCell(
+                                                                  child: Container(
+                                                                    alignment: Alignment.centerLeft,
+                                                                    height: height / 15,
+                                                                    child: Row(
+                                                                      children: [
+                                                                        RichText(
+                                                                          text: TextSpan(
+                                                                            children: [
+                                                                              TextSpan(
+                                                                                text: (settlement
+                                                                                    .couponBookSaleAmount?? 0).toStringAsFixed(2),
+                                                                                style: TextStyle(
+                                                                                  fontSize: 12,
+                                                                                  fontWeight: wt500,
+                                                                                  color: black1111,
+                                                                                ),
+                                                                              ),
+                                                                              TextSpan(
+                                                                                text: ' AED',
+                                                                                style: TextStyle(
+                                                                                  fontSize: 9,
+                                                                                  fontWeight: wt500,
+                                                                                  color: grey5454,
+                                                                                ),
+                                                                              ),
+                                                                            ],
+                                                                          ),
+                                                                        ),
+                                                                        const SizedBox(width: 5),
+                                                                        Container(
+                                                                          width: width / 30,
+                                                                          height: height / 40,
+                                                                          decoration: BoxDecoration(
+                                                                            borderRadius:
+                                                                            BorderRadius.circular(5),
+                                                                            color: blueDBF3,
+                                                                          ),
+                                                                          child: Center(
+                                                                            child: Text(
+                                                                              (settlement.couponBookSaleCount?? 0).toStringAsFixed(2),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1257,60 +1320,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment.centerLeft,
-                                                                    height: height / 15,
-                                                                    child: Row(
-                                                                      children: [
-                                                                        RichText(
-                                                                          text: TextSpan(
-                                                                            children: [
-                                                                              TextSpan(
-                                                                                text: (settlement
-                                                                                    .couponBookSaleAmount?? 0).toStringAsFixed(2),
-                                                                                style: TextStyle(
-                                                                                  fontSize: 12,
-                                                                                  fontWeight: wt500,
-                                                                                  color: black1111,
-                                                                                ),
-                                                                              ),
-                                                                              TextSpan(
-                                                                                text: ' AED',
-                                                                                style: TextStyle(
-                                                                                  fontSize: 9,
-                                                                                  fontWeight: wt500,
-                                                                                  color: grey5454,
-                                                                                ),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                        ),
-                                                                        const SizedBox(width: 5),
-                                                                        Container(
-                                                                          width: width / 30,
-                                                                          height: height / 40,
-                                                                          decoration: BoxDecoration(
-                                                                            borderRadius:
-                                                                            BorderRadius.circular(5),
-                                                                            color: blueDBF3,
-                                                                          ),
-                                                                          child: Center(
-                                                                            child: Text(
-                                                                              (settlement.couponBookSaleCount?? 0).toStringAsFixed(2),
-                                                                              style: GoogleFonts.poppins(
-                                                                                color: blue2C3F,
-                                                                                fontWeight:
-                                                                                FontWeight.w600,
-                                                                                fontSize: 12,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ),
+
                                                                 TableCell(
                                                                   child: Container(
                                                                     alignment: Alignment.centerLeft,
@@ -1365,6 +1375,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                     ),
                                                                   ),
                                                                 ),
+
                                                                 TableCell(
                                                                   child: Container(
                                                                     alignment: Alignment.centerLeft,
@@ -1375,7 +1386,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: settlement.credit.toString(),
+                                                                              text: settlement.receivableAmount.toString(),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt500,
@@ -1437,7 +1448,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: settlement.receivableAmount.toString(),
+                                                                              text: settlement.credit.toString(),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt500,
