@@ -180,9 +180,9 @@ class CouponCustomersReport extends StatelessWidget {
                                           }),
                                           sizedBoxWT12,
                                           ExcelDownloadButton(onTap: () async {
-                                            if (!reportsPro.isDownloadingCustomerExcel) {
-                                              await reportsPro.downloadFilteredCustomerConsumptionAsExcelWeb(reportsPro.filterCouponCustomerList);
-                                            }
+                                            // if (!reportsPro.isDownloadingCustomerCsv) {
+                                              await reportsPro.downloadFilteredCustomerConsumptionAsCsvWeb(reportsPro.filterCouponCustomerList);
+                                            // }
                                           }),
                                         ],
                                       ),
