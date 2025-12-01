@@ -312,6 +312,7 @@ class StatsGrid extends StatelessWidget {
                     count: provider.depositReturnedCount.toString(),
                     amount: provider.depositReturnedAmount.toString(),
                     color: const Color(0xFFEFF6FF), // light background
+                    bottleCount: provider.totalDepositReturnBottles.toString(),
                   ),
                 ),
                 InkWell(
@@ -339,6 +340,7 @@ class StatsGrid extends StatelessWidget {
                     amount: provider.totalCouponBookSaleAmount.toString(),
                     icon: "assets/finantialManager/couponbooksale.png",
                     themeColor: Colors.black,
+                    payment: provider.totalCouponsFromData.toString(),
                   ),
                 ),
                 // InkWell(

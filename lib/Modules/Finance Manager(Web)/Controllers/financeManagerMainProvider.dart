@@ -4261,7 +4261,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   double totalSalesCouponAmount = 0;
   double? salesByCreditInfo = 0.0;
   int? salesByCreditCountInfo = 0;
-
+  int totalCouponsFromData = 0;
+  double totalDepositReturnBottles =0;
 
 
 
@@ -4300,6 +4301,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       totalSalesCouponCount = 0;
        totalCouponBookSaleAmount = 0;
        totalCouponBookSaleCount = 0;
+      totalDepositReturnBottles = 0;
 
       final results = await Future.wait([
         db
@@ -4472,6 +4474,111 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           excessCount += qty;
         }
       }
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          // .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+      for (var doc in depositReturnSnapshot.docs) {
+        final data = doc.data();
+
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          bottleCount = depositValue is int ? depositValue :
+          (depositValue is double ? depositValue.toInt() :
+          int.tryParse(depositValue.toString()) ?? 0);
+        } else {
+          var dsrValue = data["DSR_BOTTLES"];
+          bottleCount = dsrValue is int ? dsrValue :
+          (dsrValue is double ? dsrValue.toInt() :
+          int.tryParse(dsrValue.toString()) ?? 0);
+        }
+
+        totalDepositReturnBottles += 20.0 * bottleCount;
+      }
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          // .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+      final couponBookListSnapshot = await db
+          .collection("BILLS")
+          // .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          // .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+      print(totalCouponBookSaleAmount);
+      print(totalCouponBookSaleCount);
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponsFromData = 0;
+      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+
+      double totalAmountWithVat = 0.0;
+      if (couponBookListSnapshot.docs.isNotEmpty) {
+        for (var doc in couponBookListSnapshot.docs) {
+          final report = SalesReportModelForSe.fromMap(doc.data());
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
+          // Use couponAmountBook directly if available, otherwise calculate from couponData
+          double itemAmount = report.couponAmountBook;
+
+          if (itemAmount == 0 && report.couponData.isNotEmpty) {
+            // Fallback: calculate from couponData
+            final couponMap = Map<String, dynamic>.from(report.couponData);
+            double couponSubtotal = 0;
+            for (final entry in couponMap.entries) {
+              final couponData = Map<String, dynamic>.from(entry.value);
+              final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+              final price = (couponData['PRICE'] ?? 0).toDouble();
+              couponSubtotal += quantity * price;
+            }
+            itemAmount = couponSubtotal;
+          }
+
+          final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
+          final bool isExcluding = taxCategory == 'EXCLUDING';
+          final double vatAmount = report.vatAmount;
+
+          if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+            totalAmountWithVat += itemAmount + vatAmount;
+          } else {
+            totalAmountWithVat += itemAmount;
+          }
+        }
+      }
+
+      if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
+        totalCouponBookSaleAmount = totalAmountWithVat;
+      } else {
+        totalCouponBookSaleAmount =
+            couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+      }
+
 
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
@@ -4547,6 +4654,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = 0;
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
+      totalCouponsFromData = 0;
 
       final results = await Future.wait([
         db
@@ -4721,7 +4829,111 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           excessCount += qty;
         }
       }
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+      for (var doc in depositReturnSnapshot.docs) {
+        final data = doc.data();
 
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          bottleCount = depositValue is int ? depositValue :
+          (depositValue is double ? depositValue.toInt() :
+          int.tryParse(depositValue.toString()) ?? 0);
+        } else {
+          var dsrValue = data["DSR_BOTTLES"];
+          bottleCount = dsrValue is int ? dsrValue :
+          (dsrValue is double ? dsrValue.toInt() :
+          int.tryParse(dsrValue.toString()) ?? 0);
+        }
+
+        totalDepositReturnBottles += 20.0 * bottleCount;
+      }
+
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+      final couponBookListSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+      print(totalCouponBookSaleAmount);
+      print(totalCouponBookSaleCount);
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponsFromData = 0;
+      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+
+      double totalAmountWithVat = 0.0;
+      if (couponBookListSnapshot.docs.isNotEmpty) {
+        for (var doc in couponBookListSnapshot.docs) {
+          final report = SalesReportModelForSe.fromMap(doc.data());
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
+          // Use couponAmountBook directly if available, otherwise calculate from couponData
+          double itemAmount = report.couponAmountBook;
+
+          if (itemAmount == 0 && report.couponData.isNotEmpty) {
+            // Fallback: calculate from couponData
+            final couponMap = Map<String, dynamic>.from(report.couponData);
+            double couponSubtotal = 0;
+            for (final entry in couponMap.entries) {
+              final couponData = Map<String, dynamic>.from(entry.value);
+              final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+              final price = (couponData['PRICE'] ?? 0).toDouble();
+              couponSubtotal += quantity * price;
+            }
+            itemAmount = couponSubtotal;
+          }
+
+          final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
+          final bool isExcluding = taxCategory == 'EXCLUDING';
+          final double vatAmount = report.vatAmount;
+
+          if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+            totalAmountWithVat += itemAmount + vatAmount;
+          } else {
+            totalAmountWithVat += itemAmount;
+          }
+        }
+      }
+
+      if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
+        totalCouponBookSaleAmount = totalAmountWithVat;
+      } else {
+        totalCouponBookSaleAmount =
+            couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+      }
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
@@ -8771,30 +8983,91 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
 
   }
+  // List<SalesReportModelForSe> couponReportList = [];
+  List<SalesReportModelForSe> couponBookSaleReportList = [];
   fetchCouponSalesForBM(DateTime startDate, DateTime endDate,String regionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String? regionId = prefs.getString('regionId');
-    final snapshot = await db.collection("BILLS")
-        .where("STATUS", isEqualTo: "COMPLETED")
+    final countSnapshot = await db
+        .collection("BILLS")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("COUPON", isGreaterThan: 0)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    final amountSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .aggregate(sum('COUPON_AMOUNT'))
+        .get();
+
+    final listSnapshot = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
-    couponReportList.clear(); // clear old data
+    totalCouponBookSaleCount = countSnapshot.count ?? 0;
 
+    couponBookSaleReportList.clear();
+    couponBookSaleReportList = listSnapshot.docs
+        .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
+        .toList();
 
-    if (snapshot.docs.isNotEmpty) {
-      for (var element in snapshot.docs) {
-        Map<String, dynamic> map = element.data();
-        couponReportList.add(SalesReportModelForSe.fromMap(map));
+    couponBookSaleReportList.sort((a, b) => b.saleDate.compareTo(a.saleDate));
+
+    // Calculate VAT-inclusive total amount
+    double totalAmountWithVat = 0.0;
+    if (couponBookSaleReportList.isNotEmpty) {
+      for (final report in couponBookSaleReportList) {
+        // Use couponAmountBook directly if available, otherwise calculate from couponData
+        double itemAmount = report.couponAmountBook;
+
+        if (itemAmount == 0 && report.couponData.isNotEmpty) {
+          // Fallback: calculate from couponData
+          final couponMap = Map<String, dynamic>.from(report.couponData);
+          double couponSubtotal = 0;
+          for (final entry in couponMap.entries) {
+            final couponData = Map<String, dynamic>.from(entry.value);
+            final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+            final price = (couponData['PRICE'] ?? 0).toDouble();
+            couponSubtotal += quantity * price;
+          }
+          itemAmount = couponSubtotal;
+        }
+
+        final String taxCategory =
+        (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+            .toUpperCase();
+        final bool isExcluding = taxCategory == 'EXCLUDING';
+        final double vatAmount = report.vatAmount;
+
+        if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+          totalAmountWithVat += itemAmount + vatAmount;
+        } else {
+          totalAmountWithVat += itemAmount;
+        }
       }
-      notifyListeners();
-      print("ekjfewdlks");
-    } else {
-      print("No coupons found in this range.");
     }
+
+    // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
+    // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
+    if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
+      totalCouponBookSaleAmount = totalAmountWithVat;
+    } else {
+      // Fallback to aggregate (without VAT) when list is empty
+      totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+    }
+notifyListeners();
 
   }
   fetchCouponSalesForBMCash(DateTime startDate, DateTime endDate,String cashierId) async {
@@ -9094,8 +9367,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     // String? regionId = prefs.getString('regionId');
     final countSnapshot = await db
         .collection("BILLS")
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .count()
@@ -9103,10 +9377,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     totalCreditCount = countSnapshot.count ?? 0;
 
+    // 🔹 Fetch actual bills
     final billsSnapshot = await db
         .collection("BILLS")
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("REGION_ID", isEqualTo: regionId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .orderBy('ADDED_BY_DATE', descending: true)
@@ -9115,6 +9391,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
+      // 🔹 Parse GRAND_TOTAL safely
       final grandTotal = data["GRAND_TOTAL"];
       double grandTotalAmount = 0;
       if (grandTotal is int) {
@@ -9127,6 +9404,96 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       totalSalesByCreditAmount += grandTotalAmount;
 
+      // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
+      List<Map<String, dynamic>> productsList = [];
+      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (fiveGallon > 0) {
+          productsList.add({
+            'productName': 'Water',
+            'category': 'Water',
+            'price': data['CUSTOMER_PRICE'] ?? 6.5,
+            'qty': fiveGallon.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
+      if (data.containsKey("FOC_BOTTLES")) {
+
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+
+        if (foc > 0) {
+
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category':"FOC Bottle",
+            'price':0.0,
+            'qty': foc,
+            'agreementType': '',
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+      if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
+        final Map<String, dynamic> productsMap =
+        (data["PRODUCTS"] is Map<String, dynamic>)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            double productPrice = (product["PRICE"] ?? 0).toDouble();
+            String plan = product["PLAN"] ?? "";
+
+            if (plan.toLowerCase() == "facility") {
+              productPrice = 0.0;
+            }
+            productsList.add({
+              'productName': product["NAME"] ?? "",
+              'category': product["CATEGORY"] ?? "",
+              'price': productPrice,
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+
+      if (data.containsKey("COUPON_DATA") && data["COUPON_DATA"] is Map) {
+        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        couponMap.forEach((key, value) {
+          if (value is Map) {
+            final coupon = Map<String, dynamic>.from(value);
+
+            productsList.add({
+              'productName': coupon["NAME"] ?? key,
+              'category': "Coupon",
+              'price': (coupon["PRICE"] ?? 0).toDouble(),
+              'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "",
+              'plan': "",
+              'productId': coupon["COUPON_ID"] ?? "",
+              'returnProductId': "",
+              'imageUrl': coupon["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+
+      // 🔹 Add record to list
       customersCreditList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -9134,7 +9501,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
-        'time': data["ADDED_BY_DATE"].toDate(),
+        'time': data["ADDED_BY_DATE"] is Timestamp
+            ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
+            : null,
+        'products': productsList, // ✅ Added full products list
       });
     }
 

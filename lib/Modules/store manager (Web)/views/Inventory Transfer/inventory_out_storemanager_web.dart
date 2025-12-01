@@ -88,7 +88,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
           children: [
             // Show Bottles based on selectedUnit
             if (value6.selectedUnit == "Production Unit DXB" ||
-                value6.selectedUnit == "Production Unit AUH") ...[
+                value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") ...[
               BottleInputWidget(
                 controller: value6.filledFiveGallonBottle,
                 backgroundColor: redD0CA,
@@ -262,7 +262,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
                     // Check fields based on selectedUnit
                     if (value6.selectedUnit == "Production Unit DXB" ||
-                        value6.selectedUnit == "Production Unit AUH") {
+                        value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
                           value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
