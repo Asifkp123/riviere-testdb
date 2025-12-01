@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -398,6 +399,7 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
         controller.text = _controller?.text ?? '';
 
         return TextField(
+
           controller: controller,
           focusNode: focusNode,
           onChanged:widget.onChanged,
@@ -408,6 +410,9 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
                 fontSize: 12.04,
                 color: const Color(0xff111111),
               ),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z ]')),
+          ],
           decoration: InputDecoration(
 
             suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded,),
