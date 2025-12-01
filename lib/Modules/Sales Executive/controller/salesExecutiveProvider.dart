@@ -6898,6 +6898,150 @@ loadSalesReport(bool value){
     approveFilterStockTransferList = [...approveStockTransferList];
     notifyListeners();
   }
+  List<StockTransferModel> rejectedStockTransferList = [];
+  List<StockTransferModel> rejectedFilterStockTransferList = [];
+
+  Future<void> fetchRejectedStockTransfer(
+      String inputUserId, DateTime startDate, DateTime endDate) async {
+
+    print(' FJNRJKNRJKNRF ');
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    String? regionId = prefs.getString('regionId');
+
+    if (userId == null || regionId == null) {
+      print("User ID or Region ID is missing.");
+      return;
+    }
+    print("Region ID issss . $regionId");
+    rejectedStockTransferList.clear();
+    rejectedFilterStockTransferList.clear();
+
+    Timestamp startTimestamp = Timestamp.fromDate(startDate);
+    DateTime adjustedEndDate =
+    DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+    Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
+
+    // Fetch rejected by user
+    final rejectedBySnapshot = await db
+        .collection("STOCK_TRANSFER")
+        .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("REJECTED_BY_ID", isEqualTo: userId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startTimestamp)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endTimestamp)
+        .orderBy("ADDED_DATE", descending: true)
+        .get();
+
+    // Fetch added by user (but rejected later)
+    final addedBySnapshot = await db
+        .collection("STOCK_TRANSFER")
+        .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("REJECTED_BY_ID", isEqualTo: userId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startTimestamp)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endTimestamp)
+        .orderBy("ADDED_DATE", descending: true)
+        .get();
+
+    final processedIds = <String>{};
+
+    void processDocuments(QuerySnapshot snapshot) {
+      for (var element in snapshot.docs) {
+        if (processedIds.contains(element.id)) continue;
+        processedIds.add(element.id);
+
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+        // OTHER_PRODUCTS
+        List<OtherProductModel> loadedProducts = [];
+        if (map.containsKey('OTHER_PRODUCTS')) {
+          for (var product in map['OTHER_PRODUCTS']) {
+            loadedProducts.add(OtherProductModel(
+              product['productId'] ?? "",
+              product['productName'] ?? "",
+              product['productCategory'] ?? "",
+              product['quantity'] ?? 0,
+              product['transferId'] ?? "",
+              product['transferType'] ?? "",
+            ));
+          }
+        }
+
+        // ADDED_DATE
+        DateTime addedDate = DateTime.now();
+        try {
+          if (map['ADDED_DATE'] is Timestamp) {
+            addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_DATE'] is String && map['ADDED_DATE'].isNotEmpty) {
+            addedDate = DateTime.parse(map['ADDED_DATE']);
+          }
+        } catch (_) {}
+
+        // REJECTED_DATE
+        DateTime rejectedDate = DateTime.now();
+        try {
+          if (map['REJECTED_DATE'] is Timestamp) {
+            rejectedDate = (map['REJECTED_DATE'] as Timestamp).toDate();
+          } else if (map['REJECTED_DATE'] is String && map['REJECTED_DATE'].isNotEmpty) {
+            rejectedDate = DateTime.parse(map['REJECTED_DATE']);
+          }
+        } catch (_) {}
+
+        // ROUTE_NUMBER
+        List<String> routeNumbers = [];
+        if (map["ROUTE_NUMBER"] != null) {
+          if (map["ROUTE_NUMBER"] is List) {
+            routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+          } else {
+            routeNumbers = [map["ROUTE_NUMBER"].toString()];
+          }
+        }
+
+        // ROUTE_ID
+        List<dynamic> routeId = [];
+        if (map["ROUTE_ID"] != null) {
+          if (map["ROUTE_ID"] is List) {
+            routeId = List<String>.from(map["ROUTE_ID"]);
+          } else {
+            routeId = [map["ROUTE_ID"].toString()];
+          }
+        }
+
+        rejectedStockTransferList.add(StockTransferModel(
+          element.id,
+          map["ADDED_BY"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["TRANSFER_ID"] ?? "",
+          map["UNIT_NAME"] ?? "",
+          map["ADDED_BY_TYPE"] ?? "",
+          map["REGION_NAME"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+          routeNumbers,
+          routeId,
+          map["TRANSFER_STATUS"] ?? "",
+          map["TRANSFER_TYPE"] ?? "",
+          map["TRANSFER_TO"] ?? "",
+          map["SALES_EXECUTIVE_NAME"] ?? "",
+          map["TRANSFER_TO_EXECUTIVE_ID"] ?? "",
+          map["TRANSFER_TO_ROUTE_ID"] ?? "",
+          map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+          map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+          map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+          addedDate,
+          rejectedDate,
+          loadedProducts,
+        ));
+      }
+    }
+
+    processDocuments(rejectedBySnapshot);
+    processDocuments(addedBySnapshot);
+
+    rejectedFilterStockTransferList = [...rejectedStockTransferList];
+    notifyListeners();
+  }
 
 
   void filterPendingStockList(String fromWhere) {
@@ -7083,6 +7227,57 @@ loadSalesReport(bool value){
     } catch (e) {
       print("Error in stockTransferApprove: $e");
     }
+  }
+
+
+  bool isRejected = false;
+  Future rejectTransfer(StockTransferModel item,BuildContext context) async {
+    isRejected = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+
+    print('${item.routeId} is RouteID , ${item.docId} ID $userId $userName');
+
+    await db.collection("STOCK_TRANSFER").doc(item.docId).set({
+      'REJECTED_BY_ID': userId,
+      'REJECTED_BY_NAME': userName,
+      'REJECTED_DATE': DateTime.now(),
+      'REJECTED_USER_TYPE': 'Sales Executive',
+      'TRANSFER_STATUS': "Rejected"
+    }, SetOptions(merge: true));
+
+    await db.collection("STOCKS").doc(item.transferToExecutiveId).
+    collection("STOCK_TRANSFER").doc(item.docId)
+        .set({
+      'REJECTED_BY_ID': userId,
+      'REJECTED_BY_NAME': userName,
+      'REJECTED_DATE': DateTime.now(),
+      'REJECTED_USER_TYPE': 'Sales Executive',
+      'TRANSFER_STATUS': "Rejected"
+    }, SetOptions(merge: true));
+
+    int index=filterStockTransferList.indexWhere((e)=>e.docId==item.docId);
+    if(index!=-1){
+      filterStockTransferList.removeAt(index);
+    }
+
+    item.transferStatus = "Rejected";
+    isRejected = false;
+    notifyListeners();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Center(child: Text("Rejected Successfully")),
+        backgroundColor: Colors.red,
+      ),
+    );
+    Navigator.pop(context);
+
+    await fetchStockTransfer();
+
+
   }
 
 
