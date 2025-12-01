@@ -1306,6 +1306,7 @@ class CashierProvider with ChangeNotifier {
   int totalCouponsFromData = 0;
   double totalLostAmount =0;
   double totalDepositReturnBottles = 0;
+  double returnTotal = 0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -1344,6 +1345,7 @@ class CashierProvider with ChangeNotifier {
       depositReturnedCount = 0;
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
+      returnTotal = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -1539,6 +1541,24 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_COUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -1606,7 +1626,10 @@ class CashierProvider with ChangeNotifier {
       totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
        totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
-      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount;
+      returnTotal= results[21].getSum('RETURN_AMOUNT') ?? 0;
+      print('${returnTotal} mkmknkref ');
+      print('${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
+      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
 
 
@@ -1735,7 +1758,7 @@ class CashierProvider with ChangeNotifier {
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
       print(
-          '${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount');
+          '${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
