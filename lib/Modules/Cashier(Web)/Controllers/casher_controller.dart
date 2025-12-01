@@ -8245,7 +8245,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay,
-      DateTime endOfDay, String regionID, String from) async {
+      DateTime endOfDay, String regionID, String from)
+  async {
     try {
       couponLeafWiseReportMap.clear();
 
