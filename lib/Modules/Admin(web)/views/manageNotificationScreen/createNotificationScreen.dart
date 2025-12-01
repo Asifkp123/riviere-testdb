@@ -93,13 +93,12 @@ class _LeftSection extends StatelessWidget {
   static Widget _buildJobRoleDropdown() {
     return Consumer<AdminProvider>(
       builder: (context, adminProvider, child) {
-        List<String> jobRoles =
+        final allJobRoles =
         adminProvider.jobRollModelList.map((e) => e.jobRollTitle).toList();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ---- LABEL ----
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -109,46 +108,118 @@ class _LeftSection extends StatelessWidget {
             ),
             sizedBoxHT5,
 
-            // ---- CONTAINER ----
-            Container(
-              height: 50,
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(10),
-              ),
+            // EXACT SAME UI AS ROUTE DROPDOWN
+            GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    // Local copy for selection
+                    List<String> tempSelected =
+                    List.from(adminProvider.selectedJobRoleNotification);
 
-              child: MultiSelectDialogField(
-                items: jobRoles.map((role) => MultiSelectItem(role, role)).toList(),
+                    bool isSelectAll =
+                        tempSelected.length == allJobRoles.length;
 
-                initialValue: adminProvider.selectedJobRoleNotification,
+                    return StatefulBuilder(
+                      builder: (context, setState) {
+                        return AlertDialog(
+                          title: Text("Select Job Roles"),
+                          content: Container(
+                            width: MediaQuery.of(context).size.width * 0.25,
+                            height: MediaQuery.of(context).size.height * 0.4,
+                            child: Column(
+                              children: [
+                                // ---------------- SELECT ALL ----------------
+                                CheckboxListTile(
+                                  controlAffinity:
+                                  ListTileControlAffinity.leading,
+                                  title: Text("Select All"),
+                                  value: isSelectAll,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        tempSelected = List.from(allJobRoles);
+                                      } else {
+                                        tempSelected.clear();
+                                      }
+                                      isSelectAll =
+                                          tempSelected.length == allJobRoles.length;
+                                    });
+                                  },
+                                ),
 
-                title: Text("Select Job Roles"),
+                                Divider(),
 
-                buttonText: Text(
-                  adminProvider.selectedJobRoleNotification.isNotEmpty
-                      ? adminProvider.selectedJobRoleNotification.join(", ")
-                      : "Select Job Roles",
-                  style: TextStyle(color: Colors.black),
-                  overflow: TextOverflow.ellipsis,
+                                // ---------------- JOB ROLE CHECKBOXES ----------------
+                                Expanded(
+                                  child: ListView(
+                                    children: allJobRoles.map((role) {
+                                      return CheckboxListTile(
+                                        controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                        title: Text(role),
+                                        value: tempSelected.contains(role),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            if (val == true) {
+                                              tempSelected.add(role);
+                                            } else {
+                                              tempSelected.remove(role);
+                                            }
+                                            isSelectAll = tempSelected.length ==
+                                                allJobRoles.length;
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              child: Text("Cancel"),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            TextButton(
+                              child: Text("OK"),
+                              onPressed: () {
+                                adminProvider.setAllJobRoles(tempSelected);
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+
+              // ---------- BUTTON UI (SAME AS ROUTE DROPDOWN) ----------
+              child: Container(
+                height: 50,
+                margin: EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
                 ),
-
-                chipDisplay: MultiSelectChipDisplay.none(),
-
-                onConfirm: (values) {
-                  adminProvider.setAllJobRoles(
-                    values.cast<String>(),
-                  );
-                },
-
-                buttonIcon: Icon(
-                  Icons.keyboard_arrow_down_sharp,
-                  color: Colors.black,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        adminProvider.selectedJobRoleNotification.isEmpty
+                            ? "Select Job Roles"
+                            : adminProvider.selectedJobRoleNotification.join(", "),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.keyboard_arrow_down),
+                  ],
                 ),
-
-                dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                dialogHeight: MediaQuery.of(context).size.height * 0.4,
               ),
             ),
           ],
@@ -156,6 +227,7 @@ class _LeftSection extends StatelessWidget {
       },
     );
   }
+
 
 
 
