@@ -47,6 +47,8 @@ class CouponSaleForCashier extends StatelessWidget {
                                     dashPro.backSale();
                                   }else if(fromWhere=="BM"){
                                     back(context);
+                                  }else if(fromWhere=="sale"){
+                                    back(context);
                                   }
                                   else{
                                     // hcDPro.backToPreviousScreen();
@@ -600,6 +602,23 @@ class CouponSaleForCashier extends StatelessWidget {
               );
             },
           ):
+              fromWhere == "sale"?
+              Consumer<CashierProvider>(
+                  builder: (context21,cashierPro,child) {
+                    print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());
+                    print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
+                        _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
+                        _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(0)}', 'Price'),
+                        _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
+                        // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                      ],
+                    );
+                  }
+              ):
                 Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());

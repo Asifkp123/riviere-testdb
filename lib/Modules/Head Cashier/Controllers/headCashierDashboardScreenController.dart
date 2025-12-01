@@ -448,6 +448,87 @@ String regionId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
+  Future fetchHeadCashierRoutesByRegionForCash(String region) async {
+    print(' RFNRFNRUF ');
+
+    print(region.toString() + "region ,region");
+    if (region.toString().isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: region.toString())
+          .get();
+
+      routeList.clear();
+      routeSettlementList.clear();
+      filterrouteSettlementList.clear();
+
+      totalRouteCount = querySnapshot.docs.length;
+      completedCount = 0;
+      pendingCount = 0;
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        String region = data["REGION_NAME"] ?? "";
+        DateTime addedDate = data['ADDED_DATE'] is Timestamp
+            ? (data['ADDED_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        String salesmanName = '';
+        double creditAmount = 0;
+        String cashierName = '';
+        double cashReceived = 0;
+
+        final cashSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
+            .get();
+
+        if (cashSnap.docs.isNotEmpty) {
+          final cashData = cashSnap.docs.first.data();
+          creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
+          cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+          salesmanName = cashData['STAFF_NAME'] ?? "";
+          cashierName = cashData['CASHIER'] ?? "";
+
+          if (creditAmount > 0) {
+            pendingCount++;
+          } else {
+            completedCount++;
+          }
+        } else {
+          pendingCount++;
+        }
+
+        routeSettlementList.add(RouteSettlement(
+          routeNo: routeNo,
+          salesmanName: salesmanName,
+          regionName: region,
+          creditAmount: creditAmount,
+          cashReceived: cashReceived,
+          cashierName: cashierName,
+          addedDate: addedDate,
+        ));
+
+        routeList.add(routeNo);
+      }
+
+      filterrouteSettlementList = List.from(routeSettlementList);
+
+      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+
+      selectedActivityRoute.value = null;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route details for region $region.toString(): $e");
+    }
+  }
   int totalExecutiveCount = 0;
   int executiveClosedCount = 0;
   int executivePendingCount = 0;
@@ -459,6 +540,90 @@ String regionId="";
 
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
+
+    if (region.toString().isEmpty) {
+      isExecutiveLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final executiveQuery = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION", isEqualTo: region.toString())
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      totalExecutiveCount = executiveQuery.docs.length;
+
+      if (totalExecutiveCount == 0) {
+        executiveClosedCount = 0;
+        executivePendingCount = 0;
+        isExecutiveLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      List<String> staffIds = executiveQuery.docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)["STAFF_ID"] as String? ?? "")
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<Future<QuerySnapshot>> settlementQueries = [];
+
+      for (int i = 0; i < staffIds.length; i += 10) {
+        int end = (i + 10 < staffIds.length) ? i + 10 : staffIds.length;
+        List<String> batch = staffIds.sublist(i, end);
+
+        settlementQueries.add(
+            db.collection("CASHIER_SETTLEMENT")
+                .where("STAFF_ID", whereIn: batch)
+                .where("REGION", isEqualTo: region.toString())
+                .get()
+        );
+      }
+      final settlementResults = await Future.wait(settlementQueries);
+
+      Map<String, Map<String, dynamic>> settlementMap = {};
+      for (var queryResult in settlementResults) {
+        for (var doc in queryResult.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          String staffId = data["STAFF_ID"] ?? "";
+          if (staffId.isNotEmpty) {
+            settlementMap[staffId] = data;
+          }
+        }
+      }
+
+      executiveClosedCount = 0;
+      executivePendingCount = 0;
+
+      for (String staffId in staffIds) {
+        if (settlementMap.containsKey(staffId)) {
+          var settlement = settlementMap[staffId]!;
+          String status = settlement["STATUS"] ?? "";
+          double pendingAmount = _toDouble(settlement["PENDING_AMOUNT"]);
+
+          if (status == "Closed" || pendingAmount == 0) {
+            executiveClosedCount++;
+          } else {
+            executivePendingCount++;
+          }
+        } else {
+          executivePendingCount++;
+        }
+      }
+
+    } catch (e) {
+      print("Error fetching executive details: $e");
+    } finally {
+      isExecutiveLoading = false;
+      notifyListeners();
+    }
+  }
+  Future fetchExecutiveDetailsByRegionForCash(String region) async {
+    isExecutiveLoading = true;
+    notifyListeners();
 
     if (region.toString().isEmpty) {
       isExecutiveLoading = false;
@@ -575,12 +740,82 @@ String regionId="";
     }
   }
 
+  Future<void> fetchSettlementCountForDateForCash(
+      DateTime startDate,
+      DateTime endDate,String regionId )
+  async {
+    try {
+      final result = await fetchSettlementCountsByRegionAndDateForCash(
+        startDate: startDate,
+        endDate: endDate,region: regionId
+
+      );
+
+      _completedSettlementCount = result['settlementCount']!;
+      _pendingSettlementCount = result['pendingSettlementCount']!;
+
+      print("Updated completedSettlementCount: $_completedSettlementCount");
+      print("Updated pendingSettlementCount: $_pendingSettlementCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in fetchSettlementCountForDate: $e");
+      _completedSettlementCount = 0;
+      _pendingSettlementCount = 0;
+      notifyListeners();
+    }
+  }
+
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
+    if (region == null || region.isEmpty) {
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("CASHIER_SETTLEMENT")
+          .where("REGION", isEqualTo: region)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+      final uniqueRouteNumbers = <dynamic>{};
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeField = data['ROUTE_NUMBER'];
+        if (routeField != null) {
+          if (routeField is List) {
+            uniqueRouteNumbers.addAll(routeField);
+          } else {
+            uniqueRouteNumbers.add(routeField);
+          }
+        }
+      }
+
+      int settlementCount = uniqueRouteNumbers.length;
+      int pendingSettlementCount = totalRouteCount - settlementCount;
+      return {
+        'settlementCount': settlementCount,
+        'pendingSettlementCount': pendingSettlementCount,
+      };
+    } catch (e) {
+      print("Error fetching settlement counts for region $region: $e");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+  }
+
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
+    required DateTime startDate,
+    required DateTime endDate,required String region,
+  })
+  async {
+
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }

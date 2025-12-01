@@ -8759,7 +8759,8 @@ loadingNotification(bool value) {
     notificationsList.clear();
     final snapshot = await db
         .collection("NOTIFICATIONS")
-        .where("NOTIFICATION_REGION_ID", arrayContains: regionId).where("NOTIFICATION_JOB_ROLE",isEqualTo: "Salesman")
+        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .where("NOTIFICATION_JOB_ROLE",arrayContains: "Salesman")
         .get();
     if (snapshot.docs.isNotEmpty) {
       notificationsList.clear();
@@ -8790,6 +8791,7 @@ loadingNotification(bool value) {
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
         }
+        if (!regionIds.contains(regionId)) continue;
 
         List<dynamic> viewedBy = [];
         if (map["VIEWED_BY"] is List) {
@@ -8833,8 +8835,8 @@ loadingNotification(bool value) {
       ) {
     return db
         .collection("NOTIFICATIONS")
-        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
-        .where("NOTIFICATION_JOB_ROLE", isEqualTo: "Salesman")
+        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
         .snapshots()
         .map((snapshot) {
       int count = 0;
@@ -8842,7 +8844,13 @@ loadingNotification(bool value) {
       for (var doc in snapshot.docs) {
         final data = doc.data();
         List<String> routes = [];
-
+        List<dynamic> regionIds = [];
+        if (data["NOTIFICATION_REGION_ID"] is List) {
+          regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"]);
+        } else if (data["NOTIFICATION_REGION_ID"] != null) {
+          regionIds = [data["NOTIFICATION_REGION_ID"].toString()];
+        }
+        if (!regionIds.contains(regionId)) continue;
         if (data["NOTIFICATION_ROUTES"] is List) {
           routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
         } else if (data["NOTIFICATION_ROUTES"] != null) {

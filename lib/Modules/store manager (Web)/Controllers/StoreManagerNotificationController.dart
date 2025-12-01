@@ -157,7 +157,7 @@ Future<Stream<int>> listenNotificationCount() async {
       final snapshot = await FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
           .where('NOTIFICATION_ADDED_BY', isEqualTo: 'ADMIN')
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Store Manager')
+          // .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Store Manager')
           .where('NOTIFICATION_REGION_ID', arrayContains: savedRegionId)
           .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
           .get();

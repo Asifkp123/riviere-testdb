@@ -85,22 +85,22 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       PhoneOrdersHomeForAdmin(),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
-      CouponsScreen(),
+      // CouponsScreen(),
       ProductScreen(
         addedBy: widget.addedByName,
         addedByid: widget.addedById,
         addedBynum: widget.addedByPhone,
       ),
       ManageNotificationsScreen(),
-      OffersScreen(),
-      SubscriptionPrizeScreen(),
+      // OffersScreen(),
+      // SubscriptionPrizeScreen(),
       CustomerScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
       ComplaintCategoryScreen(addedBy: widget.addedByName,), //11
 
-      ComingSoonScreen(),
-      ComingSoonScreen(),
+      // ComingSoonScreen(),
+      // ComingSoonScreen(),
       // ComingSoonScreen(),
       ///commented for future
       // RefferalScreen(),
@@ -119,8 +119,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
        addSupplierScreen(),
       // ComingSoonScreen(),
-      ComingSoonScreen(),
-      BannersScreen(),
+      // ComingSoonScreen(),
+      // BannersScreen(),
 
       // Dsrclearanceforadmin(),
       // BulkChangeScreen(),
@@ -227,7 +227,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sidebarProvider.selectedIndex == 10
+                sidebarProvider.selectedIndex == 7
                     ? IconSidebarForAdmin()
                     : SidebarForAdmin(adminName: widget.addedByName),
                 sizedBoxWT10,
