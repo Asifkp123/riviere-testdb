@@ -394,16 +394,10 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
         widget.onSelected(selection);
       },
       fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
-        // ⚠️ DO NOT override your _controller reference with Flutter’s controller
-        // Instead, sync text manually
-        controller.text = _controller?.text ?? '';
-
         return TextField(
-
-          controller: controller,
+          controller: controller,   // ← use the real controller
           focusNode: focusNode,
-          onChanged:widget.onChanged,
-
+          onChanged: widget.onChanged,
           style: widget.textStyle ??
               GoogleFonts.poppins(
                 fontWeight: FontWeight.w400,
@@ -411,17 +405,20 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
                 color: const Color(0xff111111),
               ),
           inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z ]')),
+            LengthLimitingTextInputFormatter(30),
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z ]+')),
           ],
           decoration: InputDecoration(
-
-            suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded,),
-            suffixIconConstraints: const BoxConstraints(minWidth: 30,minHeight: 24),
+            suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+            suffixIconConstraints:
+            const BoxConstraints(minWidth: 30, minHeight: 24),
             contentPadding:
             const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             hintText: widget.hintText,
             hintStyle: GoogleFonts.poppins(
-                fontSize: 12.04, fontWeight: FontWeight.w400, color: black1111),
+                fontSize: 12.04,
+                fontWeight: FontWeight.w400,
+                color: black1111),
             filled: true,
             fillColor: Colors.white,
             enabledBorder: OutlineInputBorder(
@@ -435,6 +432,7 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
           ),
         );
       },
+
       optionsViewBuilder: (context, onSelected, options) => Align(
         alignment: Alignment.topLeft,
         child: Material(
