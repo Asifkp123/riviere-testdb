@@ -33,8 +33,7 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
-            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
-                provider.shortageAmount) - provider.depositReturnedAmount.abs();
+            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
