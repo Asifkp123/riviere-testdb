@@ -14,8 +14,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
-import '../homeScreen/view/informationScreen/information_Screen.dart';
+import 'RejectedStockTransfersScreen.dart';
 
 class StockTransferScreen extends StatelessWidget {
   String addedById;
@@ -135,6 +134,43 @@ class StockTransferScreen extends StatelessWidget {
                           ),
                       ],
                     ),
+                    sizedBoxWT20,
+                    Column(
+                      children: [
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context,salesExPro,chiild) {
+                            return InkWell(
+                              child: Text_Widget(
+                                text: 'Rejected',
+                                fontSize: value.currentStockTransferTab == 'Rejected'
+                                    ? font22
+                                    : font14,
+                                fontweight: wt500,
+                              ),
+                              onTap: () {
+                                DateTime day=DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                salesExPro.setStockTransferDate(day);
+                                salesExPro.fetchRejectedStockTransfer(addedById,firstDate,endDate);
+                                value.updateStockTransferTab('Rejected');
+
+                                // OPTIONAL: if you want to fetch rejected list
+                                // Provider.of<SalesExecutiveProvider>(context, listen: false)
+                                //     .fetchRejectedStockTransfer(addedById);
+                              },
+                            );
+                          }
+                        ),
+                        if (value.currentStockTransferTab == 'Rejected')
+                          Container(
+                            margin: const EdgeInsets.only(top: 4),
+                            height: 3,
+                            width: 90,
+                            color: blue8ED0,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               );
@@ -142,8 +178,10 @@ class StockTransferScreen extends StatelessWidget {
             sizedBoxHT20,
             Consumer<MainProvider>(builder: (context56, value, child) {
               return value.currentStockTransferTab == 'Pending'
-                  ? StockTransferPending_Screen(regionId:regionId,region:region,)
-                  :StockTransferApproved_Screen(regionId:regionId,userId:addedById,);
+                  ? StockTransferPending_Screen(regionId:regionId,region:region,):
+              value.currentStockTransferTab == 'Approved'?
+                  StockTransferApproved_Screen(regionId:regionId,userId:addedById,):
+              RejectedStock(regionId:regionId,userId:addedById,);
             }),
           ],
         ),

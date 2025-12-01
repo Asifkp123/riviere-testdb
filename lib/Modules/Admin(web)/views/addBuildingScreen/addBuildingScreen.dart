@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
@@ -153,6 +154,7 @@ class AddBuildingScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+
                   SizedBox(
                     width: width/7.5,
                     child: Consumer<AdminProvider>(
@@ -160,30 +162,32 @@ class AddBuildingScreen extends StatelessWidget {
                       return SizedBox(
                         width: width/7.5,
                         child: Consumer<AdminProvider>(
-                          builder: (context1, rValue, child) {
-                            final routes = rValue
-                                .getRouteNumbers(
-                                    context1, rValue.selectedRegions)
-                                .toSet()
-                                .toList();
-                            return CustomDropdown(
-                              title: "",
-                              hintText: "Select Routes",
-                              options: routes,
+                          builder: (context1, adminProvider, child) {
+                            // final routes = rValue
+                            //     .getRouteNumbers(
+                            //         context1, rValue.selectedRegions)
+                            //     .toSet()
+                            //     .toList();
+                            return  CustomDropdownButton(
+                              width: width/7.5,
+                              key: ValueKey(adminProvider
+                                  .selectedRegions),
+                              initialValue: adminProvider.selectedBuildRoute,
+                              onChanged: (v) => adminProvider
+                                  .setSelectedBuildRoute(
+                                  v ?? 'Route'),
+                              hintText:"Select Routes",
+                              options: adminProvider.getRouteNumbers(
+                                  context,
+                                  adminProvider
+                                      .selectedRegions),
                               onSelected: (String? selection) {
                                 if (selection != null) {
-                                  print("Selected Route: $selection");
-                                  rValue.setSelectedBuildRoutes(selection);
+                                  adminProvider
+                                      .setSelectedBuildRoutes(
+                                      selection);
                                 }
                               },
-                              borderRadius: 30,
-                              borderColor: grey9B9B,
-                              showShadow: true,
-                              showTitle: false,
-                              value: rValue.selectedBuildRoute.isEmpty
-                                  ? null
-                                  : rValue
-                                      .selectedBuildRoute, // Set to null if no route is selected
                             );
                           },
                         ),
