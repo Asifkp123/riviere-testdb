@@ -1550,9 +1550,9 @@ if(addedType=="Continue"){
     }
     /// add new suppliers
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
-    if(!containsCurrentSuppliers){
-      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
-    }
+    // if(!containsCurrentSuppliers){
+    //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    // }
     enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
@@ -1920,9 +1920,9 @@ if(fromWhere == "NEW"){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
-    if(!containsCurrentSuppliers){
-      addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
-    }
+    // if(!containsCurrentSuppliers){
+    //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+    // }
 
     if(addedType=="Continue"){
       print("entered to from continue .. ");
@@ -2112,9 +2112,9 @@ if(fromWhere == "NEW"){
     }
     if(enquiryCustomerCurrentSupplierCt.text.isNotEmpty){
       bool containsCurrentSuppliers = filteredCurrentSupplierList.any((location) => location.supplierId == enquiryCustomerCurrentSupplierIdCt.text,);
-      if(!containsCurrentSuppliers){
-        addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
-      }
+      // if(!containsCurrentSuppliers){
+      //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
+      // }
     }
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
@@ -4270,27 +4270,28 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
 
 }
 /// add new supplier
-  addNewCurrentSupplierName(String route,String region,String regionId,String userId,String userName,String userPhone) async {
-    HashMap<String, Object> addMap = HashMap();
-    String key = DateTime.now().millisecondsSinceEpoch.toString();
-    enquiryCustomerCurrentSupplierIdCt.text=key;
-    currentSupplierList.add(SupplierModel(key,enquiryCustomerCurrentSupplierCt.text));
-    filteredCurrentSupplierList = List.from(currentSupplierList);
-    final userData = await getUserData();
-    addMap["ADDED_BY"] =userName;
-    addMap["ADDED_BY_NAME"] =userName;
-    addMap["ADDED_BY_PHONE"] =userPhone;
-    addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
-    addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
-    addMap["ADDED_DATE"] =DateTime.now();
-    addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
-    addMap["SUPPLIER_NAME"] =enquiryCustomerCurrentSupplierCt.text;
-    addMap["SUPPLIER_ID"] =enquiryCustomerCurrentSupplierIdCt.text;
-    addMap["REGION"] =region;
-    addMap["REGION_ID"] =regionId;
-    await db.collection("SUPPLIERS").doc("CS$key").set(addMap);
-
-  }
+  ///don't remove
+//   addNewCurrentSupplierName(String route,String region,String regionId,String userId,String userName,String userPhone) async {
+//     HashMap<String, Object> addMap = HashMap();
+//     String key = DateTime.now().millisecondsSinceEpoch.toString();
+//     enquiryCustomerCurrentSupplierIdCt.text=key;
+//     currentSupplierList.add(SupplierModel(key,enquiryCustomerCurrentSupplierCt.text));
+//     filteredCurrentSupplierList = List.from(currentSupplierList);
+//     final userData = await getUserData();
+//     addMap["ADDED_BY"] =userName;
+//     addMap["ADDED_BY_NAME"] =userName;
+//     addMap["ADDED_BY_PHONE"] =userPhone;
+//     addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
+//     addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+//     addMap["ADDED_DATE"] =DateTime.now();
+//     addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+//     addMap["SUPPLIER_NAME"] =enquiryCustomerCurrentSupplierCt.text;
+//     addMap["SUPPLIER_ID"] =enquiryCustomerCurrentSupplierIdCt.text;
+//     addMap["REGION"] =region;
+//     addMap["REGION_ID"] =regionId;
+//     await db.collection("SUPPLIERS").doc("CS$key").set(addMap);
+//
+//   }
 
 
 /// set location

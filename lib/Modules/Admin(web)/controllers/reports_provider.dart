@@ -598,95 +598,146 @@ TextEditingController quantityController=TextEditingController();
     isUsingCouponCustomerAlgolia = false;
     notifyListeners();
   }
+  bool isDownloadingCustomerExcel = false;
+
+
   Future<void> downloadFilteredCustomerConsumptionAsExcelWeb(
       List<CouponCustomersModel> filterCouponCustomerList,
       ) async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Sheet1'];
-
-    // 🧾 Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Customer Consumption Report';
-
-    // 📅 Date (Optional, if you want a date range)
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
-
-    // 🏷️ Headers
-    final headingsForCustomerConsumption = [
-      "SL",
-      'Region',
-      'Route',
-      'Coupon Name',
-      'Total Coupon Books',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Service Day',
-      'DSR Bottles',
-    ];
-
-    for (var i = 0; i < headingsForCustomerConsumption.length; i++) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headingsForCustomerConsumption[i];
-
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .cellStyle = CellStyle(
-        bold: true,
-        horizontalAlign: HorizontalAlign.Center,
-        backgroundColorHex: "#D9D9D9",
-      );
-
-      sheet.setColAutoFit(i);
+    // ⚠️ PREVENT DOUBLE EXECUTION
+    if (isDownloadingCustomerExcel) {
+      debugPrint('⚠️ Already downloading, ignoring duplicate call');
+      return;
     }
 
-    // 📊 Fill Data
-    var row = 4;
-    var serial = 1;
+    isDownloadingCustomerExcel = true;
+    debugPrint('🔍 Download started - ${DateTime.now()}');
 
-    for (var customer in filterCouponCustomerList) {
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = customer.regionName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = customer.route;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = customer.couponName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = customer.totalCouponBooks.toString();
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = customer.customerCategory;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = customer.customerName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = customer.customerId;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = customer.customerPhone;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = customer.deliveryDay;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = customer.dsrBottles.toString();
-
-      row++;
-      serial++;
-    }
-
-    // 💾 Save and Download
     try {
+      // Create excel instance
+      final excel = Excel.createExcel();
+
+      debugPrint('📊 Created Excel, sheets: ${excel.sheets.keys.toList()}');
+
+      // Delete ALL default sheets
+      for (var sheetName in excel.sheets.keys.toList()) {
+        debugPrint('🗑️ Deleting sheet: $sheetName');
+        excel.delete(sheetName);
+      }
+
+      debugPrint('📊 After deletion, sheets: ${excel.sheets.keys.toList()}');
+
+      // Now create YOUR sheet
+      final sheet = excel['CustomerConsumption'];
+
+      debugPrint('✅ Created CustomerConsumption sheet');
+
+      // 🧾 Title
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .value = 'Customer Consumption Report';
+
+      // 📅 Date
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value = 'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
+
+      // 🏷️ Headers
+      final headingsForCustomerConsumption = [
+        "SL",
+        'Region',
+        'Route',
+        'Coupon Name',
+        'Total Coupon Books',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Service Day',
+        'DSR Bottles',
+      ];
+
+      for (var i = 0; i < headingsForCustomerConsumption.length; i++) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+            .value = headingsForCustomerConsumption[i];
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+            .cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+
+        sheet.setColAutoFit(i);
+      }
+
+      // 📊 Fill Data
+      var row = 4;
+      var serial = 1;
+
+      for (var customer in filterCouponCustomerList) {
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial;
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = customer.regionName ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = customer.route ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = customer.couponName ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = customer.totalCouponBooks.toString();
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = customer.customerCategory ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = customer.customerName ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = customer.customerId ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = customer.customerPhone ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = customer.deliveryDay ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = customer.dsrBottles.toString();
+
+        row++;
+        serial++;
+      }
+
+      debugPrint('✅ Data filled, total rows: ${row - 4}');
+
+      // 💾 Save + Download
       final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
+      debugPrint('💾 Excel saved, bytes: ${bytes?.length ?? 0}');
+
+      if (bytes != null) {
         final fileName =
             "customer_consumption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        debugPrint('📥 Downloading as: $fileName');
 
         final blob = html.Blob(
           [bytes],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
-          ..click();
+          ..style.display = 'none';
+
+        html.document.body?.append(anchor);
+        anchor.click();
+
+        debugPrint('✅ Download triggered');
+
+        // Clean up after a short delay
+        await Future.delayed(Duration(milliseconds: 100));
+        anchor.remove();
         html.Url.revokeObjectUrl(url);
+
+        debugPrint('🧹 Cleaned up');
       }
     } catch (e) {
       debugPrint('❌ Error generating Excel: $e');
+    } finally {
+      isDownloadingCustomerExcel = false;
+      debugPrint('🏁 Download completed - ${DateTime.now()}');
     }
   }
+
+
+
 
   ///date filter
   DateTime? fromDate;

@@ -54,6 +54,15 @@ class AddRoutesScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  from!="edit"?SizedBox():  SizedBox(width: 10,),
+
+                  from=="edit"?  InkWell(
+                    onTap: () {
+                      back(context);
+                      },
+                    child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                  ):SizedBox(),
+      from!="edit"?SizedBox():  SizedBox(width: 10,),
                   Text_Widget(
                     text: from=="edit"?"Edit route":"Add Route",
                     fontSize: 22,
