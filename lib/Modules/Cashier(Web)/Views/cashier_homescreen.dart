@@ -1481,7 +1481,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 6) {
-                                  print("DEMKFLMRFLRF");
+                                  print("DEMKFLMRFLRFASASASASASA");
 
                                   DateTime now = DateTime.now();
                                   DateTime startOfDay = DateTime(now.year, now.month, now.day);
