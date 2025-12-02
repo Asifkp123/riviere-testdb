@@ -9119,6 +9119,14 @@ notifyListeners();
         final data = doc.data();
         double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         totalDepositReturnAmount += amount;
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+        } else {
+          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+        }
+
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -9126,6 +9134,7 @@ notifyListeners();
           'totalAmount': amount,
           'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
           'payment_type': data["PAYMENT_TYPE"] ?? [],
+          'product_count': bottleCount,
         });
       }
       notifyListeners();
@@ -9170,6 +9179,7 @@ notifyListeners();
       debugPrint("Error fetching deposit returns: $e");
     }
   }
+
   Future<void> fetchDepositReturnsForBM(DateTime firstDate, DateTime endDate,String regionId) async {
     depositReturnList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -9192,6 +9202,14 @@ notifyListeners();
         final data = doc.data();
         double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         totalDepositReturnAmount += amount;
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+        } else {
+          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+        }
+
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -9199,6 +9217,7 @@ notifyListeners();
           'totalAmount': amount,
           'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
           'payment_type': data["PAYMENT_TYPE"] ?? [],
+          'product_count': bottleCount,
         });
       }
       notifyListeners();
