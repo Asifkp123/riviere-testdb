@@ -29,7 +29,7 @@ import '../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../models/customerDetailsModel.dart';
 
-class AgreementReceiptScreenSE extends StatelessWidget {
+class AgreementReceiptScreenSE extends StatefulWidget {
   String userId,
       userName,
       userPhone,
@@ -60,17 +60,46 @@ class AgreementReceiptScreenSE extends StatelessWidget {
         required this.agreementId,
         required this.agreementItems
       });
+
+  @override
+  State<AgreementReceiptScreenSE> createState() => _AgreementReceiptScreenSEState();
+}
+
+class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
+  // Helper method to get credit customer status from bill data
+  String getCreditCustomerStatus(SalesManProvider salesmanPro, String billId) {
+    // Only return bill data after it's loaded (don't use customer data while loading)
+    if (!salesmanPro.isBillDataLoadingFor(billId)) {
+      String? billStatus = salesmanPro.getBillCreditCustomerStatus(billId);
+      return billStatus ?? "PENDING";
+    }
+    // Return PENDING while loading (don't use customer data)
+    return "PENDING";
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch bill details when screen loads
+    if (widget.docId.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        await salesmanPro.fetchBillDetails(widget.docId);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    print(docId);
+    print(widget.docId);
     print("docId");
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
-    print( customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?"true":"false");
-    print(customerData.creditCustomerStatus);
-    print("customerData.creditCustomerStatus");
+    print( widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""?"true":"false");
+    print(widget.customerData.creditCustomerStatus);
+    print("widget.customerData.creditCustomerStatus");
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -164,7 +193,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                       ),
                               //                                                       sizedBoxHT3,
                               //                                                       Text(
-                              //                                                         "TRN: ${customerData.route}_$docId",
+                              //                                                         "TRN: ${widget.customerData.route}_${widget.docId}",
                               //                                                         style:
                               //                                                             GoogleFonts.inter(
                               //                                                           fontSize: 11,
@@ -253,7 +282,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                                 .start,
                               //                                                         children: [
                               //                                                           Text(
-                              //                                                             customerData.customerName,
+                              //                                                             widget.customerData.customerName,
                               //                                                             style: GoogleFonts
                               //                                                                 .inter(
                               //                                                               fontSize: 10,
@@ -265,7 +294,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                             ),
                               //                                                           ),
                               //                                                           Text(
-                              //                                                             "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                              //                                                             "${widget.customerData.region},${widget.customerData.route},${widget.customerData.buildingName},${widget.customerData.buildingNumber},",
                               //                                                             style: GoogleFonts
                               //                                                                 .inter(
                               //                                                               fontSize: 8,
@@ -291,7 +320,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                             ),
                               //                                                           ),
                               //                                                           Text(
-                              //                                                             customerData.email,
+                              //                                                             widget.customerData.email,
                               //                                                             style: GoogleFonts
                               //                                                                 .inter(
                               //                                                               fontSize: 8,
@@ -304,7 +333,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                           ),
                               //                                                           sizedBoxHT5,
                               //                                                           Text(
-                              //                                                             'Invoice No          :  ${customerData.route}_$docId',
+                              //                                                             'Invoice No          :  ${widget.customerData.route}_${widget.docId}',
                               //                                                             style: const TextStyle(
                               //                                                                 fontWeight:
                               //                                                                     FontWeight
@@ -452,7 +481,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                                 ),
                               //                                                               ),
                               //                                                             ],
-                              //                                                             rows: items.map((item) =>
+                              //                                                             rows: widget.items.map((item) =>
                               //                                                                         DataRow(
                               //                                                                           cells: [
                               //                                                                             DataCell(
@@ -511,7 +540,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                       ),
                               ///ASIF NEW CODE
                                   ?
-                              customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
+                              // Show Tax Invoice if NOT an approved credit customer
+                              widget.customerData.approvedCreditCustomer != "YES"?
 
                               AspectRatio(
                                 aspectRatio: 1 / 1.43,
@@ -670,7 +700,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                           children: [
                                                             Text(
-                                                              customerData.customerName,
+                                                              widget.customerData.customerName,
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -680,7 +710,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             Row(
                                                               children: [
                                                                 Text(
-                                                                  "${customerData.buildingName}, ${customerData.buildingNumber}",
+                                                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
                                                                   style: GoogleFonts.inter(
                                                                     fontSize: 9,
                                                                     color: Colors.black,
@@ -690,7 +720,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ],
                                                             ),
                                                             Text(
-                                                              "TEL: ${customerData.customerPhone}",
+                                                              "TEL: ${widget.customerData.customerPhone}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -698,7 +728,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                             ),
                                                             Text(
-                                                              "${customerData.region}, ${customerData.route}",
+                                                              "${widget.customerData.region}, ${widget.customerData.route}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -708,7 +738,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             // sizedBoxHT3,
 
                                                             Text(
-                                                              "${customerData.location}, ${customerData.mainRoad}",
+                                                              "${widget.customerData.location}, ${widget.customerData.mainRoad}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -716,10 +746,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                             ),
                                                             // sizedBoxHT5,
-                                                            if(customerData.trnNumber.isNotEmpty)
+                                                            if(widget.customerData.trnNumber.isNotEmpty)
 
                                                               Text(
-                                                                "TRN : ${customerData.trnNumber}",
+                                                                "TRN : ${widget.customerData.trnNumber}",
                                                                 style: GoogleFonts.inter(
                                                                   fontSize: 9,
                                                                   color: Colors.black,
@@ -804,7 +834,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   ),
                                                                   Expanded(
                                                                     child: Text(
-                                                                      '${customerData.route}_$docId',
+                                                                      '${widget.customerData.route}_${widget.docId}',
                                                                       textAlign: TextAlign.right,
                                                                       style: GoogleFonts.inter(
                                                                         fontSize: 8,
@@ -1099,7 +1129,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                             ],
                                                             rows: [
-                                                              ...items.asMap().entries.map((entry) {
+                                                              ...widget.items.asMap().entries.map((entry) {
                                                                 int index = entry.key;
                                                                 var item = entry.value;
                                                                 double quantity = (item['quantity'] is num)
@@ -1111,7 +1141,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                 // Calculate unitPrice based on tax category
                                                                 double unitPrice;
-                                                                if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                   print(rate);
                                                                   print("raterate111");
                                                                   // Rate includes VAT, extract base price
@@ -1119,7 +1149,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 } else {
 
                                                                   print("raterate");
-                                                                  print(customerData.customerTaxCategory);
+                                                                  print(widget.customerData.customerTaxCategory);
 
                                                                   // Rate is base price (EXCLUDING)
                                                                   unitPrice = rate;
@@ -1244,7 +1274,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   DataCell(Text('')),
                                                                   DataCell(
                                                                     Text(
-                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1254,7 +1284,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                         // Calculate unitPrice based on tax category
                                                                         double unitPrice;
-                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                        if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                           unitPrice = rate / 1.05;
                                                                         } else {
                                                                           unitPrice = rate;
@@ -1273,7 +1303,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   DataCell(Text('')),
                                                                   DataCell(
                                                                     Text(
-                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1283,7 +1313,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                         // Calculate unitPrice based on tax category
                                                                         double unitPrice;
-                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                        if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                           unitPrice = rate / 1.05;
                                                                         } else {
                                                                           unitPrice = rate;
@@ -1302,7 +1332,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   ),
                                                                   DataCell(
                                                                     Text(
-                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1312,7 +1342,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                         // Calculate unitPrice based on tax category
                                                                         double unitPrice;
-                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                        if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                           unitPrice = rate / 1.05;
                                                                         } else {
                                                                           unitPrice = rate;
@@ -1380,7 +1410,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               TextSpan(
 
                                                                 text:
-                                                                items.fold<double>(0.0, (sum, item) {
+                                                                widget.items.fold<double>(0.0, (sum, item) {
                                                                   double quantity = (item['quantity'] is num)
                                                                       ? item['quantity'].toDouble()
                                                                       : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1390,7 +1420,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                   // Calculate unitPrice based on tax category
                                                                   double unitPrice;
-                                                                  if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                  if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                     unitPrice = rate / 1.05;
                                                                   } else {
                                                                     unitPrice = rate;
@@ -1595,7 +1625,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                           children: [
                                                             Text(
-                                                              customerData.customerName,
+                                                              widget.customerData.customerName,
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -1605,7 +1635,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             Row(
                                                               children: [
                                                                 Text(
-                                                                  "${customerData.buildingName}, ${customerData.buildingNumber}",
+                                                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
                                                                   style: GoogleFonts.inter(
                                                                     fontSize: 9,
                                                                     color: Colors.black,
@@ -1615,7 +1645,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ],
                                                             ),
                                                             Text(
-                                                              "TEL: ${customerData.customerPhone}",
+                                                              "TEL: ${widget.customerData.customerPhone}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -1623,7 +1653,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                             ),
                                                             Text(
-                                                              "${customerData.region}, ${customerData.route}",
+                                                              "${widget.customerData.region}, ${widget.customerData.route}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -1633,7 +1663,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             // sizedBoxHT3,
 
                                                             Text(
-                                                              "${customerData.location}, ${customerData.mainRoad}",
+                                                              "${widget.customerData.location}, ${widget.customerData.mainRoad}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
@@ -1641,10 +1671,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                             ),
                                                             // sizedBoxHT5,
-                                                            if(customerData.trnNumber.isNotEmpty)
+                                                            if(widget.customerData.trnNumber.isNotEmpty)
 
                                                               Text(
-                                                                "TRN : ${customerData.trnNumber}",
+                                                                "TRN : ${widget.customerData.trnNumber}",
                                                                 style: const TextStyle(
                                                                   fontSize: 9,
                                                                   color: Colors.black,
@@ -1729,7 +1759,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                   ),
                                                                   Expanded(
                                                                     child: Text(
-                                                                      '${customerData.route}_$docId',
+                                                                      '${widget.customerData.route}_${widget.docId}',
                                                                       textAlign: TextAlign.right,
                                                                       style: GoogleFonts.inter(
                                                                         fontSize: 8,
@@ -1800,7 +1830,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 children: [
                                                                   Expanded(
                                                                     child: Text(
-                                                                      customerData.poNumber!,
+                                                                      widget.customerData.poNumber!,
                                                                       style: GoogleFonts.inter(
                                                                         fontSize: 8,
                                                                         color: Colors.black,
@@ -2024,7 +2054,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               // ),
                                                             ],
                                                             rows: [
-                                                              ...items.asMap().entries.map((entry) {
+                                                              ...widget.items.asMap().entries.map((entry) {
                                                                 int index = entry.key;
                                                                 var item = entry.value;
                                                                 double quantity = (item['quantity'] is num)
@@ -2036,7 +2066,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                                 // Calculate unitPrice based on tax category
                                                                 double unitPrice;
-                                                                if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                   print(rate);
                                                                   print("raterate111");
                                                                   // Rate includes VAT, extract base price
@@ -2044,7 +2074,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 } else {
 
                                                                   print("raterate");
-                                                                  print(customerData.customerTaxCategory);
+                                                                  print(widget.customerData.customerTaxCategory);
 
                                                                   // Rate is base price (EXCLUDING)
                                                                   unitPrice = rate;
@@ -2104,7 +2134,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                     //       fontWeight: FontWeight.w500,
                                                                     //     ),
                                                                     //   ),
-                                                                    // ),
+                                                                    // ), 
                                                                     // DataCell(
                                                                     //   Text(
                                                                     //     grossAmount.toStringAsFixed(2),
@@ -2158,8 +2188,69 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                           );
                                                         }),
                                                   ),
-
-                                                  // sizedBoxHT5,
+                                                  sizedBoxHT10,
+                                                  // Total Amount for Delivery Note
+                                                  Padding(
+                                                    padding:
+                                                    const EdgeInsets
+                                                        .only(right: 8),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .end,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text:
+                                                                "Total Amount",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                ": ",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                "${widget.totalAmount.toStringAsFixed(2)} AED",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w800,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        )
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT5,
                                                 ],
                                               );
                                             }),
@@ -2180,12 +2271,12 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 ),
                               )
                                   : ServiceAgreementContainer(
-                                customerData: customerData,
-                                totalAmount: totalAmount,
-                                userPhone: userPhone,
-                                items: agreementItems,
-                                docId: docId,
-                                agreementId: agreementId,
+                                customerData: widget.customerData,
+                                totalAmount: widget.totalAmount,
+                                userPhone: widget.userPhone,
+                                items: widget.agreementItems,
+                                docId: widget.docId,
+                                agreementId: widget.agreementId,
                               ),
                             ],
                           )
@@ -2311,7 +2402,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                 CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    customerData.customerName,
+                                                    widget.customerData.customerName,
                                                     style: GoogleFonts.inter(
                                                       fontSize: 10,
                                                       color: Colors.black,
@@ -2319,7 +2410,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                                    "${widget.customerData.region},${widget.customerData.route},${widget.customerData.buildingName},${widget.customerData.buildingNumber},",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 8,
                                                       color: Colors.black,
@@ -2328,7 +2419,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     maxLines: 1,
                                                   ),
                                                   Text(
-                                                    customerData.customerPhone,
+                                                    widget.customerData.customerPhone,
                                                     style: GoogleFonts.inter(
                                                       fontSize: 8,
                                                       color: Colors.black,
@@ -2336,7 +2427,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Text(
-                                                    customerData.email,
+                                                    widget.customerData.email,
                                                     style: GoogleFonts.inter(
                                                       fontSize: 8,
                                                       color: Colors.black,
@@ -2345,7 +2436,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                   ),
                                                   sizedBoxHT5,
                                                   Text(
-                                                    'Invoice No          :  ${customerData.route}_$docId',
+                                                    'Invoice No          :  ${widget.customerData.route}_${widget.docId}',
                                                     style: const TextStyle(
                                                         fontWeight:
                                                         FontWeight.w600,
@@ -2483,7 +2574,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             ),
                                                           ),
                                                         ],
-                                                        rows: items
+                                                        rows: widget.items
                                                             .map((item) => DataRow(
                                                           cells: [
                                                             DataCell(
@@ -2621,7 +2712,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                           ),
                                                           TextSpan(
                                                             text:
-                                                            items.fold<double>(0.0, (sum, item) {
+                                                            widget.items.fold<double>(0.0, (sum, item) {
                                                               double quantity = (item['quantity'] is num)
                                                                   ? item['quantity'].toDouble()
                                                                   : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -2631,7 +2722,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
-                                                              if (customerData.customerTaxCategory == "INCLUDING") {
+                                                              if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                 unitPrice = rate / 1.05;
                                                               } else {
                                                                 unitPrice = rate;
@@ -2742,8 +2833,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                   return; // Exit if already processing
                                 }
                                 provider.downloadLoaderOn();
-                                final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
-                                    (customerData.creditCustomerStatus?.isEmpty ?? true));
+                                // Show Delivery Note if customer is an approved credit customer (from bill data)
+                                final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, widget.docId) == "YES";
 
                                 final font       = await PdfGoogleFonts.interRegular();
                                 final fontBold   = await PdfGoogleFonts.interBold();
@@ -2753,44 +2845,44 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 //   final bool isInvoice = seProvider.selectedIndex == 0;
                                 //   final pdfBytes = await (isInvoice
                                 //     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
-                                //     customerName: customerData.customerName,
-                                //     address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                //     buildingName: customerData.buildingName,
-                                //     buildingNumber: customerData.buildingNumber,
-                                //     floorNumber: customerData.floor,
-                                //     roomNumber: customerData.roomNumber,
-                                //     phone: customerData.customerPhone,
-                                //     email: customerData.email,
-                                //     refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                //     date: provider.outputDateFormat.format(customerData.createdAt!),
-                                //     serviceDay: customerData.serviceDay,
-                                //     salesExecutive: customerData.serviceDay,
-                                //     paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                //     items: agreementItems,
-                                //     totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                //     route: customerData.route,
-                                //     billid: docId,
-                                //     region: customerData.region, context: context,
+                                //     customerName: widget.customerData.customerName,
+                                //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                //     buildingName: widget.customerData.buildingName,
+                                //     buildingNumber: widget.customerData.buildingNumber,
+                                //     floorNumber: widget.customerData.floor,
+                                //     roomNumber: widget.customerData.roomNumber,
+                                //     phone: widget.customerData.customerPhone,
+                                //     email: widget.customerData.email,
+                                //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                //     serviceDay: widget.customerData.serviceDay,
+                                //     salesExecutive: widget.customerData.serviceDay,
+                                //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                //     items: widget.agreementItems,
+                                //     totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                //     route: widget.customerData.route,
+                                //     billid: widget.docId,
+                                //     region: widget.customerData.region, context: context,
                                 //   )
                                 //       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
-                                //     customerName: customerData.customerName,
-                                //     address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                //     buildingName: customerData.buildingName,
-                                //     buildingNumber: customerData.buildingNumber,
-                                //     floorNumber: customerData.floor,
-                                //     roomNumber: customerData.roomNumber,
-                                //     phone: customerData.customerPhone,
-                                //     email: customerData.email,
-                                //     refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                //     date: provider.outputDateFormat.format(customerData.createdAt!),
-                                //     serviceDay: customerData.serviceDay,
-                                //     salesExecutive: customerData.serviceDay,
-                                //     paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                //     items: items,
-                                //     totalAmount: totalAmount,
-                                //     route: customerData.route,
-                                //     billid: docId,
-                                //     region: customerData.region, context: context,
+                                //     customerName: widget.customerData.customerName,
+                                //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                //     buildingName: widget.customerData.buildingName,
+                                //     buildingNumber: widget.customerData.buildingNumber,
+                                //     floorNumber: widget.customerData.floor,
+                                //     roomNumber: widget.customerData.roomNumber,
+                                //     phone: widget.customerData.customerPhone,
+                                //     email: widget.customerData.email,
+                                //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                //     serviceDay: widget.customerData.serviceDay,
+                                //     salesExecutive: widget.customerData.serviceDay,
+                                //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                //     items: widget.items,
+                                //     totalAmount: widget.totalAmount,
+                                //     route: widget.customerData.route,
+                                //     billid: widget.docId,
+                                //     region: widget.customerData.region, context: context,
                                 //   ));
                                 //   var random = Random();
                                 //   int randomNumber = random.nextInt(99);
@@ -2811,26 +2903,28 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                         fontBold: fontBold,
                                         fontMedium: fontMedium,
                                         logoImage: logoImage,
-                                        customerName: customerData.customerName,
-                                        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                        buildingName: customerData.buildingName,
-                                        buildingNumber: customerData.buildingNumber,
-                                        floorNumber: customerData.floor,
-                                        roomNumber: customerData.roomNumber,
-                                        phone: customerData.customerPhone,
-                                        email: customerData.email,
-                                        refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                        date: provider.outputDateFormat.format(customerData.createdAt!),
-                                        serviceDay: customerData.serviceDay,
-                                        salesExecutive: customerData.serviceDay,
-                                        paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                        items: items,
-                                        totalAmount: totalAmount,
-                                        route: customerData.route,
-                                        billid: docId,
-                                        region: customerData.region,
+                                        customerName: widget.customerData.customerName,
+                                        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                        buildingName: widget.customerData.buildingName,
+                                        buildingNumber: widget.customerData.buildingNumber,
+                                        floorNumber: widget.customerData.floor,
+                                        roomNumber: widget.customerData.roomNumber,
+                                        phone: widget.customerData.customerPhone,
+                                        email: widget.customerData.email,
+                                        refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                        serviceDay: widget.customerData.serviceDay,
+                                        salesExecutive: widget.customerData.serviceDay,
+                                        paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                        items: widget.items,
+                                        totalAmount: widget.totalAmount,
+                                        route: widget.customerData.route,
+                                        billid: widget.docId,
+                                        region: widget.customerData.region,
                                         showDeliveryNote: showDeliveryNote,
-                                        poNumber: customerData.poNumber,trnNumber: customerData.trnNumber,
+                                        poNumber: widget.customerData.poNumber,
+                                        trnNumber: widget.customerData.trnNumber,
+                                        taxCategory: widget.customerData.customerTaxCategory ?? "EXCLUDING",
                                       ),
                                     ),
                                   );
@@ -2842,25 +2936,25 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                         fontBold: fontBold,
                                         fontMedium: fontMedium,
                                         logoImage: logoImage,
-                                        customerName: customerData.customerName,
-                                        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                        buildingName: customerData.buildingName,
-                                        buildingNumber: customerData.buildingNumber,
-                                        floorNumber: customerData.floor,
-                                        roomNumber: customerData.roomNumber,
-                                        phone: customerData.customerPhone,
-                                        email: customerData.email,
-                                        refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                        date: provider.outputDateFormat.format(customerData.createdAt!),
-                                        serviceDay: customerData.serviceDay,
-                                        salesExecutive: customerData.serviceDay,
-                                        paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                        items: agreementItems,
-                                        totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                        route: customerData.route,
-                                        billid: docId,
-                                        region: customerData.region,
-                                        agreementID: agreementId,
+                                        customerName: widget.customerData.customerName,
+                                        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                        buildingName: widget.customerData.buildingName,
+                                        buildingNumber: widget.customerData.buildingNumber,
+                                        floorNumber: widget.customerData.floor,
+                                        roomNumber: widget.customerData.roomNumber,
+                                        phone: widget.customerData.customerPhone,
+                                        email: widget.customerData.email,
+                                        refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                        serviceDay: widget.customerData.serviceDay,
+                                        salesExecutive: widget.customerData.serviceDay,
+                                        paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                        items: widget.agreementItems,
+                                        totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                        route: widget.customerData.route,
+                                        billid: widget.docId,
+                                        region: widget.customerData.region,
+                                        agreementID: widget.agreementId,
                                         context: context,
                                       ),
                                     ),
@@ -2890,25 +2984,25 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 }
                                 else{
                                   final pdfBytes = await   InvoicePDFGenerator.generateInvoicePDF(  // Static call
-                                    customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                    buildingName: customerData.buildingName,
-                                    buildingNumber: customerData.buildingNumber,
-                                    floorNumber: customerData.floor,
-                                    roomNumber: customerData.roomNumber,
-                                    phone: customerData.customerPhone,
-                                    email: customerData.email,
-                                    refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                    date: provider.outputDateFormat.format(customerData.createdAt!),
-                                    serviceDay: customerData.serviceDay,
-                                    salesExecutive: customerData.serviceDay,
-                                    paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                    items: items,
-                                    totalAmount: totalAmount,
-                                    route: customerData.route,
-                                    billid: docId,
-                                    region: customerData.region, context: context,
-                                    model: customerData,
+                                    customerName: widget.customerData.customerName,
+                                    address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                    buildingName: widget.customerData.buildingName,
+                                    buildingNumber: widget.customerData.buildingNumber,
+                                    floorNumber: widget.customerData.floor,
+                                    roomNumber: widget.customerData.roomNumber,
+                                    phone: widget.customerData.customerPhone,
+                                    email: widget.customerData.email,
+                                    refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                    date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                    serviceDay: widget.customerData.serviceDay,
+                                    salesExecutive: widget.customerData.serviceDay,
+                                    paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                    items: widget.items,
+                                    totalAmount: widget.totalAmount,
+                                    route: widget.customerData.route,
+                                    billid: widget.docId,
+                                    region: widget.customerData.region, context: context,
+                                    model: widget.customerData,
 
                                   );
                                   var random = Random();
@@ -2938,29 +3032,29 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesExPro.fetchEnquiries(userId,"SAVED",regionId,salesExPro.selectedRoute,firstDate,endDate);
+                            salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
                             pushAndRemoveUntil(
                                 BottomNavigation(
-                                  userId: userId,
-                                  userName: userName,
-                                  userPhone: userPhone,
-                                  region: region,
-                                  regionId: regionId,
+                                  userId: widget.userId,
+                                  userName: widget.userName,
+                                  userPhone: widget.userPhone,
+                                  region: widget.region,
+                                  regionId: widget.regionId,
                                 ),
                                 context);
                           } else {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesExPro.fetchEnquiries(userId,"SAVED",regionId,salesExPro.selectedRoute,firstDate,endDate);
+                            salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
                             pushAndRemoveUntil(
                                 NavBarScreenForSaleMan(
-                                  userId: userId,
-                                  userName: userName,
-                                  userPhone: userPhone,
-                                  region: region,
-                                  regionId: regionId,
-                                  route: route, userDesignation: 'Salesman', routeId: userData["routeId"]??"",
+                                  userId: widget.userId,
+                                  userName: widget.userName,
+                                  userPhone: widget.userPhone,
+                                  region: widget.region,
+                                  regionId: widget.regionId,
+                                  route: widget.route, userDesignation: 'Salesman', routeId: userData["routeId"]??"",
                                 ),
                                 context);
                           }
@@ -3258,9 +3352,9 @@ class ServiceAgreementContainer extends StatelessWidget {
                     //     SalesTableItem(
                     //       itemName: 'Five Gallon',
                     //       saleType: 'Deposit',
-                    //       price: customerData.fiveGallonBottle.depositPrice,
+                    //       price: widget.customerData.fiveGallonBottle.depositPrice,
                     //       quantity: salesManPro.fiveGallonReturnDeposit,
-                    //       amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
+                    //       amount: salesManPro.fiveGallonReturnDeposit * widget.customerData.fiveGallonBottle.depositPrice,
                     //     ),
                     //   );
                     // }
@@ -3293,7 +3387,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     //     SalesTableItem(
                     //       itemName: 'Five Gallon',
                     //       saleType: 'Deposit',
-                    //       price: customerData.fiveGallonBottle.depositPrice,
+                    //       price: widget.customerData.fiveGallonBottle.depositPrice,
                     //       quantity: salesManPro.fiveGallonLostDeposit,
                     //       amount: 0,
                     //     ),
@@ -3306,7 +3400,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     //       saleType: 'Facility',
                     //       price: 0,
                     //       quantity: salesManPro.fiveGallonLostFacility,
-                    //       amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                    //       amount: salesManPro.fiveGallonLostFacility*widget.customerData.fiveGallonBottle.depositPrice,
                     //     ),
                     //   );
                     // }
@@ -3322,24 +3416,24 @@ class ServiceAgreementContainer extends StatelessWidget {
                     //   );
                     // }
                     // if( salesManPro.isCancelAgreement=="YES"){
-                    //   if (customerData.fiveGallonBottle.deposit != 0) {
+                    //   if (widget.customerData.fiveGallonBottle.deposit != 0) {
                     //     tableItems.add(
                     //       SalesTableItem(
                     //         itemName: 'Five Gallon',
                     //         saleType: 'Deposit',
-                    //         price: customerData.fiveGallonBottle.depositPrice,
-                    //         quantity: customerData.fiveGallonBottle.deposit,
-                    //         amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
+                    //         price: widget.customerData.fiveGallonBottle.depositPrice,
+                    //         quantity: widget.customerData.fiveGallonBottle.deposit,
+                    //         amount: widget.customerData.fiveGallonBottle.deposit*widget.customerData.fiveGallonBottle.depositPrice,
                     //       ),
                     //     );
                     //   }
-                    //   if (customerData.fiveGallonBottle.facility != 0) {
+                    //   if (widget.customerData.fiveGallonBottle.facility != 0) {
                     //     tableItems.add(
                     //       SalesTableItem(
                     //         itemName: 'Five Gallon',
                     //         saleType: 'Facility',
                     //         price: 0,
-                    //         quantity: customerData.fiveGallonBottle.facility,
+                    //         quantity: widget.customerData.fiveGallonBottle.facility,
                     //         amount: 0,
                     //       ),
                     //     );
@@ -3668,7 +3762,7 @@ class ServiceAgreementContainer extends StatelessWidget {
             //               ),
             //             ),
             //           ],
-            //           rows: items
+            //           rows: widget.items
             //               .map((item) => DataRow(
             //             cells: [
             //               DataCell(
@@ -3784,7 +3878,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                               TextSpan(
                                 text:
                                 "Date of ${outputDateFormat.format(DateTime.now())}",
-                                // text: "Date of ${provider.outputDateFormat.format(customerData.createdAt!)}",
+                                // text: "Date of ${provider.outputDateFormat.format(widget.customerData.createdAt!)}",
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black,
@@ -3851,7 +3945,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      // "Sales Executive Name   : ${customerData.addedByName}",
+                      // "Sales Executive Name   : ${widget.customerData.addedByName}",
                       "Area Salesman Mob No : $userPhone  ",
                       style: GoogleFonts.inter(
                         fontSize: 6.69,

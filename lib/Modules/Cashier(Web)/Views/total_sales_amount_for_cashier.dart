@@ -27,8 +27,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
 
   @override
   Widget build(BuildContext context) {
-    print(widget.fromWhere+' FRKMFKRFMRF ');
-
     return LayoutBuilder(
         builder: (context,BoxConstraints constraints) {
           return Scaffold(
@@ -69,7 +67,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: 'Total Sales Amount',
+                          text: 'Total Sales Amount ',
                           fontSize: 16,
                           fontweight: wt600,
                           color: black1111,

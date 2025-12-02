@@ -527,11 +527,14 @@ String agreementIdOfCust = '';
         agreementIdOfCust = '';
         notifyListeners();
       }
+      print(agreementIdOfCust);
+      print("agreementIdOfCust");
     } catch (e) {
       print('❌ Error fetching AGREEMENT_ID: $e');
       agreementIdOfCust = '';
       notifyListeners();
     }
+
   }
 
   @override
@@ -739,6 +742,7 @@ double fiveGallonTotalPrize=0;
     numberOfCoupons = 0;
     salesPaymentType = [];
 
+    print(stockId+' FKRMFRF '+productId);
     final int stockCount = await getStockCount(stockId, productId);
 
     final int totalUsed = depositQuantity + facilityQuantity;
@@ -2941,6 +2945,7 @@ if(fromWhere == "NEW"){
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
         'QUANTITY': 1,
+        'COUPON_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ? coupon.couponPrice *1  : (coupon.couponPrice *1) * 1.05,
       };
     }
 
@@ -3053,7 +3058,7 @@ if(fromWhere == "NEW"){
       "TAX_CATEGORY":customerData.customerTaxCategory ?? "EXCLUDING",
       "VAT_AMOUNT": vatValue,
       "DEPOSIT_TOTAL": depositTotal,
-      "TAXABLE_TOTAL":taxableTotal
+      "TAXABLE_TOTAL":taxableTotal,
 
 
     });
