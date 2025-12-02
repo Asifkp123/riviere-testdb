@@ -1092,6 +1092,9 @@ class CashierProvider with ChangeNotifier {
   }
 
   void setRouteWiseSelected() {
+    if(searchedSalesMansList.length==0){
+      return;
+    }
     isRouteReportSelected = true;
     for (int i = 0; i < searchedSalesMansList.length; i++) {
       searchedSalesMansList[i].isSelected = false;
@@ -8033,6 +8036,15 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
   void clearRouteBool() {
     isRouteReportSelected = false;
+    notifyListeners();
+  }
+
+  void routeSelectionForExecutive() {
+    if(isRouteReportSelected){
+      isRouteReportSelected = false;
+    }else{
+      isRouteReportSelected = true;
+    }
     notifyListeners();
   }
 

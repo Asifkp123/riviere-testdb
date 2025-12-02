@@ -158,7 +158,7 @@ class CashierHomeScreen extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-      print("dddddddddddddddddd : $isSalesmenRequired");
+      print("dddddddddddddddddd : $fromWhere");
     final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -731,6 +731,10 @@ class CashierHomeScreen extends StatelessWidget {
                                     onPressed: () async {
                                       if (cashierPro.isFetchingSalesReport) return;
                                       cashierPro.setRouteWiseSelected();
+                                      print('${cashierPro.isRouteReportSelected} lKFORFKROFRF ');
+                                      if(fromWhere=='SALES_EXECUTIVE'){
+                                        cashierPro.routeSelectionForExecutive();
+                                      }
                                       cashierPro.setDriverSelected(true);
                                       cashierPro.setSearchFocused(true);
                                       DateTime day = DateTime.now();
@@ -1095,36 +1099,80 @@ class CashierHomeScreen extends StatelessWidget {
                               shadowColor: Colors.black45,
                             ),
                             onPressed: () async {
-                              String? currentlySelectedStaffId;
 
-                              if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                try {
-                                  // Ensure we are accessing the correct CashierProvider instance (cashierPro)
-                                  var selectedSalesman = cashierPro.searchedSalesMansList
-                                      .firstWhere((item) => item.isSelected);
-                                  currentlySelectedStaffId = selectedSalesman.staffId;
-                                } catch (e) {
-                                  // If no item is selected, staffId remains null
-                                  currentlySelectedStaffId = null;
+                              if(fromWhere!='SALES_EXECUTIVE') {
+                                String? currentlySelectedStaffId;
+
+                                if (cashierPro.searchedSalesMansList
+                                    .isNotEmpty) {
+                                  try {
+                                    // Ensure we are accessing the correct CashierProvider instance (cashierPro)
+                                    var selectedSalesman = cashierPro
+                                        .searchedSalesMansList
+                                        .firstWhere((item) => item.isSelected);
+                                    currentlySelectedStaffId =
+                                        selectedSalesman.staffId;
+                                  } catch (e) {
+                                    // If no item is selected, staffId remains null
+                                    currentlySelectedStaffId = null;
+                                  }
                                 }
-                              }
 
-                              final startOfDay = DateTime(cashierPro.cashierModeOfsaleDateFilterTime.year, cashierPro.cashierModeOfsaleDateFilterTime.month, cashierPro.cashierModeOfsaleDateFilterTime.day);
-                              final endOfDay = startOfDay.add(const Duration(days: 1));
+                                final startOfDay = DateTime(
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .year,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .month,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .day);
+                                final endOfDay = startOfDay.add(
+                                    const Duration(days: 1));
 
-                              // IMPORTANT: Check if route-wise report is selected
-                              if (cashierPro.isRouteReportSelected) {
-                                // Route-wise fetching
-                                await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, startOfDay, endOfDay);
-                              } else if (currentlySelectedStaffId != null) {
-                                cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId,startOfDay,endOfDay);
-                              } else {
-                                // Handle the case where no StaffId is selected
-                                try {
-                                  cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId!,startOfDay,endOfDay);
-                                } catch (e) {
-                                  // Handle the exception if the forced non-null fails
-                                  print("Error: currentlySelectedStaffId is null.");
+                                // IMPORTANT: Check if route-wise report is selected
+                                if (cashierPro.isRouteReportSelected) {
+                                  // Route-wise fetching
+                                  await cashierPro
+                                      .fetchTodayBillsToGlobalMapByRoute(
+                                      routeNumber, regionId, startOfDay,
+                                      endOfDay);
+                                } else if (currentlySelectedStaffId != null) {
+                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                      currentlySelectedStaffId, startOfDay,
+                                      endOfDay);
+                                } else {
+                                  // Handle the case where no StaffId is selected
+                                  try {
+                                    cashierPro.fetchTodayBillsToGlobalMap(
+                                        currentlySelectedStaffId!, startOfDay,
+                                        endOfDay);
+                                  } catch (e) {
+                                    // Handle the exception if the forced non-null fails
+                                    print(
+                                        "Error: currentlySelectedStaffId is null.");
+                                  }
+                                }
+                              }else{
+                                final startOfDay = DateTime(
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .year,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .month,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .day);
+                                final endOfDay = startOfDay.add(
+                                    const Duration(days: 1));
+
+                                // IMPORTANT: Check if route-wise report is selected
+                                if (cashierPro.isRouteReportSelected) {
+                                  // Route-wise fetching
+                                  await cashierPro
+                                      .fetchTodayBillsToGlobalMapByRoute(
+                                      routeNumber, regionId, startOfDay,
+                                      endOfDay);
+                                } else if (docId != '') {
+                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                      docId, startOfDay,
+                                      endOfDay);
                                 }
                               }
 
