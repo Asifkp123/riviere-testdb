@@ -22,6 +22,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
   CustomerConsumptionReportScreen({super.key});
 
   List<String> headingsForCustomerConsumption = [
+    'SL',
     'Region',
     'Route',
     'Total Consumption',
@@ -93,15 +94,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
+
                 ...columns.map((column) => DataColumn(
                       label: Text(
                         column,
@@ -122,13 +115,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                   ),
                   cells: [
                     // SL number
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
+
+                    DataCell(Text(model.serialNumber.toString())),
                     DataCell(Text(model.region)),
                     DataCell(Text(model.route)),
                     DataCell(Text(model.totalConsumption.toString())),
@@ -691,15 +679,17 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   ],
                                 ),
                                 child: DropdownServiceAgreement(
-                                    options: [
+                                    options: const [
                                       'Service Day',
                                       'Monday',
                                       'Tuesday',
                                       'Wednesday',
                                       'Thursday',
+                                      'Friday',
                                       'Saturday',
                                       'Sunday',
                                     ],
+
                                     value: adminPro.selectedServiceDayForReport,
                                     onChanged: (String? selection) {
                                       if (selection != null) {

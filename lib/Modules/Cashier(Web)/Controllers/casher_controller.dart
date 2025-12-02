@@ -1092,6 +1092,9 @@ class CashierProvider with ChangeNotifier {
   }
 
   void setRouteWiseSelected() {
+    if(searchedSalesMansList.length==0){
+      return;
+    }
     isRouteReportSelected = true;
     for (int i = 0; i < searchedSalesMansList.length; i++) {
       searchedSalesMansList[i].isSelected = false;
@@ -7620,8 +7623,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         // Total Sales Amount
         db
             .collection("BILLS")
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
@@ -7674,7 +7677,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeID)
-            // .where("PAYMENT_TYPE", arrayContains: "CASH")
+        // .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
@@ -7763,7 +7766,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
-//14,,,,,,,,,,,
+
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -7796,46 +7799,66 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("RETURN_AMOUNT", isLessThan: 0)
             .count()
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('VAT_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_COUNT'))
+            .get(),
+
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_COUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
       ]);
-
-      final couponBookAmountSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .aggregate(sum('COUPON_AMOUNT'))
-          .get();
-
-      final couponBookCountSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .count()
-          .get();
-
-      // Fetch list of coupon book sale documents for VAT calculation
-      final couponBookListSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", arrayContains: routeID)
           .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", whereIn: ["PENDING", "REJECT"])
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -7860,7 +7883,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-      ;
       print("Total excess documents: ${excessSnapshot.docs.length}");
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
@@ -7895,7 +7917,94 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
       totalCreditCustomerCount = results[15].count ?? 0;
       depositReturnedCount = results[16].count ?? 0;
+      totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
+      couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
+      totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
+      returnTotal= results[21].getSum('RETURN_AMOUNT') ?? 0;
+      print('${returnTotal} mkmknkref ');
+      print('${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
+      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
 
+
+
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+      for (var doc in depositReturnSnapshot.docs) {
+        final data = doc.data();
+
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          bottleCount = depositValue is int ? depositValue :
+          (depositValue is double ? depositValue.toInt() :
+          int.tryParse(depositValue.toString()) ?? 0);
+        } else {
+          var dsrValue = data["DSR_BOTTLES"];
+          bottleCount = dsrValue is int ? dsrValue :
+          (dsrValue is double ? dsrValue.toInt() :
+          int.tryParse(dsrValue.toString()) ?? 0);
+        }
+
+        totalDepositReturnBottles += 20.0 * bottleCount;
+      }
+
+
+      // shortageAmount = results[15].getSum('PRICE') ?? 0;
+      // shortageCount  = results[16].count ?? 0;
+      // excessAmount   = results[17].getSum('PRICE') ?? 0;
+      // excessCount    = results[18].count ?? 0;
+
+      print("totalcreditCount  $couponLeafCount");
+      print("totalcreditAmount  $totalSaleCreditAmount");
+      print("excessAmount11111111111  $excessAmount");
+      // print("excessAmount  $userId");
+
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+
+      // Fetch list of coupon book sale documents for VAT calculation
+      final couponBookListSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print(totalCouponBookSaleAmount);
+      print(totalCouponBookSaleCount);
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponsFromData = 0;
       totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
 
       // Calculate VAT-inclusive total amount from the list
@@ -7903,7 +8012,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       if (couponBookListSnapshot.docs.isNotEmpty) {
         for (var doc in couponBookListSnapshot.docs) {
           final report = SalesReportModelForSe.fromMap(doc.data());
-
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
           // Use couponAmountBook directly if available, otherwise calculate from couponData
           double itemAmount = report.couponAmountBook;
 
@@ -7921,8 +8034,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
 
           final String taxCategory =
-              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-                  .toUpperCase();
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
 
@@ -7942,24 +8055,15 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
-
-      // shortageAmount = results[15].getSum('PRICE') ?? 0;
-      // shortageCount  = results[16].count ?? 0;
-      // excessAmount   = results[17].getSum('PRICE') ?? 0;
-      // excessCount    = results[18].count ?? 0;
-
-      print("totalcreditCount  $totalSaleCreditCount");
-      print("totalcreditAmount  $totalSaleCreditAmount");
-      print("excessAmount  $excessAmount");
-
+      print(
+          '${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
           totalSalesAmount, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
-              depositReturnedAmount.abs(),
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -7978,7 +8082,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalCreditCustomerCount,
-          couponLeafWiseReportMap.values.toList().length, // index 5 (Penalty)
+          couponLeafCount,
+          // couponLeafWiseReportMap.values.toList().length,
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
@@ -8011,7 +8116,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalCreditCustomerCount,
-          couponLeafWiseReportMap.values.toList().length,
+          couponLeafCount,
+          // couponLeafWiseReportMap.values.toList().length,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
@@ -8033,6 +8139,15 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
   void clearRouteBool() {
     isRouteReportSelected = false;
+    notifyListeners();
+  }
+
+  void routeSelectionForExecutive() {
+    if(isRouteReportSelected){
+      isRouteReportSelected = false;
+    }else{
+      isRouteReportSelected = true;
+    }
     notifyListeners();
   }
 
@@ -8274,21 +8389,17 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .get();
 
       for (var doc in snap.docs) {
+        // print(doc.id + ' KRRJKFRFR ' + staffID);
         final data = doc.data() as Map<String, dynamic>;
 
-        // ✅ Extract coupon data from nested COUPON_DATA map
-        final couponData = data["COUPON_DATA"] as Map<String, dynamic>?;
-
-        final String couponId =
-            (couponData?["COUPON_ID"]?.toString() ?? "").trim();
+        // ✅ Extract coupon data directly from document (matching second function)
+        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
         final String couponName =
-            (couponData?["COUPON_NAME"]?.toString() ?? "").trim();
-        final double unitPrice =
-            (couponData?["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
+        (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone =
-            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+        (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         if (couponCount == 0 || couponName.isEmpty) {
           print(
@@ -8299,10 +8410,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         final double lineTotal = couponCount * unitPrice;
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
+        // ✅ Add to unique customers set
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
         }
 
+        // ✅ Create bill detail
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
@@ -8313,6 +8426,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
         final String key =
             "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+
+        print('$key JJFKRJFKRFJR ');
 
         if (couponLeafWiseReportMap.containsKey(key)) {
           final existing = couponLeafWiseReportMap[key]!;
@@ -8340,6 +8455,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         }
       }
 
+      // ✅ Calculate totals from aggregated data
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, item) => sum + item.couponCount);
 
@@ -8371,6 +8487,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       DateTime endOfDay, String regionID, String from)
   async {
     try {
+      print("fome$from");
+      print("regionId............$regionID");
       couponLeafWiseReportMap.clear();
 
       // ✅ Reset totals

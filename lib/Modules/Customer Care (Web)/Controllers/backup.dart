@@ -624,6 +624,9 @@ class CustomerCareWebProvider with ChangeNotifier {
       }
 
       cancelAgreements.add(ServiceAgreementModel(
+        filledFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int
+            ? data['FILLED_FIVE_GALLON_BOTTLE']
+            : int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
         floorNumber: data["FLOOR"] ?? "",
         roomNumber: data["ROOM_NUMBER"] ?? "",
         agreementId: data["AGREEMENT_ID"] ?? "",
@@ -1694,6 +1697,9 @@ class CustomerCareWebProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final agreement = ServiceAgreementModel(
+          filledFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int
+              ? data['FILLED_FIVE_GALLON_BOTTLE']
+              : int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
           floorNumber: data['FLOOR'] ?? '',
           roomNumber: data['ROOM_NUMBER']??'',
           agreementId: data['AGREEMENT_ID'] ?? '',

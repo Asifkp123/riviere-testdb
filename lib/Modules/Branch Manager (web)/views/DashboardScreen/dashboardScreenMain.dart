@@ -94,6 +94,7 @@ import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dar
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
 import '../../../SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import '../../Branch Controller/branchProvider.dart';
@@ -132,6 +133,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
+    HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
     final hc = Provider.of<HeadCashierMainProvider>(context, listen: false);
@@ -215,6 +217,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         print('jdddddddddddddddddddd ${widget.regionId} ');
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
+        hcDash.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
+        hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
+        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId);
         break;
       case 21:
         DateTime day = DateTime.now();

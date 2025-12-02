@@ -94,8 +94,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       ManageNotificationsScreen(),
       // OffersScreen(),
       // SubscriptionPrizeScreen(),
-      CustomerScreen(
-          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      CustomerScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
       ComplaintCategoryScreen(addedBy: widget.addedByName,), //11
 
