@@ -731,7 +731,6 @@ class CashierHomeScreen extends StatelessWidget {
                                     onPressed: () async {
                                       if (cashierPro.isFetchingSalesReport) return;
                                       cashierPro.setRouteWiseSelected();
-                                      print('${cashierPro.isRouteReportSelected} lKFORFKROFRF ');
                                       if(fromWhere=='SALES_EXECUTIVE'){
                                         cashierPro.routeSelectionForExecutive();
                                       }
