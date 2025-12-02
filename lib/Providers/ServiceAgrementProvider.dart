@@ -1373,6 +1373,9 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
 
       final model = ServiceAgreementModel(
+        filledFiveGallonBottle: map['FILLED_FIVE_GALLON_BOTTLE'] is int
+            ? map['FILLED_FIVE_GALLON_BOTTLE']
+            : int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
         roomNumber: map['ROOM_NUMBER'] as String? ?? "",
         floorNumber: map['FLOOR'] as String? ?? "",
         agreementId: map["AGREEMENT_ID"] as String? ?? "",

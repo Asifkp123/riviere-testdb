@@ -162,6 +162,7 @@ class ServiceAgreementModel {
   final String addedByType;
   final double totalPrice;
   final int dsrBottle;
+  final int filledFiveGallonBottle;
   final int requiredBottle;
   final int addedByDateMillis;
   final Map<String, dynamic>? products;
@@ -210,6 +211,7 @@ class ServiceAgreementModel {
     required this.addedByType,
     required this.totalPrice,
     required this.dsrBottle,
+    required this.filledFiveGallonBottle,
     required this.requiredBottle,
     required this.addedByDateMillis,
     this.products,
@@ -272,6 +274,9 @@ class ServiceAgreementModel {
       dsrBottle: map['DSR_BOTTLES'] is int
           ? map['DSR_BOTTLES']
           : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
+      filledFiveGallonBottle: map['FILLED_FIVE_GALLON_BOTTLE'] is int
+          ? map['FILLED_FIVE_GALLON_BOTTLE']
+          : int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
       requiredBottle: map['REQUIRED_BOTTLES'] is int
           ? map['REQUIRED_BOTTLES']
           : int.tryParse(map['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
