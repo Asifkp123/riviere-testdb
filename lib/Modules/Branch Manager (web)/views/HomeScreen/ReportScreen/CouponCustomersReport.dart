@@ -182,7 +182,7 @@ class CouponCustomersReportBM extends StatelessWidget {
                                         }),
                                         sizedBoxWT12,
                                         ExcelDownloadButton(onTap: () {
-                                          reportsPro.downloadFilteredCustomerConsumptionAsExcelWeb(reportsPro.filterCouponCustomerList, );
+                                          reportsPro.downloadFilteredCustomerConsumptionAsCsvWeb(reportsPro.filterCouponCustomerList, );
                                         }),
                                       ],
                                     ),

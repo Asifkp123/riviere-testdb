@@ -319,14 +319,16 @@ class StatsGrid extends StatelessWidget {
                   onTap: () {
                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
                     if(fromWhere=="BM"){
                       // provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
                       // callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
                     }else{
                       if (selectedRegionId == "All") {
-                        provider.fetchCouponSalesBook(firstDate,endDate,);
+                        cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate,);
                       }else{
-                        provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                        cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
                       }
 
                       value2.showCouponBookSaleScreen();

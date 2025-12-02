@@ -22,9 +22,26 @@ import '../../../Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 
-class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
+class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
   final CustomerDetailsModel customerData;
   const Salesdetailsscreenforhomescreentabsalescustomers({super.key,required this.customerData});
+
+  @override
+  State<Salesdetailsscreenforhomescreentabsalescustomers> createState() => _SalesdetailsscreenforhomescreentabsalescustomersState();
+}
+
+class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Salesdetailsscreenforhomescreentabsalescustomers> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch agreement ID when screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.customerData.enquiryId.isNotEmpty) {
+        Provider.of<SalesExecutiveProvider>(context, listen: false)
+            .getCustomerAgreement(widget.customerData.enquiryId);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +49,22 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     
     // Show Delivery Note when customer is approved credit customer
-    final bool showDeliveryNote = customerData.approvedCreditCustomer == "YES";
+    final bool showDeliveryNote = widget.customerData.approvedCreditCustomer == "YES";
     final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
     final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
     final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
     
     // Check if payment type is ONLY "Coupon" (case-insensitive check)
-    final List<dynamic> paymentTypes = customerData.paymentType;
+    final List<dynamic> paymentTypes = widget.customerData.paymentType;
     final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
         paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+
+
+
+    // schedule after build so provider can safely use context
+
+
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -101,12 +125,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
-                                    text: customerData.customerName,
+                                    text: widget.customerData.customerName,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: customerData.customerPhone,
+                                    text: widget.customerData.customerPhone,
                                     fontSize: font14,
                                   ),
                                   Container(
@@ -126,7 +150,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         Padding(
                                           padding: const EdgeInsets.only(left: 2),
                                           child: Text_Widget(
-                                            text: customerData.classification,
+                                            text: widget.customerData.classification,
                                             fontSize: font10,
                                             color: blue3F9D,
                                           ),
@@ -207,7 +231,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.dsrBottles.toString(), fontSize: font14),
+                                  Text_Widget(text: widget.customerData.dsrBottles.toString(), fontSize: font14),
                                 ],
                               ),
                               Expanded(
@@ -217,7 +241,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         print('map Button clicked');
-                                        launchMaps(customerData.latitude,customerData.longitude);
+                                        launchMaps(widget.customerData.latitude,widget.customerData.longitude);
 
                                       },
                                       child: Image.asset(
@@ -228,7 +252,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        whatsappLaunch(number: customerData.customerPhone, message: '');
+                                        whatsappLaunch(number: widget.customerData.customerPhone, message: '');
                                       },
                                       child: Image.asset(
                                         'assets/whatsAppButton.png',
@@ -238,7 +262,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
+                                        launchUrl(Uri.parse("tel://${widget.customerData.customerPhone}"));
                                       },
                                       child: Image.asset(
                                         'assets/callButton.png',
@@ -258,7 +282,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           sizedBoxHT5,
 
                           Text_Widget(
-                              text:customerData.buildingName, fontSize: font14),
+                              text:widget.customerData.buildingName, fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -272,7 +296,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.region, fontSize: font14),
+                                    Text_Widget(text: widget.customerData.region, fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -286,7 +310,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.route, fontSize: font14),
+                                    Text_Widget(text: widget.customerData.route, fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -300,7 +324,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.floor, fontSize: font14),
+                                    Text_Widget(text: widget.customerData.floor, fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -314,7 +338,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.roomNumber.isNotEmpty?customerData.roomNumber:'Nil', fontSize: font14),
+                                    Text_Widget(text: widget.customerData.roomNumber.isNotEmpty?widget.customerData.roomNumber:'Nil', fontSize: font14),
                                   ],
                                 ),
                               )
@@ -343,7 +367,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "${customerData.customerPrice} AED",
+                                                text: "${widget.customerData.customerPrice} AED",
                                                 fontSize: font14),
                                           ],
                                         ),
@@ -362,7 +386,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: customerData.customerId, fontSize: font14),
+                                                text: widget.customerData.customerId, fontSize: font14),
                                           ],
                                         ),
                                       ),
@@ -385,7 +409,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: customerData.serviceDay, fontSize: font14),
+                                              text: widget.customerData.serviceDay, fontSize: font14),
                                         ],
                                       ),
                                     ),
@@ -401,7 +425,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text:customerData.lastServiceDate!=null?outputDateFormat1.format(customerData.lastServiceDate!.add(const Duration(days:7))):"-",
+                                              text:widget.customerData.lastServiceDate!=null?outputDateFormat1.format(widget.customerData.lastServiceDate!.add(const Duration(days:7))):"-",
                                               fontSize: font14),
                                         ],
                                       ),
@@ -414,7 +438,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
+                                Text_Widget(text: widget.customerData.whatsappNumber, fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Email ID",
@@ -422,7 +446,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.email.isNotEmpty?customerData.email:'Nil', fontSize: font14),
+                                    text: widget.customerData.email.isNotEmpty?widget.customerData.email:'Nil', fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Location",
@@ -430,30 +454,30 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.location, fontSize: font14),
+                                    text: widget.customerData.location, fontSize: font14),
                                 sizedBoxHT10,
-                                customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
+                                widget.customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
                                     text: "TR Number",
                                     color: grey9B9B,
                                     fontSize: font12),
-                                customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
-                                customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
-                                    text: customerData.trnNumber, fontSize: font14),
-                                customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
+                                widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
+                                widget.customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
+                                    text: widget.customerData.trnNumber, fontSize: font14),
+                                widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
                                 Text_Widget(
                                     text: "Street Name",
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.streetName, fontSize: font14),
+                                    text: widget.customerData.streetName, fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Main Road",
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: customerData.mainRoad, fontSize: font14),
+                                Text_Widget(text: widget.customerData.mainRoad, fontSize: font14),
                                 Row(
                                   mainAxisAlignment:
                                   MainAxisAlignment.spaceBetween,
@@ -487,7 +511,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: customerData.addedByName,
+                                              text: widget.customerData.addedByName,
                                               fontSize: font14),
                                         ],
                                       ),
@@ -501,7 +525,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+                                    text: widget.customerData.previousSupplier.isNotEmpty?widget.customerData.previousSupplier:'Nil', fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Remarks",
@@ -509,9 +533,9 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.remarks.isNotEmpty?customerData.remarks:"Nil",
+                                    text: widget.customerData.remarks.isNotEmpty?widget.customerData.remarks:"Nil",
                                     fontSize: font14),
-                                customerData.classification =="Corporate Customer"?
+                                widget.customerData.classification =="Corporate Customer"?
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -522,10 +546,10 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.isCreditCustomer, fontSize: font14),
+                                        text: widget.customerData.isCreditCustomer, fontSize: font14),
                                   ],
                                 ):SizedBox(),
-                                customerData.classification =="Corporate Customer" && customerData.isCreditCustomer == "YES"?
+                                widget.customerData.classification =="Corporate Customer" && widget.customerData.isCreditCustomer == "YES"?
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
@@ -538,7 +562,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: customerData.paymentMode, fontSize: font14),
+                                            text: widget.customerData.paymentMode, fontSize: font14),
                                       ],
                                     ),
                                     SizedBox(
@@ -552,7 +576,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: customerData.paymentTerm, fontSize: font14),
+                                              text: widget.customerData.paymentTerm, fontSize: font14),
                                         ],
                                       ),
                                     ),
@@ -607,7 +631,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                 }),
                 sizedBoxHT15,
 
-                if(customerData.classification=="Watchman")
+                if(widget.customerData.classification=="Watchman")
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -633,7 +657,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt500,
                         ),
                         sizedBoxHT5,
-                        if(customerData.classification=="Watchman")
+                        if(widget.customerData.classification=="Watchman")
                           Consumer<SalesExecutiveProvider>(
                               builder: (context25,saleExPro,child) {
                                 return Row(
@@ -663,7 +687,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       ],
                     ),
                   ),
-                customerData.isExistingCustomer!="YES"?
+                widget.customerData.isExistingCustomer!="YES"?
                 Column(
                   children: [
                     Container(
@@ -703,7 +727,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                             ),
                                           ):
                                           InkWell(
-                                            onTap: () => _handleShareAgreement(context, provider, customerData,provider.agreementIdOfCust),
+                                            onTap: () => _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
                                             child: Container(
                                               height: height / 19,
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -734,8 +758,13 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   Expanded(
                                     child:  Consumer<SalesExecutiveProvider>(
                                         builder: (context32,provider,child) {
+                                          // WidgetsBinding.instance.addPostFrameCallback((_) {
+                                          //   Provider.of<SalesExecutiveProvider>(context, listen: false)
+                                          //       .getCustomerAgreement(customerData);
+                                          // });
+
                                           return InkWell(
-                                            onTap: () => _handleViewAgreement(context, provider, customerData,provider.agreementIdOfCust),
+                                            onTap: () => _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
                                             child: Container(
                                               height: height / 19,
                                               alignment: Alignment.center,
@@ -826,7 +855,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               provider.downloadInvoiceLoaderOn();
                                               List<Map<String, dynamic>> items = [];
 
-                                              final bottle = customerData.fiveGallonBottle;
+                                              final bottle = widget.customerData.fiveGallonBottle;
                                               final totalCount = bottle.deposit + bottle.facility;
                                               final totalWaterPrice =  provider.waterPrice*totalCount;
                                               items.add({
@@ -836,19 +865,19 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 'rate': '6.5',
                                                 'amount': totalWaterPrice.toString(),
                                               });
-                                              if(customerData.approvedFocBottles>0){
+                                              if(widget.customerData.approvedFocBottles>0){
                                                 items.add({
                                                   'name': 'FOC Water',
                                                   'type': 'Facility',
-                                                  'quantity': customerData.approvedFocBottles,
+                                                  'quantity': widget.customerData.approvedFocBottles,
                                                   // 'rate': '6.5',
                                                   'rate':'0.0',
                                                   'amount': '0.0',
                                                 });
                                               }
 
-                                              if(customerData.products.isNotEmpty){
-                                                customerData.products.forEach((key, value) {
+                                              if(widget.customerData.products.isNotEmpty){
+                                                widget.customerData.products.forEach((key, value) {
                                                   final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                                   final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                                   final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
@@ -874,8 +903,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                   }
                                                 });
                                               }
-                                              if (customerData.coupons.isNotEmpty) {
-                                                customerData.coupons.forEach((key, value) {
+                                              if (widget.customerData.coupons.isNotEmpty) {
+                                                widget.customerData.coupons.forEach((key, value) {
                                                   items.add({
                                                     'name': value.name,
                                                     'type': 'Sale',
@@ -888,24 +917,24 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                                               double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                               final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
-                                                customerName: customerData.customerName,
+                                                customerName: widget.customerData.customerName,
                                                 address:
-                                                '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                                buildingName: ' ${customerData.buildingName}',
-                                                buildingNumber: ' ${customerData.buildingNumber}',
-                                                floorNumber: ' ${customerData.floor}',
-                                                roomNumber: ' ${customerData.roomNumber}',
-                                                phone: customerData.customerPhone,
-                                                email: customerData.email,
-                                                refNo:customerData.customerId,
-                                                date: provider.outputDateFormat.format(customerData.createdAt!),
-                                                serviceDay:customerData.serviceDay,
-                                                salesExecutive:customerData.serviceDay ,
-                                                paymentType:customerData.paymentType.join(','),
+                                                '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                                buildingName: ' ${widget.customerData.buildingName}',
+                                                buildingNumber: ' ${widget.customerData.buildingNumber}',
+                                                floorNumber: ' ${widget.customerData.floor}',
+                                                roomNumber: ' ${widget.customerData.roomNumber}',
+                                                phone: widget.customerData.customerPhone,
+                                                email: widget.customerData.email,
+                                                refNo:widget.customerData.customerId,
+                                                date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                                serviceDay:widget.customerData.serviceDay,
+                                                salesExecutive:widget.customerData.serviceDay ,
+                                                paymentType:widget.customerData.paymentType.join(','),
                                                 items: items,
                                                 totalAmount:totalAmount,
-                                                route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context,
-                                                model: customerData,
+                                                route: widget.customerData.route,billid:widget.customerData.customerId.substring(2),region: widget.customerData.region, context: context,
+                                                model: widget.customerData,
                                                 showDeliveryNote: showDeliveryNote,
                                               );
 
@@ -957,7 +986,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               try {
                                                 List<Map<String, dynamic>> items = [];
 
-                                                final bottle = customerData.fiveGallonBottle;
+                                                final bottle = widget.customerData.fiveGallonBottle;
                                                 final totalCount = bottle.deposit + bottle.facility;
                                                 final totalWaterPrice = provider.waterPrice * totalCount;
                                                 items.add({
@@ -965,14 +994,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                   'type': 'Sale',
                                                   'quantity': totalCount,
                                                   // 'rate': '6.5',
-                                                  'rate':customerData.customerPrice,
+                                                  'rate':widget.customerData.customerPrice,
                                                   'amount': totalWaterPrice.toString(),
                                                 });
-                                                if(customerData.approvedFocBottles>0){
+                                                if(widget.customerData.approvedFocBottles>0){
                                                   items.add({
                                                     'name': 'FOC Water',
                                                     'type': 'Facility',
-                                                    'quantity': customerData.approvedFocBottles,
+                                                    'quantity': widget.customerData.approvedFocBottles,
                                                     // 'rate': '6.5',
                                                     'rate':'0.0',
                                                     'amount': '0.0',
@@ -980,8 +1009,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 }
 
 
-                                                if (customerData.products.isNotEmpty) {
-                                                  customerData.products.forEach((key, value) {
+                                                if (widget.customerData.products.isNotEmpty) {
+                                                  widget.customerData.products.forEach((key, value) {
                                                     final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                                         ? value.plans ?? ''
                                                         : 'Sale';
@@ -1013,8 +1042,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                   });
                                                 }
 
-                                                if (customerData.coupons.isNotEmpty) {
-                                                  customerData.coupons.forEach((key, value) {
+                                                if (widget.customerData.coupons.isNotEmpty) {
+                                                  widget.customerData.coupons.forEach((key, value) {
                                                     items.add({
                                                       'name': value.name,
                                                       'type': 'Sale',
@@ -1031,27 +1060,27 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 );
 
                                                 final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
-                                                  customerName: customerData.customerName,
+                                                  customerName: widget.customerData.customerName,
                                                   address:
-                                                  '${customerData.region},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                                  buildingName: ' ${customerData.buildingName}',
-                                                  buildingNumber: ' ${customerData.buildingNumber}',
-                                                  floorNumber: ' ${customerData.floor}',
-                                                  roomNumber: ' ${customerData.roomNumber}',
-                                                  phone: customerData.customerPhone,
-                                                  email: customerData.email,
-                                                  refNo: customerData.customerId,
-                                                  date: provider.outputDateFormat.format(customerData.createdAt!),
-                                                  serviceDay: customerData.serviceDay,
-                                                  salesExecutive: customerData.serviceDay,
-                                                  paymentType: customerData.paymentType.join(','),
+                                                  '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                                  buildingName: ' ${widget.customerData.buildingName}',
+                                                  buildingNumber: ' ${widget.customerData.buildingNumber}',
+                                                  floorNumber: ' ${widget.customerData.floor}',
+                                                  roomNumber: ' ${widget.customerData.roomNumber}',
+                                                  phone: widget.customerData.customerPhone,
+                                                  email: widget.customerData.email,
+                                                  refNo: widget.customerData.customerId,
+                                                  date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                                  serviceDay: widget.customerData.serviceDay,
+                                                  salesExecutive: widget.customerData.serviceDay,
+                                                  paymentType: widget.customerData.paymentType.join(','),
                                                   items: items,
                                                   totalAmount: totalAmount,
-                                                  route: customerData.route,
-                                                  billid: customerData.customerId.substring(2),
-                                                  region: customerData.region,
+                                                  route: widget.customerData.route,
+                                                  billid: widget.customerData.customerId.substring(2),
+                                                  region: widget.customerData.region,
                                                   context: context,
-                                                  model: customerData,
+                                                  model: widget.customerData,
                                                   showDeliveryNote: showDeliveryNote,
                                                 );
                                                 // View PDF only (no download/share)
@@ -1131,8 +1160,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
                           Consumer<SalesExecutiveProvider>(
                             builder: (context, provider, child) {
-                              final deposit = customerData.fiveGallonBottle!.deposit;
-                              final facility = customerData.fiveGallonBottle!.facility;
+                              final deposit = widget.customerData.fiveGallonBottle!.deposit;
+                              final facility = widget.customerData.fiveGallonBottle!.facility;
                               final totalCount = deposit + facility;
 
                               if (totalCount == 0) return const SizedBox.shrink();
@@ -1151,7 +1180,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text:
-                                          "${customerData.customerPrice*(deposit+facility)} AED",
+                                          "${widget.customerData.customerPrice*(deposit+facility)} AED",
                                           // "${provider.waterPrice*(deposit+facility)} AED",
                                           fontSize: font14,
                                         ),
@@ -1192,14 +1221,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             },
                           ),
 
-                          if(customerData.approvedFocBottles>0)
+                          if(widget.customerData.approvedFocBottles>0)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: 'FOC Water (${customerData.approvedFocBottles} Item)',
+                                    text: 'FOC Water (${widget.customerData.approvedFocBottles} Item)',
                                     fontSize: font14,
                                   ),
                                   Text_Widget(
@@ -1212,7 +1241,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               ),
                             ),
                           sizedBoxHT5,
-                          customerData.products.isNotEmpty? Row(
+                          widget.customerData.products.isNotEmpty? Row(
                             children: [
                               Container(
                                 decoration: BoxDecoration(
@@ -1230,10 +1259,10 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           sizedBoxHT5,
                           ListView.builder(
                               shrinkWrap: true,
-                              itemCount:customerData.products.length,
+                              itemCount:widget.customerData.products.length,
                               physics: const NeverScrollableScrollPhysics(),
                               itemBuilder: (BuildContext context55,int index) {
-                                var productsList = customerData.products.values.toList();
+                                var productsList = widget.customerData.products.values.toList();
                                 var item = productsList[index];
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 5),
@@ -1258,14 +1287,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 );
                               }
                           ),
-                          if(customerData.approvedFocBottles>0)
+                          if(widget.customerData.approvedFocBottles>0)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: 'FOC Bottle (${customerData.approvedFocBottles} Item)',
+                                    text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
                                     fontSize: font14,
                                   ),
                                   Text_Widget(
@@ -1281,9 +1310,9 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount:customerData.coupons.length,
+                              itemCount:widget.customerData.coupons.length,
                               itemBuilder: (BuildContext context55,int index) {
-                                var couponsList = customerData.coupons.values.toList();
+                                var couponsList = widget.customerData.coupons.values.toList();
                                 var item = couponsList[index];
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 5),
@@ -1317,11 +1346,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               // Calculate total deposit amount (NO VAT on deposits)
                               // 1. Five Gallon deposits
                               double fiveGallonDepositAmount =
-                                  customerData.fiveGallonBottle.deposit *
+                                  widget.customerData.fiveGallonBottle.deposit *
                                       salesExecutivePro.fiveGallonBottlePrice;
 
                               // 2. Accessories with Deposit plan
-                              double accessoriesDepositAmount = customerData.products.values
+                              double accessoriesDepositAmount = widget.customerData.products.values
                                   .where((item) => item.plans == "Deposit")
                                   .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
 
@@ -1329,7 +1358,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
 
                               // Base total
-                              double baseTotal = customerData.totalAmount;
+                              double baseTotal = widget.customerData.totalAmount;
 
                               // Taxable amount = Total - All deposits
                               double taxableAmount = baseTotal - totalDepositAmount;
@@ -1338,12 +1367,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               double finalTotal = baseTotal; // Default: no VAT
                               // Calculate VAT ONLY on taxable items (excluding deposits)
                               // Only for EXCLUDING customers (or empty/null tax category)
-                              if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                  (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                              if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                  (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                   taxableAmount > 0) {
                                 // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                                 // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                vatAmount = customerData.totalVatAmount; // 5% VAT on non-deposit items only
+                                vatAmount = widget.customerData.totalVatAmount; // 5% VAT on non-deposit items only
                                 // finalTotal = baseTotal + vatAmount;
                               }
 
@@ -1352,8 +1381,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   // Show Subtotal and VAT breakdown ONLY for Tax Invoice (NOT Delivery Note)
                                   // AND ONLY for EXCLUDING customers with taxable amount > 0
                                   if (!showDeliveryNote &&
-                                      (customerData.customerTaxCategory == "EXCLUDING" ||
-                                      (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                      (widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                      (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                       taxableAmount > 0) ...[
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1455,12 +1484,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
     try {
       // Build items list
       List<Map<String, dynamic>> items = [];
-      final bottle = customerData.fiveGallonBottle;
-      if(customerData.approvedFocBottles>0){
+      final bottle = widget.customerData.fiveGallonBottle;
+      if(widget.customerData.approvedFocBottles>0){
         items.add({
           'name': 'FOC Bottle',
           'type': 'Facility',
-          'quantity': customerData.approvedFocBottles,
+          'quantity': widget.customerData.approvedFocBottles,
           // 'rate': '6.5',
           'rate':'0.0',
           'amount': '0.0',
@@ -1491,7 +1520,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       }
 
       // Accessories
-      customerData.products.forEach((key, value) {
+      widget.customerData.products.forEach((key, value) {
         if (value.productCategory == "Accessories" && value.plans != 'Sale') {
           final planType = value.plans ?? 'Sale';
           final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
@@ -1512,24 +1541,24 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
       // Generate PDF
       final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-        customerName: customerData.customerName,
-        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}, ${customerData.buildingNumber},',
-        buildingName: customerData.buildingName,
-        buildingNumber: customerData.buildingNumber,
-        floorNumber: customerData.floor,
-        roomNumber: customerData.roomNumber,
-        phone: customerData.customerPhone,
-        email: customerData.email,
-        refNo: customerData.customerId,
-        date: provider.outputDateFormat.format(customerData.createdAt!),
-        serviceDay: customerData.serviceDay,
-        salesExecutive: customerData.serviceDay,
-        paymentType: customerData.paymentType.join(','),
+        customerName: widget.customerData.customerName,
+        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
+        buildingName: widget.customerData.buildingName,
+        buildingNumber: widget.customerData.buildingNumber,
+        floorNumber: widget.customerData.floor,
+        roomNumber: widget.customerData.roomNumber,
+        phone: widget.customerData.customerPhone,
+        email: widget.customerData.email,
+        refNo: widget.customerData.customerId,
+        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+        serviceDay: widget.customerData.serviceDay,
+        salesExecutive: widget.customerData.serviceDay,
+        paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,
-        route: customerData.route,
-        billid: customerData.customerId.substring(2),
-        region: customerData.region,
+        route: widget.customerData.route,
+        billid: widget.customerData.customerId.substring(2),
+        region: widget.customerData.region,
         context: context,
         agreementID: agreementId,
       );
@@ -1562,12 +1591,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
     try {
       // Build items list
       List<Map<String, dynamic>> items = [];
-      final bottle = customerData.fiveGallonBottle;
-      if(customerData.approvedFocBottles>0){
+      final bottle = widget.customerData.fiveGallonBottle;
+      if(widget.customerData.approvedFocBottles>0){
         items.add({
           'name': 'FOC Bottle',
           'type': 'Facility',
-          'quantity': customerData.approvedFocBottles,
+          'quantity': widget.customerData.approvedFocBottles,
           // 'rate': '6.5',
           'rate':'0.0',
           'amount': '0.0',
@@ -1597,7 +1626,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       }
 
       // Accessories
-      customerData.products.forEach((key, value) {
+      widget.customerData.products.forEach((key, value) {
         if (value.productCategory == "Accessories" && value.plans != 'Sale') {
           final planType = value.plans ?? 'Sale';
           final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
@@ -1618,24 +1647,24 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
 
       // Generate PDF bytes
       final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-        customerName: customerData.customerName,
-        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName}, ${customerData.buildingNumber},',
-        buildingName: customerData.buildingName,
-        buildingNumber: customerData.buildingNumber,
-        floorNumber: customerData.floor,
-        roomNumber: customerData.roomNumber,
-        phone: customerData.customerPhone,
-        email: customerData.email,
-        refNo: customerData.customerId,
-        date: provider.outputDateFormat.format(customerData.createdAt!),
-        serviceDay: customerData.serviceDay,
-        salesExecutive: customerData.serviceDay,
-        paymentType: customerData.paymentType.join(','),
+        customerName: widget.customerData.customerName,
+        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
+        buildingName: widget.customerData.buildingName,
+        buildingNumber: widget.customerData.buildingNumber,
+        floorNumber: widget.customerData.floor,
+        roomNumber: widget.customerData.roomNumber,
+        phone: widget.customerData.customerPhone,
+        email: widget.customerData.email,
+        refNo: widget.customerData.customerId,
+        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+        serviceDay: widget.customerData.serviceDay,
+        salesExecutive: widget.customerData.serviceDay,
+        paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,
-        route: customerData.route,
-        billid: customerData.customerId.substring(2),
-        region: customerData.region,
+        route: widget.customerData.route,
+        billid: widget.customerData.customerId.substring(2),
+        region: widget.customerData.region,
         agreementID: agreementId,
         context: context,
       );

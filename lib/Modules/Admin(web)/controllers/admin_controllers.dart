@@ -2424,7 +2424,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedBuildRoute(String route) {
     selectedBuildRoute = route;
-    fetchInitialLocations();
+    searchBuilding();
     notifyListeners();
   }
 
