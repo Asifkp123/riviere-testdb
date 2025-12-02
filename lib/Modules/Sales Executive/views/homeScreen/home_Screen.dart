@@ -315,7 +315,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           flex: 1,
                           child: InkWell(
                             onTap: (){
-                              print("clicked second culndedd");
+                              // print("clicked second culndedd");
 
                               DateTime now = DateTime.now();
                               DateTime tomorrow = now.add(const Duration(days: 1));

@@ -113,6 +113,49 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+
+  Future<void> fetchBillDetailsForEx(String billIdd,String route) async {
+
+    String billId=route+"_"+billIdd;
+    if (billId.isEmpty) {
+      print('Bill ID is empty, cannot fetch bill details');
+      return;
+    }
+
+    print('Fetching bill details for billId: $billId');
+    _billDataLoadingMap[billId] = true;
+    notifyListeners();
+
+    try {
+      DocumentSnapshot billDoc = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(billId)
+          .get();
+
+      if (billDoc.exists) {
+        _billDataMap[billId] = billDoc.data() as Map<String, dynamic>?;
+        print('Bill document exists for $billId, data: ${_billDataMap[billId]}');
+        if (_billDataMap[billId] != null && _billDataMap[billId]!.containsKey('CREDIT_CUSTOMER_STATUS')) {
+          print('CREDIT_CUSTOMER_STATUS found: ${_billDataMap[billId]!['CREDIT_CUSTOMER_STATUS']}');
+        } else {
+          print('CREDIT_CUSTOMER_STATUS field not found in bill document');
+        }
+      } else {
+        print('Bill document does not exist for billId: $billId');
+        _billDataMap[billId] = null;
+      }
+    } catch (e) {
+      print('Error fetching bill details for billId $billId: $e');
+      _billDataMap[billId] = null;
+    }
+
+    _billDataLoadingMap[billId] = false;
+    print(billId);
+    print("111111111111");
+    notifyListeners();
+  }
+
+
   // Get credit customer status from bill data for specific billId
   String? getBillCreditCustomerStatus(String billId) {
     // print(_billDataMap[billId]);

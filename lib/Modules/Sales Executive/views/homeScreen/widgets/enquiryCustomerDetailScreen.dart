@@ -584,6 +584,16 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               Text_Widget(
                                   text: customerData.remarks.isNotEmpty?customerData.remarks:'Nil',
                                   fontSize: font14),
+                              sizedBoxHT10,
+
+                              Text_Widget(
+                                  text: "Delivery Day",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.serviceDay.isNotEmpty?customerData.serviceDay:'Nil',
+                                  fontSize: font14),
                             ],
                           ),
         

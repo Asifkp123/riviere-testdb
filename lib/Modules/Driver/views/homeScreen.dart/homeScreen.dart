@@ -1008,6 +1008,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                           salesmanPro.updateHomeDate(formattedDate,day);
                                           SharedPreferences prefs = await SharedPreferences.getInstance();
                                           List<String>? routeId = prefs.getStringList('routeId')??[];
+                                          print(routeId);
+                                          print("routeId11");
                                           salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId: routeId.first);
                                           callNext(ProductWiseSaleScreen(userId: userId, routeId: routeId.first,), context);
                                         },
@@ -1031,7 +1033,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               ),
                                               sizedBoxWT10,
                                               Text_Widget(
-                                                text: 'Product wise sales ',
+                                                text: 'Product wise sasles ',
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                                 color: whiteFFFF,
