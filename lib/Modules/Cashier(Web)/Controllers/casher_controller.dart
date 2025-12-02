@@ -8383,6 +8383,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       DateTime endOfDay, String regionID, String from)
   async {
     try {
+      print("fome$from");
+      print("regionId............$regionID");
       couponLeafWiseReportMap.clear();
 
       // ✅ Reset totals
