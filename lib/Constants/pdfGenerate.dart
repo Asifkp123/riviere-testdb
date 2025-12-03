@@ -87,18 +87,18 @@ class InvoicePDFGenerator {
                             color: PdfColors.black,
                           ),
                         ),
-                        if (!shouldShowDeliveryNote) ...[
-                          pw.SizedBox(height: 3),
-                          pw.Text(
-                            'TRN: 100264623800003',
-                            style: pw.TextStyle(
-                              fontSize: 11,
-                              font: font,
-                              color: PdfColors.black,
-                            ),
-                          ),
+                        // if (!shouldShowDeliveryNote) ...[
+                        //   pw.SizedBox(height: 3),
+                        //   pw.Text(
+                        //     'TRN: 100264623800003',
+                        //     style: pw.TextStyle(
+                        //       fontSize: 11,
+                        //       font: font,
+                        //       color: PdfColors.black,
+                        //     ),
+                        //   ),
                         ],
-                      ],
+                      // ],
                     ),
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
@@ -120,6 +120,11 @@ class InvoicePDFGenerator {
                         pw.Text(
                           'E-mail: info@rivierewater.com',
                           style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+                        ),
+                        pw.Text(
+                          'TRN: 100264623800003',
+                          style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+
                         ),
                       ],
                     ),
@@ -1103,16 +1108,7 @@ class InvoicePDFGenerator {
                     ),
                   ),
                   showDeliveryNote ? pw.SizedBox() : pw.SizedBox(height: 3),
-                  showDeliveryNote
-                      ? pw.SizedBox()
-                      : pw.Text(
-                    'TRN: ${route}_$billid',
-                    style: pw.TextStyle(
-                      fontSize: 11,
-                      font: font,
-                      color: PdfColors.black,
-                    ),
-                  )
+
                 ],
               ),
               pw.Column(
@@ -1140,6 +1136,9 @@ class InvoicePDFGenerator {
                     style: pw.TextStyle(
                         font: font, fontSize: 8, color: PdfColors.black),
                   ),
+                  pw.Text("TRN: 100264623800003", style: pw.TextStyle(
+                      font: font, fontSize: 8, color: PdfColors.black),),
+
                 ],
               ),
             ],
@@ -1202,11 +1201,12 @@ class InvoicePDFGenerator {
                         style: pw.TextStyle(
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),
+                      trnNumber.isNotEmpty?
                       pw.Text(
                         'TRN: $trnNumber',
                         style: pw.TextStyle(
                             fontSize: 9, font: font, color: PdfColors.black),
-                      ),
+                      ):pw.SizedBox(),
                     ],
                   ),
                 ),

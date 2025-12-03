@@ -862,7 +862,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                 'name': 'Water',
                                                 'type': 'Sale',
                                                 'quantity': totalCount,
-                                                'rate': '6.5',
+                                                'rate': widget.customerData.customerPrice,
                                                 'amount': totalWaterPrice.toString(),
                                               });
                                               if(widget.customerData.approvedFocBottles>0){

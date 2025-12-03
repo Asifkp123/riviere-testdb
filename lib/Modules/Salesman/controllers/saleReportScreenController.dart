@@ -415,7 +415,9 @@ for(var element in filterSalesByCardList){
   })
   async {
     try {
-      print("addedddddddddddddd");
+      print(" ");
+      print(userId);
+      print("userId111");
       productReportIsLoading = true;
       productReportPetBottles.clear();
       productReportAccessories.clear();
@@ -426,6 +428,8 @@ for(var element in filterSalesByCardList){
       totalCouponBookSaleDetails = 0;
       couponSalesQuantityMap={};
       notifyListeners();
+      print(routeId);
+      print("routeId");
 
 
       final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
