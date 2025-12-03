@@ -45,6 +45,8 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                                     back(context);
                                   }else if(fromWhere=="sale"){
                                     back(context);
+                                  }else if(fromWhere=="fmcash"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
@@ -141,7 +143,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" || fromWhere=="sale"?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" || fromWhere=="sale"|| fromWhere == "fmcash"?
           SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
@@ -265,7 +267,18 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                 ],
               );
             },
-          ): fromWhere=="FINANCE"|| fromWhere=="BM"
+          ):  fromWhere == "fmcash"
+              ? Consumer<FinanaceManagerMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.salesByCreditCountInfo}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.salesByCreditInfo}', 'Total Amount'),
+                ],
+              );
+            },
+          ):fromWhere=="FINANCE"|| fromWhere=="BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -336,7 +349,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE" || fromWhere == "BM"
+        fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == "fmcash"
             ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, financePro, child) {

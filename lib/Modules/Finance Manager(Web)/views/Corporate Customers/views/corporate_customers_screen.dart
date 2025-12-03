@@ -253,6 +253,9 @@ class CorporateCustomerList extends StatelessWidget {
 
             return InkWell(
               onTap: () async{
+                print('ggggggggggggggggggggg');
+                print(staffId,);
+                print(jobRole,);
                 provider.showCorporateCustomer2Screen(item,staffId,jobRole);
                 value.clearFiltersForPaymentStatus();
                 await value.getGrandTotal(item.customerId);
