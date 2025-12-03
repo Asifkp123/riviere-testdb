@@ -290,6 +290,8 @@ class CustomerDetailsModel {
             region: 'Dubai',
             offerPercentage: '10',
             isSelected: true,
+            couponVatAmountTotal: 10,
+
           ),
         },
         totalAmount: 124.0,
@@ -512,6 +514,7 @@ class CustomerDetailsModel {
           region: value.region,
           offerPercentage: value.offerPercentage,
           isSelected: value.isSelected,
+          couponVatAmountTotal: value.couponVatAmountTotal,
         );
       }
     });
