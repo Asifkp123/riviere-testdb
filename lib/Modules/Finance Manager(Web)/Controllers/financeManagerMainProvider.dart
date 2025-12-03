@@ -4439,6 +4439,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -4793,6 +4794,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -5181,6 +5183,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_BY", isEqualTo: staffId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -5409,6 +5412,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("TYPE", isEqualTo: "Shortage")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -9723,9 +9727,7 @@ print("regionId................."+regionId);
       totalSalesCouponCount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
-
-
-
+      totalDepositReturnBottles = 0;
 
       final results = await Future.wait([
         db
@@ -9733,7 +9735,7 @@ print("regionId................."+regionId);
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
         db.collection("BILLS")
@@ -9796,7 +9798,17 @@ print("regionId................."+regionId);
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .count()
+            .get(),
+        db.collection("CASHIER_SETTLEMENT")
+            .where("SETTLED_BY", isEqualTo: cashierId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
         db.collection("SERVICE_AGREEMENTS")
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9867,11 +9879,12 @@ print("regionId................."+regionId);
 
       ]);
 
+
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -9896,12 +9909,9 @@ print("regionId................."+regionId);
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-      print("Total excess documents: ${excessSnapshot.docs.length}");
+
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
-        print("=== Document ${doc.id} ===");
-        print("Full document: $data");
-
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
 
         for (var product in otherProducts) {
@@ -9911,8 +9921,114 @@ print("regionId................."+regionId);
           excessCount += qty;
         }
       }
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+      for (var doc in depositReturnSnapshot.docs) {
+        final data = doc.data();
 
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          bottleCount = depositValue is int ? depositValue :
+          (depositValue is double ? depositValue.toInt() :
+          int.tryParse(depositValue.toString()) ?? 0);
+        } else {
+          var dsrValue = data["DSR_BOTTLES"];
+          bottleCount = dsrValue is int ? dsrValue :
+          (dsrValue is double ? dsrValue.toInt() :
+          int.tryParse(dsrValue.toString()) ?? 0);
+        }
+
+        totalDepositReturnBottles += 20.0 * bottleCount;
+      }
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+      final couponBookListSnapshot = await db
+          .collection("BILLS")
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+      print(totalCouponBookSaleAmount);
+      print(totalCouponBookSaleCount);
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponsFromData = 0;
+      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+
+      double totalAmountWithVat = 0.0;
+      if (couponBookListSnapshot.docs.isNotEmpty) {
+        for (var doc in couponBookListSnapshot.docs) {
+          final report = SalesReportModelForSe.fromMap(doc.data());
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
+          // Use couponAmountBook directly if available, otherwise calculate from couponData
+          double itemAmount = report.couponAmountBook;
+
+          if (itemAmount == 0 && report.couponData.isNotEmpty) {
+            // Fallback: calculate from couponData
+            final couponMap = Map<String, dynamic>.from(report.couponData);
+            double couponSubtotal = 0;
+            for (final entry in couponMap.entries) {
+              final couponData = Map<String, dynamic>.from(entry.value);
+              final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+              final price = (couponData['PRICE'] ?? 0).toDouble();
+              couponSubtotal += quantity * price;
+            }
+            itemAmount = couponSubtotal;
+          }
+
+          final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
+          final bool isExcluding = taxCategory == 'EXCLUDING';
+          final double vatAmount = report.vatAmount;
+
+          if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+            totalAmountWithVat += itemAmount + vatAmount;
+          } else {
+            totalAmountWithVat += itemAmount;
+          }
+        }
+      }
+
+      if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
+        totalCouponBookSaleAmount = totalAmountWithVat;
+      } else {
+        totalCouponBookSaleAmount =
+            couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+      }
+
+
+
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -9921,15 +10037,29 @@ print("regionId................."+regionId);
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
-      depositReturnedAmount = results[9].getSum('RETURN_AMOUNT') ?? 0;
-      depositReturnedCount  = results[10].count ?? 0;
-      salesByCreditInfo = results[11].getSum('CREDIT') ?? 0;
-      salesByCreditCountInfo = results[12].count ?? 0;
-      totalSalesCouponAmount = results[13].getSum('COUPON') ?? 0;
-      totalSalesCouponCount = results[14].count ?? 0;
-      totalCouponBookSaleAmount = results[15].getSum('COUPON_AMOUNT') ?? 0;
-      totalCouponBookSaleCount = results[16].count ?? 0;
+      totalStaffCount = results[9].count ?? 0;
+      totalCompletedStaffCount = results[10].count ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedCount  = results[12].count ?? 0;
+      salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
+      salesByCreditCountInfo = results[14].count ?? 0;
+      totalSalesCouponAmount = results[15].getSum('COUPON') ?? 0;
+      totalSalesCouponCount = results[16].count ?? 0;
+      totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[18].count ?? 0;
 
+
+
+      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+
+      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+      debugPrint("shortageAmount: $shortageAmount");
+      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+      debugPrint("------------------------------------------");
+      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("==========================================");
 
       notifyListeners();
     } catch (e) {
@@ -9943,7 +10073,6 @@ print("regionId................."+regionId);
   /// pdf and excell downlode ...............
 
   Future<void> downloadSettlementExcel(BuildContext context) async {
-    // Validation - Only check cashier
     final bm = Provider.of<BranchManagerProvider>(context, listen: false);
     if (bm.selectedCashierId == null) {
       showDialog(

@@ -23,6 +23,8 @@ import '../../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../../Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
+import '../../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
+import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../../Providers/branch_manager_provider.dart';
 
 class HeadCashiersInfo extends StatelessWidget {
@@ -471,6 +473,7 @@ class HeadCashiersInfo extends StatelessWidget {
                   sizedBoxHT25,
                   Consumer2<BranchManagerProvider, FinanaceManagerMainProvider>(
                     builder: (context, value, fm, child) {
+                      double totalReceivedAmount = (fm.totalSalesByCashAmount + fm.totalSalesByCardAmount) - fm.depositReturnedAmount.abs();
                       return
                         value.selectedCashierId == null || value.selectedCashierId!.isEmpty
                           ? Center(
@@ -484,277 +487,615 @@ class HeadCashiersInfo extends StatelessWidget {
                         ),
                       )
                           :
-                      GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisSpacing: 14,
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 14,
-                          mainAxisExtent: 140,
-                        ),
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: headname.length, // 10 items
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          double receviedAmount = (fm.totalSalesByCashAmount + fm.totalSalesByCardAmount+fm.shortageAmount) - fm.depositReturnedAmount.abs();
-                          return InkWell(
-                            onTap: () async {
-                              // Your navigation logic
-                              if (index == 0) {
-                                // Total Sales Amount
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchTotalProductsFromTotalSalesForBMCashier(firstDate,endDate,value.selectedCashierId??'');
-                                callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 1) {
-                                // Total Recieved Amount
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersByCashReceivedForBMCash(firstDate,endDate,value.selectedCashierId??'');
-                                callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 2) {
-                                // Sales By Cash
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CASH',value.selectedCashierId??'');
-                                callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 3) {
-                                // Sales By Card
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CARD',value.selectedCashierId??'');
-                                callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 4) {
-                                // Bottle Loss
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'LOST',value.selectedCashierId??'');
-                                callNext(BottleLossForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 5) {
-                                // Corporate Customers
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CREDIT',value.selectedCashierId??'');
-                                callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
-                              } else if (index == 6) {
-                                // Shortage
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchShortageOrExcessForBMCash(firstDate,endDate,'Shortage',value.selectedCashierId??'');
-                                callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
-                              } else if (index == 7) {
-                                // Sales By Credit
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCustomersCreditForBMCash(firstDate,endDate,value.selectedCashierId??'');
-                                callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
-                              } else if (index == 8) {
-                                // Deposit Return
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchDepositReturnsForBMCash(firstDate,endDate,value.selectedCashierId??'');
-                                callNext( DepositReturn(fromWhere: 'BM'), context);
-                              } else if (index == 9) {
-                                // Sales By Coupon
-                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
-                                fm.fetchCouponSalesForBMCash(firstDate,endDate,value.selectedCashierId??'');
-                                callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
-                                CashierProvider cashierProvider =
-                                Provider.of<CashierProvider>(context,
-                                    listen: false);
-                                cashierProvider.resetDateFiltertext();
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.2),
-                                    spreadRadius: 2,
-                                    blurRadius: 13.5,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                                image: const DecorationImage(
-                                  image: AssetImage("assets/images/bachgroundmain.png"),
-                                  fit: BoxFit.fill,
-                                ),
-                              ),
-                              child: index == 0 || index == 1
-                                  ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: index == 0
-                                        ? "${fm.totalSalesAmount ?? 0} AED"
-                                        : "${receviedAmount} AED",
-                                    fontSize: 32,
-                                    fontweight: wt800,
-                                    color: index == 0 ? blue3F9D : greenC346,
-                                  ),
-                                  sizedBoxHT8,
-                                  Text_Widget(
-                                    text: gridcount[index],
-                                    fontSize: 12,
-                                    fontweight: wt500,
-                                    color: Colors.black,
-                                  ),
-                                ],
-                              )
-                                  : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: whiteEBEB,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.asset(
-                                          headimage[index],
-                                          scale: 3.8,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Text_Widget(
-                                          text: headname[index],
-                                          fontSize: 14,
-                                          fontweight: wt600,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  sizedBoxHT28,
-                                  Row(
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: index == 2
-                                                ? "${fm.totalSalesByCashAmountCount ?? 0}"
-                                                : index == 3
-                                                ? "${fm.totalCountByCard ?? 0}"
-                                                : index == 4
-                                                ? "${fm.totalPenaltyCount ?? 0}"
-                                                : index == 5
-                                                ? "${fm.totalSalesByCorporateCustomersCount ?? 0}"
-                                                : index == 6
-                                                ? "${fm.shortageCount ?? 0}"
-                                                : index == 7
-                                                ? "${fm.salesByCreditCountInfo ?? 0}"
-                                                : index == 8
-                                                ? "${fm.depositReturnedCount ?? 0}"
-                                                : index == 9
-                                                ? "${fm.totalSalesCouponCount ?? 0}"
-                                                : "0",
-                                            fontSize: 24,
-                                            fontweight: wt600,
-                                            color: index == 2
-                                                ? orange770A
-                                                : index == 3
-                                                ? blueAFC2
-                                                : index == 4
-                                                ? blue51C2
-                                                : index == 5
-                                                ? green500
-                                                : index == 6
-                                                ? Colors.red
-                                                : index == 7
-                                                ? Colors.purple
-                                                : index == 8
-                                                ? Colors.deepPurple
-                                                : Colors.indigo,
-                                          ),
-                                          Text_Widget(
-                                            text: "Count",
-                                            fontSize: 12,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(width: width / 16),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text_Widget(
-                                                text: index == 2
-                                                    ? "${fm.totalSalesByCashAmount?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 3
-                                                    ? "${fm.totalSalesByCardAmount?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 4
-                                                    ? "${fm.totalPenalty?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 5
-                                                    ? "${fm.totalSalesByCorporateCustomers?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 6
-                                                    ? "${fm.shortageAmount?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 7
-                                                    ? "${fm.salesByCreditInfo?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 8
-                                                    ? "${fm.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
-                                                    : index == 9
-                                                    ? "${fm.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
-                                                    : "0",
-                                                fontSize: 24,
-                                                fontweight: wt600,
-                                                color: index == 2
-                                                    ? orange770A
-                                                    : index == 3
-                                                    ? blueAFC2
-                                                    : index == 4
-                                                    ? blue51C2
-                                                    : index == 5
-                                                    ? green500
-                                                    : index == 6
-                                                    ? Colors.red
-                                                    : index == 7
-                                                    ? Colors.purple
-                                                    : index == 8
-                                                    ? Colors.deepPurple
-                                                    : Colors.indigo,
-                                              ),
-                                              Text_Widget(
-                                                text: "AED",
-                                                fontSize: 16,
-                                                fontweight: wt600,
-                                                color: grey5454,
-                                              ),
-                                            ],
-                                          ),
-                                          Text_Widget(
-                                            text: "Payments",
-                                            fontSize: 12,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                      // GridView.builder(
+                      //   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      //     crossAxisSpacing: 14,
+                      //     crossAxisCount: 3,
+                      //     mainAxisSpacing: 14,
+                      //     mainAxisExtent: 140,
+                      //   ),
+                      //   physics: const NeverScrollableScrollPhysics(),
+                      //   itemCount: headname.length, // 10 items
+                      //   shrinkWrap: true,
+                      //   itemBuilder: (BuildContext context, int index) {
+                      //     double receviedAmount = (fm.totalSalesByCashAmount + fm.totalSalesByCardAmount) - fm.depositReturnedAmount.abs();
+                      //     return InkWell(
+                      //       onTap: () async {
+                      //         // Your navigation logic
+                      //         if (index == 0) {
+                      //           // Total Sales Amount
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchTotalProductsFromTotalSalesForBMCashier(firstDate,endDate,value.selectedCashierId??'');
+                      //           callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 1) {
+                      //           // Total Recieved Amount
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersByCashReceivedForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                      //           callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 2) {
+                      //           // Sales By Cash
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CASH',value.selectedCashierId??'');
+                      //           callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 3) {
+                      //           // Sales By Card
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CARD',value.selectedCashierId??'');
+                      //           callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 4) {
+                      //           // Bottle Loss
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'LOST',value.selectedCashierId??'');
+                      //           callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 5) {
+                      //           // Corporate Customers
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CREDIT',value.selectedCashierId??'');
+                      //           callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+                      //         } else if (index == 6) {
+                      //           // Shortage
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchShortageOrExcessForBMCash(firstDate,endDate,'Shortage',value.selectedCashierId??'');
+                      //           callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+                      //         } else if (index == 7) {
+                      //           // Sales By Credit
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCustomersCreditForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                      //           callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
+                      //         } else if (index == 8) {
+                      //           // Deposit Return
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchDepositReturnsForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                      //           callNext( DepositReturn(fromWhere: 'BM'), context);
+                      //         } else if (index == 9) {
+                      //           // Sales By Coupon
+                      //           DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                      //           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                      //           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                      //           fm.fetchCouponSalesForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                      //           callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                      //           CashierProvider cashierProvider =
+                      //           Provider.of<CashierProvider>(context,
+                      //               listen: false);
+                      //           cashierProvider.resetDateFiltertext();
+                      //         }
+                      //       },
+                      //       child: Container(
+                      //         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                      //         decoration: BoxDecoration(
+                      //           borderRadius: BorderRadius.circular(18),
+                      //           boxShadow: [
+                      //             BoxShadow(
+                      //               color: Colors.grey.withOpacity(0.2),
+                      //               spreadRadius: 2,
+                      //               blurRadius: 13.5,
+                      //               offset: const Offset(0, 3),
+                      //             ),
+                      //           ],
+                      //           image: const DecorationImage(
+                      //             image: AssetImage("assets/images/bachgroundmain.png"),
+                      //             fit: BoxFit.fill,
+                      //           ),
+                      //         ),
+                      //         child: index == 0 || index == 1
+                      //             ? Column(
+                      //           mainAxisAlignment: MainAxisAlignment.center,
+                      //           crossAxisAlignment: CrossAxisAlignment.center,
+                      //           children: [
+                      //             Text_Widget(
+                      //               text: index == 0
+                      //                   ? "${fm.totalSalesAmount ?? 0} AED"
+                      //                   : "${receviedAmount} AED",
+                      //               fontSize: 32,
+                      //               fontweight: wt800,
+                      //               color: index == 0 ? blue3F9D : greenC346,
+                      //             ),
+                      //             sizedBoxHT8,
+                      //             Text_Widget(
+                      //               text: gridcount[index],
+                      //               fontSize: 12,
+                      //               fontweight: wt500,
+                      //               color: Colors.black,
+                      //             ),
+                      //           ],
+                      //         )
+                      //             : Column(
+                      //           crossAxisAlignment: CrossAxisAlignment.start,
+                      //           children: [
+                      //             Container(
+                      //               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      //               decoration: BoxDecoration(
+                      //                 color: whiteEBEB,
+                      //                 borderRadius: BorderRadius.circular(20),
+                      //               ),
+                      //               child: Row(
+                      //                 mainAxisSize: MainAxisSize.min,
+                      //                 children: [
+                      //                   Image.asset(
+                      //                     headimage[index],
+                      //                     scale: 3.8,
+                      //                   ),
+                      //                   SizedBox(width: 5),
+                      //                   Text_Widget(
+                      //                     text: headname[index],
+                      //                     fontSize: 14,
+                      //                     fontweight: wt600,
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //             ),
+                      //             sizedBoxHT28,
+                      //             Row(
+                      //               children: [
+                      //                 Column(
+                      //                   crossAxisAlignment: CrossAxisAlignment.start,
+                      //                   children: [
+                      //                     Text_Widget(
+                      //                       text: index == 2
+                      //                           ? "${fm.totalSalesByCashAmountCount ?? 0}"
+                      //                           : index == 3
+                      //                           ? "${fm.totalCountByCard ?? 0}"
+                      //                           : index == 4
+                      //                           ? "${fm.totalPenaltyCount ?? 0}"
+                      //                           : index == 5
+                      //                           ? "${fm.totalSalesByCorporateCustomersCount ?? 0}"
+                      //                           : index == 6
+                      //                           ? "${fm.shortageCount ?? 0}"
+                      //                           : index == 7
+                      //                           ? "${fm.salesByCreditCountInfo ?? 0}"
+                      //                           : index == 8
+                      //                           ? "${fm.depositReturnedCount ?? 0}"
+                      //                           : index == 9
+                      //                           ? "${fm.totalSalesCouponCount ?? 0}"
+                      //                           : "0",
+                      //                       fontSize: 24,
+                      //                       fontweight: wt600,
+                      //                       color: index == 2
+                      //                           ? orange770A
+                      //                           : index == 3
+                      //                           ? blueAFC2
+                      //                           : index == 4
+                      //                           ? blue51C2
+                      //                           : index == 5
+                      //                           ? green500
+                      //                           : index == 6
+                      //                           ? Colors.red
+                      //                           : index == 7
+                      //                           ? Colors.purple
+                      //                           : index == 8
+                      //                           ? Colors.deepPurple
+                      //                           : Colors.indigo,
+                      //                     ),
+                      //                     Text_Widget(
+                      //                       text: "Count",
+                      //                       fontSize: 12,
+                      //                       fontweight: wt500,
+                      //                       color: grey5454,
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //                 SizedBox(width: width / 16),
+                      //                 Column(
+                      //                   crossAxisAlignment: CrossAxisAlignment.start,
+                      //                   children: [
+                      //                     Row(
+                      //                       children: [
+                      //                         Text_Widget(
+                      //                           text: index == 2
+                      //                               ? "${fm.totalSalesByCashAmount?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 3
+                      //                               ? "${fm.totalSalesByCardAmount?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 4
+                      //                               ? "${fm.totalPenalty?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 5
+                      //                               ? "${fm.totalSalesByCorporateCustomers?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 6
+                      //                               ? "${fm.shortageAmount?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 7
+                      //                               ? "${fm.salesByCreditInfo?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 8
+                      //                               ? "${fm.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
+                      //                               : index == 9
+                      //                               ? "${fm.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
+                      //                               : "0",
+                      //                           fontSize: 24,
+                      //                           fontweight: wt600,
+                      //                           color: index == 2
+                      //                               ? orange770A
+                      //                               : index == 3
+                      //                               ? blueAFC2
+                      //                               : index == 4
+                      //                               ? blue51C2
+                      //                               : index == 5
+                      //                               ? green500
+                      //                               : index == 6
+                      //                               ? Colors.red
+                      //                               : index == 7
+                      //                               ? Colors.purple
+                      //                               : index == 8
+                      //                               ? Colors.deepPurple
+                      //                               : Colors.indigo,
+                      //                         ),
+                      //                         Text_Widget(
+                      //                           text: "AED",
+                      //                           fontSize: 16,
+                      //                           fontweight: wt600,
+                      //                           color: grey5454,
+                      //                         ),
+                      //                       ],
+                      //                     ),
+                      //                     Text_Widget(
+                      //                       text: "Payments",
+                      //                       fontSize: 12,
+                      //                       fontweight: wt500,
+                      //                       color: grey5454,
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       ),
+                      //     );
+                      //   },
+                      // );
+                        GridView(
+                          shrinkWrap: true,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 16,
+                              crossAxisSpacing: 16,
+                              mainAxisExtent: 120),
+                          children: [
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
+                              //     callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
+                              //     }else{
+                              //       provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showTotalSalesAmountScreen();
+                              //   }
+                              //
+                              // },
+                              child: TotalAmountCardForHeadCashier(
+                                  title: "Total Sales Amount",
+                                  amount: amountFormat(fm.totalSalesAmount),
+                                  amountColor: blue3F9D),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   print("selectedRegionId $selectedRegionId");
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
+                              //     callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+                              //     }else{
+                              //       fm.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showTotalReceivedScreen();
+                              //   }
+                              // },
+                              child: TotalAmountCardForHeadCashier(
+                                  title: "Total Received Amount",
+                                  amount: totalReceivedAmount.toStringAsFixed(2),
+                                  amountColor: Colors.green),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
+                              //     callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
+                              //     }else{
+                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showSalesByCashScreen();
+                              //   }
+                              // },
+                              child:  StatCardForHeadCashier(
+                                color: Color(0xFFFFF7F1),
+                                title: 'Sales By Cash',
+                                count: fm.totalSalesByCashAmountCount.toString(),
+                                amount: fm.totalSalesByCashAmount.toStringAsFixed(2),
+                                icon: "assets/finantialManager/salesbycash.png",
+                                themeColor: orange770A,
                               ),
                             ),
-                          );
-                        },
-                      );
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
+                              //     callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                              //     }else{
+                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showCardScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                color: Color(0xFFE6FAFF),
+                                title: 'Sales By Card',
+                                count: fm.totalCountByCard.toString(),
+                                amount: fm.totalSalesByCardAmount.toStringAsFixed(2),
+                                icon: "assets/finantialManager/salesbycard.png",
+                                themeColor: green7100,
+                              ),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
+                              //     callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                              //     }else{
+                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showCorporateCutomerScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                  color: Color(0xFFF0FCFF),
+                                  icon: "assets/finantialManager/corporatecustomer.png",
+                                  themeColor: blue8ED0,
+                                  title: 'Corporate Customers',
+                                  count: fm.totalSalesByCorporateCustomersCount.toString(),
+                                  notShowAED: true,
+                                  amount: fm.totalSalesByCorporateCustomers.toStringAsFixed(2)),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
+                              //     callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                              //     }else{
+                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showBottleLoseScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                  icon: "assets/finantialManager/penalty.png",
+                                  themeColor: red70000,
+                                  title: 'Bottle Lost',
+                                  count: fm.totalPenaltyCount.toString(),
+                                  amount: fm.totalPenalty.toStringAsFixed(2),
+                                  color: Color(0xFFFFF0F0)),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
+                              //     callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                              //     }else{
+                              //       fm.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showShortageScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                  icon: "assets/finantialManager/penalty.png",
+                                  themeColor: Colors.redAccent,
+                                  title: 'Shortage',
+                                  count: fm.shortageCount.toString(),
+                                  amount: fm.shortageAmount.toStringAsFixed(2),
+                                  color: Color(0xFFFFF5F5)),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                              //
+                              //   print(' FIJRIFRFRFR ');
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                              //     cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,'','FM');
+                              //     cashierProvider.resetDateFiltertext();
+                              //     callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCouponSales(firstDate,endDate,);
+                              //     }else{
+                              //       fm.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                              //     }
+                              //     print(' FIJRIFRFRFR ${headProvider.selectedDate}');
+                              //     DateTime now = headProvider.selectedDate;
+                              //     DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                              //     DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                              //     cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+                              //     cashierProvider.resetDateFiltertext();
+                              //
+                              //     value2.showCouponSale();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                color: Color(0xFFF5F0FF),
+                                title: 'Sales By Coupon',
+                                count: fm.totalSalesCouponCount.toString(),
+                                amount: fm.totalSalesCouponAmount.toStringAsFixed(2),
+                                icon: "assets/finantialManager/couponbooksale.png",
+                                themeColor: violet13A2,
+                              ),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
+                              //     callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       fm.fetchCustomersCredit(firstDate,endDate,);
+                              //     }else{
+                              //       fm.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
+                              //     }
+                              //
+                              //
+                              //     value2.showSalesByCreditScreen();
+                              //   }
+                              //
+                              //
+                              // },
+                              child:  StatCardForHeadCashier(
+                                icon: "assets/images/company-enterprise-icon 1.png",
+                                themeColor: Colors.blueAccent,
+                                title: "Sales By Credit",
+                                count: fm.salesByCreditCountInfo.toString(),
+                                amount: fm.salesByCreditInfo?.toStringAsFixed(2),
+                                color: const Color(0xFFEFF6FF),
+                              ),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   if(fromWhere=="BM"){
+                              //     fm.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
+                              //     callNext( DepositReturn(fromWhere: 'BM'), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All"){
+                              //       fm.fetchDepositReturns('',firstDate,endDate);
+                              //     }else{
+                              //       fm.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
+                              //     }
+                              //
+                              //     value2.showDepositReturnScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                icon: "assets/images/company-enterprise-icon 1.png",
+                                themeColor: Colors.blueAccent,
+                                title: 'Deposit Returned',
+                                count: fm.depositReturnedCount.toString(),
+                                amount: fm.depositReturnedAmount.toStringAsFixed(2),
+                                color: const Color(0xFFEFF6FF), // light background
+                                bottleCount: fm.totalDepositReturnBottles.toString(),
+                              ),
+                            ),
+                            InkWell(
+                              // onTap: () {
+                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              //   final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                              //
+                              //   if(fromWhere=="BM"){
+                              //     cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
+                              //     callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                              //   }else{
+                              //     if (selectedRegionId == "All") {
+                              //       cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate,);
+                              //     }else{
+                              //       cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
+                              //     }
+                              //
+                              //     value2.showCouponBookSaleScreen();
+                              //   }
+                              //
+                              // },
+                              child: StatCardForHeadCashier(
+                                color: Color(0xFFF5F0FF),
+                                title: 'Coupon Book Sale',
+                                count: fm.totalCouponBookSaleCount.toString(),
+                                amount: fm.totalCouponBookSaleAmount.toStringAsFixed(2),
+                                icon: "assets/finantialManager/couponbooksale.png",
+                                themeColor: Colors.black,
+                                payment: fm.totalCouponsFromData.toString(),
+                              ),
+                            ),
+                            // InkWell(
+                            //   onTap: () {
+                            //     value2.showMaintenanceChargeScreen();
+                            //   },
+                            //   child: StatCard(
+                            //       color: Color(0xFFFDf8FE),
+                            //       icon: "assets/finantialManager/maintenancecharge.png",
+                            //       themeColor: greenA500,
+                            //       title: 'Maintenance Charge',
+                            //       count: fm.maintenanceChargeCount?.toString() ?? '0',
+                            //       amount: fm.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
+                            // ),
+                            // InkWell(
+                            //   onTap: () {
+                            //     value2.showCouponBookSaleScreen();
+                            //   },
+                            //   child: StatCard(
+                            //       color: Color(0xFFFDFAFE),
+                            //       icon: 'assets/icons/coupan.png',
+                            //       themeColor: Color(0xFF9913A2),
+                            //       title: 'Coupon Book Sale',
+                            //       count: fm.couponBookSaleCount?.toString() ?? '0',
+                            //       amount: '${fm.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
+                            // ),
+                          ],
+                        );
                     },
                   ),
                   sizedBoxHT12,
