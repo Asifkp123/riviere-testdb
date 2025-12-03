@@ -5268,7 +5268,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 /// Specific region
   Future<void> fetchSalesCountAndAmountsByRegion(
-      DateTime startDate, DateTime endDate, String regionId) async {
+      DateTime startDate, DateTime endDate, String regionId)
+  async {
     if (isFetchingSalesReport) {
       return;
     }
