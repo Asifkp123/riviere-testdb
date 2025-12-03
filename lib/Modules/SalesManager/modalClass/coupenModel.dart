@@ -8,6 +8,7 @@ class CouponModel {
   final double offer;
   final String region;
   final String offerPercentage;
+  final double couponVatAmountTotal;
    bool? isSelected;
 
   CouponModel({
@@ -20,6 +21,7 @@ class CouponModel {
     required this.offer,
     required this.region,
     required this.offerPercentage,
+    required this.couponVatAmountTotal,
      this.isSelected,
   });
 
@@ -34,6 +36,9 @@ class CouponModel {
       offer: (json['OFFER']??0).toDouble(),
       region: json['REGION']??"-",
       offerPercentage: json['OFFER_PERCENTAGE']?.toString() ?? "-",
+      couponVatAmountTotal: (json['COUPON_VAT_AMOUNT_TOTAL']??0).toDouble(),
+
+
     );
   }
   factory CouponModel.fromMap(Map<String, dynamic> map) {
@@ -48,6 +53,7 @@ class CouponModel {
       offer: (map['OFFER']as num? ?? 0).toDouble(),
       region: map['REGION']as String?  ?? '',
       offerPercentage: map['OFFER_PERCENTAGE']as String?  ?? '',
+      couponVatAmountTotal: (map['COUPON_VAT_AMOUNT_TOTAL']??0).toDouble(),
     );
   }
 

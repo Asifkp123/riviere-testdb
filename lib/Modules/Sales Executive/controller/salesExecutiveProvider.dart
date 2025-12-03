@@ -1081,10 +1081,10 @@ clearExtraAgreements(){
         }
 
         petBottleList = productsList
-            .where((item) => item.productCategory == "Pet Bottles")
+            .where((item) => item.productCategory == "Pet Bottles" || item.productName == "Tissue (5pcs)")
             .toList();
         accessoriesList = productsList
-            .where((item) => item.productCategory == "Accessories"||item.productCategory == "Others")
+            .where((item) => (item.productCategory == "Accessories"||item.productCategory == "Others") && item.productName != "Tissue (5pcs)")
             .toList();
         extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Tissue (5pcs)").toSet().toList();
         existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
@@ -1215,7 +1215,8 @@ clearExtraAgreements(){
             // offer: map["OFFER"] ?? "",
             region: map["REGION"] ?? "",
             offerPercentage: map["OFFER_PERCENTAGE"] ?? "",
-            isSelected: false
+            isSelected: false,
+            couponVatAmountTotal: map["COUPON_VAT_AMOUNT_TOTAL"] ?? "",
           );
         }).toList();
 debugPrint("manualCouponList : ${manualCouponList.length}");
