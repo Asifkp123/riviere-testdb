@@ -50,7 +50,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentSc
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
