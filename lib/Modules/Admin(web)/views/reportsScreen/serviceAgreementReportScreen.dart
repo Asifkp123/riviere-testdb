@@ -201,14 +201,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                                 size: 21,
                                               ),
                                               const SizedBox(width: 5),
-                                              Text(
-                                                adminPro.fromCustomerReportDate != null
-                                                    ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
-                                                    : 'Select Date',
-                                                style: const TextStyle(
-                                                  fontSize: 14,
+                                              Flexible(
+                                                child: Text(
+                                                  adminPro.fromCustomerReportDate != null
+                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
+                                                      : 'Select Date',
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
-                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ],
                                           ),
@@ -250,14 +252,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                                     size: 21,
                                                   ),
                                                   const SizedBox(width: 5),
-                                                  Text(
-                                                    adminPro.toCustomerReportDate != null
-                                                        ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
-                                                        : 'Select Date',
-                                                    style: const TextStyle(
-                                                      fontSize: 14,
+                                                  Flexible(
+                                                    child: Text(
+                                                      adminPro.toCustomerReportDate != null
+                                                          ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
+                                                          : 'Select Date',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
                                                     ),
-                                                    overflow: TextOverflow.ellipsis,
                                                   ),
                                                 ],
                                               ),
