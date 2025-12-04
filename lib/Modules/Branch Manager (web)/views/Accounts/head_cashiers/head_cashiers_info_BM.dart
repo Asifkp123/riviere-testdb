@@ -14,6 +14,7 @@ import '../../../../../Constants/my_functions.dart';
 import '../../../../Admin(web)/models/adminModels.dart';
 import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/coupon_book_sale_details_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
@@ -767,69 +768,40 @@ class HeadCashiersInfo extends StatelessWidget {
                               mainAxisExtent: 120),
                           children: [
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
-                              //     callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
-                              //     }else{
-                              //       provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showTotalSalesAmountScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                          DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchTotalProductsFromTotalSalesForBMCashier(firstDate,endDate,value.selectedCashierId??'');
+                                          callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+
+                              },
                               child: TotalAmountCardForHeadCashier(
                                   title: "Total Sales Amount",
                                   amount: amountFormat(fm.totalSalesAmount),
                                   amountColor: blue3F9D),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   print("selectedRegionId $selectedRegionId");
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
-                              //     callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersByCashReceivedForHC(firstDate,endDate);
-                              //     }else{
-                              //       fm.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showTotalReceivedScreen();
-                              //   }
-                              // },
+                              onTap: () {
+                                          DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchCustomersByCashReceivedForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                          callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
+                              },
                               child: TotalAmountCardForHeadCashier(
                                   title: "Total Received Amount",
                                   amount: totalReceivedAmount.toStringAsFixed(2),
                                   amountColor: Colors.green),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
-                              //     callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
-                              //     }else{
-                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showSalesByCashScreen();
-                              //   }
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CASH',value.selectedCashierId??'');
+                                          callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                              },
                               child:  StatCardForHeadCashier(
                                 color: Color(0xFFFFF7F1),
                                 title: 'Sales By Cash',
@@ -840,23 +812,14 @@ class HeadCashiersInfo extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
-                              //     callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
-                              //     }else{
-                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showCardScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CARD',value.selectedCashierId??'');
+                                callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+
+                              },
                               child: StatCardForHeadCashier(
                                 color: Color(0xFFE6FAFF),
                                 title: 'Sales By Card',
@@ -867,23 +830,14 @@ class HeadCashiersInfo extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
-                              //     callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
-                              //     }else{
-                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showCorporateCutomerScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CREDIT',value.selectedCashierId??'');
+                                          callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+
+                              },
                               child: StatCardForHeadCashier(
                                   color: Color(0xFFF0FCFF),
                                   icon: "assets/finantialManager/corporatecustomer.png",
@@ -894,23 +848,14 @@ class HeadCashiersInfo extends StatelessWidget {
                                   amount: fm.totalSalesByCorporateCustomers.toStringAsFixed(2)),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
-                              //     callNext(BottleLossForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
-                              //     }else{
-                              //       fm.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showBottleLoseScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'LOST',value.selectedCashierId??'');
+                                callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+
+                              },
                               child: StatCardForHeadCashier(
                                   icon: "assets/finantialManager/penalty.png",
                                   themeColor: red70000,
@@ -920,23 +865,14 @@ class HeadCashiersInfo extends StatelessWidget {
                                   color: Color(0xFFFFF0F0)),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
-                              //     callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchShortageOrExcess(firstDate,endDate,'Shortage');
-                              //     }else{
-                              //       fm.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showShortageScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchShortageOrExcessForBMCash(firstDate,endDate,'Shortage',value.selectedCashierId??'');
+                                          callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+
+                              },
                               child: StatCardForHeadCashier(
                                   icon: "assets/finantialManager/penalty.png",
                                   themeColor: Colors.redAccent,
@@ -946,34 +882,15 @@ class HeadCashiersInfo extends StatelessWidget {
                                   color: Color(0xFFFFF5F5)),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
-                              //
-                              //   print(' FIJRIFRFRFR ');
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
-                              //     cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,'','FM');
-                              //     cashierProvider.resetDateFiltertext();
-                              //     callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCouponSales(firstDate,endDate,);
-                              //     }else{
-                              //       fm.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
-                              //     }
-                              //     print(' FIJRIFRFRFR ${headProvider.selectedDate}');
-                              //     DateTime now = headProvider.selectedDate;
-                              //     DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                              //     DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                              //     cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
-                              //     cashierProvider.resetDateFiltertext();
-                              //
-                              //     value2.showCouponSale();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,value.selectedCashierId??'','bmcash');
+                                callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                                cashierProvider.resetDateFiltertext();
+                              },
                               child: StatCardForHeadCashier(
                                 color: Color(0xFFF5F0FF),
                                 title: 'Sales By Coupon',
@@ -984,25 +901,14 @@ class HeadCashiersInfo extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
-                              //     callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       fm.fetchCustomersCredit(firstDate,endDate,);
-                              //     }else{
-                              //       fm.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
-                              //     }
-                              //
-                              //
-                              //     value2.showSalesByCreditScreen();
-                              //   }
-                              //
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchCustomersCreditForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                          callNext( SalesByCreditCutomersForCashier(fromWhere: 'fmcash'), context);
+
+                              },
                               child:  StatCardForHeadCashier(
                                 icon: "assets/images/company-enterprise-icon 1.png",
                                 themeColor: Colors.blueAccent,
@@ -1013,23 +919,13 @@ class HeadCashiersInfo extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   if(fromWhere=="BM"){
-                              //     fm.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
-                              //     callNext( DepositReturn(fromWhere: 'BM'), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All"){
-                              //       fm.fetchDepositReturns('',firstDate,endDate);
-                              //     }else{
-                              //       fm.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
-                              //     }
-                              //
-                              //     value2.showDepositReturnScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                          DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                          fm.fetchDepositReturnsForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                          callNext( DepositReturn(fromWhere: 'BM'), context);
+                              },
                               child: StatCardForHeadCashier(
                                 icon: "assets/images/company-enterprise-icon 1.png",
                                 themeColor: Colors.blueAccent,
@@ -1041,25 +937,16 @@ class HeadCashiersInfo extends StatelessWidget {
                               ),
                             ),
                             InkWell(
-                              // onTap: () {
-                              //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              //   final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                              //
-                              //   if(fromWhere=="BM"){
-                              //     cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
-                              //     callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
-                              //   }else{
-                              //     if (selectedRegionId == "All") {
-                              //       cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate,);
-                              //     }else{
-                              //       cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
-                              //     }
-                              //
-                              //     value2.showCouponBookSaleScreen();
-                              //   }
-                              //
-                              // },
+                              onTap: () {
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
+                                cashierProvider.fetchCouponBookSalesForFmCash(value.selectedCashierId??'',firstDate,endDate,);
+                                callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+
+                              },
                               child: StatCardForHeadCashier(
                                 color: Color(0xFFF5F0FF),
                                 title: 'Coupon Book Sale',

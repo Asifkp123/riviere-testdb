@@ -271,8 +271,8 @@ TextEditingController quantityController=TextEditingController();
       final searchParams = SearchForHits(
         indexName: 'missing adjustment report search',
         query: queryText?.trim() ?? "",
-        hitsPerPage: missingAdjustmentPageSize,
-        page: page,
+        hitsPerPage: 1000, // fetch enough to calculate total customers with COUPON_DATA
+        page: 0,
         filters: filters,
       );
 
@@ -283,20 +283,58 @@ TextEditingController quantityController=TextEditingController();
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      missingAdjustmentDocCount = result['nbHits'] ?? hits.length;
-      missingAdjustmentTotalPages = result['nbPages'] ?? 1;
-      missingAdjustmentCurrentPageIndex = result['page'] ?? 0;
+      List<MissingAdjustmentModel> rawList = [];
+      List<String> shortageIds = [];
+      for (var hit in hits) {
+        final mapped = Map<String, dynamic>.from(hit as Map);
 
-      // ✅ Assign serial numbers directly here
-      int startingSerialNo = (page * missingAdjustmentPageSize) + 1;
+        if (mapped['OTHER_PRODUCTS'] != null &&
+            mapped['OTHER_PRODUCTS'].isNotEmpty) {
 
-      return hits
-          .map((hit) {
-        final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
-        model.serialNo = startingSerialNo++;
-        return model;
-      })
-          .toList();
+          rawList.add(
+            MissingAdjustmentModel.fromMap(mapped),
+          );
+
+          shortageIds.add(mapped['ID'].toString());
+        }
+      }
+      final uniqueShortageIds = shortageIds.toSet().toList();
+      missingAdjustmentDocCount = uniqueShortageIds.length;
+      missingAdjustmentTotalPages =
+          (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
+      final startIndex = page * missingAdjustmentPageSize;
+      final endIndex =
+      ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+      final pageCustomerIds = uniqueShortageIds.sublist(
+          startIndex.clamp(0, uniqueShortageIds.length),
+          endIndex.clamp(0, uniqueShortageIds.length));
+
+      Map<String, List<MissingAdjustmentModel>> grouped = {};
+      for (var model in rawList) {
+        if (pageCustomerIds.contains(model.missingAdjustmentId)) {
+          grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
+        }
+      }
+      List<MissingAdjustmentModel> finalList = [];
+      int startingSerialNo = startIndex + 1; // continuous serial
+      grouped.forEach((customerId, coupons) {
+        for (int i = 0; i < coupons.length; i++) {
+          final model = coupons[i];
+          model.serialNo = startingSerialNo;
+          model.isFirstForMissingAdjust = i == 0;
+          finalList.add(model);
+        }
+        startingSerialNo++;
+      });
+      return finalList;
+
+      // return hits
+      //     .map((hit) {
+      //   final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
+      //   model.serialNo = startingSerialNo++;
+      //   return model;
+      // })
+      //     .toList();
     } catch (e, st) {
       debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
       return [];

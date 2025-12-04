@@ -8670,8 +8670,6 @@ bool isDeliveryLoading = false;
     notifyListeners();
   }
 
-
-
   void filterEnquiriesByDate(DateTime date) {
     _selectedDates = date;
     isDateFilterActive = true;

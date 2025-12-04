@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -50,7 +51,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentSc
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
@@ -99,6 +100,7 @@ import '../../../Head Cashier/views/Corporate Customers/views/corporate_customer
 import '../../../SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
+import '../EnquiriesScreen.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
 
@@ -301,7 +303,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
       CorporateCustomersScreenBm(),
-      CurrentStatusScreenBm(),
+      CurrentStatusScreenBm(),//25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
       StoreOperatorsScreenBranch(),//28
@@ -330,6 +332,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber??'',from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
+          // if (sidebarProvider.newEnqu == true)
+          //   return callNext(NewEnqueryScrennBM(addedRegion: widget.regionId,), context);
           return sections[0];
         case 2:
           if (sidebarProvider.showDriverActive == true)

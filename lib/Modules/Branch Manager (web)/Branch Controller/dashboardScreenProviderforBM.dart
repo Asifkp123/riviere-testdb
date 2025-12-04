@@ -176,6 +176,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showNewCustomer;
   bool? showServiceAgreement;
   bool? showMissingAdjustment;
+  bool? newEnqu;
   bool? showTotalRaisedTickets;
 
   bool? showPhoneOrder;
@@ -338,6 +339,16 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showTotalRaisedTicketsScreen() {
     showTotalRaisedTickets = true;
+    notifyListeners();
+  }
+  void showNewEnqu() {
+    newEnqu = true;
+    // print("true................."+newEnqu!);
+    notifyListeners();
+  }
+
+  void backEnqu(){
+    newEnqu = false;
     notifyListeners();
   }
 String? fromShortage;

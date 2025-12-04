@@ -1282,13 +1282,12 @@ class AdminProvider with ChangeNotifier {
   String? locationId;
   List<LocationsModel> locationDetailsList = [];
 
-// Add function to get routes for a specific region
+// Add function to get routes for a specific region.....
 
   List<String> getRoutesByRegion(BuildContext context, String region) {
-    print('Region: $region');
+    print('Region ggggggggggggggg: $region');
     if (region == 'All') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
-
       return allRoutes;
     }
 
@@ -1366,7 +1365,8 @@ class AdminProvider with ChangeNotifier {
   TextEditingController locationNameController = TextEditingController();
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
-      BuildContext context, String from, String oldId, String addedBy) async {
+      BuildContext context, String from, String oldId, String addedBy)
+  async {
     try {
       isLoadingAddLocation = true;
       notifyListeners();
@@ -15603,6 +15603,7 @@ String _searchQuery='';
   List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegionsFromFirestore() async {
+    print('entering.............');
     final snapshot = await db.collection('REGIONS').get();
 
     // Start with a default option
