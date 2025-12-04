@@ -416,7 +416,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
       if (report.otherProducts.isEmpty) {
         rows.add([
-          serialNo.toString(),
+          report.isFirstForMissingAdjust? report.serialNo.toString():'',
           report.regionName,
           routeNumbers,
           formattedDate,
@@ -427,11 +427,11 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
           report.status,
           report.remark,
         ]);
-        serialNo++;
+
       } else {
         for (var product in report.otherProducts) {
           rows.add([
-            serialNo.toString(),
+            report.isFirstForMissingAdjust? report.serialNo.toString():'',
             report.regionName,
             routeNumbers,
             formattedDate,
@@ -442,9 +442,10 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
             report.status,
             report.remark,
           ]);
-          serialNo++;
+          // serialNo++;
         }
       }
+      serialNo++;
     }
 
     return rows;
