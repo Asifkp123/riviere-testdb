@@ -42,6 +42,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
+    fetchStaffTypes();
     getAllProducts();
     fetchAllRegions();
     // getBuildingDetails();
@@ -14233,6 +14234,7 @@ bool productLoading=false;
   }
 
   void refreshNewEnquiryReport() {
+    selectedStaffTypeReport="";
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
@@ -15694,6 +15696,36 @@ String _searchQuery='';
   }
 
   String selectedSalesMan = '';
+  List<String> staffTypes = [];
+
+  Future<void> fetchStaffTypes() async {
+    try {
+      Query query = db.collection('STAFF_DETAILS');
+
+      // Region filter
+      if (selectedRegionForCustomerReport != 'Region' &&
+          selectedRegionForCustomerReport != 'All') {
+        query = query.where(
+          'STAFF_REGION',
+          isEqualTo: selectedRegionForCustomerReport,
+        );
+      }
+      final snapshot = await query.get();
+      staffTypes = snapshot.docs
+          .map((doc) => doc['STAFF_JOB_ROLE']?.toString() ?? '')
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+
+
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff types: $e");
+      staffTypes = ["Select Staff"];
+    }
+  }
+
   List<String> salesManNames = [];
 
   void updateSelectedSalesManValue(String value) {
