@@ -400,56 +400,57 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
     );
   }
 
-  List<List<String>> convertMissingAdjustmentReportToRows(ReportsProvider value,
+  List<List<String>> convertMissingAdjustmentReportToRows(
+      ReportsProvider value,
       List<MissingAdjustmentModel> reports, {
-        required int currentPageIndex, // Add this
+        required int currentPageIndex,
       }) {
     List<List<String>> rows = [];
 
-    // Starting serial number for this page
-    double startSerialNo = (currentPageIndex * value.missingAdjustmentPageSize) + 1;
-    int serialNo = startSerialNo as int;
-
     for (var report in reports) {
       final routeNumbers = report.routeNumbers.join(', ');
-      final formattedDate = DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate);
+      final dateTime = DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate);
+
+      bool isFirstRow = true;
 
       if (report.otherProducts.isEmpty) {
         rows.add([
-          report.isFirstForMissingAdjust? report.serialNo.toString():'',
+          report.serialNo.toString(),
           report.regionName,
           routeNumbers,
-          formattedDate,
+          dateTime,
           report.addedByName,
-          '-', // Product
-          '-', // Quantity
-          '-', // Amount
+          '-',
+          '-',
+          '-',
           report.status,
           report.remark,
         ]);
-
-      } else {
-        for (var product in report.otherProducts) {
-          rows.add([
-            report.isFirstForMissingAdjust? report.serialNo.toString():'',
-            report.regionName,
-            routeNumbers,
-            formattedDate,
-            report.addedByName,
-            product.productName,
-            product.quantity.toString(),
-            (product.price * product.quantity).toStringAsFixed(2), // Total Amount
-            report.status,
-            report.remark,
-          ]);
-          // serialNo++;
-        }
+        continue;
       }
-      serialNo++;
+
+      for (var product in report.otherProducts) {
+        rows.add([
+          isFirstRow ? report.serialNo.toString() : "",
+          isFirstRow ? report.regionName:"",
+          isFirstRow ? routeNumbers:"",
+          isFirstRow ? dateTime:"",
+          isFirstRow ?report.addedByName:"",
+          product.productName,
+          product.quantity.toString(),
+          (product.price * product.quantity).toStringAsFixed(2),
+          isFirstRow ?report.status:"",
+          isFirstRow ?report.remark:"",
+        ]);
+
+        isFirstRow = false;
+      }
     }
 
     return rows;
   }
+
+
 
 
 

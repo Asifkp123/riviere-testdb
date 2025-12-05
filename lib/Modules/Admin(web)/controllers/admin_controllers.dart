@@ -7184,7 +7184,7 @@ bool productLoading=false;
       print('Error calculating offer price for region: $regionId — $e');
     }
 
-    notifyListeners();
+    // notifyListeners();
   }
 
   String getRegionIdByName(String regionName) {

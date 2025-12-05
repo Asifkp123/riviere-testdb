@@ -10,6 +10,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Models/couponModel.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -1308,6 +1309,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   var item= salesManPro.couponsDataList[index];
                                   return GestureDetector(
+                                    onLongPress: (){
+                                      showEditPriceDialog(context,item);
+                                      print('Data Printed Printed ');
+                                    },
                                     onTap: () {
                                       salesExPro.salesPaymentType.clear();
                                       salesManPro.selectCoupon(item.couponId);
@@ -2013,4 +2018,97 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+void showEditPriceDialog(
+    BuildContext context,
+    CouponDetailsModel item,
+    ) {
+  final provider = Provider.of<SalesManProvider>(context, listen: false);
+
+  provider.newPriceController.text = item.couponPrice.toString();
+
+  showDialog(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: Text('Edit Price for ${item.couponName}'),
+        content: Consumer<SalesManProvider>(
+          builder: (contexts, provider, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Current Price: ${item.couponPrice} AED',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blueGrey,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'No of Leafs: ${item.leafCount}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blueGrey,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: provider.newPriceController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'New Price (AED)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Cancel'),
+            onPressed: () {
+              provider.clearNewPriceController();
+              Navigator.of(dialogContext).pop();
+            },
+          ),
+          TextButton(
+            child: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
+            onPressed: () {
+              final newPriceText = provider.newPriceController.text.trim();
+
+              if (double.tryParse(newPriceText) != null) {
+                final double newPrice = double.parse(newPriceText);
+
+                // ✔ Update model price
+                item.couponPrice = newPrice;
+                item.couponOfferPrice = newPrice;
+
+                // Optional: Update offer price also if needed
+                // item.couponOfferPrice = newPrice;
+
+                // Notify provider that the list changed
+                provider.notifyListeners();
+
+                // provider.salesDetailsGrandTotalSum(customerData);
+                provider.clearNewPriceController();
+                Navigator.of(dialogContext).pop();
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Please enter a valid number')),
+                );
+              }
+            },
+          ),
+        ],
+      );
+    },
+  ).then((_) {
+    provider.clearNewPriceController();
+  });
 }
