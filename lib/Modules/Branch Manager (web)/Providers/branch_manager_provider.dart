@@ -7055,6 +7055,37 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+  Future<void> fetchRoutesForMissingForAdmin(String regionId) async {
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // String regionId = prefs.getString('regionId').toString();
+    salesManagerRoutes.clear();
+    try {
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
+
+
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, regionId,
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      notifyListeners();
+    }
+  }
   Map<String, int> initialQuantities = {};
   void setInitialQuantities(MissingAndExcessModel model) {
     for (var product in model.productsList) {

@@ -7426,6 +7426,67 @@ bool isDeliveryLoading = false;
       notifyListeners();
     }
   }
+  Future<void> getBuildingsAndFloorsByRouteForAdmin(String routeNumber,String deliveryDay,String regionId) async {
+    print("cliked ");
+    try {
+
+      buildingNames.clear();
+      floorsByBuilding.clear();
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String regionId = prefs.getString('regionId') ?? '';
+
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .get();
+
+      Map<String, CustomerModel> uniqueBuildingsMap = {};
+
+      for (var doc in customersSnapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+
+          String buildingId = customer.buildingId ?? '';
+
+          if (!uniqueBuildingsMap.containsKey(buildingId)) {
+            uniqueBuildingsMap[buildingId] = customer;
+
+            if (!floorsByBuilding.containsKey(buildingId)) {
+              floorsByBuilding[buildingId] = [];
+            }
+          }
+
+
+          floorsByBuilding[buildingId]!.add(customer);
+        } catch (e) {
+
+        }
+      }
+      buildingNames = uniqueBuildingsMap.values.toList();
+      print("Total Buildings Found: ${buildingNames.length}");
+      for (var building in buildingNames) {
+        print("Building ID: ${building.buildingId}, Building Name: ${building.buildingName}");
+      }
+
+      // for prograss bar count
+      // buildingsCount = buildingNames.length;
+
+      notifyListeners();
+    } catch (e) {
+      print('errorr Building .......... : $e');
+      notifyListeners();
+    }
+  }
 
   List<FloorModel> getFloorsList(String buildingId) {
 
