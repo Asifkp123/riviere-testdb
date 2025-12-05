@@ -14022,6 +14022,7 @@ bool productLoading=false;
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -14031,6 +14032,7 @@ bool productLoading=false;
       salesExecutiveQuery,
       customerTypeQuery,
       routeNumber,
+      staffType,
       fromDate,
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
@@ -14055,6 +14057,7 @@ bool productLoading=false;
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -14067,6 +14070,7 @@ bool productLoading=false;
         regionQuery: regionQuery,
         salesExecutiveQuery: salesExecutiveQuery,
         customerTypeQuery: customerTypeQuery,
+        staffType: staffType,
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
@@ -14089,6 +14093,7 @@ bool productLoading=false;
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
           routeNumber: routeNumber,
+          staffType:staffType ,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
@@ -14112,6 +14117,7 @@ bool productLoading=false;
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -14129,6 +14135,7 @@ bool productLoading=false;
         regionQuery: regionQuery,
         salesExecutiveQuery: salesExecutiveQuery,
         customerTypeQuery: customerTypeQuery,
+       staffType: staffType,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -14153,6 +14160,7 @@ bool productLoading=false;
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -14160,16 +14168,10 @@ bool productLoading=false;
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME':
-            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
-                ? null
-                : salesExecutiveQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type') ? null : staffType,
         'CUSTOMER_CATEGORY':
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
@@ -14248,25 +14250,25 @@ bool productLoading=false;
   }
 
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
-    List<NewEnquiryReportModel> enquiryList,
-    DateTime? fromEnquiryReportDate,
-    DateTime? toEnquiryReportDate,
-  ) async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+      List<NewEnquiryReportModel> enquiryList,
+      DateTime? fromEnquiryReportDate,
+      DateTime? toEnquiryReportDate,
+      ) async {
+    final csvBuffer = StringBuffer();
 
-    // Report Title
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'New Enquiries Report';
+    // ---- TITLE ----
+    csvBuffer.writeln('New Enquiries Report');
 
-    // Date Range
-    customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-            .value =
-        'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}' : '-'}';
+    // ---- DATE RANGE ----
+    final dateRange = (fromEnquiryReportDate != null && toEnquiryReportDate != null)
+        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate!)} - '
+        '${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate!)}'
+        : '-';
 
-    // Headers
+    csvBuffer.writeln('Date Range: $dateRange');
+    csvBuffer.writeln();
+
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -14286,101 +14288,62 @@ bool productLoading=false;
       'Room Number',
     ];
 
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
+    csvBuffer.writeln(headers.join(','));
 
-      // Style headers
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .cellStyle = CellStyle(
-        bold: true,
-        horizontalAlign: HorizontalAlign.Center,
-        backgroundColorHex: "#D9D9D9",
-      );
-
-      // Autofit column
-      customSheet.setColAutoFit(i);
-    }
-
-    // Fill Data
-    var row = 4;
+    // ---- ROWS ----
     for (var enquiry in enquiryList) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = enquiry.region ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = enquiry.route ?? '-';
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          enquiry.dateTime != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!)
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = enquiry.staff ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = enquiry.salesExecutive ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = enquiry.customerType ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = enquiry.customerName ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = enquiry.customerId ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = enquiry.phoneNumber ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = enquiry.serviceDay ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = enquiry.dsrBottles.toString() ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = enquiry.address ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = enquiry.buildingName ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = enquiry.buildingNumber ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = enquiry.floor ?? '-';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = enquiry.roomNumber ?? '-';
-      row++;
+      final row = [
+        enquiry.region ?? '-',
+        enquiry.route ?? '-',
+        enquiry.dateTime != null
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!)
+            : '',
+        enquiry.staff ?? '-',
+        enquiry.salesExecutive ?? '-',
+        enquiry.customerType ?? '-',
+        enquiry.customerName ?? '-',
+        enquiry.customerId ?? '-',
+        enquiry.phoneNumber ?? '-',
+        enquiry.serviceDay ?? '-',
+        enquiry.dsrBottles?.toString() ?? '-',
+        enquiry.address ?? '-',
+        enquiry.buildingName ?? '-',
+        enquiry.buildingNumber ?? '-',
+        enquiry.floor ?? '-',
+        enquiry.roomNumber ?? '-',
+      ];
+
+      // Replace commas to avoid breaking CSV
+      csvBuffer.writeln(
+          row.map((e) => e.replaceAll(',', ';')).join(',')
+      );
     }
 
+    // ---- DOWNLOAD CSV FOR WEB ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
+      if (kIsWeb) {
         final fileName =
-            "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+            "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
 
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
+        // BOM for Excel
+        final bom = [0xEF, 0xBB, 0xBF];
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('❌ Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
+
 
   ///shifted customers report
   TextEditingController shiftedCustomerSearchController =
@@ -16031,6 +15994,7 @@ String _searchQuery='';
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Date',
       'Customer Name',
       'Customer ID',
@@ -16056,6 +16020,8 @@ String _searchQuery='';
     // ---- ROWS ----
     for (var settlement in filterCustomersReportList) {
       final row = [
+        settlement.serialNo.toString() ?? '',
+
         settlement.followUpDate != null
             ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
             : '',
@@ -18322,9 +18288,9 @@ String _searchQuery='';
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+    if (model.filledFiveGallonBottle> 0) {
       productLines.add(
-          "Five Gallon - Sales : ${model.fiveGallonBottle?['TOTAL_COUNT']}");
+          "Five Gallon - Sales : ${model.filledFiveGallonBottle}");
     }
 
     /// Other Products
@@ -18353,16 +18319,14 @@ String _searchQuery='';
   }
 
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Service Agreement Report';
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Agreement Type: New';
+    // ---- TITLE ----
+    csvBuffer.writeln('Service Agreement Report');
+    csvBuffer.writeln('Agreement Type: New');
+    csvBuffer.writeln();
 
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -18382,102 +18346,79 @@ String _searchQuery='';
       'Room Number',
       'Products & Qty',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
 
-    var row = 4;
+    csvBuffer.writeln(headers.join(','));
+
+    // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.route;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          settlement.addedByDateMillis != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                  DateTime.fromMillisecondsSinceEpoch(
-                      settlement.addedByDateMillis!))
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.addedByType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.serviceDay;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.dsrBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.streetName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.buildingName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.buildingNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.floorNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+        DateTime.fromMillisecondsSinceEpoch(
+          settlement.addedByDateMillis!,
+        ),
+      )
+          : '';
 
-      row++;
+      final row = [
+        settlement.region ?? '',
+        settlement.route ?? '',
+        dateTimeStr,
+        settlement.addedByName ?? '',
+        settlement.addedByType ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        settlement.serviceDay ?? '',
+        settlement.dsrBottle?.toString() ?? '',
+        settlement.streetName ?? '',
+        settlement.buildingName ?? '',
+        settlement.buildingNumber ?? '',
+        settlement.floorNumber ?? '',
+        settlement.roomNumber ?? '',
+        buildProductAndQuantityString(settlement) ?? '',
+      ];
+
+      // Replace commas so CSV doesn't break
+      csvBuffer.writeln(
+          row.map((e) => e.replaceAll(',', ';')).join(',')
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "service_agreement_new_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        final bom = [0xEF, 0xBB, 0xBF];
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
 
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Service Agreement Report';
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Agreement Type: Extra';
+    // ---- TITLE ----
+    csvBuffer.writeln('Service Agreement Report');
+    csvBuffer.writeln('Agreement Type: Extra');
+    csvBuffer.writeln();
 
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -18498,113 +18439,78 @@ String _searchQuery='';
       'Room Number',
       'Products & Qty',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
+    csvBuffer.writeln(headers.join(','));
 
-    var row = 4;
+    // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+        DateTime.fromMillisecondsSinceEpoch(
+          settlement.addedByDateMillis!,
+        ),
+      )
+          : '';
 
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.route;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          (settlement.extraDeposit + settlement.extraFacility).toString();
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-              .value =
-          settlement.addedByDateMillis != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                  DateTime.fromMillisecondsSinceEpoch(
-                      settlement.addedByDateMillis!))
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.serviceDay;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.dsrBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.streetName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.buildingName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.buildingNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.floorNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+      final row = [
+        settlement.region ?? '',
+        settlement.route ?? '',
+        (settlement.extraDeposit + settlement.extraFacility).toString(),
+        dateTimeStr,
+        settlement.addedByName ?? '',
+        settlement.addedByType ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        settlement.serviceDay ?? '',
+        settlement.dsrBottle?.toString() ?? '',
+        settlement.streetName ?? '',
+        settlement.buildingName ?? '',
+        settlement.buildingNumber ?? '',
+        settlement.floorNumber ?? '',
+        settlement.roomNumber ?? '',
+        buildProductAndQuantityString(settlement) ?? '',
+      ];
 
-      row++;
+      csvBuffer.writeln(
+          row.map((e) => e.replaceAll(',', ';')).join(',')
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "service_agreement_extra_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        final bom = [0xEF, 0xBB, 0xBF];
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
 
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Service Agreement Report';
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Agreement Type: Return';
+    // ---- TITLE ----
+    csvBuffer.writeln('Service Agreement Report');
+    csvBuffer.writeln('Agreement Type: Return');
+    csvBuffer.writeln();
 
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -18626,115 +18532,209 @@ String _searchQuery='';
       'Room Number',
       'Products & Qty',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
+    csvBuffer.writeln(headers.join(','));
 
-    var row = 4;
+    // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+        DateTime.fromMillisecondsSinceEpoch(
+          settlement.addedByDateMillis!,
+        ),
+      )
+          : '';
 
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.route;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          settlement.addedByDateMillis != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                  DateTime.fromMillisecondsSinceEpoch(
-                      settlement.addedByDateMillis!))
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.requiredBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.remark;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.serviceDay;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.dsrBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.streetName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.buildingName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.buildingNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = settlement.floorNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+      final row = [
+        settlement.region ?? '',
+        settlement.route ?? '',
+        dateTimeStr,
+        settlement.requiredBottle?.toString() ?? '',
+        settlement.remark ?? '',
+        settlement.addedByName ?? '',
+        settlement.addedByType ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        settlement.serviceDay ?? '',
+        settlement.dsrBottle?.toString() ?? '',
+        settlement.streetName ?? '',
+        settlement.buildingName ?? '',
+        settlement.buildingNumber ?? '',
+        settlement.floorNumber ?? '',
+        settlement.roomNumber ?? '',
+        buildProductAndQuantityString(settlement) ?? '',
+      ];
 
-      row++;
+      // avoid breaking CSV with commas inside values
+      csvBuffer.writeln(
+        row.map((e) => e.replaceAll(',', ';')).join(','),
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "service_agreement_return_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM so Excel opens correctly
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
 
+
+  // Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
+  //   final excel = Excel.createExcel();
+  //   final customSheet = excel['Sheet1'];
+  //
+  //   customSheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+  //       .value = 'Service Agreement Report';
+  //   customSheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+  //       .value = 'Agreement Type: Lost';
+  //
+  //   final headers = [
+  //     'Region',
+  //     'Route',
+  //     'Date & Time',
+  //     'Lost Bottles',
+  //     'Remarks',
+  //     'Staff',
+  //     'Staff Type',
+  //     'Customer Type',
+  //     'Customer Name',
+  //     'Customer ID',
+  //     'Phone Number',
+  //     'Service Day',
+  //     'DSR Bottles',
+  //     'Address',
+  //     'Building Name',
+  //     'Building Number',
+  //     'Floor',
+  //     'Room Number',
+  //     'Products & Qty',
+  //   ];
+  //   for (var i = 0; i < headers.length; i++) {
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+  //         .value = headers[i];
+  //   }
+  //
+  //   var row = 4;
+  //   for (var settlement in filterServiceAgreementReportList) {
+  //     // customSheet
+  //     //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+  //     //     .value =
+  //     // settlement.addedByDateMillis != null
+  //     //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
+  //     //     : '';
+  //
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+  //         .value = settlement.region;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+  //         .value = settlement.route;
+  //     customSheet
+  //             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+  //             .value =
+  //         settlement.addedByDateMillis != null
+  //             ? DateFormat('dd/MM/yyyy hh:mm a').format(
+  //                 DateTime.fromMillisecondsSinceEpoch(
+  //                     settlement.addedByDateMillis!))
+  //             : '';
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+  //         .value = settlement.requiredBottle;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+  //         .value = settlement.remark;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+  //         .value = settlement.addedByName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+  //         .value = settlement.addedByType;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+  //         .value = settlement.customerType;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+  //         .value = settlement.customerName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+  //         .value = settlement.customerId;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+  //         .value = settlement.customerPhone;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+  //         .value = settlement.serviceDay;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+  //         .value = settlement.dsrBottle;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+  //         .value = settlement.streetName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+  //         .value = settlement.buildingName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+  //         .value = settlement.buildingNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+  //         .value = settlement.floorNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+  //         .value = settlement.roomNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+  //         .value = buildProductAndQuantityString(settlement);
+  //
+  //     row++;
+  //   }
+  //
+  //   try {
+  //     final bytes = excel.save();
+  //     if (kIsWeb && bytes != null) {
+  //       final blob = html.Blob([
+  //         bytes
+  //       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..setAttribute("download", "allcustomers_report.xlsx")
+  //         ..click();
+  //       html.Url.revokeObjectUrl(url);
+  //     } else if (bytes != null) {}
+  //   } catch (e) {
+  //     print('Error generating Excel: $e');
+  //   }
+  // }
   Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Service Agreement Report';
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Agreement Type: Lost';
+    // ---- TITLE ----
+    csvBuffer.writeln('Service Agreement Report');
+    csvBuffer.writeln('Agreement Type: Lost');
+    csvBuffer.writeln();
 
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -18756,116 +18756,79 @@ String _searchQuery='';
       'Room Number',
       'Products & Qty',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
+    csvBuffer.writeln(headers.join(','));
 
-    var row = 4;
+    // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+        DateTime.fromMillisecondsSinceEpoch(
+          settlement.addedByDateMillis!,
+        ),
+      )
+          : '';
 
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.route;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          settlement.addedByDateMillis != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                  DateTime.fromMillisecondsSinceEpoch(
-                      settlement.addedByDateMillis!))
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.requiredBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.remark;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.serviceDay;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.dsrBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.streetName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.buildingName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.buildingNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = settlement.floorNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+      final row = [
+        settlement.region ?? '',
+        settlement.route ?? '',
+        dateTimeStr,
+        settlement.requiredBottle?.toString() ?? '',
+        settlement.remark ?? '',
+        settlement.addedByName ?? '',
+        settlement.addedByType ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        settlement.serviceDay ?? '',
+        settlement.dsrBottle?.toString() ?? '',
+        settlement.streetName ?? '',
+        settlement.buildingName ?? '',
+        settlement.buildingNumber ?? '',
+        settlement.floorNumber ?? '',
+        settlement.roomNumber ?? '',
+        buildProductAndQuantityString(settlement) ?? '',
+      ];
 
-      row++;
+      // Replace commas inside values so CSV doesn't break
+      csvBuffer.writeln(
+        row.map((e) => e.replaceAll(',', ';')).join(','),
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "service_agreement_lost_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM for Excel compatibility
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
 
-  Future<void>
-      downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Service Agreement Report';
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = 'Agreement Type: Cancelled';
+    // ---- TITLE ----
+    csvBuffer.writeln('Service Agreement Report');
+    csvBuffer.writeln('Agreement Type: Cancelled');
+    csvBuffer.writeln();
 
+    // ---- HEADERS ----
     final headers = [
       'Region',
       'Route',
@@ -18887,96 +18850,193 @@ String _searchQuery='';
       'Room Number',
       'Products & Qty',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
+    csvBuffer.writeln(headers.join(','));
 
-    var row = 4;
+    // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.route;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          settlement.addedByDateMillis != null
-              ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                  DateTime.fromMillisecondsSinceEpoch(
-                      settlement.addedByDateMillis!))
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.requiredBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.remark;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedByType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.serviceDay;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.dsrBottle;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.streetName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.buildingName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.buildingNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = settlement.floorNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+        DateTime.fromMillisecondsSinceEpoch(
+          settlement.addedByDateMillis!,
+        ),
+      )
+          : '';
 
-      row++;
+      final row = [
+        settlement.region ?? '',
+        settlement.route ?? '',
+        dateTimeStr,
+        settlement.requiredBottle?.toString() ?? '',
+        settlement.remark ?? '',
+        settlement.addedByName ?? '',
+        settlement.addedByType ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        settlement.serviceDay ?? '',
+        settlement.dsrBottle?.toString() ?? '',
+        settlement.streetName ?? '',
+        settlement.buildingName ?? '',
+        settlement.buildingNumber ?? '',
+        settlement.floorNumber ?? '',
+        settlement.roomNumber ?? '',
+        buildProductAndQuantityString(settlement) ?? '',
+      ];
+
+      // Prevent comma-breaking inside CSV fields
+      csvBuffer.writeln(
+        row.map((e) => e.replaceAll(',', ';')).join(','),
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "service_agreement_cancelled_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM so Excel opens properly
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
+
+  // Future<void>
+  //     downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+  //   final excel = Excel.createExcel();
+  //   final customSheet = excel['Sheet1'];
+  //
+  //   customSheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+  //       .value = 'Service Agreement Report';
+  //   customSheet
+  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+  //       .value = 'Agreement Type: Cancelled';
+  //
+  //   final headers = [
+  //     'Region',
+  //     'Route',
+  //     'Date & Time',
+  //     'Cancelled Bottles',
+  //     'Remarks',
+  //     'Staff',
+  //     'Staff Type',
+  //     'Customer Type',
+  //     'Customer Name',
+  //     'Customer ID',
+  //     'Phone Number',
+  //     'Service Day',
+  //     'DSR Bottles',
+  //     'Address',
+  //     'Building Name',
+  //     'Building Number',
+  //     'Floor',
+  //     'Room Number',
+  //     'Products & Qty',
+  //   ];
+  //   for (var i = 0; i < headers.length; i++) {
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+  //         .value = headers[i];
+  //   }
+  //
+  //   var row = 4;
+  //   for (var settlement in filterServiceAgreementReportList) {
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+  //         .value = settlement.region;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+  //         .value = settlement.route;
+  //     customSheet
+  //             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+  //             .value =
+  //         settlement.addedByDateMillis != null
+  //             ? DateFormat('dd/MM/yyyy hh:mm a').format(
+  //                 DateTime.fromMillisecondsSinceEpoch(
+  //                     settlement.addedByDateMillis!))
+  //             : '';
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+  //         .value = settlement.requiredBottle;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+  //         .value = settlement.remark;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+  //         .value = settlement.addedByName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+  //         .value = settlement.addedByType;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+  //         .value = settlement.customerType;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+  //         .value = settlement.customerName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+  //         .value = settlement.customerId;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+  //         .value = settlement.customerPhone;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+  //         .value = settlement.serviceDay;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+  //         .value = settlement.dsrBottle;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+  //         .value = settlement.streetName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+  //         .value = settlement.buildingName;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+  //         .value = settlement.buildingNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+  //         .value = settlement.floorNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+  //         .value = settlement.roomNumber;
+  //     customSheet
+  //         .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+  //         .value = buildProductAndQuantityString(settlement);
+  //
+  //     row++;
+  //   }
+  //
+  //   try {
+  //     final bytes = excel.save();
+  //     if (kIsWeb && bytes != null) {
+  //       final blob = html.Blob([
+  //         bytes
+  //       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..setAttribute("download", "allcustomers_report.xlsx")
+  //         ..click();
+  //       html.Url.revokeObjectUrl(url);
+  //     } else if (bytes != null) {}
+  //   } catch (e) {
+  //     print('Error generating Excel: $e');
+  //   }
+  // }
 
   Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
     switch (filter) {
@@ -19834,13 +19894,15 @@ String _searchQuery='';
   }
 
   Future<void> downloadFilteredComplaintReportAsExcel() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+    final csvBuffer = StringBuffer();
 
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Complaints Report';
+    // ---- TITLE ----
+    csvBuffer.writeln('Complaints Report');
+    csvBuffer.writeln();
+
+    // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Customer Type',
@@ -19854,73 +19916,59 @@ String _searchQuery='';
       'Complaint Brief',
       'Status',
     ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
+    csvBuffer.writeln(headers.join(','));
 
-    var row = 4;
+    // ---- ROWS ----
     for (var settlement in filterComplaintReportList) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
+      final raisedDate = settlement.ticketRaisedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
+          : '';
 
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.routeNumber;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.customerName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.customerId;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.customerPhone;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-              .value =
-          settlement.ticketRaisedDate != null
-              ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-              : '';
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.complaintCategory;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.assignedStaff;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.assignedToStaffName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.complaintBrief;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.status;
-      row++;
+      final row = [
+        settlement.serialNumber.toString() ?? '',
+        settlement.region ?? '',
+        settlement.routeNumber ?? '',
+        settlement.customerType ?? '',
+        settlement.customerName ?? '',
+        settlement.customerId ?? '',
+        settlement.customerPhone ?? '',
+        raisedDate,
+        settlement.complaintCategory ?? '',
+        settlement.assignedStaff ?? '',
+        settlement.assignedToStaffName ?? '',
+        settlement.complaintBrief ?? '',
+        settlement.status ?? '',
+      ];
+      csvBuffer.writeln(
+        row.map((e) => e.toString().replaceAll(',', ';')).join(','),
+      );
     }
 
+    // ---- DOWNLOAD CSV (WEB) ----
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (kIsWeb) {
+        final fileName =
+            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+        // UTF-8 BOM for Excel compatibility
+        final bom = [0xEF, 0xBB, 0xBF];
+        final csvBytes = utf8.encode(csvBuffer.toString());
+        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+
+        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
         final url = html.Url.createObjectUrlFromBlob(blob);
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "complaint_report.xlsx")
+          ..setAttribute("download", fileName)
           ..click();
+
         html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+      }
     } catch (e) {
-      print('Error generating Excel: $e');
+      print('Error generating CSV: $e');
     }
   }
+
 
   // List<List<DocumentSnapshot>> customerConsumeReportPages = [];
   // int customerConsumeReportCurrentPageIndex = 0;
@@ -20378,6 +20426,7 @@ String _searchQuery='';
 
     // Headers
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Total Consumption',
@@ -20398,6 +20447,7 @@ String _searchQuery='';
     // Append rows
     for (var settlement in filterCustomerConsumptionReportList) {
       final row = [
+        settlement.serialNumber.toString() ?? '',
         settlement.region ?? '',
         settlement.route ?? '',
         settlement.totalConsumption?.toString() ?? '',
@@ -20700,6 +20750,7 @@ String _searchQuery='';
 
     // Headers
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Deposit Amount',
@@ -20734,6 +20785,7 @@ String _searchQuery='';
       int totalDepositAmount = depositQty * depositPrice;
 
       final row = [
+        settlement.serialNumber.toString() ?? '',
         settlement.region ?? '',
         settlement.route ?? '',
         '${totalDepositAmount.toString()} AED',
