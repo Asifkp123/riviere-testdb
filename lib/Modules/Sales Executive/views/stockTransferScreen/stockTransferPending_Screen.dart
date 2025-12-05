@@ -496,7 +496,7 @@ void confirmDeactivation(BuildContext context, StockTransferModel item, String r
                 Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
                 const SizedBox(width: 10),
                 Text(
-                  "Confirm Deactivation",
+                  "Reject Stock Transfer",
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600,
                     color: Colors.red.shade700,
@@ -508,7 +508,7 @@ void confirmDeactivation(BuildContext context, StockTransferModel item, String r
           ),
 
           content: Text(
-            "Are you sure you want to deactivate / confirm this transfer?",
+            "Are you sure you want to reject this stock transfer request",
             style: GoogleFonts.poppins(
               color: Colors.black87,
               fontSize: 14,

@@ -67,6 +67,7 @@ class AgreementReceiptScreenSE extends StatefulWidget {
 
 class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
   // Helper method to get credit customer status from bill data
+  // If APPROVED_CREDIT_CUSTOMER is "YES" then show Delivery Note
   String getCreditCustomerStatus(SalesManProvider salesmanPro, String billId) {
     // Only return bill data after it's loaded (don't use customer data while loading)
     if (!salesmanPro.isBillDataLoadingFor(billId)) {
@@ -84,7 +85,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
     if (widget.docId.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-        await salesmanPro.fetchBillDetails(widget.docId);
+        await salesmanPro.fetchBillDetailsForEx(widget.docId,widget.route);
       });
     }
   }
@@ -540,9 +541,13 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               //                                                       ),
                               ///ASIF NEW CODE
                                   ?
-                              // Show Tax Invoice if NOT an approved credit customer
-                              widget.customerData.approvedCreditCustomer != "YES"?
-
+                              // Show Tax Invoice if NOT an approved credit customer (APPROVED_CREDIT_CUSTOMER == "YES" shows Delivery Note)
+                              Consumer<SalesManProvider>(
+                                builder: (context, salesmanPro, child) {
+                                  // Use route_docId format to match how bill data is stored
+                                  final String billId = "${widget.customerData.route}_${widget.docId}";
+                                  final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
+                                  return showDeliveryNote == false ?
                               AspectRatio(
                                 aspectRatio: 1 / 1.43,
                                 child: Container(
@@ -2269,6 +2274,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                     ],
                                   ),
                                 ),
+                              );
+                                }
                               )
                                   : ServiceAgreementContainer(
                                 customerData: widget.customerData,
@@ -2808,7 +2815,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     builder: (context12, provider, child) {
                       return Consumer<ServiceAgreementProviderForSE>(
                           builder: (context15, seProvider, child) {
-                            ;
+
                             return provider.isDownloading
                                 ? Container(
                               height: 30,
@@ -2834,8 +2841,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                 }
                                 provider.downloadLoaderOn();
                                 // Show Delivery Note if customer is an approved credit customer (from bill data)
+                                // Use route_docId format to match how bill data is stored
                                 final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-                                final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, widget.docId) == "YES";
+                                final String billId = "${widget.customerData.route}_${widget.docId}";
+                                final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
 
                                 final font       = await PdfGoogleFonts.interRegular();
                                 final fontBold   = await PdfGoogleFonts.interBold();

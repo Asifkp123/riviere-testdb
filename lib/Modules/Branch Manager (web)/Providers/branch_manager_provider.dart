@@ -43,7 +43,9 @@ import 'dart:typed_data';
 import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier{
-
+  BranchManagerProvider(){
+    fetchRegions();
+  }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final outputFormat = DateFormat('dd-MM-yyyy');
   List<String> customerCategoriesList = ["Residence Customer", "Watchman", "Corporate Customer", "Shop"];
@@ -346,12 +348,12 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  List<String> regionListForRepost = [];
+  List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegions() async {
     try {
       final snapshot = await db.collection('REGIONS').get();
-      regionListForRepost = [];
+      regionListForRepost = ['Region'];
       if(snapshot.docs.isNotEmpty){
         for (var doc in snapshot.docs) {
           final name = doc.data()['REGION_NAME'] as String?;

@@ -419,7 +419,7 @@ class StatsGrid extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                         if(fromWhere=="BM"){
                           provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
-                          callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
+                          callNext( SalesByCreditCutomersForCashier(fromWhere: 'FINANCE'), context);
                         }else{
                           if (selectedRegionId == "All") {
                             provider.fetchCustomersCredit(firstDate,endDate,);

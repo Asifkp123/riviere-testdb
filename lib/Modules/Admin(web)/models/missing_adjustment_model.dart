@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MissingAdjustmentModel {
-  int? serialNo;
+  // int? serialNo;
   String missingAdjustmentId;
   String regionName;
   String regionId;
@@ -18,7 +18,9 @@ class MissingAdjustmentModel {
   String remark;
   String status;
   List<OtherProduct> otherProducts;
+  int serialNo = 0;
 
+  bool isFirstForMissingAdjust = true;
   MissingAdjustmentModel({
     required this.missingAdjustmentId,
     required this.regionName,
@@ -32,7 +34,7 @@ class MissingAdjustmentModel {
     required this.remark,
     required this.status,
     required this.otherProducts,
-    this.serialNo,
+    // this.serialNo,
   });
 
   factory MissingAdjustmentModel.fromMap(Map<String, dynamic> map) {

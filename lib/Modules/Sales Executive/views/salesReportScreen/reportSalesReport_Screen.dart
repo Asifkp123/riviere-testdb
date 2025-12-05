@@ -79,11 +79,13 @@ class ReportSalesReport_Screen extends StatelessWidget {
                   salesmanPro.updateHomeDate(formattedDate,day);
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   String? loginType = prefs.getString('loginType')??"";
-                  String? userID = prefs.getString('userID')??"";
+                  String? userID = prefs.getString('userId')??"";
+
                   if(loginType=='BranchManager'){
                     userID=userId;
                   }
                   print("ddddddddddddddddddddddd");
+                  print(userID);
                   salesReportPro.fetchProductCounts(userId: userID,startDate:firstDate ,endDate: endDate, routeId: userID);
                   callNext(ProductWiseSaleScreen(userId: userID, routeId: userID,), context);
                 },
@@ -259,6 +261,367 @@ class ReportSalesReport_Screen extends StatelessWidget {
                         ),
 
                         // Expanded content
+                        // if (item.isExpandedList)
+                        //   Column(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     children: [
+                        //       // Padding(
+                        //       //   padding: const EdgeInsets.only(top: 6),
+                        //       //   child: Row(
+                        //       //     children: [
+                        //       //       Text_Widget(
+                        //       //           text: "Invoice ID", fontSize: font11),
+                        //       //       Container(
+                        //       //         padding: const EdgeInsets.symmetric(
+                        //       //             horizontal: 6),
+                        //       //         margin: const EdgeInsets.symmetric(
+                        //       //             horizontal: 5),
+                        //       //         constraints:
+                        //       //             BoxConstraints(maxWidth: width / 1.6),
+                        //       //         decoration: BoxDecoration(
+                        //       //           color: greyF3F3,
+                        //       //           borderRadius: BorderRadius.circular(16),
+                        //       //         ),
+                        //       //         child: Text_Widget(
+                        //       //           text: '042023001',
+                        //       //           fontSize: font11,
+                        //       //           color: blue3F9D,
+                        //       //         ),
+                        //       //       )
+                        //       //     ],
+                        //       //   ),
+                        //       // ),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(top: 6),
+                        //         child: Row(
+                        //           children: [
+                        //             Text_Widget(
+                        //                 text: "Building Name", fontSize: font11),
+                        //             Container(
+                        //               padding: const EdgeInsets.symmetric(horizontal: 6),
+                        //               margin: const EdgeInsets.only(left: 5),
+                        //               constraints:
+                        //               BoxConstraints(maxWidth: width / 1.75),
+                        //               decoration: BoxDecoration(
+                        //                 color: greyF3F3,
+                        //                 borderRadius: BorderRadius.circular(16),
+                        //               ),
+                        //               child: Text_Widget(
+                        //                 text: item.buildingName,
+                        //                 fontSize: font11,
+                        //                 color: blue3F9D,
+                        //               ),
+                        //             )
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(top: 6),
+                        //         child: Row(
+                        //           children: [
+                        //             Text_Widget(
+                        //                 text: "Mobile Number",
+                        //                 fontSize: font11),
+                        //             Container(
+                        //               padding: const EdgeInsets.symmetric(
+                        //                   horizontal: 6),
+                        //               margin: const EdgeInsets.symmetric(
+                        //                   horizontal: 5),
+                        //               constraints:
+                        //               BoxConstraints(maxWidth: width / 1.6),
+                        //               decoration: BoxDecoration(
+                        //                 color: greyF3F3,
+                        //                 borderRadius: BorderRadius.circular(16),
+                        //               ),
+                        //               child: Text_Widget(
+                        //                 text:item.phone,
+                        //                 fontSize: font11,
+                        //                 color: blue3F9D,
+                        //               ),
+                        //             )
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(top: 6),
+                        //         child: Row(
+                        //           children: [
+                        //             Text_Widget(
+                        //                 text: "Customer Type",
+                        //                 fontSize: font11),
+                        //             Container(
+                        //               padding: const EdgeInsets.symmetric(
+                        //                   horizontal: 6),
+                        //               margin: const EdgeInsets.symmetric(
+                        //                   horizontal: 5),
+                        //               constraints:
+                        //               BoxConstraints(maxWidth: width / 1.6),
+                        //               decoration: BoxDecoration(
+                        //                 color: greyF3F3,
+                        //                 borderRadius: BorderRadius.circular(16),
+                        //               ),
+                        //               child: Text_Widget(
+                        //                 text: item.customerType,
+                        //                 fontSize: font11,
+                        //                 color: blue3F9D,
+                        //               ),
+                        //             )
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(top: 6,right: 1),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Row(
+                        //               children: [
+                        //                 Text_Widget(
+                        //                     text: "Floor Number", fontSize: font11),
+                        //                 Container(
+                        //                   padding: const EdgeInsets.symmetric(
+                        //                       horizontal: 6),
+                        //                   margin: const EdgeInsets.symmetric(
+                        //                       horizontal: 5),
+                        //                   constraints:
+                        //                   BoxConstraints(maxWidth: width / 1.6),
+                        //                   decoration: BoxDecoration(
+                        //                     color: greyF3F3,
+                        //                     borderRadius: BorderRadius.circular(16),
+                        //                   ),
+                        //                   child: Text_Widget(
+                        //                     text: item.floorNumber,
+                        //                     fontSize: font11,
+                        //                     color: blue3F9D,
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //             Text_Widget(
+                        //               text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                        //                   ? "${formatAmount(item.totalBillAmount)} AED"
+                        //                   : "${item.totalAmount} AED",
+                        //
+                        //               fontSize: font14,fontweight: FontWeight.w600,),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(top: 6),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Row(
+                        //               children: [
+                        //                 Text_Widget(
+                        //                     text: "Room Number", fontSize: font11),
+                        //                 Container(
+                        //                   padding: const EdgeInsets.symmetric(
+                        //                       horizontal: 6),
+                        //                   margin: const EdgeInsets.symmetric(
+                        //                       horizontal: 5),
+                        //                   constraints:
+                        //                   BoxConstraints(maxWidth: width / 1.6),
+                        //                   decoration: BoxDecoration(
+                        //                     color: greyF3F3,
+                        //                     borderRadius: BorderRadius.circular(16),
+                        //                   ),
+                        //                   child: Text_Widget(
+                        //                     text:item.roomNumber.isNotEmpty? item.roomNumber:"-",
+                        //                     fontSize: font11,
+                        //                     color: blue3F9D,
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //             Text_Widget(
+                        //               text: outputDateTimeFormat.format(item.saleDate), fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       item.products.values
+                        //           .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                        //           .toList()
+                        //           .isNotEmpty|| item.couponDataList.values.toList()
+                        //           .isNotEmpty
+                        //           ? Padding(
+                        //         padding: const EdgeInsets.only(top: 5),
+                        //         child: Row(
+                        //           children: [
+                        //             Container(
+                        //               padding: const EdgeInsets.symmetric(horizontal: 4),
+                        //               decoration: BoxDecoration(
+                        //                   color: blueF3FF,
+                        //                   borderRadius: BorderRadius.circular(26)),
+                        //               child: Text_Widget(
+                        //                 text: 'Other Items',
+                        //                 fontSize: font10,
+                        //                 color: blue3F9D,
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       )
+                        //           : const SizedBox.shrink(),
+                        //
+                        //       item.products.values
+                        //           .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                        //           .toList()
+                        //           .isNotEmpty
+                        //           ? Padding(
+                        //         padding: const EdgeInsets.only(top: 3),
+                        //         child: ListView.builder(
+                        //             itemCount: item.products.values
+                        //                 .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                        //                 .length,
+                        //             physics: const NeverScrollableScrollPhysics(),
+                        //             shrinkWrap: true,
+                        //             itemBuilder: (BuildContext context5, int index) {
+                        //               var items = item.products.values
+                        //                   .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                        //                   .toSet()
+                        //                   .toList()[index];
+                        //               return Padding(
+                        //                 padding: const EdgeInsets.only(top: 3),
+                        //                 child: Row(
+                        //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //                   children: [
+                        //                     Text_Widget(
+                        //                       text: '${items.productName}(${items.quantity})',
+                        //                       fontSize: font11,
+                        //                     ),
+                        //                     Text_Widget(
+                        //                       text: '${items.price * items.quantity} AED',
+                        //                       fontSize: font13,
+                        //                     ),
+                        //                   ],
+                        //                 ),
+                        //               );
+                        //             }),
+                        //       )
+                        //           : const SizedBox.shrink(),
+                        //       item.couponDataList.values.toList()
+                        //           .isNotEmpty
+                        //           ? ListView.builder(
+                        //           itemCount: item.couponDataList.values.length,
+                        //           physics: const NeverScrollableScrollPhysics(),
+                        //           shrinkWrap: true,
+                        //           itemBuilder: (BuildContext context5, int index) {
+                        //             var items = item.couponDataList.values.toList()[index];
+                        //             return Padding(
+                        //               padding: const EdgeInsets.only(top: 5),
+                        //               child: Row(
+                        //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //                 children: [
+                        //                   Text_Widget(
+                        //                     text: '${items.name}',
+                        //                     fontSize: font11,
+                        //                   ),
+                        //
+                        //                 ],
+                        //               ),
+                        //             );
+                        //           })
+                        //           : const SizedBox.shrink(),
+                        //       // Agreement Type Section
+                        //
+                        //       item.agreementType.isNotEmpty
+                        //           ? Padding(
+                        //         padding: const EdgeInsets.only(top: 8),
+                        //         child: Row(
+                        //           children: [
+                        //             Container(
+                        //               padding: const EdgeInsets.symmetric(horizontal: 4),
+                        //               decoration: BoxDecoration(
+                        //                   color: blueF3FF,
+                        //                   borderRadius: BorderRadius.circular(26)),
+                        //               child: Text_Widget(
+                        //                 text: '${capitalizeFirstLetter(item.agreementType)} Agreement',
+                        //                 fontSize: font10,
+                        //                 color: blue3F9D,
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ) : const SizedBox.shrink(),
+                        //       item.fiveGallonBottle.deposit != 0
+                        //           ? Padding(
+                        //         padding: const EdgeInsets.only(top: 5),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Text_Widget(
+                        //               text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
+                        //               fontSize: font11,
+                        //             ),
+                        //             Text_Widget(
+                        //               text: '${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED',
+                        //               fontSize: font13,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ) : const SizedBox.shrink(),
+                        //
+                        //       // Five Gallon Facility
+                        //       item.fiveGallonBottle.facility != 0
+                        //           ? Padding(
+                        //         padding: const EdgeInsets.only(top: 5),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Text_Widget(
+                        //               text: 'Five Gallon - Facility (${item.fiveGallonBottle.facility})',
+                        //               fontSize: font11,
+                        //             ),
+                        //             Text_Widget(
+                        //               text: item.agreementType=="LOST"?
+                        //               '${(item.fiveGallonBottle.facility*item.fiveGallonBottle.depositPrice).toStringAsFixed(0)} AED':
+                        //               '0 AED',
+                        //               fontSize: font13,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       )
+                        //           : const SizedBox.shrink(),
+                        //
+                        //       item.products.values
+                        //           .where((e) => e.productCategory == "Accessories")
+                        //           .toList()
+                        //           .isNotEmpty
+                        //           ? ListView.builder(
+                        //           itemCount: item.products.values
+                        //               .where((e) => e.productCategory == "Accessories")
+                        //               .length,
+                        //           padding: const EdgeInsets.only(top: 3),
+                        //           physics: const NeverScrollableScrollPhysics(),
+                        //           shrinkWrap: true,
+                        //           itemBuilder: (BuildContext context5, int index) {
+                        //             var items = item.products.values
+                        //                 .where((e) => e.productCategory == "Accessories")
+                        //                 .toSet()
+                        //                 .toList()[index];
+                        //             return Padding(
+                        //               padding: const EdgeInsets.only(top: 3),
+                        //               child: Row(
+                        //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //                 children: [
+                        //                   Text_Widget(
+                        //                     text: '${items.productName}(${items.quantity})',
+                        //                     fontSize: font11,
+                        //                   ),
+                        //                   Text_Widget(
+                        //                     text: '${items.price * items.quantity} AED',
+                        //                     fontSize: font13,
+                        //                   ),
+                        //                 ],
+                        //               ),
+                        //             );
+                        //           })
+                        //           : const SizedBox.shrink(),
+                        //
+                        //     ],
+                        //   ),
                         if (item.isExpandedList)
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,15 +759,18 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                       ],
                                     ),
                                     Text_Widget(
-                                      text: (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
-                                          ? "${formatAmount(item.totalBillAmount)} AED"
-                                          : "${item.totalAmount} AED",
+
+                                      text:  item.couponCount == 0?  "${item.totalBillAmount.toStringAsFixed(2)} AED":"${item.couponCount} ",
+                                      // text:  "${item.totalBillAmount.toStringAsFixed(2)} AED",
+                                      // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                      //     ? "${formatAmount(item.totalBillAmount)} AED"
+                                      //     : "${item.totalAmount} AED",
+
 
                                       fontSize: font14,fontweight: FontWeight.w600,),
                                   ],
                                 ),
                               ),
-
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Row(
@@ -438,6 +804,8 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+
+
                               item.products.values
                                   .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                   .toList()
@@ -492,13 +860,14 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                             Text_Widget(
                                               text: '${items.price * items.quantity} AED',
                                               fontSize: font13,
-                                            ),
+                                            )
                                           ],
                                         ),
                                       );
                                     }),
                               )
                                   : const SizedBox.shrink(),
+
                               item.couponDataList.values.toList()
                                   .isNotEmpty
                                   ? ListView.builder(
@@ -516,7 +885,10 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                             text: '${items.name}',
                                             fontSize: font11,
                                           ),
-
+                                          Text_Widget(
+                                            text: '${items.couponVatAmountTotal.toStringAsFixed(2)} AED',
+                                            fontSize: font11,
+                                          ),
                                         ],
                                       ),
                                     );
@@ -599,7 +971,8 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         .where((e) => e.productCategory == "Accessories")
                                         .toSet()
                                         .toList()[index];
-                                    return Padding(
+                                    return items.quantity!=0?
+                                    Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -609,18 +982,17 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                             fontSize: font11,
                                           ),
                                           Text_Widget(
-                                            text: '${items.price * items.quantity} AED',
+                                            text: items.plans=="Facility"?'0 AED':
+                                            '${items.price * items.quantity} AED',
                                             fontSize: font13,
                                           ),
                                         ],
                                       ),
-                                    );
-                                  })
-                                  : const SizedBox.shrink(),
+                                    ):const SizedBox.shrink();
+                                  }): const SizedBox.shrink(),
 
                             ],
                           ),
-
                       ],
                     ),
                   ),
