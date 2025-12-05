@@ -354,15 +354,40 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("STREET_NAME", isEqualTo: "kottappadi")
+        .where("LOOP_NUMBER", isEqualTo: 75)
         .get();
 
+    // Delete in batches (Firestore allows max 500 operations per batch)
+    final batches = <WriteBatch>[];
+    var currentBatch = db.batch();
+    var operationCount = 0;
+    var batchCount = 0;
+
     for (var doc in snap.docs) {
-      print("Deleting CUSTOMER Doc ID: ${doc.id}");
-      await doc.reference.delete();
+      print("Marking for deletion: ${doc.id}");
+      currentBatch.delete(doc.reference);
+      operationCount++;
+
+      // Firestore batch limit is 500 operations
+      if (operationCount == 500) {
+        batches.add(currentBatch);
+        currentBatch = db.batch();
+        operationCount = 0;
+        batchCount++;
+      }
     }
 
-    print("✅ All kottappadi customers deleted.");
+    // Add the last batch if it has operations
+    if (operationCount > 0) {
+      batches.add(currentBatch);
+      batchCount++;
+    }
+
+    // Commit all batches in parallel
+    print("Committing ${batches.length} batch(es)...");
+    await Future.wait(batches.map((batch) => batch.commit()));
+
+    print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
   }
 
 

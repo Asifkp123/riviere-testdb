@@ -35,6 +35,8 @@ class ProductWiseSalesReport extends StatelessWidget {
             fontSize: 16,
             fontWeight: wt500,
             onBackPressed: () {
+              from =="admin"?
+                  back(context):
               valuePr.backProduct();
             },
           ),
