@@ -19,12 +19,14 @@ import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../Constants/my_functions.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Providers/branch_manager_provider.dart';
+import '../EnquiriesScreen.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 
 class Product {
@@ -307,65 +309,74 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                           ),
                                         ),
                                         sizedBoxWT15,
-                                        Expanded(
-                                          child: InkWell(
-                                            onTap: () {
-                                              // callNext(const AssignedToMeScreen(), context);
-                                            },
-                                            child: Container(
-                                              width: 150,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 12),
-                                              decoration: BoxDecoration(
-                                                  color: Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  border: Border.all(
-                                                      color: CupertinoColors
-                                                          .inactiveGray
-                                                          .withOpacity(0.34),
-                                                      width: 1)),
-                                              child: Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/icons/person3.png",
-                                                    scale: 4,
-                                                  ),
-                                                  const SizedBox(
-                                                    width: 5,
-                                                  ),
-                                                  Column(
+                                        Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                                            builder: (context58,salesManagerPro,smpro,child) {
+                                            return Expanded(
+                                              child: InkWell(
+                                                onTap: () {
+
+                                                  DateTime day = salesManagerPro.homeSelectedDate;
+                                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                  salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
+                                                  callNext(NewEnqueryScrennBM(addedRegion:regionId??''), context);
+                                                },
+                                                child: Container(
+                                                  width: 150,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 12),
+                                                  decoration: BoxDecoration(
+                                                      color: Colors.transparent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(10),
+                                                      border: Border.all(
+                                                          color: CupertinoColors
+                                                              .inactiveGray
+                                                              .withOpacity(0.34),
+                                                          width: 1)),
+                                                  child: Row(
                                                     crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                        CrossAxisAlignment.center,
                                                     children: [
-                                                      Text(
-                                                          bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"",
-                                                          style:
-                                                              GoogleFonts.inter(
-                                                            color: black1111,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            fontSize: 16,
-                                                          )),
-                                                      Text("Enquiries",
-                                                          style:
-                                                              GoogleFonts.inter(
-                                                            color: grey5454,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            fontSize: 10,
-                                                          )),
+                                                      Image.asset(
+                                                        "assets/icons/person3.png",
+                                                        scale: 4,
+                                                      ),
+                                                      const SizedBox(
+                                                        width: 5,
+                                                      ),
+                                                      Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                              bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"",
+                                                              style:
+                                                                  GoogleFonts.inter(
+                                                                color: black1111,
+                                                                fontWeight:
+                                                                    FontWeight.w600,
+                                                                fontSize: 16,
+                                                              )),
+                                                          Text("Enquiries",
+                                                              style:
+                                                                  GoogleFonts.inter(
+                                                                color: grey5454,
+                                                                fontWeight:
+                                                                    FontWeight.w500,
+                                                                fontSize: 10,
+                                                              )),
+                                                        ],
+                                                      ),
                                                     ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
-                                            ),
-                                          ),
+                                            );
+                                          }
                                         ),
                                         sizedBoxWT15,
                                         Expanded(
@@ -636,88 +647,88 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                     children: [
                                       Expanded(
                                         flex: 2,
-                                        child: InkWell(
-                                          onTap: () {
-                                            // provider.showTotalSalesAmountScreen();
-                                          },
-                                          child: Container(
-                                            width: width,
-                                            height: 80,
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  "${value.totalSalesAmount.toStringAsFixed(2)} AED",
+                                        child:
+                                        // InkWell(
+                                        //   onTap: () {
+                                        //     // provider.showTotalSalesAmountScreen();
+                                        //   },)
+                                        Container(
+                                          width: width,
+                                          height: 80,
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                "${value.totalSalesAmount.toStringAsFixed(2)} AED",
 
-                                                  style: GoogleFonts.inter(
-                                                    color: blue2C3F,
-                                                    fontSize: font32,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
+                                                style: GoogleFonts.inter(
+                                                  color: blue2C3F,
+                                                  fontSize: font32,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
-                                                Text("Total Sales Amount",
-                                                    style: GoogleFonts.inter(
-                                                      color: grey5454,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: 12,
-                                                    )),
-                                              ],
-                                            ),
+                                              ),
+                                              Text("Total Sales Amount",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight:
+                                                        FontWeight.w500,
+                                                    fontSize: 12,
+                                                  )),
+                                            ],
                                           ),
                                         ),
                                       ),
                                       SizedBox(width: 10),
                                       Expanded(
                                         flex: 2,
-                                        child: InkWell(
-                                          onTap: () {
-                                            // provider.showTotalReceivedScreen();
-                                          },
-                                          child: Container(
-                                            width: width,
-                                            height: 80,
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.green,
-                                                    fontSize: font32,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
+                                        child:
+                                        // InkWell(
+                                        //   onTap: () {
+                                        //     // provider.showTotalReceivedScreen();
+                                        //   },)
+                                        Container(
+                                          width: width,
+                                          height: 80,
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.green,
+                                                  fontSize: font32,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
-                                                Text(
-                                                    "Total Recieved Amount",
-                                                    style: GoogleFonts.inter(
-                                                      color: grey5454,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: 12,
-                                                    )),
-                                              ],
-                                            ),
+                                              ),
+                                              Text(
+                                                  "Total Recieved Amount",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight:
+                                                        FontWeight.w500,
+                                                    fontSize: 12,
+                                                  )),
+                                            ],
                                           ),
                                         ),
                                       ),

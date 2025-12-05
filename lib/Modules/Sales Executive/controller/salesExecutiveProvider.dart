@@ -662,37 +662,84 @@ double fiveGallonTotalPrize=0;
     fiveGallonTotalPrize=0;
     notifyListeners();
   }
+  // Future<void> decreaseDepositQuantity(
+  //     BuildContext context,
+  //     String stockId,
+  //     String productId,
+  //     ) async {
+  //   numberOfCoupons = 0;
+  //   salesPaymentType = [];
+  //
+  //   // 🔹 Step 1: Prevent going below zero
+  //   if (depositQuantity <= 0) {
+  //     showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+  //     return;
+  //   }
+  //
+  //   // 🔹 Step 2: Get available stock
+  //   final int stockCount = await getStockCount(stockId, productId);
+  //
+  //   // 🔹 Step 3: If no stock, block decrement
+  //   if (stockCount <= 0) {
+  //     showWarningSnackBar(context, '⚠️ No stock available for this item');
+  //     return;
+  //   }
+  //
+  //   // 🔹 Step 4: Safe to decrease
+  //   depositQuantity--;
+  //   depositCountCt.text = depositQuantity.toString();
+  //
+  //   // ✅ Update total price (only deposit part)
+  //   fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+  //
+  //   notifyListeners();
+  // }
+
+
+  // inside your provider/state class
+  bool _isDecreasing = false;
+  bool get isDecreasing => _isDecreasing;
+
   Future<void> decreaseDepositQuantity(
       BuildContext context,
       String stockId,
       String productId,
       ) async {
-    numberOfCoupons = 0;
-    salesPaymentType = [];
+    // Prevent concurrent calls (double-tap)
+    if (_isDecreasing) return;
+    _isDecreasing = true;
 
-    // 🔹 Step 1: Prevent going below zero
-    if (depositQuantity <= 0) {
-      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
-      return;
+    try {
+      numberOfCoupons = 0;
+      salesPaymentType = [];
+
+      // 🔹 Step 1: Prevent going below zero
+      if (depositQuantity <= 0) {
+        showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+        return;
+      }
+
+      // 🔹 Step 2: Get available stock (await safely while lock is held)
+      final int stockCount = await getStockCount(stockId, productId);
+
+      // 🔹 Step 3: If no stock, block decrement
+      if (stockCount <= 0) {
+        showWarningSnackBar(context, '⚠️ No stock available for this item');
+        return;
+      }
+
+      // 🔹 Step 4: Safe to decrease
+      depositQuantity--;
+      depositCountCt.text = depositQuantity.toString();
+
+      // ✅ Update total price (only deposit part)
+      fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
+      notifyListeners();
+    } finally {
+      // Always release the lock
+      _isDecreasing = false;
     }
-
-    // 🔹 Step 2: Get available stock
-    final int stockCount = await getStockCount(stockId, productId);
-
-    // 🔹 Step 3: If no stock, block decrement
-    if (stockCount <= 0) {
-      showWarningSnackBar(context, '⚠️ No stock available for this item');
-      return;
-    }
-
-    // 🔹 Step 4: Safe to decrease
-    depositQuantity--;
-    depositCountCt.text = depositQuantity.toString();
-
-    // ✅ Update total price (only deposit part)
-    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
-
-    notifyListeners();
   }
   Future<void> setFacilityQuantity(
       BuildContext context,
@@ -760,36 +807,50 @@ double fiveGallonTotalPrize=0;
     notifyListeners();
   }
 
+  bool _isDecreasingFacility = false;
+  bool get isDecreasingFacility => _isDecreasingFacility;
+
   Future<void> decreaseFacilityQuantity(
       BuildContext context,
       String stockId,
       String productId,
       ) async {
-    numberOfCoupons = 0;
-    salesPaymentType = [];
 
-    // 🔹 Step 1: Prevent going below zero
-    if (facilityQuantity <= 0) {
-      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
-      return;
+    // 🔒 Prevent multiple rapid taps
+    if (_isDecreasingFacility) return;
+    _isDecreasingFacility = true;
+
+    try {
+      numberOfCoupons = 0;
+      salesPaymentType = [];
+
+      // 🔹 Step 1: Prevent going below zero
+      if (facilityQuantity <= 0) {
+        showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+        return;
+      }
+
+      // 🔹 Step 2: Get stock count
+      final int stockCount = await getStockCount(stockId, productId);
+
+      if (stockCount <= 0) {
+        showWarningSnackBar(context, '⚠️ No stock available for this item');
+        return;
+      }
+
+      // 🔹 Step 3: Safe to decrement
+      facilityQuantity--;
+      facilityCountCt.text = facilityQuantity.toString();
+
+      calculateOrderTotal(context);
+      notifyListeners();
+
+    } finally {
+      // 🔓 Always release the lock
+      _isDecreasingFacility = false;
     }
-
-    // 🔹 Step 2: Get stock count (optional for decrement, but keeps consistency)
-    final int stockCount = await getStockCount(stockId, productId);
-
-    if (stockCount <= 0) {
-      showWarningSnackBar(context, '⚠️ No stock available for this item');
-      return;
-    }
-
-    // 🔹 Step 3: Safe to decrement
-    facilityQuantity--;
-    facilityCountCt.text = facilityQuantity.toString();
-    calculateOrderTotal(context);
-    notifyListeners();
-
-
   }
+
 
   Future<void> incrementPetBottleSale(
       BuildContext context,
@@ -834,44 +895,61 @@ double fiveGallonTotalPrize=0;
     notifyListeners();
   }
 
+  bool _isDecreasingPetBottle = false;
+  bool get isDecreasingPetBottle => _isDecreasingPetBottle;
+
   Future<void> decrementPetBottleSale(
       BuildContext context,
-      String productName,String productId
+      String productName,
+      String productId,
       ) async {
-    final prefs = await SharedPreferences.getInstance();
-    final staffRouteId = prefs.getStringList('routeId');
 
-    String stockId=staffRouteId!.first;
+    // 🔒 Prevent fast double taps
+    if (_isDecreasingPetBottle) return;
+    _isDecreasingPetBottle = true;
 
-    salesPaymentType = [];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final staffRouteId = prefs.getStringList('routeId');
+      String stockId = staffRouteId!.first;
 
-    // 🔹 Step 1: Find the product in your list
-    int index = petBottleList.indexWhere((element) => element.productName == productName);
+      salesPaymentType = [];
 
-    if (index == -1) {
-      showWarningSnackBar(context, '⚠️ Product not found');
-      return;
+      // 🔹 Step 1: Find the product in list
+      int index = petBottleList.indexWhere(
+            (element) => element.productName == productName,
+      );
+
+      if (index == -1) {
+        showWarningSnackBar(context, '⚠️ Product not found');
+        return;
+      }
+
+      // 🔹 Step 2: Prevent going below minimum (1)
+      if (petBottleList[index].salesCount <= 1) {
+        showWarningSnackBar(context, '⚠️ Minimum quantity reached');
+        return;
+      }
+
+      // 🔹 Step 3: Check stock
+      final int stockCount = await getStockCount(stockId, productId);
+
+      if (stockCount <= 0) {
+        showWarningSnackBar(context, '⚠️ No stock available for this item');
+        return;
+      }
+
+      // 🔹 Step 4: Safe to decrement
+      petBottleList[index].salesCount--;
+
+      notifyListeners();
+
+    } finally {
+      // 🔓 Always release lock
+      _isDecreasingPetBottle = false;
     }
-
-    // 🔹 Step 2: Prevent going below 1
-    if (petBottleList[index].salesCount <= 1) {
-      showWarningSnackBar(context, '⚠️ Minimum quantity reached');
-      return;
-    }
-
-    // 🔹 Step 3: Get available stock
-    final int stockCount = await getStockCount(stockId, productId);
-
-    if (stockCount <= 0) {
-      showWarningSnackBar(context, '⚠️ No stock available for this item');
-      return;
-    }
-
-    // 🔹 Step 4: Safe to decrement
-    petBottleList[index].salesCount--;
-
-    notifyListeners();
   }
+
 
 
   // void incrementAccessoriesSale(String product) {

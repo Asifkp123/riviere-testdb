@@ -38,33 +38,84 @@ import 'ShiftedCustomersReportScreen.dart';
 
 
 class ReportScreen_BM extends StatelessWidget {
+  // final List<Widget> sections = [
+  //   Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
+  //     // adminPro.searchControllerforCustomerReport.clear();
+  //     return AllCustomersScreen();
+  //   }
+  //   ),
+  //   ServiceAgreementReportScreenBM(),
+  //   ///comment for future
+  //   //     ComingSoonScreen(),
+  //   // CompanyAdjustmentReportScreenBM(),
+  //   CustomerConsumptionReportScreenBM(),
+  //   DepositReportScreenBM(),
+  //   // ShiftedCustomersReportScreenBM(),
+  //   DailySalesReportScreenBM(),
+  //   NewEnquiriesReportScreenBM(),
+  //   // NewReferalsReportScreen(),
+  //   ComingSoonScreen(),
+  //   // NewReferalsReportScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //
+  //   // ServiceReportScreen(),
+  //   ComplaintsReportScreenBM(),
+  //   // AccessoriesTrackingReportScreen(),
+  //   // ComingSoonScreen(),
+  //   CouponCustomersReport(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //
+  //
+  //   // CouponRedemptionReport(),
+  //   // CouponIssueReport(),
+  //   // DSRClearanceReportScreen(),
+  //   StoreReportScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //   // ComingSoonScreen(),
+  //
+  //   // Center(
+  //   //   child: Text('Customer Details Changes Report'),
+  //   // ),
+  //   // Center(
+  //   //   child: Text('Sales Commission Report'),
+  //   // ),
+  //   // Center(
+  //   //   child: Text('Executive Commission Report'),
+  //   // ),
+  // ];
   final List<Widget> sections = [
-    Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
+    Consumer<AdminProvider>(builder: (context, adminPro, child) {
       // adminPro.searchControllerforCustomerReport.clear();
       return AllCustomersScreen();
     }
     ),
-    ServiceAgreementReportScreenBM(),
+    ServiceAgreementReportScreen(),
     ///comment for future
-    //     ComingSoonScreen(),
-    CompanyAdjustmentReportScreenBM(),
-    CustomerConsumptionReportScreenBM(),
-    DepositReportScreenBM(),
-    ShiftedCustomersReportScreenBM(),
-    DailySalesReportScreenBM(),
-    NewEnquiriesReportScreenBM(),
+    // ComingSoonScreen(),
+    // CompanyAdjustmentReportScreen(),
+    CustomerConsumptionReportScreen(),
+    DepositReportScreen(),
+    // ShiftedCustomersReportScreen(),
+    DailySalesReportScreen(),
+    NewEnquiriesReportScreen(),
     // NewReferalsReportScreen(),
-    ComingSoonScreen(),
+    // ComingSoonScreen(),
     // ComingSoonScreen(),
 
-    ServiceReportScreenBM(),
-    ComplaintsReportScreenBM(),
+    // ServiceReportScreen(),
+    ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
-    ComingSoonScreen(),
-    CouponCustomersReportBM(),
-    ComingSoonScreen(),
-    ComingSoonScreen(),
-    ComingSoonScreen(),
+    // ComingSoonScreen(),
+    // CouponCustomersReport(),
+    // ComingSoonScreen(),
+    // ComingSoonScreen(),
+    // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
 
@@ -73,9 +124,9 @@ class ReportScreen_BM extends StatelessWidget {
     // CouponIssueReport(),
     // DSRClearanceReportScreen(),
     StoreReportScreen(),
-    ComingSoonScreen(),
-    ComingSoonScreen(),
-    ComingSoonScreen(),
+    // ComingSoonScreen(),
+    // ComingSoonScreen(),
+    // ComingSoonScreen(),
 
     // Center(
     //   child: Text('Customer Details Changes Report'),
@@ -87,7 +138,6 @@ class ReportScreen_BM extends StatelessWidget {
     //   child: Text('Executive Commission Report'),
     // ),
   ];
-
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -109,7 +159,7 @@ class ReportScreen_BM extends StatelessWidget {
               duration: Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdmin()),
+              child: ReportSidebarForAdminBM()),
 
           sizedBoxWT10,
           // Main Content

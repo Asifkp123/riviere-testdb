@@ -847,6 +847,175 @@ class ReportSidebarForAdmin extends StatelessWidget {
     );
   }
 }
+class ReportSidebarForAdminBM extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final adminPro2 = Provider.of<AdminProviderTwo>(context, listen: false);
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+    final custCare = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+    return Container(
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 19.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: 250,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Reports",
+                        fontSize: 22,
+                        fontweight: wt500,
+                      ),
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                              onTap: () {
+                                sidebarProvider.toggleReportSidebarVisibility();
+                              },
+                              child: Image.asset(
+                                'assets/arrow-left-double.png',
+                                scale: 4,
+                              )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            sizedBoxHT25,
+            // INDEX 0
+            ReportSidebarItemForAdmin(
+              label: 'All Customers Report',
+              selected: sidebarProvider.selectedReportIndex == 0,
+              onTap: () {
+                adminPro.refreshCustomerReport();
+                sidebarProvider.setSelectedReportIndex(0);
+              },
+            ),
+            // INDEX 1
+            ReportSidebarItemForAdmin(
+              label: 'Service Agreements Report',
+              selected: sidebarProvider.selectedReportIndex == 1,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(1);
+                adminPro.setSelectedServiceAgreementFilter("NEW", context);
+                adminPro.clearServiceAgreementReports();
+                context
+                    .read<CustomerCareWebMainProvider>()
+                    .selectedProductName
+                    .value = null;
+                adminPro.fetchInitialServiceAgreements(
+                  serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                );
+                custCare.getAllProducts('', '');
+              },
+            ),
+            // INDEX 2 - Customer Consumption Report (3 അല്ല!)
+            ReportSidebarItemForAdmin(
+              label: 'Customer Consumption Report',
+              selected: sidebarProvider.selectedReportIndex == 2,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(2);
+                adminPro.clearCustomerConsumptionReportModelReports();
+                adminPro.fetchInitialCustomerConsumptionReport();
+              },
+            ),
+            // INDEX 3 - Deposit Report (4 അല്ല!)
+            ReportSidebarItemForAdmin(
+              label: 'Deposit Report',
+              selected: sidebarProvider.selectedReportIndex == 3,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(3);
+                adminPro.clearDepositReportModelReports();
+                adminPro.fetchInitialDepositReport();
+              },
+            ),
+            // INDEX 4 - Daily Sales Report (5 അല്ല!)
+            ReportSidebarItemForAdmin(
+                label: 'Daily Sales Report',
+                selected: sidebarProvider.selectedReportIndex == 4,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(4);
+                  adminPro.selectDailySalesReportDate = DateTime.now();
+                  adminPro.fetchAllRegionsDeliveriesCount(
+                      adminPro.selectDailySalesReportDate!);
+                }),
+            // INDEX 5 - New Enquiries Report (6 അല്ല!)
+            ReportSidebarItemForAdmin(
+                label: 'New Enquiries Report',
+                selected: sidebarProvider.selectedReportIndex == 5,
+                onTap: () {
+                  adminPro.refreshNewEnquiryReport();
+                  sidebarProvider.setSelectedReportIndex(5);
+                }),
+            // INDEX 6 - Complaints Report (7 അല്ല!)
+            ReportSidebarItemForAdmin(
+              label: 'Complaints Report',
+              selected: sidebarProvider.selectedReportIndex == 6,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(6);
+                adminPro.clearComplaintsReports();
+                context
+                    .read<CustomerCareWebMainProvider>()
+                    .selectedComplaintType
+                    .value = null;
+                custCare.fetchComplaintTypes();
+                adminPro.fetchInitialComplaintReport();
+              },
+            ),
+            // INDEX 7 - Store Report (9 അല്ല!)
+            ReportSidebarItemForAdmin(
+              label: 'Store Report',
+              selected: sidebarProvider.selectedReportIndex == 7,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(7);
+                adminPro2.calculateTotalPages();
+                adminPro2.calculateTotalPagesInvetry('Inventory In');
+                adminPro2.fetchAllStoreTransferReport();
+                adminPro2.getInventoryInOutReports("Inventory In");
+                adminPro2.fetchSalesExecutives();
+                adminPro2.loadRoutesForRegion();
+                adminPro2.getAllProductsForCurrentReport();
+                adminPro2.fetchRegions();
+                adminPro2.fetchProductionUnits();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 // Your AlertDialog function
 Widget LogoutConfirmationDialog(BuildContext context) {

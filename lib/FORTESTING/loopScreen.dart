@@ -349,6 +349,24 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  Future<void> deleteCustomersWhereKottappadi() async {
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("CUSTOMERS")
+        .where("STREET_NAME", isEqualTo: "kottappadi")
+        .get();
+
+    for (var doc in snap.docs) {
+      print("Deleting CUSTOMER Doc ID: ${doc.id}");
+      await doc.reference.delete();
+    }
+
+    print("✅ All kottappadi customers deleted.");
+  }
+
+
+
   Future<void> addRegionForAllProducts(String newRegionName) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -789,7 +807,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteUnwantedRoutes();
                       // deleteBillsByRoute("8086");
                       // deleteAllTransfersDirect("1739871736669000");
-                      addRegionForAllProducts("Al Test Region");
+                      // addRegionForAllProducts("Al Test Region");
+                      deleteCustomersWhereKottappadi();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
