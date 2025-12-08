@@ -394,6 +394,12 @@ class FloorTile extends StatelessWidget {
 
   Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     // Use ListView.builder instead of generating all items at once
+    final sortedEnquiries = List.from(floor.enquiries)
+      ..sort((a, b) {
+        final roomA = int.tryParse(a.roomNumber?.toString() ?? '0') ?? 0;
+        final roomB = int.tryParse(b.roomNumber?.toString() ?? '0') ?? 0;
+        return roomA.compareTo(roomB);
+      });
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -401,7 +407,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',),
+          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',),
         );
       },
     );
