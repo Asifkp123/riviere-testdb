@@ -1191,11 +1191,11 @@ class InvoicePDFGenerator {
                         style: pw.TextStyle(
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),
-                      pw.Text(
-                        '$region, $route',
-                        style: pw.TextStyle(
-                            fontSize: 9, font: font, color: PdfColors.black),
-                      ),
+                      // pw.Text(
+                      //   '$region, $route',
+                      //   style: pw.TextStyle(
+                      //       fontSize: 9, font: font, color: PdfColors.black),
+                      // ),
                       pw.Text(
                         address,
                         style: pw.TextStyle(
