@@ -11179,8 +11179,7 @@ print("here reached");
       String complaintDetails,
       String fiveGallonId,
       {Map<String, dynamic>? additionalData,CustomerDetailsModel? customerDataSalesMan, }) async {
-    String complaintId =
-        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
     final prefs = await SharedPreferences.getInstance();
 
