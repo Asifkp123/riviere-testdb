@@ -160,7 +160,7 @@ class BuildingTile extends StatelessWidget {
                       children: [
                         Text(
                           // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
-                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
+                          "${building.buildingNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
                           style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
