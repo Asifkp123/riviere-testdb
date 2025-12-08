@@ -18,6 +18,7 @@ import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../homeScreen/home_screen.dart';
+import 'inventory_warehouse_transferPreview.dart';
 
 class wareHouseTransferScreen extends StatelessWidget {
    wareHouseTransferScreen({super.key});
@@ -530,6 +531,7 @@ class wareHouseTransferScreen extends StatelessWidget {
                                 text: 'Continue',
                                 onPressed: () async{
                                   final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
                                   bool isStockValid = await provider.validateAllStocksBeforeContinueWareHouse(context);
 
                                   if (!isStockValid) {
@@ -587,28 +589,30 @@ class wareHouseTransferScreen extends StatelessWidget {
                                     );
                                     return;
                                   }
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return AlertBox_ProcessCompletedStoreMnager(
-                                        fromStoreManagerInventory: false,
-                                        fromStoreManagerStockTransfer: false,
-                                        stockTransferScreenForDriver: false,
-                                        stockTransfer3ForStoreOperator: false,
-                                        stockTransferScreenForSalesExecutive: false,
-                                        stockTransferScreenForStoreManagerWeb: false,
-                                        stockInventoryTransferScreenForStoreManagerWeb: true,
-                                        onConfirm: () {
-                                          provider.addStockTranferStoreManagerWareHouse();
-                                          Navigator.pop(context);
-                                          // callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
-                                        },
-                                        onCancel: () {
-                                          Navigator.pop(context);
-                                        },
-                                      );
-                                    },
-                                  );
+                                  dashPro.showTransferPreviewWareHouseScreen();
+                                  // showDialog(
+                                  //   context: context,
+                                  //   builder: (BuildContext context) {
+                                  //     return AlertBox_ProcessCompletedStoreMnager(
+                                  //       fromStoreManagerInventory: false,
+                                  //       fromStoreManagerStockTransfer: false,
+                                  //       stockTransferScreenForDriver: false,
+                                  //       stockTransfer3ForStoreOperator: false,
+                                  //       stockTransferScreenForSalesExecutive: false,
+                                  //       stockTransferScreenForStoreManagerWeb: false,
+                                  //       stockInventoryTransferScreenForStoreManagerWeb: true,
+                                  //       onConfirm: () {
+                                  //         provider.addStockTranferStoreManagerWareHouse();
+                                  //         Navigator.pop(context);
+                                  //         // callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
+                                  //       },
+                                  //       onCancel: () {
+                                  //         Navigator.pop(context);
+                                  //       },
+                                  //     );
+                                  //   },
+                                  // );
+                                  // callNext(WareHouseTransferPreviewStoreManager(), context);
                                 },
 
                                 width: width,
