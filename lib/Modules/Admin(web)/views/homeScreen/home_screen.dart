@@ -162,12 +162,20 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           //   sidebarProvider.selectedRoute!.routeNo,
           // );
           print(widget.addedByName+"dahbjafhjbhjads");
+          // return RouteDetailScreenForAdmin(
+          //   addedByName: widget.addedByName,
+          //   addedById: widget.addedById,
+          //   addedByPhone: widget.addedByPhone,
+          //   addedRegion: '',
+          //   route: sidebarProvider.selectedRoute!,
+          // );
+
           return RouteDetailScreenForAdmin(
-            addedByName: widget.addedByName,
-            addedById: widget.addedById,
-            addedByPhone: widget.addedByPhone,
-            addedRegion: '',
-            route: sidebarProvider.selectedRoute!,
+          routeNumber: sidebarProvider.selectedRoute?.routeNo??'',
+            regionName: sidebarProvider.selectedRoute?.regionName??'',
+            routeId: sidebarProvider.selectedRoute?.routID??'',
+            regionId: sidebarProvider.selectedRoute?.regionID??'',
+            region: sidebarProvider.selectedRoute?.regionName??'',
           );
         }
         return sections[2];

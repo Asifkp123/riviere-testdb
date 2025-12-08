@@ -354,7 +354,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-          .where("LOOP_NUMBER", isEqualTo: 72)
+        .where("LOOP_NUMBER", isEqualTo: 75)
         .get();
 
     // Delete in batches (Firestore allows max 500 operations per batch)
@@ -389,6 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
   }
+
 
 
   Future<void> addRegionForAllProducts(String newRegionName) async {
@@ -822,7 +823,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1756891259864");
+                      // clearStockById("Route1756891259864");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -834,7 +835,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("Al Test Region");
                       deleteCustomersWhereKottappadi();
                     },
-                    child: const Text('DELETE CUSTOMERS',style: TextStyle(
+                    child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -851,13 +852,13 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // resetAllStockValues();
-                      clearStockById("Route1764841272584");
+                      // clearStockById("Route1755322966011");
                       // clearStockById("1749710106477");
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
                       // testPro.addProductsToStocksSubcollection();
-                      // onTestRegionButtonClick();
-                      // deleteBillsByRoute("101");
+                      onTestRegionButtonClick();
+                      // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
                     },
@@ -1165,12 +1166,12 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
      .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+    //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
         // .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
