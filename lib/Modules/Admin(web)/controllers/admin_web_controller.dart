@@ -2828,9 +2828,9 @@ class AdminProviderTwo with ChangeNotifier {
       // print("DEBUG: After route filtering: ${filteredRows.length} rows");
     }
 
-    if (fromDateCurrentReportRoute != null &&
-        toDateCurrentReportRoute != null) {
-    }
+    // if (fromDateCurrentReportRoute != null &&
+    //     toDateCurrentReportRoute != null) {
+    // }
 
     if (selectedRouteProduct != null && selectedRouteProduct!.isNotEmpty) {
       String productId = selectedRouteProduct!;
@@ -2884,7 +2884,7 @@ class AdminProviderTwo with ChangeNotifier {
       }
     }
 
-    this.filteredRouteRows = filteredRows;
+    filteredRouteRows = filteredRows;
     notifyListeners();
   }
   void setSelectedRouteForCurrentReport(String route) {
