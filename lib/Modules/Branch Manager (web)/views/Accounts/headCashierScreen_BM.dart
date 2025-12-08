@@ -192,16 +192,16 @@ class HeadCashierScreenBM extends StatelessWidget {
                                               fontSize: font14,
                                               fontweight: wt500,
                                             ),
-                                            CircleAvatar(
-                                              radius: 12,
-                                              backgroundColor: blue8ED0,
-                                              child: Center(
-                                                  child: Icon(
-                                                Icons.more_vert,
-                                                color: whiteFFFF,
-                                                size: 15,
-                                              )),
-                                            )
+                                            // CircleAvatar(
+                                            //   radius: 12,
+                                            //   backgroundColor: blue8ED0,
+                                            //   child: Center(
+                                            //       child: Icon(
+                                            //     Icons.more_vert,
+                                            //     color: whiteFFFF,
+                                            //     size: 15,
+                                            //   )),
+                                            // )
                                           ],
                                         ),
                                         sizedBoxHT5,

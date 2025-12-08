@@ -43,7 +43,9 @@ import 'dart:typed_data';
 import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier{
-
+  BranchManagerProvider(){
+    fetchRegions();
+  }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final outputFormat = DateFormat('dd-MM-yyyy');
   List<String> customerCategoriesList = ["Residence Customer", "Watchman", "Corporate Customer", "Shop"];
@@ -346,12 +348,12 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  List<String> regionListForRepost = [];
+  List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegions() async {
     try {
       final snapshot = await db.collection('REGIONS').get();
-      regionListForRepost = [];
+      regionListForRepost = ['Region'];
       if(snapshot.docs.isNotEmpty){
         for (var doc in snapshot.docs) {
           final name = doc.data()['REGION_NAME'] as String?;
@@ -7025,6 +7027,37 @@ selectedRouteForVacationCustomer(String route){
   Future<void> fetchRoutesForMissing() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId').toString();
+    salesManagerRoutes.clear();
+    try {
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
+
+
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, regionId,
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      notifyListeners();
+    }
+  }
+  Future<void> fetchRoutesForMissingForAdmin(String regionId) async {
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // String regionId = prefs.getString('regionId').toString();
     salesManagerRoutes.clear();
     try {
       salesManagerRoutes.add(RoutesForSalesManagerModel(

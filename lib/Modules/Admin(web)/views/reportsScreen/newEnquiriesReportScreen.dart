@@ -194,7 +194,20 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               initialValue:adminPro.selectedValueforreport
                                           ),
                                         ),
+                                        CustomDropdownButton(
+                                          options:adminPro.staffTypes,
 
+                                          initialValue: adminPro.selectedStaffTypeReport,
+                                          hintText: "Staff Type",
+                                          width: 160,
+                                          onSelected: (String? selection) {
+                                            if (selection != null) {
+                                              adminPro.setSelectedStaffTypeReport(
+                                                  selection);
+                                              print('Selected type: $selection');
+                                            }},
+
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -204,6 +217,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: () =>
                                             adminPro.fetchInitialNewEnquiryReport(
+                                              staffType: adminPro.selectedStaffTypeReport,
                                               salesExecutiveQuery: adminPro.selectedValueforreport,
                                               fromDate: adminPro.fromEnquiryReportDate,
                                               toDate: adminPro.toEnquiryReportDate,
@@ -383,6 +397,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchNewEnquiryReportAtPage(
               pageIndex,
+              staffType: provider.selectedStaffTypeReport,
+
               salesExecutiveQuery: provider.selectedValueforreport,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
@@ -397,6 +413,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
+              staffType: provider.selectedStaffTypeReport,
+
               salesExecutiveQuery: provider.selectedValueforreport,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
@@ -410,6 +428,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
+              staffType: provider.selectedStaffTypeReport,
+
               salesExecutiveQuery: provider.selectedValueforreport,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,

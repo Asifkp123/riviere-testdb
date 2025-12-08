@@ -141,7 +141,7 @@ for(var element in filterSalesByCardList){
       // Run parallel queries
       final results = await Future.wait([
         // Sums from BILLS (individual)
-        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
         billsBaseQuery.aggregate(sum('CARD')).get(),
         billsBaseQuery.aggregate(sum('CREDIT')).get(),
         billsBaseQuery.aggregate(sum('CASH')).get(),
@@ -186,7 +186,7 @@ for(var element in filterSalesByCardList){
       ]);
 
       // Assign values
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       creditAmount = results[2].getSum('CREDIT') ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
@@ -400,6 +400,7 @@ for(var element in filterSalesByCardList){
   }
 
   int fiveGallonBottleCount = 0;
+  int focBottlesCount = 0;
   List<ProductDetail> productReportPetBottles = [];
   List<ProductDetail> productReportAccessories = [];
   List<ProductDetail> productReportOthers = [];
@@ -414,15 +415,21 @@ for(var element in filterSalesByCardList){
   })
   async {
     try {
+      print(" ");
+      print(userId);
+      print("userId111");
       productReportIsLoading = true;
       productReportPetBottles.clear();
       productReportAccessories.clear();
       productReportOthers.clear();
       fiveGallonBottleCount = 0;
+      focBottlesCount = 0;
       totalCouponBookSaleCountDetails = 0;
       totalCouponBookSaleDetails = 0;
       couponSalesQuantityMap={};
       notifyListeners();
+      print(routeId);
+      print("routeId");
 
 
       final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
@@ -435,12 +442,24 @@ for(var element in filterSalesByCardList){
       print("Five gallon count: $fiveGallonBottleCount");
       notifyListeners();
 
+      final focBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('FOC_BOTTLES'))
+          .get();
+      focBottlesCount = focBottlesQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      print("FOC bottles count: $focBottlesCount");
+
+      notifyListeners();
+
+
 
       QuerySnapshot productCategories = await db
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles','Accessories','Others'])
           .get();
-
+      print("📦 Products fetched: ${productCategories.docs.length}");
       Map<String, List<Map<String, dynamic>>> productsByCategory = {
         'Pet Bottles': [],
         'Accessories': [],
@@ -454,7 +473,7 @@ for(var element in filterSalesByCardList){
 
       // Populate products with initial count of 0
       for (var doc in productCategories.docs) {
-
+        print("  - ${doc['PRODUCT_NAME']} (${doc['PRODUCT_ID']})");
         String categoryName = doc['PRODUCT_CATEGORY_NAME'];
         var productDetail = ProductDetail(
           productName: doc['PRODUCT_NAME'],
@@ -504,11 +523,15 @@ for(var element in filterSalesByCardList){
               double totalProductAmount = 0.0;
 
               for (var entry in productsData.entries) {
+                print("🔍 Processing: ${entry.key}");
                 print("eentered tooooooooooooooooooo petbottles");
                 final productInfo = entry.value;
-
+                print("   PRODUCT_ID from bill: ${productInfo['PRODUCT_ID']}");
+                print("   Looking for productId: $productId");
                 if (productInfo['PRODUCT_ID'] == productId) {
+                  print("   ✅ MATCH FOUND!");
                   final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  print("   Quantity: $productCount");
                   final String productSaleType = productInfo['PLAN'] ?? '';
                   final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
 
@@ -1005,7 +1028,8 @@ for(var element in filterSalesByCardList){
       String userId,
       DateTime startDate,
       DateTime endDate
-      ) async {
+      )
+  async {
     try {
       // Start loading state
       print("useris...........$userId");

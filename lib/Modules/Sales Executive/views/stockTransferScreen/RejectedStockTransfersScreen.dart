@@ -1,0 +1,176 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/containerWidgets/tranferListStockTranferApproved.dart';
+import '../../../../Widgets/containerWidgets/wareHouseListStockTranferApproved.dart';
+import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+class RejectedStock extends StatelessWidget {
+  String regionId,userId;
+  RejectedStock({super.key,required this.regionId,required this.userId});
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Column(
+      children: [
+        Consumer<SalesExecutiveProvider>(
+          builder: (context12, saleExPro, child) {
+            return saleExPro.rejectedFilterStockTransferList.isNotEmpty?
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const ScrollPhysics(),
+              itemCount: saleExPro.rejectedFilterStockTransferList.length,
+              itemBuilder: (context56, index) {
+                var item = saleExPro.rejectedFilterStockTransferList[index];
+                bool isDriverOrSales = item.addedByType == "Driver" || item.addedByType == "Sales Executive";
+
+                return Container(
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isDriverOrSales ? blueF3FF : yellowEB,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.2),
+                        spreadRadius: 1,
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: isDriverOrSales
+                                ? [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.arrow_down_circle_fill,
+                                    color: grey5D5D,
+                                    size: 18,
+                                  ),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: 'Transfer From: ',
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+                                  Text_Widget(
+                                    text: item.transferTo == "Sales Executive"
+                                        ? item.addedByName ?? "Executive"
+                                        : item.transferRoute,
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                              Text_Widget(
+                                text: outputTimeFormat.format(item.addedDate),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ]
+                                : [
+                              Text_Widget(
+                                text: "Warehouse",
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                              Text_Widget(
+                                text: outputDateFormat1.format(item.addedDate),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text_Widget(
+                                text: item.transferStatus,
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.green,
+                              ),
+                              Text_Widget(
+                                text: outputTimeFormat.format(item.addedDate),
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Stock transfer widget
+                      StockTransferContainer_Widget(
+                        title: !isDriverOrSales
+                            ? (item.transferType == "LOADED" ? 'Loaded' : 'Unloaded')
+                            : null,
+                        filledCount: item.filledFiveGallonBottle,
+                        emptyCount: item.emptyFiveGallonBottle,
+                        items: item.otherProductsList.map((product) {
+                          return {
+                            'label': '${product.productName} -',
+                            'count': product.quantity.toString(),
+                          };
+                        }).toList(),
+                        icon: !isDriverOrSales
+                            ? (item.transferType == "LOADED"
+                            ? CupertinoIcons.arrow_up_circle_fill
+                            : CupertinoIcons.arrow_down_circle_fill)
+                            : null,
+                        color: item.transferType == "LOADED" && !isDriverOrSales
+                            ? greenA140
+                            : null,
+                        backgroundColor: Colors.red.shade100,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ): SizedBox(
+              height: height/2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        sizedBoxHT20,
+      ],
+    );
+  }
+}

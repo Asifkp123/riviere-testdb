@@ -584,6 +584,16 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               Text_Widget(
                                   text: customerData.remarks.isNotEmpty?customerData.remarks:'Nil',
                                   fontSize: font14),
+                              sizedBoxHT10,
+
+                              Text_Widget(
+                                  text: "Delivery Day",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.serviceDay.isNotEmpty?customerData.serviceDay:'Nil',
+                                  fontSize: font14),
                             ],
                           ),
         
@@ -977,7 +987,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         margin: const EdgeInsets.only(right: 5,bottom: 5),
                                         child:   Text_Widget(text: saleExPro.focRequestStatus,
                                             color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
-                                            saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
+                                            saleExPro.focRequestStatus=="PENDING"?Colors.white:Colors.redAccent,
                                             fontSize: font13),
                                       )
                                     ],

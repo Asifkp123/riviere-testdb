@@ -50,7 +50,9 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                               dashPro.backSale();
                             } else if (widget.fromWhere == "BM") {
                               back(context);
-                            } else {
+                            } else if (widget.fromWhere == "sale") {
+                              back(context);
+                            }else {
                               back(context);
                             }
                           },
@@ -99,8 +101,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                           ),
                           child: Consumer<CashierProvider>(
                             builder: (context, cashierPro, child) {
-                              final summaries = _buildCouponSummaries(
-                                  cashierPro.couponBookSaleReportList);
+                              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
                               if (_selectedCouponName != null &&
                                   summaries.every((element) =>
                                       element.couponName !=

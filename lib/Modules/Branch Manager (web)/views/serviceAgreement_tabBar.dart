@@ -14,6 +14,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Constants/my_functions.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../Salesman/controllers/serviceAgreementController.dart';
@@ -83,7 +84,10 @@ class ServiceAgreementTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
+            from == "admin"?
+            back(context):
             provider.backAgreement();
+
           },
         ),
         body: Padding(

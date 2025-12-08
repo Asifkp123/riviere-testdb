@@ -349,6 +349,49 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  Future<void> deleteCustomersWhereKottappadi() async {
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("CUSTOMERS")
+        .where("LOOP_NUMBER", isEqualTo: 75)
+        .get();
+
+    // Delete in batches (Firestore allows max 500 operations per batch)
+    final batches = <WriteBatch>[];
+    var currentBatch = db.batch();
+    var operationCount = 0;
+    var batchCount = 0;
+
+    for (var doc in snap.docs) {
+      print("Marking for deletion: ${doc.id}");
+      currentBatch.delete(doc.reference);
+      operationCount++;
+
+      // Firestore batch limit is 500 operations
+      if (operationCount == 500) {
+        batches.add(currentBatch);
+        currentBatch = db.batch();
+        operationCount = 0;
+        batchCount++;
+      }
+    }
+
+    // Add the last batch if it has operations
+    if (operationCount > 0) {
+      batches.add(currentBatch);
+      batchCount++;
+    }
+
+    // Commit all batches in parallel
+    print("Committing ${batches.length} batch(es)...");
+    await Future.wait(batches.map((batch) => batch.commit()));
+
+    print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
+  }
+
+
+
   Future<void> addRegionForAllProducts(String newRegionName) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -780,7 +823,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1756891259864");
+                      // clearStockById("Route1756891259864");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -789,7 +832,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteUnwantedRoutes();
                       // deleteBillsByRoute("8086");
                       // deleteAllTransfersDirect("1739871736669000");
-                      // addRegionForAllProducts("Test Region");
+                      // addRegionForAllProducts("Al Test Region");
+                      deleteCustomersWhereKottappadi();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -858,6 +902,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // addCouponsToDbLatest();
+                      onAbuDhabiButtonClick();
 
                     },
                     child: const Text(' Import Coupons ',style: TextStyle(
@@ -1647,10 +1692,8 @@ addCouponsToDb(){
 }
 
 // Function with region parameters
-addCouponsToDbLatest({
-  required String regionName,
-  required String regionId,
-}) async {
+addCouponsToDbLatest({required String regionName, required String regionId,})
+async {
   final db = FirebaseFirestore.instance;
 
   Map<String, Map<String, int>> regionalPrices = {
@@ -1691,6 +1734,13 @@ addCouponsToDbLatest({
       "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
     },
   "Test Region": {
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
+    },
+
+  "Al Test Region": {
       "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
       "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
       "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
@@ -1896,6 +1946,13 @@ void onTestRegionButtonClick() {
   addCouponsToDbLatest(
       regionName: "Test Region",
       regionId: "1756891204994000"
+  );
+}
+
+void onAlTestRegionButtonClick() {
+  addCouponsToDbLatest(
+      regionName: "Al Test Region",
+      regionId: "1764238712236000"
   );
 }
 

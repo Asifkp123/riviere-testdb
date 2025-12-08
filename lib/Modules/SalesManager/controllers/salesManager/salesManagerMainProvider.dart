@@ -3795,6 +3795,7 @@ resetFocDate(){
   }
 
   num fiveGallonBottleCountForSm = 0;
+  num focBottlesCountForSm = 0;
   double totalPriceAmount = 0;
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
@@ -3829,6 +3830,7 @@ resetFocDate(){
       productReportAccessoriesForSm.clear();
       others.clear();
       fiveGallonBottleCountForSm = 0;
+      focBottlesCountForSm = 0;
       totalPriceAmount = 0;
       notifyListeners();
 
@@ -3963,6 +3965,12 @@ resetFocDate(){
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
           final bottleCount = _safeIntConversion(bottleData);
           fiveGallonBottleCountForSm += bottleCount;
+
+
+          final focBottleData = billData["FOC_BOTTLES"];
+          final focBottleCount = _safeIntConversion(focBottleData);
+          focBottlesCountForSm += focBottleCount;
+          // print("FOC Bottles in Bill $billId: $focBottleCount");
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
@@ -7418,6 +7426,67 @@ bool isDeliveryLoading = false;
       notifyListeners();
     }
   }
+  Future<void> getBuildingsAndFloorsByRouteForAdmin(String routeNumber,String deliveryDay,String regionId) async {
+    print("cliked ");
+    try {
+
+      buildingNames.clear();
+      floorsByBuilding.clear();
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String regionId = prefs.getString('regionId') ?? '';
+
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .get();
+
+      Map<String, CustomerModel> uniqueBuildingsMap = {};
+
+      for (var doc in customersSnapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+
+          String buildingId = customer.buildingId ?? '';
+
+          if (!uniqueBuildingsMap.containsKey(buildingId)) {
+            uniqueBuildingsMap[buildingId] = customer;
+
+            if (!floorsByBuilding.containsKey(buildingId)) {
+              floorsByBuilding[buildingId] = [];
+            }
+          }
+
+
+          floorsByBuilding[buildingId]!.add(customer);
+        } catch (e) {
+
+        }
+      }
+      buildingNames = uniqueBuildingsMap.values.toList();
+      print("Total Buildings Found: ${buildingNames.length}");
+      for (var building in buildingNames) {
+        print("Building ID: ${building.buildingId}, Building Name: ${building.buildingName}");
+      }
+
+      // for prograss bar count
+      // buildingsCount = buildingNames.length;
+
+      notifyListeners();
+    } catch (e) {
+      print('errorr Building .......... : $e');
+      notifyListeners();
+    }
+  }
 
   List<FloorModel> getFloorsList(String buildingId) {
 
@@ -8661,8 +8730,6 @@ bool isDeliveryLoading = false;
     }
     notifyListeners();
   }
-
-
 
   void filterEnquiriesByDate(DateTime date) {
     _selectedDates = date;
@@ -12027,7 +12094,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Sales Manager")
+          .where('NOTIFICATION_JOB_ROLE', arrayContains: "Sales Manager")
           .get();
       salesNotifications.clear();
       for (var doc in querySnapshot.docs) {

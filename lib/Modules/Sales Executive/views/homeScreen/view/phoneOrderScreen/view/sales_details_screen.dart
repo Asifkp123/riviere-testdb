@@ -66,7 +66,7 @@ class SalesDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sales Details',
+        title: 'Sales Detailss',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
@@ -1008,6 +1008,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             salesmanPro.clearCancelAgreement();
                       salesmanPro.clearAgreements();
                       salesmanPro.clearInHandControllers();
+                      salesmanPro.clearCouponSelection();
               salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
@@ -1491,9 +1492,9 @@ class SalesDetailsScreen extends StatelessWidget {
                   if (customerData.approvedCreditCustomer != "YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-                      print("creditCustomer Value: ${customerData.approvedCreditCustomer}");
-                      int count =(int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0);
+                      // print("creditCustomer Value: ${customerData.approvedCreditCustomer} ${salesmanPro.salesDetailsGrandTotal}");
                       return
+                        salesmanPro.salesDetailsGrandTotal >0 ?
                         // customerData.isCreditCustomer!="YES"?
                         // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                         Container(
@@ -1788,7 +1789,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      );
+                      ):SizedBox();
                             // :emptySizedBox;
                     },
                   ),

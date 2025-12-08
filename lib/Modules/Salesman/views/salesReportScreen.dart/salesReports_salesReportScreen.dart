@@ -379,6 +379,8 @@ class SalesReportForSalesMan extends StatelessWidget {
                                         ],
                                       ),
                                     ),
+
+
                                     item.products.values
                                         .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
                                         .toList()
@@ -459,7 +461,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                   fontSize: font11,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${items.price.toStringAsFixed(2)} AED',
+                                                  text: '${items.couponVatAmountTotal.toStringAsFixed(2)} AED',
                                                   fontSize: font11,
                                                 ),
                                               ],

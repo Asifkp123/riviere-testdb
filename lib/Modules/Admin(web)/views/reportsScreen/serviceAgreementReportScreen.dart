@@ -201,14 +201,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                                 size: 21,
                                               ),
                                               const SizedBox(width: 5),
-                                              Text(
-                                                adminPro.fromCustomerReportDate != null
-                                                    ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
-                                                    : 'Select Date',
-                                                style: const TextStyle(
-                                                  fontSize: 14,
+                                              Flexible(
+                                                child: Text(
+                                                  adminPro.fromCustomerReportDate != null
+                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
+                                                      : 'Select Date',
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
-                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ],
                                           ),
@@ -250,14 +252,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                                     size: 21,
                                                   ),
                                                   const SizedBox(width: 5),
-                                                  Text(
-                                                    adminPro.toCustomerReportDate != null
-                                                        ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
-                                                        : 'Select Date',
-                                                    style: const TextStyle(
-                                                      fontSize: 14,
+                                                  Flexible(
+                                                    child: Text(
+                                                      adminPro.toCustomerReportDate != null
+                                                          ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
+                                                          : 'Select Date',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
                                                     ),
-                                                    overflow: TextOverflow.ellipsis,
                                                   ),
                                                 ],
                                               ),
@@ -848,7 +852,7 @@ class NewAgreementTable extends StatelessWidget {
                   index.isEven ? Colors.white : const Color(0xFFF5F5F5)
               ),
               cells: [
-                DataCell(Text('${startIndex + index + 1}')),
+                DataCell(Text(model.serialNumber.toString())),
                 DataCell(Text(model.region,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -938,9 +942,7 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
     productNames.add("Five Gallon - Facility (${model.fiveGallonBottle?['FACILITY']})");
   }
-  if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
-    productNames.add("Five Gallon - Sales (${model.fiveGallonBottle?['TOTAL_COUNT']})");
-  }
+
 
   /// Products
   if (model.products != null) {
@@ -954,7 +956,9 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
       }
     });
   }
-
+  if ((model.filledFiveGallonBottle) > 0) {
+    productNames.add("Five Gallon - Sales (${model.filledFiveGallonBottle})");
+  }
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
     child: Column(

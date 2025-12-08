@@ -42,6 +42,8 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
+            from == "admin"?
+                back(context):
             provider.backMissing();
           },
         ),
@@ -81,6 +83,14 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                 } else {
                                   value.clearMissingControllers();
                                   value.fetchMissingProductsRegion(firstDate, endDate, regionId, 'All', "Pending");
+                                }
+                              } else if (from == "admin") {
+                                if (category == "Excess") {
+                                  value.clearExcessControllers();
+                                  value.fetchExcessProducts(firstDate, endDate, routeId, 'All');
+                                } else {
+                                  value.clearMissingControllers();
+                                  value.fetchMissingProducts(firstDate, endDate, routeId, 'All', "Pending");
                                 }
                               }
 

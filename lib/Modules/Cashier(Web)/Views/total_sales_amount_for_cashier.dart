@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Constants/SizedBox.dart';
@@ -12,10 +13,18 @@ import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
-class TotalSalesAmountForCashier extends StatelessWidget {
+class TotalSalesAmountForCashier extends StatefulWidget {
   String fromWhere;
 
   TotalSalesAmountForCashier({super.key,required this.fromWhere});
+
+  @override
+  State<TotalSalesAmountForCashier> createState() => _TotalSalesAmountForCashierState();
+}
+
+class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier> {
+  Set<int> expandedItems = {};
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -30,22 +39,25 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                       children: [
                         Consumer2<HeadCashierDashboardScreenProvider, DashboardScreenProvider>(
                             builder: (context, hcDPro, dashPro, child) {
-                              print("frome............"+fromWhere);
+                              print("frome............"+widget.fromWhere);
                               return InkWell(
                                 onTap: () {
-                                  if(fromWhere=="CASHIER"){
+                                  if(widget.fromWhere=="CASHIER"){
                                     back(context);
-                                  } else if(fromWhere=="HC"){
+                                  } else if(widget.fromWhere=="HC"){
                                     hcDPro.backInfoScreen();
-                                  }else if(fromWhere=="DASHBOARD"){
+                                  }else if(widget.fromWhere=="DASHBOARD"){
                                     hcDPro.backInfoScreen();
-                                  }else if(fromWhere=="FINANCE"){
+                                  }else if(widget.fromWhere=="FINANCE"){
                                     dashPro.backSale();
-                                  }else if(fromWhere=="BM"){
+                                  }else if(widget.fromWhere=="BM"){
+                                    back(context);
+                                  }else if(widget.fromWhere=="sale"){
                                     back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
+                                    back(context);
                                   }
 
                                 },
@@ -55,7 +67,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: 'Total Sales Amount',
+                          text: 'Total Sales Amount ',
                           fontSize: 16,
                           fontweight: wt600,
                           color: black1111,
@@ -109,7 +121,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     );
   }
 
-
   Widget _buildSummarySection() {
     return Container(
       width: 230,
@@ -154,7 +165,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     );
   }
 
-
   Widget _buildSalesmanCard(String title, String value, Color valueColor) {
     return Container(
       width: double.infinity,
@@ -189,7 +199,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     );
   }
 
-
   Widget _buildSalesByCardHeader() {
     return Container(
       width: double.infinity,
@@ -211,7 +220,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
-          fromWhere == "DASHBOARD"
+          widget.fromWhere == "DASHBOARD" ||widget.fromWhere == "sale"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
@@ -222,7 +231,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 color: blue3F9D,
               );
             },
-          ): fromWhere == "FINANCE"||fromWhere == "BM"
+          ): widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
@@ -234,7 +243,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
               );
             },
           )
-              : fromWhere == "HC"
+              : widget.fromWhere == "HC"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               print("total dffamount"+hcProvider.totalSaleAmount.toString());
@@ -289,7 +298,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"||fromWhere == "BM"?
+        widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
@@ -348,71 +357,224 @@ class TotalSalesAmountForCashier extends StatelessWidget {
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     final isTotal = row["name"] == "Total";
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 1,
-              child: Align(
-                alignment: Alignment.center,
-                child: Text(isTotal ? '' : '${index + 1}', style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: isTotal ? wt600 : wt500,
-                    color: Colors.black,
+    final isFOC = row["name"] == "FOC Bottles";
+    final bool hasDetails = (row['details'] ?? []).isNotEmpty;
+    final bool isExpanded = expandedItems.contains(index);
+    print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
+
+    return Column(
+      children: [
+        // MAIN ROW
+        InkWell(
+          onTap: hasDetails
+              ? () {
+            setState(() {
+              if (isExpanded) {
+                expandedItems.remove(index);
+              } else {
+                expandedItems.add(index);
+              }
+            });
+          }
+              : null,
+          child: Container(
+            color: isTotal
+                ? const Color(0xFFF0F0F0)
+                : Colors.transparent,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            child: Row(
+              children: [
+                // SL NO + ▼ ICON
+                Expanded(
+                  flex: 1,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      isTotal
+                          ? ''
+                          : hasDetails
+                          ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
+                          : '${index + 1}',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:  Colors.black,
+                        ),
+                      ),
+                    ),
                   ),
-                )),
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(row['name'] ?? '', style:GoogleFonts.poppins(
-                  textStyle:  TextStyle(
-                    fontSize: 14,
-                    fontWeight:isTotal ?wt600: wt500,
-                    color:  Colors.black,
+                ),
+
+                // PRODUCT NAME
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      row['name'] ?? '',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ?
+                          // Colors.orange.shade800 :
+                          Colors.black,
+                        ),
+                      ),
+                    ),
                   ),
-                )),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Align(
-                alignment: Alignment.center,
-                child: Text('${row['count']}',  style:GoogleFonts.poppins(
-                  textStyle:  TextStyle(
-                    fontSize: 14,
-                    fontWeight:isTotal ?wt600: wt500,
-                    color:  Colors.black,
-                  ),),
                 ),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Align(
-                alignment: Alignment.center,
-                child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',
-                  textAlign: TextAlign.right,
-                  style:GoogleFonts.poppins(
-                    textStyle:  TextStyle(
-                      fontSize: 14,
-                      fontWeight:isTotal ?wt600: wt500,
-                      color:  Colors.black,
-                    ),),
+
+                // COUNT
+                Expanded(
+                  flex: 1,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      '${row['count']}',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+
+                // TOTAL AMOUNT
+                Expanded(
+                  flex: 1,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      isFOC
+                          ? 'FOC'
+                          : '${row['totalAmount'].toStringAsFixed(2)} AED',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 :
+                          FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+
+        // EXPANDED DETAILS SECTION
+        if (isExpanded) _buildExpandedDetails(row, isFOC),
+      ],
     );
   }
 
 
+  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC) {
+    List details = (row['details'] ?? []).where((d) {
+      final qty = (d['quantity'] ?? d['deposit'] ?? 0);
+      final amount = (d['amount'] ?? 0);
+      return qty > 0 || amount > 0;
+    }).toList();
+
+    return Container(
+      width: double.infinity,
+      color:
+      // isFOC ? Colors.orange.shade50 :
+      Colors.grey.shade100,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "EXPANDED DETAILS - ${row['name']}",
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color:
+                // isFOC ? Colors.orange.shade800 :
+                Colors.black54,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // HEADER
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: const [
+                Expanded(flex: 1, child: Text("Sl No")),
+                Expanded(flex: 1, child: Text("Qty")),
+                Expanded(flex: 1, child: Text("Unit Price")),
+                Expanded(flex: 1, child: Text("Amount")),
+              ],
+            ),
+          ),
+          const Divider(),
+
+          // DETAILS LIST
+          ...details.asMap().entries.map((entry) {
+            int index = entry.key + 1;
+            var d = entry.value;
+
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
+              child: Row(
+                children: [
+                  Expanded(flex: 1, child: Text(index.toString())),
+                  Expanded(flex: 1, child: Text('${d['quantity'] ?? d['deposit'] ?? "-"}')),
+                  Expanded(
+                      flex: 1,
+                      child: Text(
+                          isFOC
+                              ? 'FOC'
+                              : '${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: Text(
+                          isFOC
+                              ? 'FOC'
+                              : '${(d['amount'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+  // Helper method to prepare your data list including FOC bottles
+  List<Map<String, dynamic>> _preparePaymentData(List<Map<String, dynamic>> originalData, Map<String, dynamic>? focBottlesData) {
+    List<Map<String, dynamic>> result = List.from(originalData);
+
+    // Add FOC Bottles row if FOC_BOTTLES > 0
+    if (focBottlesData != null && (focBottlesData['count'] ?? 0) > 0) {
+      result.add({
+        'name': 'FOC Bottles',
+        'count': focBottlesData['count'],
+        'totalAmount': 0, // FOC items have no amount
+        'details': focBottlesData['details'] ?? [],
+      });
+    }
+
+    return result;
+  }
 }

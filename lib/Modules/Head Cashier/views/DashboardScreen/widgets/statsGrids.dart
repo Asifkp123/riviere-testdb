@@ -263,6 +263,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             count: mainprovider.depositReturnedCount.toString(),
             amount: mainprovider.depositReturnedAmount.toString(),
             color: const Color(0xFFEFF6FF), // light background
+            bottleCount: mainprovider.totalDepositReturnBottles.toString(),
           ),
         ),
         InkWell(

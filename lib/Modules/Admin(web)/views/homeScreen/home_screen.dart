@@ -85,22 +85,21 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       PhoneOrdersHomeForAdmin(),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
-      CouponsScreen(),
+      // CouponsScreen(),
       ProductScreen(
         addedBy: widget.addedByName,
         addedByid: widget.addedById,
         addedBynum: widget.addedByPhone,
       ),
       ManageNotificationsScreen(),
-      OffersScreen(),
-      SubscriptionPrizeScreen(),
-      CustomerScreen(
-          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      // OffersScreen(),
+      // SubscriptionPrizeScreen(),
+      CustomerScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
       ComplaintCategoryScreen(addedBy: widget.addedByName,), //11
 
-      ComingSoonScreen(),
-      ComingSoonScreen(),
+      // ComingSoonScreen(),
+      // ComingSoonScreen(),
       // ComingSoonScreen(),
       ///commented for future
       // RefferalScreen(),
@@ -119,8 +118,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
        addSupplierScreen(),
       // ComingSoonScreen(),
-      ComingSoonScreen(),
-      BannersScreen(),
+      // ComingSoonScreen(),
+      // BannersScreen(),
 
       // Dsrclearanceforadmin(),
       // BulkChangeScreen(),
@@ -163,12 +162,20 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           //   sidebarProvider.selectedRoute!.routeNo,
           // );
           print(widget.addedByName+"dahbjafhjbhjads");
+          // return RouteDetailScreenForAdmin(
+          //   addedByName: widget.addedByName,
+          //   addedById: widget.addedById,
+          //   addedByPhone: widget.addedByPhone,
+          //   addedRegion: '',
+          //   route: sidebarProvider.selectedRoute!,
+          // );
+
           return RouteDetailScreenForAdmin(
-            addedByName: widget.addedByName,
-            addedById: widget.addedById,
-            addedByPhone: widget.addedByPhone,
-            addedRegion: '',
-            route: sidebarProvider.selectedRoute!,
+          routeNumber: sidebarProvider.selectedRoute?.routeNo??'',
+            regionName: sidebarProvider.selectedRoute?.regionName??'',
+            routeId: sidebarProvider.selectedRoute?.routID??'',
+            regionId: sidebarProvider.selectedRoute?.regionID??'',
+            region: sidebarProvider.selectedRoute?.regionName??'',
           );
         }
         return sections[2];
@@ -227,7 +234,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sidebarProvider.selectedIndex == 10
+                sidebarProvider.selectedIndex == 7
                     ? IconSidebarForAdmin()
                     : SidebarForAdmin(adminName: widget.addedByName),
                 sizedBoxWT10,

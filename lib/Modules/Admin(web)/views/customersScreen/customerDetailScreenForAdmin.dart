@@ -260,7 +260,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
                 ),
                 sizedBoxWT5,
                 Text_Widget(
-                  text: controller.isExpanded ? 'View Less' : 'View More',
+                  text: controller.isExpanded ? 'View Less' : 'View Morssse',
                   fontSize: 16,
                   fontweight: wt400,
                   color: blue3F9D,

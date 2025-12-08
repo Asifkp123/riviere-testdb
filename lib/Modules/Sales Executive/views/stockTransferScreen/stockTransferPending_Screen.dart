@@ -328,14 +328,27 @@ class StockTransferPending_Screen extends StatelessWidget {
                         sizedBoxHT5,
                         item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
                         SizedBox():
-                        PrimaryButton_Widget(
-                            text: 'Approve',
-                            backgroundColor: blue8ED0,
-                            width: MediaQuery.of(context).size.width / 1.25,
-                            onPressed: () {
-                              print("cliked......................Firsttttttttt");
-                                   showDeactivationDialog(context,item,regionId);
-                            }
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            PrimaryButton_Widget(
+                                text: 'Approve',
+                                backgroundColor: blue8ED0,
+                                width: MediaQuery.of(context).size.width*0.4,
+                                onPressed: () {
+                                  print("cliked......................Firsttttttttt");
+                                       showDeactivationDialog(context,item,regionId);
+                                }
+                            ),
+                            PrimaryButton_Widget(
+                                text: 'Reject',
+                                backgroundColor: red3B30,
+                                width: MediaQuery.of(context).size.width*0.4,
+                                onPressed: () {
+                                  print("REJECT CLICKED..............${item.docId} ${item.transferToExecutiveId}");
+                                  confirmDeactivation(context,item,regionId);
+                                }
+                            )
+                          ],
                         ),
                       ],
                     ),
@@ -453,6 +466,138 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
   );
 }
 
+void confirmDeactivation(BuildContext context, StockTransferModel item, String regionId) {
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context4) {
+      return WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          backgroundColor: Colors.white,
+          titlePadding: EdgeInsets.zero,
+          contentPadding: const EdgeInsets.fromLTRB(20, 15, 20, 10),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 15),
+
+          title: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+                const SizedBox(width: 10),
+                Text(
+                  "Reject Stock Transfer",
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.red.shade700,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          content: Text(
+            "Are you sure you want to reject this stock transfer request",
+            style: GoogleFonts.poppins(
+              color: Colors.black87,
+              fontSize: 14,
+            ),
+          ),
+
+          actions: [
+            Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
+              builder: (context55, exeProv, storeManagerProv, child) {
+                bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
+                    exeProv.isApprovingDriverToExecutive;
+
+                bool isCancelLoading =
+                    exeProv.isCancellingDriverToExecutive ||
+                        exeProv.isApprovingDriverToExecutive;
+
+                return
+                  exeProv.isRejected?
+                  Center(
+                    child: CircularProgressIndicator(color: blue3F9D),
+                  ):
+                  Row(
+                  children: [
+                    /// CANCEL BUTTON
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: Colors.grey.shade200,
+                          foregroundColor: Colors.black87,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: isCancelLoading
+                            ? null
+                            : () {
+                          Navigator.pop(context);
+                        },
+                        child: isCancelLoading
+                            ? SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                            : Text("Cancel", style: GoogleFonts.poppins()),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    /// OK BUTTON
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: Colors.red.shade600,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed:  () async {
+                            await exeProv.rejectTransfer(item,context);
+                        },
+                        child: isOkLoading
+                            ? SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                            : Text("Confirm", style: GoogleFonts.poppins()),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
 
 
 

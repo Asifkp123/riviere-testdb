@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -50,7 +51,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentSc
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
@@ -94,10 +95,12 @@ import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dar
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
 import '../../../SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
+import '../EnquiriesScreen.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
 
@@ -132,6 +135,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
+    HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
     final hc = Provider.of<HeadCashierMainProvider>(context, listen: false);
@@ -215,6 +219,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         print('jdddddddddddddddddddd ${widget.regionId} ');
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
+        hcDash.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
+        hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
+        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId);
         break;
       case 21:
         DateTime day = DateTime.now();
@@ -296,7 +303,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
       CorporateCustomersScreenBm(),
-      CurrentStatusScreenBm(),
+      CurrentStatusScreenBm(),//25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
       StoreOperatorsScreenBranch(),//28
@@ -325,6 +332,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber??'',from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
+          // if (sidebarProvider.newEnqu == true)
+          //   return callNext(NewEnqueryScrennBM(addedRegion: widget.regionId,), context);
           return sections[0];
         case 2:
           if (sidebarProvider.showDriverActive == true)

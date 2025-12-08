@@ -141,12 +141,15 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                   children: products.isNotEmpty
                       ? [
                     for (int i = 0; i < products.length; i++) ...[
-                      Text(
-                        products[i]['productName'] ?? '-',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
+                      SizedBox(
+                        height: 40,
+                        child: Text(
+                          products[i]['productName'] ?? '-',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
                         ),
                       ),
                       if (i < products.length - 1)
@@ -154,11 +157,14 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                     ]
                   ]
                       : [
-                    Text(
-                      '-',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: Colors.black54,
+                    SizedBox(
+                      height: 40,
+                      child: Text(
+                        '-',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.black54,
+                        ),
                       ),
                     )
                   ],
@@ -179,12 +185,15 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                   children: products.isNotEmpty
                       ? [
                     for (int i = 0; i < products.length; i++) ...[
-                      Text(
-                        '${products[i]['qty'] ?? 0}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black87,
+                      SizedBox(
+                        height: 40,
+                        child: Text(
+                          '${products[i]['qty'] ?? 0}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black87,
+                          ),
                         ),
                       ),
                       if (i < products.length - 1)
@@ -192,9 +201,12 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                     ]
                   ]
                       : [
-                    Text(
-                      '0',
-                      style: GoogleFonts.poppins(fontSize: 13),
+                    SizedBox(
+                      height: 40,
+                      child: Text(
+                        '0',
+                        style: GoogleFonts.poppins(fontSize: 13),
+                      ),
                     )
                   ],
                 ),
@@ -214,12 +226,15 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                   children: products.isNotEmpty
                       ? [
                     for (int i = 0; i < products.length; i++) ...[
-                      Text(
-                        '${(products[i]['price'] ?? 0).toStringAsFixed(2)} AED',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black87,
+                      SizedBox(
+                        height: 40,
+                        child: Text(
+                          '${(products[i]['price'] ?? 0).toStringAsFixed(2)} AED',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black87,
+                          ),
                         ),
                       ),
                       if (i < products.length - 1)
@@ -227,9 +242,12 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                     ]
                   ]
                       : [
-                    Text(
-                      '0.00 AED',
-                      style: GoogleFonts.poppins(fontSize: 13),
+                    SizedBox(
+                      height: 40,
+                      child: Text(
+                        '0.00 AED',
+                        style: GoogleFonts.poppins(fontSize: 13),
+                      ),
                     )
                   ],
                 ),

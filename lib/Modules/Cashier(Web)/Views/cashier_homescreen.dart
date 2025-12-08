@@ -158,7 +158,7 @@ class CashierHomeScreen extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-      print("dddddddddddddddddd : $isSalesmenRequired");
+      print("dddddddddddddddddd : $fromWhere");
     final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -731,6 +731,9 @@ class CashierHomeScreen extends StatelessWidget {
                                     onPressed: () async {
                                       if (cashierPro.isFetchingSalesReport) return;
                                       cashierPro.setRouteWiseSelected();
+                                      if(fromWhere=='SALES_EXECUTIVE'){
+                                        cashierPro.routeSelectionForExecutive();
+                                      }
                                       cashierPro.setDriverSelected(true);
                                       cashierPro.setSearchFocused(true);
                                       DateTime day = DateTime.now();
@@ -1095,36 +1098,80 @@ class CashierHomeScreen extends StatelessWidget {
                               shadowColor: Colors.black45,
                             ),
                             onPressed: () async {
-                              String? currentlySelectedStaffId;
 
-                              if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                try {
-                                  // Ensure we are accessing the correct CashierProvider instance (cashierPro)
-                                  var selectedSalesman = cashierPro.searchedSalesMansList
-                                      .firstWhere((item) => item.isSelected);
-                                  currentlySelectedStaffId = selectedSalesman.staffId;
-                                } catch (e) {
-                                  // If no item is selected, staffId remains null
-                                  currentlySelectedStaffId = null;
+                              if(fromWhere!='SALES_EXECUTIVE') {
+                                String? currentlySelectedStaffId;
+
+                                if (cashierPro.searchedSalesMansList
+                                    .isNotEmpty) {
+                                  try {
+                                    // Ensure we are accessing the correct CashierProvider instance (cashierPro)
+                                    var selectedSalesman = cashierPro
+                                        .searchedSalesMansList
+                                        .firstWhere((item) => item.isSelected);
+                                    currentlySelectedStaffId =
+                                        selectedSalesman.staffId;
+                                  } catch (e) {
+                                    // If no item is selected, staffId remains null
+                                    currentlySelectedStaffId = null;
+                                  }
                                 }
-                              }
 
-                              final startOfDay = DateTime(cashierPro.cashierModeOfsaleDateFilterTime.year, cashierPro.cashierModeOfsaleDateFilterTime.month, cashierPro.cashierModeOfsaleDateFilterTime.day);
-                              final endOfDay = startOfDay.add(const Duration(days: 1));
+                                final startOfDay = DateTime(
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .year,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .month,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .day);
+                                final endOfDay = startOfDay.add(
+                                    const Duration(days: 1));
 
-                              // IMPORTANT: Check if route-wise report is selected
-                              if (cashierPro.isRouteReportSelected) {
-                                // Route-wise fetching
-                                await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, startOfDay, endOfDay);
-                              } else if (currentlySelectedStaffId != null) {
-                                cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId,startOfDay,endOfDay);
-                              } else {
-                                // Handle the case where no StaffId is selected
-                                try {
-                                  cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId!,startOfDay,endOfDay);
-                                } catch (e) {
-                                  // Handle the exception if the forced non-null fails
-                                  print("Error: currentlySelectedStaffId is null.");
+                                // IMPORTANT: Check if route-wise report is selected
+                                if (cashierPro.isRouteReportSelected) {
+                                  // Route-wise fetching
+                                  await cashierPro
+                                      .fetchTodayBillsToGlobalMapByRoute(
+                                      routeNumber, regionId, startOfDay,
+                                      endOfDay);
+                                } else if (currentlySelectedStaffId != null) {
+                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                      currentlySelectedStaffId, startOfDay,
+                                      endOfDay);
+                                } else {
+                                  // Handle the case where no StaffId is selected
+                                  try {
+                                    cashierPro.fetchTodayBillsToGlobalMap(
+                                        currentlySelectedStaffId!, startOfDay,
+                                        endOfDay);
+                                  } catch (e) {
+                                    // Handle the exception if the forced non-null fails
+                                    print(
+                                        "Error: currentlySelectedStaffId is null.");
+                                  }
+                                }
+                              }else{
+                                final startOfDay = DateTime(
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .year,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .month,
+                                    cashierPro.cashierModeOfsaleDateFilterTime
+                                        .day);
+                                final endOfDay = startOfDay.add(
+                                    const Duration(days: 1));
+
+                                // IMPORTANT: Check if route-wise report is selected
+                                if (cashierPro.isRouteReportSelected) {
+                                  // Route-wise fetching
+                                  await cashierPro
+                                      .fetchTodayBillsToGlobalMapByRoute(
+                                      routeNumber, regionId, startOfDay,
+                                      endOfDay);
+                                } else if (docId != '') {
+                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                      docId, startOfDay,
+                                      endOfDay);
                                 }
                               }
 
@@ -1381,7 +1428,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                              )
+                                              ),
 
                                             ],
                                           ),
@@ -1434,7 +1481,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 6) {
-                                  print("DEMKFLMRFLRF");
+                                  print("DEMKFLMRFLRFASASASASASA");
 
                                   DateTime now = DateTime.now();
                                   DateTime startOfDay = DateTime(now.year, now.month, now.day);
@@ -1697,6 +1744,29 @@ class CashierHomeScreen extends StatelessWidget {
                                                         ),
                                                       ],
                                                     ),
+                                              if (label == "Deposit Returned") ...[
+                                                SizedBox(width: width / 16),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: "${cashierPro.totalDepositReturnBottles}",
+                                                        fontSize: 24,
+                                                        fontweight: wt600,
+                                                        color: Colors.blue,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "Total Amount",
+                                                        fontSize: 15,
+                                                        fontweight: wt500,
+                                                        color: grey5454,
+                                                        textOverflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ],
                                           ),
                                         ],
@@ -2886,7 +2956,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
     // ✅ Get coupon information
     final double couponCount = (billData['COUPON_COUNT'] ?? 0).toDouble();
-     double couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
+    double couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
     print('   Coupon Count: $couponCount, Coupon Leaf Price: $couponLeafPrice');
 
     // ✅ Check for FIVE_GALLON_BOTTLE data
@@ -2913,6 +2983,22 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     if (totalQty > 0) {
       const itemName = 'FIVE_GALLON_BOTTLE';
 
+      // ✅ Get deposit quantity to subtract (if needed)
+      double depositQtyToSubtract = 0;
+      if (billData['FIVE_GALLON_BOTTLE'] != null &&
+          billData['FIVE_GALLON_BOTTLE'] is Map) {
+        final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+        depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+
+        // Check for RETURN agreement - if RETURN exists, don't subtract
+        List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+        if (agreements.contains('RETURN')) {
+          depositQtyToSubtract = 0;
+        }
+      }
+
+      print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
+
       // ✅ Process each payment type separately
       for (var payment in paymentList) {
         String modeOfSale = payment.toString().toUpperCase();
@@ -2935,15 +3021,12 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
         // ✅ Handle CASH/CREDIT payment
         else if (modeOfSale == 'CASH' || modeOfSale == 'CREDIT') {
-          // Reduce qty by coupon count if coupons were used
-          qty = totalQty - couponCount;
+          // ✅ Subtract both coupon AND deposit from total
+          qty = totalQty - couponCount ;
+          // qty = totalQty - couponCount - depositQtyToSubtract;
           price = customerPrice;
-          print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount), price=$price');
+          print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount - deposit $depositQtyToSubtract), price=$price');
         }
-
-        // Only process if qty > 0 and price > 0
-// Replace the VAT calculation section for FIVE_GALLON_BOTTLE (around lines 68-82)
-// with this corrected logic:
 
         if (qty > 0 && price > 0) {
           // Calculate item-specific amounts
@@ -2987,19 +3070,22 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
     }
 
-    /// Process DEPOSIT data......................
+    /// Process DEPOSIT and FACILITY data......................
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+      final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+      final double facilityPrice = (fiveGallonMap['FACILITY_PRICE'] ?? 0).toDouble();
 
       // ✅ Check if AGREEMENTS contains "RETURN"
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
       bool hasReturnAgreement = agreements.contains('RETURN');
 
       print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
+      print('   Facility Qty: $facilityQty, Facility Price: $facilityPrice');
 
       // Only process deposit if qty > 0, price > 0, AND no RETURN agreement
       if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
@@ -3044,6 +3130,47 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
       } else if (hasReturnAgreement) {
         print('   ⚠️ Skipping DEPOSIT - RETURN agreement found');
+      }
+
+      // ✅ Process FACILITY data
+// ✅ Process FACILITY data
+      if (facilityQty > 0) {
+        const facilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY)';
+
+        // Find non-COUPON payment type for facility
+        String facilityMode = 'UNKNOWN';
+        for (var payment in paymentList) {
+          String mode = payment.toString().toUpperCase();
+          if (mode == 'CARD') mode = 'CASH';
+
+          if (mode != 'COUPON') {
+            facilityMode = mode;
+            break;
+          }
+        }
+
+        if (facilityMode != 'UNKNOWN') {
+          // 🚫 Facility should show only QTY, everything else is 0
+          final double facilityTaxable = 0;
+          final double facilityVat = 0;
+          final double facilityNet = 0;
+
+          final facilityKey = '$facilityItemName-$facilityMode-0';
+
+          if (groupedData.containsKey(facilityKey)) {
+            groupedData[facilityKey]!['qty'] += facilityQty;
+          } else {
+            groupedData[facilityKey] = {
+              'item': facilityItemName,
+              'mode': facilityMode,
+              'qty': facilityQty,
+              'price': 0,
+              'taxable': 0,
+              'vat': 0,
+              'net': 0,
+            };
+          }
+        }
       }
     }
 
@@ -3241,6 +3368,12 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
   final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
 
+  // Calculate the total net amount
+  double totalNetAmount = 0;
+  for (var item in itemDetails) {
+    totalNetAmount += (item['net'] ?? 0);
+  }
+
   return DataTable(
     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
     columnSpacing: 20,
@@ -3270,19 +3403,42 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
     ],
-    rows: List.generate(itemDetails.length, (index) {
-      final data = itemDetails[index];
-      return DataRow(cells: [
-        DataCell(Text('${index + 1}')),
-        DataCell(Text(data['item'] ?? '')),
-        DataCell(Text(data['mode'] ?? '')),
-        DataCell(Text(data['qty'].toString())),
-        DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
-        DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
-        DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
-        DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
-      ]);
-    }),
+    rows: [
+      // Regular data rows
+      ...List.generate(itemDetails.length, (index) {
+        final data = itemDetails[index];
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')),
+          DataCell(Text(data['item'] ?? '')),
+          DataCell(Text(data['mode'] ?? '')),
+          DataCell(Text(data['qty'].toString())),
+          DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
+          DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
+          DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
+          DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
+        ]);
+      }),
+      // Total row
+      DataRow(
+        color: WidgetStateProperty.all(Colors.white),
+        cells: [
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(
+            Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+          DataCell(
+            Text(
+              totalNetAmount.toStringAsFixed(2),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+          ),
+        ],
+      ),
+    ],
   );
 }
-

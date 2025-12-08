@@ -344,6 +344,8 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
       );
     }
 
+
+
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -372,6 +374,12 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
+                DataColumn(
+                label: Text(
+                "SL",
+                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+            ),
+          ),
                 ...columns.map((column) => DataColumn(
                   label: Text(
                       column,
@@ -381,17 +389,25 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: [
-                    ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
-                    ))),
-                  ],
-                ),
+                    (index) {
+                      final serialNo = rows[index][0];
+
+                      final showSerial =
+                      (index == 0 || rows[index - 1][0] != serialNo) ? serialNo : "";
+
+                      return DataRow(
+                        color: MaterialStateProperty.all(
+                          int.parse(serialNo) % 2 == 0 ? clFFFFFF : whiteF7F7,
+                        ),
+                        cells: [
+                          DataCell(Text(showSerial)),
+                          ...rows[index].map((cell) => DataCell(Text(
+                              cell,
+                              style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
+                          ))),
+                        ],
+                      );
+                    }
               ),
             ),
           ),
@@ -400,55 +416,57 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
     );
   }
 
-  List<List<String>> convertMissingAdjustmentReportToRows(ReportsProvider value,
+  List<List<String>> convertMissingAdjustmentReportToRows(
+      ReportsProvider value,
       List<MissingAdjustmentModel> reports, {
-        required int currentPageIndex, // Add this
+        required int currentPageIndex,
       }) {
     List<List<String>> rows = [];
 
-    // Starting serial number for this page
-    double startSerialNo = (currentPageIndex * value.missingAdjustmentPageSize) + 1;
-    int serialNo = startSerialNo as int;
-
     for (var report in reports) {
       final routeNumbers = report.routeNumbers.join(', ');
-      final formattedDate = DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate);
+      final dateTime = DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate);
+
+      bool isFirstRow = true;
 
       if (report.otherProducts.isEmpty) {
         rows.add([
-          serialNo.toString(),
+          report.serialNo.toString(),
           report.regionName,
           routeNumbers,
-          formattedDate,
+          dateTime,
           report.addedByName,
-          '-', // Product
-          '-', // Quantity
-          '-', // Amount
+          '-',
+          '-',
+          '-',
           report.status,
           report.remark,
         ]);
-        serialNo++;
-      } else {
-        for (var product in report.otherProducts) {
-          rows.add([
-            serialNo.toString(),
-            report.regionName,
-            routeNumbers,
-            formattedDate,
-            report.addedByName,
-            product.productName,
-            product.quantity.toString(),
-            (product.price * product.quantity).toStringAsFixed(2), // Total Amount
-            report.status,
-            report.remark,
-          ]);
-          serialNo++;
-        }
+        continue;
+      }
+
+      for (var product in report.otherProducts) {
+        rows.add([
+         report.serialNo.toString() ,
+          isFirstRow ? report.regionName:"",
+          isFirstRow ? routeNumbers:"",
+          isFirstRow ? dateTime:"",
+          isFirstRow ?report.addedByName:"",
+          product.productName,
+          product.quantity.toString(),
+          (product.price * product.quantity).toStringAsFixed(2),
+          isFirstRow ?report.status:"",
+          isFirstRow ?report.remark:"",
+        ]);
+
+        isFirstRow = false;
       }
     }
 
     return rows;
   }
+
+
 
 
 
