@@ -367,6 +367,45 @@ class CustomerDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: data!.customerPhoneNumbers.length > 1
+                                ? data!.customerPhoneNumbers
+                                .asMap()
+                                .entries
+                                .where((entry) => entry.key > 0)
+                                .map((entry) {
+                              final index = entry.key;
+                              final number = entry.value;
+                              final label = index == 1
+                                  ? "Second Mobile Number"
+                                  : index == 2
+                                  ? "Third Mobile Number"
+                                  : index == 3
+                                  ? "Fourth Mobile Number"
+                                  : "Mobile Number ${index + 1}";
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: label,
+                                    fontSize: font12,
+                                    color: grey9B9B,
+                                  ),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                    text: number,
+                                    fontSize: font14,
+                                  ),
+                                  sizedBoxHT10,
+                                ],
+                              );
+                            })
+                                .toList()
+                                : [],
+                          ),
+                          sizedBoxHT10,
                           Text_Widget(
                               text: "WhatsApp Number",
                               color: grey9B9B,
