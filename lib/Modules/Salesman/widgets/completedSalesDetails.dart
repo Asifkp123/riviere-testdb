@@ -1738,7 +1738,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                 ),
                 SizedBox(height: 10),
                 Text_Widget(
-                  text: 'Please Confirm Payment Received ',
+                  text: 'Please Confirm Payment Received',
                   fontSize: 11,
                   fontweight: FontWeight.w400,
                   color: grey5454,

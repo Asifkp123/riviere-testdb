@@ -354,17 +354,41 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("STREET_NAME", isEqualTo: "kottappadi")
+          .where("LOOP_NUMBER", isEqualTo: 72)
         .get();
 
+    // Delete in batches (Firestore allows max 500 operations per batch)
+    final batches = <WriteBatch>[];
+    var currentBatch = db.batch();
+    var operationCount = 0;
+    var batchCount = 0;
+
     for (var doc in snap.docs) {
-      print("Deleting CUSTOMER Doc ID: ${doc.id}");
-      await doc.reference.delete();
+      print("Marking for deletion: ${doc.id}");
+      currentBatch.delete(doc.reference);
+      operationCount++;
+
+      // Firestore batch limit is 500 operations
+      if (operationCount == 500) {
+        batches.add(currentBatch);
+        currentBatch = db.batch();
+        operationCount = 0;
+        batchCount++;
+      }
     }
 
-    print("✅ All kottappadi customers deleted.");
-  }
+    // Add the last batch if it has operations
+    if (operationCount > 0) {
+      batches.add(currentBatch);
+      batchCount++;
+    }
 
+    // Commit all batches in parallel
+    print("Committing ${batches.length} batch(es)...");
+    await Future.wait(batches.map((batch) => batch.commit()));
+
+    print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
+  }
 
 
   Future<void> addRegionForAllProducts(String newRegionName) async {
@@ -798,7 +822,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1756891259864");
+                      clearStockById("Route1756891259864");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -810,7 +834,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("Al Test Region");
                       deleteCustomersWhereKottappadi();
                     },
-                    child: const Text('Reset All Stocks',style: TextStyle(
+                    child: const Text('DELETE CUSTOMERS',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -827,13 +851,13 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // resetAllStockValues();
-                      // clearStockById("Route1755322966011");
+                      clearStockById("Route1764841272584");
                       // clearStockById("1749710106477");
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
                       // testPro.addProductsToStocksSubcollection();
-                      onTestRegionButtonClick();
-                      // deleteBillsByRoute("8181");
+                      // onTestRegionButtonClick();
+                      // deleteBillsByRoute("101");
                       // addRegionForAllProducts("Test Region");
 
                     },
@@ -1141,12 +1165,12 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
      .collection('STOCK_TRANSFER')
-    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-    //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+        .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
         // .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
