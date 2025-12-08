@@ -540,12 +540,12 @@ class MyApp extends StatelessWidget {
             //Driver
             //
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
-            // home: const SplashScreenForSE(),
+            // home: SplashScreenForStoreManager(),
+            home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreenForSalesMan(),

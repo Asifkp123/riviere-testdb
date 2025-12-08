@@ -5500,8 +5500,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
               .collection('CUSTOMERS')
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: route)
-              .where('PHONE', isGreaterThanOrEqualTo: query)
-              .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff')
+              .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
+              .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
               .get();
 
           combinedResults = [...nameSnapshot.docs, ...numberSnapshot.docs];
