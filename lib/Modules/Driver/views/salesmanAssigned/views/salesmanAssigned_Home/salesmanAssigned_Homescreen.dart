@@ -373,9 +373,18 @@ class SharedBuildingTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          building.name,
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                        Row(
+                          children: [
+                            Text(
+                              "${building.buildingNumber} -",
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                            ),
+                            sizedBoxWT10,
+                            Text(
+                              building.name,
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 10),
                         Row(

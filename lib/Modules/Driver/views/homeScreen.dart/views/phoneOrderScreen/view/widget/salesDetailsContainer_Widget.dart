@@ -482,8 +482,16 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               text: 'Deposit Amount',
                               fontSize: font14,
                             ),
+                            // Text_Widget(
+                            //   text: customerData.fiveGallonBottle!.deposit!=0?'${customerData.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
+                            //   fontSize: font14,
+                            //   color: blue3F9D,
+                            //   fontweight: FontWeight.w500,
+                            // ),
                             Text_Widget(
-                              text: customerData.fiveGallonBottle!.deposit!=0?'${customerData.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
+                              text: customerData.fiveGallonBottle!.deposit != 0
+                                  ? '${(customerData.fiveGallonBottle!.deposit * 20).toStringAsFixed(2)} AED'
+                                  : '0 AED',
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
