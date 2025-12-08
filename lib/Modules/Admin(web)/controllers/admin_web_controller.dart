@@ -5760,110 +5760,78 @@ class AdminProviderTwo with ChangeNotifier {
       // Get filter parameters
       final params = _getFilterParameters(filterType);
 
-      // Create Excel
-      final excel = Excel.createExcel();
-      final sheet = excel['Sheet1'];
+      // CSV Buffer
+      StringBuffer csv = StringBuffer();
 
-      // Add title
+      // ========== TITLE ==========
       String title = _getReportTitle(filterType);
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = title;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).cellStyle = CellStyle(
-        bold: true,
-        fontSize: 16,
-      );
+      csv.writeln(title);
 
-      // Add metadata
+      // ========== METADATA ==========
       int currentRow = 1;
+
       if (params['fromDate'] != null && params['toDate'] != null) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Period: ${params['fromDate']} to ${params['toDate']}';
+        csv.writeln('Period: ${params['fromDate']} to ${params['toDate']}');
         currentRow++;
       }
 
       if (params['selectedProduct'] != null && params['selectedProduct']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Product: ${params['selectedProduct']}';
+        csv.writeln('Product: ${params['selectedProduct']}');
         currentRow++;
       }
+
       if (params['selectedRoute'] != null && params['selectedRoute']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Route: ${params['selectedRoute']}';
+        csv.writeln('Route: ${params['selectedRoute']}');
         currentRow++;
       }
+
       if (params['selectedExecutive'] != null && params['selectedExecutive']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Executive: ${params['selectedExecutive']}';
+        csv.writeln('Executive: ${params['selectedExecutive']}');
         currentRow++;
       }
 
-      currentRow++; // Empty row
+      csv.writeln(); // empty row
 
-      // Add headers
+      // ========== HEADERS ==========
       List<String> headers = _getHeaders(filterType);
-      for (var i = 0; i < headers.length; i++) {
-        var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: currentRow));
-        cell.value = headers[i];
-        cell.cellStyle = CellStyle(
-          bold: true,
-          horizontalAlign: HorizontalAlign.Center,
-          verticalAlign: VerticalAlign.Center,
-          backgroundColorHex: "#3F9DE0",
-          fontColorHex: "#FFFFFF",
-        );
-        // sheet.setColAutoFit(i);
-        sheet.setColWidth(0, 6);   // SL
-        sheet.setColWidth(1, 15);  // Date
-        sheet.setColWidth(2, 12);  // Time
-        sheet.setColWidth(3, 25);  // Particulars
-        sheet.setColWidth(4, 20);  // Product
-        sheet.setColWidth(5, 10);  // Qty
-        sheet.setColWidth(6, 20);  // From
-        sheet.setColWidth(7, 20);
-      }
+      csv.writeln(headers.map((h) => h.replaceAll(",", ";")).join(","));
 
-      currentRow++;
-
-      // Add data rows
+      // ========== DATA ROWS ==========
       int serialNumber = 1;
+
       for (var rowData in rows) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value = serialNumber;
+        List<String> line = [];
 
-        for (var i = 0; i < rowData.length && i < headers.length - 1; i++) {
-          var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i + 1, rowIndex: currentRow));
-          cell.value = rowData[i];
+        // SL number
+        line.add(serialNumber.toString());
 
-          if (i >= 3) {
-            cell.cellStyle = CellStyle(
-              horizontalAlign: HorizontalAlign.Center,
-            );
-          }
+        for (var value in rowData) {
+          line.add(value.toString().replaceAll(",", ";"));
         }
 
+        csv.writeln(line.join(","));
         serialNumber++;
-        currentRow++;
       }
 
-      // Add summary
-      _addSummaryRows(sheet, filterType, rows, currentRow);
+      // ========== SUMMARY (same position as Excel) ==========
+      csv.writeln();
+      csv.writeln("Total Records: ${rows.length}");
 
-      // Save and download
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final fileName = _getFileName(filterType);
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+      // ========== DOWNLOAD CSV ==========
+      final fileName = "${_getFileName(filterType)}.csv";
 
-        debugPrint('✅ Excel downloaded successfully: $fileName');
-      }
+      final blob = html.Blob(
+        [csv.toString()],
+        'text/csv;charset=utf-8',
+      );
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+
     } catch (e) {
-      debugPrint(' Error generating Excel: $e');
+      debugPrint(' Error generating CSV: $e');
       rethrow;
     }
   }
