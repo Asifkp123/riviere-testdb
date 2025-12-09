@@ -1793,6 +1793,7 @@ class damageDialog extends StatelessWidget {
                               await value.updateDamage(damageData.id);
                             }
                           } else {
+                            print("Adding new damage record");
                             await value.addDamage();
                           }
 
