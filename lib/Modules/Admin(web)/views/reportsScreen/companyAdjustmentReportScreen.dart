@@ -326,7 +326,6 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
     if (rows.isEmpty) {
@@ -336,13 +335,19 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Text(
-                'No Data Found!',
-                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+              'No Data Found!',
+              style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14),
             ),
           ),
         ),
       );
     }
+
+    String? lastSerial;
+    bool useAlternateColor = false;
 
     return SizedBox(
       width: double.infinity,
@@ -354,9 +359,14 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14),
-
-                dataTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15),
+                headingTextStyle: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14),
+                dataTextStyle: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 15),
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
@@ -372,33 +382,54 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
-                ...columns.map((column) => DataColumn(
-                  label: Text(
+                ...columns.map(
+                      (column) => DataColumn(
+                    label: Text(
                       column,
-                      style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+                      style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14),
+                    ),
                   ),
-                )),
-              ],
-              rows: List.generate(
-                rows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: [
-                    ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
-                    ))),
-                  ],
                 ),
-              ),
+              ],
+              rows: List.generate(rows.length, (index) {
+                final serialNo = rows[index][0].trim();
+
+                // Toggle color only when serial changes AND serial is not empty
+                if (serialNo.isNotEmpty && serialNo != lastSerial) {
+                  useAlternateColor = !useAlternateColor;
+                  lastSerial = serialNo;
+                }
+
+                final rowColor =
+                useAlternateColor ? clFFFFFF : whiteF7F7;
+
+                return DataRow(
+                  color: WidgetStateProperty.all(rowColor),
+                  cells: [
+                    ...rows[index].map(
+                          (cell) => DataCell(
+                        Text(
+                          cell,
+                          style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 15),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
             ),
           ),
         ),
       ),
     );
   }
+
 
   List<List<String>> convertMissingAdjustmentReportToRows(
       ReportsProvider value,
@@ -431,7 +462,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
       for (var product in report.otherProducts) {
         rows.add([
-          isFirstRow ? report.serialNo.toString() : "",
+          isFirstRow ? report.serialNo.toString():"" ,
           isFirstRow ? report.regionName:"",
           isFirstRow ? routeNumbers:"",
           isFirstRow ? dateTime:"",

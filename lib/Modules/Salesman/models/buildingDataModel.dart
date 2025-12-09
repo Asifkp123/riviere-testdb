@@ -57,6 +57,7 @@ class BuildingsData {
       });
       // String buildingId = floorsMap.values.first.first.buildingId;
       String buildingId = floorsMap.values.first.first.buildingId;
+      String buildingNumber = floorsMap.values.first.first.buildingNumber;
       String section = floorsMap.values.first.first.section;
       String routeNumber = floorsMap.values.first.first.route;
       int sortNumbers = floorsMap.values.first.first.sortNumber;
@@ -70,6 +71,7 @@ class BuildingsData {
         hasYesStatus: hasYes,
         isExpanded: false,
         floors: floors,
+        buildingNumber: buildingNumber,
       );
     });
 
@@ -107,7 +109,12 @@ class BuildingsData {
 
       building.floors.forEach((floorName, floor) {
         final matchedEnquiries = floor.enquiries.where((enquiry) {
-          return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+          // return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+          final name = enquiry.customerName.toLowerCase();
+          final phone = enquiry.customerPhone.toLowerCase();
+
+          return name.contains(trimmedQuery) ||
+              phone.contains(trimmedQuery);
         }).toList();
 
         if (matchedEnquiries.isNotEmpty) {
@@ -157,7 +164,7 @@ class Building {
   final bool hasYesStatus;
   final bool isExpanded;
   final Map<String, Floor> floors;
-
+  final String buildingNumber;
   Building({
     required this.name,
     required this.buildingId,
@@ -167,6 +174,7 @@ class Building {
     required this.hasYesStatus,
     required this.isExpanded,
     required this.floors,
+    required this.buildingNumber,
   });
 
   int get totalBottles =>
@@ -211,6 +219,7 @@ class Building {
     bool? hasYesStatus,
     bool? isExpanded,
     Map<String, Floor>? floors,
+    String? buildingNumber,
   }) {
     return Building(
       name: name ?? this.name,
@@ -221,6 +230,7 @@ class Building {
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
     );
   }
 }

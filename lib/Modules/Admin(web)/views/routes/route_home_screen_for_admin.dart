@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -9,6 +10,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
@@ -562,19 +564,45 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
           final routeData = value.filteradminViewRoutesList[index];
 
           return InkWell(
+            // onTap: () async {
+            //   provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
+            //   provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+            //   value.getbuildingsnames(routeData.routeNo, routeData.regionID);
+            //   provider.showRouteScreen(routeData);
+            //   value.getBuildingDetailsRoutes(
+            //       provider.selectedRoute!.routeNo);
+            //   value.fetchStaffData(
+            //     provider.selectedRoute!.regionID,
+            //     provider.selectedRoute!.routeNo,
+            //   );
+            //   value.selectedFromDateMA!= DateTime.now();
+            //   value.selectedToDateMA!= DateTime.now();
+            // },
             onTap: () async {
-              provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
-              provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
-              value.getbuildingsnames(routeData.routeNo, routeData.regionID);
-              provider.showRouteScreen(routeData);
-              value.getBuildingDetailsRoutes(
-                  provider.selectedRoute!.routeNo);
-              value.fetchStaffData(
-                provider.selectedRoute!.regionID,
-                provider.selectedRoute!.routeNo,
+              final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+              final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+              BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+                  context, listen: false);
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              // print("routeid.............."+route.id);
+              // print("regioId.............."+regionId);
+              // print("routeNumber.............."+route.routeNo);
+              bmSalesProvider.fetchProductSalesAmountRoute(regionId: routeData.regionID,regionName: routeData.regionName,routeNumber:routeData.routeNo,startDate: firstDate,endDate: endDate);
+              managerProvider.setRouteCurrentDate(day);
+              managerProvider.fetchTodayDeliveriesCount(routeData.regionID,routeData.routeNo, firstDate, endDate);
+
+              adminProvider.fetchStaffData(
+                  routeData.regionID, routeData.routeNo
               );
-              value.selectedFromDateMA!= DateTime.now();
-              value.selectedToDateMA!= DateTime.now();
+              final today = DateFormat('EEEE').format(day);
+              managerProvider.getBuildingsAndFloorsByRouteForAdmin(routeData.routeNo,today,routeData.regionID);
+              adminProvider.getBuildingDetailsRoutes(routeData.routeNo,);
+              bmSalesProvider.setBranchRoute(routeData.routeNo,);
+              bmSalesProvider.getDashBoardCountAdmin(routeData.routeNo,routeData.regionID);
+              provider.showRouteScreen(routeData);
+
             },
             child: Container(
               decoration: BoxDecoration(

@@ -109,11 +109,12 @@ class StoreReportScreen extends StatelessWidget {
   ];
 
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false}) {
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context,bool isLoading, {bool isAllSection = false}) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     List<List<String>> sortedRows = List.from(rows);
+
     sortedRows.sort((a, b) {
       try {
         final dateFormatter = DateFormat('yyyy/MM/dd');
@@ -168,7 +169,15 @@ class StoreReportScreen extends StatelessWidget {
     docIndexToSerialNumber.forEach((key, value) {
       // print('Debug: DocIndex "$key" -> Serial Number: $value');
     });
-
+    if (isLoading) {
+      return Center(
+        child: SizedBox(
+          height:40,
+          width: 40,
+          child: CircularProgressIndicator(color: Colors.blue,),
+        ),
+      );
+    }
     return SizedBox(
       height: height * 0.55,
       child: SingleChildScrollView(
@@ -358,22 +367,22 @@ class StoreReportScreen extends StatelessWidget {
     //   return _buildDataTable(allColumns, value.allRows, context, isAllSection: true);
 
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, value.inventoryInRows,  context, isAllSection: false);
+        return _buildDataTable(inventoryInColumns, value.inventoryInRows,  context,value.isLoadingInventoryReports, isAllSection: false);
 
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, value.inventoryOutRows,  context, isAllSection: false);
+        return _buildDataTable(inventoryOutColumns, value.inventoryOutRows,  context, value.isLoadingInventoryReports,isAllSection: false);
 
       case 'Route':
-        return _buildDataTable(routeColumns, value.filteredRouteRows, context, isAllSection: false);
+        return _buildDataTable(routeColumns, value.filteredRouteRows, context,value.isLoadingRouteReports, isAllSection: false);
 
       case 'SalesExecutive':
-        return _buildDataTable(executiveColumns, value.filteredExecutiveRows ,  context, isAllSection: false);
+        return _buildDataTable(executiveColumns, value.filteredExecutiveRows ,  context,value.isLoadingExecutiveReports, isAllSection: false);
 
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, value.wareHouseRow,  context, isAllSection: false);
+        return _buildDataTable(wareHouseColumns, value.wareHouseRow,  context,value.isLoadingInventoryReports, isAllSection: false);
 
       default:
-        return _buildDataTable(allColumns, allRows,  context, isAllSection: false);
+        return _buildDataTable(allColumns, allRows,  context,value.isLoadingInventoryReports, isAllSection: false);
     }
 
     print('=== _getTableForFilter Debug End ===');
@@ -2973,17 +2982,18 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               );
             },
             onSelected: (String selection) async {
-              provider.selectType(selection);
-              // provider.applyRouteReportFilters();
-              await provider.applyAllFiltersUniformly();
-
-              if(selection!=''){
-                print(selection+' FMKERFR<FM ');
-                provider.routeWiseFilterStoreTrasnferData(selection);
+              provider.selectType(selection); // save route
+print(selection);
+print("selection");
+              if (selection.isNotEmpty) {
+                provider.routeWiseFilterStoreTrasnferData(selection);  // filter first
               }
-              FocusScope.of(context).unfocus();
 
+              await provider.applyAllFiltersUniformly(); // apply combined filter
+
+              FocusScope.of(context).unfocus();
             },
+
             optionsViewBuilder: (BuildContext context,
                 AutocompleteOnSelected<String> onSelected,
                 Iterable<String> options) {

@@ -903,6 +903,88 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       print('❌ Error in getDashBoardCount: $e');
     }
   }
+  Future<void> getDashBoardCountAdmin(String routeNo,String regionID) async {
+    try {
+      // final prefs = await SharedPreferences.getInstance();
+      // final regionID = prefs.getString('regionId') ?? '';
+
+      if (regionID.isEmpty) {
+        print('⚠️ regionId not found in SharedPreferences');
+        return;
+      }
+
+      final db = FirebaseFirestore.instance;
+
+      // ✅ Define today's start and end time
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      // ✅ Query for NEW CUSTOMERS
+      final newCustomerFuture = db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      // ✅ Query for ENQUIRIES created today with status SAVED
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
+
+      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+
+      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get();
+      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+
+      final results = await Future.wait([
+        newCustomerFuture,
+        enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
+      ]);
+
+      // ✅ Assign to your dashboard map
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error in getDashBoardCount: $e');
+    }
+  }
   Future<void> getDashBoardCountRegionWise() async {
     try {
       final prefs = await SharedPreferences.getInstance();

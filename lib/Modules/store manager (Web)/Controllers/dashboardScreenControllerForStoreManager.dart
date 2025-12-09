@@ -47,6 +47,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showTransferStatusForRoute;
   bool? showTransferStatusCopyyyyy;
   bool? showTransferPreview;
+  bool? showTransferPreviewForWareHouse;
   bool? showTransferPreviewForRoute;
   bool? showPendingTransferStatus;
   bool? showApprovedTransferStatus;
@@ -166,6 +167,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     showTransferPreview = true;
     notifyListeners();
   }
+  void showTransferPreviewWareHouseScreen() {
+    showTransferPreviewForWareHouse = true;
+    notifyListeners();
+  }
 
   void showTransferPreviewScreenForRoute() {
     showTransferPreviewForRoute = true;
@@ -174,6 +179,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   void backToTransferStatusScreen() {
     showTransferPreview = false;
+    notifyListeners();
+  }
+  void backToTransferWareHouseStatusScreen() {
+    showTransferPreviewForWareHouse = false;
+    notifyListeners();
+  }
+  void backToWareHouseScreen() {
+    showTransferPreviewForWareHouse = false;
+    showInventoryTransfer = false;
     notifyListeners();
   }
 
@@ -330,6 +344,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showTransferPreviewForWareHouse = false;
     showInventoryTransfer = false;
     showPendingTransferStatus = false;
     showTransferStatus = false;

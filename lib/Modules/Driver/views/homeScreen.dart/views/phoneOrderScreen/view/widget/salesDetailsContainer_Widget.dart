@@ -399,6 +399,37 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              customerData.customerTaxCategory!.isNotEmpty?
+                              Container(
+                                margin: const EdgeInsets.only(left: 10),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 5, horizontal: 8),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color.fromARGB(125, 244, 244, 245),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/tax.png",
+                                      scale:33,
+                                    ),
+                                    const SizedBox(
+                                      width: 2,
+                                    ),
+                                    Text_Widget(
+                                      text: customerData.customerTaxCategory == "EXCLUDING"
+                                          ? "EXCL VAT"
+                                          : customerData.customerTaxCategory == "INCLUDING"
+                                          ? "INC VAT"
+                                          : "",
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+
+                                  ],
+                                ),
+                              ):const SizedBox.shrink(),
                             ],
                           ),
                         )
@@ -482,8 +513,16 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               text: 'Deposit Amount',
                               fontSize: font14,
                             ),
+                            // Text_Widget(
+                            //   text: customerData.fiveGallonBottle!.deposit!=0?'${customerData.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
+                            //   fontSize: font14,
+                            //   color: blue3F9D,
+                            //   fontweight: FontWeight.w500,
+                            // ),
                             Text_Widget(
-                              text: customerData.fiveGallonBottle!.deposit!=0?'${customerData.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
+                              text: customerData.fiveGallonBottle!.deposit != 0
+                                  ? '${(customerData.fiveGallonBottle!.deposit * 20).toStringAsFixed(2)} AED'
+                                  : '0 AED',
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
