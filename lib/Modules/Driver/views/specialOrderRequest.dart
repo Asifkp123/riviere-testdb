@@ -2043,10 +2043,10 @@ class MarkDamagePage extends StatefulWidget {
 class _MarkDamagePageState extends State<MarkDamagePage> {
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DriverProvider>(context, listen: false);
-      provider.loadTodayDamageData();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<DriverProvider>(context, listen: false);
+    //   provider.loadTodayDamageData();
+    // });
   }
   @override
   Widget build(BuildContext context) {
