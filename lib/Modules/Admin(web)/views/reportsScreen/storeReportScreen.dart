@@ -170,10 +170,12 @@ class StoreReportScreen extends StatelessWidget {
       // print('Debug: DocIndex "$key" -> Serial Number: $value');
     });
     if (isLoading) {
-      return SizedBox(
-        height: height * 0.4,
-        width: 40,
-        child: CircularProgressIndicator(color: Colors.blue,),
+      return Center(
+        child: SizedBox(
+          height:40,
+          width: 40,
+          child: CircularProgressIndicator(color: Colors.blue,),
+        ),
       );
     }
     return SizedBox(

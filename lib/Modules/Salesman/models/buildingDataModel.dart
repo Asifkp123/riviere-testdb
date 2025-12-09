@@ -109,7 +109,12 @@ class BuildingsData {
 
       building.floors.forEach((floorName, floor) {
         final matchedEnquiries = floor.enquiries.where((enquiry) {
-          return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+          // return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+          final name = enquiry.customerName.toLowerCase();
+          final phone = enquiry.customerPhone.toLowerCase();
+
+          return name.contains(trimmedQuery) ||
+              phone.contains(trimmedQuery);
         }).toList();
 
         if (matchedEnquiries.isNotEmpty) {

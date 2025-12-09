@@ -22,6 +22,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
+import '../Inventory Transfer/inventory_warehouse_transferPreview.dart';
 import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 import '../Vendors/vendorList_Screen.dart';
@@ -130,6 +131,9 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         break;
 
       case 2:
+        if(sidebarProvider.showTransferPreviewForWareHouse == true){
+          return WareHouseTransferPreviewStoreManager();
+        }
         if (sidebarProvider.showInventoryTransfer == true) {
           return wareHouseTransferScreen();
         }
