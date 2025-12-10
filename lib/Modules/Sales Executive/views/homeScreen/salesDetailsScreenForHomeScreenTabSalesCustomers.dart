@@ -565,6 +565,21 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                 sizedBoxHT5,
                                 Text_Widget(
                                     text: widget.customerData.previousSupplier.isNotEmpty?widget.customerData.previousSupplier:'Nil', fontSize: font14),
+                                if(widget.customerData.classification=="Watchman")
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Total FOC Bottles",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text:widget.customerData.focBottlesCount.toString(),
+                                          fontSize: font14),
+                                    ],
+                                  ),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Remarks",

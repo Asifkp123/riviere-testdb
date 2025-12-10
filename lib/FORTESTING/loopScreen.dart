@@ -354,7 +354,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("LOOP_NUMBER", isEqualTo: 75)
+        .where("LOOP_NUMBER", isEqualTo: 77)
         .get();
 
     // Delete in batches (Firestore allows max 500 operations per batch)
@@ -823,17 +823,17 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1756891259864");
+                      clearStockById("Route1757319805607");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      // deleteBillsByRoute("8086");
+                      // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      // deleteCustomersWhereKottappadi();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1160,17 +1160,17 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-    // .collection('BILLS')
+    .collection('BILLS')
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
-     .collection('STOCK_TRANSFER')
-    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    //  .collection('STOCK_TRANSFER')
+    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
     //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
         // .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
@@ -1179,10 +1179,10 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-      // .collection('BILLS')
+      .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      .collection('STOCK_TRANSFER')
+      // .collection('STOCK_TRANSFER')
       // .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)

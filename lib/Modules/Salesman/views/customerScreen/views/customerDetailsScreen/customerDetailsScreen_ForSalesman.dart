@@ -326,6 +326,19 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       Text_Widget(
                           text: customerData.dsrBottles.toString(),
                           fontSize: font14),
+                      if(customerData.classification=="Watchman")Column(
+                       children: [
+                         sizedBoxHT10,
+                         Text_Widget(
+                             text: "Total FOC Bottles",
+                             color: grey9B9B,
+                             fontSize: font12),
+                         sizedBoxHT5,
+                         Text_Widget(
+                             text: customerData.focBottlesCount.toString(),
+                             fontSize: font14),
+                       ],
+                     ),
                       sizedBoxHT10,
                       Text_Widget(
                           text: "Building Name",
