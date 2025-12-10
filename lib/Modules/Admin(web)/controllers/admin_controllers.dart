@@ -13763,6 +13763,7 @@ bool productLoading=false;
   }
 
   Future<void> fetchInitialCustomersReport({
+    String? fromWhere,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -13803,6 +13804,7 @@ bool productLoading=false;
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
+          fromWhere: fromWhere,
           queryText: queryText,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -13829,6 +13831,7 @@ bool productLoading=false;
 
   Future<void> fetchCustomersReportAtPage(
     int pageIndex, {
+    String? fromWhere,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -13850,6 +13853,7 @@ bool productLoading=false;
       final results = await searchAllCustomers(
         page: pageIndex,
         queryText: queryText,
+        fromWhere: fromWhere,
         routeNumber: routeNumber,
         regionQuery: regionQuery,
         salesExecutiveQuery: salesExecutiveQuery,
@@ -13892,6 +13896,7 @@ bool productLoading=false;
   );
 
   Future<List<CustomerReportModel>> searchAllCustomers({
+    String? fromWhere,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -13908,10 +13913,12 @@ bool productLoading=false;
     int page = 0,
   }) async {
     try {
-      //  Step 1: Build filters
+      // Step 1: Build filters
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+
+        // Sales Executive or Sales Man merged logic
         'ADDED_BY_NAME': (() {
           if (salesExecutiveQuery != null &&
               salesExecutiveQuery != "Sales Executive" &&
@@ -13921,47 +13928,53 @@ bool productLoading=false;
               salesManQuery != "Sales Man" &&
               salesManQuery.trim().isNotEmpty) {
             return salesManQuery;
-          } else {
-            return null;
           }
+          return null;
         })(),
-        // 'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
-        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Sales Man") ? null : salesManQuery,
-        'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-        'DELIVERY_DAY':
-            (serviceDayQuery == null || serviceDayQuery == "Service Day")
-                ? null
-                : serviceDayQuery,
+
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+            ? null
+            : customerTypeQuery,
+
+        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day")
+            ? null
+            : serviceDayQuery,
+
         'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
             ? null
             : statusQuery,
-        'DSR_BOTTLES':
-            (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+
+        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
 
       List<String> filtersList = [];
 
+      // Step 2: Extra filter for "Existing"
+      if (fromWhere == "Existing") {
+        filtersList.add('EXISTING_CUSTOMER:"YES"');
+      }
+
+      // Step 3: Generate filters
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           if (key == 'DSR_BOTTLES') {
             filtersList.add('$key = $value'); // numeric filter
           } else {
-            filtersList.add('$key:"$value"');
+            filtersList.add('$key:"$value"'); // string filter
           }
         }
       });
 
-      //  Step 2: Date filter
+      // Step 4: Add date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
+              'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
@@ -13969,7 +13982,7 @@ bool productLoading=false;
 
       print("📌 Final Filters sent to Algolia: $filters");
 
-      //  Step 3: Build request
+      // Step 5: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
         query: queryText?.trim() ?? "",
@@ -13985,21 +13998,23 @@ bool productLoading=false;
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      //  Step 4: Pagination meta
+      // Step 6: Pagination meta
       customersDocCount = result['nbHits'] ?? hits.length;
       customersTotalPages = result['nbPages'] ?? 1;
       customersCurrentPageIndex = result['page'] ?? 0;
 
-      //  Step 5: Map results safely
+      // Step 7: Map results
       return hits
           .map((hit) => CustomerReportModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+          Map<String, dynamic>.from(hit as Map)))
           .toList();
+
     } catch (e, st) {
       print("Algolia search error: $e\n$st");
       return [];
     }
   }
+
 
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();

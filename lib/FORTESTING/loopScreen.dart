@@ -354,7 +354,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("LOOP_NUMBER", isEqualTo: 75)
+        .where("LOOP_NUMBER", isEqualTo: 77)
         .get();
 
     // Delete in batches (Firestore allows max 500 operations per batch)
