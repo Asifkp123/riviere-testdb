@@ -4,6 +4,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/shortageWidgets.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionReport.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -1242,10 +1243,10 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      provider.loadTodayDamageData();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    //   provider.loadTodayDamageData();
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -1332,14 +1333,12 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                       ),
                       SizedBox(width: 10),
                       Expanded(
-                        child: PrimaryButton_Widget(
+                        child:PrimaryButton_Widget(
                           text: "Submit",
                           onPressed: () async {
                             bool hasValue = false;
-
                             for (var item in value.unloadedList) {
-                              int quantity =
-                                  int.tryParse(item.controller.text) ?? 0;
+                              int quantity = int.tryParse(item.controller.text) ?? 0;
                               if (quantity > 0) {
                                 hasValue = true;
                                 break;
@@ -1347,23 +1346,59 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             }
 
                             if (hasValue) {
-                              bool? confirm = await showDialog<bool>(
+                              int totalFilledCount = 0;
+                              int totalEmptyCount = 0;
+
+                              for (var item in value.unloadedList) {
+                                int quantity = int.tryParse(item.controller.text) ?? 0;
+                                if (quantity > 0) {
+                                  if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+                                    totalFilledCount += quantity;
+                                  } else if (item.productCategory == "Empty Gallon Damage Bottle") {
+                                    totalEmptyCount += quantity;
+                                  }
+                                }
+                              }
+
+
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? staffId = prefs.getString('userId');
+
+                              if (staffId == null || staffId.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Staff ID not found"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              bool isStockValid = await value.validateDamageStockBeforeSubmit(
+                                context,
+                                staffId,
+                                totalFilledCount,
+                                totalEmptyCount,
+                              );
+
+                              if (!isStockValid) {
+                                return;
+                              }
+
+                              bool? confirm = await showDialog(
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
                                     title: Text("Confirm Submit"),
-                                    content: Text(
-                                        "Are you sure you want to submit the damage item?"),
+                                    content: Text("Are you sure you want to submit the damage item?"),
                                     actions: [
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, false),
+                                        onPressed: () => Navigator.pop(context, false),
                                         child: Text("Cancel"),
                                       ),
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, true),
+                                        onPressed: () => Navigator.pop(context, true),
                                         child: Text("Submit"),
                                       ),
                                     ],
@@ -1372,6 +1407,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                               );
 
                               if (confirm == true) {
+                                // Loading dialog
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -1381,31 +1417,12 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                       child: Dialog(
                                         backgroundColor: Colors.transparent,
                                         child: Center(
-                                          child: Image.asset(
-                                              'assets/loading.gif',
-                                              scale: 5),
+                                          child: Image.asset('assets/loading.gif', scale: 5),
                                         ),
                                       ),
                                     );
                                   },
                                 );
-
-                                int totalFilledCount = 0;
-                                int totalEmptyCount = 0;
-
-                                for (var item in value.unloadedList) {
-                                  int quantity =
-                                      int.tryParse(item.controller.text) ?? 0;
-                                  if (quantity > 0) {
-                                    if (item.productCategory ==
-                                        "Five Gallon Filled Damage Bottle") {
-                                      totalFilledCount += quantity;
-                                    } else if (item.productCategory ==
-                                        "Empty Gallon Damage Bottle") {
-                                      totalEmptyCount += quantity;
-                                    }
-                                  }
-                                }
 
                                 value.loadingFiveGallonBottleController.text =
                                     totalFilledCount.toString();
@@ -1424,14 +1441,13 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                   }
                                 }
 
-                                Navigator.pop(context);
+                                Navigator.pop(context); // Loading dialog close
                                 back(context);
                               }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                      "Please enter at least one product quantity"),
+                                  content: Text("Please enter at least one product quantity"),
                                   backgroundColor: Colors.red,
                                   behavior: SnackBarBehavior.floating,
                                   duration: Duration(seconds: 2),

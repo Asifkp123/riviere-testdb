@@ -11552,13 +11552,16 @@ bool isShortageLoading = false;
           "DAMAGE_ITEMS": filledItems,
         };
 
-        if (filledDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          filledData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
-        }
+        // if (filledDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   filledData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        filledData["ID"] = docId;
+        await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
       }
 
       if (totalEmptyCount > 0) {
@@ -11600,13 +11603,16 @@ bool isShortageLoading = false;
           "DAMAGE_ITEMS": emptyItems,
         };
 
-        if (emptyDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          emptyData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
-        }
+        // if (emptyDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   emptyData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        emptyData["ID"] = docId;
+        await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
       }
 
         await calculateCurrentStock();
@@ -11818,6 +11824,69 @@ bool isShortageLoading = false;
         ],
       ),
     );
+  }
+
+
+  Future<bool> validateDamageStockBeforeSubmit(
+      BuildContext context,
+      String staffId,
+      int totalFilledCount,
+      int totalEmptyCount,
+      )
+  async {
+    try {
+      List<Map<String, dynamic>> stockErrors = [];
+
+      DocumentSnapshot staffStockDoc = await db
+          .collection("STOCKS")
+          .doc(staffId)
+          .get();
+
+      if (!staffStockDoc.exists) {
+        return true;
+      }
+
+      Map<String, dynamic>? staffStockData =
+      staffStockDoc.data() as Map<String, dynamic>?;
+
+      if (totalFilledCount > 0) {
+        int availableFilledStock =
+            staffStockData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+
+        if (totalFilledCount > availableFilledStock) {
+          stockErrors.add({
+            'name': 'Filled 5 Gallon Bottle',
+            'available': availableFilledStock,
+            'entered': totalFilledCount,
+            'shortage': totalFilledCount - availableFilledStock,
+          });
+        }
+      }
+
+      if (totalEmptyCount > 0) {
+        int availableEmptyStock =
+            staffStockData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+
+        if (totalEmptyCount > availableEmptyStock) {
+          stockErrors.add({
+            'name': 'Empty 5 Gallon Bottle',
+            'available': availableEmptyStock,
+            'entered': totalEmptyCount,
+            'shortage': totalEmptyCount - availableEmptyStock,
+          });
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      print("Error in validateDamageStockBeforeSubmit: $e");
+      return true;
+    }
   }
 
 

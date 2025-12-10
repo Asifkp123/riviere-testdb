@@ -169,7 +169,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Consumer2<ServiceAgreementProviderForSalesMan, SalesManProvider>(
               builder: (context86, provider, salesmanPro, child) {
-
+                //
                 // final hasLostItems =
                 //     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
                 //         salesmanPro.lostFacilityFiveGallon > 0 ||

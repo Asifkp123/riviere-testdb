@@ -400,65 +400,63 @@ class EnquiryModel {
        "",'' // Default, as CustomerModel doesn't have paymentTerm
     );
   }
-
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
-
     try {
       return EnquiryModel(
         _parseString(map["ENQUIRY_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
         _parseString(map["BUILDING_ID"]),
-        (map["SORT_NUMBER"])??0,
+        map["SORT_NUMBER"] ?? 0,
         _parseString(map["CUSTOMER_NAME"]),
         _parseString(map["CUSTOMER_PHONE"]),
         _parseString(map["CUSTOMER_ID"]),
-        _parseString(map["ROUTE_NUMBER"]),
+        _parseString(map["ROUTE"]),
         _parseString(map["BUILDING_NUMBER"]),
         _parseString(map["BUILDING_LOCATION"]),
         _parseString(map["DND_STATUS"]),
         _parseString(map["RECENTLY_ADDED"]),
         _parseString(map["VACATION_STATUS"]),
         _parseString(map["ENQUIRY_STATUS"]),
-        _parseString(map["FOLLOWUP_STATUS"]),
+        _parseString(map["FOLLOW_UP_STATUS"]),
         _parseString(map["ROOM_NUMBER"]),
         _parseString(map["FLOOR"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),
-        _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        map["REQUIRED_BOTTLES"] ?? 0,
+        map["DSR_BOTTLES"] ?? 0,
+        (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+
+        // FIXED DATE FIELDS
+        _parseDate(map["ENQUIRY_DATE"]),
+        _parseDate(map["FOLLOW_UP_DATE"]),
+        _parseDate(map["FOLLOWED_UP_DATE"]),
+
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
-        _parseString(map["EMAIL_ID"]),
+        _parseString(map["SERVICE_DAY"]),
+        _parseString(map["EMAIL"]),
         _parseString(map["LOCATION"]),
-        _parseString(map["STREET_NAME"]),
-        _parseString(map["MAIN_ROAD"]),
-        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["STREET"]),
+        _parseString(map["ROAD"]),
+        _parseString(map["SALESMAN"]),
         _parseString(map["SALESEXECUTIVE"]),
-        _parseDouble(map["LATITUDE"]), // Parse as double
-        _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
+        (map["CUSTOMER_LAT"] ?? 0).toDouble(),
+        (map["CUSTOMER_LONG"] ?? 0).toDouble(),
+        _parseString(map["ADDED_TYPE"]),
         _parseString(map["REGION"]),
-        _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"]),// Parse as double
-        _parseString(map["REMARKS"]),
+        _parseString(map["LANDMARK"]),
+        _parseString(map["ADDED_BY"]),
+        _parseString(map["REMARK"]),
         _parseString(map["SECTION"]),
         _parseString(map["CREDIT_LIMIT"]),
-        _parseString(map["PAYMENT_TERM"]),
         _parseString(map["PAYMENT_MODE"]),
+        _parseString(map["PAYMENT_TERM"]),
         _parseString(map["CURRENT_SUPPLIER"]),
       );
-    } catch (e, st) {
-      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
-      debugPrint('EnquiryModel.fromMap error: $e\n$st');
-      return EnquiryModel(
-        "", "", "", "", 0,"", "", "", "", "", "","", "", "", "", "", "", "",
-        0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','','',''
-      );
+    } catch (e) {
+      print("EnquiryModel.fromMap error: $e");
+      rethrow;
     }
   }
+
 
   static String _parseString(dynamic value) {
     if (value == null) return '';
@@ -481,6 +479,23 @@ class EnquiryModel {
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
+  }
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+
+    if (value is int) {
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
+
+    if (value is String) {
+      return DateTime.tryParse(value) ?? DateTime.now();
+    }
+
+    return DateTime.now();
   }
   // Factory Constructor to create an object from a Map
   // factory EnquiryModel.fromMap(Map<String, dynamic> map) {

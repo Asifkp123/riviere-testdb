@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOper
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../Store Operator/modals/class.dart';
@@ -1793,6 +1794,7 @@ class damageDialog extends StatelessWidget {
                               await value.updateDamage(damageData.id);
                             }
                           } else {
+                            print("Adding new damage record");
                             await value.addDamage();
                           }
 
@@ -2042,10 +2044,10 @@ class MarkDamagePage extends StatefulWidget {
 class _MarkDamagePageState extends State<MarkDamagePage> {
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DriverProvider>(context, listen: false);
-      provider.loadTodayDamageData();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<DriverProvider>(context, listen: false);
+    //   provider.loadTodayDamageData();
+    // });
   }
   @override
   Widget build(BuildContext context) {
@@ -2138,8 +2140,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             bool hasValue = false;
 
                             for (var item in value.unloadedList) {
-                              int quantity =
-                                  int.tryParse(item.controller.text) ?? 0;
+                              int quantity = int.tryParse(item.controller.text) ?? 0;
                               if (quantity > 0) {
                                 hasValue = true;
                                 break;
@@ -2147,23 +2148,60 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             }
 
                             if (hasValue) {
+                              int totalFilledCount = 0;
+                              int totalEmptyCount = 0;
+
+                              for (var item in value.unloadedList) {
+                                int quantity = int.tryParse(item.controller.text) ?? 0;
+                                if (quantity > 0) {
+                                  if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+                                    totalFilledCount += quantity;
+                                  } else if (item.productCategory == "Empty Gallon Damage Bottle") {
+                                    totalEmptyCount += quantity;
+                                  }
+                                }
+                              }
+
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? driverId = prefs.getString('driverrouteId');
+
+                              if (driverId == null || driverId.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Driver ID not found"),
+                                    backgroundColor: Colors.red,
+                                    behavior: SnackBarBehavior.floating,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              bool isStockValid = await value.validateDamageStockBeforeSubmit(
+                                context,
+                                driverId,
+                                totalFilledCount,
+                                totalEmptyCount,
+                              );
+
+                              if (!isStockValid) {
+                                return;
+                              }
+
                               bool? confirm = await showDialog<bool>(
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
                                     title: Text("Confirm Submit"),
-                                    content: Text(
-                                        "Are you sure you want to submit the damage item?"),
+                                    content: Text("Are you sure you want to submit the damage item?"),
                                     actions: [
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, false),
+                                        onPressed: () => Navigator.pop(context, false),
                                         child: Text("Cancel"),
                                       ),
                                       TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(context, true),
+                                        onPressed: () => Navigator.pop(context, true),
                                         child: Text("Submit"),
                                       ),
                                     ],
@@ -2181,31 +2219,12 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                       child: Dialog(
                                         backgroundColor: Colors.transparent,
                                         child: Center(
-                                          child: Image.asset(
-                                              'assets/loading.gif',
-                                              scale: 5),
+                                          child: Image.asset('assets/loading.gif', scale: 5),
                                         ),
                                       ),
                                     );
                                   },
                                 );
-
-                                int totalFilledCount = 0;
-                                int totalEmptyCount = 0;
-
-                                for (var item in value.unloadedList) {
-                                  int quantity =
-                                      int.tryParse(item.controller.text) ?? 0;
-                                  if (quantity > 0) {
-                                    if (item.productCategory ==
-                                        "Five Gallon Filled Damage Bottle") {
-                                      totalFilledCount += quantity;
-                                    } else if (item.productCategory ==
-                                        "Empty Gallon Damage Bottle") {
-                                      totalEmptyCount += quantity;
-                                    }
-                                  }
-                                }
 
                                 value.loadingFiveGallonBottleController.text =
                                     totalFilledCount.toString();
@@ -2230,8 +2249,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                      "Please enter at least one product quantity"),
+                                  content: Text("Please enter at least one product quantity"),
                                   backgroundColor: Colors.red,
                                   behavior: SnackBarBehavior.floating,
                                   duration: Duration(seconds: 2),

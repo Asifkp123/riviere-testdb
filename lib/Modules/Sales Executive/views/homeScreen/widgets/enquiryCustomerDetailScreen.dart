@@ -1139,6 +1139,73 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  sizedBoxHT8,
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context, value5, child) {
+                        bool showPriceWarning = customerData.customerPrice < value5.regionWaterPrice;
+                        if (!showPriceWarning) {
+                          return const SizedBox.shrink();
+                        }
+                      return
+                        Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // LEFT TITLE
+                            Text_Widget(
+                              text: "Price Approval",
+                              fontSize: font14,
+                              fontweight: wt600,
+                              color: Colors.black,
+                            ),
+
+                            // RIGHT STATUS
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: (customerData.priceChangeStatus == "APPROVED")
+                                    ? Colors.green.withOpacity(0.15)
+                                    : (customerData.priceChangeStatus == "REJECTED")
+                                    ? Colors.red.withOpacity(0.15)
+                                    : Colors.orange.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text_Widget(
+                                text: (customerData.priceChangeStatus == null ||
+                                    customerData.priceChangeStatus!.isEmpty)
+                                    ? "PENDING"
+                                    : customerData.priceChangeStatus!.toUpperCase(),
+                                fontSize: font12,
+                                fontweight: wt600,
+                                color: (customerData.priceChangeStatus == "APPROVED")
+                                    ? Colors.green
+                                    : (customerData.priceChangeStatus == "REJECTED")
+                                    ? Colors.red
+                                    : Colors.orange,
+                              ),
+
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                  ),
+
                   const SizedBox(height: 8,),
                   Visibility(visible: fromWhere!='BRANCH_MANAGER',
                     child: Container(
@@ -1185,8 +1252,28 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
         child: Visibility(visible: fromWhere!='BRANCH_MANAGER',
           child: Consumer2<SalesExecutiveProvider,SalesManProvider>(
             builder: (context223,provider,salesManPro,child) {
-              return provider.isNotFollowUp?const SizedBox.shrink():
-                Padding(
+              bool showPriceWarning = customerData.customerPrice < provider.regionWaterPrice;
+              bool isRejectedOrEmpty = customerData.priceChangeStatus == "REJECTED" ||
+                  customerData.priceChangeStatus == null ||
+                  customerData.priceChangeStatus!.isEmpty;
+
+              // return provider.isNotFollowUp?const SizedBox.shrink():
+
+              return provider.isNotFollowUp ? const SizedBox.shrink() :
+              (showPriceWarning
+                  // && isRejectedOrEmpty
+                  ? Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text_Widget(
+                  text: "Your price is not approved",
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: Colors.red,
+                  textAlign: TextAlign.center,
+                ),
+              )
+
+                  : Padding(
                 padding: const EdgeInsets.all(16),
                 child: PrimaryButton_Widget(
                     text: 'Continue',
@@ -1303,7 +1390,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       // }
 
                     }),
-              );
+              ));
             }
           ),
         ),
