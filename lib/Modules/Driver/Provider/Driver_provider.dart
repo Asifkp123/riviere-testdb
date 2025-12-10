@@ -11552,13 +11552,16 @@ bool isShortageLoading = false;
           "DAMAGE_ITEMS": filledItems,
         };
 
-        if (filledDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          filledData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
-        }
+        // if (filledDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   filledData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        filledData["ID"] = docId;
+        await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
       }
 
       if (totalEmptyCount > 0) {
@@ -11600,13 +11603,16 @@ bool isShortageLoading = false;
           "DAMAGE_ITEMS": emptyItems,
         };
 
-        if (emptyDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          emptyData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
-        }
+        // if (emptyDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   emptyData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        emptyData["ID"] = docId;
+        await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
       }
 
         await calculateCurrentStock();
