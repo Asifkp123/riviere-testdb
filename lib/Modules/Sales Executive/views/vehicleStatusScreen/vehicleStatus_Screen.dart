@@ -1242,10 +1242,10 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      provider.loadTodayDamageData();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    //   provider.loadTodayDamageData();
+    // });
   }
   @override
   Widget build(BuildContext context) {

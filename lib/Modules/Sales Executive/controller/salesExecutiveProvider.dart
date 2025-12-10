@@ -12866,7 +12866,6 @@ notifyListeners();
         }
       }
 
-      // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
         print("Unloaded document: ${d.id}, Data: ${d.data()}");
         final data = d.data() as Map<String, dynamic>;
@@ -12926,6 +12925,7 @@ notifyListeners();
       // DAMAGE stock processing
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
+
       for (final damageDoc in damageSnapshot.docs) {
         final damageData = damageDoc.data() as Map<String, dynamic>;
 
@@ -13196,7 +13196,6 @@ notifyListeners();
       }
 
       await batch.commit();
-
       if(from == "executive"){
         await decrementSenderStockExecutive(executiveId??'',);
       }
@@ -13284,6 +13283,7 @@ notifyListeners();
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('ADDED_BY', isEqualTo: executiveId)
+            .where('UNLOADED', isEqualTo: 'NO')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -16182,6 +16182,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
 
   Future<void> addDamageExe() async {
+    print("Adding damage entry...");
     final prefs = await SharedPreferences.getInstance();
     final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
     final List<String> routeIds = prefs.getStringList('routeId') ?? [];
@@ -16226,6 +16227,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
         "DAMAGE_ITEMS": damageItems,
+        "APPROVED": 'NO',
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -16587,6 +16589,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where('ADDED_BY', isEqualTo:staffId)
+          // .where("UNLOADED", isEqualTo: "NO")
           .get();
 
       for (var doc in querySnapshot.docs) {
@@ -16756,6 +16759,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     required int totalEmptyCount,
   })
   async {
+    print("Adding damage entry submitDamageSeparately...");
     final prefs = await SharedPreferences.getInstance();
     final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
     final List<String> routeIds = prefs.getStringList('routeId') ?? [];
@@ -16803,6 +16807,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
           "ADDED_DATE": now,
+          "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
@@ -16810,13 +16815,17 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           "DAMAGE_ITEMS": filledItems,
         };
 
-        if (filledDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          filledData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
-        }
+        // if (filledDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   filledData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        filledData["ID"] = docId;
+
+        await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
       }
 
       if (totalEmptyCount > 0) {
@@ -16859,13 +16868,16 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           "DAMAGE_ITEMS": emptyItems,
         };
 
-        if (emptyDocs.docs.isNotEmpty) {
-          await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
-        } else {
-          String docId = DateTime.now().millisecondsSinceEpoch.toString();
-          emptyData["ID"] = docId;
-          await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
-        }
+        // if (emptyDocs.docs.isNotEmpty) {
+        //   await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
+        // } else {
+        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        //   emptyData["ID"] = docId;
+        //   await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
+        // }
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
+        emptyData["ID"] = docId;
+        await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
       }
 
       await calculateCurrentStock();

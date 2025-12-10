@@ -750,20 +750,27 @@ class damageDialog extends StatelessWidget {
                             }
                           }
 
+                          // if (hasValue) {
+                          //   onSubmit();
+                          //
+                          //   if (value.hasTodayDamageData) {
+                          //     final damageData = await value.fetchTodayDamage();
+                          //     if (damageData != null) {
+                          //       await value.updateDamage(damageData.id);
+                          //     }
+                          //   } else {
+                          //     await value.addDamageExe();
+                          //   }
+                          //
+                          //   value.checkTodayDamageData();
+                          // }
                           if (hasValue) {
                             onSubmit();
-
-                            if (value.hasTodayDamageData) {
-                              final damageData = await value.fetchTodayDamage();
-                              if (damageData != null) {
-                                await value.updateDamage(damageData.id);
-                              }
-                            } else {
-                              await value.addDamageExe();
-                            }
-
-                            value.checkTodayDamageData();
-                          } else {
+                            print("hasValue true");
+                            await value.addDamageExe();
+                            // value.checkTodayDamageData();
+                          }
+                          else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text("Please enter at least one product quantity"),

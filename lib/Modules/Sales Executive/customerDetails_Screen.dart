@@ -547,15 +547,20 @@ class CustomerDetailsScreen extends StatelessWidget {
                           sizedBoxHT5,
                           Text_Widget(
                               text: data!.previousSupplier, fontSize: font14),
-                          sizedBoxHT10,
-                          Text_Widget(
-                              text: "Remarks",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: data!.remarks,
-                              fontSize: font14),
+                          if(data!.classification=="Watchman")
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Total FOC Bottles",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: data!.focBottlesCount.toString(), fontSize: font14),
+                            ],
+                          ),
                           data!.classification =="Corporate Customer"?
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,6 +576,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                             ],
                           ):SizedBox(),
 
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Remarks",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: data!.remarks,
+                              fontSize: font14),
                         ],
                       ),
 
