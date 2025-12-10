@@ -19,6 +19,20 @@ class AdvanceSearchModel {
        this.roomNumber,
       );
 }
+class AdvanceLocationModel {
+   String region;
+   String regionId;
+   String routeNumber;
+   String location;
+
+   AdvanceLocationModel(
+      this.region,
+       this.regionId,
+       this.routeNumber,
+       this.location
+
+      );
+}
 class AdvanceSearchFloorModel {
    String region;
    String regionId;

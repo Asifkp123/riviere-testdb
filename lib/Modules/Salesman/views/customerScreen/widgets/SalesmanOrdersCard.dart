@@ -25,6 +25,7 @@ class SalesmanOrderCard extends StatelessWidget {
     return Container(
       // height: height / 3.6,
       width: width / 1.08,
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),

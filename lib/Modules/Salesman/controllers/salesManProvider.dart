@@ -7666,10 +7666,12 @@ print("here reached");
   }
 
   List<AdvanceSearchModel> routeBuildingList = [];
+  List<AdvanceLocationModel> routeLocationList = [];
   List<AdvanceSearchModel> routeBuildingNumberList = [];
   List<AdvanceSearchFloorModel> routeFloorNumbersList = [];
   List<AdvanceSearchRoomModel> routeRoomNumbersList = [];
   TextEditingController buildingSearchCt = TextEditingController();
+  TextEditingController locationSearchCt = TextEditingController();
   TextEditingController buildingNumberSearchCt = TextEditingController();
   TextEditingController floorSearchCt = TextEditingController();
   TextEditingController roomSearchCt = TextEditingController();
@@ -7716,7 +7718,14 @@ print("here reached");
   clearSearchControllers(TextEditingController controller, String fromWhere) {
     controller.clear();
     switch (fromWhere) {
-      case "building":
+      case "location":
+        buildingSearchCt.clear();
+        buildingNumberSearchCt.clear();
+        floorSearchCt.clear();
+        roomSearchCt.clear();
+        filterRouteFloorNumbersList.clear();
+        filterRouteRoomNumbersList.clear();
+        break; case "building":
         floorSearchCt.clear();
         roomSearchCt.clear();
         filterRouteFloorNumbersList.clear();
@@ -7760,8 +7769,7 @@ print("here reached");
     }
   }
 
-  Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
+  Future<void> fetchBuildingsRouteWise(String regionId, String routeNumber) async {
     try {
       routeBuildingList.clear();
 
@@ -7807,6 +7815,51 @@ print("here reached");
         routeBuildingNumberList.sort((a, b) => a.buildingNumber.compareTo(b.buildingNumber));
         filterRouteBuildingNumberList=List.from(routeBuildingNumberList);
         debugPrint("Total Unique Buildings: ${routeBuildingList.length}");
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint("Error fetching buildings: $e");
+    }
+  }
+  Future<void> fetchLocationRouteWise(String regionId, String routeNumber) async {
+    try {
+      routeLocationList.clear();
+
+      final querySnapshot = await db
+          .collection("LOCATIONS")
+          .where("LOCATION_REGION_ID", isEqualTo: regionId)
+          .where("LOCATION_ROUTE", isEqualTo: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Using a Map to track unique buildings by building name
+        Map<String, AdvanceLocationModel> uniqueBuildingsMap = {};
+
+        for (var doc in querySnapshot.docs) {
+          final map = doc.data();
+          String locationName = map["LOCATION_NAME"] ?? '';
+
+
+          String uniqueKey = locationName;
+
+          // Only add if this unique key hasn't been seen before
+          if (!uniqueBuildingsMap.containsKey(uniqueKey)) {
+            uniqueBuildingsMap[uniqueKey] = AdvanceLocationModel(
+              map["LOCATION_REGION"] ?? '',
+              map["LOCATION_REGION_ID"] ?? '',
+              map["LOCATION_ROUTE"] ?? '',
+              locationName,
+
+            );
+          }
+        }
+
+        // Convert the map values to a list
+        routeLocationList = uniqueBuildingsMap.values.toList();
+
+        // Optional: Sort the list alphabetically by building name for better UI
+        routeLocationList.sort((a, b) => a.location.compareTo(b.location));
+
         notifyListeners();
       }
     } catch (e) {
@@ -12729,9 +12782,10 @@ print("here reached");
   }
 ///advance search for create phone order section
   String selectedServiceDayForReport = '';
-
+TextEditingController serviceDayCt =TextEditingController();
   void setSelectedServiceDayForCustomerReport(String type) {
     selectedServiceDayForReport = type;
+    serviceDayCt.text=type;
     notifyListeners();
   }
   static final SearchClient _client = SearchClient(
@@ -12749,7 +12803,7 @@ print("here reached");
   bool hasMoreCustomers = true;
   bool isLoadingMoreCustomers = false;
   Future<List<EnquiryModel>> searchAllCustomers({
-    String? queryText,
+    String? location,
     String? serviceDayQuery,
     String? buildingName,
     String? buildingNumber,
@@ -12777,6 +12831,9 @@ print("here reached");
         'ROOM_NUMBER': (room == null || room.trim().isEmpty)
             ? null
             : room,
+        'LOCATION': (location == null || location.trim().isEmpty)
+            ? null
+            : location,
       };
 
       List<String> filtersList = [];
@@ -12789,7 +12846,7 @@ print("here reached");
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      if (filters == null) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -12799,7 +12856,7 @@ print("here reached");
       // Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: queryText?.trim() ?? "",
+        query: "",
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
@@ -12856,7 +12913,7 @@ print("here reached");
   }
 
   Future<void> fetchInitialCustomersReport({
-    String? queryText,
+    String? location,
     String? serviceDayQuery,
     String? buildingName,
     String? buildingNumber,
@@ -12864,6 +12921,7 @@ print("here reached");
     String? room,
   }) async {
 
+    isLoadingCustomers = true;
     isLoadingMoreCustomers = true;
     hasMoreCustomers = true;
 
@@ -12875,7 +12933,7 @@ print("here reached");
 
     final results = await searchAllCustomers(
       page: 0,
-      queryText: queryText,
+      location: location,
       serviceDayQuery: serviceDayQuery,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
@@ -12894,12 +12952,13 @@ print("here reached");
     customersTotalPages = customersTotalPages; // already received from algolia
 
     isLoadingMoreCustomers = false;
+    isLoadingCustomers = false;
     notifyListeners();
   }
 
   Future<void> fetchCustomersReportAtPage(
       int pageIndex, {
-        String? queryText,
+        String? location,
         String? serviceDayQuery,
         String? buildingName,
         String? buildingNumber,
@@ -12917,7 +12976,7 @@ print("here reached");
     try {
       final results = await searchAllCustomers(
         page: pageIndex,
-        queryText: queryText,
+        location: location,
         serviceDayQuery: serviceDayQuery,
         buildingName: buildingName,
         buildingNumber: buildingNumber,
