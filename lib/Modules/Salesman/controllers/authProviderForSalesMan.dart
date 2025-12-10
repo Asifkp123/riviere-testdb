@@ -451,6 +451,7 @@ print("SECTION111111111");
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
     salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
+    salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
 

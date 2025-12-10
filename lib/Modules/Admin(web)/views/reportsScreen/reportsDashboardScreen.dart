@@ -24,14 +24,12 @@ import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../../../../Constants/comingSoon_view.dart';
 import '../../controllers/admin_controllers.dart';
+import 'existing_customers_screen.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
-    Consumer<AdminProvider>(builder: (context, adminPro, child) {
-      // adminPro.searchControllerforCustomerReport.clear();
-        return AllCustomersScreen();
-      }
-    ),
+    AllCustomersScreen(),
+    ExistingCustomersScreen(),
     ServiceAgreementReportScreen(),
     ///comment for future
     //     ComingSoonScreen(),

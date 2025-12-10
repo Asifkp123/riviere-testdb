@@ -658,7 +658,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     provider.fetchLocation(provider.homeSelectedRoute,region);
                     provider.updateIndex('Residence Customer');
                     provider.setSelectedCategory('Residence Customer');
-
+                    provider.fetchWaterPriceByRegion();
                    callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                      regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive', taskId: taskId,), context);
                   }),
