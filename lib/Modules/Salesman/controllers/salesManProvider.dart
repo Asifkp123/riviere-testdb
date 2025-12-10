@@ -1829,7 +1829,6 @@ class SalesManProvider extends ChangeNotifier {
       print('⚠️ Cannot increment — only $stockCount in stock');
       return;
     }
-
     // 🔹 Proceed with logic
     if (agreements.contains(AgreementType.extra)) {
       if (enteredDsrQty < maxSale - extraQty) {
@@ -1868,6 +1867,27 @@ class SalesManProvider extends ChangeNotifier {
     selectedPaymentTypes.clear();
     notifyListeners();
     salesDetailsGrandTotalSum(customerData);
+  }
+
+  void setFocSelectedCount(int count,int approvedFocBottles, BuildContext context) {
+
+    // If count is <= 0 → set 0
+    if (count <= 0) {
+      focSelectedCountCT.text = '0';
+    }
+
+    // If count is within limit → allow
+    else if (count <= approvedFocBottles) {
+      focSelectedCountCT.text = count.toString();
+    }
+
+    // If count reaches or exceeds limit → cap to approved max & show warning
+    else {
+      focSelectedCountCT.text = approvedFocBottles.toString();
+      showWarningSnackBar(context, '⚠️ You can add up to $approvedFocBottles FOC bottles.');
+    }
+
+    notifyListeners();
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
@@ -2202,6 +2222,17 @@ class SalesManProvider extends ChangeNotifier {
     print("Final dsrSaleCount: $dsrSaleCount");
     print("Final soldFocBottles: $soldFocBottles");
   }
+  TextEditingController sumOfDsrAndFOC() {
+    final txt = TextEditingController();
+
+    final dsr = int.tryParse(returnDsrCt.text) ?? 0;
+    final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
+
+    txt.text = (dsr + foc).toString();
+
+    return txt;
+  }
+
 
   ///
 
@@ -3666,6 +3697,7 @@ print("here reached");
     phoneOrderPaymentStatus = '';
     bankTransferAmount = 0;
     returnDsrCt.text = "0";
+    focSelectedCountCT.text = "0";
     selectedPaymentTypes = [];
     selectedSaleAgreements = [];
     selectedSalePaymentType = '';
@@ -3716,6 +3748,7 @@ print("here reached");
   }
 
   TextEditingController returnDsrCt = TextEditingController();
+  TextEditingController focSelectedCountCT = TextEditingController();
 
   double salesGrandTotal = 0.0;
   double totalSalesAmount = 0.0;
@@ -4105,7 +4138,7 @@ print("here reached");
     final firstDate = DateTime(now.year, now.month, now.day);
     final endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
+     print('$routeId Route IDDD ');
     // --- STOCK_TRANSFER ---
     final stockSnapshot = await db
         .collection("STOCKS")
@@ -4146,6 +4179,35 @@ print("here reached");
     });
 
     return dsrBottlesTotal + agreementTotal;
+  }
+
+  Future<int> todayBalanceFocBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate =
+    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    // STOCK_TRANSFER → same path as DSR bottles
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    int focBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+
+      final value = map["FOC_BOTTLES"]; // read FOC_BOTTLES field safely
+
+      int bottles = (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+
+      return sum + bottles;
+    });
+
+    return focBottlesTotal;
   }
 
 
@@ -4244,7 +4306,7 @@ print("here reached");
       salesMap["VAT_AMOUNT"] = vatValue;
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
-      salesMap["FOC_BOTTLES"] = customerData.approvedFocBottles;
+      salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -4696,7 +4758,7 @@ print("here reached");
     safeAdd("STATUS", "COMPLETED");
     safeAdd("BILL_ID", "${customerData.route}_$key");
     safeAdd("LAST_SERVICE_QUANTITY", dsrSaleCount);
-    safeAdd("RETURN_BOTTLES", int.tryParse(returnDsrCt.text) ?? 0);
+    safeAdd("RETURN_BOTTLES", (int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0));
     safeAdd("NUMBER_OF_COUPONS", numberOfCoupons);
     safeAdd("TOTAL_FIVE_GALLON_BOTTLE_PRICE",
         customerData.customerPrice * dsrSaleCount);
@@ -8808,9 +8870,12 @@ print("here reached");
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount);
+      final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
+      final dddd = int.tryParse(returnDsrCt.text) ?? 0;
+      print('$returnBottleCount FLRFMRKNGTJG $actualEmptyGallonStock $dddd FOC $foc $emptyDamage');
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage);
-
+          actualEmptyGallonStock +   (returnBottleCount - emptyDamage) + foc +dddd;
+      print('$updatedEmptyStock kJRKEKRFERB ');
       // Process all products from bills in single loop
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};

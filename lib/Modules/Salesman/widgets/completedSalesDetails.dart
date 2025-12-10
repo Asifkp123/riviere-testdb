@@ -1646,9 +1646,21 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                         int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
                         balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
 
-                        final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
-                          dsrBottles: balanceDsr,
+
+                        final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
+                          staffRouteId.first,
+                          fetchedCustomerDetails.customerId,
                         );
+
+                        int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
+
+
+                        balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+
+                        final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                          dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
+                        );
+
 
                         salesExecutivePro.clearQrControllers();
                         salesExecutivePro.checkStockAvailable(staffRouteId.first);
