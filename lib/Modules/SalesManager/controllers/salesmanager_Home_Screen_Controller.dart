@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -2997,11 +2998,95 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<DiscountPriceModel> discountPriceDataList = [];
 
-  Future<void> fetchDiscountPrice(
-      String status, DateTime startDate, DateTime endDate) async {
+  // Future<void> fetchDiscountPrice(
+  //     String status, DateTime startDate, DateTime endDate)
+  // async {
+  //   try {
+  //     // Clear existing data
+  //     discountPriceDataList.clear();
+  //
+  //     double regionWaterPrice = 0.0;
+  //     try {
+  //       final prefs = await SharedPreferences.getInstance();
+  //       String? regionName = prefs.getString('region');
+  //
+  //       if (regionName != null) {
+  //         DocumentSnapshot regionPriceDoc = await db
+  //             .collection("FIVE_GALLON_BOTTLE")
+  //             .doc(regionName)
+  //             .get();
+  //
+  //         if (regionPriceDoc.exists) {
+  //           Map? data = regionPriceDoc.data() as Map?;
+  //           regionWaterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
+  //         }
+  //       }
+  //     } catch (e) {
+  //       print("Error fetching region price: $e");
+  //     }
+  //
+  //     final collectionRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS");
+  //
+  //     String dateField;
+  //     if (status == "PENDING") {
+  //       dateField = "ADDED_BY_DATE";
+  //     } else if (status == "APPROVED") {
+  //       dateField = "APPROVED_DATE";
+  //     } else {
+  //       dateField = "REJECTED_DATE";
+  //     }
+  //
+  //     // Perform Firestore query
+  //     final discountQuery = await collectionRef
+  //         .where("APPROVAL_STATUS", isEqualTo: status)
+  //         .where(dateField, isGreaterThanOrEqualTo: startDate)
+  //         .where(dateField, isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     // discountPriceDataList = discountQuery.docs
+  //     //     .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+  //     //     .toList();
+  //
+  //      discountPriceDataList = discountQuery.docs
+  //         .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+  //         .where((item) {
+  //       double itemPrice = item.customerPrice ?? 0.0;
+  //       return itemPrice < regionWaterPrice;
+  //     }).toList();
+  //
+  //     print("discountPriceDataList ${discountPriceDataList.length}");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ Error fetching discount price data: $e");
+  //   }
+  // }
+  StreamSubscription? _discountPriceSubscription;
+
+  Future<void> fetchDiscountPrice(String status, DateTime startDate, DateTime endDate)
+  async {
     try {
-      // Clear existing data
+
       discountPriceDataList.clear();
+
+      double regionWaterPrice = 0.0;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        String? regionName = prefs.getString('region');
+
+        if (regionName != null) {
+          DocumentSnapshot regionPriceDoc = await db
+              .collection("FIVE_GALLON_BOTTLE")
+              .doc(regionName)
+              .get();
+
+          if (regionPriceDoc.exists) {
+            Map? data = regionPriceDoc.data() as Map?;
+            regionWaterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
+          }
+        }
+      } catch (e) {
+        print("Error fetching region price: $e");
+      }
 
       final collectionRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS");
 
@@ -3014,7 +3099,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         dateField = "REJECTED_DATE";
       }
 
-      // Perform Firestore query
       final discountQuery = await collectionRef
           .where("APPROVAL_STATUS", isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startDate)
@@ -3023,14 +3107,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       discountPriceDataList = discountQuery.docs
           .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+          .where((item) {
+        double itemPrice = item.customerPrice ?? 0.0;
+        return itemPrice < regionWaterPrice;
+      })
           .toList();
+
       print("discountPriceDataList ${discountPriceDataList.length}");
       notifyListeners();
+
+      _discountPriceSubscription?.cancel();
+      _discountPriceSubscription = collectionRef
+          .where("APPROVAL_STATUS", isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .snapshots()
+          .listen((querySnapshot) {
+        discountPriceDataList = querySnapshot.docs
+            .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+            .where((item) {
+          double itemPrice = item.customerPrice ?? 0.0;
+          return itemPrice < regionWaterPrice;
+        })
+            .toList();
+        notifyListeners();
+      });
+
     } catch (e) {
       print("❌ Error fetching discount price data: $e");
     }
   }
-
+  void dispose() {
+    _discountPriceSubscription?.cancel();
+    super.dispose();
+  }
   approveDiscountPrice(
     String discountPrice,
     String itemId,
@@ -3050,7 +3160,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "APPROVED_DATE": FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
     db.collection("ENQUIRIES").doc(itemId).set(
-        {"CUSTOMER_PRICE": price, "APPROVED_PRICE": price},
+        {"CUSTOMER_PRICE": price, "APPROVED_PRICE": price,"PRICE_CHANGE_STATUS": "APPROVED",},
         SetOptions(merge: true));
 
     notifyListeners();
@@ -3072,7 +3182,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "REJECTED_BY_ID": userId,
       "REJECTED_DATE": FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
-
+    db.collection("ENQUIRIES").doc(itemId).set(
+      {
+        "PRICE_CHANGE_STATUS": "REJECTED",
+      },
+      SetOptions(merge: true),
+    );
     notifyListeners();
   }
 

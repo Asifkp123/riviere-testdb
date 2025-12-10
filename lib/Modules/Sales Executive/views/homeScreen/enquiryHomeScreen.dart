@@ -57,6 +57,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                   onTap: ()=>runOnce(() {
+                    provider.fetchWaterPriceByRegion();
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.setFollowupNotRequired(false);
@@ -68,6 +69,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
+
+                          print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
                             userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
                         }else{
