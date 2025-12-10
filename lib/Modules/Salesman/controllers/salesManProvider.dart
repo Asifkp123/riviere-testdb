@@ -540,6 +540,7 @@ class SalesManProvider extends ChangeNotifier {
   cancelCustomerOrder(CustomerDetailsModel customerData, String fromWhere,
       String phoneOrderId) async {
     print(fromWhere);
+    print("fromWhere111111");
     final prefs = await SharedPreferences.getInstance();
     String? route = prefs.getString('route');
     String? section = prefs.getString('section');
@@ -563,6 +564,8 @@ class SalesManProvider extends ChangeNotifier {
       'ROOM_NUMBER': customerData.roomNumber,
       'ROUTE': customerData.route,
       'CANCELLATION_TYPE': cancellationTye,
+      'RESPONSE_STATUS':"PENDING",
+
       'REASON': selectedCancelReason,
       'ADDED_BY_NAME': userData["userName"] ?? "",
       'ADDED_BY_ID': userData["userId"] ?? "",
@@ -610,6 +613,8 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["STATUS"] = "CANCELLED";
     cancelMap["PHONE_ORDER_STATUS"] = "CANCELLED";
     cancelMap["CANCELLATION_TYPE"] = cancellationTye;
+    cancelMap["RESPONSE_STATUS"]="PENDING";
+
 
     ///
     phoneOrderMap["CANCELLED_BY_ID"] = userData["userId"] ?? "";
@@ -632,6 +637,7 @@ class SalesManProvider extends ChangeNotifier {
       phoneOrderMap["REASON"] = unAvailableReason;
     }
     cancelMap["DELIVERY_STATUS"] = "PENDING";
+
     cancelMap["DSR_BOTTLES"] = customerData.dsrBottles;
     cancelMap["REQUIRED_BOTTLES"] = customerData.dsrBottles;
     cancelMap["CUSTOMER_PRICE"] = customerData.customerPrice;
