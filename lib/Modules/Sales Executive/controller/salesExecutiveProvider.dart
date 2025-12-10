@@ -17733,6 +17733,137 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
 
 
+
+  /// damage stock checking ...........
+  Future<bool> validateDamageStockBeforeSubmit(
+      BuildContext context,
+      String staffId,
+      int totalFilledCount,
+      int totalEmptyCount,
+      )
+  async {
+    try {
+      List<Map<String, dynamic>> stockErrors = [];
+
+      DocumentSnapshot staffStockDoc = await db
+          .collection("STOCKS")
+          .doc(staffId)
+          .get();
+
+      if (!staffStockDoc.exists) {
+        return true;
+      }
+
+      Map<String, dynamic>? staffStockData =
+      staffStockDoc.data() as Map<String, dynamic>?;
+
+      if (totalFilledCount > 0) {
+        int availableFilledStock =
+            staffStockData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+
+        if (totalFilledCount > availableFilledStock) {
+          stockErrors.add({
+            'name': 'Filled 5 Gallon Bottle',
+            'available': availableFilledStock,
+            'entered': totalFilledCount,
+            'shortage': totalFilledCount - availableFilledStock,
+          });
+        }
+      }
+
+      if (totalEmptyCount > 0) {
+        int availableEmptyStock =
+            staffStockData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+
+        if (totalEmptyCount > availableEmptyStock) {
+          stockErrors.add({
+            'name': 'Empty 5 Gallon Bottle',
+            'available': availableEmptyStock,
+            'entered': totalEmptyCount,
+            'shortage': totalEmptyCount - availableEmptyStock,
+          });
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      print("Error in validateDamageStockBeforeSubmit: $e");
+      return true;
+    }
+  }
+
+  /// fetch bottle price ,,,,,,,
+  double regionWaterPrice = 0.0;
+  Future<void> fetchWaterPriceByRegion() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? regionName = prefs.getString('region');
+      DocumentSnapshot regionPriceDoc = await db
+          .collection("FIVE_GALLON_BOTTLE")
+          .doc(regionName)
+          .get();
+
+      if (regionPriceDoc.exists) {
+        Map<String, dynamic>? data = regionPriceDoc.data() as Map<String, dynamic>?;
+
+        double waterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
+        regionWaterPrice = waterPrice;
+        enquiryCustomerWaterPriceCt.text = waterPrice.toString();
+        notifyListeners();
+      } else {
+        enquiryCustomerWaterPriceCt.clear();
+      }
+    } catch (e) {
+      print("Error fetching water price: $e");
+      enquiryCustomerWaterPriceCt.clear();
+    }
+  }
+  bool isPriceValid() {
+    double enteredPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
+    return enteredPrice >= regionWaterPrice;
+  }
+
+
+  String _previousPrice = "";
+
+  void checkAndResetPrice(BuildContext context, String currentValue) {
+    if (currentValue.isNotEmpty) {
+      double? enteredPrice = double.tryParse(currentValue);
+      double? prevPrice = double.tryParse(_previousPrice);
+
+      if (enteredPrice != null &&
+          regionWaterPrice > 0 &&
+          enteredPrice > regionWaterPrice &&
+          (prevPrice == null || enteredPrice > prevPrice)) {
+
+        enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
+        enquiryCustomerWaterPriceCt.selection = TextSelection.fromPosition(
+          TextPosition(offset: enquiryCustomerWaterPriceCt.text.length),
+        );
+
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Price automatically set to region price: $regionWaterPrice AED\n'
+                  'Price cannot be less than ${regionWaterPrice} AED',
+            ),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+
+
+    _previousPrice = enquiryCustomerWaterPriceCt.text;
+  }
 }
 
 

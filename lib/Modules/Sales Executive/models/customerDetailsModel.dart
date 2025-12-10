@@ -78,6 +78,7 @@ class CustomerDetailsModel {
   final String? customerTaxCategory;
     final String? poNumber;
   double totalVatAmount;
+  final String? priceChangeStatus;
 
 
   // final String? section;
@@ -157,6 +158,8 @@ class CustomerDetailsModel {
     this.customerTaxCategory,
      this.poNumber,
      required this.totalVatAmount,
+    this.priceChangeStatus,
+
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -381,6 +384,7 @@ class CustomerDetailsModel {
      String? poNumber,
     String? customerTaxCategory,
     double? totalVatAmount,
+    String? priceChangeStatus,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -459,7 +463,8 @@ class CustomerDetailsModel {
         enableDndStatus: enableDndStatus ?? this.enableDndStatus,
       poNumber: poNumber??this.poNumber,
       customerTaxCategory: customerTaxCategory ?? this.customerTaxCategory,
-      totalVatAmount: totalVatAmount??this.totalVatAmount
+      totalVatAmount: totalVatAmount??this.totalVatAmount,
+      priceChangeStatus: priceChangeStatus ?? this.priceChangeStatus,
     );
   }
 
@@ -807,6 +812,7 @@ class CustomerDetailsModel {
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'] ?? 'INCLUDING',
       poNumber: map['PO_NUMBER']??'-',
         totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
+      priceChangeStatus: map['PRICE_CHANGE_STATUS'] ?? '',
 
     );
   }
