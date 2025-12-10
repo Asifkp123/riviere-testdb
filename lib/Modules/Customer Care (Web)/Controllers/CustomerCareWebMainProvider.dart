@@ -3666,6 +3666,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
+        map["EXISTING_CUSTOMER"] = "YES";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
