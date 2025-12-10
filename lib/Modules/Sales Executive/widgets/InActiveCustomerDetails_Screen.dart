@@ -447,6 +447,21 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                           sizedBoxHT5,
                           Text_Widget(
                               text: data!.previousSupplier, fontSize: font14),
+                          if(data!.classification=="Watchman")
+                            Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Total FOC Bottles",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text:data!.focBottlesCount.toString(),
+                                  fontSize: font14),
+                            ],
+                          ),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Remark",
