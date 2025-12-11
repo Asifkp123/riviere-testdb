@@ -1252,15 +1252,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
         child: Visibility(visible: fromWhere!='BRANCH_MANAGER',
           child: Consumer2<SalesExecutiveProvider,SalesManProvider>(
             builder: (context223,provider,salesManPro,child) {
-              bool showPriceWarning = customerData.customerPrice < provider.regionWaterPrice;
-              bool isRejectedOrEmpty = customerData.priceChangeStatus == "REJECTED" ||
-                  customerData.priceChangeStatus == null ||
-                  customerData.priceChangeStatus!.isEmpty;
+              bool isPriceReduced = customerData.customerPrice < provider.regionWaterPrice;
+              bool isRejectedOrEmpty = (isPriceReduced && customerData.priceChangeStatus != "APPROVED") || customerData.priceChangeStatus == "REJECTED";
 
               // return provider.isNotFollowUp?const SizedBox.shrink():
 
               return provider.isNotFollowUp ? const SizedBox.shrink() :
-              (showPriceWarning
+              (isRejectedOrEmpty
                   // && isRejectedOrEmpty
                   ? Padding(
                 padding: const EdgeInsets.all(16),

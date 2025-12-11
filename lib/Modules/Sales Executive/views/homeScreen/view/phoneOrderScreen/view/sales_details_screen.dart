@@ -635,6 +635,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               salesManPro.fiveGallonList.first.productId,customerData,
                                               context,
                                             );
+                                            salesManPro.setSoldFocCount();
                                             // salesManPro.salesDetailsGrandTotalSum(customerData);
                                           } else {
                                             // ❌ Input exceeds available bottles
@@ -731,10 +732,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                               context,
                                             );
 
+
                                             provider.focSelectedCountCT.selection =
                                                 TextSelection.fromPosition(
                                                   TextPosition(offset: provider.focSelectedCountCT.text.length),
                                                 );
+                                            provider.setSoldFocCount();
                                           },
                                           borderRadius: BorderRadius.circular(15),
                                           child: const CircleAvatar(
@@ -795,6 +798,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 customerData.approvedFocBottles,
                                                 context,
                                               );
+                                              provider.setSoldFocCount();
                                             },
                                             decoration: const InputDecoration(
                                               isDense: true,
@@ -822,6 +826,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 TextSelection.fromPosition(
                                                   TextPosition(offset: provider.focSelectedCountCT.text.length),
                                                 );
+                                            provider.setSoldFocCount();
                                           },
                                           borderRadius: BorderRadius.circular(15),
                                           child: const CircleAvatar(

@@ -551,8 +551,9 @@ class RouteDetailsScreen extends StatelessWidget {
                         title: 'Buildings',
                         onTap: () {
                           final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
-                          managerProvider.getBuildingSettings(routeNumber,today);
-                          callNext( BuildingSettings(), context); });
+                          // managerProvider.getBuildingSettings(routeNumber,today);
+                          managerProvider.setWeekDay(routeNumber,today);
+                          callNext( BuildingSettings(routeNumber: routeNumber,), context); });
                   }
                 ),
                 sizedBoxHT20,
