@@ -609,8 +609,7 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["ADDED_BY_ID"] = userData["userId"] ?? "";
     cancelMap["ADDED_BY_NAME"] = userData["userName"] ?? "";
     cancelMap["ADDED_BY_PHONE"] = userData["phoneNumber"] ?? "";
-    cancelMap["ADDED_BY_DESIGNATION"] =
-        (userData["job_role"] ?? "").toUpperCase();
+    cancelMap["ADDED_BY_DESIGNATION"] = (userData["job_role"] ?? "").toUpperCase();
     cancelMap["STATUS"] = "CANCELLED";
     cancelMap["PHONE_ORDER_STATUS"] = "CANCELLED";
     cancelMap["CANCELLATION_TYPE"] = cancellationTye;
