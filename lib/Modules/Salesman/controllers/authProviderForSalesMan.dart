@@ -393,7 +393,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
     staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
     final staffSection = map["SECTION"] ?? "";
-
+print(map["SECTION"]);
+print(map["STAFF_ID"]);
+print("SECTION111111111");
     if (map.containsKey('STAFF_ROUTE')) {
       final staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
       if (staffRouteList.isNotEmpty) {
@@ -449,6 +451,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
     salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
+    salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
 

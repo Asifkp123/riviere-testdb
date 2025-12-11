@@ -144,11 +144,20 @@ class CustomerUnavailableWidget extends StatelessWidget {
               _divider(height, width),
               _buildRadioRow(
                 context,
+                "Shift location",
+                "Shift location",
+                height,
+                width,
+              ),
+              _divider(height, width),
+              _buildRadioRow(
+                context,
                 "Other Reason",
                 'Other Reason',
                 height,
                 width,
               ),
+
               _divider(height, width),
             ],
           ),
