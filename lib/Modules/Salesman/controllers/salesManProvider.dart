@@ -8954,13 +8954,10 @@ print("here reached");
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount);
-      final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
-      final dddd = int.tryParse(returnDsrCt.text) ?? 0;
-      print('$returnBottleCount FLRFMRKNGTJG $actualEmptyGallonStock $dddd FOC $foc $emptyDamage');
+
       final int updatedEmptyStock =
-          actualEmptyGallonStock +   (returnBottleCount - emptyDamage) + foc +dddd;
-      print('$updatedEmptyStock kJRKEKRFERB ');
-      // Process all products from bills in single loop
+          actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
+
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};
       int couponPlusCoolerQuantity = 0;
