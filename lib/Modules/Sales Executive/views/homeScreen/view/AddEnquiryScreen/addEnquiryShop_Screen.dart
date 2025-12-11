@@ -818,16 +818,48 @@ class AddEnquiryShop_Screen extends StatelessWidget {
 
                         const SizedBox(width: 20),
 
+                        // Expanded(
+                        //   child: Consumer<SalesExecutiveProvider>(
+                        //     builder: (context, value5, child) {
+                        //       return TextFormField2_Widget(
+                        //         inputFormatters: [
+                        //           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))],
+                        //         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        //         controller: value5.enquiryCustomerWaterPriceCt,
+                        //         showMandatoryIcon: true,
+                        //         title: "Bottle Price (AED)",
+                        //         validator: (value) {
+                        //           if (value == null || value.isEmpty) {
+                        //             return 'Please enter Bottle Price';
+                        //           }
+                        //           double? bottlePrice = double.tryParse(value);
+                        //           if (bottlePrice == null || bottlePrice <= 0) {
+                        //             return 'Please enter a valid price greater than zero';
+                        //           }
+                        //           return null;
+                        //         },
+                        //       );
+                        //     },
+                        //   ),
+                        // ),
                         Expanded(
                           child: Consumer<SalesExecutiveProvider>(
                             builder: (context, value5, child) {
                               return TextFormField2_Widget(
                                 inputFormatters: [
-                                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))],
+                                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))
+                                ],
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 controller: value5.enquiryCustomerWaterPriceCt,
                                 showMandatoryIcon: true,
                                 title: "Bottle Price (AED)",
+                                onChanged: (value) {
+
+                                  Future.delayed(Duration(milliseconds: 50), () {
+                                    value5.checkAndResetPrice(context, value);
+                                  });
+                                  value5.notifyListeners();
+                                },
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Please enter Bottle Price';
@@ -836,6 +868,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   if (bottlePrice == null || bottlePrice <= 0) {
                                     return 'Please enter a valid price greater than zero';
                                   }
+                                  // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
+                                  //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
+                                  // }
                                   return null;
                                 },
                               );
