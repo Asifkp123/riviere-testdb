@@ -1840,7 +1840,8 @@ class SalesManProvider extends ChangeNotifier {
     if (agreements.contains(AgreementType.extra)) {
       if (enteredDsrQty < maxSale - extraQty) {
         if (enteredDsrQty >= activeDsr) {
-          soldFocBottles++;
+          setSoldFocCount();
+          // soldFocBottles++;
         } else {
           dsrSaleCount++;
         }
@@ -1859,8 +1860,10 @@ class SalesManProvider extends ChangeNotifier {
 
     } else if (agreements.isEmpty) {
       if (totalSold < maxSale && totalSold < stockCount) {
+        print('$dsrSaleCount $activeDsr JFNRJFRNJFRF ');
         if (dsrSaleCount == activeDsr) {
-          soldFocBottles++;
+          setSoldFocCount();
+          // soldFocBottles++;
           dsrReturnCount++;
         } else {
           dsrSaleCount++;
@@ -1868,12 +1871,18 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
     }
-
+    print('$soldFocBottles UUUIIDIDIDIB ');
     // 🔹 Update return field and UI
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
     salesDetailsGrandTotalSum(customerData);
+  }
+
+  void setSoldFocCount(){
+    final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
+    soldFocBottles=foc;
+    notifyListeners();
   }
 
   void setFocSelectedCount(int count,int approvedFocBottles, BuildContext context) {
@@ -2001,13 +2010,15 @@ class SalesManProvider extends ChangeNotifier {
     if (extraQty != 0) {
       if (dsrSaleCount + soldFocBottles > extraQty) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          // soldFocBottles--;
+          setSoldFocCount();
         } else {
           dsrSaleCount--;
         }
       } else if (dsrSaleCount + soldFocBottles > 0) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          setSoldFocCount();
+          // soldFocBottles--;
         } else {
           dsrSaleCount--;
         }
@@ -2015,7 +2026,8 @@ class SalesManProvider extends ChangeNotifier {
     } else {
       if (dsrSaleCount + soldFocBottles > 0) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          setSoldFocCount();
+          // soldFocBottles--;
         } else {
           dsrSaleCount--;
         }
@@ -8954,13 +8966,10 @@ print("here reached");
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount);
-      final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
-      final dddd = int.tryParse(returnDsrCt.text) ?? 0;
-      print('$returnBottleCount FLRFMRKNGTJG $actualEmptyGallonStock $dddd FOC $foc $emptyDamage');
+
       final int updatedEmptyStock =
-          actualEmptyGallonStock +   (returnBottleCount - emptyDamage) + foc +dddd;
-      print('$updatedEmptyStock kJRKEKRFERB ');
-      // Process all products from bills in single loop
+          actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
+
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};
       int couponPlusCoolerQuantity = 0;

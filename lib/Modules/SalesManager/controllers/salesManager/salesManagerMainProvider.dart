@@ -7007,6 +7007,25 @@ bool isDeliveryLoading = false;
  /// Building Settings......
 
 
+
+  String? selectedWeekDay;
+
+  final List<String> weekdays = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+  void setWeekDay(String routeNo,String? value) {
+    selectedWeekDay = value;
+    getBuildingSettings(routeNo,value!);
+    notifyListeners();
+  }
+
   List<CustomerModel> buildingSettingsList = [];
   bool isLoadingForBuildingSettings = false;
   setLoadingForBuildingSettings(bool value) {
@@ -7014,16 +7033,147 @@ bool isDeliveryLoading = false;
     notifyListeners();
   }
 
+//   Future<void> getBuildingSettings(String routeNumber, String deliveryDay) async {
+//     setLoadingForBuildingSettings(true);
+//     try {
+//       final prefs = await SharedPreferences.getInstance();
+//       final regionId = prefs.getString('regionId') ?? '';
+//
+//       if (regionId.isEmpty) {
+//         throw StateError('Region ID is empty'); // handled by catch/finally
+//       }
+//
+//       final buildingsSnapshot = await db
+//           .collection('CUSTOMERS')
+//           .where('REGION_ID', isEqualTo: regionId)
+//           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+//           .where('DELIVERY_DAY', isEqualTo: deliveryDay)
+//           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+//           .get();
+//
+//       // Group by buildingId
+//       final Map<String, List<CustomerModel>> buildingGroupMap = {};
+//       if(buildingsSnapshot.docs.isEmpty){
+//   buildingSettingsList=[];
+//   return;
+// }
+//       for (final doc in buildingsSnapshot.docs) {
+//         try {
+//           final data = doc.data();
+//           final customer = CustomerModel.fromJson(data);
+//           final buildingId = (customer.buildingId ?? '').trim();
+//           if (buildingId.isEmpty) continue;
+//
+//           (buildingGroupMap[buildingId] ??= []).add(customer);
+//         } catch (e) {
+//           // log but don't break the whole fetch
+//           debugPrint('Skipping malformed customer doc ${doc.id}: $e');
+//         }
+//       }
+//
+//       // One row per building with summed dsrBottles
+//       buildingSettingsList = buildingGroupMap.entries.map((entry) {
+//         final customers = entry.value;
+//         final first = customers.first;
+//
+//         final totalBuildingBottles = customers.fold<int>(
+//           0, (total, c) => total + (c.dsrBottles ?? 0),);
+//
+//         // Otherwise, rebuild an instance (as you did earlier):
+//         return CustomerModel(
+//           addedAdminType: first.addedAdminType,
+//           customerPhoneNumbers: first.customerPhoneNumbers,
+//           addedByDate: first.addedByDate,
+//           addedByDateMillis: first.addedByDateMillis,
+//           addedById: first.addedById,
+//           addedByName: first.addedByName,
+//           addedByPhone: first.addedByPhone,
+//           addedDate: first.addedDate,
+//           bachelor: first.bachelor,
+//           buildingId: first.buildingId,
+//           buildingLocation: first.buildingLocation,
+//           buildingName: first.buildingName,
+//           buildingNameSearch: first.buildingNameSearch,
+//           buildingNumber: first.buildingNumber,
+//           coupons: first.coupons,
+//           couponAmount: first.couponAmount,
+//           couponCount: first.couponCount,
+//           couponPurchased: first.couponPurchased,
+//           currentPrize: first.currentPrize,
+//           currentSupplier: first.currentSupplier,
+//           currentWeeklyConsumption: first.currentWeeklyConsumption,
+//           customerCategory: first.customerCategory,
+//           customerId: first.customerId,
+//           customerName: first.customerName,
+//           customerPhone: first.customerPhone,
+//           customerPrice: first.customerPrice,
+//           customerStatus: first.customerStatus,
+//           deliveryDay: first.deliveryDay,
+//           dndStatus: first.dndStatus,
+//           dsrBottles: totalBuildingBottles, // <-- summed total per building
+//           emailId: first.emailId,
+//           enquiryDate: first.enquiryDate,
+//           enquiryId: first.enquiryId,
+//           enquiryStatus: first.enquiryStatus,
+//           existingCustomer: first.existingCustomer,
+//           fiveGallonBottle: first.fiveGallonBottle,
+//           floor: first.floor,
+//           followUpDate: first.followUpDate,
+//           followUpDateMillis: first.followUpDateMillis,
+//           landMark: first.landMark,
+//           latitude: first.latitude,
+//           location: first.location,
+//           longitude: first.longitude,
+//           mainRoad: first.mainRoad,
+//           nameSearch: first.nameSearch,
+//           numberOfDispenser: first.numberOfDispenser,
+//           paymentType: first.paymentType,
+//           products: first.products,
+//           recentlyAdded: first.recentlyAdded,
+//           region: first.region,
+//           regionId: first.regionId,
+//           remarks: first.remarks,
+//           requiredBottles: first.requiredBottles,
+//           roomNumber: first.roomNumber,
+//           routeNumber: first.routeNumber,
+//           saleDate: first.saleDate,
+//           saleDateMilli: first.saleDateMilli,
+//           sameAsMobile: first.sameAsMobile,
+//           streetName: first.streetName,
+//           totalAmount: first.totalAmount,
+//           whatsappNumber: first.whatsappNumber,
+//           section: first.section,
+//         );
+//       }).toList();
+//
+//     } on FirebaseException catch (e) {
+//       // Helpful diagnostics (e.g., missing composite index)
+//       debugPrint('Firebase error (${e.code}): ${e.message}');
+//     } catch (e, st) {
+//       debugPrint('getBuildingSettings error: $e\n$st');
+//     } finally {
+//       // ALWAYS reset loading & notify, even on early returns/errors
+//       setLoadingForBuildingSettings(false);
+//       notifyListeners();
+//     }
+//   }
+
+
+  Map<String, int> buildingOrderMap = {};
+
+
   Future<void> getBuildingSettings(String routeNumber, String deliveryDay) async {
     setLoadingForBuildingSettings(true);
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('regionId') ?? '';
 
       if (regionId.isEmpty) {
-        throw StateError('Region ID is empty'); // handled by catch/finally
+        throw StateError('Region ID is empty');
       }
 
+      // -------------------- FETCH CUSTOMERS --------------------
       final buildingsSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
@@ -7032,35 +7182,36 @@ bool isDeliveryLoading = false;
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
-      // Group by buildingId
+      if (buildingsSnapshot.docs.isEmpty) {
+        buildingSettingsList = [];
+        return;
+      }
+
+      // -------------------- GROUP BY BUILDING --------------------
       final Map<String, List<CustomerModel>> buildingGroupMap = {};
-      if(buildingsSnapshot.docs.isEmpty){
-  buildingSettingsList=[];
-  return;
-}
+
       for (final doc in buildingsSnapshot.docs) {
         try {
-          final data = doc.data();
-          final customer = CustomerModel.fromJson(data);
+          final customer = CustomerModel.fromJson(doc.data());
           final buildingId = (customer.buildingId ?? '').trim();
           if (buildingId.isEmpty) continue;
 
           (buildingGroupMap[buildingId] ??= []).add(customer);
         } catch (e) {
-          // log but don't break the whole fetch
           debugPrint('Skipping malformed customer doc ${doc.id}: $e');
         }
       }
 
-      // One row per building with summed dsrBottles
+      // -------------------- BUILD ONE ROW PER BUILDING --------------------
       buildingSettingsList = buildingGroupMap.entries.map((entry) {
         final customers = entry.value;
         final first = customers.first;
 
         final totalBuildingBottles = customers.fold<int>(
-          0, (total, c) => total + (c.dsrBottles ?? 0),);
+          0,
+              (total, c) => total + (c.dsrBottles ?? 0),
+        );
 
-        // Otherwise, rebuild an instance (as you did earlier):
         return CustomerModel(
           addedAdminType: first.addedAdminType,
           customerPhoneNumbers: first.customerPhoneNumbers,
@@ -7091,7 +7242,7 @@ bool isDeliveryLoading = false;
           customerStatus: first.customerStatus,
           deliveryDay: first.deliveryDay,
           dndStatus: first.dndStatus,
-          dsrBottles: totalBuildingBottles, // <-- summed total per building
+          dsrBottles: totalBuildingBottles,
           emailId: first.emailId,
           enquiryDate: first.enquiryDate,
           enquiryId: first.enquiryId,
@@ -7127,17 +7278,115 @@ bool isDeliveryLoading = false;
         );
       }).toList();
 
+      final orderField = getOrderFieldFromDay(deliveryDay);
+
+      final buildingsSnap = await db.collection("BUILDINGS").where('ROUTE_NUMBER', isEqualTo: routeNumber).get();
+
+      buildingOrderMap.clear();
+
+      for (final doc in buildingsSnap.docs) {
+        final data = doc.data();
+
+        final String buildingId =
+        (data["BUILDING_ID"] ?? "").toString().trim();
+
+        final dynamic rawValue = data[orderField];
+
+        int orderNo = 0;
+
+        if (rawValue != null) {
+          if (rawValue is int) {
+            orderNo = rawValue;
+          } else if (rawValue is String) {
+            orderNo = int.tryParse(rawValue) ?? 0;
+          }
+        }
+
+        if (buildingId.isNotEmpty) {
+          buildingOrderMap[buildingId] = orderNo;
+        }
+
+      }
+
+
+      buildingSettingsList.sort((a, b) {
+        final int orderA = buildingOrderMap[a.buildingId] ?? 0;
+        final int orderB = buildingOrderMap[b.buildingId] ?? 0;
+
+        if (orderA == 0 && orderB == 0) return 0;
+
+        if (orderA == 0) return 1;
+
+        if (orderB == 0) return -1;
+        return orderA.compareTo(orderB);
+      });
+
+
     } on FirebaseException catch (e) {
-      // Helpful diagnostics (e.g., missing composite index)
       debugPrint('Firebase error (${e.code}): ${e.message}');
     } catch (e, st) {
       debugPrint('getBuildingSettings error: $e\n$st');
     } finally {
-      // ALWAYS reset loading & notify, even on early returns/errors
       setLoadingForBuildingSettings(false);
       notifyListeners();
     }
   }
+
+
+
+  String getOrderFieldFromDay(String day) {
+    print(day);
+    switch (day.toLowerCase()) {
+      case "monday":
+        return "MONDAY_ORDER_NUMBER";
+      case "tuesday":
+        return "TUESDAY_ORDER_NUMBER";
+      case "wednesday":
+        return "WEDNESDAY_ORDER_NUMBER";
+      case "thursday":
+        return "THURSDAY_ORDER_NUMBER";
+      case "friday":
+        return "FRIDAY_ORDER_NUMBER";
+      case "saturday":
+        return "SATURDAY_ORDER_NUMBER";
+      case "sunday":
+        return "SUNDAY_ORDER_NUMBER";
+      default:
+        return "MONDAY_ORDER_NUMBER";
+    }
+  }
+
+  TextEditingController orderController = TextEditingController();
+
+  Future<void> updateBuildingOrderNumber(
+      String buildingId,
+      int newOrder,
+      String routeNumber,
+      ) async {
+    if (selectedWeekDay == null || selectedWeekDay!.isEmpty) return;
+
+    final orderField = getOrderFieldFromDay(selectedWeekDay!);
+
+    try {
+      print(buildingId);
+      print(routeNumber);
+      print(newOrder);
+      print(orderField);
+      print("dfhbhjvbdjvhb");
+      await db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .set({
+        orderField: newOrder,
+      }, SetOptions(merge: true));
+
+       getBuildingSettings(routeNumber, selectedWeekDay!);
+
+    } catch (e) {
+      debugPrint("updateBuildingOrderNumber error: $e");
+    }
+  }
+
 
 
   // Future<void> getBuildingSettings(String routeNumber) async {
