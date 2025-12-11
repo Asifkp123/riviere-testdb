@@ -17153,6 +17153,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   List<CancelDeliveryModel>cancelledDeliveriesList=[];
   int cancelledDeliveriesCount=0;
   fetchDeliveriesCount(String regionId,String status) async {
+    print(status);
+    print("status111");
     final prefs = await SharedPreferences.getInstance();
     List<String> routeNumber = prefs.getStringList('routeString')??[];
     cancelledDeliveriesCount=0;

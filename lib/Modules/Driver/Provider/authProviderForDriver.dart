@@ -605,6 +605,7 @@ class AuthProviderForDriver with ChangeNotifier {
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchLocationRouteWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsFloorsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchCoupons(driverRegionId,);

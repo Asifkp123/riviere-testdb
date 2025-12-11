@@ -823,7 +823,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1757319805607");
+                      // clearStockById("Route1757319805607");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -833,7 +833,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      // deleteCustomersWhereKottappadi();
+                      deleteCustomersWhereKottappadi();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -906,6 +906,35 @@ class _LoopScreenState extends State<LoopScreen> {
 
                     },
                     child: const Text(' Import Coupons ',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.amber)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1757319805607");
+                      // saveFullSettlementLoop();
+                      // addFiveCustomersOnly();
+                      // clearStockById("");
+                      // clearStockById("1752644562358");
+                      // deleteProduct("1752650742112");
+                      // deleteUnwantedRoutes();
+                      // deleteBillsByRoute("9048");
+                      // deleteAllTransfersDirect("1739871736669000");
+                      // addRegionForAllProducts("Al Test Region");
+                      deleteCustomersWhereKottappadi();
+                    },
+                    child: const Text('Delete loop customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
