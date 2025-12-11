@@ -459,6 +459,7 @@ print("SECTION111111111");
     ]);
 
     salesExecutiveProvider.fetchDeliveryDays();
+    salesExecutiveProvider.fetchWaterPriceByRegion();
     salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
