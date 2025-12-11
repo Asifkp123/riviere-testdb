@@ -1855,120 +1855,126 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         from == 'EDIT'
                             ? const SizedBox.shrink()
                             : Expanded(
-                                child: PrimaryButton_Widget(
-                                  text: 'Continue',
-                                  onPressed: () async {
-                                    if (formKey.currentState!.validate()) {
-                                      value3.continueEnquiryOff();
-                                      print("entered to se    .. ");
+                          child: Consumer<SalesExecutiveProvider>(
+                              builder: (ctx, provider, child) {
+                                bool showContinueButton = provider.isPriceValid();
+                                return  showContinueButton
+                                    ? PrimaryButton_Widget(
+                                      text: 'Continue',
+                                      onPressed: () async {
+                                        if (formKey.currentState!.validate()) {
+                                          value3.continueEnquiryOff();
+                                          print("entered to se    .. ");
 
-                                      value3.clearSalesDetailsControllers(
-                                          context);
-                                      salesmanPro.notifySubmitButton(false);
-                                      salesmanPro.dismissCouponToggle();
-                                      if (loginUserType == "SALESMAN") {
-                                        if (value3.selectedCustomerCategory
-                                            .isNotEmpty) {
-                                          final prefs = await SharedPreferences
-                                              .getInstance();
-                                          List<String>? staffRouteId =
-                                              prefs.getStringList('routeId');
-                                          value3.checkStockAvailable(
-                                              staffRouteId!.first);
-                                          String key;
-                                          String customerId;
-                                          if (fromWhere == "NEW") {
-                                            key =
-                                                "EN${DateTime.now().millisecondsSinceEpoch}";
-                                            customerId =
-                                                "CT${DateTime.now().millisecondsSinceEpoch}";
-                                          } else {
-                                            key = enquiryId;
-                                            String newCode = enquiryId
-                                                .replaceFirst("EN", "");
-                                            customerId = "CT$newCode";
-                                          }
-                                          value3.clearCouponQRVariables();
-                                          callNext(
-                                              SalesDetailsScreen_AddEnquirySE(
-                                                docId: key,
-                                                userId: userId,
-                                                userName: userName,
-                                                userPhone: userPhone,
-                                                region: region,
-                                                regionId: regionId,
-                                                route: value3.selectedRoute,
-                                                fromWhere: fromWhere,
-                                                loginUserType: loginUserType,
-                                                customerId: customerId,
-                                                fromAddedEnquiry: '',
-                                                taskId: taskId,
-                                                customerTaxCategory:value3.customerVatType ,
-                                              ),
+                                          value3.clearSalesDetailsControllers(
                                               context);
-                                        } else {
-                                          showSnackbar(context,
-                                              "Please select customer category");
-                                        }
-                                      } else {
-                                        if (value3.selectedRoute.isNotEmpty) {
-                                          if (value3.selectedCustomerCategory
-                                              .isNotEmpty) {
-                                            value3.checkStockAvailable(userId);
-                                            String key;
-                                            String customerId;
-                                            if (fromWhere == "NEW") {
-                                              key =
-                                                  "EN${DateTime.now().millisecondsSinceEpoch}";
-                                              customerId =
-                                                  "CT${DateTime.now().millisecondsSinceEpoch}";
+                                          salesmanPro.notifySubmitButton(false);
+                                          salesmanPro.dismissCouponToggle();
+                                          if (loginUserType == "SALESMAN") {
+                                            if (value3.selectedCustomerCategory
+                                                .isNotEmpty) {
+                                              final prefs = await SharedPreferences
+                                                  .getInstance();
+                                              List<String>? staffRouteId =
+                                                  prefs.getStringList('routeId');
+                                              value3.checkStockAvailable(
+                                                  staffRouteId!.first);
+                                              String key;
+                                              String customerId;
+                                              if (fromWhere == "NEW") {
+                                                key =
+                                                    "EN${DateTime.now().millisecondsSinceEpoch}";
+                                                customerId =
+                                                    "CT${DateTime.now().millisecondsSinceEpoch}";
+                                              } else {
+                                                key = enquiryId;
+                                                String newCode = enquiryId
+                                                    .replaceFirst("EN", "");
+                                                customerId = "CT$newCode";
+                                              }
+                                              value3.clearCouponQRVariables();
+                                              callNext(
+                                                  SalesDetailsScreen_AddEnquirySE(
+                                                    docId: key,
+                                                    userId: userId,
+                                                    userName: userName,
+                                                    userPhone: userPhone,
+                                                    region: region,
+                                                    regionId: regionId,
+                                                    route: value3.selectedRoute,
+                                                    fromWhere: fromWhere,
+                                                    loginUserType: loginUserType,
+                                                    customerId: customerId,
+                                                    fromAddedEnquiry: '',
+                                                    taskId: taskId,
+                                                    customerTaxCategory:value3.customerVatType ,
+                                                  ),
+                                                  context);
                                             } else {
-                                              key = enquiryId;
-                                              String newCode = enquiryId
-                                                  .replaceFirst("EN", "");
-                                              customerId = "CT$newCode";
+                                              showSnackbar(context,
+                                                  "Please select customer category");
                                             }
-                                            value3.clearCouponQRVariables();
-                                            callNext(
-                                                SalesDetailsScreen_AddEnquirySE(
-                                                  docId: key,
-                                                  userId: userId,
-                                                  userName: userName,
-                                                  userPhone: userPhone,
-                                                  region: region,
-                                                  regionId: regionId,
-                                                  route: value3.selectedRoute,
-                                                  fromWhere: fromWhere,
-                                                  loginUserType: loginUserType,
-                                                  customerId: customerId,
-                                                  fromAddedEnquiry: '',
-                                                  taskId: taskId,
-                                                  customerTaxCategory:value3.customerVatType ,
-
-                                                ),
-                                                context);
                                           } else {
-                                            showSnackbar(context,
-                                                "Please select customer category");
+                                            if (value3.selectedRoute.isNotEmpty) {
+                                              if (value3.selectedCustomerCategory
+                                                  .isNotEmpty) {
+                                                value3.checkStockAvailable(userId);
+                                                String key;
+                                                String customerId;
+                                                if (fromWhere == "NEW") {
+                                                  key =
+                                                      "EN${DateTime.now().millisecondsSinceEpoch}";
+                                                  customerId =
+                                                      "CT${DateTime.now().millisecondsSinceEpoch}";
+                                                } else {
+                                                  key = enquiryId;
+                                                  String newCode = enquiryId
+                                                      .replaceFirst("EN", "");
+                                                  customerId = "CT$newCode";
+                                                }
+                                                value3.clearCouponQRVariables();
+                                                callNext(
+                                                    SalesDetailsScreen_AddEnquirySE(
+                                                      docId: key,
+                                                      userId: userId,
+                                                      userName: userName,
+                                                      userPhone: userPhone,
+                                                      region: region,
+                                                      regionId: regionId,
+                                                      route: value3.selectedRoute,
+                                                      fromWhere: fromWhere,
+                                                      loginUserType: loginUserType,
+                                                      customerId: customerId,
+                                                      fromAddedEnquiry: '',
+                                                      taskId: taskId,
+                                                      customerTaxCategory:value3.customerVatType ,
+
+                                                    ),
+                                                    context);
+                                              } else {
+                                                showSnackbar(context,
+                                                    "Please select customer category");
+                                              }
+                                            } else {
+                                              showSnackbar(
+                                                  context, "Please select route");
+                                            }
                                           }
                                         } else {
-                                          showSnackbar(
-                                              context, "Please select route");
+                                          // Show snackbar if any field is invalid
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Please fill all required fields'),
+                                              behavior: SnackBarBehavior.floating,
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
                                         }
-                                      }
-                                    } else {
-                                      // Show snackbar if any field is invalid
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                              'Please fill all required fields'),
-                                          behavior: SnackBarBehavior.floating,
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    }
-                                  },
+                                      },
+                                    ):SizedBox();
+                                  }
                                 ),
                               ),
                       ],
