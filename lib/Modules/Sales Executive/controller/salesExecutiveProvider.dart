@@ -705,6 +705,7 @@ double fiveGallonTotalPrize=0;
       String stockId,
       String productId,
       ) async {
+    print('Attempting to decrease deposit quantity...');
     // Prevent concurrent calls (double-tap)
     if (_isDecreasing) return;
     _isDecreasing = true;
@@ -1545,17 +1546,45 @@ fetchCustomerCategory(){
     notifyListeners();
   }
 
+  // bool checkWaterPriceChange() {
+  //   double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
+  //   print('Wtttttttttttttttt');
+  //   if (newPrice == null) return false;
+  //
+  //   bool hasChanged = false;
+  //
+  //   if (newPrice > waterPrice) {
+  //     hasChanged = true;
+  //     print('Water price increased to $newPrice');
+  //   } else if (newPrice < waterPrice) {
+  //     hasChanged = true;
+  //     print('Water price decreased to $newPrice');
+  //   } else {
+  //     hasChanged = false;
+  //     print('Water price unchanged (6.5 AED)');
+  //   }
+  //
+  //   notifyListeners();
+  //   return hasChanged;
+  // }
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
-    print('Wtttttttttttttttt');
+
+    // print('   Text Field Value: "${enquiryCustomerWaterPriceCt.text}"');
+    // print('   Parsed newPrice: $newPrice');
+    // print('   waterPrice variable: $waterPrice');
+    // print('   regionWaterPrice variable: $regionWaterPrice');
+    // print('   Are they equal? ${newPrice == regionWaterPrice }');
+    // print('==========================================');
+
     if (newPrice == null) return false;
 
     bool hasChanged = false;
 
-    if (newPrice > waterPrice) {
+    if (newPrice > regionWaterPrice ) {
       hasChanged = true;
       print('Water price increased to $newPrice');
-    } else if (newPrice < waterPrice) {
+    } else if (newPrice < regionWaterPrice ) {
       hasChanged = true;
       print('Water price decreased to $newPrice');
     } else {
@@ -1566,10 +1595,10 @@ fetchCustomerCategory(){
     notifyListeners();
     return hasChanged;
   }
-
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,)
   async {
+    print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
 
@@ -1728,6 +1757,12 @@ if(addedType=="Continue"){
       enquiryMap["EDITED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
+      double currentPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+
+      if (currentPrice == regionWaterPrice) {
+        enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
+        print("✅ Price changed back to region price - Status set to APPROVED");
+      }
       //// customer details
       // String newCode = docId.replaceFirst("EN", "");
       // key= "CT$newCode";
@@ -1833,6 +1868,7 @@ if(addedType=="Continue"){
     }else{
       bool changed = checkWaterPriceChange();
       if (changed) {
+        print("Water price has been changed — update in data");
         double discountPrice=double.tryParse(enquiryCustomerWaterPriceCt.text)??0;
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId)
             .set({...enquiryMap,"DISCOUNT_PRICE":discountPrice,"APPROVAL_STATUS":'PENDING'},SetOptions(merge: true));
@@ -17153,6 +17189,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   List<CancelDeliveryModel>cancelledDeliveriesList=[];
   int cancelledDeliveriesCount=0;
   fetchDeliveriesCount(String regionId,String status) async {
+    print(status);
+    print("status111");
     final prefs = await SharedPreferences.getInstance();
     List<String> routeNumber = prefs.getStringList('routeString')??[];
     cancelledDeliveriesCount=0;
@@ -17801,8 +17839,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   double regionWaterPrice = 0.0;
   Future<void> fetchWaterPriceByRegion() async {
     try {
+      print("Fetching water price for region...");
       final prefs = await SharedPreferences.getInstance();
       String? regionName = prefs.getString('region');
+      print("Region from prefs: $regionName");
       DocumentSnapshot regionPriceDoc = await db
           .collection("FIVE_GALLON_BOTTLE")
           .doc(regionName)
@@ -17818,6 +17858,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       } else {
         enquiryCustomerWaterPriceCt.clear();
       }
+      print("Fetched water price for region $regionName: $regionWaterPrice");
+      print("Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
       print("Error fetching water price: $e");
       enquiryCustomerWaterPriceCt.clear();

@@ -58,7 +58,6 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(customerData.approvedFocBottles);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -599,7 +598,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: TextFormField(
-                                        controller: salesManPro.returnDsrCt,
+                                        controller: salesManPro.sumOfDsrAndFOC(),
+                                        // controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) async {
@@ -635,6 +635,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               salesManPro.fiveGallonList.first.productId,customerData,
                                               context,
                                             );
+                                            salesManPro.setSoldFocCount();
                                             // salesManPro.salesDetailsGrandTotalSum(customerData);
                                           } else {
                                             // ❌ Input exceeds available bottles
@@ -693,33 +694,182 @@ class SalesDetailsScreen extends StatelessWidget {
 
                         if(customerData.approvedFocBottles>0)
                           Padding(
-                            padding: const EdgeInsets.only(top: 18),
+                            padding: const EdgeInsets.only(top: 15.0),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       CupertinoIcons.tag,
                                       size: 24,
                                       color: black0000,
                                     ),
-                                    sizedBoxWT12,
-                                    Text_Widget(
-                                      text: 'FOC',
-                                      fontSize: font16,
-                                      fontweight: wt600,
+                                    SizedBox(width: 12),
+                                    Text(
+                                      'FOC',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                SizedBox(
-                                    width: width*.15,
-                                    child: Text_Widget(text: '${customerData.approvedFocBottles}',
-                                        fontweight: FontWeight.w500, fontSize: 16)),
+
+                                Consumer<SalesManProvider>(
+                                  builder: (context3, provider, child) {
+                                    return Row(
+                                      children: [
+                                        /// -------------------- MINUS BUTTON --------------------
+                                        InkWell(
+                                          onTap: () async {
+                                            final current = int.tryParse(provider.focSelectedCountCT.text) ?? 0;
+                                            final newValue = current - 1;
+
+                                            provider.setFocSelectedCount(
+                                              newValue,
+                                              customerData.approvedFocBottles,
+                                              context,
+                                            );
+
+
+                                            provider.focSelectedCountCT.selection =
+                                                TextSelection.fromPosition(
+                                                  TextPosition(offset: provider.focSelectedCountCT.text.length),
+                                                );
+                                            provider.setSoldFocCount();
+                                          },
+                                          borderRadius: BorderRadius.circular(15),
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
+                                          ),
+                                        ),
+
+                                        const SizedBox(width: 8),
+
+                                        /// -------------------- TEXT INPUT BOX --------------------
+                                        Container(
+                                          width: 80,
+                                          height: 30,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: Colors.grey.shade300),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.focSelectedCountCT,
+                                            textAlign: TextAlign.center,
+                                            keyboardType: TextInputType.number,
+                                            onChanged: (value) {
+                                              if (value.isEmpty) {
+                                                provider.focSelectedCountCT.text = '0';
+                                                provider.focSelectedCountCT.selection =
+                                                    TextSelection.fromPosition(
+                                                      TextPosition(offset: provider.focSelectedCountCT.text.length),
+                                                    );
+                                                provider.setFocSelectedCount(
+                                                  0,
+                                                  customerData.approvedFocBottles,
+                                                  context,
+                                                );
+                                                return;
+                                              }
+
+                                              final newVal = int.tryParse(value);
+
+                                              if (newVal == null || newVal < 0) {
+                                                provider.focSelectedCountCT.text = '0';
+                                                provider.focSelectedCountCT.selection =
+                                                    TextSelection.fromPosition(
+                                                      TextPosition(offset: provider.focSelectedCountCT.text.length),
+                                                    );
+                                                provider.setFocSelectedCount(
+                                                  0,
+                                                  customerData.approvedFocBottles,
+                                                  context,
+                                                );
+                                                return;
+                                              }
+
+                                              provider.setFocSelectedCount(
+                                                newVal,
+                                                customerData.approvedFocBottles,
+                                                context,
+                                              );
+                                              provider.setSoldFocCount();
+                                            },
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                          ),
+                                        ),
+
+                                        const SizedBox(width: 8),
+
+                                        /// -------------------- PLUS BUTTON --------------------
+                                        InkWell(
+                                          onTap: () {
+                                            final current = int.tryParse(provider.focSelectedCountCT.text) ?? 0;
+                                            final newValue = current + 1;
+
+                                            provider.setFocSelectedCount(
+                                              newValue,
+                                              customerData.approvedFocBottles,
+                                              context,
+                                            );
+
+                                            provider.focSelectedCountCT.selection =
+                                                TextSelection.fromPosition(
+                                                  TextPosition(offset: provider.focSelectedCountCT.text.length),
+                                                );
+                                            provider.setSoldFocCount();
+                                          },
+                                          borderRadius: BorderRadius.circular(15),
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
                               ],
                             ),
                           ),
+                          // Padding(
+                          //   padding: const EdgeInsets.only(top: 18),
+                          //   child: Row(
+                          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //     children: <Widget>[
+                          //       Row(
+                          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //         children: [
+                          //           const Icon(
+                          //             CupertinoIcons.tag,
+                          //             size: 24,
+                          //             color: black0000,
+                          //           ),
+                          //           sizedBoxWT12,
+                          //           Text_Widget(
+                          //             text: 'FOC',
+                          //             fontSize: font16,
+                          //             fontweight: wt600,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //       SizedBox(
+                          //           width: width*.15,
+                          //           child: Text_Widget(text: '${customerData.approvedFocBottles}',
+                          //               fontweight: FontWeight.w500, fontSize: 16)),
+                          //     ],
+                          //   ),
+                          // ),
                         sizedBoxHT20,
                         const Divider(
                           color: grey9B9B,
@@ -1867,7 +2017,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: 'FOC Water (${customerData.approvedFocBottles})',
+                                  text: 'FOC Water (${salesmanPro.focSelectedCountCT.text})',
                                   fontSize: font14,
                                 ),
                                 Text_Widget(

@@ -393,7 +393,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
     staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
     final staffSection = map["SECTION"] ?? "";
-
+print(map["SECTION"]);
+print(map["STAFF_ID"]);
+print("SECTION111111111");
     if (map.containsKey('STAFF_ROUTE')) {
       final staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
       if (staffRouteList.isNotEmpty) {
@@ -457,6 +459,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     ]);
 
     salesExecutiveProvider.fetchDeliveryDays();
+    salesExecutiveProvider.fetchWaterPriceByRegion();
     salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
