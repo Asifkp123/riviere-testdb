@@ -1840,7 +1840,8 @@ class SalesManProvider extends ChangeNotifier {
     if (agreements.contains(AgreementType.extra)) {
       if (enteredDsrQty < maxSale - extraQty) {
         if (enteredDsrQty >= activeDsr) {
-          soldFocBottles++;
+          setSoldFocCount();
+          // soldFocBottles++;
         } else {
           dsrSaleCount++;
         }
@@ -1859,8 +1860,10 @@ class SalesManProvider extends ChangeNotifier {
 
     } else if (agreements.isEmpty) {
       if (totalSold < maxSale && totalSold < stockCount) {
+        print('$dsrSaleCount $activeDsr JFNRJFRNJFRF ');
         if (dsrSaleCount == activeDsr) {
-          soldFocBottles++;
+          setSoldFocCount();
+          // soldFocBottles++;
           dsrReturnCount++;
         } else {
           dsrSaleCount++;
@@ -1868,12 +1871,18 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
     }
-
+    print('$soldFocBottles UUUIIDIDIDIB ');
     // 🔹 Update return field and UI
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
     salesDetailsGrandTotalSum(customerData);
+  }
+
+  void setSoldFocCount(){
+    final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
+    soldFocBottles=foc;
+    notifyListeners();
   }
 
   void setFocSelectedCount(int count,int approvedFocBottles, BuildContext context) {
@@ -2001,13 +2010,15 @@ class SalesManProvider extends ChangeNotifier {
     if (extraQty != 0) {
       if (dsrSaleCount + soldFocBottles > extraQty) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          // soldFocBottles--;
+          setSoldFocCount();
         } else {
           dsrSaleCount--;
         }
       } else if (dsrSaleCount + soldFocBottles > 0) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          setSoldFocCount();
+          // soldFocBottles--;
         } else {
           dsrSaleCount--;
         }
@@ -2015,7 +2026,8 @@ class SalesManProvider extends ChangeNotifier {
     } else {
       if (dsrSaleCount + soldFocBottles > 0) {
         if (soldFocBottles > 0) {
-          soldFocBottles--;
+          setSoldFocCount();
+          // soldFocBottles--;
         } else {
           dsrSaleCount--;
         }

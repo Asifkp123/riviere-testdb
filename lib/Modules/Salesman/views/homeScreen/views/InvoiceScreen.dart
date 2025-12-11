@@ -1940,6 +1940,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       );
                                     }
                                     if (salesManPro.soldFocBottles > 0) {
+
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'FOC Water',
