@@ -7136,6 +7136,7 @@ bool productLoading=false;
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
+              'waterPrice': TextEditingController(),
               'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
@@ -7147,6 +7148,7 @@ bool productLoading=false;
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
+          'waterPrice': TextEditingController(),
               'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
@@ -7158,11 +7160,25 @@ bool productLoading=false;
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
-              'price': TextEditingController(),
+          'waterPrice': TextEditingController(),
+
+          'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
             });
     return _regionalControllers[regionId]!['offerPrice']!;
+  }
+  TextEditingController getWaterPriceController(String regionId) {
+    _regionalControllers.putIfAbsent(
+        regionId,
+        () => {
+          'waterPrice': TextEditingController(),
+
+          'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            });
+    return _regionalControllers[regionId]!['waterPrice']!;
   }
 
   // Calculate offer price based on price and discount
@@ -7177,8 +7193,7 @@ bool productLoading=false;
 
     try {
       final price = double.parse(priceText.replaceAll(RegExp(r'[^0-9.]'), ''));
-      final discount =
-          double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
+      final discount = double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
       final offerPrice = price - (price * discount / 100);
       getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
     } catch (e) {
