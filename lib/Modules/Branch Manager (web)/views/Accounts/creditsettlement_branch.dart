@@ -101,6 +101,15 @@ class CreditsettlementBranch extends StatelessWidget {
                             ),
                           ),
                           Spacer(),
+                          Consumer<CashierProvider>(
+                              builder: (context,cashierPro,_) {
+                                return Container(
+                                    height: 40,
+                                    width: width/7,
+                                    child: DropDownButton_Widget(items: cashierPro.routeByRegionList));
+                              }
+                          ),
+                          sizedBoxWT8,
                           // DatePickersettlementBranch(),
                           Row(
                             children: [
@@ -520,7 +529,17 @@ class CreditsettlementBranch extends StatelessWidget {
                                                     fontWeight: FontWeight.w500,
                                                     fontSize: 12,
                                                   ),
-                                                  "Salesman"),
+                                                  "Staff Name"),
+                                            ),
+                                            SizedBox(
+                                              width: width / 7,
+                                              child: Text(
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  ),
+                                                  "Staff Type"),
                                             ),
                                             SizedBox(
                                               width: width / 7,
@@ -613,8 +632,9 @@ class CreditsettlementBranch extends StatelessWidget {
                                                     4: FixedColumnWidth(width / 9),
                                                     5: FixedColumnWidth(width / 7),
                                                     6: FixedColumnWidth(width / 7),
-                                                    7: FixedColumnWidth(width / 9),
-                                                    8: FixedColumnWidth(width / 8),
+                                                    7: FixedColumnWidth(width / 7),
+                                                    8: FixedColumnWidth(width / 9),
+                                                    9: FixedColumnWidth(width / 8),
                                                   },
                                                   children: provider.paginatedSettlements
                                                       .asMap()
@@ -738,6 +758,24 @@ class CreditsettlementBranch extends StatelessWidget {
                                                               child: Text(
                                                                 settlement
                                                                     .salesmanName,
+                                                                style: GoogleFonts
+                                                                    .poppins(
+                                                                  color: Colors.black,
+                                                                  fontWeight:
+                                                                  FontWeight.w500,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          TableCell(
+                                                            child: Container(
+                                                              alignment: Alignment
+                                                                  .centerLeft,
+                                                              height: height / 15,
+                                                              child: Text(
+                                                                settlement
+                                                                    .staffType,
                                                                 style: GoogleFonts
                                                                     .poppins(
                                                                   color: Colors.black,
@@ -1000,5 +1038,55 @@ class DatePickersettlementBranch extends StatelessWidget {
           "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
       dateProvider.selectCreditSettlementDate(formattedDate);
     }
+  }
+}
+
+class DropDownButton_Widget extends StatelessWidget {
+  final List<String> items;
+  const DropDownButton_Widget({
+    super.key,
+    required this.items,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CashierProvider>(
+      builder: (context, provider, child) {
+        return DropdownButtonFormField<String>(
+            value: items.contains(provider.selectedRouteNo)
+                ? provider.selectedRouteNo
+                : null,
+
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: const BorderSide(color: Colors.grey), // constant border
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: const BorderSide(color: Colors.grey), // constant border
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: const BorderSide(color: Colors.grey), // SAME border
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(25),
+                borderSide: const BorderSide(color: Colors.grey), // SAME border
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+
+            hint: const Text("Select Route"),
+
+            items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+
+            onChanged: (value){
+              provider.setSelectedRouteNo(value);
+            }
+        );
+
+      },
+    );
   }
 }
