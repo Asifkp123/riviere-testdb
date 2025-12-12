@@ -255,6 +255,20 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                           )
                         ],
                       ),
+                       Visibility(
+                         visible: customerData.classification.toUpperCase()=='WATCHMAN',
+                         child: SizedBox(
+                          height: 10,
+                                               ),
+                       ),
+                      Visibility(visible: customerData.classification.toUpperCase()=='WATCHMAN',
+                        child: Text_Widget(
+                          text:'FOC ${customerData.approvedFocBottles}' ,
+                          fontSize: 14,
+                          color: Colors.black,
+                          fontweight: wt600,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(
