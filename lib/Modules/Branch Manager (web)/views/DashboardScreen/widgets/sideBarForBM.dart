@@ -393,31 +393,31 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 },
                 title: 'Dashboard',
               ),
+              // SideBarItemForBM(
+              //   selected: sidebarProvider.selectedIndex == 21,
+              //   onTap: () {
+              //     sidebarProvider.setSelectedIndex(21);
+              //   },
+              //   title: 'Head Cashier',
+              // ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 21,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(21);
                 },
-                title: 'Head Cashier',
+                title: 'Settlement Reports',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 22,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(22);
                 },
-                title: 'Settlement Reports',
+                title: 'Credit Settlement',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 23,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(23);
-                },
-                title: 'Credit Settlement',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 24,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(24);
                 },
                 title: 'Corporate Customer',
               ),
@@ -467,30 +467,30 @@ class _SidebarForBMState extends State<SidebarForBM> {
             },
             children: [
               SideBarItemForBM(
+                selected: sidebarProvider.selectedIndex == 24,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(24);
+                },
+                title: 'Current Status',
+              ),
+              SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 25,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(25);
                 },
-                title: 'Current Status',
+                title: 'Routes',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 26,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(26);
                 },
-                title: 'Routes',
+                title: 'Inventory Reports',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 27,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(27);
-                },
-                title: 'Inventory Reports',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 28,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(28);
                 },
                 title: 'Store Operators',
               ),
