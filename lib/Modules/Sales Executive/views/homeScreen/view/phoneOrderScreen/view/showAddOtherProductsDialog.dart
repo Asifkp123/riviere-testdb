@@ -382,6 +382,8 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
 
                                   // 🔹 Block the function if stock is zero or less
                                   if (stockCount <= 0) {
+                                    print("222222");
+
                                     showToast( '⚠️ No stock available for this item');
                                     return;
                                   }

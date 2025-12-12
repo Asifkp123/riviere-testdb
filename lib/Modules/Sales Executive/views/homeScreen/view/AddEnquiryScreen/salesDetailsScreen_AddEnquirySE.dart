@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../../../../Constants/myAlerts.dart';
 import '../../../../../../Models/couponModel.dart';
+import '../../../../../../Services/PrefsHelper.dart';
 import '../../../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../../../../Salesman/models/CouponListModel.dart';
 import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
@@ -78,7 +79,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             fontSize: font16,
                             fontweight: wt500,
                             color: blue3F9D,
-                          )
+                          ),
                         ],
                       ),
                       sizedBoxHT20,
@@ -162,9 +163,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ),
                                   InkWell(
                                     onTap: () async {
-                                      final prefs = await SharedPreferences.getInstance();
-                                      final staffRouteId = prefs.getStringList('routeId');
-                                      provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                      // final prefs = await SharedPreferences.getInstance();
+                                      // final staffRouteId = prefs.getStringList('routeId');
+                                      final selectedId = await PrefsHelper.getSelectedId();
+
+                                      // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                      provider.increaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -211,9 +216,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () async {
-                                        final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        provider.decreaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                        // final prefs = await SharedPreferences.getInstance();
+                                        // final staffRouteId = prefs.getStringList('routeId');
+                                        final selectedId = await PrefsHelper.getSelectedId();
+
+                                        provider.decreaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -247,7 +254,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                           final productId = provider.fiveGallonList.first.productId;
 
                                           if (newVal != null) {
-                                            await provider.setFacilityQuantity(context, newVal, stockId, productId);
+                                            final selectedId = await PrefsHelper.getSelectedId();
+
+                                            // await provider.setFacilityQuantity(context, newVal, stockId, productId);
+                                            await provider.setFacilityQuantity(context, newVal, selectedId, productId);
                                             // provider.calculateOrderTotal(context23);
                                           }
                                         },
@@ -260,9 +270,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     InkWell(
                                       onTap:() async {
-                                        final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        provider.increaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                        // final prefs = await SharedPreferences.getInstance();
+                                        // final staffRouteId = prefs.getStringList('routeId');
+                                        final selectedId = await PrefsHelper.getSelectedId();
+
+                                        provider.increaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(

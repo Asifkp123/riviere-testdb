@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Models/productModel.dart';
+import '../../../../../../Services/PrefsHelper.dart';
 
 ///new screen
 class AddProductScreen_AddEnquirySE extends StatelessWidget {
@@ -126,11 +127,16 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     var item = provider.petBottleList[index];
                     return InkWell(
                       onTap: () async {
-                        final prefs = await SharedPreferences.getInstance();
-                        final staffRouteId = prefs.getStringList('routeId');
-                        final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+                        // final prefs = await SharedPreferences.getInstance();
+                        // final staffRouteId = prefs.getStringList('routeId');
+                        final selectedId = await PrefsHelper.getSelectedId();
+print("selectedI1111d");
+                        // final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+                        final int stockCount = await provider.getStockCount(selectedId, item.productId);
 
                         if (stockCount <= 0) {
+                          print("444444444");
+
                           showWarningSnackBar(context, '⚠️ No stock available for this item');
                           return;
                         }
@@ -238,10 +244,15 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                               onTap: () async {
                                 print(item.productId+' FJNFR ');
                                 final prefs = await SharedPreferences.getInstance();
-                                final staffRouteId = prefs.getStringList('routeId');
-                                final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+                                // final staffRouteId = prefs.getStringList('routeId');
+                                final selectedId = await PrefsHelper.getSelectedId();
+print(selectedId);
+print("selectedId");
+                                final int stockCount = await provider.getStockCount(selectedId, item.productId);
 
                                 if (stockCount <= 0) {
+                                  print("333333");
+
                                   showWarningSnackBar(context, '⚠️ No stock available for this item');
                                   return;
                                 }
