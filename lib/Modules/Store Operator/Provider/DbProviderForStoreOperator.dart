@@ -5707,6 +5707,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
           }
         }
+        if (data['FOC_BOTTLES'] != null) {
+          int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
+          if (focCount > 0) {
+            productQuantities["Filled Five Gallon Bottle"] =
+                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
+          }
+        }
 
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
