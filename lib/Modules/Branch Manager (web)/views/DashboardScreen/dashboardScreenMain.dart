@@ -257,6 +257,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         cashierProvider.filterStartDate = null;
         cashierProvider.filterEndDate = null;
 
+        cashierProvider.setToRouteList();
         cashierProvider.getCreditSettlementReport(widget.regionId);
         cashierProvider.clearFiltersForCredit();
         break;

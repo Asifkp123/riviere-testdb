@@ -291,15 +291,15 @@ class DashboardScreenProvider with ChangeNotifier {
   /// Search Funciton ......
   TextEditingController? getSearchController(sidebarProvider, value) {
     switch (sidebarProvider.selectedIndex) {
+      // case 1:
+      //   return value.searchController;
       case 1:
-        return value.searchController;
-      case 2:
         return value.settlementSearchController;
-      case 3:
+      case 2:
         return value.creditSearchController;
-        case 4:
+        case 3:
         return value.creditSearchControllerReport;
-      case 5:
+      case 4:
         return value.corporateSearchController;
       default:
         return null;
@@ -312,15 +312,15 @@ class DashboardScreenProvider with ChangeNotifier {
 
   String getHintText(int selectedIndex) {
     switch (selectedIndex) {
+      // case 1:
+      //   return 'Search Head Cashiers...';
       case 1:
-        return 'Search Head Cashiers...';
-      case 2:
         return 'Search Routes/Staff...';
-      case 3:
+      case 2:
         return 'Search Routes/Cashier...';
-      case 4:
+      case 3:
         return 'Search Credit Settlements...';
-      case 5:
+      case 4:
         return 'Search Corporate Customers...';
       default:
         return 'Search...';
@@ -329,16 +329,16 @@ class DashboardScreenProvider with ChangeNotifier {
 
   void handleSearch(int selectedIndex, String query, value) {
     switch (selectedIndex) {
+      // case 1:
+      //   value.searchHeadCashiers(query);
+      //   break;
       case 1:
-        value.searchHeadCashiers(query);
-        break;
-      case 2:
         value.searchSettlements(query);
-      case 3:
+      case 2:
         value.searchCreditSettlements(query);
-      case 4:
+      case 3:
         value.searchCreditSettlementsReport(query);
-      case 5:
+      case 4:
         value.searchCorporateCustomers(query);
         break;
     }
@@ -346,15 +346,15 @@ class DashboardScreenProvider with ChangeNotifier {
 
   bool shouldShowClearButton(int selectedIndex, value) {
     switch (selectedIndex) {
+      // case 1:
+      //   return value.searchQuery.isNotEmpty;
       case 1:
-        return value.searchQuery.isNotEmpty;
-      case 2:
         return value.settlementSearchQuery.isNotEmpty;
-      case 3:
+      case 2:
         return value.creditSearchQuery.isNotEmpty;
-      case 4:
+      case 3:
         return value.creditSearchQueryReport.isNotEmpty;
-      case 5:
+      case 4:
         return value.corporateSearchQuery.isNotEmpty;
       default:
         return false;
@@ -363,16 +363,16 @@ class DashboardScreenProvider with ChangeNotifier {
 
   void handleClearSearch(int selectedIndex, value) {
     switch (selectedIndex) {
+      // case 1:
+      //   value.clearSearch();
+      //   break;
       case 1:
-        value.clearSearch();
-        break;
-      case 2:
         value.clearSettlementSearch();
-      case 3:
+      case 2:
         value.clearCreditSettlementSearch();
-      case 4:
+      case 3:
         value.clearCreditSettlementReportSearch();
-      case 5:
+      case 4:
         value.clearCorporateCustomerSearch();
         break;
     }

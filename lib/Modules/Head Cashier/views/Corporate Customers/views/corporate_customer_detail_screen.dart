@@ -1709,38 +1709,38 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
           fontweight: wt400,
           color: grey5454,
         ),
-        sizedBoxHT10,
+        // sizedBoxHT10,
         _buildPaymentMethodOptions(context),
-        sizedBoxHT10,
-        Row(
-          children: [
-            Consumer<HeadCashierProvider>(
-              builder: (context, provider, child) {
-                if (provider.isSelectedForPayment(0)) {
-                  return Expanded(
-                    child: Consumer<HeadCashierMainProvider>(
-                        builder: (context22, value22, child) {
-                      return TextField(
-                        controller: provider.checkNumberController,
-                        decoration: InputDecoration(
-                          hintText: 'Enter a Check Number Here',
-                          hintStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: wt400,
-                            color: grey5454,
-                          ),
-                          border: const UnderlineInputBorder(),
-                        ),
-                      );
-                    }),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-            Expanded(child: _buildCashReceivedButton(context, customer!)),
-          ],
-        ),
+        // sizedBoxHT10,
+        // Row(
+        //   children: [
+        //     Consumer<HeadCashierProvider>(
+        //       builder: (context, provider, child) {
+        //         if (provider.isSelectedForPayment(0)) {
+        //           return Expanded(
+        //             child: Consumer<HeadCashierMainProvider>(
+        //                 builder: (context22, value22, child) {
+        //               return TextField(
+        //                 controller: provider.checkNumberController,
+        //                 decoration: InputDecoration(
+        //                   hintText: 'Enter a Check Number Here',
+        //                   hintStyle: TextStyle(
+        //                     fontSize: 14,
+        //                     fontWeight: wt400,
+        //                     color: grey5454,
+        //                   ),
+        //                   border: const UnderlineInputBorder(),
+        //                 ),
+        //               );
+        //             }),
+        //           );
+        //         }
+        //         return const SizedBox.shrink();
+        //       },
+        //     ),
+        //     Expanded(child: _buildCashReceivedButton(context, customer!)),
+        //   ],
+        // ),
       ],
     );
   }
