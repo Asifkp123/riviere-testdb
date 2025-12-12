@@ -87,7 +87,7 @@ class Editnotificationscreen extends StatelessWidget {
                               sizedBoxHT20,
                               _buildJobRegionDropdown(), // Job Region
                               sizedBoxHT20,
-                              _buildJobRoutesDropdown(context), // Job Route
+                              _buildJobRoutesDropdown(), // Job Route
                             ],
                           ),
                         ),
@@ -178,11 +178,11 @@ class Editnotificationscreen extends StatelessWidget {
     });
   }
 
-  // JobRole Dropdown
+  // JobRole...........
   static Widget _buildJobRoleDropdown() {
     return Consumer<AdminProvider>(
       builder: (context, adminProvider, child) {
-        List<String> jobRoles =
+        final allJobRoles =
         adminProvider.jobRollModelList.map((e) => e.jobRollTitle).toList();
 
         return Column(
@@ -197,41 +197,118 @@ class Editnotificationscreen extends StatelessWidget {
             ),
             sizedBoxHT5,
 
-            Container(
-              height: 50,
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(10),
-              ),
+            // EXACT SAME UI AS ROUTE DROPDOWN
+            GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    // Local copy for selection
+                    List<String> tempSelected =
+                    List.from(adminProvider.selectedJobRoleNotification);
 
-              child: MultiSelectDialogField(
-                items: jobRoles.map((role) => MultiSelectItem(role, role)).toList(),
+                    bool isSelectAll =
+                        tempSelected.length == allJobRoles.length;
 
-                initialValue: adminProvider.selectedJobRoleNotification,
+                    return StatefulBuilder(
+                      builder: (context, setState) {
+                        return AlertDialog(
+                          title: Text("Select Job Roles"),
+                          content: Container(
+                            width: MediaQuery.of(context).size.width * 0.25,
+                            height: MediaQuery.of(context).size.height * 0.4,
+                            child: Column(
+                              children: [
+                                // ---------------- SELECT ALL ----------------
+                                CheckboxListTile(
+                                  controlAffinity:
+                                  ListTileControlAffinity.leading,
+                                  title: Text("Select All"),
+                                  value: isSelectAll,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        tempSelected = List.from(allJobRoles);
+                                      } else {
+                                        tempSelected.clear();
+                                      }
+                                      isSelectAll =
+                                          tempSelected.length == allJobRoles.length;
+                                    });
+                                  },
+                                ),
 
-                title: Text("Select Job Roles"),
+                                Divider(),
 
-                buttonText: Text(
-                  adminProvider.selectedJobRoleNotification.isNotEmpty
-                      ? adminProvider.selectedJobRoleNotification.join(", ")
-                      : "Select Job Roles",
-                  style: TextStyle(color: Colors.black),
-                  overflow: TextOverflow.ellipsis,
+                                // ---------------- JOB ROLE CHECKBOXES ----------------
+                                Expanded(
+                                  child: ListView(
+                                    children: allJobRoles.map((role) {
+                                      return CheckboxListTile(
+                                        controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                        title: Text(role),
+                                        value: tempSelected.contains(role),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            if (val == true) {
+                                              tempSelected.add(role);
+                                            } else {
+                                              tempSelected.remove(role);
+                                            }
+                                            isSelectAll = tempSelected.length ==
+                                                allJobRoles.length;
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              child: Text("Cancel"),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            TextButton(
+                              child: Text("OK"),
+                              onPressed: () {
+                                adminProvider.setAllJobRoles(tempSelected);
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+
+              // ---------- BUTTON UI (SAME AS ROUTE DROPDOWN) ----------
+              child: Container(
+                height: 50,
+                margin: EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
                 ),
-
-                chipDisplay: MultiSelectChipDisplay.none(),
-
-                onConfirm: (values) {
-                  adminProvider.setAllJobRoles(values.cast<String>());
-                },
-
-                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
-                    color: Colors.black),
-
-                dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                dialogHeight: MediaQuery.of(context).size.height * 0.4,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        adminProvider.selectedJobRoleNotification.isEmpty
+                            ? "Select Job Roles"
+                            : adminProvider.selectedJobRoleNotification.join(", "),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.keyboard_arrow_down),
+                  ],
+                ),
               ),
             ),
           ],
@@ -242,141 +319,326 @@ class Editnotificationscreen extends StatelessWidget {
 
 
 
+
   // Region..........
-  Widget _buildJobRegionDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            'Select Regions',
-            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-          ),
-        ),
-        sizedBoxHT5,
-        Consumer<AdminProvider>(
-          builder: (context, adminProvider, child) {
-            return Container(
+  static Widget _buildJobRegionDropdown() {
+    return Consumer<AdminProvider>(
+      builder: (context, regionProvider, child) {
+        final allRegions =
+        regionProvider.regionModelList.map((e) => e.regionName).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Select Regions',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              ),
+            ),
+            sizedBoxHT5,
+
+            GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    // Create Temporary Local List for Selection
+                    List<String> tempSelected =
+                    List.from(regionProvider.selectedNotificationRegions);
+
+                    bool isSelectAll =
+                        tempSelected.length == allRegions.length;
+
+                    return StatefulBuilder(
+                      builder: (context, setState) {
+                        return AlertDialog(
+                          title: Text("Select Regions"),
+                          content: Container(
+                            width: MediaQuery.of(context).size.width * 0.25,
+                            height: MediaQuery.of(context).size.height * 0.4,
+                            child: Column(
+                              children: [
+                                // ---------------- SELECT ALL ----------------
+                                CheckboxListTile(
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text("Select All"),
+                                  value: isSelectAll,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        tempSelected = List.from(allRegions);
+                                      } else {
+                                        tempSelected.clear();
+                                      }
+                                      isSelectAll = tempSelected.length == allRegions.length;
+                                    });
+                                  },
+                                ),
+
+                                Divider(),
+
+                                // ---------------- REGION CHECKBOXES ----------------
+                                Expanded(
+                                  child: ListView(
+                                    children: allRegions.map((region) {
+                                      return CheckboxListTile(
+                                        controlAffinity:
+                                        ListTileControlAffinity.leading, // checkbox first
+                                        title: Text(region),
+                                        value: tempSelected.contains(region),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            if (val == true) {
+                                              tempSelected.add(region);
+                                            } else {
+                                              tempSelected.remove(region);
+                                            }
+
+                                            // Auto update Select All tick
+                                            isSelectAll =
+                                                tempSelected.length == allRegions.length;
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              child: Text("Cancel"),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            TextButton(
+                              child: Text("OK"),
+                              onPressed: () {
+                                regionProvider.updateNotificationRegions(tempSelected);
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+
+              // ---------- BUTTON UI ----------
+              child: Container(
                 height: 50,
                 margin: EdgeInsets.symmetric(horizontal: 4),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 5,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.grey[200],
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: MultiSelectDialogField(
-                  items: adminProvider.regionModelList
-                      .map((region) => MultiSelectItem<String>(
-                          region.regionName, region.regionName))
-                      .toList(),
-                  initialValue: adminProvider.selectedNotificationRegions,
-                  title: Text("Select Regions"),
-                  buttonText: Text(
-                    adminProvider.selectedNotificationRegions.isNotEmpty
-                        ? adminProvider.selectedNotificationRegions.join(", ")
-                        : "Select Regions",
-                    style: TextStyle(color: Colors.black),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onConfirm: (values) {
-                    adminProvider
-                        .updateNotificationRegions(values.cast<String>());
-                  },
-                  chipDisplay: MultiSelectChipDisplay.none(),
-                  decoration: BoxDecoration(),
-                  buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
-                      color: Colors.black),
-                  dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                  dialogHeight: MediaQuery.of(context).size.height * 0.3,
-                ));
-          },
-        ),
-      ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        regionProvider.selectedNotificationRegions.isEmpty
+                            ? "Select Regions"
+                            : regionProvider.selectedNotificationRegions.join(", "),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.keyboard_arrow_down),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
+
   // Routes..........
-  Widget _buildJobRoutesDropdown(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Routes',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ],
+  static Widget _buildJobRoutesDropdown() {
+    return Consumer<AdminProvider>(
+      builder: (context, adminProvider, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Routes',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              ),
             ),
-          ),
-        ),
-        SizedBox(height: 5),
-        Container(
-          height: 50,
-          margin: EdgeInsets.symmetric(horizontal: 4),
-          padding: EdgeInsets.symmetric(horizontal: 5, vertical: 0),
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Consumer<AdminProvider>(
-            builder: (context, databaseProvider, child) {
-              return Consumer<AdminProvider>(
-                builder: (context, adminProvider, child) {
-                  List<String> filteredRoutes = databaseProvider
-                      .routeDetailsList
-                      .where((route) => adminProvider
-                          .selectedNotificationRegions
-                          .contains(route.region))
+            sizedBoxHT5,
+
+            Container(
+              height: 50,
+              margin: EdgeInsets.symmetric(horizontal: 4),
+              padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Builder(
+                builder: (context) {
+                  if (adminProvider.selectedNotificationRegions.isEmpty) {
+                    return Container(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Please select a region",
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                      ),
+                    );
+                  }
+
+                  List<String> filteredRoutes = adminProvider.routeDetailsList
+                      .where((route) => adminProvider.selectedNotificationRegions
+                      .contains(route.region))
                       .map((route) => route.routeNo)
                       .toList();
 
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: MultiSelectDialogField(
-                      items: filteredRoutes
-                          .map((routeNo) =>
-                              MultiSelectItem<String>(routeNo, routeNo))
-                          .toList(),
-                      initialValue: adminProvider.selectedNotificationRoutes,
-                      title: Text("Select Routes"),
-                      buttonText: Text(
-                        adminProvider.selectedNotificationRoutes.isNotEmpty
-                            ? adminProvider.selectedNotificationRoutes
-                                .join(", ")
-                            : "Select Routes",
-                        style: TextStyle(color: Colors.black, fontSize: 15),
-                        overflow: TextOverflow.ellipsis,
+                  if (filteredRoutes.isEmpty) {
+                    return Container(
+                      alignment: Alignment.centerLeft,
+                      padding: EdgeInsets.all(8.0),
+                      child: Text(
+                        "No routes available for selected region(s)",
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
                       ),
-                      onConfirm: (values) {
-                        adminProvider
-                            .updateNotificationRoutes(values.cast<String>());
-                      },
-                      chipDisplay: MultiSelectChipDisplay.none(),
-                      decoration: BoxDecoration(),
-                      buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
-                          color: Colors.black),
-                      dialogWidth: MediaQuery.of(context).size.width * 0.8,
-                      dialogHeight: MediaQuery.of(context).size.height * 0.5,
+                    );
+                  }
+
+                  return GestureDetector(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          List<String> tempSelected =
+                          List.from(adminProvider.selectedNotificationRoutes);
+
+                          bool isSelectAll =
+                              tempSelected.length == filteredRoutes.length;
+
+                          return StatefulBuilder(
+                            builder: (context, setState) {
+                              return AlertDialog(
+                                title: Text("Select Routes"),
+                                content: Container(
+                                  width: MediaQuery.of(context).size.width * 0.25,
+                                  height:
+                                  MediaQuery.of(context).size.height * 0.4,
+                                  child: Column(
+                                    children: [
+                                      // ---------- SELECT ALL ----------
+                                      CheckboxListTile(
+                                        controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                        title: Text("Select All"),
+                                        value: isSelectAll,
+                                        onChanged: (val) {
+                                          setState(() {
+                                            if (val == true) {
+                                              tempSelected =
+                                                  List.from(filteredRoutes);
+                                            } else {
+                                              tempSelected.clear();
+                                            }
+                                            isSelectAll = tempSelected.length ==
+                                                filteredRoutes.length;
+                                          });
+                                        },
+                                      ),
+
+                                      Divider(),
+
+                                      // ---------- INDIVIDUAL ROUTES ----------
+                                      Expanded(
+                                        child: ListView(
+                                          children: filteredRoutes.map((route) {
+                                            return CheckboxListTile(
+                                              controlAffinity:
+                                              ListTileControlAffinity.leading,
+                                              title: Text(route),
+                                              value:
+                                              tempSelected.contains(route),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  if (val == true) {
+                                                    tempSelected.add(route);
+                                                  } else {
+                                                    tempSelected.remove(route);
+                                                  }
+
+                                                  // auto update select all
+                                                  isSelectAll =
+                                                      tempSelected.length ==
+                                                          filteredRoutes.length;
+                                                });
+                                              },
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    child: Text("Cancel"),
+                                    onPressed: () => Navigator.pop(context),
+                                  ),
+                                  TextButton(
+                                    child: Text("OK"),
+                                    onPressed: () {
+                                      adminProvider.updateNotificationRoutes(
+                                          tempSelected);
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      );
+                    },
+
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            adminProvider.selectedNotificationRoutes.isNotEmpty
+                                ? adminProvider.selectedNotificationRoutes
+                                .join(", ")
+                                : "Select Routes",
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.black),
+                          ),
+                        ),
+                        Icon(Icons.keyboard_arrow_down_sharp,
+                            color: Colors.black),
+                      ],
                     ),
                   );
                 },
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
+
 }
 
 Widget buildTextField(

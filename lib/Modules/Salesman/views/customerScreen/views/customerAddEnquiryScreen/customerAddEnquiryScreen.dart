@@ -88,7 +88,9 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                 flex: 3,
                                 child: GestureDetector(
                                   onTap: () {
+                                    print('Tapped on ${customerCategoryList[0]}');
                                     value.clearAddEnquiryControllers();
+                                    value.fetchWaterPriceByRegion();
                                     value.updateIndex(customerCategoryList[0]);
                                     value.setSelectedCategory(customerCategoryList[0]);
                                   },

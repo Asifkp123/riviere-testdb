@@ -255,7 +255,44 @@ class ProductEditPage extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                functionProvider.selectedCategoryForProducts=="Five Gallon Bottle"&&value.productNameController.text=="Filled Five Gallon Bottle"?  Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: Color(0xffF4F4F4),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      TextFormField(
+                                        controller: functionProvider.getDiscountController(region.regionId),
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: " ",hintStyle: TextStyle(color: Colors.grey),
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        style: TextStyle(fontSize: 16),
+                                        onChanged: (value) {
+                                          final priceText = functionProvider.getPriceController(region.regionId).text.trim();
+                                          final discountText = value.trim();
 
+                                          // if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                          //   functionProvider.calculateOfferPrice(region.regionId);
+                                          // }
+                                        },
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please enter a offPrice';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ):SizedBox(),
+                                sizedBoxHT15,
                                 // Off % field
                                 Container(
                                   decoration: BoxDecoration(
