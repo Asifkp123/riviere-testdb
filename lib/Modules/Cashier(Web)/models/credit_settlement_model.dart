@@ -16,6 +16,7 @@ class CreditSettlementModel {
   final String regionId;
   final String salesmanName;
   final String salesmanRoute;
+  final String staffType;
 
   CreditSettlementModel({
     required this.id,
@@ -33,6 +34,7 @@ class CreditSettlementModel {
     required this.regionId,
     required this.salesmanName,
     required this.salesmanRoute,
+    required this.staffType,
   });
 
   factory CreditSettlementModel.fromJson(Map<String, dynamic> json, String id) {
@@ -52,6 +54,7 @@ class CreditSettlementModel {
       regionId: json['REGION_ID'] ?? '',
       salesmanName: json['STAFF_NAME'] ?? '',
       salesmanRoute: json['STAFF_ROUTE'] ?? '',
+      staffType: json['STAFF_JOB_ROLE'] ?? '',
     );
   }
 
@@ -72,6 +75,7 @@ class CreditSettlementModel {
       'STAFF_NAME': salesmanName,
       'STAFF_ROUTE': salesmanRoute,
       'TYPE': 'SETTLED',
+      'STAFF_JOB_ROLE': staffType,
     };
   }
 }
