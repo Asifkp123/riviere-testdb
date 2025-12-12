@@ -40,7 +40,7 @@ class ProductEditPage extends StatelessWidget {
     final _formKey = GlobalKey<FormState>();
    print(productPrice.toString()+productCategoryName+"edittttttttt");
     // Initialize controllers with product price data
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       functionProvider.selectedCategoryForProducts = productCategoryName;
       functionProvider.setSelectedCategory(productCategoryName);
       print(productCategoryName+"fffssddddfffff");
@@ -58,6 +58,30 @@ class ProductEditPage extends StatelessWidget {
           functionProvider.getOfferPriceController(regionId).text =
               (priceData['OFFER_PRICE'] ?? 0.0).toString();
         });
+      }
+      
+      // Fetch WATER_PRICE from FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
+      if (productCategoryName == "Five Gallon Bottle" && productName == "Filled Five Gallon Bottle") {
+        for (var region in functionProvider.regionsList) {
+          try {
+            final regionDoc = await functionProvider.db
+                .collection("FIVE_GALLON_BOTTLE")
+                .doc(region.regionName)
+                .get();
+            
+            if (regionDoc.exists) {
+              final data = regionDoc.data() as Map<String, dynamic>?;
+              final waterPrice = (data?["WATER_PRICE"] ?? 0.0).toDouble();
+              functionProvider.getWaterPriceController(region.regionId).text = waterPrice.toString();
+            } else {
+              functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+            }
+          } catch (e) {
+            print('Error fetching water price for ${region.regionName}: $e');
+            functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+          }
+        }
+        functionProvider.notifyListeners();
       }
     });
     final regions = functionProvider.regionsList;
@@ -266,9 +290,9 @@ class ProductEditPage extends StatelessWidget {
                                     children: [
                                       Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
-                                        controller: functionProvider.getDiscountController(region.regionId),
+                                          controller: functionProvider.getWaterPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
+                                        decoration: const InputDecoration(
                                           contentPadding: EdgeInsets.only(left: 0),
                                           hintText: " ",hintStyle: TextStyle(color: Colors.grey),
                                           border: OutlineInputBorder(borderSide: BorderSide.none),

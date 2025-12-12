@@ -7114,6 +7114,7 @@ bool productLoading=false;
         for (var region in _regionsList) {
           if (!_regionalControllers.containsKey(region.regionId)) {
             _regionalControllers[region.regionId] = {
+              'waterPrice': TextEditingController(),
               'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
@@ -7169,15 +7170,21 @@ bool productLoading=false;
     return _regionalControllers[regionId]!['offerPrice']!;
   }
   TextEditingController getWaterPriceController(String regionId) {
+    // Ensure the map exists
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
           'waterPrice': TextEditingController(),
-
           'price': TextEditingController(),
-              'discount': TextEditingController(),
-              'offerPrice': TextEditingController(),
-            });
+          'discount': TextEditingController(),
+          'offerPrice': TextEditingController(),
+        });
+    
+    // Ensure 'waterPrice' key exists even if map was already created
+    if (!_regionalControllers[regionId]!.containsKey('waterPrice')) {
+      _regionalControllers[regionId]!['waterPrice'] = TextEditingController();
+    }
+    
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
@@ -7306,6 +7313,27 @@ bool productLoading=false;
       }
 
       await batch.commit();
+      
+      // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
+      if (_selectedCategoryForProducts == "Five Gallon Bottle" && 
+          productNameController.text == "Filled Five Gallon Bottle") {
+        WriteBatch waterPriceBatch = db.batch();
+        
+        for (var region in _regionsList) {
+          final regionName = region.regionName;
+          double waterPrice = double.tryParse(getWaterPriceController(region.regionId).text) ?? 0.0;
+          
+          // Update WATER_PRICE in FIVE_GALLON_BOTTLE collection
+          final regionDocRef = db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
+          waterPriceBatch.update(regionDocRef, {
+            "WATER_PRICE": waterPrice,
+          });
+        }
+        
+        await waterPriceBatch.commit();
+        print("Water prices updated in FIVE_GALLON_BOTTLE collection");
+      }
+      
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Product edited successfully!'),
