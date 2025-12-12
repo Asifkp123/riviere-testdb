@@ -4113,7 +4113,6 @@ resetFocDate(){
     try {
       print("Starting fetchProductSalesReportForSm...");
       print("Region: $regionName (ID: $regionId)");
-      print("routenumber....: $routeNumber ");
       print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
 
       productReportIsLoadingForSm = true;
@@ -4121,6 +4120,8 @@ resetFocDate(){
       productReportAccessoriesForSm.clear();
       others.clear();
       fiveGallonBottleCountForSm = 0;
+      focBottlesCountForSm = 0;
+      totalPriceAmount = 0;
       notifyListeners();
 
       // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
@@ -4128,6 +4129,7 @@ resetFocDate(){
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories','Others'])
           .get();
+
 
       final petBottlesMap = <String, ProductDetail>{};
       final accessoriesMap = <String, ProductDetail>{};
@@ -4156,7 +4158,7 @@ resetFocDate(){
         // Store the region price for this product
         productPricesMap[id] = regionPrice;
 
-        // print("Product: $name | Region Price: $regionPrice");
+        print("Product: $name | Region Price: $regionPrice");
 
         final detail = ProductDetail(
           productId: id,
@@ -4195,6 +4197,40 @@ resetFocDate(){
       }
       fiveGallonPriceForSm = fiveGallonPrice;
       // print("Five Gallon Bottle Region Price: $fiveGallonPrice");
+      //fetch coupon data
+      final couponData = await db.collection("COUPONS").where("REGION_ID",isEqualTo: regionId).get();
+
+      final couponDataMap = <String, CouponDetailsModelNew>{};
+
+      for (var doc in couponData.docs) {
+        productReportCoupons.clear();
+        final data = doc.data() as Map<String, dynamic>;
+        final id = data['COUPON_ID']?.toString() ?? '';
+        final name = data['NAME']?.toString() ?? '';
+        final image = data['COUPON_IMAGE']?.toString() ?? '';
+        final region = data['REGION']?.toString() ?? '';
+        final regionId = data['REGION_ID']?.toString() ?? '';
+        final description = data['DESCRIPTION']?.toString() ?? '';
+
+        final bottleCount = data['BOTTLE_COUNT'] ?? 0;
+        final leafCount = data['LEAF_COUNT'] ?? 0;
+
+        double couponPrice = 0.0;
+        final cp = data['COUPON_PRICE'];
+        if (cp is num) couponPrice = cp.toDouble();
+        if (cp is String) couponPrice = double.tryParse(cp) ?? 0;
+
+        final detail = CouponDetailsModelNew(
+          productId: id,
+          productName: name,
+          imageUrl: image,
+          count: 0,
+          productTotal: 0,
+
+        );
+
+        couponDataMap[id] = detail;
+      }
 
       // Step 3: Fetch bills data
       // print("Fetching bills data...");
@@ -4206,6 +4242,7 @@ resetFocDate(){
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
+
 
       // print("Found ${billSnapshot.docs.length} bills");
 
@@ -4221,16 +4258,23 @@ resetFocDate(){
           final bottleCount = _safeIntConversion(bottleData);
           fiveGallonBottleCountForSm += bottleCount;
 
+
+          final focBottleData = billData["FOC_BOTTLES"];
+          final focBottleCount = _safeIntConversion(focBottleData);
+          focBottlesCountForSm += focBottleCount;
+          // print("FOC Bottles in Bill $billId: $focBottleCount");
+
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
-          totalPriceAmount += customerPrice * bottleCount;
+          final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
+          // totalPriceAmount += customerPrice * bottleCount;
+
+          totalPriceAmount +=fiveGallonVatTotal;
 
           print('Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
-
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
-          if (productData is Map<String, dynamic>) {
-            // print("Processing products in bill...");
 
+          if (productData is Map<String, dynamic>) {
             for (var productName in productData.keys) {
               final productInfo = productData[productName];
               if (productInfo is Map<String, dynamic>) {
@@ -4238,52 +4282,87 @@ resetFocDate(){
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
                 final productId = productInfo['PRODUCT_ID'] ?? '';
-                //
-                // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
 
                 if (quantity > 0) {
-                  final regionPrice = productPricesMap[productId] ?? 0.0;
-                  final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Tissue (5pcs)');
-                  // final isSale = plan == 'Sale';
-                  final additionalTotal = isSale ? quantity * regionPrice : 0.0;
 
-                  // print("Region Price: $regionPrice | Is Sale: $isSale | Additional Total: $additionalTotal");
+                  double productAmount = 0.0;
 
-                  // Update appropriate map
+                  if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
+                    productAmount = double.tryParse(productInfo['PRODUCT_VAT_AMOUNT_TOTAL'].toString()) ?? 0.0;
+
+                    final planType = productInfo['PLAN']?.toString() ?? '';
+                    if (category == 'Accessories' && planType == "Facility") {
+                      productAmount = 0;
+                    }
+
+                  } else {
+                    final price = double.tryParse(productInfo['PRICE']?.toString() ?? '0') ?? 0.0;
+                    productAmount = price * quantity;
+                  }
+
+                  print("Processing: $productName | Qty: $quantity | Amount: $productAmount");
+
                   if (category == 'Pet Bottles' && petBottlesMap.containsKey(productId)) {
                     final existing = petBottlesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     petBottlesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
-                    // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
                     final existing = accessoriesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     accessoriesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
-                    // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
-                  }else if (category == 'Others' && othersMap.containsKey(productId)) {
-                    final existing = othersMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
 
+                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                    final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
                   }
                 }
               }
             }
+          }
+          final couponData = billData["COUPON_DATA"];
+          if (couponData is Map<String, dynamic>) {
+            // print("Processing products in bill...");
+
+            for (var couponName in couponData.keys) {
+              final couponInfo = couponData[couponName];
+
+              if (couponInfo is Map<String, dynamic>) {
+
+                final quantity = _safeIntConversion(couponInfo['QUANTITY']);
+                final couponId = couponInfo['COUPON_ID']?.toString() ?? '';
+                final name = couponInfo['NAME']?.toString() ?? '';
+                final image = couponInfo['IMAGE_URL']?.toString() ?? '';
+
+                final couponVatAmountTotal =
+                _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
+
+                if (quantity > 0) {
+                  if (couponDataMap.containsKey(couponId)) {
+                    final existing = couponDataMap[couponId]!;
+                    final newCount = existing.count + quantity;
+
+                    couponDataMap[couponId] = existing.copyWith(
+                      count: newCount,
+                      productTotal: existing.productTotal + couponVatAmountTotal,
+                    );
+                  } else {
+                    couponDataMap[couponId] = CouponDetailsModelNew(
+                      count: quantity,
+                      productTotal: couponVatAmountTotal, productName: name, productId:couponId, imageUrl: image,
+                    );
+                  }
+                }
+              }
+            }
+
           }
         }
       }
@@ -4293,6 +4372,7 @@ resetFocDate(){
       productReportPetBottlesForSm.addAll(petBottlesMap.values);
       productReportAccessoriesForSm.addAll(accessoriesMap.values);
       others.addAll(othersMap.values);
+      productReportCoupons.addAll(couponDataMap.values);
       productReportIsLoadingForSm = false;
       notifyListeners();
 

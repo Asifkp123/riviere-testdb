@@ -574,7 +574,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                                 .start,
                                                         children: [
                                                           Text(
-                                                              "${bmSalesPro.totalProductSales} AED",
+                                                              "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                                                               style:
                                                                   GoogleFonts.inter(
                                                                 color: black1111,
