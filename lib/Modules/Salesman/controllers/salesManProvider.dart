@@ -6881,6 +6881,7 @@ print("here reached");
     // ✅ Step 1: Get route ID safely (works for Salesman & Driver)
     final stockId = await getUnifiedRouteId(context);
     if (stockId == null) return;
+print("11111");
 
     // ✅ Step 2: Fetch stock count
     final int stockCount = await getStockCount(stockId, item.productId);
