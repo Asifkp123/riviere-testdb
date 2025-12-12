@@ -38,6 +38,8 @@ class CashierSettlement {
   final num? shortageCount;
   final num? couponBookSaleAmount;
   final num? couponBookSaleCount;
+  String staffType;
+  String staffName;
 
   CashierSettlement({
     required this.docId,
@@ -77,6 +79,8 @@ class CashierSettlement {
     required this.shortageCount,
     required this.couponBookSaleAmount,
     required this.couponBookSaleCount,
+    required this.staffType,
+    required this.staffName,
 
   });
 
@@ -118,7 +122,9 @@ class CashierSettlement {
       shortageAmount: data['SHORTAGE_AMOUNT'] as num?,
       shortageCount: data['SHORTAGE_COUNT'] as num?,
       couponBookSaleAmount: data['COUPON_BOOK_SALE_AMOUNT'] as num?,
-        couponBookSaleCount: data['COUPON_BOOK_SALE_COUNT'] as num?
+        couponBookSaleCount: data['COUPON_BOOK_SALE_COUNT'] as num?,
+      staffType: data['STAFF_JOB_ROLE'] ?? '',
+      staffName: data['STAFF_NAME'] ?? '',
 
     );
   }

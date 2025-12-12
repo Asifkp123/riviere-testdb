@@ -103,6 +103,7 @@ import '../../Providers/branch_manager_provider.dart';
 import '../EnquiriesScreen.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 import 'TodaySalesOverView.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 class DashboardScreenForBM extends StatefulWidget {
@@ -130,7 +131,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     });
   }
 
-  void _onSidebarIndexChanged() {
+  Future<void> _onSidebarIndexChanged() async {
     AdminProvider adminProvider = Provider.of<AdminProvider>(context, listen: false);
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
@@ -223,19 +224,23 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
         hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId);
         break;
+      // case 21:
+      //   DateTime day = DateTime.now();
+      //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+      //   branchProvider.fetchHeadCashiers();
+      //   branchProvider.clearSelectedCashier();
+      //   // sidebarProvider.showHeadCashierInfoScreen = false;
+      //   break;
       case 21:
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        branchProvider.fetchHeadCashiers();
-        branchProvider.clearSelectedCashier();
-        // sidebarProvider.showHeadCashierInfoScreen = false;
-        break;
-      case 22:
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String userRegion = prefs.getString('regionId').toString();
         branchProvider.fetchRegionsForSettlement();
-        branchProvider.fetchSettlements(isRefresh: true);
+        branchProvider.resetAndFetchPendingTaskProvider();
+        branchProvider.setToRouteList();
+        // branchProvider.fetchSettlements(isRefresh: true,regionId: userRegion);
         // branchProvider.fetchTotalDocCount();
         break;
-      case 24:
+      case 23:
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -245,7 +250,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         hc.clearSearchForCop();
         break;
 
-      case 23:
+      case 22:
         CashierProvider cashierProvider =
         Provider.of<CashierProvider>(context,
             listen: false);
@@ -255,13 +260,13 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         cashierProvider.getCreditSettlementReport(widget.regionId);
         cashierProvider.clearFiltersForCredit();
         break;
-      case 25:
+      case 24:
         branchProvider.fetchCurrentStockStatus();
-      case 26:
+      case 25:
         branchProvider.fetchRoutesBm();
-      case 28:
-        branchProvider.fetchStoreOperators();
       case 27:
+        branchProvider.fetchStoreOperators();
+      case 26:
         branchProvider. calculateTotalPages();
         branchProvider.calculateTotalPagesInvetry('Inventory In');
         branchProvider.fetchAllStoreTransferReport();
@@ -298,7 +303,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       AgentScreen(),
       StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),selectedRegionId: widget.regionId,),
       // DashboardScreenForAccInBM(),
-      HeadCashierScreenBM(),
+      // HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
@@ -435,44 +440,44 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalReceivedDetailScreen == true)
             return TotalRecievedAmountDetailScreenForBM();
           return sections[20];
-        case 21:
-          if (sidebarProvider.showHeadCashierTotalSalesScreen == true)
-            return TotalSalesAmountForHeadCashiers();
-          if (sidebarProvider.showHeadCashierTotalReceivedScreen == true)
-            return TotalRecievedAmountAll();
-          if (sidebarProvider.showSalesByCardHC == true)
-            return SalesByCardDetailScreenHC();
-          if (sidebarProvider.showSalesByCashHC == true)
-            return SalesByCashDetailScreenHC();
-          if (sidebarProvider.showSalesByCreditDetailScreenHC == true)
-            return SalesByCreditDetailScreenHC();
-          if (sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true)
-            return SalesByOnlineDetailScreenHC();
-          if (sidebarProvider.showCompanyAdjustmentDetailScreenHC == true)
-            return CompanyAdjustmentDetailScreenHC();
-          if (sidebarProvider.showPenaltyDetailScreenHC == true)
-            return PenaltyDetailScreenHC();
-          if (sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true)
-            return SalesByOfflineDetailScreenHC();
-          if (sidebarProvider.showCorporateCustomersDetailScreenHC == true)
-            return CorporateCustomerDetailScreenHC();
-          if (sidebarProvider.showMaintenanceChargeDetailScreenHC == true)
-            return MaintenanceChargeDetailScreenHC();
-          if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
-            return CouponBookSaleDetailScreenHC();
-          if (sidebarProvider.showHeadCashierInfoScreen == true)
-            return HeadCashiersInfo(staff: sidebarProvider.selectedStaff!);
-          return sections[21];
-        case 24:
+        // case 21:
+        //   if (sidebarProvider.showHeadCashierTotalSalesScreen == true)
+        //     return TotalSalesAmountForHeadCashiers();
+        //   if (sidebarProvider.showHeadCashierTotalReceivedScreen == true)
+        //     return TotalRecievedAmountAll();
+        //   if (sidebarProvider.showSalesByCardHC == true)
+        //     return SalesByCardDetailScreenHC();
+        //   if (sidebarProvider.showSalesByCashHC == true)
+        //     return SalesByCashDetailScreenHC();
+        //   if (sidebarProvider.showSalesByCreditDetailScreenHC == true)
+        //     return SalesByCreditDetailScreenHC();
+        //   if (sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true)
+        //     return SalesByOnlineDetailScreenHC();
+        //   if (sidebarProvider.showCompanyAdjustmentDetailScreenHC == true)
+        //     return CompanyAdjustmentDetailScreenHC();
+        //   if (sidebarProvider.showPenaltyDetailScreenHC == true)
+        //     return PenaltyDetailScreenHC();
+        //   if (sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true)
+        //     return SalesByOfflineDetailScreenHC();
+        //   if (sidebarProvider.showCorporateCustomersDetailScreenHC == true)
+        //     return CorporateCustomerDetailScreenHC();
+        //   if (sidebarProvider.showMaintenanceChargeDetailScreenHC == true)
+        //     return MaintenanceChargeDetailScreenHC();
+        //   if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
+        //     return CouponBookSaleDetailScreenHC();
+        //   if (sidebarProvider.showHeadCashierInfoScreen == true)
+        //     return HeadCashiersInfo(staff: sidebarProvider.selectedStaff!);
+        //   return sections[21];
+        case 23:
           if (sidebarProvider.showPaymentHistoryScreen == true)
             return const PaymentHistory();
           if (sidebarProvider.showCorporateCustomer2DetailScreen == true)
             return CorporateCustomer2DetailScreen();
-          return sections[24];
-        case 26:
+          return sections[23];
+        case 24:
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(from: "route",);
-          return sections[26];
+          return sections[24];
       // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
       //   return CurrentStatusScreenBm(from: "route",);
         default:
