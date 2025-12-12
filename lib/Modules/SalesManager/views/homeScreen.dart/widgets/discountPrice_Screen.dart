@@ -675,6 +675,13 @@ class DetailCard extends StatelessWidget {
                             customerType.discountController.text,
                             customerType.enquiryId,
                           );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Discount Rejected Successfully"),
+                              backgroundColor: Colors.red,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
                         },
                         child: Container(
                           height: 36,
@@ -703,6 +710,13 @@ class DetailCard extends StatelessWidget {
                             smHPro.approveDiscountPrice(
                               discountText,
                               customerType.enquiryId,
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Discount Approved Successfully"),
+                                backgroundColor: Colors.green,
+                                duration: Duration(seconds: 2),
+                              ),
                             );
                           } else {
                             showSnackbar(context, 'Please enter the discount price');
