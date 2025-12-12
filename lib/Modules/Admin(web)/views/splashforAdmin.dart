@@ -107,6 +107,8 @@ class SplashScreenForAdmin extends StatefulWidget {
 
 class _SplashScreenForAdminState extends State<SplashScreenForAdmin> {
   late SharedPreferences prefs;
+  static DateTime? _lastInitTime;
+  static const Duration _hotRestartThreshold = Duration(seconds: 5);
 
   @override
   void initState() {
@@ -116,22 +118,47 @@ class _SplashScreenForAdminState extends State<SplashScreenForAdmin> {
 
   /// Handles localDB + delayed navigation safely
   Future<void> _initializeSplash() async {
+    // Check if this is likely a hot restart (initState called within threshold)
+    final now = DateTime.now();
+    final isHotRestart = _lastInitTime != null && 
+                        now.difference(_lastInitTime!) < _hotRestartThreshold;
+    _lastInitTime = now;
+
     prefs = await SharedPreferences.getInstance();
     final user = prefs.getString("adminPhone");
 
     // Add a short delay for splash effect
     await Future.delayed(const Duration(seconds: 3));
 
+    // Check if widget is still mounted before navigation
+    if (!mounted) return;
+
     final authProvider = Provider.of<AuthProviderForAdmin>(context, listen: false);
     final loginProvider = Provider.of<LoginProvider>(context, listen: false);
+
+    // On hot restart, always go to login screen to allow proper restart
+    if (isHotRestart && kDebugMode) {
+      // Clear navigation and go to login screen on hot restart
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
+          (route) => false,
+        );
+      }
+      return;
+    }
 
     // Check if user exists
     if (kIsWeb && user != null && user.isNotEmpty) {
       // Auto-login
-      loginProvider.adminAuthorized(user, context);
+      if (mounted) {
+        loginProvider.adminAuthorized(user, context);
+      }
     } else {
       // Go to login screen
-      callNext(LoginScreenAdmin(), context);
+      if (mounted) {
+        callNext(LoginScreenAdmin(), context);
+      }
     }
   }
 

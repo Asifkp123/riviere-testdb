@@ -1052,11 +1052,13 @@ double fiveGallonTotalPrize=0;
     final currentItem = accessoriesList[index];
 
     // ✅ Step 2: Get route ID safely (works for both Salesman & Driver)
-    final stockId = await getUnifiedRouteId(context);
-    if (stockId == null) return;
+    // final stockId = await getUnifiedRouteId(context);
+    final selectedId = await PrefsHelper.getSelectedId();
+
+    if (selectedId == null) return;
 
     // ✅ Step 3: Fetch available stock count
-    final int stockCount = await getStockCount(stockId, currentItem.productId);
+    final int stockCount = await getStockCount(selectedId, currentItem.productId);
 
     // ✅ Step 4: Check stock availability before decrement
     if (stockCount <= 0) {
