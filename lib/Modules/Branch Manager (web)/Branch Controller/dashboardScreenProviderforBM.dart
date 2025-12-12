@@ -135,10 +135,10 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     } else if (index >= 8 && index <= 19) {
       // CRM section
       _isCRMToggleExpanded = true;
-    } else if (index >= 20 && index <= 24) {
+    } else if (index >= 20 && index <= 23) {
       // Accounts section (Dashboard, Head Cashier, Settlement Reports, Credit Settlement, Corporate Customer)
       _isAccountsToggleExpanded = true;
-    } else if (index >= 25 && index <= 28) {
+    } else if (index >= 24 && index <= 27) {
       // Store section (Current Status, Routes, Inventory Reports, Store Operators)
       _isStoreToggleExpanded = true;
     }
