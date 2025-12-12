@@ -105,6 +105,7 @@ void _handleSidebarTap(
       int index,
       DashboardScreenProvider sidebarProvider,
       ) async {
+  print("Sidebar clicked → INDEX = $index");
     sidebarProvider.setSelectedIndex(index, context);
     final financeProvider = Provider.of<FinanaceManagerMainProvider>(
         context,

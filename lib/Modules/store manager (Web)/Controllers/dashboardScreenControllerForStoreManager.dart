@@ -528,7 +528,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
   int totalDepositCount = 0;
-
+  int depositBottles = 0;
+  int depositBottlesCount = 0;
 
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
@@ -552,7 +553,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     totalDepositCount = 0;
-
+     depositBottles = 0;
     print('===== DEBUG VALUES =====');
     print('loaded = $loaded');
     print('empty = $empty');
@@ -677,11 +678,16 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
 
       if (type == 'EXTRA') {
+        depositBottles += depositCount;
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
+        depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
             ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -706,6 +712,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     excessCount = excess;
     totalSalesCount=sales;
     newAgreementCount=newAgreement;
+    depositBottlesCount = depositBottles;
     extraAgreementCount=extraAgreement;
     returnAgreementCount=returnAgreement;
     cancelAgreementCount=cancelAgreement;
@@ -1030,7 +1037,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     totalDepositCount = 0;
-
+    depositBottles = 0;
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executive)
@@ -1111,11 +1118,16 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
 
       if (type == 'EXTRA') {
+        depositBottles += depositCount;
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
+        depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
             ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -1142,6 +1154,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     excessCount = excess;
     totalSalesCount=sales;
     newAgreementCount=newAgreement;
+    depositBottlesCount = depositBottles;
     extraAgreementCount=extraAgreement;
     returnAgreementCount=returnAgreement;
     cancelAgreementCount=cancelAgreement;
