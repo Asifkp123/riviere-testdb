@@ -1947,6 +1947,7 @@ selectedRouteForVacationCustomer(String route){
     fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
     fetchTotalDocCount();
+    setSelectedRouteNo("Select Route");
   }
 
 
@@ -1995,18 +1996,33 @@ selectedRouteForVacationCustomer(String route){
     searchController.clear();
     _settlements.clear();
     _settlementPages.clear();
+    selectedRouteNo = "Select Route";
     notifyListeners();
   }
-  String? _selectedRouteNo;
+  String selectedRouteNo = "Select Route";
   List<Map<String, dynamic>> _routes = [];
-
-  String? get selectedRouteNo => _selectedRouteNo;
   List<Map<String, dynamic>> get routes => _routes;
 
+  // String? get selectedRouteNo => _selectedRouteNo;
+  List<String> routeByRegionList = [];
+
   void setSelectedRouteNo(String? routeNo) {
-    _selectedRouteNo = routeNo;
+    selectedRouteNo = routeNo ?? "Select Route";
+    if (selectedRouteNo != "Select Route") {
+      fetchSettlements(isRefresh: true);
+    }
+
     notifyListeners();
   }
+
+  Future<void> setToRouteList() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String userRegion = prefs.getString('regionId').toString();
+    routeByRegionList = await getRouteNumbersByRegion(userRegion);
+
+    notifyListeners();
+  }
+
   Timer? _debounceTimer;
   void setSearchQuery(String query) {
     _searchQuery = query;
@@ -2084,8 +2100,8 @@ selectedRouteForVacationCustomer(String route){
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
-      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+        query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
       bool hasDateFilter = _filterDate != null && _filterDate!.isNotEmpty;
@@ -2280,8 +2296,8 @@ selectedRouteForVacationCustomer(String route){
           .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
           .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
     }
-    if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+    if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+      query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
     }
 
     AggregateQuerySnapshot snapshot = await query.count().get();
@@ -2424,8 +2440,8 @@ selectedRouteForVacationCustomer(String route){
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
-      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+        query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
       if (_filterDate != null && _filterDate!.isNotEmpty) {
