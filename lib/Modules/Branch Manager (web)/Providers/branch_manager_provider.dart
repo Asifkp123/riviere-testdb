@@ -2008,9 +2008,12 @@ selectedRouteForVacationCustomer(String route){
 
   void setSelectedRouteNo(String? routeNo) {
     selectedRouteNo = routeNo ?? "Select Route";
-    if (selectedRouteNo != "Select Route") {
-      fetchSettlements(isRefresh: true);
-    }
+    // if (selectedRouteNo != "Select Route") {
+    //  fetchInitialSettlementsReport(
+    //       routeNumber: selectedRouteNo
+    //   );
+    //   // fetchSettlements(isRefresh: true);
+    // }
 
     notifyListeners();
   }
@@ -2242,6 +2245,262 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
+  ///fetch algolia method of settlement report
+  List<CashierSettlement> settlementReportList = [];
+  List<CashierSettlement> filterSettlementReportList = [];
+  int settlementsPageSize = 10;
+  int settlementsCurrentPageIndex = 0;
+  int settlementsTotalPages = 0;
+  int settlementsDocCount = 0;
+  bool isUsingAlgoliaForSettlements = false;
+  bool isLoading = false;
+
+  void assignSerialNumbersForSettlements(List<CashierSettlement> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      try {
+        // adapt property name if needed (e.g., list[i].sl instead of serialNo)
+        // list[i].s = start + i;
+      } catch (_) {
+        // ignore if model has no such field
+      }
+    }
+  }
+
+// Detect if filters are active for settlements
+  bool hasActiveSettlementFilters({
+    String? cashierQuery,
+    String? regionId,
+    String? routeNumber,
+    String? settlementRef,
+    String? status,
+    String? fromWhere,
+    String? fromDate,
+    String? toDate,
+  }) {
+    return [
+      cashierQuery,
+      regionId,
+      routeNumber,
+      settlementRef,
+      status,
+      fromWhere,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+// Process Algolia results into provider lists and notify
+  void _processFetchedDataForSettlements(List<CashierSettlement> results) {
+    settlementReportList = results;
+    filterSettlementReportList = List<CashierSettlement>.from(results);
+    notifyListeners();
+  }
+
+// --- Entry points mirroring customer pattern ---
+
+  Future<void> fetchInitialSettlementsReport({
+    String? cashierQuery,
+    String? regionId,
+    String? routeNumber,
+    String? settlementRef,
+    String? status,
+    String? fromDate,
+    String? toDate,
+  }) async {
+    isLoading = true; // reuse your loading flag name if different
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveSettlementFilters(
+        cashierQuery: cashierQuery,
+        regionId: regionId,
+        routeNumber: routeNumber,
+        settlementRef: settlementRef,
+        status: status,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        // Use Firestore pagination (existing behavior)
+        isUsingAlgoliaForSettlements = false;
+        settlementReportList.clear();
+        filterSettlementReportList.clear();
+        settlementsCurrentPageIndex = 0;
+        settlementsTotalPages = 0;
+        settlementsDocCount = 0;
+
+        // Optionally call your existing fetchSettlements() to load first page
+        // await fetchSettlements(isRefresh: true, pageNumber: 1, from: fromWhere, regionId: regionId);
+      } else {
+        // Use Algolia search flow
+        isUsingAlgoliaForSettlements = true;
+        settlementsCurrentPageIndex = 0;
+
+        final results = await searchAllSettlements(
+          cashierQuery: cashierQuery,
+          regionId: regionId,
+          routeNumber: routeNumber,
+          settlementRef: settlementRef,
+          status: status,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        assignSerialNumbersForSettlements(results, start: settlementsCurrentPageIndex * settlementsPageSize + 1);
+        _processFetchedDataForSettlements(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialSettlementsReport: $e\n$st");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSettlementsAtPage(
+      int pageIndex, {
+        String? cashierQuery,
+        String? regionId,
+        String? routeNumber,
+        String? settlementRef,
+        String? status,
+        String? fromDate,
+        String? toDate,
+      }) async {
+    if (!isUsingAlgoliaForSettlements) return;
+    if (pageIndex < 0 || pageIndex >= settlementsTotalPages) return;
+
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllSettlements(
+        page: pageIndex,
+        cashierQuery: cashierQuery,
+        routeNumber: routeNumber,
+        regionId: regionId,
+        settlementRef: settlementRef,
+        status: status,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersForSettlements(results, start: pageIndex * settlementsPageSize + 1);
+      settlementsCurrentPageIndex = pageIndex;
+      _processFetchedDataForSettlements(results);
+    } catch (e) {
+      print("Error fetching Algolia settlements page $pageIndex: $e");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+// --- Algolia client and search for settlements ---
+
+  static final SearchClient _settlementClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '1324b961eba13b8808b7cc90d93d7961',
+  );
+
+  static const String _settlementIndexName = 'cashierSettlementFilters';
+
+  Future<List<CashierSettlement>> searchAllSettlements({
+    String? fromWhere,
+    String? cashierQuery,
+    String? regionId,
+    String? routeNumber,
+    String? settlementRef,
+    String? status,
+    String? fromDate,
+    String? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final Map<String, dynamic> filterableFields = {
+        'REGION_ID': (regionId == null || regionId == "Select Route") ? null : regionId,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'SETTLEMENT_REF': (settlementRef == null || settlementRef == "Ref") ? null : settlementRef,
+        'STATUS': (status == null || status == "Status") ? null : status,
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      // DATE RANGE FILTER
+      if (fromDate != null &&
+          toDate != null &&
+          fromDate.isNotEmpty &&
+          toDate.isNotEmpty) {
+        final int startTs = _convertToTimestamp(fromDate.trim());
+        final int endTs = _convertToTimestamp(toDate.trim(), endOfDay: true);
+        filtersList.add('ADDED_DATE >= $startTs AND ADDED_DATE <= $endTs');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (cashierQuery == null || cashierQuery.isEmpty)) {
+        print("⚠ No filters — skipping Algolia request");
+        return [];
+      }
+
+      print("📌 Final Filters: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: _settlementIndexName,
+        query: cashierQuery ?? "",
+        hitsPerPage: settlementsPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _settlementClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      settlementsDocCount = result['nbHits'] ?? hits.length;
+      settlementsTotalPages = result['nbPages'] ?? 1;
+      settlementsCurrentPageIndex = result['page'] ?? 0;
+
+      final List<CashierSettlement> mapped = hits.map((hit) {
+        final map = Map<String, dynamic>.from(hit as Map);
+        return CashierSettlement.fromMap(map, map['objectID'] ?? '');
+      }).toList();
+
+      return mapped;
+    } catch (e, st) {
+      print("Algolia search error: $e\n$st");
+      return [];
+    }
+  }
+
+
+  int _convertToTimestamp(String date, {bool endOfDay = false}) {
+    // Expected format: DD/MM/YYYY
+    final parts = date.split('/');
+    final day = int.parse(parts[0]);
+    final month = int.parse(parts[1]);
+    final year = int.parse(parts[2]);
+
+    final dt = endOfDay
+        ? DateTime(year, month, day, 23, 59, 59, 999)
+        : DateTime(year, month, day, 0, 0, 0, 0);
+
+    return dt.millisecondsSinceEpoch;
+  }
+
+
   final CollectionReference _settlementReports = FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
   String loadingArrowDirection = '';
@@ -2257,7 +2516,6 @@ selectedRouteForVacationCustomer(String route){
   String? _filterCashier;
   List<List<DocumentSnapshot>> _settlementPages = [];
   List<CashierSettlement> get settlements => _settlements;
-  bool get isLoading => _isLoading;
   bool get hasMoreData => _hasMoreData;
   int get currentPageIndex => _currentPageIndex;
   int get pageSize => _pageSize;
@@ -2306,13 +2564,22 @@ selectedRouteForVacationCustomer(String route){
   }
   void setDateFilter(String? date) {
     _filterDate = date;
-    fetchSettlements(isRefresh: true);
+    // fetchSettlements(isRefresh: true);
     fetchTotalDocCount();
   }
+  String settlementFromDate = '';
+  String settlementToDate = '';
   String selectedsettlementdate = '';
 
   void selectSettlementDate(String date) {
     selectedsettlementdate = date;
+    notifyListeners();
+  }
+  void setSettlementFromDate(String date) {
+    settlementFromDate = date;
+    notifyListeners();
+  }void setSettlementToDate(String date) {
+    settlementToDate = date;
     notifyListeners();
   }
   Future<void> generateExcel() async {

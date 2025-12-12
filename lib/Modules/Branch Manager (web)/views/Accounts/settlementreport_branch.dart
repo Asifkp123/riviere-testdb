@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Providers/branch_manager_provider.dart';
 import 'dart:math' as math;
@@ -140,8 +141,7 @@ class SettlementreportBranch extends StatelessWidget {
                                     sizedBoxHT8,
                                     Text_Widget(
                                       text: '${
-                                          value.settlements.fold(0.0,
-                                                  (sum, item) => sum + item.salesByCash)
+                                          value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)
                                       }',
                                       fontSize: 14,
                                       fontweight: wt700,
@@ -166,7 +166,7 @@ class SettlementreportBranch extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Text_Widget(
-                                      text: " Received Amount(AED)",
+                                      text: "Received Amount(AED)",
                                       fontSize: 10,
                                       fontweight: wt400,
                                       color: grey5454,
@@ -222,9 +222,26 @@ class SettlementreportBranch extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: width / 80),
-                            Expanded(flex:2,child: const DatePickersettlement()),
+                            Expanded(flex:2,child: const SettlementDateRangePicker()),
                         SizedBox(width: width / 80),
+
                         Expanded(
+                          child: Consumer<BranchManagerProvider>(
+                            builder: (context, value10, child) {
+                              return SearchButton(
+                                onTap: (){
+                                  value10.fetchInitialSettlementsReport(
+                                    cashierQuery: value10.searchController.text,
+                                      fromDate:value10.settlementFromDate,
+                                    toDate:value10.settlementToDate,
+                                      routeNumber: value10.selectedRouteNo
+                                    );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(width: width / 160),              Expanded(
                           child: Consumer<BranchManagerProvider>(
                             builder: (context, value10, child) {
                               return ElevatedButton(
@@ -498,11 +515,11 @@ class SettlementreportBranch extends StatelessWidget {
                                   scrollDirection: Axis.vertical,
                                   child: Consumer<BranchManagerProvider>(
                                     builder: (context, provider, child) {
-                                      if (provider.isLoading && provider.settlements.isEmpty) {
+                                      if (provider.isLoading && provider.filterSettlementReportList.isEmpty) {
                                         return const Center(child: CircularProgressIndicator());
                                       }
 
-                                      if (provider.settlements.isEmpty) {
+                                      if (provider.filterSettlementReportList.isEmpty) {
                                         return Container(
                                           height: height / 2,
                                           width: width,
@@ -547,9 +564,9 @@ class SettlementreportBranch extends StatelessWidget {
                                               12: FixedColumnWidth(width / 6),
                                               // 12: FixedColumnWidth(width / 5.5),
                                             },
-                                            children: List.generate(provider.settlements.length, (index) {
+                                            children: List.generate(provider.filterSettlementReportList.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              final settlement = provider.settlements[index];
+                                              final settlement = provider.filterSettlementReportList[index];
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
@@ -1253,13 +1270,20 @@ class DatePickersettlement extends StatelessWidget {
     );
 
     if (pickedDate != null) {
-      final formattedDate =
-          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+      final day = pickedDate.day.toString().padLeft(2, '0');
+      final month = pickedDate.month.toString().padLeft(2, '0');
+      final year = pickedDate.year.toString();
+
+      final formattedDate = "$day/$month/$year";
+
       dateProvider.selectSettlementDate(formattedDate);
+
       Provider.of<BranchManagerProvider>(context, listen: false)
           .setDateFilter(formattedDate);
     }
   }
+
+
 }
 class PaginationForSettlementWidget extends StatelessWidget {
   const PaginationForSettlementWidget({super.key});
@@ -1573,10 +1597,100 @@ class DropDownButton_Widget extends StatelessWidget {
 
           onChanged: (value){
             provider.setSelectedRouteNo(value);
+
+
           }
         );
 
       },
     );
+  }
+}
+class SettlementDateRangePicker extends StatelessWidget {
+  const SettlementDateRangePicker({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<BranchManagerProvider>(
+      builder: (context, pro, _) => Row(
+        children: [
+          // FROM DATE
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _pickFromDate(context, pro),
+              child: _dateBox(
+                label: "From",
+                value: pro.settlementFromDate,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // TO DATE
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _pickToDate(context, pro),
+              child: _dateBox(
+                label: "To",
+                value: pro.settlementToDate,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dateBox({required String label, required String value}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.grey),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              value.isEmpty ? label : value,
+              style: const TextStyle(fontSize: 14),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const Icon(Icons.calendar_month, size: 20),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickFromDate(BuildContext context, BranchManagerProvider pro) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null) {
+      final formatted =
+          "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+      pro.setSettlementFromDate(formatted);
+    }
+  }
+
+  Future<void> _pickToDate(BuildContext context, BranchManagerProvider pro) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null) {
+      final formatted =
+          "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+      pro.setSettlementToDate(formatted);
+    }
   }
 }
