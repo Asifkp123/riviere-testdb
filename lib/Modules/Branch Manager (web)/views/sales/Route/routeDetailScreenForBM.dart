@@ -1718,8 +1718,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
               Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
                   builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                   return _buildGridButton(
-                      "${bmSalesPro.totalProductSales} AED",
-                      "Product Sales Report",
+                      "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
+                          "Product Sales Report",
                       "assets/icons/Product Sale.png",
                           () async {
                         // SharedPreferences prefs = await SharedPreferences.getInstance();

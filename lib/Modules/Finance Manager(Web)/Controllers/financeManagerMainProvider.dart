@@ -3769,9 +3769,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       Query query = db
           .collection("ENQUIRIES")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          // .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
       if (regionId != null && regionId != "All") {
         query = query.where("REGION_ID", isEqualTo: regionId);

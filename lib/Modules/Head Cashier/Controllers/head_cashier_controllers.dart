@@ -180,7 +180,8 @@ print(selectedSalesmanId);
                 salesmanName: salesmanList.firstWhere(
             (element) => element['id'] == selectedSalesmanId)['name'],
         salesmanRoute: (salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '), // Ensure route is stored as a string
+            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '),
+        staffType: '', // Ensure route is stored as a string
 
       );
 
@@ -379,6 +380,7 @@ print(selectedSalesmanId);
           regionId: data['REGION_ID'] ?? '',
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
+          staffType: data['STAFF_JOB_ROLE']??'',
         );
       }).toList();
 

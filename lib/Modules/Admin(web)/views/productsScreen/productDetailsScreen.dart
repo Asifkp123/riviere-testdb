@@ -75,7 +75,7 @@ class ProductDetailsScreen extends StatelessWidget {
     //     functionProvider.notifyListeners(); // Trigger UI rebuild
     //   }
     // });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       functionProvider.selectedCategoryForProducts = productCategoryName;
       functionProvider.setSelectedCategory(productCategoryName);
 
@@ -101,6 +101,29 @@ class ProductDetailsScreen extends StatelessWidget {
             functionProvider.getOfferPriceController(region.regionId).text = "0.0";
           }
         });
+
+        // Fetch WATER_PRICE from FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
+        if (productCategoryName == "Five Gallon Bottle" && productName == "Filled Five Gallon Bottle") {
+          for (var region in functionProvider.regionsList) {
+            try {
+              final regionDoc = await functionProvider.db
+                  .collection("FIVE_GALLON_BOTTLE")
+                  .doc(region.regionName)
+                  .get();
+              
+              if (regionDoc.exists) {
+                final data = regionDoc.data() as Map<String, dynamic>?;
+                final waterPrice = (data?["WATER_PRICE"] ?? 0.0).toDouble();
+                functionProvider.getWaterPriceController(region.regionId).text = waterPrice.toString();
+              } else {
+                functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+              }
+            } catch (e) {
+              print('Error fetching water price for ${region.regionName}: $e');
+              functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+            }
+          }
+        }
 
         functionProvider.notifyListeners();
       }
@@ -342,7 +365,7 @@ class ProductDetailsScreen extends StatelessWidget {
                                   children: [
                                     Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                     TextFormField(
-                                      controller: functionProvider.getDiscountController(region.regionId),
+                                      controller: functionProvider.getWaterPriceController(region.regionId),
                                       keyboardType: TextInputType.number,
                                       decoration: InputDecoration(
                                         contentPadding: EdgeInsets.only(left: 0),

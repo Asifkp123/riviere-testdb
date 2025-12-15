@@ -2338,10 +2338,12 @@ DateTime selectedDateForCashier=DateTime.now();
     if (query.isEmpty) {
       filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
     } else {
+      final search = query.toLowerCase();
+
       filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
         final name = customer.customerName.toLowerCase();
-        final search = query.toLowerCase();
-        return name.contains(search);
+        final phone = customer.customerPhone.toString().toLowerCase();
+        return name.contains(search) || phone.contains(search);
       }).toList();
     }
     notifyListeners();

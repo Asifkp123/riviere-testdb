@@ -207,7 +207,7 @@ class CorporateCustomersScreenBm extends StatelessWidget {
                               },
                             )
                                 : null,
-                            hintText: "Search Customer Name",
+                            hintText: "Search Customer Name or Phone",
                             hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
                             filled: true,
                             fillColor: Colors.transparent,

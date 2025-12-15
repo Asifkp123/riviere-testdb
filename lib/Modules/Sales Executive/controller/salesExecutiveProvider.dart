@@ -23,6 +23,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Services/PrefsHelper.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../main.dart';
@@ -725,6 +726,8 @@ double fiveGallonTotalPrize=0;
 
       // 🔹 Step 3: If no stock, block decrement
       if (stockCount <= 0) {
+        print("8888888888");
+
         showWarningSnackBar(context, '⚠️ No stock available for this item');
         return;
       }
@@ -835,6 +838,8 @@ double fiveGallonTotalPrize=0;
       final int stockCount = await getStockCount(stockId, productId);
 
       if (stockCount <= 0) {
+        print("77777777");
+
         showWarningSnackBar(context, '⚠️ No stock available for this item');
         return;
       }
@@ -877,9 +882,10 @@ double fiveGallonTotalPrize=0;
       showWarningSnackBar(context, '⚠️ Product not found');
       return;
     }
+    final selectedId = await PrefsHelper.getSelectedId();
 
     // 🔹 Step 2: Get available stock
-    final int stockCount = await getStockCount(stockId, productId);
+    final int stockCount = await getStockCount(selectedId, productId);
 
     // 🔹 Step 3: Check if increment would exceed stock
     if (petBottleList[index].salesCount + 1 > stockCount) {
@@ -931,11 +937,14 @@ double fiveGallonTotalPrize=0;
         showWarningSnackBar(context, '⚠️ Minimum quantity reached');
         return;
       }
+      final selectedId = await PrefsHelper.getSelectedId();
 
       // 🔹 Step 3: Check stock
-      final int stockCount = await getStockCount(stockId, productId);
+      final int stockCount = await getStockCount(selectedId, productId);
 
       if (stockCount <= 0) {
+        print("6666666");
+
         showWarningSnackBar(context, '⚠️ No stock available for this item');
         return;
       }
@@ -989,9 +998,11 @@ double fiveGallonTotalPrize=0;
     // ✅ Step 2: Get route ID safely (works for both Salesman & Driver)
     final stockId = await getUnifiedRouteId(context);
     if (stockId == null) return;
+    final selectedId = await PrefsHelper.getSelectedId();
 
     // ✅ Step 3: Fetch available stock
-    final int stockCount = await getStockCount(stockId, currentProduct.productId);
+    // final int stockCount = await getStockCount(stockId, currentProduct.productId);
+    final int stockCount = await getStockCount(selectedId, currentProduct.productId);
 
     // ✅ Step 4: Check if increment exceeds stock
     if (currentProduct.salesCount + 1 > stockCount) {
@@ -1041,14 +1052,18 @@ double fiveGallonTotalPrize=0;
     final currentItem = accessoriesList[index];
 
     // ✅ Step 2: Get route ID safely (works for both Salesman & Driver)
-    final stockId = await getUnifiedRouteId(context);
-    if (stockId == null) return;
+    // final stockId = await getUnifiedRouteId(context);
+    final selectedId = await PrefsHelper.getSelectedId();
+
+    if (selectedId == null) return;
 
     // ✅ Step 3: Fetch available stock count
-    final int stockCount = await getStockCount(stockId, currentItem.productId);
+    final int stockCount = await getStockCount(selectedId, currentItem.productId);
 
     // ✅ Step 4: Check stock availability before decrement
     if (stockCount <= 0) {
+      print("55555");
+
       showWarningSnackBar(context, '⚠️ No stock available for this item');
       return;
     }

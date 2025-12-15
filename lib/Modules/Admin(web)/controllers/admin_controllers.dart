@@ -7114,6 +7114,7 @@ bool productLoading=false;
         for (var region in _regionsList) {
           if (!_regionalControllers.containsKey(region.regionId)) {
             _regionalControllers[region.regionId] = {
+              'waterPrice': TextEditingController(),
               'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
@@ -7169,15 +7170,21 @@ bool productLoading=false;
     return _regionalControllers[regionId]!['offerPrice']!;
   }
   TextEditingController getWaterPriceController(String regionId) {
+    // Ensure the map exists
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
           'waterPrice': TextEditingController(),
-
           'price': TextEditingController(),
-              'discount': TextEditingController(),
-              'offerPrice': TextEditingController(),
-            });
+          'discount': TextEditingController(),
+          'offerPrice': TextEditingController(),
+        });
+    
+    // Ensure 'waterPrice' key exists even if map was already created
+    if (!_regionalControllers[regionId]!.containsKey('waterPrice')) {
+      _regionalControllers[regionId]!['waterPrice'] = TextEditingController();
+    }
+    
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
@@ -7245,7 +7252,10 @@ bool productLoading=false;
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
           await db.collection("PRODUCTS").doc(productId).get();
-      String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
+      String existingImageUrl = '';
+      if (productSnapshot.exists) {
+        existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
+      }
 
       String updatedImageUrl =
           (productImageUrl != null && productImageUrl!.isNotEmpty)
@@ -7273,7 +7283,9 @@ bool productLoading=false;
         };
       }
 
-      await db.collection("PRODUCTS").doc(productId).update({
+      // Use set() with merge: true to create document if it doesn't exist, or update if it does
+      await db.collection("PRODUCTS").doc(productId).set({
+        "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
@@ -7281,7 +7293,7 @@ bool productLoading=false;
         "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices,
-      });
+      }, SetOptions(merge: true));
       var stocksSnapshot = await db.collection("STOCKS").get();
       WriteBatch batch = db.batch();
 
@@ -7306,6 +7318,57 @@ bool productLoading=false;
       }
 
       await batch.commit();
+      
+      // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
+      if (_selectedCategoryForProducts == "Five Gallon Bottle" && 
+          productNameController.text == "Filled Five Gallon Bottle") {
+        try {
+          WriteBatch waterPriceBatch = db.batch();
+          bool hasUpdates = false;
+ 
+          for (var region in _regionsList) {
+            final regionName = region.regionName;
+            final waterPriceText = getWaterPriceController(region.regionId).text.trim();
+            
+            // Skip if water price is empty
+            if (waterPriceText.isEmpty) {
+              print("⚠️ Skipping ${regionName}: Water price is empty");
+              continue;
+            }
+            
+            double waterPrice = double.tryParse(waterPriceText) ?? 0.0;
+            
+            if (waterPrice > 0) {
+              // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
+              // Using set() with merge: true to create document if it doesn't exist
+
+              final regionDocRef = db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
+              waterPriceBatch.set(regionDocRef, {
+                "WATER_PRICE": waterPrice,
+                "REGION": regionName,
+              }, SetOptions(merge: true));
+              
+              hasUpdates = true;
+              print("✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice");
+            } else {
+              print("⚠️ Skipping ${regionName}: Water price is 0 or invalid");
+            }
+          }
+          
+          if (hasUpdates) {
+            await waterPriceBatch.commit();
+            print("✅ Water prices updated in FIVE_GALLON_BOTTLE collection");
+          } else {
+            print("⚠️ No water price updates to commit");
+          }
+        } catch (e, stackTrace) {
+          print("❌ Error updating water prices in FIVE_GALLON_BOTTLE: $e");
+          print("Stack trace: $stackTrace");
+        }
+      } else {
+        print("ℹ️ Skipping water price update - Category: ${_selectedCategoryForProducts}, Product: ${productNameController.text}");
+      }
+      
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Product edited successfully!'),

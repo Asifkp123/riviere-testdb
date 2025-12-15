@@ -5126,6 +5126,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int lostAgreementCount = 0;
   int balance = 0;
   int totalDepositCount = 0;
+  int depositBottles = 0;
+  int depositBottlesCount = 0;
+
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
@@ -5150,7 +5153,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     totalDepositCount = 0;
-
+    depositBottles = 0;
     // print('===== DEBUG VALUES =====');
     // print('empty = $empty');
     // print('emptybottle = $emptybottle');
@@ -5252,10 +5255,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
       if (type == 'EXTRA') {
+        depositBottles += depositCount;
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
+        depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
             ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -5282,6 +5291,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     excessCount = excess;
     totalSalesCount=sales;
     newAgreementCount=newAgreement;
+    depositBottlesCount = depositBottles;
     extraAgreementCount=extraAgreement;
     returnAgreementCount=returnAgreement;
     cancelAgreementCount=cancelAgreement;
@@ -5317,7 +5327,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     totalDepositCount = 0;
-
+    depositBottles = 0;
     // print('===== DEBUG VALUES =====');
     // print('loaded = $loaded');
     // print('empty = $empty');
@@ -5416,10 +5426,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
       if (type == 'EXTRA') {
+        depositBottles += depositCount;
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
+        depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
             ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -5443,6 +5459,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     excessCount = excess;
     totalSalesCount=sales;
     newAgreementCount=newAgreement;
+    depositBottlesCount = depositBottles;
     extraAgreementCount=extraAgreement;
     returnAgreementCount=returnAgreement;
     cancelAgreementCount=cancelAgreement;
@@ -5705,6 +5722,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+          }
+        }
+        if (data['FOC_BOTTLES'] != null) {
+          int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
+          if (focCount > 0) {
+            productQuantities["Filled Five Gallon Bottle"] =
+                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
           }
         }
 

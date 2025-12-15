@@ -2316,6 +2316,7 @@ class CashierProvider with ChangeNotifier {
         salesmanName: salesmanList.firstWhere(
             (element) => element['id'] == selectedSalesmanId)['name'],
         salesmanRoute: salesmanRouteString,
+        staffType: '',
       );
 
       await db.collection('CREDIT_SETTLEMENT').doc(settlement.id).set({
@@ -2413,6 +2414,7 @@ class CashierProvider with ChangeNotifier {
         regionId: prefs.getString('regionId') ?? '',
         salesmanName: staffName,
         salesmanRoute: Route,
+        staffType: '',
       );
 
       // await db
@@ -2535,6 +2537,7 @@ class CashierProvider with ChangeNotifier {
         regionId: prefs.getString('regionId') ?? '',
         salesmanName: staffName,
         salesmanRoute: Route,
+        staffType: '',
       );
 
       // await db
@@ -2564,6 +2567,46 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+  String selectedRouteNo = "Select Route";
+
+  List<String> routeByRegionList = [];
+
+  void setSelectedRouteNo(String? routeNo) {
+    selectedRouteNo = routeNo ?? "Select Route";
+    filterSettlements();
+    notifyListeners();
+  }
+
+  Future<void> setToRouteList() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String userRegion = prefs.getString('regionId').toString();
+    routeByRegionList = await getRouteNumbersByRegion(userRegion);
+
+    notifyListeners();
+  }
+
+  Future<List<String>> getRouteNumbersByRegion(String regionName) async {
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionName)
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $regionName");
+
+      List<String> routes = [];
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] ?? "";
+        routes.add(routeNo);
+      }
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
+    }
+  }
+
+
   List<CreditSettlementModel> creditSettlements = [];
 
   TextEditingController creditSearchController = TextEditingController();
@@ -2572,7 +2615,18 @@ class CashierProvider with ChangeNotifier {
   List<CreditSettlementModel> filteredSettlements = [];
 
   void filterSettlements() {
-    if (creditSearchController.text.isEmpty && filterStartDate == null) {
+
+    // if (creditSearchController.text.isEmpty && filterStartDate == null) {
+    //   filteredSettlements = List.from(creditSettlements);
+    //   calculateTotals();
+    //   notifyListeners();
+    //   return;
+    // }
+
+    if (creditSearchController.text.isEmpty &&
+        filterStartDate == null &&
+        filterEndDate == null &&
+        (selectedRouteNo == "Select Route" || selectedRouteNo.isEmpty)) {
       filteredSettlements = List.from(creditSettlements);
       calculateTotals();
       notifyListeners();
@@ -2582,6 +2636,7 @@ class CashierProvider with ChangeNotifier {
     filteredSettlements = creditSettlements.where((settlement) {
       bool matchesSearch = true;
       bool matchesDate = true;
+      bool matchRoute = true;
 
       // Search by name, route, or employee ID
       if (creditSearchController.text.isNotEmpty) {
@@ -2598,8 +2653,11 @@ class CashierProvider with ChangeNotifier {
             settlement.settlementDate
                 .isBefore(filterEndDate!.add(Duration(days: 1)));
       }
+      if (selectedRouteNo.isNotEmpty && selectedRouteNo != "Select Route") {
+        matchRoute = settlement.salesmanRoute.contains(selectedRouteNo);
+      }
 
-      return matchesSearch && matchesDate;
+      return matchesSearch && matchesDate && matchRoute;
     }).toList();
 
     calculateTotals(); // Add this line after filtering
@@ -2654,6 +2712,7 @@ class CashierProvider with ChangeNotifier {
           regionId: data['REGION_ID'] ?? '',
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
+          staffType: data['STAFF_JOB_ROLE']??'',
         );
       }).toList();
 
@@ -2707,6 +2766,7 @@ class CashierProvider with ChangeNotifier {
           regionId: data['REGION_ID'] ?? '',
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
+          staffType: data['STAFF_JOB_ROLE']??'',
         );
       }).toList();
 
