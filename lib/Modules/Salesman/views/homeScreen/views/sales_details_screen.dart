@@ -56,7 +56,7 @@ class SalesDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
                 sizedBoxHT10,
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),

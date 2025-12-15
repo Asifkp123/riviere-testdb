@@ -18,6 +18,7 @@ class ServiceAgreementModelForSalesman {
   DateTime addedDate;
   double totalPrice;
   double totalBillAmount;
+  double totalSalesAmount;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, AgreementProductModel> products; // ✅ now strongly typed map
   bool isExpanded;
@@ -48,6 +49,7 @@ class ServiceAgreementModelForSalesman {
     required this.isExpanded,
     required this.totalPrice,
     required this.totalBillAmount,
+    required this.totalSalesAmount,
     required this.serviceDay,
     required this.email,
     required this.focBottles,
@@ -98,6 +100,7 @@ class ServiceAgreementModelForSalesman {
       isExpanded: false,
       totalPrice: order.customerPrice,
       totalBillAmount: order.customerPrice,
+      totalSalesAmount: order.customerPrice,
       serviceDay: order.serviceDay,
       email: order.email,
       focBottles:0,
@@ -137,6 +140,11 @@ class ServiceAgreementModelForSalesman {
           ? (map["TOTAL_BILL_AMOUNT"] as int).toDouble()
           : (map["TOTAL_BILL_AMOUNT"] as num).toDouble())
           : 0.0,
+      totalSalesAmount: map["TOTAL_SALES_AMOUNT"] != null
+          ? (map["TOTAL_SALES_AMOUNT"] is int
+          ? (map["TOTAL_SALES_AMOUNT"] as int).toDouble()
+          : (map["TOTAL_SALES_AMOUNT"] as num).toDouble())
+          : 0.0,
       serviceDay: map["DELIVERY_DAY"] ?? '',
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
@@ -171,6 +179,7 @@ class ServiceAgreementModelForSalesman {
       },
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
+      "TOTAL_SALES_AMOUNT": totalSalesAmount,
       "DELIVERY_DAY": serviceDay,
       "EMAIL_ID": email,
       "FOC_BOTTLES": focBottles,

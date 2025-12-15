@@ -54,7 +54,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
         padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-             SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName),
+             SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
             const SizedBox(height: 20),
             Row(
               children: [

@@ -2664,7 +2664,8 @@ print("here reached");
       String addedByPhone,
       String addedById,
       String addedByName,
-      String fromWhere) async {
+      String fromWhere,
+      String viewFrom,) async {
     clearAgreementLoadingStates();
     try {
       print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
@@ -2697,6 +2698,7 @@ print("here reached");
             summaryData: completedDetails,
             from: jobRole!,
             fromWhere: fromWhere,
+            viewFrom: viewFrom,
           ),
           context,
         );
@@ -2743,6 +2745,7 @@ print("here reached");
       String addedByPhone,
       String addedById,
       String addedByName,
+      String viewFrom,
       String loginJobRole) async {
     try {
       DateTime firstDate = DateTime(salesManHomeDateTime.year,
@@ -2768,6 +2771,7 @@ print("here reached");
             customerData: customerDetailsModel,
             cancelledData: cancelledDetails,
             loginJobRole: jobRole!,
+            viewFrom: viewFrom!,
           ),
           context,
         );
@@ -3010,7 +3014,7 @@ print("here reached");
             customerData: customerDetailsModel,
             summaryData: completedDetails,
             from: '',
-            fromWhere: '',
+            fromWhere: '', viewFrom: '',
           ),
           context,
         );
@@ -10094,7 +10098,7 @@ print("11111");
             customerData: customerDetailsModel,
             summaryData: completedDetails,
             from: jobRole!,
-            fromWhere: fromWhere,
+            fromWhere: fromWhere, viewFrom: '',
           ),
           context,
         );
