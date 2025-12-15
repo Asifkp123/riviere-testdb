@@ -5756,7 +5756,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name == "28 Bottles + Cooler" && quantity > 0) {
+              if (name.contains("28+Cooler") && quantity > 0) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
@@ -6960,6 +6960,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   num totalFilledDamaged = 0;
   num totalSold = 0;
   num totalEmpty = 0;
+  num focBottle = 0;
   num totalEmptyDamaged = 0;
 bool isDashLoading = false;
   Future<void> fetchDashboardData() async {
@@ -7032,18 +7033,27 @@ bool isDashLoading = false;
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
-
+        // foc
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FOC_BOTTLES'))
+            .get(),
 
       ]);
 
-
+      num sold = 0;
+      num foc = 0;
       totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       totalUnloaded = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       totalFilledDamaged = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-      totalSold = futures[3].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      sold = futures[3].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       totalEmpty = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
       totalEmptyDamaged = futures[5].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
-
+      foc = futures[6].getSum('FOC_BOTTLES') ?? 0;
+      totalSold = sold + foc;
       isDashLoading = false;
       notifyListeners();
       debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
