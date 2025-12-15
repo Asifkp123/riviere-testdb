@@ -1997,6 +1997,10 @@ selectedRouteForVacationCustomer(String route){
     _settlements.clear();
     _settlementPages.clear();
     selectedRouteNo = "Select Route";
+    filterSettlementReportList.clear();
+    settlementReportList.clear();
+     settlementFromDate = '';
+     settlementToDate = '';
     notifyListeners();
   }
   String selectedRouteNo = "Select Route";
@@ -2272,8 +2276,6 @@ selectedRouteForVacationCustomer(String route){
     String? cashierQuery,
     String? regionId,
     String? routeNumber,
-    String? settlementRef,
-    String? status,
     String? fromWhere,
     String? fromDate,
     String? toDate,
@@ -2282,8 +2284,6 @@ selectedRouteForVacationCustomer(String route){
       cashierQuery,
       regionId,
       routeNumber,
-      settlementRef,
-      status,
       fromWhere,
       fromDate,
       toDate,
@@ -2303,12 +2303,10 @@ selectedRouteForVacationCustomer(String route){
     String? cashierQuery,
     String? regionId,
     String? routeNumber,
-    String? settlementRef,
-    String? status,
     String? fromDate,
     String? toDate,
   }) async {
-    isLoading = true; // reuse your loading flag name if different
+    isLoading = true;
     notifyListeners();
 
     try {
@@ -2316,8 +2314,7 @@ selectedRouteForVacationCustomer(String route){
         cashierQuery: cashierQuery,
         regionId: regionId,
         routeNumber: routeNumber,
-        settlementRef: settlementRef,
-        status: status,
+
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -2342,8 +2339,6 @@ selectedRouteForVacationCustomer(String route){
           cashierQuery: cashierQuery,
           regionId: regionId,
           routeNumber: routeNumber,
-          settlementRef: settlementRef,
-          status: status,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
@@ -2421,9 +2416,8 @@ selectedRouteForVacationCustomer(String route){
   }) async {
     try {
       final Map<String, dynamic> filterableFields = {
-        'REGION_ID': (regionId == null || regionId == "Select Route") ? null : regionId,
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'SETTLEMENT_REF': (settlementRef == null || settlementRef == "Ref") ? null : settlementRef,
+        'REGION_ID':  regionId,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Select Route") ? null : routeNumber,
         'STATUS': (status == null || status == "Status") ? null : status,
       };
 

@@ -13,7 +13,8 @@ import '../../Providers/branch_manager_provider.dart';
 import 'dart:math' as math;
 
 class SettlementreportBranch extends StatelessWidget {
-  SettlementreportBranch({super.key});
+  String regionId;
+  SettlementreportBranch({super.key,required this.regionId});
 
   final ScrollController verticalScrollCT = ScrollController();
 
@@ -211,18 +212,14 @@ class SettlementreportBranch extends StatelessWidget {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  onChanged: (value) {
-                                    Provider.of<BranchManagerProvider>(context, listen: false)
-                                        .setSearchQuery(value);
 
-                                  },
                                 ),
                               );
                             },
                           ),
                         ),
                         SizedBox(width: width / 80),
-                            Expanded(flex:2,child: const SettlementDateRangePicker()),
+                            Expanded(flex:6,child: const SettlementDateRangePicker()),
                         SizedBox(width: width / 80),
 
                         Expanded(
@@ -231,6 +228,7 @@ class SettlementreportBranch extends StatelessWidget {
                               return SearchButton(
                                 onTap: (){
                                   value10.fetchInitialSettlementsReport(
+                                    regionId: regionId,
                                     cashierQuery: value10.searchController.text,
                                       fromDate:value10.settlementFromDate,
                                     toDate:value10.settlementToDate,
