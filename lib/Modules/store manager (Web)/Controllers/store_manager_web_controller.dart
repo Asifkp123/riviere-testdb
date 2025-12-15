@@ -2654,15 +2654,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var doc in (futures[5] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        totalSalesSum += sales;
+        int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
 
+        int totalSaleWithFoc = sales + foc;
+        totalSalesSum += totalSaleWithFoc;
         String? routeNumber;
         if (data['ROUTE_NUMBER'] != null) {
           routeNumber = data['ROUTE_NUMBER'].toString();
         }
 
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['totalSales'] = (routeDataMap[routeNumber]!['totalSales'] as int) + sales;
+          routeDataMap[routeNumber]!['totalSales'] =   (routeDataMap[routeNumber]!['totalSales'] as int) + totalSaleWithFoc;
         }
       }
 
@@ -2857,7 +2859,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data();
         if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
           for (var product in data['OTHER_PRODUCTS'] as List) {
-            if (product['productCategory'] == 'Accessories') {
+            if (product['productCategory'] == 'Accessories' ||
+                product['productCategory'] == 'Others') {
               uniqueProducts.add(product['productName'].toString());
             }
           }
@@ -2868,7 +2871,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data();
         if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
           for (var product in data['OTHER_PRODUCTS'] as List) {
-            if (product['productCategory'] == 'Accessories') {
+            if (product['productCategory'] == 'Accessories' ||
+                product['productCategory'] == 'Others') {
               uniqueProducts.add(product['productName'].toString());
             }
           }
@@ -2895,7 +2899,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
           if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
             for (var product in data['OTHER_PRODUCTS'] as List) {
-              if (product['productCategory'] == 'Accessories') {
+              if (product['productCategory'] == 'Accessories' ||
+                  product['productCategory'] == 'Others') {
                 String productName = product['productName'].toString();
                 int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
                 String key = 'issued_$productName';
@@ -2912,7 +2917,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
           if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
             for (var product in data['OTHER_PRODUCTS'] as List) {
-              if (product['productCategory'] == 'Accessories') {
+              if (product['productCategory'] == 'Accessories' ||
+                  product['productCategory'] == 'Others') {
                 String productName = product['productName'].toString();
                 int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
                 String key = 'return_$productName';
@@ -3255,7 +3261,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
           if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
             for (var product in data['OTHER_PRODUCTS'] as List) {
-              if (product['productCategory'] == 'Accessories') {
+              if (product['productCategory'] == 'Accessories' ||
+                  product['productCategory'] == 'Others') {
                 String productName = product['productName'].toString();
                 int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
                 String key = 'issued_$productName';
@@ -3273,7 +3280,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
           if (data['OTHER_PRODUCTS'] != null && data['OTHER_PRODUCTS'] is List) {
             for (var product in data['OTHER_PRODUCTS'] as List) {
-              if (product['productCategory'] == 'Accessories') {
+              if (product['productCategory'] == 'Accessories' ||
+                  product['productCategory'] == 'Others') {
                 String productName = product['productName'].toString();
                 int quantity = (product['quantity'] as num?)?.toInt() ?? 0;
                 String key = 'return_$productName';
