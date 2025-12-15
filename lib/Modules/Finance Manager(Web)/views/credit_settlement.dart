@@ -694,7 +694,7 @@ Widget CreditSettlementReport(BuildContext context) {
                                                             children: [
                                                               TextSpan(
                                                                 text: (settlement
-                                                                    .totalCredit ??
+                                                                    .totalCredit?.toStringAsFixed(2)??
                                                                     0)
                                                                     .toString(),
                                                                 style: GoogleFonts.poppins(
@@ -764,7 +764,7 @@ Widget CreditSettlementReport(BuildContext context) {
                                                             children: [
                                                               TextSpan(
                                                                 text: (settlement
-                                                                    .pendingAmount ??
+                                                                    .pendingAmount?.toStringAsFixed(2) ??
                                                                     0)
                                                                     .toString(),
                                                                 style: GoogleFonts.poppins(
