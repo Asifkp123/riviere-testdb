@@ -305,7 +305,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),selectedRegionId: widget.regionId,),
       // DashboardScreenForAccInBM(),
       // HeadCashierScreenBM(),
-      SettlementreportBranch(),/// settlement report
+      SettlementreportBranch(regionId: widget.regionId,),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
       CorporateCustomersScreenBm(),
