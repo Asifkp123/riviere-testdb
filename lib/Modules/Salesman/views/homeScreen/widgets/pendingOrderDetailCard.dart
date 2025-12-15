@@ -113,10 +113,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                   }
                   break;
                 case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
                   break;
                 case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
                   break;
                 default:
                   break;
@@ -318,10 +318,10 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   }
                   break;
                 case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
                   break;
                 case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
                   break;
                 default:
                   break;
@@ -999,10 +999,10 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     }
                     break;
                   case "Completed":
-                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
+                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
                     break;
                   case "Cancelled":
-                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
+                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
                     break;
                   default:
                     break;

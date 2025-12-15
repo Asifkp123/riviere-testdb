@@ -24,8 +24,8 @@ import '../../../controllers/customerDetailScreenController.dart';
 class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
   EnquiryModel customerData;
-   FollowUpHomeContainerCustomer_Widget({super.key, this.onPressed, required this.customerData});
-
+  String fromWhere;
+   FollowUpHomeContainerCustomer_Widget({super.key, this.onPressed, required this.customerData, required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<CustomerDetailsProvider>(context);
@@ -90,57 +90,62 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                     ],
                   ),
                 ),
-                dateProvider.showEditButton == false &&
-                    customerData.followUpStatus=="NOT_VIEWED"
-                    ? Consumer<SalesExecutiveProvider>(
-                      builder: (context23,saleExPro,child) {
-                        return InkWell(
-                          onTap: () {
-                        saleExPro.clearPickUpControllers();
-                        showFollowUpDateDialog(context,customerData.enquiryId,DateTime.now());
-                                          },
-                          child: Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                            color: blue8ED0,
-                            borderRadius: BorderRadius.circular(11)),
-                        child: Center(
-                          child: Text_Widget(
-                            text: 'Update Next Follow Up',
-                            color: whiteFFFF,
-                            fontSize: 11,
-                            fontweight: wt400,
-                          ),
-                        ), ),
-                          );
-                      }
-                    ):
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context23,saleExPro,child) {
-                    return Row(
-                      children: [
-                        const Icon(Icons.calendar_month_outlined),
-                        sizedBoxWT3,
-                        Text(saleExPro.outputDateFormat.format(customerData.followUpDate)),
-                        sizedBoxWT3,
-                        SizedBox(
-                          height: 24,
-                          width: 43,
-                          child: ContainerButton_Widget(
-                            label: 'Edit',
-                            backgroundColor: blue3F9D,
-                            fontSize: font10,
-                            onPressed: onPressed ?? () {
-                              saleExPro.editFollowUpDate(customerData.followUpDate,customerData.remark);
-                              showFollowUpDateDialog(context,customerData.enquiryId,customerData.followUpDate);
+                if(fromWhere !="BRANCH_MANAGER")Column(
+                  children: [
+                    dateProvider.showEditButton == false &&
+                        customerData.followUpStatus=="NOT_VIEWED"
+                        ? Consumer<SalesExecutiveProvider>(
+                        builder: (context23,saleExPro,child) {
+                          return InkWell(
+                            onTap: () {
+                              saleExPro.clearPickUpControllers();
+                              showFollowUpDateDialog(context,customerData.enquiryId,DateTime.now());
                             },
-                          ),
-                        )
-                      ],
-                    );
-                  }
+                            child: Container(
+                              height: 30,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                  color: blue8ED0,
+                                  borderRadius: BorderRadius.circular(11)),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: 'Update Next Follow Up',
+                                  color: whiteFFFF,
+                                  fontSize: 11,
+                                  fontweight: wt400,
+                                ),
+                              ), ),
+                          );
+                        }
+                    ):
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context23,saleExPro,child) {
+                          return Row(
+                            children: [
+                              const Icon(Icons.calendar_month_outlined),
+                              sizedBoxWT3,
+                              Text(saleExPro.outputDateFormat.format(customerData.followUpDate)),
+                              sizedBoxWT3,
+                              SizedBox(
+                                height: 24,
+                                width: 43,
+                                child: ContainerButton_Widget(
+                                  label: 'Edit',
+                                  backgroundColor: blue3F9D,
+                                  fontSize: font10,
+                                  onPressed: onPressed ?? () {
+                                    saleExPro.editFollowUpDate(customerData.followUpDate,customerData.remark);
+                                    showFollowUpDateDialog(context,customerData.enquiryId,customerData.followUpDate);
+                                  },
+                                ),
+                              )
+                            ],
+                          );
+                        }
+                    )
+                  ],
                 )
+
               ],
             ),
             sizedBoxHT8,

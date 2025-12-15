@@ -63,7 +63,7 @@ class BMViewSalesDetailsScreen extends StatelessWidget {
                       customerData: customerData,
                       addedByName: addedByName,
                       addedById: addedById,
-                      addedByPhone: addedByPhone,
+                      addedByPhone: addedByPhone, viewFrom: 'branchManager',
                     ),
 
                     sizedBoxHT20,

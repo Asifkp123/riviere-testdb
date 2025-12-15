@@ -89,7 +89,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone, fromWhere: '',),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

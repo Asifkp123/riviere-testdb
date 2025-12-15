@@ -21,7 +21,7 @@ class CancelledOrdersList_Driver extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                    builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '',),
                   ));
             },
             child: const CancelledOrderDetailCard_Driver()),
