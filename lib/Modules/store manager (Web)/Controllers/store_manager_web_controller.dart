@@ -9623,7 +9623,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 print("Added to totalFilledCount: $totalFilledCount");
               } else if (productName.contains("Empty")) {
                 totalEmptyCountt += stock;
-                print("Added to totalEmptyCountt: $totalEmptyCountt");
+                print("Added to totalEmptyCount: $totalEmptyCountt");
               }
               break;
             default:

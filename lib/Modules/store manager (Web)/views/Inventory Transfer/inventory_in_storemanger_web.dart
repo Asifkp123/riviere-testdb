@@ -230,15 +230,31 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         .map((product) => product.productId)
                         .toSet();
 
+                    // final filteredProducts = value2.inventoryProducts
+                    //     .where((product) =>
+                    //         !fiveGallonProductIds.contains(product.productId) &&
+                    //         (product.productCategoryName == "Accessories" ||
+                    //             product.productCategoryName == "Pet Bottles") &&
+                    //         !product.productName
+                    //             .trim()
+                    //             .toLowerCase()
+                    //             .startsWith("used")) // Case insensitive + Trim
+                    //     .toList();
                     final filteredProducts = value2.inventoryProducts
                         .where((product) =>
-                            !fiveGallonProductIds.contains(product.productId) &&
-                            (product.productCategoryName == "Accessories" ||
-                                product.productCategoryName == "Pet Bottles") &&
-                            !product.productName
-                                .trim()
-                                .toLowerCase()
-                                .startsWith("used")) // Case insensitive + Trim
+                    !fiveGallonProductIds.contains(product.productId) &&
+
+                        (product.productCategoryName == "Accessories" ||
+                            product.productCategoryName == "Pet Bottles" ||
+
+                            (product.productCategoryName == "Others" &&
+                                product.productName.trim() == "Tissue (5pcs)")) &&
+
+
+                        !product.productName
+                            .trim()
+                            .toLowerCase()
+                            .startsWith("used"))
                         .toList();
 
                     return ListView.builder(
