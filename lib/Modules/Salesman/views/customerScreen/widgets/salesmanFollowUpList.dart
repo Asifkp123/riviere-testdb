@@ -15,7 +15,7 @@ import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 import 'FollowUpListCustomer.dart';
 
 class SalesmanFollowupList extends StatelessWidget {
-  final String userId, userName, userPhone, region, regionId, route;
+  final String userId, userName, userPhone, region, regionId, route, fromWhere;
 
   const SalesmanFollowupList({
     super.key,
@@ -25,6 +25,7 @@ class SalesmanFollowupList extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.route,
+    required this.fromWhere,
   });
 
   @override
@@ -143,6 +144,7 @@ class SalesmanFollowupList extends StatelessWidget {
                     regionId: regionId,
                     mainPro: mainPro,
                     salesExPro: salesExPro,
+                    fromWhere: fromWhere,
                   );
                 },
               );
@@ -163,6 +165,7 @@ class SalesmanFollowupList extends StatelessWidget {
                     regionId: regionId,
                     mainPro: mainPro,
                     salesExPro: salesExPro,
+                    fromWhere: fromWhere,
                   );
                 },
               );
@@ -226,7 +229,7 @@ class SalesmanFollowupList extends StatelessWidget {
                       );
                     }
                   },
-                  child: FollowUpHomeContainerCustomer_Widget(customerData: item),
+                  child: FollowUpHomeContainerCustomer_Widget(customerData: item, fromWhere: 'BRANCH_MANAGER',),
                 );
               },
             );
@@ -325,7 +328,7 @@ class _DatePickerField extends StatelessWidget {
 
 class _FollowUpItem extends StatelessWidget {
   final dynamic item;
-  final String userId, userName, userPhone, region, regionId;
+  final String userId, userName, userPhone, region, regionId, fromWhere;
   final MainProvider mainPro;
   final SalesExecutiveProvider salesExPro;
 
@@ -338,6 +341,7 @@ class _FollowUpItem extends StatelessWidget {
     required this.regionId,
     required this.mainPro,
     required this.salesExPro,
+    required this.fromWhere,
   });
 
   @override
@@ -371,7 +375,7 @@ class _FollowUpItem extends StatelessWidget {
           );
         }
       },
-      child: FollowUpHomeContainerCustomer_Widget(customerData: item),
+      child: FollowUpHomeContainerCustomer_Widget(customerData: item, fromWhere: fromWhere,),
     );
   }
 }

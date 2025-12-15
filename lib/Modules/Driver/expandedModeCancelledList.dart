@@ -62,7 +62,7 @@ class expandedModeCancelledList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById, fromWhere: '',),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(
@@ -84,7 +84,7 @@ class expandedModeCancelledList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: addedById,addedByPhone: addedByPhone,addedByName: addedByName,),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: addedById,addedByPhone: addedByPhone,addedByName: addedByName, fromWhere: '',),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

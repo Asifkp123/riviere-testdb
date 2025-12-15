@@ -225,7 +225,7 @@ class _SalesDetailsContainer_WidgetState
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: widget.addedById,addedByName: widget.addedByName,addedByPhone: widget.addedByPhone,),
+                                CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: widget.addedById,addedByName: widget.addedByName,addedByPhone: widget.addedByPhone, fromWhere: '',),
                           ));
                     },
                     child: AnimatedContainer(

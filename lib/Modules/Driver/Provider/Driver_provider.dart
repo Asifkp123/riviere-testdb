@@ -8369,10 +8369,69 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  fetchDailyClosingStatusForBM(String routeId) async {
+
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("DAILY_CLOSING")
+          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        dailyClosingStatus = map["STATUS"] ?? "No Status";
+        print("Daily closing status found: $dailyClosingStatus");
+      } else {
+        dailyClosingStatus ="No Status";
+        print("No daily closing data found for route: $routeId");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      dailyClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
 
   fetchAccountClosingStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
+    accountClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: userId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("Daily Account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily  Account  closing status: $e');
+      accountClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+  fetchAccountClosingStatusForBM( String? userId ) async {
+
     accountClosingStatus = "No Status";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
@@ -11394,6 +11453,36 @@ bool isShortageLoading = false;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
     String? routeNumber = prefs.getString('route');
+
+    totalCreditAmount = 0.0;
+
+    try {
+      final creditSnapshot = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .get();
+
+      for (var doc in creditSnapshot.docs) {
+        final data = doc.data();
+        final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
+        totalCreditAmount += pendingAmount;
+      }
+
+      print("Total Credit Amount: $totalCreditAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+    }
+
+    isLoadingCreditAmount = false;
+    notifyListeners();
+  }
+  Future<void> fetchCreditAmountForBM(String? regionId,String? routeNumber) async {
+    isLoadingCreditAmount = true;
+    notifyListeners();
+
+
 
     totalCreditAmount = 0.0;
 

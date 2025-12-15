@@ -32,8 +32,9 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
   List <SummaryDetailsModel> summaryData;
   String from;
   String fromWhere;
+  String viewFrom;
   CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,
-    required this.addedByName,required this.addedByPhone,required this.summaryData,required this.from,required this.fromWhere});
+    required this.addedByName,required this.addedByPhone,required this.summaryData,required this.from,required this.fromWhere,required this.viewFrom});
 
   @override
   State<CompletedSalesDetailsScreen> createState() => _CompletedSalesDetailsScreenState();
@@ -95,7 +96,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(customerData: widget.customerData,addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
+                SalesDetailsContainer_Widget(customerData: widget.customerData,addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName, viewFrom: widget.viewFrom,),
                 sizedBoxHT10,
                 // Consumer<SalesManProvider>(
                 //   builder: (context32,salesmanPro,child) {
@@ -742,7 +743,8 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                   ),
                                                 ),
                                               ),
-                                              InkWell(
+                                              if(widget.viewFrom == "")
+                                                InkWell(
                                                 onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
                                                     ? null
                                                     : () async {
@@ -1820,7 +1822,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
               sizedBoxHT10,
               Container(
                 margin: EdgeInsets.only(top: 16),

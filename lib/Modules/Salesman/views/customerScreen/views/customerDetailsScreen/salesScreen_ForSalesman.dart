@@ -277,7 +277,7 @@ class SalesScreenForSalesman extends StatelessWidget {
                                     ),
                                   ),
                                   Text_Widget(
-                                      text: "${item.totalPrice} AED",
+                                      text: "${item.totalSalesAmount} AED",
                                       fontSize: 16,
                                       fontweight: wt600,
                                       color: blue4E9E,)

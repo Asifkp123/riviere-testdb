@@ -53,7 +53,7 @@ Widget DriverVacationGrid(BuildContext context) {
                 onTap: () {
                   bmPro.setSelectedDriverDetails(item);
                   // provider.showDriverVacationDetailScreen();
-                  provider.showDriverActiveDetailScreen();
+                  provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
                   driverPro.fetchDriverStatus(item.staffRouteId.first??'');
                   driverPro.getDamageDataForSalesManager(item.staffRouteId.first??'');
                 },

@@ -1239,7 +1239,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
 
                             // ✅ Now you can use the full model
                             bmPro.setSelectedDriverDetails(item);
-                            provider.showDriverActiveDetailScreen();
+                            provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
 
                             driverPro.fetchDriverStatus(
                               item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '',

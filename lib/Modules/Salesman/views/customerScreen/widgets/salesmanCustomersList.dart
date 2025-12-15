@@ -23,8 +23,8 @@ import '../../../controllers/customerStatusScreenController.dart';
 import '../../../controllers/serviceAgreementController.dart';
 
 class SalesmanCustomersList extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route;
-  SalesmanCustomersList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route});
+  String userId,userName,userPhone,region,regionId,route,fromWhere;
+  SalesmanCustomersList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +183,7 @@ class SalesmanCustomersList extends StatelessWidget {
                                 final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                                 salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
                                 dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
-                                callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
+                                callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName, fromWhere: fromWhere,), context);
 
                                 // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
                                 //   callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
