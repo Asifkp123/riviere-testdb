@@ -7053,19 +7053,77 @@ bool productLoading=false;
 
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
+      // Track products by name to avoid duplicates (keep the most recent one)
+      Map<String, ProductClass> uniqueProducts = {};
+      Map<String, DateTime> productTimestamps = {};
+
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String productName = data['PRODUCT_NAME'] ?? '';
+        String productId = data['PRODUCT_ID'] ?? '';
+        
+        // Get timestamp for comparison (prefer most recent)
+        DateTime productTime = DateTime.now();
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            productTime = (data['ADDED_TIME'] as Timestamp).toDate();
+          }
+        } else if (data['UPDATED_AT'] != null) {
+          if (data['UPDATED_AT'] is Timestamp) {
+            productTime = (data['UPDATED_AT'] as Timestamp).toDate();
+          }
+        }
+
         // for customerWeb......
         if (data['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
-          accessoriesNames.add(data['PRODUCT_NAME'] ?? '');
+          if (!accessoriesNames.contains(productName)) {
+            accessoriesNames.add(productName);
+          }
         }
         if (data['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-          petBottlesNames.add(data['PRODUCT_NAME'] ?? '');
+          if (!petBottlesNames.contains(productName)) {
+            petBottlesNames.add(productName);
+          }
         }
-        allProductsList.add(data['PRODUCT_ID'] ?? '');
+        if (!allProductsList.contains(productId)) {
+          allProductsList.add(productId);
+        }
 
         ProductClass product = ProductClass.fromFirestore(data);
 
+        // Check if we already have this product name
+        if (uniqueProducts.containsKey(productName)) {
+          ProductClass existingProduct = uniqueProducts[productName]!;
+          String existingImage = existingProduct.productImage;
+          String newImage = product.productImage;
+          
+          // Priority: 1) Product with image, 2) Most recent if both have images or both don't have images
+          bool shouldReplace = false;
+          
+          if (newImage.isNotEmpty && existingImage.isEmpty) {
+            // New product has image, existing doesn't - replace
+            shouldReplace = true;
+          } else if (newImage.isEmpty && existingImage.isNotEmpty) {
+            // Existing has image, new doesn't - keep existing
+            shouldReplace = false;
+          } else if (productTimestamps[productName] != null && 
+                     productTime.isAfter(productTimestamps[productName]!)) {
+            // Both have images or both don't - keep most recent
+            shouldReplace = true;
+          }
+          
+          if (shouldReplace) {
+            uniqueProducts[productName] = product;
+            productTimestamps[productName] = productTime;
+          }
+        } else {
+          uniqueProducts[productName] = product;
+          productTimestamps[productName] = productTime;
+        }
+      }
+
+      // Add unique products to respective lists
+      for (var product in uniqueProducts.values) {
         if (product.productCategoryName == "Five Gallon Bottle") {
           fiveGallonList.add(product);
         } else if (product.productCategoryName == "Pet Bottles") {
@@ -7283,7 +7341,6 @@ bool productLoading=false;
         };
       }
 
-      // Use set() with merge: true to create document if it doesn't exist, or update if it does
       await db.collection("PRODUCTS").doc(productId).set({
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
@@ -7304,7 +7361,8 @@ bool productLoading=false;
             .collection("PRODUCTS")
             .doc(productId);
 
-        batch.update(productRefInStock, {
+        batch.set(productRefInStock, {
+          "PRODUCT_ID": productId,
           "PRODUCT_NAME": productNameController.text,
           "NAME": productNameController.text,
           "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
@@ -7314,7 +7372,7 @@ bool productLoading=false;
           "PRODUCT_DESCRIPTION": productDescriptionController.text,
           "PRODUCT_PRICE": productPrices,
           "UPDATED_AT": FieldValue.serverTimestamp(),
-        });
+        }, SetOptions(merge: true));
       }
 
       await batch.commit();
@@ -7341,7 +7399,9 @@ bool productLoading=false;
             if (waterPrice > 0) {
               // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
               // Using set() with merge: true to create document if it doesn't exist
-
+print(regionName);
+print(waterPrice);
+print("waterPrice124");
               final regionDocRef = db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(regionDocRef, {
                 "WATER_PRICE": waterPrice,
