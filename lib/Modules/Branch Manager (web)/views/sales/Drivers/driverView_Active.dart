@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
@@ -18,6 +19,8 @@ import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
 import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../Driver/views/salesmanAssigned/views/reportScreen/reportsScreen_ForDriver.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Store Operator/modals/class.dart';
@@ -319,8 +322,8 @@ class DriverViewActive extends StatelessWidget {
                                       // Right Side Containers
                                       Expanded(
                                           flex: 1,
-                                          child: Consumer<BranchManagerProvider>(
-                                              builder: (context5,bmPro,child) {
+                                          child: Consumer5<BranchManagerProvider,DriverProvider,DashboardScreenProviderForBM,SaleReportScreenProvider,MainProvider>(
+                                              builder: (context5,bmPro,driverPro,dashboardPro,salesReportPro,mainPro,child) {
                                               return GridView(
                                                 shrinkWrap: true,
                                                 gridDelegate:
@@ -337,26 +340,39 @@ class DriverViewActive extends StatelessWidget {
                                                       context,
                                                           () async {
                                                         BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
-
-                                                        DateTime day = DateTime.now();
+                                                        driverPro.fetchCreditAmountForBM(dashboardPro.selectedRegionId,dashboardPro.selectedRouteNumber);
+                                                        driverPro.fetchDailyClosingStatusForBM(dashboardPro.selectedRouteId!);
+                                                        driverPro.fetchAccountClosingStatusForBM(dashboardPro.selectedStaffId!);
+                                                        driverPro.clearSharedDataCt();
+                                                        salesReportPro.setSalesDashboardDateDefault();
+                                                        mainPro.updateString('Dashboard');
+                                                        DateTime day=DateTime.now();
                                                         DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                                                        CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
-                                                        cashierProvider.setDriverSelected(true);
-                                                        SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
-                                                          '', '', '', '', 0.0, [], '', '', '', 'Driver',
-                                                        );
-                                                        bmSalesProvider.fetchCreditAmount(bmPro.driverItem.staffId,bmPro.driverItem.staffRoute.first);
-                                                        bmSalesProvider.fetchTotalPaidCreditAmount(bmPro.driverItem.staffRoute.first);
-                                                        cashierProvider.fetchCreditAmount(bmPro.driverItem.staffId);
-                                                        cashierProvider.clearRouteBool();
-                                                        callNext(CashierHomeScreen(docId: bmPro.driverItem.staffId, fromWhere: 'BRANCH_MANAGER',
-                                                          regionId: '', routeNumber: '',searchedModel: searchedModel,
-                                                          queryId: '', cashierId: '', staffName: '', routeList: '',
-                                                          staffJobRole: 'Driver',), context);
-                                                        await cashierProvider.fetchSeOrRouteSalesReport(bmPro.driverItem.staffId,
-                                                            firstDate, endDate,isSalesmenRequired: false);
+                                                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                                        salesReportPro.setDashboardDate(day);
+                                                        salesReportPro.fetchDashboardReportForSalesman(dashboardPro.selectedStaffId!,firstDate,endDate);
+                                                        driverPro.getExcessShortageDataForSalesReport();
+                                                        callNext(ReportScreenForDriver(userId: dashboardPro.selectedStaffId!,), context);
+                                                        // DateTime day = DateTime.now();
+                                                        // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                        //
+                                                        // CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                                        // cashierProvider.setDriverSelected(true);
+                                                        // SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
+                                                        //   '', '', '', '', 0.0, [], '', '', '', 'Driver',
+                                                        // );
+                                                        // bmSalesProvider.fetchCreditAmount(bmPro.driverItem.staffId,bmPro.driverItem.staffRoute.first);
+                                                        // bmSalesProvider.fetchTotalPaidCreditAmount(bmPro.driverItem.staffRoute.first);
+                                                        // cashierProvider.fetchCreditAmount(bmPro.driverItem.staffId);
+                                                        // cashierProvider.clearRouteBool();
+                                                        //
+                                                        // callNext(CashierHomeScreen(docId: bmPro.driverItem.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                        //   regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                        //   queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                        //   staffJobRole: 'Driver',), context);
+                                                        // await cashierProvider.fetchSeOrRouteSalesReport(bmPro.driverItem.staffId,
+                                                        //     firstDate, endDate,isSalesmenRequired: false);
 
                                                       }),
                                                   // buildColumn(

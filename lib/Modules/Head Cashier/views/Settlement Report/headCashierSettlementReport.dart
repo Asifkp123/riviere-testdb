@@ -891,7 +891,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                               text: TextSpan(
                                                                                 children: [
                                                                                   TextSpan(
-                                                                                    text: settlement.salesByCash.toString(),
+                                                                                    text: settlement.salesByCash.toStringAsFixed(2),
                                                                                     style: TextStyle(
                                                                                       fontSize: 12,
                                                                                       fontWeight: wt500,
@@ -920,7 +920,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                             ),
                                                                             child: Center(
                                                                               child: Text(
-                                                                                settlement.salesByCashCount.toString(),
+                                                                                settlement.salesByCashCount.toStringAsFixed(0),
                                                                                 style: GoogleFonts.poppins(
                                                                                   color: blue2C3F,
                                                                                   fontWeight: FontWeight.w600,
@@ -948,7 +948,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                               text: TextSpan(
                                                                                 children: [
                                                                                   TextSpan(
-                                                                                    text: settlement.salesByCard.toString(),
+                                                                                    text: settlement.salesByCard.toStringAsFixed(2),
                                                                                     style: TextStyle(
                                                                                       fontSize: 12,
                                                                                       fontWeight: wt500,
@@ -977,7 +977,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                             ),
                                                                             child: Center(
                                                                               child: Text(
-                                                                                settlement.salesByCardCount.toString(),
+                                                                                settlement.salesByCardCount.toStringAsFixed(0),
                                                                                 style: GoogleFonts.poppins(
                                                                                   color: blue2C3F,
                                                                                   fontWeight: FontWeight.w600,
@@ -1005,7 +1005,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                               text: TextSpan(
                                                                                 children: [
                                                                                   TextSpan(
-                                                                                    text: settlement.salesByCredit.toString(),
+                                                                                    text: settlement.salesByCredit.toStringAsFixed(2),
                                                                                     style: TextStyle(
                                                                                       fontSize: 12,
                                                                                       fontWeight: wt500,
@@ -1034,7 +1034,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                             ),
                                                                             child: Center(
                                                                               child: Text(
-                                                                                settlement.salesByCreditCount.toString(),
+                                                                                settlement.salesByCreditCount.toStringAsFixed(0),
                                                                                 style: GoogleFonts.poppins(
                                                                                   color: blue2C3F,
                                                                                   fontWeight: FontWeight.w600,
@@ -1090,7 +1090,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.salesByCouponCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.salesByCouponCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1144,7 +1144,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.couponBookSaleCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.couponBookSaleCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1198,7 +1198,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.salesByCreditCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.salesByCreditCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1252,7 +1252,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.PenaltyCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.PenaltyCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1306,7 +1306,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.depositReturnedCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.depositReturnedCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1361,7 +1361,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                           ),
                                                                           child: Center(
                                                                             child: Text(
-                                                                              (settlement.shortageCount?? 0).toStringAsFixed(2),
+                                                                              (settlement.shortageCount?? 0).toStringAsFixed(0),
                                                                               style: GoogleFonts.poppins(
                                                                                 color: blue2C3F,
                                                                                 fontWeight:
@@ -1386,7 +1386,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: settlement.receivableAmount.toString(),
+                                                                              text: settlement.receivableAmount.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt500,
@@ -1417,7 +1417,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: settlement.cashReceived.toString(),
+                                                                              text: settlement.cashReceived.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt500,
@@ -1448,7 +1448,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: settlement.credit.toString(),
+                                                                              text: settlement.credit.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt500,
@@ -1592,7 +1592,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: totalSalesByCard.toString(),
+                                                                              text: totalSalesByCard.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
@@ -1623,7 +1623,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: totalSalesByCredit.toString(),
+                                                                              text: totalSalesByCredit.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
@@ -1654,7 +1654,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: totalSalesByCash.toString(),
+                                                                              text: totalSalesByCash.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
@@ -1685,7 +1685,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text: totalCredit.toString(),
+                                                                              text: totalCredit.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
@@ -1716,7 +1716,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text:totelRec.toString(),
+                                                                              text:totelRec.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
@@ -1747,7 +1747,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                                                         text: TextSpan(
                                                                           children: [
                                                                             TextSpan(
-                                                                              text:totelPending.toString(),
+                                                                              text:totelPending.toStringAsFixed(2),
                                                                               style: TextStyle(
                                                                                 fontSize: 12,
                                                                                 fontWeight: wt700,
