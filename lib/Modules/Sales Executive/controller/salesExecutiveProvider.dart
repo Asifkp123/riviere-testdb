@@ -1716,7 +1716,7 @@ if(addedType=="Continue"){
     enquiryMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
-    enquiryMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
+    enquiryMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text.isEmpty ? "NIL" : enquiryCustomerBuildingNameCt.text;
     enquiryMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
     enquiryMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
     enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
