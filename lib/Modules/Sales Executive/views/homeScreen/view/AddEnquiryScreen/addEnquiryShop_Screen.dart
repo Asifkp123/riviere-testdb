@@ -397,14 +397,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerBuildingNameCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Building Name",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please select your Building Name';
-                    }
-                    return null;
-                  },
+                  validator: (_) => null,
                 );
               }
           ),
@@ -1374,7 +1369,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                               text: 'Save as Enquiry',
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
-
+                                  if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                      value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                                    showSnackbar(context, "Please enter Building Name or Number");
+                                    return;
+                                  }
                                  if(loginUserType == "SALESMAN"){
                                    if (value3.selectedCustomerCategory.isNotEmpty) {
                                      String key;
@@ -1436,6 +1435,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                               text: 'Continue',
                               onPressed: () async {
                                 if (formKey.currentState!.validate()) {
+                                  if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                      value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                                    showSnackbar(context, "Please enter Building Name or Number");
+                                    return;
+                                  }
                                   value3.continueEnquiryOff();
                                   salesmanPro.notifySubmitButton(false);
                                   salesmanPro.dismissCouponToggle();

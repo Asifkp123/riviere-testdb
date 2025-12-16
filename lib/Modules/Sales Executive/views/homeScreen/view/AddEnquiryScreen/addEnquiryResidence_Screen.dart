@@ -337,14 +337,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               },
               readOnly: true,
               controller: provider.enquiryCustomerBuildingNameCt,
-              showMandatoryIcon: true,
+              showMandatoryIcon: false,
               title: "Building Name",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please select your Building Name';
-                }
-                return null;
-              },
+              validator: (_) => null,
+
             );
           }),
           const SizedBox(
@@ -1436,6 +1432,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       text: 'Save as Enquiry',
                                       onPressed: () {
                                         if (formKey.currentState!.validate()) {
+                                          if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                              value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                                            showSnackbar(context, "Please enter Building Name or Number");
+                                            return;
+                                          }
                                           if (loginUserType == "SALESMAN") {
                                             if (value3.selectedCustomerCategory
                                                 .isNotEmpty) {
@@ -1446,6 +1447,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                               } else {
                                                 key = enquiryId;
                                               }
+
                                               value3.isEnquiryLoaderOn();
                                               if (value3.isEnquiryLoading) {
                                                 value3.addEnquiry(
@@ -1529,8 +1531,12 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                 ?  PrimaryButton_Widget(
                                                   text: 'Continue',
                                                   onPressed: () async {
-                                                    if (formKey.currentState!
-                                                        .validate()) {
+                                                    if (formKey.currentState!.validate()) {
+                                                      if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                                          value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                                                        showSnackbar(context, "Please enter Building Name or Number");
+                                                        return;
+                                                      }
                                                       value3.continueEnquiryOff();
                                                       print("entered to se    .. ");
 
