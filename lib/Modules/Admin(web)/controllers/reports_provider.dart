@@ -417,9 +417,44 @@ TextEditingController quantityController=TextEditingController();
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
-  void _processFetchedDataForCouponCustomers(List<CouponCustomersModel> results) {
-    couponCustomerList = results; // replace list page-wise
-    filterCouponCustomerList = List<CouponCustomersModel>.from(results);
+  void _processFetchedDataForCouponCustomers(
+      List<CouponCustomersModel> results) {
+
+    final Map<String, List<CouponCustomersModel>> customerMap = {};
+
+    // 1️⃣ Group by customerId
+    for (final model in results) {
+      customerMap.putIfAbsent(model.customerId, () => []);
+      customerMap[model.customerId]!.add(model);
+    }
+
+    int serial = 1;
+    final List<CouponCustomersModel> processedList = [];
+
+    // 2️⃣ Process grouped customers
+    customerMap.forEach((customerId, models) {
+      final int totalCoupons = models.length;
+
+      for (int i = 0; i < models.length; i++) {
+        final model = models[i];
+
+        model.isFirstForCustomer = i == 0;
+
+        if (i == 0) {
+          model.serialNo = serial++;
+          model.totalCouponBooks = totalCoupons;
+        } else {
+          model.totalCouponBooks = 0;
+        }
+
+        processedList.add(model);
+      }
+    });
+
+    // 3️⃣ Assign to provider lists
+    couponCustomerList = processedList;
+    filterCouponCustomerList = List<CouponCustomersModel>.from(processedList);
+
     notifyListeners();
   }
 

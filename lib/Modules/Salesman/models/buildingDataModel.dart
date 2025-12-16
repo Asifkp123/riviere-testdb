@@ -84,7 +84,7 @@ class BuildingsData {
   /// Returns a sorted list of buildings.
   List<Building> get buildingsList {
     final list = buildings.values.toList();
-    list.sort((a, b) => a.sortNumber.compareTo(b.sortNumber));
+    // list.sort((a, b) => a.sortNumber.compareTo(b.sortNumber));
     // list.sort((a, b) => a.name.compareTo(b.name));
     return list;
   }

@@ -764,60 +764,220 @@ class SalesManProvider extends ChangeNotifier {
   int completedBuildingCustomersCount = 0;
   int cancelledBuildingCustomersCount = 0;
 
-  Future<void> fetchSaleBuildings(
-    String type, // "cancelled", "completed", "pending"
-    var startDate,
-    var endDate,
-    String routeId,
-    String routeNumber,
-    String regionId,
-    String section,
-  )
-  async {
-    print('🔴 fetchSaleBuildings called from SALESMAN PROVIDER');
-    // print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
+  // Future<void> fetchSaleBuildings(
+  //   String type, // "cancelled", "completed", "pending"
+  //   var startDate,
+  //   var endDate,
+  //   String routeId,
+  //   String routeNumber,
+  //   String regionId,
+  //   String section,
+  // )
+  // async {
+  //   print('🔴 fetchSaleBuildings called from SALESMAN PROVIDER');
+  //   // print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
+  //
+  //   isBuildingLoad = true;
+  //   clearHomeCts();
+  //
+  //   if (type == "cancelled") {
+  //     salesBuildingsData = await fetchCancelledSaleCustomers(
+  //         startDate, endDate, routeId, routeNumber, regionId, section);
+  //   } else if (type == "completed") {
+  //     salesBuildingsData = await fetchCompletedSaleCustomers(
+  //         startDate, endDate, routeId, routeNumber, regionId, section);
+  //   } else if (type == "pending") {
+  //     salesBuildingsData = await fetchPendingSaleCustomers(
+  //         startDate, endDate, routeId, routeNumber, regionId, section);
+  //  // print(salesBuildingsData.printBuildingNames());
+  //   }
+  //
+  //   // If another request started after this one, ignore the result
+  //   // if (requestId != _currentRequestId) return;
+  //
+  //   filterSalesBuildingsData = salesBuildingsData;
+  //
+  //   print(filterSalesBuildingsData?.buildings.toString());
+  //   int count = filterSalesBuildingsData?.buildings.values.fold<int>(0,
+  //           (total, building) {
+  //         return total +
+  //             building.floors.values.fold<int>(0, (floorTotal, floor) {
+  //               return floorTotal + floor.enquiries.length;
+  //             });
+  //       }) ??
+  //       0;
+  //
+  //   if (type == "cancelled") {
+  //     cancelledBuildingCustomersCount = count;
+  //   } else if (type == "completed") {
+  //     completedBuildingCustomersCount = count;
+  //   } else if (type == "pending") {
+  //     pendingBuildingCustomersCount = count;
+  //   }
+  //
+  //   isBuildingLoad = false;
+  //   notifyListeners();
+  // }
 
+
+
+  Future<void> fetchSaleBuildings(
+      String type,
+      DateTime? startDate,
+      DateTime? endDate,
+      String routeId,
+      String routeNumber,
+      String regionId,
+      String section,
+      ) async {
     isBuildingLoad = true;
     clearHomeCts();
-
-    if (type == "cancelled") {
-      salesBuildingsData = await fetchCancelledSaleCustomers(
-          startDate, endDate, routeId, routeNumber, regionId, section);
-    } else if (type == "completed") {
-      salesBuildingsData = await fetchCompletedSaleCustomers(
-          startDate, endDate, routeId, routeNumber, regionId, section);
-    } else if (type == "pending") {
-      salesBuildingsData = await fetchPendingSaleCustomers(
-          startDate, endDate, routeId, routeNumber, regionId, section);
-   // print(salesBuildingsData.printBuildingNames());
-    }
-
-    // If another request started after this one, ignore the result
-    // if (requestId != _currentRequestId) return;
-
-    filterSalesBuildingsData = salesBuildingsData;
-
-    print(filterSalesBuildingsData?.buildings.toString());
-    int count = filterSalesBuildingsData?.buildings.values.fold<int>(0,
-            (total, building) {
-          return total +
-              building.floors.values.fold<int>(0, (floorTotal, floor) {
-                return floorTotal + floor.enquiries.length;
-              });
-        }) ??
-        0;
-
-    if (type == "cancelled") {
-      cancelledBuildingCustomersCount = count;
-    } else if (type == "completed") {
-      completedBuildingCustomersCount = count;
-    } else if (type == "pending") {
-      pendingBuildingCustomersCount = count;
-    }
-
-    isBuildingLoad = false;
     notifyListeners();
+
+    try {
+      final DateTime effectiveDate = startDate ?? DateTime.now();
+      final String deliveryDay =
+      DateFormat('EEEE').format(effectiveDate);
+
+      if (type == "cancelled") {
+        salesBuildingsData = await fetchCancelledSaleCustomers(
+          startDate!,
+          endDate!,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      } else if (type == "completed") {
+        salesBuildingsData = await fetchCompletedSaleCustomers(
+          startDate,
+          endDate,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      } else {
+        salesBuildingsData = await fetchPendingSaleCustomers(
+          startDate,
+          endDate,
+          routeId,
+          routeNumber,
+          regionId,
+          section,
+        );
+      }
+
+      if (salesBuildingsData == null ||
+          salesBuildingsData!.buildings.isEmpty) {
+        filterSalesBuildingsData = salesBuildingsData;
+        return;
+      }
+
+      final String orderField = getOrderFieldFromDay(deliveryDay);
+
+      final buildingsSnap = await FirebaseFirestore.instance
+          .collection("BUILDINGS")
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .get();
+
+      final Map<String, int> buildingOrderMap = {};
+
+      for (final doc in buildingsSnap.docs) {
+        final data = doc.data();
+
+        final String buildingId =
+        (data["BUILDING_ID"] ?? "").toString().trim();
+
+        final dynamic rawValue = data[orderField];
+
+        int orderNo = 0;
+        if (rawValue != null) {
+          if (rawValue is int) {
+            orderNo = rawValue;
+          } else if (rawValue is String) {
+            orderNo = int.tryParse(rawValue) ?? 0;
+          }
+        }
+
+        if (buildingId.isNotEmpty) {
+          buildingOrderMap[buildingId] = orderNo;
+        }
+      }
+
+      final sortedEntries =
+      salesBuildingsData!.buildings.entries.toList()
+        ..sort((a, b) {
+          final idA = a.value.buildingId.trim();
+          final idB = b.value.buildingId.trim();
+
+          final orderA = buildingOrderMap[idA] ?? 0;
+          final orderB = buildingOrderMap[idB] ?? 0;
+
+
+          if (orderA == 0 && orderB == 0) return 0;
+          if (orderA == 0) return 1;
+          if (orderB == 0) return -1;
+
+          return orderA.compareTo(orderB);
+        });
+
+      filterSalesBuildingsData = salesBuildingsData!.copyWith(
+        buildings: LinkedHashMap.fromEntries(sortedEntries),
+      );
+
+      final int count =
+      filterSalesBuildingsData!.buildings.values.fold<int>(
+        0,
+            (total, building) =>
+        total +
+            building.floors.values.fold<int>(
+              0,
+                  (floorTotal, floor) =>
+              floorTotal + floor.enquiries.length,
+            ),
+      );
+
+      if (type == "cancelled") {
+        cancelledBuildingCustomersCount = count;
+      } else if (type == "completed") {
+        completedBuildingCustomersCount = count;
+      } else {
+        pendingBuildingCustomersCount = count;
+      }
+    } catch (e, st) {
+      debugPrint('fetchSaleBuildings error: $e\n$st');
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
   }
+
+
+
+
+  String getOrderFieldFromDay(String day) {
+    print(day);
+    switch (day.toLowerCase()) {
+      case "monday":
+        return "MONDAY_ORDER_NUMBER";
+      case "tuesday":
+        return "TUESDAY_ORDER_NUMBER";
+      case "wednesday":
+        return "WEDNESDAY_ORDER_NUMBER";
+      case "thursday":
+        return "THURSDAY_ORDER_NUMBER";
+      case "friday":
+        return "FRIDAY_ORDER_NUMBER";
+      case "saturday":
+        return "SATURDAY_ORDER_NUMBER";
+      case "sunday":
+        return "SUNDAY_ORDER_NUMBER";
+      default:
+        return "MONDAY_ORDER_NUMBER";
+    }
+  }
+
 
   bool isDeliveryToday(String selectedDate) {
     try {

@@ -338,7 +338,7 @@ class ProductEditPage extends StatelessWidget {
                                         ),
                                         style: TextStyle(fontSize: 16),
                                         onChanged: (value) {
-                                          functionProvider.calculateOfferPrice(region.regionId);
+                                          // functionProvider.calculateOfferPrice(region.regionId);
                                         },
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
@@ -364,7 +364,7 @@ class ProductEditPage extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
                                         controller: functionProvider.getPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
@@ -375,7 +375,7 @@ class ProductEditPage extends StatelessWidget {
                                         ),
                                         style: TextStyle(fontSize: 16),
                                         onChanged: (value) {
-                                          functionProvider.calculateOfferPrice(region.regionId);
+                                          // functionProvider.calculateOfferPrice(region.regionId);
                                         },
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
@@ -401,7 +401,7 @@ class ProductEditPage extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
                                         controller: functionProvider.getOfferPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
@@ -411,7 +411,7 @@ class ProductEditPage extends StatelessWidget {
                                           border: OutlineInputBorder(borderSide: BorderSide.none),
                                         ),
                                         style: TextStyle(fontSize: 16,color: Colors.black),
-                                        enabled: false,
+                                        enabled: true,
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
                                             return 'Please enter a offerPrice';
