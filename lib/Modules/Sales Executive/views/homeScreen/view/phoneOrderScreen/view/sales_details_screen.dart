@@ -652,31 +652,191 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     InkWell(
-                                      onTap: () async {
-                                        print(' FIRJFRF '+salesManPro.fiveGallonList.first.productId);
-
-                                        final stockId = await salesManPro.getUnifiedRouteId(context);
-                                        if (stockId == null) return;
-
-                                        salesManPro.incrementSale(
-                                          customerData.dsrBottles,
-                                          customerData.approvedFocBottles,
-                                          stockId,
-                                          salesManPro.fiveGallonList.first.productId,
-                                          salesManPro.selectedSaleAgreements,customerData,
-                                          context,
-                                        );
-                                        // salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      }
-                                      ,
-                                      // onTap: () {
-                                      //  if(customerData.dsrBottles>=0){
-                                      //  showSnackbar(context, "Please create an Extra agreement before making a sale");
-                                      //  }else{
-                                      //    salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
-                                      //    salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      //  }
+                                      // onTap: () async {
+                                      //   // 🔒 Prevent multiple simultaneous taps
+                                      //   if (salesManPro.isIncrementSaleLoading) return;
+                                      //   salesManPro.isIncrementSaleLoading = true;
+                                      //   salesManPro.notifyListeners();
+                                      //
+                                      //   try {
+                                      //     final stockId = await salesManPro.getUnifiedRouteId(context);
+                                      //     if (stockId == null) {
+                                      //       salesManPro.isIncrementSaleLoading = false;
+                                      //       salesManPro.notifyListeners();
+                                      //       return;
+                                      //     }
+                                      //
+                                      //     // 🔹 Get current return count from controller (FIRST CHECK)
+                                      //     final currentReturnText = salesManPro.sumOfDsrAndFOC().text;
+                                      //     final int currentCount = int.tryParse(currentReturnText) ?? 0;
+                                      //     final int newCount = currentCount + 1;
+                                      //
+                                      //     // 🔹 Fetch stock count from Firestore
+                                      //     final int stockCount = await salesManPro.getStockCount(
+                                      //       stockId,
+                                      //       salesManPro.fiveGallonList.first.productId,
+                                      //     );
+                                      //
+                                      //     // 🔹 Calculate max return possible
+                                      //     final int maxPossible = customerData.dsrBottles;
+                                      //
+                                      //     // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
+                                      //     final int recheckCount = int.tryParse(salesManPro.sumOfDsrAndFOC().text) ?? 0;
+                                      //     final int recheckNewCount = recheckCount + 1;
+                                      //
+                                      //     // 🔹 Stock-based restriction
+                                      //     if (recheckNewCount > stockCount) {
+                                      //       showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                      //       salesManPro.resetSaleAndReturnCounts();
+                                      //       return;
+                                      //     }
+                                      //
+                                      //     // 🔹 Logical restriction based on bottles count
+                                      //     if (maxPossible >= recheckNewCount) {
+                                      //       // ✅ Valid input - proceed with increment
+                                      //       salesManPro.incrementSale(
+                                      //         customerData.dsrBottles,
+                                      //         customerData.approvedFocBottles,
+                                      //         stockId,
+                                      //         salesManPro.fiveGallonList.first.productId,
+                                      //         salesManPro.selectedSaleAgreements,
+                                      //         customerData,
+                                      //         context,
+                                      //       );
+                                      //     } else {
+                                      //       // ❌ Input exceeds available bottles
+                                      //       showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
+                                      //     }
+                                      //   } finally {
+                                      //     // 🔓 Release lock
+                                      //     salesManPro.isIncrementSaleLoading = false;
+                                      //     salesManPro.notifyListeners();
+                                      //   }
+                                      // // }
+                                      // //   print(' FIRJFRF '+salesManPro.fiveGallonList.first.productId);
+                                      // //
+                                      // //   final stockId = await salesManPro.getUnifiedRouteId(context);
+                                      // //   if (stockId == null) return;
+                                      // //
+                                      // //   salesManPro.incrementSale(
+                                      // //     customerData.dsrBottles,
+                                      // //     customerData.approvedFocBottles,
+                                      // //     stockId,
+                                      // //     salesManPro.fiveGallonList.first.productId,
+                                      // //     salesManPro.selectedSaleAgreements,customerData,
+                                      // //     context,
+                                      // //   );
+                                      // //   // salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      // // }
+                                      // // ,
+                                      // // onTap: () {
+                                      // //  if(customerData.dsrBottles>=0){
+                                      // //  showSnackbar(context, "Please create an Extra agreement before making a sale");
+                                      // //  }else{
+                                      // //    salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                      // //    salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      // //  }
                                       // },
+                                onTap: () async {
+                                  print("hiii");
+
+                                // 🔒 Prevent multiple simultaneous taps
+                                if (salesManPro.isIncrementSaleLoading) {
+                                  print("Already loading, ignoring tap");
+                                  return;
+                                }
+                                
+                                // 🔒 Set flag to TRUE immediately to block other taps
+                                salesManPro.isIncrementSaleLoading = true;
+                                salesManPro.notifyListeners();
+                                print("worked");
+
+                                try {
+                                final stockId = await salesManPro.getUnifiedRouteId(context);
+                                if (stockId == null) {
+                                  salesManPro.isIncrementSaleLoading = false;
+                                  salesManPro.notifyListeners();
+                                  return;
+                                }
+
+                                // 🔹 Get current return count from controller
+                                final currentReturnText = salesManPro.sumOfDsrAndFOC().text;
+                                final int currentCount = int.tryParse(currentReturnText) ?? 0;
+                                final int newCount = currentCount + 1;
+
+                                // 🔹 Fetch stock count from Firestore
+                                final int stockCount = await salesManPro.getStockCount(
+                                stockId,
+                                salesManPro.fiveGallonList.first.productId,
+                                );
+
+                                // 🔹 Calculate max return possible
+                                final int maxPossible = customerData.dsrBottles;
+                                print(maxPossible);
+
+                                // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
+                                final int recheckCount = int.tryParse(salesManPro.sumOfDsrAndFOC().text) ?? 0;
+                                final int recheckNewCount = recheckCount + 1;
+
+                                // 🔹 Stock-based restriction
+                                if (recheckNewCount > stockCount) {
+                                showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                salesManPro.resetSaleAndReturnCounts();
+                                salesManPro.isIncrementSaleLoading = false;
+                                salesManPro.notifyListeners();
+                                return;
+                                }
+
+                                // 🔹 Logical restriction based on bottles count
+                                if (maxPossible >= recheckNewCount) {
+                                // 🔹 FINAL CHECK: Re-validate count one more time right before incrementing
+                                final int finalCheckCount = int.tryParse(salesManPro.sumOfDsrAndFOC().text) ?? 0;
+                                final int finalNewCount = finalCheckCount + 1;
+                                
+                                if (finalNewCount > maxPossible) {
+                                  showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
+                                  salesManPro.isIncrementSaleLoading = false;
+                                  salesManPro.notifyListeners();
+                                  return;
+                                }
+                                
+                                if (finalNewCount > stockCount) {
+                                  showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                  salesManPro.isIncrementSaleLoading = false;
+                                  salesManPro.notifyListeners();
+                                  return;
+                                }
+                                
+                                // 🔓 Clear flag right before calling incrementSale
+                                // (incrementSale checks this flag and returns if true)
+                                salesManPro.isIncrementSaleLoading = false;
+                                salesManPro.notifyListeners();
+                                
+                                // ✅ Valid input - proceed with increment
+                                await salesManPro.incrementSale(
+                                customerData.dsrBottles,
+                                customerData.approvedFocBottles,
+                                stockId,
+                                salesManPro.fiveGallonList.first.productId,
+                                salesManPro.selectedSaleAgreements,
+                                customerData,
+                                context,
+                                );
+                                } else {
+                                // ❌ Input exceeds available bottles
+                                showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
+                                salesManPro.isIncrementSaleLoading = false;
+                                salesManPro.notifyListeners();
+                                }
+                                } catch (e) {
+                                // Handle any errors
+                                print('Error in increment: $e');
+                                } finally {
+                                // 🔓 Always clear flag to allow next operation
+                                salesManPro.isIncrementSaleLoading = false;
+                                salesManPro.notifyListeners();
+                                }
+                                },
                                       borderRadius: BorderRadius.circular(15),
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -1996,12 +2156,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                   text: 'Water (${salesManPro.dsrSaleCount} Item)',
                                   fontSize: font14,
                                 ),
-
-                                couponCount == returnCount
-                                    ? Text_Widget(
-                                  text: "0",
-                                  fontSize: font14,
-                                ) :
+                                //
+                                // couponCount == returnCount
+                                //     ? Text_Widget(
+                                //   text: "0",
+                                //   fontSize: font14,
+                                // ) :
                                 Text_Widget(
                                   text: "${(customerData.customerPrice * salesManPro.dsrSaleCount) - (couponCount*customerData.customerPrice)} AED",
                                   fontSize: font14,
@@ -2054,27 +2214,27 @@ class SalesDetailsScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Consumer<SalesManProvider>(
-                            builder: (context12,salesManPro,child) {
-                              return salesManPro.soldFocBottles>0?
-                                Padding(
-                                  padding: const EdgeInsets.only(top:5,bottom: 5),
-                                  child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Foc Water (${salesManPro.soldFocBottles} Item)',
-                                      fontSize: font14,
-                                    ),
-                                    Text_Widget(
-                                      text:"0.0 AED",
-                                      fontSize: font14,
-                                    ),
-                                  ],
-                                                                ),
-                                ):emptySizedBox;
-                            }
-                        ),
+                        // Consumer<SalesManProvider>(
+                        //     builder: (context12,salesManPro,child) {
+                        //       return salesManPro.soldFocBottles>0?
+                        //         Padding(
+                        //           padding: const EdgeInsets.only(top:5,bottom: 5),
+                        //           child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Text_Widget(
+                        //               text: 'Foc Water (${salesManPro.soldFocBottles} Item)',
+                        //               fontSize: font14,
+                        //             ),
+                        //             Text_Widget(
+                        //               text:"0.0 AED",
+                        //               fontSize: font14,
+                        //             ),
+                        //           ],
+                        //                                         ),
+                        //         ):emptySizedBox;
+                        //     }
+                        // ),
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
                             return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)||salesmanPro.getSelectedCouponItems().isNotEmpty?

@@ -1793,6 +1793,91 @@ class SalesManProvider extends ChangeNotifier {
     selectedPaymentTypes.clear();
     notifyListeners();
   }
+  //
+  // Future<void> incrementSale(
+  //     int activeDsr,
+  //     int focBottles,
+  //     String routeID,
+  //     String productID,
+  //     dynamic agreementInput,
+  //     CustomerDetailsModel customerData,
+  //     BuildContext context
+  //     ) async {
+  //   numberOfCoupons = 0;
+  //
+  //   // 🔹 Get current stock count
+  //   final int stockCount = await getStockCount(routeID, productID);
+  //
+  //   if (stockCount <= 0) {
+  //     showWarningSnackBar(context,'❌ Stock not available');
+  //     print('❌ Stock not available');
+  //     return;
+  //   }
+  //
+  //   // 🔹 Normalize agreement input into list
+  //   final List<AgreementType> agreements =
+  //   agreementInput is AgreementType
+  //       ? [agreementInput]
+  //       : List<AgreementType>.from(agreementInput);
+  //
+  //   int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+  //   int lostQty = lostDepositQuantity;
+  //   int returnQty = fiveGallonReturnQuantity;
+  //   int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+  //
+  //   int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+  //   if (maxSale < 0) maxSale = 0;
+  //
+  //   // 🔹 Check if we can still sell (based on stock)
+  //   int totalSold = dsrSaleCount + soldFocBottles;
+  //   if (totalSold >= stockCount) {
+  //     showWarningSnackBar(context,'⚠️ Cannot increment — only $stockCount in stock');
+  //     print('⚠️ Cannot increment — only $stockCount in stock');
+  //     return;
+  //   }
+  //   // 🔹 Proceed with logic
+  //   if (agreements.contains(AgreementType.extra)) {
+  //     if (enteredDsrQty < maxSale - extraQty) {
+  //       if (enteredDsrQty >= activeDsr) {
+  //         setSoldFocCount();
+  //         // soldFocBottles++;
+  //       } else {
+  //         dsrSaleCount++;
+  //       }
+  //       if (enteredDsrQty < activeDsr + focBottles) {
+  //         dsrReturnCount++;
+  //       }
+  //     }
+  //
+  //   } else if (agreements.contains(AgreementType.lost)) {
+  //     if (dsrSaleCount < maxSale) dsrSaleCount++;
+  //     if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+  //
+  //   } else if (agreements.contains(AgreementType.returnAgreement)) {
+  //     if (dsrSaleCount < maxSale) dsrSaleCount++;
+  //     if (enteredDsrQty < activeDsr) dsrReturnCount++;
+  //
+  //   } else if (agreements.isEmpty) {
+  //     if (totalSold < maxSale && totalSold < stockCount) {
+  //       print('$dsrSaleCount $activeDsr JFNRJFRNJFRF ');
+  //       if (dsrSaleCount == activeDsr) {
+  //         setSoldFocCount();
+  //         // soldFocBottles++;
+  //         dsrReturnCount++;
+  //       } else {
+  //         dsrSaleCount++;
+  //         dsrReturnCount++;
+  //       }
+  //     }
+  //   }
+  //   print('$soldFocBottles UUUIIDIDIDIB ');
+  //   // 🔹 Update return field and UI
+  //   returnDsrCt.text = dsrReturnCount.toString();
+  //   selectedPaymentTypes.clear();
+  //   notifyListeners();
+  //   salesDetailsGrandTotalSum(customerData);
+  // }
+  bool isIncrementSaleLoading = false;
 
   Future<void> incrementSale(
       int activeDsr,
@@ -1801,82 +1886,94 @@ class SalesManProvider extends ChangeNotifier {
       String productID,
       dynamic agreementInput,
       CustomerDetailsModel customerData,
-      BuildContext context
+      BuildContext context,
       ) async {
-    numberOfCoupons = 0;
+print("isIncrementSaloading");
+print(activeDsr);
+print(focBottles);
+    // 🔒 Prevent multiple calls while loading
+    if (isIncrementSaleLoading) return;
 
-    // 🔹 Get current stock count
-    final int stockCount = await getStockCount(routeID, productID);
-
-    if (stockCount <= 0) {
-      showWarningSnackBar(context,'❌ Stock not available');
-      print('❌ Stock not available');
-      return;
-    }
-
-    // 🔹 Normalize agreement input into list
-    final List<AgreementType> agreements =
-    agreementInput is AgreementType
-        ? [agreementInput]
-        : List<AgreementType>.from(agreementInput);
-
-    int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-    int lostQty = lostDepositQuantity;
-    int returnQty = fiveGallonReturnQuantity;
-    int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
-
-    int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
-    if (maxSale < 0) maxSale = 0;
-
-    // 🔹 Check if we can still sell (based on stock)
-    int totalSold = dsrSaleCount + soldFocBottles;
-    if (totalSold >= stockCount) {
-      showWarningSnackBar(context,'⚠️ Cannot increment — only $stockCount in stock');
-      print('⚠️ Cannot increment — only $stockCount in stock');
-      return;
-    }
-    // 🔹 Proceed with logic
-    if (agreements.contains(AgreementType.extra)) {
-      if (enteredDsrQty < maxSale - extraQty) {
-        if (enteredDsrQty >= activeDsr) {
-          setSoldFocCount();
-          // soldFocBottles++;
-        } else {
-          dsrSaleCount++;
-        }
-        if (enteredDsrQty < activeDsr + focBottles) {
-          dsrReturnCount++;
-        }
-      }
-
-    } else if (agreements.contains(AgreementType.lost)) {
-      if (dsrSaleCount < maxSale) dsrSaleCount++;
-      if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
-
-    } else if (agreements.contains(AgreementType.returnAgreement)) {
-      if (dsrSaleCount < maxSale) dsrSaleCount++;
-      if (enteredDsrQty < activeDsr) dsrReturnCount++;
-
-    } else if (agreements.isEmpty) {
-      if (totalSold < maxSale && totalSold < stockCount) {
-        print('$dsrSaleCount $activeDsr JFNRJFRNJFRF ');
-        if (dsrSaleCount == activeDsr) {
-          setSoldFocCount();
-          // soldFocBottles++;
-          dsrReturnCount++;
-        } else {
-          dsrSaleCount++;
-          dsrReturnCount++;
-        }
-      }
-    }
-    print('$soldFocBottles UUUIIDIDIDIB ');
-    // 🔹 Update return field and UI
-    returnDsrCt.text = dsrReturnCount.toString();
-    selectedPaymentTypes.clear();
+    // isIncrementSaleLoading = true;
     notifyListeners();
-    salesDetailsGrandTotalSum(customerData);
+
+    try {
+      numberOfCoupons = 0;
+
+      // 🔹 Get current stock count
+      final int stockCount = await getStockCount(routeID, productID);
+
+      if (stockCount <= 0) {
+        showWarningSnackBar(context, '❌ Stock not available');
+        return;
+      }
+
+      // 🔹 Normalize agreement input into list
+      final List<AgreementType> agreements =
+      agreementInput is AgreementType
+          ? [agreementInput]
+          : List<AgreementType>.from(agreementInput);
+
+      int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+      int lostQty = lostDepositQuantity;
+      int returnQty = fiveGallonReturnQuantity;
+      int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+
+      int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+      if (maxSale < 0) maxSale = 0;
+
+      // 🔹 Check if we can still sell (based on stock)
+      int totalSold = dsrSaleCount + soldFocBottles;
+      if (totalSold >= stockCount) {
+        showWarningSnackBar(
+          context,
+          '⚠️ Cannot increment — only $stockCount in stock',
+        );
+        return;
+      }
+
+      // 🔹 Proceed with logic
+      if (agreements.contains(AgreementType.extra)) {
+        if (enteredDsrQty < maxSale - extraQty) {
+          if (enteredDsrQty >= activeDsr) {
+            setSoldFocCount();
+          } else {
+            dsrSaleCount++;
+          }
+          if (enteredDsrQty < activeDsr + focBottles) {
+            dsrReturnCount++;
+          }
+        }
+      } else if (agreements.contains(AgreementType.lost)) {
+        if (dsrSaleCount < maxSale) dsrSaleCount++;
+        if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+      } else if (agreements.contains(AgreementType.returnAgreement)) {
+        if (dsrSaleCount < maxSale) dsrSaleCount++;
+        if (enteredDsrQty < activeDsr) dsrReturnCount++;
+      } else if (agreements.isEmpty) {
+        if (totalSold < maxSale && totalSold < stockCount) {
+          if (dsrSaleCount == activeDsr) {
+            setSoldFocCount();
+            dsrReturnCount++;
+          } else {
+            dsrSaleCount++;
+            dsrReturnCount++;
+          }
+        }
+      }
+
+      // 🔹 Update return field and UI
+      returnDsrCt.text = dsrReturnCount.toString();
+      selectedPaymentTypes.clear();
+      salesDetailsGrandTotalSum(customerData);
+
+    } finally {
+      // 🔓 Release lock
+      isIncrementSaleLoading = false;
+      notifyListeners();
+    }
   }
+
 
   void setSoldFocCount(){
     final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
