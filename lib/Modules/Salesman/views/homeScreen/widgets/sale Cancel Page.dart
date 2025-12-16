@@ -47,7 +47,7 @@ class CancelSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -149,10 +149,11 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String loginJobRole;
+  String viewFrom;
   final CustomerDetailsModel customerData;
   final CancelledModel cancelledData;
   CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,
-    required this.customerData,required this.cancelledData,required this.loginJobRole});
+    required this.customerData,required this.cancelledData,required this.loginJobRole,required this.viewFrom,});
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +175,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
               sizedBoxHT5,
               Container(
                 margin: const EdgeInsets.only(top: 16),
@@ -337,7 +338,7 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           child: Column(
             children: [
 
-              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
               sizedBoxHT5,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
@@ -527,7 +528,7 @@ class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
           child: Column(
             children: [
 
-              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
               sizedBoxHT15,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),

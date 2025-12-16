@@ -752,7 +752,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.salesByCardCount ??
+                                                        (settlement.salesByCardCount?.toStringAsFixed(0) ??
                                                                 0)
                                                             .toString(),
                                                         style: GoogleFonts.poppins(
@@ -779,7 +779,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                       children: [
                                                         TextSpan(
                                                           text: (settlement
-                                                                      .salesByCredit ??
+                                                                      .salesByCredit?.toStringAsFixed(2) ??
                                                                   0)
                                                               .toString(),
                                                           style: TextStyle(
@@ -810,7 +810,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.salesByCreditCount ??
+                                                        (settlement.salesByCreditCount?.toStringAsFixed(0) ??
                                                                 0)
                                                             .toString(),
                                                         style: GoogleFonts.poppins(
@@ -837,7 +837,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                       children: [
                                                         TextSpan(
                                                           text: (settlement
-                                                                      .salesByCash ??
+                                                                      .salesByCash?.toStringAsFixed(2) ??
                                                                   0)
                                                               .toString(),
                                                           style: TextStyle(
@@ -868,7 +868,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.salesByCashCount ??
+                                                        (settlement.salesByCashCount?.toStringAsFixed(0) ??
                                                                 0)
                                                             .toString(),
                                                         style: GoogleFonts.poppins(
@@ -959,7 +959,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.salesByCouponCount?? 0).toStringAsFixed(2),
+                                                        (settlement.salesByCouponCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1013,7 +1013,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.salesByCreditCount?? 0).toStringAsFixed(2),
+                                                        (settlement.salesByCreditCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1067,7 +1067,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.penaltyCount?? 0).toStringAsFixed(2),
+                                                        (settlement.penaltyCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1121,7 +1121,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.depositReturnedCount?? 0).toStringAsFixed(2),
+                                                        (settlement.depositReturnedCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1175,7 +1175,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.couponBookSaleCount?? 0).toStringAsFixed(2),
+                                                        (settlement.couponBookSaleCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1229,7 +1229,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                     ),
                                                     child: Center(
                                                       child: Text(
-                                                        (settlement.shortageCount?? 0).toStringAsFixed(2),
+                                                        (settlement.shortageCount?? 0).toStringAsFixed(0),
                                                         style: GoogleFonts.poppins(
                                                           color: blue2C3F,
                                                           fontWeight:
@@ -1254,7 +1254,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                                                       children: [
                                                         TextSpan(
                                                           text: (settlement
-                                                              .pendingAmount ??
+                                                              .pendingAmount?.toStringAsFixed(2) ??
                                                               0)
                                                               .toString(),
                                                           style: TextStyle(

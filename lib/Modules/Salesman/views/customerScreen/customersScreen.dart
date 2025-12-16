@@ -171,6 +171,7 @@ class CustomersScreen extends StatelessWidget {
           region: region,
           regionId: regionId,
           route: route,
+          fromWhere: fromWhere,
         );
       case "Enquiries":
         return SalesmanEnquiriesList(
@@ -197,6 +198,7 @@ class CustomersScreen extends StatelessWidget {
           region: region,
           regionId: regionId,
           route: route,
+          fromWhere: fromWhere,
         );
       default:
       // 👇 Default also respects the condition
@@ -210,6 +212,7 @@ class CustomersScreen extends StatelessWidget {
           region: region,
           regionId: regionId,
           route: route,
+          fromWhere: fromWhere,
         );
     }
   }

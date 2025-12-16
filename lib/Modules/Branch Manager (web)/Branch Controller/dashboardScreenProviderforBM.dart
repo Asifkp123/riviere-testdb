@@ -285,7 +285,11 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     notifyListeners();
   }
 
-  void showDriverActiveDetailScreen() {
+  void showDriverActiveDetailScreen(String? regionId,String? routeNumber,String? routeId, String? userId ) {
+    selectedStaffId = userId;
+    selectedRegionId = regionId;
+    selectedRouteNumber = routeNumber;
+    selectedRouteId = routeId;
     showDriverActive = true;
     notifyListeners();
   }
@@ -565,6 +569,7 @@ void backAgreement() {
 
   bool? showRouteDetailForSales;
   String? selectedRouteId;
+  String? selectedStaffId;
   String? selectedRegionId;
   String? selectedRouteNumber;
   void showRouteDetailScreenForSales(String routeId,String regionId,String routeNumber,String regionName) {

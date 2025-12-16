@@ -53,7 +53,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
               return InkWell(
                 onTap: () {
                   bmPro.setSelectedDriverDetails(item);
-                  provider.showDriverActiveDetailScreen();
+                  provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
                   driverPro.fetchDriverStatus(item.staffRouteId.first??'');
                   driverPro.getDamageDataForSalesManager(item.staffRouteId.first??'');
                 },

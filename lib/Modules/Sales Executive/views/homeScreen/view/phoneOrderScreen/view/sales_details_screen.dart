@@ -79,7 +79,7 @@ class SalesDetailsScreen extends StatelessWidget {
             builder: (context34,salesmanPro,child) {
               return Column(
                 children: [
-                  SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+                  SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone, viewFrom: '',),
                   sizedBoxHT10,
                   /// phone orders
                   if(fromWhere=="PHONE_ORDER"&& (salesmanPro.phoneOrderProductsList.isNotEmpty||salesmanPro.orderedFiveGallonBottles!=0))

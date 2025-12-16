@@ -31,9 +31,10 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String viewFrom;
   final VoidCallback? onPressed;
   final CustomerDetailsModel customerData;
-   SalesDetailsContainer_Widget({super.key, this.onPressed,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
+   SalesDetailsContainer_Widget({super.key, this.onPressed,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.viewFrom});
 
   bool isExpanded = false;
 
@@ -459,7 +460,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
               Column(
                 children: [
                   sizedBoxHT15,
-                  InkWell(
+                  if (viewFrom !='branchManager')  InkWell(
                     onTap: () {
                       // showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName,customerData);
                       showRegisterComplaintDialog(context,customerData,);
@@ -500,7 +501,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   sizedBoxHT15,
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -580,7 +580,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               addedById: addedById,addedByPhone: addedByPhone,), context);
                           }else{
                             callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
-                              addedById: addedById,addedByPhone: addedByPhone,), context);
+                              addedById: addedById,addedByPhone: addedByPhone, fromWhere: '',), context);
                           }
 
                         },

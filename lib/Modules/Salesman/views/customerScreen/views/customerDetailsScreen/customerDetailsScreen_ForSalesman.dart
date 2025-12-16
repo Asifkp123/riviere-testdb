@@ -42,8 +42,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String fromWhere;
   CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false, required this.customerData,
-    required this.addedById,required this.addedByName,required this.addedByPhone});
+    required this.addedById,required this.addedByName,required this.addedByPhone, required this.fromWhere});
   final bool? showEditButton;
   @override
   Widget build(BuildContext context) {
@@ -770,7 +771,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   ],
                 ),
               ),
-              Consumer2<ServiceAgreementProviderForSalesMan,SalesmenHomescreenProvider>(
+             if(fromWhere !='BRANCH_MANAGER') Consumer2<ServiceAgreementProviderForSalesMan,SalesmenHomescreenProvider>(
                   builder: (context55,serviceProvider,homeProvider, child) {
                     return Container(
                       margin:
@@ -980,7 +981,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   );
                 }
               ),
-              Consumer<Servicerequestcontrollers>(
+              if(fromWhere !='BRANCH_MANAGER') Consumer<Servicerequestcontrollers>(
                   builder: (context8, pro, child) {
                   return InkWell(
                     onTap: () {
@@ -1022,7 +1023,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   );
                 }
               ),
-              InkWell(
+              if(fromWhere !='BRANCH_MANAGER')InkWell(
                   onTap: () {
                     showMarkVacationForSMDialog(context, customerData);
                   },
@@ -1122,7 +1123,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   );
                 }
               ),
-              InkWell(
+              if(fromWhere !='BRANCH_MANAGER')InkWell(
                 onTap: () {
                   showRegisterComplaintDialog(context,customerData,);
                 },
