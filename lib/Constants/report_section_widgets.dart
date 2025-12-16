@@ -743,6 +743,195 @@ class _CustomAutocompleteReportExampleState
   }
 }
 
+
+class CustomAutocompleteReportExampleBM extends StatefulWidget {
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+
+  const CustomAutocompleteReportExampleBM({
+    super.key,
+    required this.initialValue,
+    this.onChanged,
+  });
+
+  @override
+  State<CustomAutocompleteReportExampleBM> createState() =>
+      _CustomAutocompleteReportExampleBMState();
+}
+
+class _CustomAutocompleteReportExampleBMState
+    extends State<CustomAutocompleteReportExampleBM> {
+  TextEditingController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomAutocompleteReportExampleBM oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _controller?.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        final options = dropdownProvider.salesExecutiveNames
+            .where((name) => name.trim().isNotEmpty)
+            .map((e) => e.trim())
+            .toSet()
+            .toList();
+
+        // ✅ Ensure valid dropdown value
+        final validInitialValue = _getValidDropdownValue(
+          options,
+          dropdownProvider.selectedValueforreport,
+          widget.initialValue,
+        );
+
+        return Autocomplete<String>(
+          optionsMaxHeight: 200,
+          initialValue: TextEditingValue(text: validInitialValue),
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return options;
+            }
+            return options.where((String option) {
+              return option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          onSelected: (String selection) {
+            setState(() {
+              _controller?.text = selection;
+            });
+            dropdownProvider.updateSelectedValue(selection);
+            if (widget.onChanged != null) widget.onChanged!(selection);
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            controller.text = _controller?.text ?? '';
+
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                onChanged: widget.onChanged,
+                style: GoogleFonts.poppins(
+                  fontSize: 12.04,
+                  fontWeight: FontWeight.w400,
+                  color: black1111,
+                ),
+                decoration: InputDecoration(
+                  suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  suffixIconConstraints:
+                  const BoxConstraints(minWidth: 30, minHeight: 24),
+                  contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Staff',
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 12.04,
+                    fontWeight: FontWeight.w400,
+                    color: black1111,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none
+                  ),
+                ),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) => Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              borderRadius: BorderRadius.circular(25.79),
+              elevation: 3,
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.25,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25.79),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (context, index) {
+                    final option = options.elementAt(index);
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(25.79),
+                      onTap: () => onSelected(option),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Text(
+                          option,
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 12.04,
+                            color: const Color(0xff111111),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// ✅ Helper function to keep behavior same as original Dropdown
 String _getValidDropdownValue(
     List<String> options,
