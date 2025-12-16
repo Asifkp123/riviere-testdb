@@ -232,7 +232,7 @@ class AllCustomersScreen extends StatelessWidget {
                                         ),
                                          SizedBox(
                                      width: 180,
-                                     child: CustomAutocompleteReportExample(
+                                     child: CustomAutocompleteReportExampleBM(
                                        initialValue:     adminPro.selectedValueforreport
                                      ),
                                    ),
