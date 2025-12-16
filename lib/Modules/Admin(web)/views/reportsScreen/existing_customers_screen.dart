@@ -39,60 +39,64 @@ class ExistingCustomersScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     return Scaffold(
       backgroundColor: clFFFFFF,
       body: Column(crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            alignment: Alignment.centerLeft,
-            padding:
-            const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: cl000000.withValues(alpha: 0.12),
-                  spreadRadius: 0,
-                  blurRadius: 15,
-                  offset: const Offset(1, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                sidebarProvider.isReportSidebarVisible == false
-                    ? Container(
-                  height: 40,
-                  width: 40,
+          Consumer<DashboardScreenProviderForAdmin>(
+              builder: (context32,sidebarProvider,child) {
+                return Container(
+                  alignment: Alignment.centerLeft,
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
                   decoration: BoxDecoration(
-                    color: whiteF4F5,
-                    borderRadius: BorderRadius.circular(10),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: cl000000.withValues(alpha: 0.12),
+                        spreadRadius: 0,
+                        blurRadius: 15,
+                        offset: const Offset(1, 4),
+                      ),
+                    ],
                   ),
-                  child: Center(
-                    child: InkWell(
-                        onTap: () {
-                          sidebarProvider
-                              .toggleReportSidebarVisibility();
-                        },
-                        child: Image.asset(
-                          'assets/arrow-right-double.png',
-                          scale: 4,
-                        )),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      sidebarProvider.isReportSidebarVisible == false
+                          ? Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                              onTap: () {
+                                sidebarProvider
+                                    .toggleReportSidebarVisibility();
+                              },
+                              child: Image.asset(
+                                'assets/arrow-right-double.png',
+                                scale: 4,
+                              )),
+                        ),
+                      )
+                          : const SizedBox(),
+                      sizedBoxWT16,
+                      Text_Widget(
+                        text: "Existing Customers Report",
+                        fontSize: 22,
+                        fontweight: wt500,
+                      ),
+                    ],
                   ),
-                )
-                    : const SizedBox(),
-                sizedBoxWT16,
-                Text_Widget(
-                  text: "Existing Customers Report",
-                  fontSize: 22,
-                  fontweight: wt500,
-                ),
-              ],
-            ),
+                );
+              }
           ),
+
           sizedBoxHT10,
           Expanded(
             child: SingleChildScrollView(

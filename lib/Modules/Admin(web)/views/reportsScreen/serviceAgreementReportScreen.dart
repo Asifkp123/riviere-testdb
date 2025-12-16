@@ -932,6 +932,28 @@ class NewAgreementTable extends StatelessWidget {
 
 }
 
+int getTotalBottleCount(ServiceAgreementModel model) {
+  int totalCount = 0; // 👈 non-nullable int
+
+  /// Five Gallon (Deposit / Facility)
+  totalCount += (model.fiveGallonBottle?['DEPOSIT'] as int?) ?? 0;
+  totalCount += (model.fiveGallonBottle?['FACILITY'] as int?) ?? 0;
+
+  /// Products
+  if (model.products != null) {
+    model.products!.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        totalCount += (value['QUANTITY'] as int?) ?? 0;
+      }
+    });
+  }
+
+  /// Five Gallon Sales
+  totalCount += model.filledFiveGallonBottle ?? 0;
+
+  return totalCount;
+}
+
 Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   final List<String> productNames = [];
 
@@ -1330,10 +1352,16 @@ class LostAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
+                DataCell(
+                  Text(
+                    getTotalBottleCount(model).toString(),
+                    style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
                 DataCell(Text(model.remark,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -1441,7 +1469,7 @@ class CancelAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
-            DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            // DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Building Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1471,10 +1499,17 @@ class CancelAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.requiredBottle.toString(),style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
+                DataCell(
+                  Text(
+                    getTotalBottleCount(model).toString(),
+                    style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+
                 DataCell(Text(model.remark,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -1503,10 +1538,10 @@ class CancelAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),)),
+                // DataCell(Text(model.serviceDay,style: const TextStyle(
+                //     color: Color(0xFF545454),
+                //     fontSize: 14,
+                //     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.dsrBottle.toString(),style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
