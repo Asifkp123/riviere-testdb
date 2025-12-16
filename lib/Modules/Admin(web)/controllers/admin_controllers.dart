@@ -7304,19 +7304,35 @@ bool productLoading=false;
             .collection("PRODUCTS")
             .doc(productId);
 
-        batch.update(productRefInStock, {
-          "PRODUCT_NAME": productNameController.text,
-          "NAME": productNameController.text,
-          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-          "PRODUCT_CATEGORY_ID": selectedCategoryId,
-          "PRODUCT_IMAGE": updatedImageUrl,
-          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-          "PRODUCT_DESCRIPTION": productDescriptionController.text,
-          "PRODUCT_PRICE": productPrices,
-          "UPDATED_AT": FieldValue.serverTimestamp(),
-        });
+        //   batch.update(productRefInStock, {
+        //     "PRODUCT_NAME": productNameController.text,
+        //     "NAME": productNameController.text,
+        //     "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        //     "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        //     "PRODUCT_IMAGE": updatedImageUrl,
+        //     "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        //     "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        //     "PRODUCT_PRICE": productPrices,
+        //     "UPDATED_AT": FieldValue.serverTimestamp(),
+        //   });
+        // }
+        batch.set(
+          productRefInStock,
+          {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": productNameController.text,
+            "NAME": productNameController.text,
+            "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+            "PRODUCT_CATEGORY_ID": selectedCategoryId,
+            "PRODUCT_IMAGE": updatedImageUrl,
+            "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+            "PRODUCT_DESCRIPTION": productDescriptionController.text,
+            "PRODUCT_PRICE": productPrices,
+            "UPDATED_AT": FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
       }
-
       await batch.commit();
       
       // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
