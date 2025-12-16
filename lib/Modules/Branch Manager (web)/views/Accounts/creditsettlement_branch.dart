@@ -287,6 +287,33 @@ class CreditsettlementBranch extends StatelessWidget {
                           SizedBox(
                             width: width / 80,
                           ),
+                          Consumer<CashierProvider>(
+                            builder: (context,cashierPro,_) {
+                              return InkWell(
+                                onTap: (){
+                                  cashierPro.clearFiltersForCredit();
+                                },
+                                child: Container(
+                                  // margin: EdgeInsets.only(top: 10),
+                                  width: 35,
+                                  height: 35,
+                                  // padding: EdgeInsets.all(5),
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: blue3F9D,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.refresh,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            }
+                          ),
+                          SizedBox(
+                            width: width / 80,
+                          ),
                           InkWell(
                             onTap: (){
                               provider.downloadFilteredSettlementsAsPDF();
