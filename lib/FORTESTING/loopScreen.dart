@@ -353,8 +353,8 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("CUSTOMERS")
-        .where("LOOP_NUMBER", isEqualTo: 77)
+        .collection("BUILDINGS")
+        .where("ROUTE_NUMBER", isEqualTo: "953")
         .get();
 
     // Delete in batches (Firestore allows max 500 operations per batch)
