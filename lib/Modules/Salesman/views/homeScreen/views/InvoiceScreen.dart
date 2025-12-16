@@ -49,7 +49,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
         appBar: Appbar_Widget(
           title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?
           customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
-          "Tax Invoice":'Delivery Note':'Service Agreement',
+          "Tax Invoice":'Delivery Note':'Service Agreements',
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
