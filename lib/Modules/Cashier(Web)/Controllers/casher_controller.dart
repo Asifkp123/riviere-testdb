@@ -7399,6 +7399,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     creditSearchController.clear();
     filterStartDate = null;
     filterEndDate = null;
+    selectedRouteNo = "Select Route";
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
     calculateTotals();
