@@ -268,165 +268,185 @@ class ForTestProvider with ChangeNotifier {
           List<ProductModel> productsList = [];
 
           if (minidispensorDeposit != 0) {
-            productsList.add(ProductModel(
-              "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
-          if (minidispensorFacility != 0) {
-            productsList.add(ProductModel(
-              "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
+            //   productsList.add(ProductModel(
+            //     "1747819536664", '', 'Fresh Mini Water Dispenser',
+            //     350, minidispensorDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
+            // if (minidispensorFacility != 0) {
+            //   productsList.add(ProductModel(
+            //     "1747819536664", '', 'Fresh Mini Water Dispenser',
+            //     350, minidispensorFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
 
-          if (coolerDeposit != 0) {
-            productsList.add(ProductModel(
-              "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
-          if (coolerFacility != 0) {
-            productsList.add(ProductModel(
-              "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
+            // if (coolerDeposit != 0) {
+            //   productsList.add(ProductModel(
+            //     "1747819277742", '', 'Fresh Hot & Cool Dispenser',
+            //     30, coolerDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
+            // if (coolerFacility != 0) {
+            //   productsList.add(ProductModel(
+            //     "1747819277742", '', 'Fresh Hot & Cool Dispenser',
+            //     30, coolerFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
 
-          if (pumbDeposit != 0) {
-            productsList.add(ProductModel(
-              "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
-          if (pumbFacility != 0) {
-            productsList.add(ProductModel(
-              "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
-          }
+            // if (pumbDeposit != 0) {
+            //   productsList.add(ProductModel(
+            //     "1747819407171", '', ' Fresh Manual Pump',
+            //     15, pumbDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
+            // if (pumbFacility != 0) {
+            //   productsList.add(ProductModel(
+            //     "1747819407171", '', ' Fresh Manual Pump',
+            //     15, pumbFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai',TextEditingController(text: '0'),TextEditingController(text: '0'),''));
+            // }
 
-          for (var item in productsList) {
-            productsMap[item.productName] = {
-              'PRODUCT_ID': item.productId,
-              'NAME': item.productName,
-              'PRICE': item.price,
-              'IMAGE_URL': item.productImage,
-              'QUANTITY': item.salesCount,
-              'PLAN': item.plans,
-              'CATEGORY': item.productCategory,
-            };
-          }
-
-          String? location = data['LOCAT.'] ?? '';
-          String? salesman = data['SUPR'] ?? '';
-
-
-          String buildingId ="";
-          String section ="";
-          String deliveryDayCode = data['DAY'] ?? ''; // e.g. 'MON'
-          Map<String, String> dayNameMap = {
-            'SUN': 'Sunday',
-            'MON': 'Monday',
-            'TUE': 'Tuesday',
-            'WED': 'Wednesday',
-            'THU': 'Thursday',
-            'SAT': 'Saturday',
-          };
-          String fullDayName = dayNameMap[deliveryDayCode] ?? deliveryDayCode;
-          double totalFiveGallonPrice = depositBottle * 20 + facilityBottle * 6.5;
-
-
-          if (buildingName.isEmpty) {
-            print("⚠️ Cannot proceed: building name is empty.");
-          } else {
-            if (buildingNameToIdMap.containsKey(buildingName)) {
-              buildingId = buildingNameToIdMap[buildingName]!;
-            } else {
-              buildingId = 'BID${buildingNameToIdMap.length + 1}';
-              buildingNameToIdMap[buildingName] = buildingId;
+            for (var item in productsList) {
+              productsMap[item.productName] = {
+                'PRODUCT_ID': item.productId,
+                'NAME': item.productName,
+                'PRICE': item.price,
+                'IMAGE_URL': item.productImage,
+                'QUANTITY': item.salesCount,
+                'PLAN': item.plans,
+                'CATEGORY': item.productCategory,
+              };
             }
-            print("✅ building name: $buildingName, building id: $buildingId, section: $section");
-          }
 
-          section = (salesman == "Mansoor") ? "Section A" : "Section B";
-          print("building name : $buildingName, building id: $buildingId, section: $section");
+            String? location = data['LOCAT.'] ?? '';
+            String? salesman = data['SUPR'] ?? '';
 
-          // if (salesman == "Mansoor") {
-          //   List<Map<String, String>> naseemBuildings = [
-          //     {"name": "ABC", "id": "BgqoM5nnHoPTjP1d3B6rP", },
-          //     {"name": "DEF", "id": "BdqoP2nnHoPTjP1d3B6rY", },
-          //     {"name": "GHI", "id": "BfqoX7nnHoPTjP1d3B6rZ", },
-          //     {"name": "JKL", "id": "BzqoM4nnHoPTjP1d3B6rT", },
-          //     {"name": "MNO", "id": "BxqoQ8nnHoPTjP1d3B6rW", },
-          //   ];
-          //
-          //   var selected = naseemBuildings[i % 5];
-          //   // buildingName = selected["name"]!;
-          //   buildingId = selected["id"]!;
-          //   section = "Section A";
-          // }
-          // else {
-          //   List<Map<String, String>> buildingOptions = [
-          //     {"name": "Sunset Residency", "id": "B001"},
-          //     {"name": "Moonlight Towers", "id": "B002"},
-          //     {"name": "Palm Heights", "id": "B003"},
-          //     {"name": "Ocean View", "id": "B004"},
-          //     {"name": "Golden Sands", "id": "B005"},
-          //   ];
-          //
-          //   var selected = buildingOptions[i % 5];
-          //   // buildingName = selected["name"]!;
-          //   buildingId = selected["id"]!;
-          //   section = "Section B";
-          // }
 
-          String correctedPhone = customerPhone.replaceAll(RegExp(r'[\s-]'), '');
-          excelData = {
-            "CUSTOMER_ID": "CT$timestamp",
-            "CUSTOMER_NAME": customerName,
-            "CUSTOMER_NAME_LOWERCASE": customerName.toLowerCase(),
-            "CUSTOMER_PHONE": correctedPhone,
-            "WHATSAPP_NUMBER": correctedPhone,
-            "CUSTOMER_PHONE_NUMBERS": [correctedPhone],
-            "EMAIL": "user$i@example.com",
-            "BACHELOR": i % 2 == 0 ? "YES" : "NO",
-            "SECTION":section,
-            "EXISTING_CUSTOMER": "NO",
-            "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
-            "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-            "DSR_BOTTLES": dsrBottle,
-            "BUILDING_NAME": buildingName,
-            "BUILDING_ID": buildingId,
-            "BUILDING_NUMBER": buildingNumber,
-            "LOCATION": location,
-            "REQUIRED_BOTTLES": dsrBottle,
-            "FLOOR": floor,
-            "ROOM_NUMBER": room,
-            "ROUTE_NUMBER": '007',
-            "REGION": 'Dubai',
-            "REGION_ID": '1739871714485000',
-            "FOLLOWUP_STATUS": 'NOT_VIEWED',
-            "RECENTLY_ADDED": 'YES',
-            "VACATION_STATUS": 'YES',
-            "CUSTOMER_STATUS": 'ACTIVE',
-            "CUSTOMER_PRICE": 6.5,
-            "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-            // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
-            "DELIVERY_DAY": fullDayName,
-            "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
-            "FIVE_GALLON_BOTTLE": {
-              "DEPOSIT": depositBottle,
-              "FACILITY": facilityBottle,
-              "TOTAL_PRICE": totalFiveGallonPrice,
-              "TOTAL_COUNT": depositBottle + facilityBottle,
-              "DEPOSIT_PRICE": 20,
-              "FACILITY_PRICE": 6.5,
-            },
-            "SEARCHABLE_FIELD": customerCarePro.generateTrigrams(customerName,correctedPhone,buildingName, 'Dubai',location!,'','','','',"CT$timestamp"),
-            "PRODUCTS": productsMap,
-            "LOOP_TYPE": "EXCEL",
-            "LOOP_NUMBER": 6,
-          };
+            String buildingId = "";
+            String section = "";
+            String deliveryDayCode = data['DAY'] ?? ''; // e.g. 'MON'
+            Map<String, String> dayNameMap = {
+              'SUN': 'Sunday',
+              'MON': 'Monday',
+              'TUE': 'Tuesday',
+              'WED': 'Wednesday',
+              'THU': 'Thursday',
+              'SAT': 'Saturday',
+            };
+            String fullDayName = dayNameMap[deliveryDayCode] ?? deliveryDayCode;
+            double totalFiveGallonPrice = depositBottle * 20 +
+                facilityBottle * 6.5;
 
-          await db.collection("CUSTOMERS_AAA").doc("CT$timestamp").set(excelData);
-          print("code:   $code");
-          print("route:   $route");
-        }
+
+            if (buildingName.isEmpty) {
+              print("⚠️ Cannot proceed: building name is empty.");
+            } else {
+              if (buildingNameToIdMap.containsKey(buildingName)) {
+                buildingId = buildingNameToIdMap[buildingName]!;
+              } else {
+                buildingId = 'BID${buildingNameToIdMap.length + 1}';
+                buildingNameToIdMap[buildingName] = buildingId;
+              }
+              print(
+                  "✅ building name: $buildingName, building id: $buildingId, section: $section");
+            }
+
+            section = (salesman == "Mansoor") ? "Section A" : "Section B";
+            print(
+                "building name : $buildingName, building id: $buildingId, section: $section");
+
+            // if (salesman == "Mansoor") {
+            //   List<Map<String, String>> naseemBuildings = [
+            //     {"name": "ABC", "id": "BgqoM5nnHoPTjP1d3B6rP", },
+            //     {"name": "DEF", "id": "BdqoP2nnHoPTjP1d3B6rY", },
+            //     {"name": "GHI", "id": "BfqoX7nnHoPTjP1d3B6rZ", },
+            //     {"name": "JKL", "id": "BzqoM4nnHoPTjP1d3B6rT", },
+            //     {"name": "MNO", "id": "BxqoQ8nnHoPTjP1d3B6rW", },
+            //   ];
+            //
+            //   var selected = naseemBuildings[i % 5];
+            //   // buildingName = selected["name"]!;
+            //   buildingId = selected["id"]!;
+            //   section = "Section A";
+            // }
+            // else {
+            //   List<Map<String, String>> buildingOptions = [
+            //     {"name": "Sunset Residency", "id": "B001"},
+            //     {"name": "Moonlight Towers", "id": "B002"},
+            //     {"name": "Palm Heights", "id": "B003"},
+            //     {"name": "Ocean View", "id": "B004"},
+            //     {"name": "Golden Sands", "id": "B005"},
+            //   ];
+            //
+            //   var selected = buildingOptions[i % 5];
+            //   // buildingName = selected["name"]!;
+            //   buildingId = selected["id"]!;
+            //   section = "Section B";
+            // }
+
+            String correctedPhone = customerPhone.replaceAll(
+                RegExp(r'[\s-]'), '');
+            excelData = {
+              "CUSTOMER_ID": "CT$timestamp",
+              "CUSTOMER_NAME": customerName,
+              "CUSTOMER_NAME_LOWERCASE": customerName.toLowerCase(),
+              "CUSTOMER_PHONE": correctedPhone,
+              "WHATSAPP_NUMBER": correctedPhone,
+              "CUSTOMER_PHONE_NUMBERS": [correctedPhone],
+              "EMAIL": "user$i@example.com",
+              "BACHELOR": i % 2 == 0 ? "YES" : "NO",
+              "SECTION": section,
+              "EXISTING_CUSTOMER": "NO",
+              "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
+              "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
+              "DSR_BOTTLES": dsrBottle,
+              "BUILDING_NAME": buildingName,
+              "BUILDING_ID": buildingId,
+              "BUILDING_NUMBER": buildingNumber,
+              "LOCATION": location,
+              "REQUIRED_BOTTLES": dsrBottle,
+              "FLOOR": floor,
+              "ROOM_NUMBER": room,
+              "ROUTE_NUMBER": '007',
+              "REGION": 'Dubai',
+              "REGION_ID": '1739871714485000',
+              "FOLLOWUP_STATUS": 'NOT_VIEWED',
+              "RECENTLY_ADDED": 'YES',
+              "VACATION_STATUS": 'YES',
+              "CUSTOMER_STATUS": 'ACTIVE',
+              "CUSTOMER_PRICE": 6.5,
+              "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
+              // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
+              "DELIVERY_DAY": fullDayName,
+              "CUSTOMER_CATEGORY": [
+                "Residence Customer",
+                "Watchman",
+                "Corporate Customer",
+                "Shop"
+              ][i % 4],
+              "FIVE_GALLON_BOTTLE": {
+                "DEPOSIT": depositBottle,
+                "FACILITY": facilityBottle,
+                "TOTAL_PRICE": totalFiveGallonPrice,
+                "TOTAL_COUNT": depositBottle + facilityBottle,
+                "DEPOSIT_PRICE": 20,
+                "FACILITY_PRICE": 6.5,
+              },
+              "SEARCHABLE_FIELD": customerCarePro.generateTrigrams(
+                  customerName,
+                  correctedPhone,
+                  buildingName,
+                  'Dubai',
+                  location!,
+                  '',
+                  '',
+                  '',
+                  '',
+                  "CT$timestamp"),
+              "PRODUCTS": productsMap,
+              "LOOP_TYPE": "EXCEL",
+              "LOOP_NUMBER": 6,
+            };
+
+            await db.collection("CUSTOMERS_AAA").doc("CT$timestamp").set(
+                excelData);
+            print("code:   $code");
+            print("route:   $route");
+          }}
       } catch (e) {
         print("Error processing JSON data: $e");
       } finally {
