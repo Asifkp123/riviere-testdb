@@ -82,6 +82,8 @@ class ProductModel {
   TextEditingController productFacilityQuantity;
   TextEditingController priceController;
   String? returnProductId;
+  double? vatAmount;
+
 
   ProductModel(
       this.productId,
@@ -98,6 +100,7 @@ class ProductModel {
       this.productSaleQuantity,
       this.productFacilityQuantity,
       this.returnProductId,
+      this.vatAmount,
       ) : editedPrice = price,
         priceController = TextEditingController(text: price.toString());
 
@@ -134,6 +137,7 @@ class ProductModel {
       productSaleQuantity ?? this.productSaleQuantity,
       productFacilityQuantity ?? this.productFacilityQuantity,
       returnProductId ?? this.returnProductId,
+      vatAmount ?? this.vatAmount,
     )..priceController = priceController ?? this.priceController;
   }
 }
