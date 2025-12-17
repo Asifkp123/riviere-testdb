@@ -1742,8 +1742,8 @@ class CashierProvider with ChangeNotifier {
               (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
                   .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
-
+          // final double vatAmount = report.vatAmount;
+          final double vatAmount = itemAmount * 0.05;
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
           } else {
@@ -1754,8 +1754,10 @@ class CashierProvider with ChangeNotifier {
 
       // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
       if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
+        print("if working..............");
         totalCouponBookSaleAmount = totalAmountWithVat;
       } else {
+        print("else working..............");
         // Fallback to aggregate (without VAT) when list is empty
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
@@ -6331,7 +6333,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -6459,6 +6462,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }
@@ -6627,6 +6631,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }
@@ -6787,6 +6792,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] is Timestamp
               ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
               : null,
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList, // ✅ Added full products list
         });
       }
@@ -6909,7 +6915,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
                   .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          final double vatAmount = itemAmount * 0.05;
 
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;

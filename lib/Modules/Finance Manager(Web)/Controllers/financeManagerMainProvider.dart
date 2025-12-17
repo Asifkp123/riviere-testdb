@@ -4564,11 +4564,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
               .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          final double vatAmount = itemAmount * 0.05;
 
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+            print("if section.");
             totalAmountWithVat += itemAmount + vatAmount;
+            print(totalAmountWithVat);
           } else {
+            print("else section section.");
             totalAmountWithVat += itemAmount;
           }
         }
@@ -4576,6 +4579,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
         totalCouponBookSaleAmount = totalAmountWithVat;
+        debugPrint("ifamount..... : $totalCouponBookSaleAmount");
       } else {
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
@@ -4600,7 +4604,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = results[14].count ?? 0;
       totalSalesCouponAmount = results[15].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[16].count ?? 0;
-      totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
+      // totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[18].count ?? 0;
 
 
@@ -4613,7 +4617,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       debugPrint("shortageAmount: $shortageAmount");
       debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
       debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("FINAL COUPON AMOUNT : $totalCouponBookSaleAmount");
       debugPrint("==========================================");
 
       notifyListeners();
@@ -4921,7 +4925,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
               .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          final double vatAmount = itemAmount * 0.05;
 
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
@@ -4933,6 +4937,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
         totalCouponBookSaleAmount = totalAmountWithVat;
+        debugPrint("ifamount .............. : $totalCouponBookSaleAmount");
       } else {
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
@@ -4982,7 +4987,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       debugPrint("shortageAmount: $shortageAmount");
       debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
       debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("FINAL COUPON AMOUNT : $totalCouponBookSaleAmount");
       debugPrint("==========================================");
 
       notifyListeners();
@@ -10424,6 +10429,7 @@ notifyListeners();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
+      // 🔹 Parse GRAND_TOTAL safely
       final grandTotal = data["GRAND_TOTAL"];
       double grandTotalAmount = 0;
       if (grandTotal is int) {
@@ -10436,6 +10442,96 @@ notifyListeners();
 
       totalSalesByCreditAmount += grandTotalAmount;
 
+      // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
+      List<Map<String, dynamic>> productsList = [];
+      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (fiveGallon > 0) {
+          productsList.add({
+            'productName': 'Water',
+            'category': 'Water',
+            'price': data['CUSTOMER_PRICE'] ?? 6.5,
+            'qty': fiveGallon.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
+      if (data.containsKey("FOC_BOTTLES")) {
+
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+
+        if (foc > 0) {
+
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category':"FOC Bottle",
+            'price':0.0,
+            'qty': foc,
+            'agreementType': '',
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+      if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
+        final Map<String, dynamic> productsMap =
+        (data["PRODUCTS"] is Map<String, dynamic>)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            double productPrice = (product["PRICE"] ?? 0).toDouble();
+            String plan = product["PLAN"] ?? "";
+
+            if (plan.toLowerCase() == "facility") {
+              productPrice = 0.0;
+            }
+            productsList.add({
+              'productName': product["NAME"] ?? "",
+              'category': product["CATEGORY"] ?? "",
+              'price': productPrice,
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+
+      if (data.containsKey("COUPON_DATA") && data["COUPON_DATA"] is Map) {
+        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        couponMap.forEach((key, value) {
+          if (value is Map) {
+            final coupon = Map<String, dynamic>.from(value);
+
+            productsList.add({
+              'productName': coupon["NAME"] ?? key,
+              'category': "Coupon",
+              'price': (coupon["PRICE"] ?? 0).toDouble(),
+              'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "",
+              'plan': "",
+              'productId': coupon["COUPON_ID"] ?? "",
+              'returnProductId': "",
+              'imageUrl': coupon["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+
+      // 🔹 Add record to list
       customersCreditList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -10443,7 +10539,11 @@ notifyListeners();
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
-        'time': data["ADDED_BY_DATE"].toDate(),
+        'time': data["ADDED_BY_DATE"] is Timestamp
+            ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
+            : null,
+        'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
+        'products': productsList, // ✅ Added full products list
       });
     }
 
@@ -10651,6 +10751,7 @@ print("regionId................."+regionId);
         'time': data["ADDED_BY_DATE"] is Timestamp
             ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
             : null,
+        'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
         'products': productsList, // ✅ Added full products list
       });
     }

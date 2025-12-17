@@ -982,40 +982,138 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                  // if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
+                  //   Container(
+                  //     width: double.infinity,
+                  //     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  //     margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
+                  //     decoration: BoxDecoration(
+                  //       color: whiteFFFF,
+                  //       borderRadius: BorderRadius.circular(16),
+                  //       boxShadow: [
+                  //         BoxShadow(
+                  //           color: grey.withOpacity(0.1),
+                  //           spreadRadius: 0.5,
+                  //           blurRadius: 1,
+                  //           offset: const Offset(0, 1),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //     child: Column(
+                  //       crossAxisAlignment: CrossAxisAlignment.start,
+                  //       children: [
+                  //         Text_Widget(
+                  //           text: "Request Status",
+                  //           fontSize: font16,
+                  //           fontweight: wt500,
+                  //         ),
+                  //         sizedBoxHT5,
+                  //         if(customerData.classification=="Watchman")
+                  //           Consumer<SalesExecutiveProvider>(
+                  //               builder: (context25,saleExPro,child) {
+                  //                 return Row(
+                  //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //                   crossAxisAlignment: CrossAxisAlignment.center,
+                  //                   children: [
+                  //                     Text_Widget(text: "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
+                  //                     Container(
+                  //                       alignment: Alignment.center,
+                  //                       decoration:  BoxDecoration(
+                  //                           color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
+                  //                           saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
+                  //                           borderRadius: const BorderRadius.all(Radius.circular(80))
+                  //                       ),
+                  //                       padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                  //                       margin: const EdgeInsets.only(right: 5,bottom: 5),
+                  //                       child:   Text_Widget(text: saleExPro.focRequestStatus,
+                  //                           color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
+                  //                           saleExPro.focRequestStatus=="PENDING"?Colors.white:Colors.redAccent,
+                  //                           fontSize: font13),
+                  //                     )
+                  //                   ],
+                  //                 );
+                  //               }
+                  //           ),
+                  //         if(customerData.isCreditCustomer=="YES")
+                  //           Consumer<SalesExecutiveProvider>(
+                  //               builder: (context25,saleExPro,child) {
+                  //                 return Row(
+                  //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //                   crossAxisAlignment: CrossAxisAlignment.center,
+                  //                   children: [
+                  //                     Text_Widget(text: "Credit Customer", color: black1111, fontSize: font14),
+                  //                     Container(
+                  //                       alignment: Alignment.center,
+                  //                       decoration:  BoxDecoration(
+                  //                           color: customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                  //                           customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
+                  //                           borderRadius: const BorderRadius.all(Radius.circular(80))
+                  //                       ),
+                  //                       padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                  //                       margin: const EdgeInsets.only(right: 5,bottom: 5),
+                  //                       child:   Text_Widget(text:customerData.creditCustomerStatus,
+                  //                           color:customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
+                  //                           customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
+                  //                           fontSize: font13),
+                  //                     )
+                  //                   ],
+                  //                 );
+                  //               }
+                  //           ),
+                  //
+                  //       ],
+                  //     ),
+                  //   ),
                   if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: grey.withOpacity(0.1),
-                            spreadRadius: 0.5,
-                            blurRadius: 1,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Request Status",
-                            fontSize: font16,
-                            fontweight: wt500,
-                          ),
-                          sizedBoxHT5,
-                          if(customerData.classification=="Watchman")
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context25,saleExPro,child) {
-                                  return Row(
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context25,saleExPro,child) {
+
+                          bool showFocSection = customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0;
+                          bool showCreditSection = customerData.isCreditCustomer=="YES";
+
+                          if (!showFocSection && !showCreditSection) {
+                            return SizedBox.shrink();
+                          }
+
+                          return Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            margin: const EdgeInsets.only(left: 16,right: 16,bottom: 16,top: 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: grey.withOpacity(0.1),
+                                  spreadRadius: 0.5,
+                                  blurRadius: 1,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "Request Status",
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                ),
+                                sizedBoxHT5,
+
+                                if(customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0)
+                                  Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
-                                      Text_Widget(text: "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
+                                      Text_Widget(
+                                        text: saleExPro.focRequestStatus == "APPROVED"
+                                            ? "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles"
+                                            : "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles",
+                                        color: black1111,
+                                        fontSize: font12,
+                                      ),
+
                                       Container(
                                         alignment: Alignment.center,
                                         decoration:  BoxDecoration(
@@ -1031,13 +1129,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font13),
                                       )
                                     ],
-                                  );
-                                }
-                            ),
-                          if(customerData.isCreditCustomer=="YES")
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context25,saleExPro,child) {
-                                  return Row(
+                                  ),
+
+
+                                if(customerData.isCreditCustomer=="YES")
+                                  Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
@@ -1057,12 +1153,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font13),
                                       )
                                     ],
-                                  );
-                                }
+                                  ),
+                              ],
                             ),
-        
-                        ],
-                      ),
+                          );
+                        }
                     ),
                   Container(
                     width: double.infinity,

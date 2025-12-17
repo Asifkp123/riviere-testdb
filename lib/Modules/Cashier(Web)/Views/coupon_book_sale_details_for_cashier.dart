@@ -734,6 +734,63 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
     );
   }
 
+  // List<_CouponSummary> _buildCouponSummaries(
+  //     List<SalesReportModelForSe> reports) {
+  //   final Map<String, _CouponSummary> summaryMap = {};
+  //
+  //   for (final report in reports) {
+  //     if (report.couponData.isEmpty) continue;
+  //     final couponMap = Map<String, dynamic>.from(report.couponData);
+  //
+  //     double couponSubtotal = 0;
+  //     for (final entry in couponMap.entries) {
+  //       final couponData = Map<String, dynamic>.from(entry.value);
+  //       couponSubtotal += _toDouble(couponData['QUANTITY']) *
+  //           _toDouble(couponData['PRICE']);
+  //     }
+  //
+  //     final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+  //     final bool isExcluding = taxCategory == 'EXCLUDING';
+  //     final double vatAmount = report.vatAmount;
+  //
+  //     for (final entry in couponMap.entries) {
+  //       final couponData = Map<String, dynamic>.from(entry.value);
+  //       final name = (couponData['NAME'] ?? '').toString();
+  //       if (name.isEmpty) continue;
+  //
+  //       final quantity = _toDouble(couponData['QUANTITY']);
+  //       final price = _toDouble(couponData['PRICE']);
+  //       final double lineAmount = quantity * price;
+  //
+  //       double lineVat = 0;
+  //       if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+  //         lineVat = vatAmount * (lineAmount / couponSubtotal);
+  //       }
+  //       final double lineTotal = lineAmount + lineVat;
+  //
+  //       final summary =
+  //           summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
+  //       summary.customerCount += 1;
+  //       summary.totalQuantity += quantity;
+  //       summary.totalAmount += lineTotal;
+  //       summary.details.add(
+  //         _CouponSaleDetail(
+  //           customerName: report.customerName,
+  //           invoiceId: report.invoiceId,
+  //           saleDate: report.saleDate,
+  //           quantity: quantity,
+  //           amount: lineTotal,
+  //           phone: report.phone,
+  //         ),
+  //       );
+  //     }
+  //   }
+  //
+  //   final list = summaryMap.values.toList()
+  //     ..sort((a, b) => a.couponName.compareTo(b.couponName));
+  //   return list;
+  // }
+
   List<_CouponSummary> _buildCouponSummaries(
       List<SalesReportModelForSe> reports) {
     final Map<String, _CouponSummary> summaryMap = {};
@@ -751,25 +808,29 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
 
       final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
       final bool isExcluding = taxCategory == 'EXCLUDING';
-      final double vatAmount = report.vatAmount;
+
+      final double vatRate = 0.05;
 
       for (final entry in couponMap.entries) {
+        print('Processing coupon entry: ${entry.key}');
         final couponData = Map<String, dynamic>.from(entry.value);
         final name = (couponData['NAME'] ?? '').toString();
         if (name.isEmpty) continue;
 
         final quantity = _toDouble(couponData['QUANTITY']);
         final price = _toDouble(couponData['PRICE']);
-        final double lineAmount = quantity * price;
+        final double couponAmount = quantity * price;
 
-        double lineVat = 0;
-        if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
-          lineVat = vatAmount * (lineAmount / couponSubtotal);
+        double lineTotal;
+        if (isExcluding) {
+          final double vatAmount = couponAmount * vatRate;
+          lineTotal = couponAmount + vatAmount;
+        } else {
+          lineTotal = couponAmount;
         }
-        final double lineTotal = lineAmount + lineVat;
 
         final summary =
-            summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
+        summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
         summary.customerCount += 1;
         summary.totalQuantity += quantity;
         summary.totalAmount += lineTotal;

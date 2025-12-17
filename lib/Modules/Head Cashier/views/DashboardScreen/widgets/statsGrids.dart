@@ -95,7 +95,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: Color(0xFFE6FAFF),
             title: 'Sales By Card',
             count: mainprovider.totalCountByCard.toString(),
-            amount: mainprovider.totalSalesByCardAmount.toString(),
+            amount: mainprovider.totalSalesByCardAmount.toStringAsFixed(2),
             icon: "assets/finantialManager/salesbycard.png",
             themeColor: green7100,
           ),
@@ -219,7 +219,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           
           final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          final double vatAmount = couponSubtotal * 0.05;
           
           if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
             totalAmountWithVat += couponSubtotal + vatAmount;

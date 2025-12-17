@@ -485,11 +485,23 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     };
 
     // Calculate total price for this row (quantity * price for each product)
+
+
+    final String taxCategory =
+    (row['taxCategory'] ?? 'INCLUDING').toString().toUpperCase();
+    final bool isExcluding = taxCategory == 'EXCLUDING';
+    debugPrint('TAXxxxxx = ${row['taxCategory']} | isExcluding = $isExcluding');
     double totalPrice = 0.0;
+    double subtotal = 0.0;
     for (var prod in productList) {
       double qty = (prod['qty'] ?? 0).toDouble();
       double price = (prod['price'] ?? 0).toDouble();
-      totalPrice += qty * price;
+      subtotal += qty * price;
+    }
+    if (isExcluding && subtotal > 0) {
+      totalPrice = subtotal + (subtotal * 0.05);
+    } else {
+      totalPrice = subtotal;
     }
 
     return Container(
@@ -573,10 +585,13 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: productList.map<Widget>((prod) {
+                    final double basePrice = (prod['price'] ?? 0).toDouble();
+                    final double displayPrice =
+                    isExcluding ? basePrice + (basePrice * 0.05) : basePrice;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
-                        '${(prod['price'] ?? 0).toStringAsFixed(2)}',
+                        displayPrice.toStringAsFixed(2),
                         style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w400,

@@ -1527,7 +1527,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
       String agreementId,
-      ) async {
+      )
+  async {
     if (provider.isDownloading) {
       showCustomSnackBar(context);
       return;
