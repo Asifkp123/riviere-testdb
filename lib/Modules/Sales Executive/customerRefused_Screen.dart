@@ -26,7 +26,8 @@ class CustomerReferral_Screen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return SingleChildScrollView(
       child: Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
           builder: (context12, sePro,salesExPro ,child) {

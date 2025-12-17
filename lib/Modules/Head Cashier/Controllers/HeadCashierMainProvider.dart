@@ -3531,10 +3531,11 @@ DateTime selectedDateForCashier=DateTime.now();
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
+      print("🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
 
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
-
+      print("📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
 
 
       cashierSalesReportAmountList = [

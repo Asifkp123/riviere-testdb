@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:flutter/foundation.dart'; // for kIsWeb
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -169,7 +170,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: Image.network(coupon.couponImage, scale: 3),
+                                              child:kIsWeb? Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${coupon.couponImage}", width: 100, height: 100):Image.network(coupon.couponImage, scale: 3),
                                             ),
                                             Expanded(
                                               child: Text_Widget(
@@ -273,7 +274,8 @@ class OrderStatusCard1 extends StatelessWidget {
               ],
             ),
             child: Center(
-              child:text=="5 Gallon Bottle"?Image.asset(productImage):Image.network(productImage),
+              child:text=="5 Gallon Bottle"?Image.asset(productImage):
+              kIsWeb?Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage", width: 100, height: 100):Image.network(productImage),
             ),
           ),
           const SizedBox(

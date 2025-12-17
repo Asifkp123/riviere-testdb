@@ -1106,7 +1106,7 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                                   if (formKey.currentState != null && formKey.currentState!.validate()) {
 
                                     String buildingName = searchController.text.isNotEmpty ? searchController.text : "";
-                                    String buildingNumber = buildingNumberController.text.isNotEmpty ? buildingNumberController.text : "NIL";
+                                    String buildingNumber = buildingNumberController.text.isNotEmpty ? buildingNumberController.text : "";
 
                                     provider.setBuildingName(
                                         buildingName,

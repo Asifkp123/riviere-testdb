@@ -2593,7 +2593,11 @@ class MainProvider with ChangeNotifier {
       DateTime endDate,
       )
   async {
+
+    print("typeeeeeeeeeeeeeeeeeeeee"+agreementType);
     print("regionId..................."+addedByRegionId);
+    print("Searching from: $startDate");  // Debug
+    print("Searching to: $endDate");
     try {
       // Clear previous data
       isLoadingService = true;
@@ -2613,6 +2617,7 @@ class MainProvider with ChangeNotifier {
       // Process documents if available
       if (billQuerySnapshot.docs.isNotEmpty) {
         for (var doc in billQuerySnapshot.docs) {
+          print("Document Data: ${doc.data()}"); // Debug print
           final map = doc.data();
 
           // Parse products (only 'Accessories' category)
@@ -2643,7 +2648,21 @@ class MainProvider with ChangeNotifier {
               print('Error parsing FIVE_GALLON_BOTTLE: $e');
             }
           }
+          int safeInt(dynamic value) {
+            if (value == null) return 0;
+            if (value is int) return value;
+            if (value is double) return value.toInt();
+            if (value is String) return int.tryParse(value) ?? 0;
+            return 0;
+          }
 
+          double safeDouble(dynamic value) {
+            if (value == null) return 0.0;
+            if (value is double) return value;
+            if (value is int) return value.toDouble();
+            if (value is String) return double.tryParse(value) ?? 0.0;
+            return 0.0;
+          }
           // Create and add service agreement
           serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
             agreementId:map["AGREEMENT_ID"] ?? '',
@@ -2664,14 +2683,14 @@ class MainProvider with ChangeNotifier {
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
-            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            totalPrice: safeDouble(map["TOTAL_PRICE"]),
             serviceDay: map["DELIVERY_DAY"] ?? '',
             email: map["EMAIL_ID"] ?? '',
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
-            focBottles: map["FOC_BOTTLES"] ?? 0,
+            focBottles: safeInt(map["FOC_BOTTLES"]),
 
 
           ));
@@ -2679,6 +2698,8 @@ class MainProvider with ChangeNotifier {
 
         // Copy to filtered list
         filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+        print("Total Agreements Fetched: ${serviceAgreementsBySalesManager.length}");
+        print("Filtered Agreements Count: ${filterserviceAgreementsBySalesManager.length}");
       } else {
         print("No service agreements found for region: $addedByRegionId : $agreementType");
       }
@@ -2691,6 +2712,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   /// for bm route select time ...........
 

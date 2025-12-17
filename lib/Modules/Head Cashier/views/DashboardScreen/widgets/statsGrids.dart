@@ -219,7 +219,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           
           final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          final double vatAmount = couponSubtotal * 0.05;
           
           if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
             totalAmountWithVat += couponSubtotal + vatAmount;

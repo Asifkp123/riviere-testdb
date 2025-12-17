@@ -3961,16 +3961,16 @@ resetFocDate(){
 
           // print("Processing Bill: $billId");
 
-          // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-          final bottleCount = _safeIntConversion(bottleData);
-          fiveGallonBottleCountForSm += bottleCount;
-
-
           final focBottleData = billData["FOC_BOTTLES"];
           final focBottleCount = _safeIntConversion(focBottleData);
           focBottlesCountForSm += focBottleCount;
-          // print("FOC Bottles in Bill $billId: $focBottleCount");
+          print("FOC Bottles in Bill $billId: $focBottleCount");
+          // Step 4: Process Five Gallon Bottles - FIXED
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += (bottleCount + focBottleCount);
+
+
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
@@ -3986,6 +3986,11 @@ resetFocDate(){
             for (var productName in productData.keys) {
               final productInfo = productData[productName];
               if (productInfo is Map<String, dynamic>) {
+                final agreementType = productInfo['AGREEMENT_TYPE']?.toString() ?? '';
+                if (agreementType == 'LOST') {
+                  print("Skipping LOST item: $productName");
+                  continue;
+                }
                 final quantity = _safeIntConversion(productInfo['QUANTITY']);
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
@@ -4390,18 +4395,45 @@ resetFocDate(){
 
   /// for bm selected route based fetch
 
+  // Future<double> fetchTotalProductSalesAmount({
+  //   required String regionId,
+  //   required String regionName,
+  //   required DateTime startDate,
+  //   required DateTime endDate,
+  // })
+  // async {
+  //   double totalSalesAmount = 0.0;
+  //
+  //   try {
+  //     // Fetch aggregated total sales amount directly from BILLS collection
+  //     final results = await Future.wait([
+  //       db
+  //           .collection("BILLS")
+  //           .where("REGION_ID", isEqualTo: regionId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('TOTAL_SALES_AMOUNT'))
+  //           .get(),
+  //     ]);
+  //
+  //     totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+  //   } catch (e) {
+  //     print("Error in fetchTotalProductSalesAmount: $e");
+  //   }
+  //
+  //   return totalSalesAmount;
+  // }
+
   Future<double> fetchTotalProductSalesAmount({
     required String regionId,
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  })
-  async {
-    double totalSalesAmount = 0.0;
-
+  }) async {
     try {
-      // Fetch aggregated total sales amount directly from BILLS collection
-      final results = await Future.wait([
+
+      final futures = await Future.wait([
+
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -4409,15 +4441,45 @@ resetFocDate(){
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_SALES_AMOUNT'))
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('DEPOSIT_TOTAL'))
+            .get(),
       ]);
 
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
-    } catch (e) {
-      print("Error in fetchTotalProductSalesAmount: $e");
-    }
+      double totalSalesAmount = futures[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
+      double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
 
-    return totalSalesAmount;
+      // debugPrint("TOTAL_SALES_AMOUNT : $totalSalesAmount");
+      // debugPrint("LOST_AMOUNT        : $totalLostAmount");
+      // debugPrint("DEPOSIT_TOTAL      : $totalDepositAmount");
+      //
+      double finalTotal = totalSalesAmount - totalLostAmount - totalDepositAmount;
+      //
+      // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
+      // debugPrint("fetchTotalProductSalesAmount END");
+
+      return finalTotal;
+
+    } catch (e) {
+      debugPrint("Error.....................: $e");
+      return 0.0;
+    }
   }
+
 
   double totalProductSales=0;
   finalTotalProductSales( String regionId,
