@@ -953,9 +953,6 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-
-
-
   String getOrderFieldFromDay(String day) {
     print(day);
     switch (day.toLowerCase()) {
