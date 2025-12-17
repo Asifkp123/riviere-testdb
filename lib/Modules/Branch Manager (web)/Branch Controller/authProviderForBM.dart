@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
@@ -301,6 +302,7 @@ class AuthProviderForBM with ChangeNotifier {
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
     BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
     BranchManagerSalesProvider bmSale = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    SalesManProvider salesManPro = Provider.of<SalesManProvider>(context, listen: false);
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -332,6 +334,7 @@ class AuthProviderForBM with ChangeNotifier {
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
+      salesManPro.fetchCoupons(staffRegionId);
       // fetchCurrentStockStatus();
       // fetchSalesExecutives();
       // getPendingTransfer();
