@@ -1167,6 +1167,9 @@ clearExtraAgreements(){
                     TextEditingController(), // or preload a value if needed
                     TextEditingController(),
                     map["RETURN_PRODUCT_ID"] ?? "",
+                    map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+
+
 
                   // or preload a value if needed
                 )

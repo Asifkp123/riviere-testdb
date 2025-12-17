@@ -381,8 +381,8 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     ),
 
 
-                                    item.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                    item.productsList
+                                        .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
                                         .toList()
                                         .isNotEmpty|| item.couponDataList.values.toList()
                                         .isNotEmpty
@@ -406,34 +406,45 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     )
                                         : const SizedBox.shrink(),
 
-                                    item.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                    item.productsList
+                                        .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
                                         .toList()
                                         .isNotEmpty
                                         ? Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: ListView.builder(
-                                          itemCount: item.products.values
-                                              .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
+                                          itemCount: item.productsList
+                                              .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
                                               .length,
                                           physics: const NeverScrollableScrollPhysics(),
                                           shrinkWrap: true,
                                           itemBuilder: (BuildContext context5, int index) {
-                                            var items = item.products.values
-                                                .where((e) => e.productCategory == "Pet Bottles"|| e.productCategory == "Others")
-                                                .toSet()
+                                            var productMap = item.productsList
+                                                .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
                                                 .toList()[index];
+                                            var productName = productMap['productName'] ?? "";
+                                            var qty = (productMap['qty'] ?? 0).toDouble();
+                                            var productVatTotal = productMap['productVatTotal'];
+                                            var amount = 0.0;
+                                            if (productVatTotal != null && productVatTotal != "" && productVatTotal != 0) {
+                                              amount = (productVatTotal is String) 
+                                                  ? (double.tryParse(productVatTotal) ?? 0.0)
+                                                  : (productVatTotal is num ? productVatTotal.toDouble() : 0.0);
+                                            } else {
+                                              var price = (productMap['price'] ?? 0).toDouble();
+                                              amount = price * qty;
+                                            }
                                             return Padding(
                                               padding: const EdgeInsets.only(top: 3),
                                               child: Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
                                                   Text_Widget(
-                                                    text: '${items.productName}(${items.quantity})',
+                                                    text: '$productName(${qty.toInt()})',
                                                     fontSize: font11,
                                                   ),
                                                   Text_Widget(
-                                                    text: '${items.price * items.quantity} AED',
+                                                    text: '${amount.toStringAsFixed(2)} AED',
                                                     fontSize: font13,
                                                   )
                                                 ],
@@ -530,35 +541,52 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     )
                                         : const SizedBox.shrink(),
 
-                                    item.products.values
-                                        .where((e) => e.productCategory == "Accessories")
+                                    item.productsList
+                                        .where((e) => e['category'] == "Accessories")
                                         .toList()
                                         .isNotEmpty
                                         ? ListView.builder(
-                                        itemCount: item.products.values
-                                            .where((e) => e.productCategory == "Accessories")
+                                        itemCount: item.productsList
+                                            .where((e) => e['category'] == "Accessories")
                                             .length,
                                         padding: const EdgeInsets.only(top: 3),
                                         physics: const NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
                                         itemBuilder: (BuildContext context5, int index) {
-                                          var items = item.products.values
-                                              .where((e) => e.productCategory == "Accessories")
-                                              .toSet()
+                                          var productMap = item.productsList
+                                              .where((e) => e['category'] == "Accessories")
                                               .toList()[index];
-                                          return items.quantity!=0?
+                                          var productName = productMap['productName'] ?? "";
+                                          var qty = (productMap['qty'] ?? 0).toDouble();
+                                          var plan = productMap['plan'] ?? "";
+                                          var productVatTotal = productMap['productVatTotal'];
+                                          var amount = 0.0;
+                                          
+                                          if (plan == "Facility") {
+                                            amount = 0.0;
+                                          } else {
+                                            if (productVatTotal != null && productVatTotal != "" && productVatTotal != 0) {
+                                              amount = (productVatTotal is String) 
+                                                  ? (double.tryParse(productVatTotal) ?? 0.0)
+                                                  : (productVatTotal is num ? productVatTotal.toDouble() : 0.0);
+                                            } else {
+                                              var price = (productMap['price'] ?? 0).toDouble();
+                                              amount = price * qty;
+                                            }
+                                          }
+                                          
+                                          return qty != 0?
                                             Padding(
                                             padding: const EdgeInsets.only(top: 3),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${items.productName}(${items.quantity})',
+                                                  text: '$productName(${qty.toInt()})',
                                                   fontSize: font11,
                                                 ),
                                                 Text_Widget(
-                                                  text: items.plans=="Facility"?'0 AED':
-                                                  '${items.price * items.quantity} AED',
+                                                  text: '${amount.toStringAsFixed(2)} AED',
                                                   fontSize: font13,
                                                 ),
                                               ],
