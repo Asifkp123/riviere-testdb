@@ -389,7 +389,136 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
   }
+  Future<void> deleteAccessoriesProducts() async {
+    final firestore = FirebaseFirestore.instance;
 
+    print("🔍 Starting deletion...");
+    int totalDeleted = 0;
+
+    // Get all STOCKS
+    QuerySnapshot stocks = await firestore.collection('STOCKS').get();
+    print("📦 Found ${stocks.docs.length} stocks");
+
+    // Loop each stock
+    for (var stock in stocks.docs) {
+      print("\n📦 Stock: ${stock.id}");
+
+      // Get Accessories only
+      QuerySnapshot products = await firestore
+          .collection('STOCKS')
+          .doc(stock.id)
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Accessories')
+          .get();
+
+      print("   Found ${products.docs.length} Accessories");
+
+      if (products.docs.isNotEmpty) {
+        WriteBatch batch = firestore.batch();
+        int count = 0;
+
+        for (var doc in products.docs) {
+          print("   ❌ Deleting: ${doc.id}");
+          batch.delete(doc.reference);
+          count++;
+
+          if (count == 500) {
+            await batch.commit();
+            batch = firestore.batch();
+            count = 0;
+          }
+        }
+
+        if (count > 0) await batch.commit();
+        totalDeleted += products.docs.length;
+      }
+    }
+
+    print("\n✅ TOTAL DELETED: $totalDeleted");
+  }
+  Future<void> copyAccessoriesToStocks() async {
+    final firestore = FirebaseFirestore.instance;
+
+    print("🔍 Starting copy process...");
+    int totalCopied = 0;
+
+    QuerySnapshot accessoriesProducts = await firestore
+        .collection('PRODUCTS')
+        .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Accessories')
+        .get();
+
+    print("📦 Found ${accessoriesProducts.docs.length} Accessories in main PRODUCTS\n");
+
+    QuerySnapshot stocks = await firestore.collection('STOCKS').get();
+    print("📦 Found ${stocks.docs.length} stocks\n");
+
+    for (var stock in stocks.docs) {
+      print("${"=" * 60}");
+      print("📦 Processing Stock: ${stock.id}");
+      print("${"=" * 60}");
+
+      WriteBatch batch = firestore.batch();
+      int count = 0;
+
+      for (var product in accessoriesProducts.docs) {
+        var data = product.data() as Map<String, dynamic>;
+
+        Map<String, dynamic> selectedData = {
+          'PRODUCT_ID': data['PRODUCT_ID'],
+          'NAME': data['PRODUCT_NAME'],
+          'PRODUCT_CATEGORY_ID': data['PRODUCT_CATEGORY_ID'],
+          'PRODUCT_CATEGORY_NAME': data['PRODUCT_CATEGORY_NAME'],
+          'PRODUCT_IMAGE': data['PRODUCT_IMAGE'],
+          "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
+          "LAST_UPDATE": DateTime.now(),
+        };
+
+        print("   ✅ Adding Product:");
+        print("      ID: ${selectedData['PRODUCT_ID']}");
+        print("      NAME: ${selectedData['NAME']}");
+        print("      CATEGORY: ${selectedData['PRODUCT_CATEGORY_NAME']}");
+        print("      IMAGE: ${selectedData['PRODUCT_IMAGE']}");
+        print("      STOCK: ${selectedData['STOCK']}");
+        print("      MINIMUM_STOCK: ${selectedData['MINIMUM_STOCK']}");
+        print("      TOTAL_STOCK: ${selectedData['TOTAL_STOCK']}");
+        print("      LAST_UPDATE: ${selectedData['LAST_UPDATE']}");
+        print("");
+
+        DocumentReference docRef = firestore
+            .collection('STOCKS')
+            .doc(stock.id)
+            .collection('PRODUCTS')
+            .doc(data['PRODUCT_ID']);
+
+        batch.set(docRef, selectedData);
+        count++;
+
+        if (count == 500) {
+          await batch.commit();
+          print("   💾 Batch committed (500 products)");
+          batch = firestore.batch();
+          count = 0;
+        }
+      }
+
+      if (count > 0) {
+        await batch.commit();
+        print("   💾 Final batch committed ($count products)\n");
+      }
+
+      totalCopied += accessoriesProducts.docs.length;
+    }
+
+    print("\n${"=" * 60}");
+    print("✅ COPY COMPLETE!");
+    print("${"=" * 60}");
+    print("Total Products Copied: $totalCopied");
+    print("Products per Stock: ${accessoriesProducts.docs.length}");
+    print("Total Stocks: ${stocks.docs.length}");
+    print("${"=" * 60}");
+  }
 
 
   Future<void> addRegionForAllProducts(String newRegionName) async {
@@ -833,7 +962,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      // deleteCustomersWhereKottappadi();
+                      // deleteAccessoriesProducts();
+                      copyAccessoriesToStocks();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
