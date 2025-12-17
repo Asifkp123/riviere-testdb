@@ -6333,7 +6333,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -6461,6 +6462,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }
@@ -6629,6 +6631,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }
@@ -6789,6 +6792,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'time': data["ADDED_BY_DATE"] is Timestamp
               ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
               : null,
+          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList, // ✅ Added full products list
         });
       }

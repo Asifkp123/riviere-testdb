@@ -39,11 +39,13 @@ class StatsGrid extends StatelessWidget {
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
           builder: (context, provider, child) {
+            print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
+            print(fromWhere);
             double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
             return SingleChildScrollView(
               child: Column(
                 children: [
-                 if( fromWhere=="BM")...[
+                 if(fromWhere=="BM")...[
                    Consumer<HeadCashierDashboardScreenProvider>(
                      builder: (context, cashierMainPro, child) {
                        // print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
@@ -422,8 +424,10 @@ class StatsGrid extends StatelessWidget {
                           callNext( SalesByCreditCutomersForCashier(fromWhere: 'FINANCE'), context);
                         }else{
                           if (selectedRegionId == "All") {
+                            print("ifasllllllllllllllllllllllll");
                             provider.fetchCustomersCredit(firstDate,endDate,);
                           }else{
+                            print("elseeeeeeeeeeeeeeeee");
                             provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
                           }
 
@@ -447,6 +451,8 @@ class StatsGrid extends StatelessWidget {
                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                         if(fromWhere=="BM"){
+                          print(fromWhere);
+                          print(' DEPOSIT RETURNED BM ');
                           provider.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
                           callNext( DepositReturn(fromWhere: 'BM'), context);
                         }else{

@@ -635,7 +635,7 @@ class _CouponBookSaleDetailScreenForHeadCashierState
 
       final String taxCategory = report.taxCategory.toUpperCase();
       final bool isExcluding = taxCategory == 'EXCLUDING';
-      final double vatAmount = report.vatAmount;
+      final double vatAmount = 0.05;
 
       for (final entry in couponMap.entries) {
         final couponData = Map<String, dynamic>.from(entry.value);
@@ -647,8 +647,11 @@ class _CouponBookSaleDetailScreenForHeadCashierState
         final double lineAmount = quantity * price;
 
         double lineVat = 0;
-        if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
-          lineVat = vatAmount * (lineAmount / couponSubtotal);
+        // if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+        //   lineVat = vatAmount * (lineAmount / couponSubtotal);
+        // }
+        if (isExcluding && lineAmount > 0) {
+          lineVat = lineAmount * vatAmount;
         }
         final double lineTotal = lineAmount + lineVat;
 
