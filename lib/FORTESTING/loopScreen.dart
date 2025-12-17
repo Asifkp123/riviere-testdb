@@ -353,41 +353,32 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("BUILDINGS")
-        .where("ROUTE_NUMBER", isEqualTo: "953")
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "101")
         .get();
 
-    // Delete in batches (Firestore allows max 500 operations per batch)
-    final batches = <WriteBatch>[];
-    var currentBatch = db.batch();
-    var operationCount = 0;
-    var batchCount = 0;
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalDeleted = 0;
 
     for (var doc in snap.docs) {
-      print("Marking for deletion: ${doc.id}");
-      currentBatch.delete(doc.reference);
+      batch.delete(doc.reference);
       operationCount++;
+      totalDeleted++;
 
-      // Firestore batch limit is 500 operations
-      if (operationCount == 500) {
-        batches.add(currentBatch);
-        currentBatch = db.batch();
+      if (operationCount == 400) { // 👈 keep margin (NOT 500)
+        await batch.commit();       // ✅ commit one by one
+        batch = db.batch();
         operationCount = 0;
-        batchCount++;
+        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
       }
     }
 
-    // Add the last batch if it has operations
     if (operationCount > 0) {
-      batches.add(currentBatch);
-      batchCount++;
+      await batch.commit();
     }
 
-    // Commit all batches in parallel
-    print("Committing ${batches.length} batch(es)...");
-    await Future.wait(batches.map((batch) => batch.commit()));
-
-    print("✅ All kottappadi customers deleted (${snap.docs.length} documents).");
+    print("✅ Deleted $totalDeleted customers safely.");
   }
 
 

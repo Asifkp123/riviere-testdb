@@ -1598,7 +1598,8 @@ class AgreementPDFGenerator {
     required String region,
     required String agreementID,
     required BuildContext context,
-  }) async {
+  })
+  async {
     // Try to preload resources if not already done
     if (!_resourcesPreloaded) {
       try {

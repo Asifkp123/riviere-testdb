@@ -6071,6 +6071,8 @@ class CombinedPdfExport {
   //   ));
   // }
 
+
+
   static Future<void> shareCancelAndLostPdf({
     required BuildContext context,
     required CustomerDetailsModel customerData,
@@ -6080,6 +6082,18 @@ class CombinedPdfExport {
     String? callType,
   })
   async {
+
+
+    String getAgreementTitle(String agreementType) {
+      switch (agreementType.toUpperCase()) {
+        case "CANCEL":
+          return "Cl";
+        case "LOST":
+          return "Ll";
+        default:
+          return "$agreementType";
+      }
+    }
 
     final mergedPdf = pw.Document();
     final logoImage = await InvoicePdfExport._loadLogoImage();
@@ -6138,6 +6152,13 @@ class CombinedPdfExport {
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: [
                             pw.Text("Lost Agreement", style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+                            pw.Text(
+                              getAgreementTitle("Lost")+"$billId",
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
                             pw.Text("${customerData.region}-${customerData.route}", style: pw.TextStyle(fontSize: 11)),
                             pw.Text(customerData.landMark, style: pw.TextStyle(fontSize: 8)),
                           ],
@@ -6216,6 +6237,7 @@ class CombinedPdfExport {
       );
     }
 
+
     // CANCEL PAGE
     mergedPdf.addPage(
       pw.Page(
@@ -6258,7 +6280,13 @@ class CombinedPdfExport {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text("Cancel Agreement", style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-                          pw.Text("${customerData.region}-${customerData.route}", style: pw.TextStyle(fontSize: 11)),
+                          pw.Text(
+                            getAgreementTitle("Cancel")+"$billId",
+                            style: pw.TextStyle(
+                              fontSize: 10,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),                          pw.Text("${customerData.region}-${customerData.route}", style: pw.TextStyle(fontSize: 11)),
                           pw.Text(customerData.landMark, style: pw.TextStyle(fontSize: 8)),
                         ],
                       ),
@@ -6414,6 +6442,13 @@ class CombinedPdfExport {
                               style: pw.TextStyle(
                                 fontSize: 13,
                                 color: PdfColors.black,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              getAgreementTitle("Lost")+"$billId",
+                              style: pw.TextStyle(
+                                fontSize: 10,
                                 fontWeight: pw.FontWeight.bold,
                               ),
                             ),
@@ -6697,6 +6732,8 @@ class CombinedPdfExport {
       filename: 'Agreements_$random.pdf',
     ));
   }
+
+
   static pw.Widget lostShareAgreementTable(
     SalesManProvider salesmanPro,
     CustomerDetailsModel customerData,
