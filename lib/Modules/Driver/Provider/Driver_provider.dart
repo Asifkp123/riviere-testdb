@@ -14,6 +14,7 @@ import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
 import 'dart:math' as math;
+import 'dart:collection';
 class DriverProvider with ChangeNotifier {
 
   bool _isLoading = true;
@@ -8736,20 +8737,143 @@ class DriverProvider with ChangeNotifier {
     return BuildingsData.fromEnquiries(allCustomers, buildingIds);
   }
 
-  Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
-    sharedBuildingCustomersCount=0;
+  // Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
+  //   sharedBuildingCustomersCount=0;
+  //   isBuildingLoad = true;
+  //   notifyListeners();
+  //   sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber,regionId);
+  //   filterSharedBuildingsData=sharedBuildingsData;
+  //   sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
+  //     return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+  //       return floorTotal + floor.enquiries.length;});})?? 0;
+  //   isBuildingLoad = false;
+  //   notifyListeners();
+  //   debugPrint("fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
+  //
+  //
+  // }
+
+  Future<void> fetchSharedToDriverPendingBuilding(
+      DateTime? startDate,
+      DateTime? endDate,
+      String routeNumber,
+      String regionId,
+      ) async {
+    sharedBuildingCustomersCount = 0;
     isBuildingLoad = true;
     notifyListeners();
-    sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber,regionId);
-    filterSharedBuildingsData=sharedBuildingsData;
-    sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
-      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
-        return floorTotal + floor.enquiries.length;});})?? 0;
-    isBuildingLoad = false;
-    notifyListeners();
-    debugPrint("fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
 
+    try {
+      final DateTime effectiveDate = startDate ?? DateTime.now();
+      final String deliveryDay =
+      DateFormat('EEEE').format(effectiveDate);
 
+      sharedBuildingsData = await fetchSharedPendingBuildings(
+        startDate!,
+        endDate!,
+        routeNumber,
+        regionId,
+      );
+
+      if (sharedBuildingsData == null ||
+          sharedBuildingsData!.buildings.isEmpty) {
+        filterSharedBuildingsData = sharedBuildingsData;
+        return;
+      }
+
+      /// Get order field based on day
+      final String orderField = getOrderFieldFromDay(deliveryDay);
+
+      /// Fetch building order numbers
+      final buildingsSnap = await FirebaseFirestore.instance
+          .collection("BUILDINGS")
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .get();
+
+      final Map<String, int> buildingOrderMap = {};
+
+      for (final doc in buildingsSnap.docs) {
+        final data = doc.data();
+
+        final String buildingId =
+        (data["BUILDING_ID"] ?? "").toString().trim();
+
+        final dynamic rawValue = data[orderField];
+
+        int orderNo = 0;
+        if (rawValue != null) {
+          if (rawValue is int) {
+            orderNo = rawValue;
+          } else if (rawValue is String) {
+            orderNo = int.tryParse(rawValue) ?? 0;
+          }
+        }
+
+        if (buildingId.isNotEmpty) {
+          buildingOrderMap[buildingId] = orderNo;
+        }
+      }
+
+      /// Sort buildings using order number
+      final sortedEntries =
+      sharedBuildingsData!.buildings.entries.toList()
+        ..sort((a, b) {
+          final idA = a.value.buildingId.trim();
+          final idB = b.value.buildingId.trim();
+
+          final orderA = buildingOrderMap[idA] ?? 0;
+          final orderB = buildingOrderMap[idB] ?? 0;
+
+          if (orderA == 0 && orderB == 0) return 0;
+          if (orderA == 0) return 1;
+          if (orderB == 0) return -1;
+
+          return orderA.compareTo(orderB);
+        });
+
+      /// Apply sorted result
+      filterSharedBuildingsData = sharedBuildingsData!.copyWith(
+        buildings: LinkedHashMap.fromEntries(sortedEntries),
+      );
+
+      /// Calculate customer count
+      sharedBuildingCustomersCount =
+          filterSharedBuildingsData!.buildings.values.fold<int>(0, (total, building) => total +
+                building.floors.values.fold<int>(0, (floorTotal, floor) =>
+                  floorTotal + floor.enquiries.length,),
+          );
+    } catch (e, st) {
+      debugPrint(
+          'fetchSharedToDriverPendingBuilding error: $e\n$st');
+    } finally {
+      isBuildingLoad = false;
+      notifyListeners();
+    }
+
+    debugPrint(
+        "fetchSharedToDriverPendingBuilding : $sharedBuildingCustomersCount");
+  }
+
+  String getOrderFieldFromDay(String day) {
+    print(day);
+    switch (day.toLowerCase()) {
+      case "monday":
+        return "MONDAY_ORDER_NUMBER";
+      case "tuesday":
+        return "TUESDAY_ORDER_NUMBER";
+      case "wednesday":
+        return "WEDNESDAY_ORDER_NUMBER";
+      case "thursday":
+        return "THURSDAY_ORDER_NUMBER";
+      case "friday":
+        return "FRIDAY_ORDER_NUMBER";
+      case "saturday":
+        return "SATURDAY_ORDER_NUMBER";
+      case "sunday":
+        return "SUNDAY_ORDER_NUMBER";
+      default:
+        return "MONDAY_ORDER_NUMBER";
+    }
   }
 
   Future<BuildingsData> fetchSharedPendingBuildings(

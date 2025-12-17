@@ -28,7 +28,6 @@ class ComplaintsReportScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Container(

@@ -327,7 +327,7 @@ class AddProductScreen extends StatelessWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                        const Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                         TextFormField(
                                           controller: functionProvider.getPriceController(region.regionId),
                                           keyboardType: TextInputType.number,
@@ -368,7 +368,7 @@ class AddProductScreen extends StatelessWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                        Text(' Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                         TextFormField(
                                           controller: functionProvider.getOfferPriceController(region.regionId),
                                           keyboardType: TextInputType.number,

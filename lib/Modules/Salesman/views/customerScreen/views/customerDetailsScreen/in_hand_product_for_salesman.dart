@@ -18,6 +18,8 @@ class InHandProductForSalesman extends StatelessWidget {
   Widget build(BuildContext context) {
     var width=MediaQuery.of(context).size.width;
     var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
    return Scaffold(
      backgroundColor: whiteF4F4,
      appBar: Appbar_Widget(
@@ -182,7 +184,8 @@ class FiveGallonDisplayWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Stack(
       children: [
         Column(

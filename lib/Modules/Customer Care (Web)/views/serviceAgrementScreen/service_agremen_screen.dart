@@ -99,7 +99,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                   ),
                   const SizedBox(width: 10),
                   const Text_Widget(
-                    text: "Service Agreement",
+                    text: "Service Agreements",
                     fontSize: 14,
                     fontweight: FontWeight.w600,
                     color: black1111,

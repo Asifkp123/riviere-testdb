@@ -118,8 +118,9 @@ String capitalizeFirstLetter(String text) {
   return text[0].toUpperCase() + text.substring(1).toLowerCase();
 }
 String amountFormat(double totalCollection) {
-  return NumberFormat('#,##,###.##').format(totalCollection);
+  return NumberFormat('#,##0.00').format(totalCollection);
 }
+
 Future<bool?> showExitDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,

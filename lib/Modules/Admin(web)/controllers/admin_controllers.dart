@@ -7053,19 +7053,77 @@ bool productLoading=false;
 
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
+      // Track products by name to avoid duplicates (keep the most recent one)
+      Map<String, ProductClass> uniqueProducts = {};
+      Map<String, DateTime> productTimestamps = {};
+
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String productName = data['PRODUCT_NAME'] ?? '';
+        String productId = data['PRODUCT_ID'] ?? '';
+
+        // Get timestamp for comparison (prefer most recent)
+        DateTime productTime = DateTime.now();
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            productTime = (data['ADDED_TIME'] as Timestamp).toDate();
+          }
+        } else if (data['UPDATED_AT'] != null) {
+          if (data['UPDATED_AT'] is Timestamp) {
+            productTime = (data['UPDATED_AT'] as Timestamp).toDate();
+          }
+        }
+
         // for customerWeb......
         if (data['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
-          accessoriesNames.add(data['PRODUCT_NAME'] ?? '');
+          if (!accessoriesNames.contains(productName)) {
+            accessoriesNames.add(productName);
+          }
         }
         if (data['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-          petBottlesNames.add(data['PRODUCT_NAME'] ?? '');
+          if (!petBottlesNames.contains(productName)) {
+            petBottlesNames.add(productName);
+          }
         }
-        allProductsList.add(data['PRODUCT_ID'] ?? '');
+        if (!allProductsList.contains(productId)) {
+          allProductsList.add(productId);
+        }
 
         ProductClass product = ProductClass.fromFirestore(data);
 
+        // Check if we already have this product name
+        if (uniqueProducts.containsKey(productName)) {
+          ProductClass existingProduct = uniqueProducts[productName]!;
+          String existingImage = existingProduct.productImage;
+          String newImage = product.productImage;
+
+          // Priority: 1) Product with image, 2) Most recent if both have images or both don't have images
+          bool shouldReplace = false;
+
+          if (newImage.isNotEmpty && existingImage.isEmpty) {
+            // New product has image, existing doesn't - replace
+            shouldReplace = true;
+          } else if (newImage.isEmpty && existingImage.isNotEmpty) {
+            // Existing has image, new doesn't - keep existing
+            shouldReplace = false;
+          } else if (productTimestamps[productName] != null &&
+                     productTime.isAfter(productTimestamps[productName]!)) {
+            // Both have images or both don't - keep most recent
+            shouldReplace = true;
+          }
+
+          if (shouldReplace) {
+            uniqueProducts[productName] = product;
+            productTimestamps[productName] = productTime;
+          }
+        } else {
+          uniqueProducts[productName] = product;
+          productTimestamps[productName] = productTime;
+        }
+      }
+
+      // Add unique products to respective lists
+      for (var product in uniqueProducts.values) {
         if (product.productCategoryName == "Five Gallon Bottle") {
           fiveGallonList.add(product);
         } else if (product.productCategoryName == "Pet Bottles") {
@@ -7283,7 +7341,6 @@ bool productLoading=false;
         };
       }
 
-      // Use set() with merge: true to create document if it doesn't exist, or update if it does
       await db.collection("PRODUCTS").doc(productId).set({
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
@@ -7304,19 +7361,35 @@ bool productLoading=false;
             .collection("PRODUCTS")
             .doc(productId);
 
-        batch.update(productRefInStock, {
-          "PRODUCT_NAME": productNameController.text,
-          "NAME": productNameController.text,
-          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-          "PRODUCT_CATEGORY_ID": selectedCategoryId,
-          "PRODUCT_IMAGE": updatedImageUrl,
-          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-          "PRODUCT_DESCRIPTION": productDescriptionController.text,
-          "PRODUCT_PRICE": productPrices,
-          "UPDATED_AT": FieldValue.serverTimestamp(),
-        });
+        //   batch.update(productRefInStock, {
+        //     "PRODUCT_NAME": productNameController.text,
+        //     "NAME": productNameController.text,
+        //     "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        //     "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        //     "PRODUCT_IMAGE": updatedImageUrl,
+        //     "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+        //     "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        //     "PRODUCT_PRICE": productPrices,
+        //     "UPDATED_AT": FieldValue.serverTimestamp(),
+        //   });
+        // }
+        batch.set(
+          productRefInStock,
+          {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": productNameController.text,
+            "NAME": productNameController.text,
+            "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+            "PRODUCT_CATEGORY_ID": selectedCategoryId,
+            "PRODUCT_IMAGE": updatedImageUrl,
+            "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+            "PRODUCT_DESCRIPTION": productDescriptionController.text,
+            "PRODUCT_PRICE": productPrices,
+            "UPDATED_AT": FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
       }
-
       await batch.commit();
       
       // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
@@ -7341,7 +7414,9 @@ bool productLoading=false;
             if (waterPrice > 0) {
               // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
               // Using set() with merge: true to create document if it doesn't exist
-
+print(regionName);
+print(waterPrice);
+print("waterPrice124");
               final regionDocRef = db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(regionDocRef, {
                 "WATER_PRICE": waterPrice,
@@ -14835,39 +14910,69 @@ bool productLoading=false;
   ///daily sales report
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
-      String regionId, String regionName, DateTime selectedDate) async {
+      String regionId,
+      String regionName,
+      DateTime selectedDate,
+      ) async {
     int totalPhoneOrders = 0;
     int completedBottles = 0;
     int cancelledBottles = 0;
 
     try {
-      DateTime startOfDay = DateTime(
-          selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(
-          selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+      final startOfDay = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+      );
+
+      final endOfDay = DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+        23,
+        59,
+        59,
+      );
+
       final results = await Future.wait([
-        // Completed bottles
-        db
+        ///  FILLED
+        FirebaseFirestore.instance
             .collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
-            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .aggregate(
+          sum('FILLED_FIVE_GALLON_BOTTLE'),
+        )
             .get(),
 
-        // Cancelled bottles
-        db
+        /// FOC
+        FirebaseFirestore.instance
+            .collection("BILLS")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .aggregate(
+          sum('FOC_BOTTLES'),
+        )
+            .get(),
+
+        /// CANCELLED
+        FirebaseFirestore.instance
             .collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("REGION_ID", isEqualTo: regionId)
-            .aggregate(sum('DSR_BOTTLES'))
+            .aggregate(
+          sum('DSR_BOTTLES'),
+        )
             .get(),
 
-        // All phone orders
-        db
+        ///  PHONE ORDERS
+        FirebaseFirestore.instance
             .collection("PHONE_ORDERS")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
@@ -14876,23 +14981,34 @@ bool productLoading=false;
             .get(),
       ]);
 
-      // Safe extraction
-      final completedBottleQuery = results[0] as AggregateQuerySnapshot;
-      final cancelledBottleQuery = results[1] as AggregateQuerySnapshot;
-      final phoneOrderQuery = results[2] as AggregateQuerySnapshot;
+      /// -------- SAFE EXTRACTION --------
+      final filledAgg = results[0] as AggregateQuerySnapshot;
+      final focAgg = results[1] as AggregateQuerySnapshot;
+      final cancelledAgg = results[2] as AggregateQuerySnapshot;
+      final phoneAgg = results[3] as AggregateQuerySnapshot;
 
-      completedBottles =
-          ((completedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0)
-                  as num)
-              .toInt();
+      final filled =
+      (filledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num;
+
+      final foc =
+      (focAgg.getSum('FOC_BOTTLES') ?? 0) as num;
+
+      completedBottles = filled.toInt() + foc.toInt();
+
       cancelledBottles =
-          ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
-      totalPhoneOrders = phoneOrderQuery.count ?? 0;
+          ((cancelledAgg.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
+
+      totalPhoneOrders = phoneAgg.count ?? 0;
 
       print(
-          " $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
+        "$regionName → "
+            "Completed=$completedBottles "
+            "(Filled=$filled, FOC=$foc), "
+            "Cancelled=$cancelledBottles, "
+            "PhoneOrders=$totalPhoneOrders",
+      );
     } catch (e, st) {
-      print(" Error fetching region deliveries for $regionName: $e");
+      print("❌ Error fetching region deliveries for $regionName: $e");
       print(st);
     }
 
@@ -14904,6 +15020,8 @@ bool productLoading=false;
       cancelledBottles: cancelledBottles,
     );
   }
+
+
 
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
@@ -19968,7 +20086,10 @@ String _searchQuery='';
 
       if (filtersList.isNotEmpty ||
           (queryText != null && queryText.trim().isNotEmpty)) {
-        filtersList.insert(0, 'CALL_TYPE:"TICKET"');
+        filtersList.insert(
+          0,
+          '(CALL_TYPE:"TICKET" OR CALL_TYPE:"Quality" OR CALL_TYPE:"Service Issue" OR CALL_TYPE:"Equipment Issue" OR CALL_TYPE:"Support Agent" OR CALL_TYPE:"Replacement" OR CALL_TYPE:"Other")',
+        );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');

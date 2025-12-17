@@ -61,9 +61,9 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                       children: [
                         salesmanPro.agreementSelectionIndex == 0
                             ? CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementLostGrandTotal,
-                          userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList, callType: callType,)
+                          userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList, callType: callType,billID: billId)
                             : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementTotalAmount,
-                          userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,  callType: callType, ),
+                          userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,  callType: callType,billID: billId, ),
                       ],
                     ),
 
@@ -199,8 +199,10 @@ class CancelAgreement extends StatelessWidget {
   String agreementType;
   List<ProductsModel>agreementList;
   final String? callType;
+  String billID;
+
   CancelAgreement({super.key,required this.customerData,required this.totalAmount,
-    required this.userPhone,required this.agreementType,required this.agreementList,this.callType,});
+    required this.userPhone,required this.agreementType,required this.agreementList,this.callType,required this.billID});
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +297,19 @@ print("callType in CancelAgreement widget : $callType");
                             ),
                           );
                         }
+
+
                     ),
+
+                    Text(
+                      "${agreementShortCode(agreementType)}$billID",
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
                     Text(
                       "${customerData.region}-${customerData.route}",
                       style: GoogleFonts.inter(
@@ -1019,5 +1033,16 @@ class CustomIconButton extends StatelessWidget {
 
 }
 
+String agreementShortCode(String agreementType) {
+  print(agreementType);
+  switch (agreementType.toUpperCase()) {
+    case "CANCEL":
+      return "Cl";
+    case "LOST":
+      return "Lt";
+    default:
+      return agreementType; // fallback if needed
+  }
+}
 
 
