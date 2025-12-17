@@ -25,6 +25,7 @@ class NewCustomerScreen extends StatelessWidget {
   }
 
   List<String> allColumns = [
+    'SL',
     'Route',
     'Customer',
     'Joined Date',
@@ -165,6 +166,7 @@ class NewCustomerScreen extends StatelessWidget {
                     (index) {
                   final customer = customerList[index];
                   final List<String> rowData = [
+                    customer.slNo.toString(),
                     customer.rountNo,
                     customer.name,
                     _formatDate(customer.joinDate),
@@ -225,143 +227,138 @@ class NewCustomerScreen extends StatelessWidget {
     return false;
   }
 
-  Widget _buildPagination(BuildContext context, BranchManagerSalesProvider provider) {
-    if (provider.totalPages <= 1) return const SizedBox.shrink();
+  // Widget _buildPagination(BuildContext context, BranchManagerSalesProvider provider) {
+  //   // if (provider.totalPages <= 1) return const SizedBox.shrink();
+  //
+  //   // int totalPages = provider.totalPages;
+  //   int currentPage = provider.customerCurrentPageIndex;
+  //
+  //   List<Widget> pageButtons = [];
+  //
+  //   // Always show first page
+  //   pageButtons.add(_pageButton(1, currentPage, provider));
+  //
+  //   if (totalPages <= 5) {
+  //     // ✅ For small totals, show all pages directly
+  //     for (int i = 2; i <= totalPages; i++) {
+  //       pageButtons.add(_pageButton(i, currentPage, provider));
+  //     }
+  //   } else {
+  //     // ✅ Show left dots if currentPage > 3
+  //     if (currentPage > 3) {
+  //       pageButtons.add(const Padding(
+  //         padding: EdgeInsets.symmetric(horizontal: 1.0),
+  //         child: Text("...", style: TextStyle(color: Colors.grey)),
+  //       ));
+  //     }
+  //
+  //     // ✅ Dynamic range around current page
+  //     int startPage = (currentPage - 1).clamp(2, totalPages - 2);
+  //     int endPage = (currentPage + 1).clamp(2, totalPages - 1);
+  //
+  //     for (int i = startPage; i <= endPage; i++) {
+  //       pageButtons.add(_pageButton(i, currentPage, provider));
+  //     }
+  //
+  //     // ✅ Show right dots if currentPage < totalPages - 2
+  //     if (currentPage < totalPages - 2) {
+  //       pageButtons.add(const Padding(
+  //         padding: EdgeInsets.symmetric(horizontal: 1.0),
+  //         child: Text("...", style: TextStyle(color: Colors.grey)),
+  //       ));
+  //     }
+  //
+  //     // ✅ Always show last page
+  //     pageButtons.add(_pageButton(totalPages, currentPage, provider));
+  //   }
+  //
+  //   return Container(
+  //     decoration: const BoxDecoration(
+  //       color: whiteFFFF,
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Color(0x1F000000),
+  //           offset: Offset(0, -1),
+  //           blurRadius: 16.6,
+  //         ),
+  //       ],
+  //     ),
+  //     padding: const EdgeInsets.symmetric(vertical: 8),
+  //     child: Row(
+  //       mainAxisAlignment: MainAxisAlignment.center,
+  //       children: [
+  //         // ◀ Previous
+  //         IconButton(
+  //           icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
+  //           color: currentPage > 1 ? Colors.black : Colors.grey,
+  //           onPressed: (currentPage > 1 && !provider.loaderBool)
+  //               ? () async {
+  //             await provider.fetchPage(currentPage - 1,from,provider.routeNoSelected);
+  //           }: null,
+  //         ),
+  //
+  //         const SizedBox(width: 1),
+  //         ...pageButtons,
+  //         const SizedBox(width: 1),
+  //
+  //         // ▶ Next
+  //         IconButton(
+  //           icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+  //           color: (currentPage < totalPages) ? Colors.black : Colors.grey,
+  //           onPressed: (currentPage < totalPages && !provider.loaderBool)
+  //               ? () async {
+  //             await provider.fetchPage(currentPage + 1,from,provider.routeNoSelected);
+  //           }
+  //               : null,
+  //         ),
+  //
+  //         // Loader
+  //         if (provider.loaderBool)
+  //           const Padding(
+  //             padding: EdgeInsets.only(left: 10),
+  //             child: SizedBox(
+  //               height: 18,
+  //               width: 18,
+  //               child: CircularProgressIndicator(strokeWidth: 2),
+  //             ),
+  //           ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
-    int totalPages = provider.totalPages;
-    int currentPage = provider.currentPage;
-
-    List<Widget> pageButtons = [];
-
-    // Always show first page
-    pageButtons.add(_pageButton(1, currentPage, provider));
-
-    if (totalPages <= 5) {
-      // ✅ For small totals, show all pages directly
-      for (int i = 2; i <= totalPages; i++) {
-        pageButtons.add(_pageButton(i, currentPage, provider));
-      }
-    } else {
-      // ✅ Show left dots if currentPage > 3
-      if (currentPage > 3) {
-        pageButtons.add(const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 1.0),
-          child: Text("...", style: TextStyle(color: Colors.grey)),
-        ));
-      }
-
-      // ✅ Dynamic range around current page
-      int startPage = (currentPage - 1).clamp(2, totalPages - 2);
-      int endPage = (currentPage + 1).clamp(2, totalPages - 1);
-
-      for (int i = startPage; i <= endPage; i++) {
-        pageButtons.add(_pageButton(i, currentPage, provider));
-      }
-
-      // ✅ Show right dots if currentPage < totalPages - 2
-      if (currentPage < totalPages - 2) {
-        pageButtons.add(const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 1.0),
-          child: Text("...", style: TextStyle(color: Colors.grey)),
-        ));
-      }
-
-      // ✅ Always show last page
-      pageButtons.add(_pageButton(totalPages, currentPage, provider));
-    }
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            offset: Offset(0, -1),
-            blurRadius: 16.6,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // ◀ Previous
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
-            color: currentPage > 1 ? Colors.black : Colors.grey,
-            onPressed: (currentPage > 1 && !provider.loaderBool)
-                ? () async {
-              await provider.fetchPage(currentPage - 1,from,provider.routeNoSelected);
-            }: null,
-          ),
-
-          const SizedBox(width: 1),
-          ...pageButtons,
-          const SizedBox(width: 1),
-
-          // ▶ Next
-          IconButton(
-            icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-            color: (currentPage < totalPages) ? Colors.black : Colors.grey,
-            onPressed: (currentPage < totalPages && !provider.loaderBool)
-                ? () async {
-              await provider.fetchPage(currentPage + 1,from,provider.routeNoSelected);
-            }
-                : null,
-          ),
-
-          // Loader
-          if (provider.loaderBool)
-            const Padding(
-              padding: EdgeInsets.only(left: 10),
-              child: SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pageButton(int pageNum, int currentPage, BranchManagerSalesProvider provider) {
-    return
-      Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child:
-      // TextButton(
-      //   onPressed: provider.loaderBool
-      //       ? null
-      //       : () async {
-      //     if (pageNum != currentPage) await provider.fetchPage(pageNum);
-      //   },
-      //   child:
-    InkWell(
-          onTap: provider.loaderBool
-              ? null
-              : () async {
-            if (pageNum != currentPage) await provider.fetchPage(pageNum,from,provider.routeNoSelected);
-          },
-          child: Container(
-            child: Text(
-              '$pageNum',
-              style: TextStyle(
-                color: pageNum == currentPage ? const Color(0xFF3F9DE0) : Colors.black,
-                fontSize: 14,
-                fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ),
-        ),
-      // ),
-    );
-  }
-
-
-
-
-
+  // Widget _pageButton(int pageNum, int currentPage, BranchManagerSalesProvider provider) {
+  //   return
+  //     Padding(
+  //     padding: const EdgeInsets.symmetric(horizontal: 4),
+  //     child:
+  //     // TextButton(
+  //     //   onPressed: provider.loaderBool
+  //     //       ? null
+  //     //       : () async {
+  //     //     if (pageNum != currentPage) await provider.fetchPage(pageNum);
+  //     //   },
+  //     //   child:
+  //   InkWell(
+  //         onTap: provider.loaderBool
+  //             ? null
+  //             : () async {
+  //           if (pageNum != currentPage) await provider.fetchPage(pageNum,from,provider.routeNoSelected);
+  //         },
+  //         child: Container(
+  //           child: Text(
+  //             '$pageNum',
+  //             style: TextStyle(
+  //               color: pageNum == currentPage ? const Color(0xFF3F9DE0) : Colors.black,
+  //               fontSize: 14,
+  //               fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     // ),
+  //   );
+  // }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -669,14 +666,129 @@ class NewCustomerScreen extends StatelessWidget {
                         }
                       ),
                       // Pagination
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child:  Consumer<BranchManagerSalesProvider>(
-                            builder: (contextww,value,child) {
-                            return _buildPagination(context,value);
+                      // Padding(
+                      //   padding: const EdgeInsets.all(16),
+                      //   child:  Consumer<BranchManagerSalesProvider>(
+                      //       builder: (contextww,value,child) {
+                      //       return _buildPagination(context,value);
+                      //     }
+                      //   ),
+                      // ),
+                      Consumer<BranchManagerSalesProvider>(
+                        builder: (context45, va, _) {
+                          if(        va.customerDocCount <=0){
+                            return SizedBox();
                           }
-                        ),
-                      ),
+                          int totalPages = (va.customerDocCount / va.limit).ceil();
+                          int startPage = (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
+                          int endPage = (startPage + 9).clamp(startPage, totalPages);
+
+                          return Container(
+                            height: height / 17,
+                            padding: EdgeInsets.only(left: width / 185),
+                            decoration: BoxDecoration(
+                              color: clFFFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: const Offset(0, -4),
+                                  blurRadius: 10,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(width: width / 10),
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      height: width / 50,
+                                      width: width / 50,
+                                      child: ElevatedButton(
+                                        onPressed: va.loaderBool ||
+                                            va.customerCurrentPageIndex <= 0
+                                            ? null
+                                            : () => va.fetchCustomersReportsAtPage(
+                                            va.customerCurrentPageIndex - 1,from,va.routeNoSelected),
+                                        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                        child: Icon(
+                                          Icons.arrow_back_ios_new_rounded,
+                                          color: cl000000,
+                                          size: width / 142.51,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    if (va.loaderBool)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 20),
+                                        child: SizedBox(
+                                          width: 25,
+                                          height: 25,
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      )
+                                    else
+                                      Row(
+                                        children: [
+                                          for (int i = startPage; i <= endPage; i++)
+                                            InkWell(
+                                              onTap: () => va.fetchCustomersReportsAtPage(i - 1,from,va.routeNoSelected),
+                                              child: Container(
+                                                margin: EdgeInsets.symmetric(horizontal: width / 350),
+                                                padding: EdgeInsets.all(width / 220),
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(
+                                                    strokeAlign: 0.5,
+                                                    color: va.customerCurrentPageIndex + 1 == i
+                                                        ? grey9B9B
+                                                        : Colors.transparent,
+                                                    width: 0.5,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(5.0),
+                                                ),
+                                                child: Text(
+                                                  '$i',
+                                                  style: TextStyle(
+                                                    color: va.customerCurrentPageIndex + 1 == i
+                                                        ? cl000000
+                                                        : grey9B9B,
+                                                    fontSize: width / 125,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    const SizedBox(width: 10),
+                                    SizedBox(
+                                      height: width / 50,
+                                      width: width / 50,
+                                      child: ElevatedButton(
+                                        onPressed: va.loaderBool ||
+                                            (va.customerCurrentPageIndex + 1) >= totalPages
+                                            ? null
+                                            : () => va.fetchCustomersReportsAtPage(
+                                            va.customerCurrentPageIndex + 1,from,va.routeNoSelected),
+                                        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                        child: Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          color: cl000000,
+                                          size: width / 142.51,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(width: width / 10),
+                              ],
+                            ),
+                          );
+                        },
+                      )
                     ],
                   ),
                 );
