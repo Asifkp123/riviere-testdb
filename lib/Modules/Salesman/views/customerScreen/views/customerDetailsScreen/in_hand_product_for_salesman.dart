@@ -107,76 +107,162 @@ class FiveGallonDisplayWidget extends StatelessWidget {
     required this.fromWhere,
   }) : super(key: key);
 
-  Widget buildDataRow(String label, Map<String, dynamic> data) {
+  // Widget buildDataRow(String label, Map<String, dynamic> data) {
+  //   return Padding(
+  //     padding: const EdgeInsets.only(left: 10, top: 5),
+  //     child: Row(
+  //       children: [
+  //         SizedBox(
+  //           width: 50,
+  //           child: Text_Widget(
+  //             text: label,
+  //             fontSize: 12,
+  //             color: black5454,
+  //             fontweight: wt400,
+  //           ),
+  //         ),
+  //         ...['issued', 'return', 'net'].map(
+  //               (key) => Padding(
+  //             padding: const EdgeInsets.symmetric(horizontal: 5),
+  //             child: Container(
+  //               padding: const EdgeInsets.symmetric(horizontal: 10),
+  //               height: 22,
+  //               constraints: const BoxConstraints(
+  //                 minWidth: 25,
+  //                 maxWidth: 42,
+  //                 minHeight: 17,
+  //               ),
+  //               decoration: BoxDecoration(
+  //                 color: Colors.white,
+  //                 borderRadius: BorderRadius.circular(5),
+  //                 border: Border.all(
+  //                   color: CupertinoColors.inactiveGray.withOpacity(0.56),
+  //                   width: 0.45,
+  //                 ),
+  //               ),
+  //               child: Center(
+  //                 child: Text_Widget(
+  //                   // text: "${data[key]}",
+  //                   text: ((data[key]) as num).toInt().toString(),
+  //                   fontSize: 12,
+  //                   color: Colors.black,
+  //                   fontweight: wt400,
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         )
+  //       ],
+  //     ),
+  //   );
+  // }
+  // Widget buildHeadRow(String label,BuildContext context) {
+  //   return Padding(
+  //     padding: const EdgeInsets.only(left: 5, top: 10),
+  //     child: Row(
+  //       mainAxisAlignment: MainAxisAlignment.center,
+  //       children: [
+  //         SizedBox(
+  //           width: context.width * 0.06,
+  //         ),
+  //         ...['issued', 'return', 'net'].map(
+  //               (key) => Padding(
+  //                 padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
+  //                 child: Text_Widget(
+  //                   text:key,
+  //                   fontSize: 12,
+  //                   color: Colors.black,
+  //                   fontweight: wt400,
+  //                 ),
+  //               ),
+  //         )
+  //       ],
+  //     ),
+  //   );
+  // }
+  Widget buildHeadRow(BuildContext context) {
+    return Table(
+      columnWidths: commonColumnWidths(context),
+      children: [
+        TableRow(
+          children: [
+            const SizedBox(),
+            _headerCell('Issued'),
+            _headerCell('Return'),
+            _headerCell('Net'),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _headerCell(String text) {
     return Padding(
-      padding: const EdgeInsets.only(left: 10, top: 5),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 50,
-            child: Text_Widget(
-              text: label,
-              fontSize: 12,
-              color: black5454,
-              fontweight: wt400,
-            ),
-          ),
-          ...['issued', 'return', 'net'].map(
-                (key) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                height: 22,
-                constraints: const BoxConstraints(
-                  minWidth: 25,
-                  maxWidth: 42,
-                  minHeight: 17,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(
-                    color: CupertinoColors.inactiveGray.withOpacity(0.56),
-                    width: 0.45,
-                  ),
-                ),
-                child: Center(
-                  child: Text_Widget(
-                    // text: "${data[key]}",
-                    text: ((data[key]) as num).toInt().toString(),
-                    fontSize: 12,
-                    color: Colors.black,
-                    fontweight: wt400,
-                  ),
-                ),
-              ),
-            ),
-          )
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text_Widget(
+        text: text.toLowerCase(),
+        fontSize: 12,
+        color: Colors.black,
+        fontweight: wt400,
+        textAlign: TextAlign.center,
       ),
     );
   }
-  Widget buildHeadRow(String label,BuildContext context) {
+
+  Map<int, TableColumnWidth> commonColumnWidths(BuildContext context) {
+    return {
+      0: const FixedColumnWidth(60),
+      1: const FixedColumnWidth(50),
+      2: const FixedColumnWidth(50),
+      3: const FixedColumnWidth(50),
+    };
+  }
+  Widget buildDataRow(String label, Map<String, dynamic> data,BuildContext context) {
+    return Table(
+      columnWidths: commonColumnWidths(context),
+      children: [
+        TableRow(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 6,top: 3),
+              child: Text_Widget(
+                text: label,
+                fontSize: 12,
+                color: black5454,
+                fontweight: wt400,
+              ),
+            ),
+            _dataCell(data['issued']),
+            _dataCell(data['return']),
+            _dataCell(data['net']),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _dataCell(dynamic value) {
     return Padding(
-      padding: const EdgeInsets.only(left: 5, top: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: context.width * 0.06,
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Container(
+        height: 22,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            color: CupertinoColors.inactiveGray.withOpacity(0.56),
+            width: 0.45,
           ),
-          ...['issued', 'return', 'net'].map(
-                (key) => Padding(
-                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
-                  child: Text_Widget(
-                    text:key,
-                    fontSize: 12,
-                    color: Colors.black,
-                    fontweight: wt400,
-                  ),
-                ),
-          )
-        ],
+        ),
+        child: Center(
+          child: Text_Widget(
+            text: ((value as num).toInt()).toString(),
+            fontSize: 12,
+            color: Colors.black,
+            fontweight: wt400,
+          ),
+        ),
       ),
     );
   }
@@ -235,12 +321,12 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          sizedBoxHT6,
-                          buildHeadRow('',context),
+                          sizedBoxHT8,
+                          buildHeadRow(context),
                           sizedBoxHT3,
-                          buildDataRow(secondRowLabel, secondRowData),
+                          buildDataRow(secondRowLabel, secondRowData,context),
                           sizedBoxHT3,
-                          buildDataRow("Facility", facilityData),
+                          buildDataRow("Facility", facilityData,context),
                         ],
                       ),
                     ),

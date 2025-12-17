@@ -1,4 +1,5 @@
 class NewCustomerModel {
+  int  slNo;
   String customerID;
   String name;
   String rountNo;
@@ -10,6 +11,7 @@ class NewCustomerModel {
   String lastWeek;
   String secondLastWeek;
   NewCustomerModel(
+    this.slNo,
     this.customerID,
     this.name,
     this.rountNo,

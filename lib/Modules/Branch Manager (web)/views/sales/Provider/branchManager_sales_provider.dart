@@ -267,119 +267,262 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   List<NewCustomerModel> filterBranchWiseNewCustomersList = [];
 
   int limit = 10;
-  int currentPage = 1;
-  int totalPages = 1;
 
-  DocumentSnapshot? lastDocument;
-  DocumentSnapshot? firstDocument;
-  List<DocumentSnapshot> documentSnapshots = [];
+  int customerCurrentPageIndex = 0;
+  int customerDocCount = 0;
 
-  bool isNextPageAvailable = true;
+  List<List<DocumentSnapshot>> customerPages = [];
+  DocumentSnapshot? customerLastDocument;
 
-// Store the first document of each page to allow backward navigation
-  List<DocumentSnapshot> firstDocsOfEachPage = [];
-
-  List<DocumentSnapshot> customerDocuments = [];
-  DocumentSnapshot? firstDocumentOfPage;
+  bool isFetchingPage = false;
+  bool isProcessingCustomers = false;
 
 
-  Future<void> getBranchAllNewCustomers(String from,String routeNo) async {
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
-    loaderBool = true;
+  Future<void> getBranchAllNewCustomers(String from, String routeNo) async {
+    customerPages.clear();
+    customerLastDocument = null;
+    customerCurrentPageIndex = 0;
+
+    isFetchingPage = true;
     notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
-      Query baseQuery;
-      if(from=='ROUTE'){
-        print(' FOJROFJRFR ');
-        baseQuery = db
-            .collection('CUSTOMERS')
-            .where('REGION_ID', isEqualTo: regionID)
-            .where('ROUTE_NUMBER', isEqualTo: routeNo)
-            .where('RECENTLY_ADDED', isEqualTo: 'YES');
-      }else{
-        baseQuery = db
-            .collection('CUSTOMERS')
-            .where('REGION_ID', isEqualTo: regionID)
-            .where('RECENTLY_ADDED', isEqualTo: 'YES');
-      }
 
+      Query query = _baseCustomerQuery(regionID, from, routeNo);
 
-      // ✅ Apply route filter if selected
+      // 🔢 Count
+      final countSnap = await query.count().get();
+      customerDocCount = countSnap.count ?? 0;
 
-      if (selectedActivityRoutee != null &&
-          selectedActivityRoutee!.isNotEmpty&&from!='ROUTE') {
-        baseQuery = baseQuery.where(
-            'ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
-        print("🛣 Filtering by route: ${selectedActivityRoutee}");
-      }
-
-      // ✅ Apply Added Type filter if selected
-      if (filterSelectedCategory != null &&
-          filterSelectedCategory!.isNotEmpty) {
-        baseQuery = baseQuery.where(
-            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
-        print("🧑‍💼 Filtering by Added Type: ${filterSelectedCategory}");
-      }
-
-      // ✅ Apply date filter
-      if (_selectedFromDate != null && _selectedToDate == null) {
-        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(fromEnd));
-
-        print("📅 Filtering customers for date: $fromStart → $fromEnd");
-      } else if (_selectedFromDate != null && _selectedToDate != null) {
-        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
-
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
-
-        print("📅 Filtering customers from $fromStart → $toEnd");
-      } else {
-        print("📅 No date filters applied (fetching all new customers)");
-      }
-
-      // ✅ Fetch total count
-      final totalSnap = await baseQuery.count().get();
-      int totalCount = totalSnap.count ?? 0;
-      totalPages = (totalCount / limit).ceil();
-      print("$totalPages total pages found");
-
-      // ✅ Fetch first page
-      QuerySnapshot snapshot = await baseQuery
+      // 📥 First page
+      final snap = await query
           .orderBy('ADDED_DATE', descending: true)
           .limit(limit)
           .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        firstDocument = snapshot.docs.first;
-        lastDocument = snapshot.docs.last;
-        firstDocsOfEachPage = [snapshot.docs.first];
-        currentPage = 1;
-        isNextPageAvailable = snapshot.docs.length == limit;
-        await _processCustomers(snapshot.docs);
-      } else {
-        branchWiseNewCustomersList.clear();
-        filterBranchWiseNewCustomersList.clear();
-        totalPages = 1;
-        loaderBool = false;
-        notifyListeners();
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+        await _processCustomers(snap.docs);
       }
     } catch (e) {
-      loaderBool = false;
-      notifyListeners();
-      print("🔥 Error fetching first page: $e");
+      debugPrint("🔥 Initial fetch error: $e");
     }
+
+    isFetchingPage = false;
+    notifyListeners();
   }
+  Future<void> fetchCustomersReportsAtPage(
+      int pageIndex, String from, String routeNo) async {
+
+    if (pageIndex < 0 ||
+        pageIndex >= (customerDocCount / limit).ceil()) return;
+
+    customerCurrentPageIndex = pageIndex;
+
+    // ✅ Already fetched → just show
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+      notifyListeners();
+      return;
+    }
+
+    // 🚀 Fetch required pages sequentially
+    for (int i = customerPages.length; i <= pageIndex; i++) {
+      await _fetchNextPage(from, routeNo);
+    }
+
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+    }
+
+    notifyListeners();
+  }
+  Future<void> _fetchNextPage(String from, String routeNo) async {
+    if (isFetchingPage || customerLastDocument == null) return;
+
+    isFetchingPage = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String regionID = prefs.getString('regionId') ?? '';
+
+      Query query = _baseCustomerQuery(regionID, from, routeNo)
+          .orderBy('ADDED_DATE', descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(limit);
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+      }
+    } catch (e) {
+      debugPrint("🔥 Page fetch error: $e");
+    }
+
+    isFetchingPage = false;
+    notifyListeners();
+  }
+  Query _baseCustomerQuery(String regionID, String from, String routeNo) {
+    Query query = db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionID)
+        .where('RECENTLY_ADDED', isEqualTo: 'YES');
+
+    if (from == 'ROUTE') {
+      query = query.where('ROUTE_NUMBER', isEqualTo: routeNo);
+    } else if (selectedActivityRoutee != null &&
+        selectedActivityRoutee!.isNotEmpty) {
+      query = query.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+    }
+
+    if (filterSelectedCategory != null &&
+        filterSelectedCategory!.isNotEmpty) {
+      query = query.where(
+          'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+    }
+
+    if (_selectedFromDate != null && _selectedToDate == null) {
+      DateTime start = DateTime(
+          _selectedFromDate!.year,
+          _selectedFromDate!.month,
+          _selectedFromDate!.day);
+
+      DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      query = query
+          .where('ADDED_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('ADDED_DATE',
+          isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    if (_selectedFromDate != null && _selectedToDate != null) {
+      DateTime start = DateTime(
+          _selectedFromDate!.year,
+          _selectedFromDate!.month,
+          _selectedFromDate!.day);
+
+      DateTime end = DateTime(
+          _selectedToDate!.year,
+          _selectedToDate!.month,
+          _selectedToDate!.day,
+          23,
+          59,
+          59,
+          999);
+
+      query = query
+          .where('ADDED_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('ADDED_DATE',
+          isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    return query;
+  }
+
+  // Future<void> getBranchAllNewCustomers(String from,String routeNo) async {
+  //   branchWiseNewCustomersList.clear();
+  //   filterBranchWiseNewCustomersList.clear();
+  //   loaderBool = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String regionID = prefs.getString('regionId') ?? '';
+  //     Query baseQuery;
+  //     if(from=='ROUTE'){
+  //       print(' FOJROFJRFR ');
+  //       baseQuery = db
+  //           .collection('CUSTOMERS')
+  //           .where('REGION_ID', isEqualTo: regionID)
+  //           .where('ROUTE_NUMBER', isEqualTo: routeNo)
+  //           .where('RECENTLY_ADDED', isEqualTo: 'YES');
+  //     }else{
+  //       baseQuery = db
+  //           .collection('CUSTOMERS')
+  //           .where('REGION_ID', isEqualTo: regionID)
+  //           .where('RECENTLY_ADDED', isEqualTo: 'YES');
+  //     }
+  //
+  //
+  //     // ✅ Apply route filter if selected
+  //
+  //     if (selectedActivityRoutee != null &&
+  //         selectedActivityRoutee!.isNotEmpty&&from!='ROUTE') {
+  //       baseQuery = baseQuery.where(
+  //           'ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+  //       print("🛣 Filtering by route: ${selectedActivityRoutee}");
+  //     }
+  //
+  //     // ✅ Apply Added Type filter if selected
+  //     if (filterSelectedCategory != null &&
+  //         filterSelectedCategory!.isNotEmpty) {
+  //       baseQuery = baseQuery.where(
+  //           'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+  //       print("🧑‍💼 Filtering by Added Type: ${filterSelectedCategory}");
+  //     }
+  //
+  //     // ✅ Apply date filter
+  //     if (_selectedFromDate != null && _selectedToDate == null) {
+  //       DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+  //       DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //       baseQuery = baseQuery
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(fromEnd));
+  //
+  //       print("📅 Filtering customers for date: $fromStart → $fromEnd");
+  //     } else if (_selectedFromDate != null && _selectedToDate != null) {
+  //       DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+  //       DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+  //
+  //       baseQuery = baseQuery
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+  //
+  //       print("📅 Filtering customers from $fromStart → $toEnd");
+  //     } else {
+  //       print("📅 No date filters applied (fetching all new customers)");
+  //     }
+  //
+  //     // ✅ Fetch total count
+  //     final totalSnap = await baseQuery.count().get();
+  //     int totalCount = totalSnap.count ?? 0;
+  //     // totalPages = (totalCount / limit).ceil();
+  //     // print("$totalPages total pages found");
+  //     customerDocCount = totalSnap.count!;
+  //
+  //     // ✅ Fetch first page
+  //     QuerySnapshot snapshot = await baseQuery
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .limit(limit)
+  //         .get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       customerPages = [snapshot.docs];
+  //       customerCurrentPageIndex = 0;
+  //       customerLastDocument = snapshot.docs.last;
+  //       await _processCustomers(snapshot.docs);
+  //     } else {
+  //       branchWiseNewCustomersList.clear();
+  //       filterBranchWiseNewCustomersList.clear();
+  //       // totalPages = 1;
+  //       loaderBool = false;
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     loaderBool = false;
+  //     notifyListeners();
+  //     print("🔥 Error fetching first page: $e");
+  //   }
+  // }
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs) async {
     branchWiseNewCustomersList.clear();
@@ -450,15 +593,17 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           }
         }
       }
-
+      int startSerialNumber = customerCurrentPageIndex * limit + 1;
       // ✅ Process customers with pre-calculated data
-      for (var doc in docs) {
+      for (int i = 0; i < docs.length; i++) {
+        var doc = docs[i];
         final data = doc.data() as Map<String, dynamic>;
         final customerId = data['CUSTOMER_ID'] ?? '';
         final weekData = billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
 
         branchWiseNewCustomersList.add(
           NewCustomerModel(
+            startSerialNumber + i,
             customerId,
             data['CUSTOMER_NAME'] ?? '',
             data['ROUTE_NUMBER'] ?? '',
@@ -486,104 +631,152 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
   }
 
-
-  Future<void> fetchPage(int pageIndex,String from,String routeNo) async {
-    if (loaderBool) return;
-    loaderBool = true;
-    notifyListeners();
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId') ?? '';
-
-      if (pageIndex < 1 || pageIndex > totalPages) return;
-      Query baseQuery;
-
-      if(from=='ROUTE'){
-        baseQuery = db
-            .collection('CUSTOMERS')
-            .where('REGION_ID', isEqualTo: regionID)
-            .where('ROUTE_NUMBER', isEqualTo: routeNo)
-            .where('RECENTLY_ADDED', isEqualTo: 'YES');
-      }else{
-        baseQuery = db
-            .collection('CUSTOMERS')
-            .where('REGION_ID', isEqualTo: regionID)
-            .where('RECENTLY_ADDED', isEqualTo: 'YES');
-      }
-
-      // ✅ Route filter
-      if (selectedActivityRoutee != null &&
-          selectedActivityRoutee!.isNotEmpty) {
-        baseQuery =
-            baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
-      }
-
-      // ✅ Added Type filter
-      if (filterSelectedCategory != null &&
-          filterSelectedCategory!.isNotEmpty) {
-        baseQuery = baseQuery.where(
-            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
-      }
-
-      // ✅ Date filter
-      if (_selectedFromDate != null && _selectedToDate == null) {
-        DateTime fromStart = DateTime(
-            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
-            .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
-      } else if (_selectedFromDate != null && _selectedToDate != null) {
-        DateTime fromStart = DateTime(
-            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime toEnd = DateTime(
-            _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
-      }
-
-      // Order and limit
-      baseQuery = baseQuery.orderBy('ADDED_DATE', descending: true).limit(limit);
-
-      QuerySnapshot snapshot;
-      if (pageIndex > currentPage) {
-        if (lastDocument != null) {
-          snapshot = await baseQuery.startAfterDocument(lastDocument!).get();
-          if (snapshot.docs.isNotEmpty) {
-            currentPage = pageIndex;
-            firstDocsOfEachPage.add(snapshot.docs.first);
-            firstDocument = snapshot.docs.first;
-            lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs);
-            isNextPageAvailable = snapshot.docs.length == limit;
-          } else {
-            isNextPageAvailable = false;
-          }
-        }
-      } else if (pageIndex < currentPage) {
-        int prevIndex = pageIndex - 1;
-        if (prevIndex >= 0 && prevIndex < firstDocsOfEachPage.length) {
-          DocumentSnapshot startDoc = firstDocsOfEachPage[prevIndex];
-          snapshot = await baseQuery.startAtDocument(startDoc).get();
-          if (snapshot.docs.isNotEmpty) {
-            currentPage = pageIndex;
-            firstDocument = snapshot.docs.first;
-            lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs);
-            isNextPageAvailable = (pageIndex < totalPages);
-          }
-        }
-      }
-    } catch (e, stacktrace) {
-      print("🔥 Error in fetchPage($pageIndex): $e");
-      print(stacktrace);
-    } finally {
-      loaderBool = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchCustomersReportsAtPage(int pageIndex,String from,String routeNo) async {
+  //   if (pageIndex < 0 ||
+  //       pageIndex >= (customerDocCount / limit).ceil())
+  //     return;
+  //
+  //   loaderBool = true;
+  //   notifyListeners();
+  //
+  //   if (pageIndex < customerPages.length) {
+  //     customerCurrentPageIndex = pageIndex;
+  //     _processCustomers(customerPages[pageIndex]);
+  //     loaderBool = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   for (int i = customerPages.length; i <= pageIndex; i++) {
+  //     await fetchPage(pageIndex, from, routeNo);
+  //   }
+  //
+  //   if (pageIndex < customerPages.length) {
+  //     customerCurrentPageIndex = pageIndex;
+  //     _processCustomers(customerPages[pageIndex]);
+  //   }
+  //
+  //   loaderBool = false;
+  //   notifyListeners();
+  // }
+  //
+  // Future<void> fetchPage(int pageIndex,String from,String routeNo) async {
+  //   if (customerLastDocument == null && customerPages.isNotEmpty) return;
+  //
+  //   if (loaderBool) return;
+  //   loaderBool = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String regionID = prefs.getString('regionId') ?? '';
+  //
+  //     // if (pageIndex < 1 || pageIndex > totalPages) return;
+  //     Query baseQuery;
+  //
+  //     if(from=='ROUTE'){
+  //       baseQuery = db
+  //           .collection('CUSTOMERS')
+  //           .where('REGION_ID', isEqualTo: regionID)
+  //           .where('ROUTE_NUMBER', isEqualTo: routeNo)
+  //           .where('RECENTLY_ADDED', isEqualTo: 'YES');
+  //     }else{
+  //       baseQuery = db
+  //           .collection('CUSTOMERS')
+  //           .where('REGION_ID', isEqualTo: regionID)
+  //           .where('RECENTLY_ADDED', isEqualTo: 'YES');
+  //     }
+  //
+  //     // ✅ Route filter
+  //     if (selectedActivityRoutee != null &&
+  //         selectedActivityRoutee!.isNotEmpty) {
+  //       baseQuery =
+  //           baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+  //     }
+  //
+  //     // ✅ Added Type filter
+  //     if (filterSelectedCategory != null &&
+  //         filterSelectedCategory!.isNotEmpty) {
+  //       baseQuery = baseQuery.where(
+  //           'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+  //     }
+  //
+  //     // ✅ Date filter
+  //     if (_selectedFromDate != null && _selectedToDate == null) {
+  //       DateTime fromStart = DateTime(
+  //           _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+  //       DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //       baseQuery = baseQuery
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
+  //     } else if (_selectedFromDate != null && _selectedToDate != null) {
+  //       DateTime fromStart = DateTime(
+  //           _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+  //       DateTime toEnd = DateTime(
+  //           _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+  //       baseQuery = baseQuery
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+  //     }
+  //
+  //     // Order and limit
+  //     baseQuery = baseQuery.orderBy('ADDED_DATE', descending: true).limit(limit);
+  //     if (customerLastDocument != null) {
+  //       baseQuery = baseQuery.startAfterDocument(customerLastDocument!);
+  //     }
+  //     try {
+  //       final value = await baseQuery.get();
+  //       if (value.docs.isNotEmpty) {
+  //         customerPages.add(value.docs);
+  //         customerLastDocument = value.docs.last;
+  //         if (customerCurrentPageIndex == customerPages.length - 1) {
+  //           await _processCustomers(value.docs);
+  //         }
+  //       } else {
+  //         filterBranchWiseNewCustomersList.clear();
+  //         branchWiseNewCustomersList.clear();
+  //         notifyListeners();
+  //       }
+  //     } catch (error) {
+  //       print("Failed to fetch next Subscriber reports: $error");
+  //     }
+  //     // QuerySnapshot snapshot;
+  //     // if (pageIndex > currentPage) {
+  //     //   if (lastDocument != null) {
+  //     //     snapshot = await baseQuery.startAfterDocument(lastDocument!).get();
+  //     //     if (snapshot.docs.isNotEmpty) {
+  //     //       currentPage = pageIndex;
+  //     //       firstDocsOfEachPage.add(snapshot.docs.first);
+  //     //       firstDocument = snapshot.docs.first;
+  //     //       lastDocument = snapshot.docs.last;
+  //     //       await _processCustomers(snapshot.docs);
+  //     //       isNextPageAvailable = snapshot.docs.length == limit;
+  //     //     } else {
+  //     //       isNextPageAvailable = false;
+  //     //     }
+  //     //   }
+  //     // } else if (pageIndex < currentPage) {
+  //     //   int prevIndex = pageIndex - 1;
+  //     //   if (prevIndex >= 0 && prevIndex < firstDocsOfEachPage.length) {
+  //     //     DocumentSnapshot startDoc = firstDocsOfEachPage[prevIndex];
+  //     //     snapshot = await baseQuery.startAtDocument(startDoc).get();
+  //     //     if (snapshot.docs.isNotEmpty) {
+  //     //       currentPage = pageIndex;
+  //     //       firstDocument = snapshot.docs.first;
+  //     //       lastDocument = snapshot.docs.last;
+  //     //       await _processCustomers(snapshot.docs);
+  //     //       isNextPageAvailable = (pageIndex < totalPages);
+  //     //     }
+  //     //   }
+  //     // }
+  //   } catch (e, stacktrace) {
+  //     print("🔥 Error in fetchPage($pageIndex): $e");
+  //     print(stacktrace);
+  //   } finally {
+  //     loaderBool = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   clearFilterNewCustomers(String from){
     filterSelectedCategory=null;
