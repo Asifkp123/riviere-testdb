@@ -894,7 +894,7 @@ class CustomerDetailsScreen extends StatelessWidget {
             //   ),
             // ),
             ///mark vacations
-            Visibility(visible: fromWhere!='BRANCH_MANAGER',
+            Visibility(visible: fromWhere!='BRANCH_MANAGER' && fromWhere !='SalesManager',
               child: InkWell(
                 onTap: () {
                   showMarkVacationForSMDialog(context, data!);
@@ -1011,7 +1011,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   ),
                 );
               }
-            ), Visibility(visible: fromWhere!='BRANCH_MANAGER',
+            ), Visibility(visible: fromWhere!='BRANCH_MANAGER' && fromWhere !='SalesManager',
               child: InkWell(
                 onTap: () {
                   showRegisterComplaintDialog(context);

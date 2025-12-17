@@ -1037,7 +1037,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       salesExPro.getCustomerDetails(enquiry.customerId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
                           cDPro.weeklyAverageConsumption(enquiry.customerId);
-                          callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: '',), context);
+                          callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: 'SalesManager',), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Customer details not found'))
