@@ -2552,7 +2552,7 @@ class CreditSettlementScreen extends StatelessWidget {
                               ),
                               RichText(
                                 text: TextSpan(
-                                  text: "${provider.pendingAmount}",
+                                  text: "${provider.pendingAmount.toStringAsFixed(2)}",
                                   style: GoogleFonts.poppins(
                                     color: Colors.black,
                                     fontSize: 20,
