@@ -2129,6 +2129,7 @@ if(fromWhere == "NEW"){
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+      customerMap["CUSTOMER_PRICE"]= double.parse(enquiryCustomerWaterPriceCt.text);
       customerMap["RECENTLY_ADDED"]="NO";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  $customerId');

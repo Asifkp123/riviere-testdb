@@ -1060,6 +1060,35 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           }
                       ),
                     ),
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context, value5, child) {
+                        return TextFormField2_Widget(
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))
+                          ],
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          controller: value5.enquiryCustomerWaterPriceCt,
+                          showMandatoryIcon: true,
+                          title: "Customer Price (AED)",
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Customer Price';
+                            }
+                            double? bottlePrice = double.tryParse(value);
+                            if (bottlePrice == null || bottlePrice <= 0) {
+                              return 'Please enter a valid price greater than zero';
+                            }
+                            // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
+                            //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
+                            // }
+                            return null;
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
                     Row(
                       children: [
                         Text_Widget(
