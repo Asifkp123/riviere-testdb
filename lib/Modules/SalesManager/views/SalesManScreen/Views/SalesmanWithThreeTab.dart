@@ -98,6 +98,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   @override
   void initState() {
     super.initState();
+    super.initState();
     _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
     contentFuture = getContentForSelectedCategory(
       _currentCategory!,

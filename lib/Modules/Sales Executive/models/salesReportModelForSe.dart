@@ -145,6 +145,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
             'productId': '',
             'returnProductId': '',
             'imageUrl': '',
+            // 'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
+
           });
         }
       }
@@ -165,6 +167,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
                 'productId': value["PRODUCT_ID"] ?? "",
                 'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': value["IMAGE_URL"] ?? "",
+                'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
               });
             }
           });
@@ -181,6 +184,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
                 'productId': value["PRODUCT_ID"] ?? "",
                 'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': value["IMAGE_URL"] ?? "",
+                'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
+
               });
             }
           }

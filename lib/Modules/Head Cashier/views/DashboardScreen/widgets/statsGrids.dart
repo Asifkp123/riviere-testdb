@@ -95,7 +95,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: Color(0xFFE6FAFF),
             title: 'Sales By Card',
             count: mainprovider.totalCountByCard.toString(),
-            amount: mainprovider.totalSalesByCardAmount.toString(),
+            amount: mainprovider.totalSalesByCardAmount.toStringAsFixed(2),
             icon: "assets/finantialManager/salesbycard.png",
             themeColor: green7100,
           ),

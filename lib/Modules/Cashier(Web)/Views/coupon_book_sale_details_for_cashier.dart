@@ -812,6 +812,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
       final double vatRate = 0.05;
 
       for (final entry in couponMap.entries) {
+        print('Processing coupon entry: ${entry.key}');
         final couponData = Map<String, dynamic>.from(entry.value);
         final name = (couponData['NAME'] ?? '').toString();
         if (name.isEmpty) continue;
