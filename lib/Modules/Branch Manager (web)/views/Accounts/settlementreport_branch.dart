@@ -428,6 +428,28 @@ class SettlementreportBranch extends StatelessWidget {
                                     SizedBox(
                                       width: width / 6,
                                       child: Text(
+                                        "Total Sales Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Total Received Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
                                         "Sales by Card",
                                         style: GoogleFonts.poppins(
                                           color: black1111,
@@ -451,6 +473,73 @@ class SettlementreportBranch extends StatelessWidget {
                                       width: width / 6,
                                       child: Text(
                                         "Sales by Cash",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Sales by Coupon",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Sales By Credit",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Bottle Loss",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Deposit Return",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Coupon Book Sale",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Shortage",
                                         style: GoogleFonts.poppins(
                                           color: black1111,
                                           fontWeight: FontWeight.w500,
@@ -560,6 +649,15 @@ class SettlementreportBranch extends StatelessWidget {
                                               10: FixedColumnWidth(width / 6),
                                               11: FixedColumnWidth(width / 6),
                                               12: FixedColumnWidth(width / 6),
+                                              13: FixedColumnWidth(width / 6),
+                                              14: FixedColumnWidth(width / 6),
+                                              15: FixedColumnWidth(width / 6),
+                                              16: FixedColumnWidth(width / 6),
+                                              17: FixedColumnWidth(width / 6),
+                                              18: FixedColumnWidth(width / 6),
+                                              19: FixedColumnWidth(width / 6),
+                                              20: FixedColumnWidth(width / 6),
+
                                               // 12: FixedColumnWidth(width / 5.5),
                                             },
                                             children: List.generate(provider.filterSettlementReportList.length, (index) {
@@ -673,6 +771,42 @@ class SettlementreportBranch extends StatelessWidget {
                                                           color: black1111,
                                                           fontWeight: FontWeight.w500,
                                                           fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding:
+                                                        const EdgeInsets.only(left: 20),
+                                                        child: Text(
+                                                          (settlement.totalSalesAmount?? 0).toStringAsFixed(2),
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding:
+                                                        const EdgeInsets.only(left: 20),
+                                                        child: Text(
+                                                          (settlement.cashReceived?? 0).toStringAsFixed(2),
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
@@ -821,6 +955,330 @@ class SettlementreportBranch extends StatelessWidget {
                                                                 style: GoogleFonts.poppins(
                                                                   color: blue2C3F,
                                                                   fontWeight: FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: ((settlement.salesByCouponAmount?? 0).toStringAsFixed(2)),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.salesByCouponCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: (settlement
+                                                                      .salesByCredit?? 0).toStringAsFixed(2),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.salesByCreditCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: (settlement
+                                                                      .penalty?? 0).toStringAsFixed(2),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.PenaltyCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: (settlement
+                                                                      .depositReturnedAmount?? 0).toStringAsFixed(2),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.depositReturnedCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: (settlement
+                                                                      .couponBookSaleAmount?? 0).toStringAsFixed(2),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.couponBookSaleCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Row(
+                                                        children: [
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: (settlement
+                                                                      .shortageAmount?? 0).toStringAsFixed(2),
+                                                                  style: TextStyle(
+                                                                    fontSize: 12,
+                                                                    fontWeight: wt500,
+                                                                    color: black1111,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: ' AED',
+                                                                  style: TextStyle(
+                                                                    fontSize: 9,
+                                                                    fontWeight: wt500,
+                                                                    color: grey5454,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            width: width / 30,
+                                                            height: height / 40,
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                              BorderRadius.circular(5),
+                                                              color: blueDBF3,
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                (settlement.shortageCount?? 0).toStringAsFixed(0),
+                                                                style: GoogleFonts.poppins(
+                                                                  color: blue2C3F,
+                                                                  fontWeight:
+                                                                  FontWeight.w600,
                                                                   fontSize: 12,
                                                                 ),
                                                               ),
