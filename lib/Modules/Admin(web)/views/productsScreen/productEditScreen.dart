@@ -22,12 +22,14 @@ import 'dart:typed_data';
 
 class ProductEditPage extends StatelessWidget {
   final String productId;
+  final String docId;
   final String productImage;
   final String productName;
   final String productCategoryName;
   final Map<String,dynamic> productPrice;
   const ProductEditPage({super.key,
   required this.productId,
+  required this.docId,
   required this.productImage,
     required this.productName,
     required this.productCategoryName,
@@ -487,7 +489,7 @@ class ProductEditPage extends StatelessWidget {
                               : null,
                           onPressed: value.isUpdating
                               ? null // Disable button during loading
-                              : ()  {
+                              : ()  async{
                               if (!_formKey.currentState!.validate()) {
                                 return;
                               }
@@ -505,8 +507,9 @@ class ProductEditPage extends StatelessWidget {
                               }
 
 
-                              value.updateProductImage(productId);
-                              value.editProductDetails(productId,context1);
+                              await value.updateProductImage(productId);
+
+                              await value.editProductDetails(productId,docId, context1);
                               // finish(context);
 
 

@@ -252,6 +252,7 @@ class ProductCategoriesClass {
 // product get Class
 class ProductClass {
   final String productId;
+  final String docId;
   final String productName;
   final String productCategoryName;
   final String productCategoryId;
@@ -262,8 +263,10 @@ class ProductClass {
   final DateTime addedTime;
   final Map<String, RegionPrice> regionalPrices;
 
+
   ProductClass(
       this.productId,
+      this.docId,
       this.productName,
       this.productCategoryName,
       this.productCategoryId,
@@ -273,6 +276,7 @@ class ProductClass {
       this.productAddedByName,
       this.addedTime,
       this.regionalPrices,
+
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
@@ -292,6 +296,7 @@ class ProductClass {
 
     return ProductClass(
       data["PRODUCT_ID"] ?? "",
+      data["DOC_ID"] ?? "",
       data["PRODUCT_NAME"] ?? "",
       data["PRODUCT_CATEGORY_NAME"] ?? "",
       data["PRODUCT_CATEGORY_ID"] ?? "",
@@ -303,6 +308,7 @@ class ProductClass {
           ? (data["ADDED_TIME"] as Timestamp).toDate()
           : DateTime.now(),
       regionalPrices,
+
     );
   }
 

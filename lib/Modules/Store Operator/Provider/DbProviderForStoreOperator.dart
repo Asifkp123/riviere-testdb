@@ -788,6 +788,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Others':
               ProductClass accessoryProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -807,6 +808,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Pet Bottles':
               ProductClass petBottleProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -826,6 +828,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Five Gallon Bottle':
               ProductClass fiveGallonProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -843,6 +846,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Five Gallon Filled Damage Bottle':
               ProductClass damageProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',

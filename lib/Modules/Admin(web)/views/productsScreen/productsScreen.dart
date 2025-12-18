@@ -232,6 +232,7 @@ class ProductScreen extends StatelessWidget {
                                 productCategoryName: selectedProduct.productCategoryName,
                                 productId: selectedProduct.productId,
                                 productImage: selectedProduct.productImage,
+                                docId: selectedProduct.docId,
                               ),
                             ),
                           );
@@ -351,6 +352,7 @@ class ProductScreen extends StatelessWidget {
                             productImage: product.productImage,
                             productName: product.productName,
                             productPrice: allRegionPricesAccessories,
+                            docId: product.docId,
                           ),
                           context);
                     },
@@ -421,6 +423,7 @@ class ProductScreen extends StatelessWidget {
                             productImage: product.productImage,
                             productName: product.productName,
                             productPrice: allRegionPricesAccessories,
+                            docId: product.docId,
                           ),
                           context);
                     },
@@ -490,6 +493,7 @@ class ProductScreen extends StatelessWidget {
                             productImage: product.productImage,
                             productName: product.productName,
                             productPrice: allRegionPricesAccessories,
+                            docId: product.docId,
                           ),
                           context);
                     },

@@ -1277,6 +1277,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Others':
               ProductClass accessoryProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1301,6 +1302,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Pet Bottles':
               ProductClass petBottleProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1325,6 +1327,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               ProductClass fiveGallonProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1349,6 +1352,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case "Empty Gallon Damage Bottle":
               ProductClass damageProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -3473,6 +3477,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -6472,6 +6477,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
