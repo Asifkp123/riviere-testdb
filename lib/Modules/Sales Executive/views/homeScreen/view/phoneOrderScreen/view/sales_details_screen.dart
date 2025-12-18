@@ -1325,7 +1325,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
                                   }),
                                   child: PrimaryButtonWithIcon_Widget(
-                                      text: 'Service Agreementssss',
+                                      text: 'Service Agreements',
                                       image: 'assets/icons/serviceAgreement_Icon.png',
                                       backgroundColor: blue8ED0,
                                       fontSize: font12,
