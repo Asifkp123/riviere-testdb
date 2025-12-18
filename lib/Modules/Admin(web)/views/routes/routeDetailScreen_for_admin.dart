@@ -4620,7 +4620,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                 Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
                     builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                       return _buildGridButton(
-                          "${bmSalesPro.totalProductSales} AED",
+                          "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                           "Product Sales Report",
                           "assets/icons/Product Sale.png",
                               () async {

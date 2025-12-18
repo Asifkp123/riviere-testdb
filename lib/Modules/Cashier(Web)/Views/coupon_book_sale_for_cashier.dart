@@ -598,7 +598,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 children: [
                   _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
                   _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
-                  _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(0)}', 'Price'),
+                  _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
                   _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
                 ],
               );
@@ -614,7 +614,7 @@ class CouponSaleForCashier extends StatelessWidget {
                       children: [
                         _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
                         _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
-                        _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(0)}', 'Price'),
+                        _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
                         _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
                         // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                       ],
@@ -623,14 +623,15 @@ class CouponSaleForCashier extends StatelessWidget {
               ):
                 Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
-                print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());
+                print("count cash..casher.....PPPP  "+cashierPro.totalSalesCouponCount.toString());
                 print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());
+                print("amount cash.coponnnnnnn....casheir.."+cashierPro.totalCouponPrice.toString());
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
                     _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
-                    _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(0)}', 'Price'),
+                    _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
                     _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
                     // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
