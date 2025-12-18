@@ -2999,8 +2999,9 @@ print("here reached");
       String addedByPhone,
       String addedById,
       String addedByName,
+      String loginJobRole,
       String viewFrom,
-      String loginJobRole) async {
+      ) async {
     try {
       DateTime firstDate = DateTime(salesManHomeDateTime.year,
           salesManHomeDateTime.month, salesManHomeDateTime.day);

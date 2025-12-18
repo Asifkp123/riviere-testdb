@@ -39,7 +39,8 @@ class AgreementReceiptScreenSE extends StatefulWidget {
       route,
       loginUserType,
       docId,
-      agreementId;
+      agreementId,
+     staffPhone;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final List<Map<String, dynamic>> agreementItems;
@@ -58,6 +59,7 @@ class AgreementReceiptScreenSE extends StatefulWidget {
         required this.route,
         required this.loginUserType,
         required this.docId,
+        required this.staffPhone,
         required this.agreementId,
         required this.agreementItems
       });
@@ -2953,6 +2955,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                         floorNumber: widget.customerData.floor,
                                         roomNumber: widget.customerData.roomNumber,
                                         phone: widget.customerData.customerPhone,
+                                        staffPhone: widget.staffPhone,
                                         email: widget.customerData.email,
                                         refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
                                         date: provider.outputDateFormat.format(widget.customerData.createdAt!),

@@ -188,37 +188,6 @@ class SettlementreportBranch extends StatelessWidget {
                             }
                         ),
                         sizedBoxWT10,
-                        Expanded(
-                          flex:2,
-                          child: Consumer<BranchManagerProvider>(
-                            builder: (context, value10, child) {
-                              return Container(
-                                height: 40,
-                                width: width / 6,
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: grey9B9B.withOpacity(0.5)),
-                                ),
-                                child: TextField(
-                                  controller: value10.searchController,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.only(left: 10, bottom: 8),
-                                    border: InputBorder.none,
-                                    hintText: "Search Name",
-                                    hintStyle: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(width: width / 80),
                             Expanded(flex:6,child: const SettlementDateRangePicker()),
                         SizedBox(width: width / 80),
 
@@ -308,13 +277,46 @@ class SettlementreportBranch extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 10,),
-                    Consumer<BranchManagerProvider>(
-                      builder: (context,branchManPro,_) {
-                        return Container(
-                              height: 45,
-                            width: width/7,
-                            child: DropDownButton_Widget(items: branchManPro.routeByRegionList));
-                      }
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Consumer<BranchManagerProvider>(
+                          builder: (context, value10, child) {
+                            return Container(
+                              height: 40,
+                              width: width / 7,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: grey9B9B.withOpacity(0.5)),
+                              ),
+                              child: TextField(
+                                controller: value10.searchController,
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.only(left: 10, bottom: 8),
+                                  border: InputBorder.none,
+                                  hintText: "Search Name",
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                ),
+
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(width: width / 80),
+                        Consumer<BranchManagerProvider>(
+                            builder: (context,branchManPro,_) {
+                              return Container(
+                                  height: 45,
+                                  width: width/7,
+                                  child: DropDownButton_Widget(items: branchManPro.routeByRegionList));
+                            }
+                        ),
+                      ],
                     ),
                   ],
                 ),
