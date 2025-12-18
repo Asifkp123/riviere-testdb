@@ -12,6 +12,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Models/couponModel.dart';
 import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Services/PrefsHelper.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/TextLine_widget.dart';
@@ -107,8 +108,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () async {
                                         final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        provider.decreaseDepositQuantity(context,userId,provider.fiveGallonList.first.productId);
+                                        // final staffRouteId = prefs.getStringList('routeId');
+                                        final selectedId = await PrefsHelper.getSelectedId();
+
+                                        provider.decreaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -160,9 +163,11 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () async {
                                         final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
+                                        // final staffRouteId = prefs.getStringList('routeId');
+                                        final selectedId = await PrefsHelper.getSelectedId();
+
                                         print("useerid"+userId);
-                                        provider.increaseDepositQuantity(context,userId,provider.fiveGallonList.first.productId);
+                                        provider.increaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -210,8 +215,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       InkWell(
                                         onTap: () async {
                                           final prefs = await SharedPreferences.getInstance();
-                                          final staffRouteId = prefs.getStringList('routeId');
-                                          provider.decreaseFacilityQuantity(context,userId,provider.fiveGallonList.first.productId);
+                                          // final staffRouteId = prefs.getStringList('routeId');
+                                          final selectedId = await PrefsHelper.getSelectedId();
+
+                                          provider.decreaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
@@ -260,8 +267,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       InkWell(
                                         onTap:() async {
                                           final prefs = await SharedPreferences.getInstance();
-                                          final staffRouteId = prefs.getStringList('routeId');
-                                          provider.increaseFacilityQuantity(context,userId,provider.fiveGallonList.first.productId);
+                                          // final staffRouteId = prefs.getStringList('routeId');
+                                          final selectedId = await PrefsHelper.getSelectedId();
+
+                                          provider.increaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(

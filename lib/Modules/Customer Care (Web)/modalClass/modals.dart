@@ -291,7 +291,7 @@ class ServiceAgreementModel {
           : null,
       remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ??'',
       serviceDay: map['DELIVERY_DAY']?.toString() ?? '',
-      streetName: map['STREET']?.toString() ?? '',
+      streetName: map['STREET']?.toString() ??map['STREET_NAME']?.toString() ?? '',
       addedByType: map["ADDED_ADMIN_TYPE"]??'',
 
     );

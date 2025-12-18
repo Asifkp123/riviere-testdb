@@ -19,6 +19,8 @@ import 'fontSize.dart';
 import 'fontWeights.dart';
 import 'myColors.dart';
 import 'my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
   String phoneNumber,
@@ -348,7 +350,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           agreementPro.notifyAgreementPdf(true);
                           double totalAmount = items.fold(
                               0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-
+                          final prefs = await SharedPreferences.getInstance();
+                          String? staffPhone = prefs.getString("phoneNumber");
                           callNextReplacement(
                             AgreementReceiptScreenSE(
                               customerData: customerDetailsModel,
@@ -362,6 +365,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               route: route,
                               loginUserType: '',
                               docId: billId,
+                              staffPhone: staffPhone!,
                               agreementItems: agreementItems,
                               agreementId: agreementId,
                             ),

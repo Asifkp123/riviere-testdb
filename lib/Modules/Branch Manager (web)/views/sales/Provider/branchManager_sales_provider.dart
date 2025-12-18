@@ -282,8 +282,10 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
-
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -312,6 +314,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Future<void> fetchCustomersReportsAtPage(
@@ -344,6 +347,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     if (isFetchingPage || customerLastDocument == null) return;
 
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -366,6 +370,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Query _baseCustomerQuery(String regionID, String from, String routeNo) {

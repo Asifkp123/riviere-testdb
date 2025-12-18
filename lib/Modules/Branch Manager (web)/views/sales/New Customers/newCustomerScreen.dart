@@ -475,7 +475,7 @@ class NewCustomerScreen extends StatelessWidget {
                                     Visibility(visible: from=='ROUTE',
                                         child: IconButton(onPressed: (){
                                           finish(context);
-                                        }, icon: Icon(Icons.arrow_back_ios))),
+                                        }, icon: const Icon(Icons.arrow_back_ios))),
                                     Visibility(visible: from!='ROUTE',
                                       child: Expanded(
                                         child:  buildDropdownField(
@@ -493,7 +493,7 @@ class NewCustomerScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 16.0),
+                                    const SizedBox(width: 16.0),
                                     SizedBox(
                                       width: 300, // Fixed width for FromDate
                                       child: InkWell(
@@ -512,16 +512,16 @@ class NewCustomerScreen extends StatelessWidget {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.calendar_month,
                                                 color: black5454,
                                                 size: 24,
                                               ),
-                                              SizedBox(width: 5),
+                                              const SizedBox(width: 5),
                                               Text(
                                                salesPro.formattedSelectedFromDate,
                                                 // inventoryPro.formattedSelectedToDate,
-                                                style: TextStyle(
+                                                style: const TextStyle(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                     color: black5454),
@@ -532,7 +532,7 @@ class NewCustomerScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 16.0),
+                                    const SizedBox(width: 16.0),
                                     SizedBox(
                                       width: 300, // Fixed width for ToDate
                                       child: InkWell(
@@ -551,16 +551,16 @@ class NewCustomerScreen extends StatelessWidget {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.calendar_month,
                                                 color: black5454,
                                                 size: 24,
                                               ),
-                                              SizedBox(width: 5),
+                                              const SizedBox(width: 5),
                                               Text(
                                                 salesPro.formattedSelectedToDate,
                                                 // inventoryPro.formattedSelectedToDate,
-                                                style: TextStyle(
+                                                style: const TextStyle(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                     color: black5454),
@@ -571,7 +571,7 @@ class NewCustomerScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 16.0),
+                                    const SizedBox(width: 16.0),
                                     Expanded(
                                       child:  buildDropdownField(
                                         'Select Added Type',
@@ -592,7 +592,7 @@ class NewCustomerScreen extends StatelessWidget {
                               }
                             ),
                           ),
-                          SizedBox(width: 10,),
+                          const SizedBox(width: 10,),
                           Consumer<BranchManagerSalesProvider>(
                             builder: (context,valuee,child) {
                               return ElevatedButton(
@@ -606,7 +606,7 @@ class NewCustomerScreen extends StatelessWidget {
                                       valuee.filterSelectedCategory!=null) {
                                     valuee.getBranchAllNewCustomers(from,valuee.routeNoSelected);
                                   }else{
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                                       content: Center(child: Text('Please select Filter Options')),
                                       backgroundColor: Colors.black,
                                     ));
@@ -631,7 +631,7 @@ class NewCustomerScreen extends StatelessWidget {
                               );
                             }
                           ),
-                          SizedBox(width: 10,),
+                          const SizedBox(width: 10,),
                           InkWell(
                             onTap: (){
                               BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
@@ -661,7 +661,8 @@ class NewCustomerScreen extends StatelessWidget {
                         builder: (context,value,child) {
                           return
                             value.loaderBool?
-                            Center(child: CircularProgressIndicator()):
+                            const Center(child: CircularProgressIndicator()):
+                            value.filterBranchWiseNewCustomersList.isEmpty?const Center(child: Text("No Customers Available")):
                             _buildDataTable(allColumns,value.filterBranchWiseNewCustomersList, context);
                         }
                       ),
@@ -677,7 +678,7 @@ class NewCustomerScreen extends StatelessWidget {
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
                           if(        va.customerDocCount <=0){
-                            return SizedBox();
+                            return const SizedBox();
                           }
                           int totalPages = (va.customerDocCount / va.limit).ceil();
                           int startPage = (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
