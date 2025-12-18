@@ -675,7 +675,7 @@ class _CustomAutocompleteReportExampleState
                   const BoxConstraints(minWidth: 30, minHeight: 24),
                   contentPadding:
                   const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  hintText: 'Sales Executive',
+                  hintText: 'Staff',
                   hintStyle: GoogleFonts.poppins(
                     fontSize: 12.04,
                     fontWeight: FontWeight.w400,

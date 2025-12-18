@@ -713,6 +713,7 @@ class AdminWebProvider with ChangeNotifier {
     DateTime? currentStartDate;
     DateTime? currentEndDate;
   bool isFetchingEnquiries = false;
+  String setRegionId = '';
 
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
       String regionId,
