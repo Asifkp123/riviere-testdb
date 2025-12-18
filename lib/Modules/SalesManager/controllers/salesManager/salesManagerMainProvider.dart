@@ -4248,7 +4248,6 @@ resetFocDate(){
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
-
       // print("Found ${billSnapshot.docs.length} bills");
 
       if (billSnapshot.docs.isNotEmpty) {
@@ -4258,16 +4257,16 @@ resetFocDate(){
 
           // print("Processing Bill: $billId");
 
-          // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-          final bottleCount = _safeIntConversion(bottleData);
-          fiveGallonBottleCountForSm += bottleCount;
-
-
           final focBottleData = billData["FOC_BOTTLES"];
           final focBottleCount = _safeIntConversion(focBottleData);
           focBottlesCountForSm += focBottleCount;
-          // print("FOC Bottles in Bill $billId: $focBottleCount");
+          print("FOC Bottles in Bill $billId: $focBottleCount");
+          // Step 4: Process Five Gallon Bottles - FIXED
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += (bottleCount + focBottleCount);
+
+
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
@@ -4283,6 +4282,11 @@ resetFocDate(){
             for (var productName in productData.keys) {
               final productInfo = productData[productName];
               if (productInfo is Map<String, dynamic>) {
+                final agreementType = productInfo['AGREEMENT_TYPE']?.toString() ?? '';
+                if (agreementType == 'LOST') {
+                  print("Skipping LOST item: $productName");
+                  continue;
+                }
                 final quantity = _safeIntConversion(productInfo['QUANTITY']);
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
@@ -12552,6 +12556,9 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       String section,
       )
   async {
+    print(section);
+    print("section123");
+
     isBuildingLoad = true;
     notifyListeners();
 
@@ -12564,7 +12571,11 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       // print(" Region ID: $regionId");
       // print(" Added By ID: $addedById");
       String today = DateFormat('EEEE').format(startDate);
-
+print(today);
+print(regionId);
+print(section);
+print(routeNumber);
+print("routeNumber1122222");
 
       final results = await Future.wait([
         db.collection("CUSTOMERS")
@@ -12605,6 +12616,8 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get(),
 

@@ -4165,15 +4165,31 @@ print("here reached");
         couponAmount +
         extraAgreementGrandTotal;
 
-    double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    // double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    //
+    // double salesOnlyVAT = 0.0;
+    //
+    // if (isExcludingTax && taxableSalesOnly > 0) {
+    //
+    //   salesOnlyVAT = taxableSalesOnly * 0.05;
+    // }
+    //
+    // totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+
+        double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+
+    double couponBottlesValue = couponCount * customerData.customerPrice;
+    double taxableAfterCoupon = taxableSalesOnly - couponBottlesValue;
 
     double salesOnlyVAT = 0.0;
 
-    if (isExcludingTax && taxableSalesOnly > 0) {
-      salesOnlyVAT = taxableSalesOnly * 0.05;
+    if (isExcludingTax && taxableAfterCoupon > 0) {
+      salesOnlyVAT = taxableAfterCoupon * 0.05;
     }
 
     totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+
+
 
     // ----------------------------------------
     // SAVE FOR UI
@@ -4569,9 +4585,15 @@ print("here reached");
 
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
+      print("pasedcouponnnnnnnnnnnnnn"+parsedCoupon.toString());
 
 
       salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly - (parsedCoupon * customerData.customerPrice);
+      print("startttttttttttttt");
+      print(totalSalesOnly - (parsedCoupon * customerData.customerPrice));
+      print(totalSalesOnly);
+      print((parsedCoupon * customerData.customerPrice));
+      print("sales amount total onlyyyyyyyyyyy");
       salesMap["CREDIT_CUSTOMER_STATUS"] = customerData.creditCustomerStatus;
       ///asif
 
