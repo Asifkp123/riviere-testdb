@@ -3070,6 +3070,7 @@ class AdminProviderTwo with ChangeNotifier {
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -3080,6 +3081,8 @@ class AdminProviderTwo with ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
+
+
             {},
           );
 

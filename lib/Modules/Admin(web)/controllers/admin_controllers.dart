@@ -7293,11 +7293,13 @@ bool productLoading=false;
 
   // edit products........
   Future<void> editProductDetails(
-      String productId, BuildContext context) async {
+      String productId, String docId,BuildContext context) async {
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
     try {
+      print("Updating product: $productId");
+      print("Document ID: $docId");
       // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
       for (ProductCategoriesClass category in productCategoriesList) {
@@ -7309,7 +7311,7 @@ bool productLoading=false;
 
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
-          await db.collection("PRODUCTS").doc(productId).get();
+          await db.collection("PRODUCTS").doc(docId).get();
       String existingImageUrl = '';
       if (productSnapshot.exists) {
         existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
@@ -7341,7 +7343,7 @@ bool productLoading=false;
         };
       }
 
-      await db.collection("PRODUCTS").doc(productId).set({
+      await db.collection("PRODUCTS").doc(docId).set({
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,

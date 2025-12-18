@@ -647,7 +647,85 @@ class _LoopScreenState extends State<LoopScreen> {
     print("Total Stocks: ${stocks.docs.length}");
     print("${"=" * 60}");
   }
+  Future<void> addDocIdToAllProducts(BuildContext context) async {
+    try {
+      // Show loading indicator
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              CircularProgressIndicator(color: Colors.white),
+              SizedBox(width: 16),
+              Text('Adding DOC_ID to all products...'),
+            ],
+          ),
+          duration: Duration(minutes: 5),
+          backgroundColor: Colors.blue,
+        ),
+      );
+      final db = FirebaseFirestore.instance;
+      // Fetch all documents from PRODUCTS collection
+      QuerySnapshot productsSnapshot = await db.collection("PRODUCTS").get();
 
+      WriteBatch batch = db.batch();
+      int count = 0;
+
+      // Loop through each document
+      for (var doc in productsSnapshot.docs) {
+        String documentId = doc.id; // Get document ID
+
+        // Add DOC_ID field to the document
+        batch.set(
+          db.collection("PRODUCTS").doc(documentId),
+          {
+            "DOC_ID": documentId,
+          },
+          SetOptions(merge: true),
+        );
+
+        count++;
+        print("✅ Queued DOC_ID for document: $documentId");
+
+        // Commit batch every 500 documents (Firestore limit)
+        if (count % 500 == 0) {
+          await batch.commit();
+          batch = db.batch();
+          print("📦 Committed batch of $count documents");
+        }
+      }
+
+      // Commit remaining documents
+      if (count % 500 != 0) {
+        await batch.commit();
+      }
+
+      print("✅ Successfully added DOC_ID to $count products");
+
+      // Show success message
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ Successfully added DOC_ID to $count products!'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 3),
+        ),
+      );
+    } catch (e, stackTrace) {
+      print("❌ Error adding DOC_ID to products: $e");
+      print("Stack trace: $stackTrace");
+
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ Error: $e'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+  }
 
   Future<void> addRegionForAllProducts(String newRegionName) async {
     try {
@@ -1092,7 +1170,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("Al Test Region");
                       // deleteCustomersWhereKottappadi();
                       // deleteFiveGallonProducts();
-                      copyFiveGallonToStocks();
+                      // copyFiveGallonToStocks();
+                      addDocIdToAllProducts(context);
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15

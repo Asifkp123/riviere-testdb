@@ -26,6 +26,7 @@ import 'Widget/SharjaTextFieldGroup.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final String productId;
+  final String docId;
   final String productImage;
   final String productName;
   final String productCategoryName;
@@ -34,6 +35,7 @@ class ProductDetailsScreen extends StatelessWidget {
   const ProductDetailsScreen({
     super.key,
     required this.productId,
+    required this.docId,
     required this.productImage,
     required this.productName,
     required this.productCategoryName,
@@ -256,7 +258,7 @@ class ProductDetailsScreen extends StatelessWidget {
                                     productImage: productImage,
                                     productName: productName,
                                     productId: productId,
-                                    productCategoryName: productCategoryName,
+                                    productCategoryName: productCategoryName,docId: docId,
 
                                   ), context);
                                 },

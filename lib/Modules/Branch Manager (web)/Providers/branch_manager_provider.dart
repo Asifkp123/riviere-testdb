@@ -5823,6 +5823,7 @@ selectedRouteForVacationCustomer(String route){
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
