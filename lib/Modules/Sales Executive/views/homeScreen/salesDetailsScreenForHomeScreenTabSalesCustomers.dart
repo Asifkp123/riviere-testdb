@@ -21,6 +21,8 @@ import '../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
   final CustomerDetailsModel customerData;
@@ -781,7 +783,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                             ),
                                           ):
                                           InkWell(
-                                            onTap: () => _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
+                                            onTap: () async {
+                                              final prefs = await SharedPreferences.getInstance();
+                                               String? staffPhone = prefs.getString("phoneNumber");
+                                              _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
+                                              },
                                             child: Container(
                                               height: height / 19,
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -818,7 +824,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           // });
 
                                           return InkWell(
-                                            onTap: () => _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
+                                            onTap: () async {
+                                              final prefs = await SharedPreferences.getInstance();
+                                              String? staffPhone = prefs.getString("phoneNumber");
+                                              _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
+                                              },
                                             child: Container(
                                               height: height / 19,
                                               alignment: Alignment.center,
@@ -1527,6 +1537,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
       String agreementId,
+      String staffPhone,
       )
   async {
     if (provider.isDownloading) {
@@ -1603,6 +1614,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         floorNumber: widget.customerData.floor,
         roomNumber: widget.customerData.roomNumber,
         phone: widget.customerData.customerPhone,
+        staffPhone: staffPhone,
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
@@ -1635,6 +1647,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
       String agreementId,
+      String staffPhone,
       ) async {
     if (provider.viewAgreement) {
       showCustomSnackBar(context);
@@ -1709,6 +1722,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         floorNumber: widget.customerData.floor,
         roomNumber: widget.customerData.roomNumber,
         phone: widget.customerData.customerPhone,
+        staffPhone: staffPhone,
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),

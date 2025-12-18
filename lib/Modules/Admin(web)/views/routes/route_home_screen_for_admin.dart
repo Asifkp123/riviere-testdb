@@ -15,6 +15,7 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/admin_web_controller.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 
@@ -581,6 +582,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
             onTap: () async {
               final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
               final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+              final adminWebProvider = Provider.of<AdminWebProvider>(context, listen: false);
               BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
                   context, listen: false);
               DateTime day = DateTime.now();
@@ -602,7 +604,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
               bmSalesProvider.setBranchRoute(routeData.routeNo,);
               bmSalesProvider.getDashBoardCountAdmin(routeData.routeNo,routeData.regionID);
               provider.showRouteScreen(routeData);
-
+              adminWebProvider.setRegionId = routeData.regionID;
             },
             child: Container(
               decoration: BoxDecoration(

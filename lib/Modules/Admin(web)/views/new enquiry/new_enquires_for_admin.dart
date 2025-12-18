@@ -391,9 +391,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                                 .setSelectedEnquiryBy(val);
                                             await adminController
                                                 .fetchExecutivesByRegion(
-                                                    adminController
-                                                        .selectedCityRegion,
-                                                    val!);
+                                                    adminController.selectedCityRegion, val!);
                                           },
                                           items: const [
                                             'Sales Executive',

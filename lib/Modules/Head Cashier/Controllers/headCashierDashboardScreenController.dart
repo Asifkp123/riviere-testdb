@@ -838,6 +838,7 @@ print("regioniddddddddddddddddd"+region);
       final uniqueRouteNumbers = <dynamic>{};
 
       for (var doc in querySnapshot.docs) {
+        print("ID...................."+doc.id);
         final data = doc.data();
         final routeField = data['ROUTE_NUMBER'];
         if (routeField != null) {

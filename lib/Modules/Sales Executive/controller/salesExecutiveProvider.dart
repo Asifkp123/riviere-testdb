@@ -3091,6 +3091,8 @@ if(fromWhere == "NEW"){
     salesMap["CREDIT"] = 0.0;
     salesMap["CARD"] = 0.0;
     salesMap["COUPON"] = 0.0;
+    salesMap["STREET"] = customerData.streetName;
+    salesMap["DELIVERY_DAY"] = customerData.serviceDay;
     List<String> paymentTypeListNew = [];
     // if(customerData.classification=="Corporate Customer"){
     if(customerData.approvedCreditCustomer=="YES"){

@@ -14406,6 +14406,7 @@ print("waterPrice124");
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
+    selectedExecutive = '';
     selectedCustomerTypeForReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
@@ -15944,12 +15945,38 @@ String _searchQuery='';
     notifyListeners();
   }
 
+
+
+  List<String> executiveList = [];
+
+  Future<void> fetchExecutivesByRegion(String region,String role) async {
+    var query = FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: role);
+
+    if (region.isNotEmpty && region.toLowerCase() != 'all') {
+      query = query.where('STAFF_REGION', isEqualTo: region);
+    }
+
+    final snapshot = await query.get();
+    executiveList = snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
+    notifyListeners();
+  }
+
+  String? selectedExecutive;
+
+  void setSelectedExecutive(String? value) {
+    selectedExecutive = value;
+    notifyListeners();
+  }
+
   List<Map<String, String>> salesExecutives = [];
   Map<String, String>? selectedSalesExecutive;
   void setSelectedSalesExecutive(String id, String name) {
     selectedSalesExecutive = {'id': id, 'name': name};
     notifyListeners();
   }
+
 
   Future<void> fetchAndAddSalesExecutiveNames() async {
     try {
@@ -16207,6 +16234,7 @@ String _searchQuery='';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
+    selectedExecutive = '';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;

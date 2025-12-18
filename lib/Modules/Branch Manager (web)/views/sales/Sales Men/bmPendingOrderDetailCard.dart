@@ -296,7 +296,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
                     break;
                   case "Cancelled":
-                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
+                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"branchManager");
                     break;
                   default:
                     break;

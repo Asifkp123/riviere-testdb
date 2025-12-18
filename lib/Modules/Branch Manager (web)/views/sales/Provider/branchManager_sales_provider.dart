@@ -282,8 +282,10 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
-
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -312,6 +314,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Future<void> fetchCustomersReportsAtPage(
@@ -344,6 +347,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     if (isFetchingPage || customerLastDocument == null) return;
 
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -366,6 +370,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Query _baseCustomerQuery(String regionID, String from, String routeNo) {
@@ -1098,6 +1103,8 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   }
   Future<void> getDashBoardCountAdmin(String routeNo,String regionID) async {
     try {
+      print('ADMIN REGION ID: $regionID');
+      print('ADMIN ROUTE NO: $routeNo');
       // final prefs = await SharedPreferences.getInstance();
       // final regionID = prefs.getString('regionId') ?? '';
 
@@ -1156,7 +1163,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get();
+      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
       final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
 
       final results = await Future.wait([
