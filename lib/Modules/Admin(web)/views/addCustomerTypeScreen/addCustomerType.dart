@@ -92,63 +92,63 @@ class AddCustomerTypeScreen extends StatelessWidget {
                                       softWrap: true,
                                     ),
                                   ),
-                                  if (isSelected)
-                                    Row(
-                                      children: [
-                                        sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
-                                              ),
-                                              onPressed: () {
-                                                custValue.editCustomerType(
-                                                    customer);
-                                              },
-                                              icon: Image.asset(
-                                                  "assets/icons/editbutton.png",
-                                                  scale: 4),
-                                            ),
-                                          ),
-                                        ),
-                                        sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
-                                              ),
-                                              onPressed: () {
-                                                showDeleteConfirmationDialog(
-                                                    context,
-                                                    customer.custId,
-                                                    "deleteCustomer",'');
-                                              },
-                                              icon: Image.asset(
-                                                  "assets/icons/deletebutton.png",
-                                                  scale: 4),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  // if (isSelected)
+                                  //   Row(
+                                  //     children: [
+                                  //       sizedBoxWT5,
+                                  //       Opacity(
+                                  //         opacity: isSelected ? 1 : 0,
+                                  //         child: Container(
+                                  //           height: 35,
+                                  //           width: 35,
+                                  //           decoration: BoxDecoration(
+                                  //             shape: BoxShape.circle,
+                                  //             border:
+                                  //                 Border.all(color: black1111),
+                                  //           ),
+                                  //           child: IconButton(
+                                  //             style: IconButton.styleFrom(
+                                  //               backgroundColor: whiteFFFF,
+                                  //             ),
+                                  //             onPressed: () {
+                                  //               custValue.editCustomerType(
+                                  //                   customer);
+                                  //             },
+                                  //             icon: Image.asset(
+                                  //                 "assets/icons/editbutton.png",
+                                  //                 scale: 4),
+                                  //           ),
+                                  //         ),
+                                  //       ),
+                                  //       sizedBoxWT5,
+                                  //       Opacity(
+                                  //         opacity: isSelected ? 1 : 0,
+                                  //         child: Container(
+                                  //           height: 35,
+                                  //           width: 35,
+                                  //           decoration: BoxDecoration(
+                                  //             shape: BoxShape.circle,
+                                  //             border:
+                                  //                 Border.all(color: black1111),
+                                  //           ),
+                                  //           child: IconButton(
+                                  //             style: IconButton.styleFrom(
+                                  //               backgroundColor: whiteFFFF,
+                                  //             ),
+                                  //             onPressed: () {
+                                  //               showDeleteConfirmationDialog(
+                                  //                   context,
+                                  //                   customer.custId,
+                                  //                   "deleteCustomer",'');
+                                  //             },
+                                  //             icon: Image.asset(
+                                  //                 "assets/icons/deletebutton.png",
+                                  //                 scale: 4),
+                                  //           ),
+                                  //         ),
+                                  //       ),
+                                  //     ],
+                                  //   ),
                                 ],
                               ),
                             ),
@@ -158,74 +158,74 @@ class AddCustomerTypeScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      width: 300,
-                      child: TextField(
-                        controller: custValue.customerNameController,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: greyF4F5,
-                          border:
-                              OutlineInputBorder(borderSide: BorderSide.none),
-                          hintText: 'Enter New Customer Type',
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 50,
-                      child: Consumer<AdminProvider>(
-                        builder: (context345,adminPro,child) {
-                          if (adminPro.isLoadingCustomer) {
-                            return const Center(child: SizedBox(height:24,width:24,child: CircularProgressIndicator(
-                              color: blue3F9D,
-                            )));
-                          }
-                          return FloatingActionButton(
-                            backgroundColor: whiteFFFF,
-                            onPressed: adminPro.isLoadingCustomer?null: () {
-                              if (custValue.customerNameController.text.trim().isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text_Widget(text: "Customer type cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                                return;
-                              }
-                              if (adminPro.editingCustomerId?.isNotEmpty ??
-                                  false) {
-                                adminPro.addCustomerType(context, "EDIT",
-                                    adminPro.editingCustomerId ?? "");
-                              } else {
-                                adminPro.addCustomerType(context, "NEW", "");
-                              }
-
-                              adminPro.clearCustomerType();
-                              adminPro.editingCustomerId = "";
-                            },
-                            shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                            child: (adminPro.editingCustomerId != null &&
-                                adminPro.editingCustomerId!.isNotEmpty)
-                                ? Text_Widget(
-                                    text: "Save",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: violet3F9D,
-                                  )
-                                : Icon(
-                                    color: blue3F9D,
-                                    Icons.add,
-                                    size: 30,
-                                  ),
-                          );
-                        }
-                      ),
-                    )
-                  ],
-                ),
+                // Row(
+                //   children: [
+                //     Container(
+                //       padding: EdgeInsets.symmetric(horizontal: 16),
+                //       width: 300,
+                //       child: TextField(
+                //         controller: custValue.customerNameController,
+                //         decoration: InputDecoration(
+                //           filled: true,
+                //           fillColor: greyF4F5,
+                //           border:
+                //               OutlineInputBorder(borderSide: BorderSide.none),
+                //           hintText: 'Enter New Customer Type',
+                //         ),
+                //       ),
+                //     ),
+                //     SizedBox(
+                //       height: 50,
+                //       child: Consumer<AdminProvider>(
+                //         builder: (context345,adminPro,child) {
+                //           if (adminPro.isLoadingCustomer) {
+                //             return const Center(child: SizedBox(height:24,width:24,child: CircularProgressIndicator(
+                //               color: blue3F9D,
+                //             )));
+                //           }
+                //           return FloatingActionButton(
+                //             backgroundColor: whiteFFFF,
+                //             onPressed: adminPro.isLoadingCustomer?null: () {
+                //               if (custValue.customerNameController.text.trim().isEmpty) {
+                //                 ScaffoldMessenger.of(context).showSnackBar(
+                //                   const SnackBar(
+                //                     content: Text_Widget(text: "Customer type cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
+                //                     backgroundColor: Colors.red,
+                //                   ),
+                //                 );
+                //                 return;
+                //               }
+                //               if (adminPro.editingCustomerId?.isNotEmpty ??
+                //                   false) {
+                //                 adminPro.addCustomerType(context, "EDIT",
+                //                     adminPro.editingCustomerId ?? "");
+                //               } else {
+                //                 adminPro.addCustomerType(context, "NEW", "");
+                //               }
+                //
+                //               adminPro.clearCustomerType();
+                //               adminPro.editingCustomerId = "";
+                //             },
+                //             shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                //             child: (adminPro.editingCustomerId != null &&
+                //                 adminPro.editingCustomerId!.isNotEmpty)
+                //                 ? Text_Widget(
+                //                     text: "Save",
+                //                     fontSize: 14,
+                //                     fontweight: FontWeight.w500,
+                //                     color: violet3F9D,
+                //                   )
+                //                 : Icon(
+                //                     color: blue3F9D,
+                //                     Icons.add,
+                //                     size: 30,
+                //                   ),
+                //           );
+                //         }
+                //       ),
+                //     )
+                //   ],
+                // ),
               ],
             ),
           );

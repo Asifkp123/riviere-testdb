@@ -6632,6 +6632,7 @@ selectedRouteForVacationCustomer(String route){
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
+      print("Updated completedSettlementCount111111");
 
       print("Updated completedSettlementCount: $_completedSettlementCount");
       print("Updated pendingSettlementCount: $_pendingSettlementCount");
@@ -6646,6 +6647,7 @@ selectedRouteForVacationCustomer(String route){
   }
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({required DateTime startDate, required DateTime endDate, required String regionId,})
   async {
+    print("here callled");
 
     if (regionId == null || regionId.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
