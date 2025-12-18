@@ -87,7 +87,7 @@ class StatsGrid extends StatelessWidget {
                                child: Column(
                                  children: [
                                    Text_Widget(
-                                     text: 'Total Executives',
+                                     text: 'Total Executivess',
                                      fontSize: 14,
                                      fontweight: wt500,
                                      color: black0000,

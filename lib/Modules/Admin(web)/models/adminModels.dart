@@ -833,6 +833,8 @@ class CustomerReportModel {
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
+  final Map<String, dynamic>? products;
+  final Map<String, dynamic>? couponData;
 
 
   CustomerReportModel(
@@ -879,6 +881,8 @@ class CustomerReportModel {
       this.depositCount,
       this.facilityCount,
       this.hotAndCoolDispenserCount,
+      this.products,
+      this.couponData,
       {this.serialNo});
 
 
@@ -931,6 +935,12 @@ class CustomerReportModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
+        map["PRODUCTS"] != null && map["PRODUCTS"] is Map
+            ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
+            : null,
+        map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
+            ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
+            : null,
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -938,7 +948,8 @@ class CustomerReportModel {
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0,
+          null, null
       );
     }
   }

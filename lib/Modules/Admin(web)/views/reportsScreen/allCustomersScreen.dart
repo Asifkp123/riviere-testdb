@@ -33,9 +33,10 @@ class AllCustomersScreen extends StatelessWidget {
     'Room Number',
     'Sales Executive',
     'Active Date',
-    'Deposit Gallon Bottle',
-    'Facility Gallon Bottle',
-    'Facility Hot & Cool Dispenser',
+    'Products',
+    // 'Deposit Gallon Bottle',
+    // 'Facility Gallon Bottle',
+    // 'Facility Hot & Cool Dispenser',
   ];
   @override
   Widget build(BuildContext context) {
@@ -439,6 +440,38 @@ class AllCustomersScreen extends StatelessWidget {
   }
 }
 
+String formatProductsAndCoupons(CustomerReportModel report) {
+  List<String> items = [];
+  
+  // Format PRODUCTS
+  if (report.products != null && report.products!.isNotEmpty) {
+    report.products!.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        String name = value['NAME']?.toString() ?? '';
+        dynamic quantity = value['QUANTITY'] ?? 0;
+        if (name.isNotEmpty && quantity != 0) {
+          items.add('$name($quantity)');
+        }
+      }
+    });
+  }
+  
+  // Format COUPON_DATA
+  if (report.couponData != null && report.couponData!.isNotEmpty) {
+    report.couponData!.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        String name = value['NAME']?.toString() ?? '';
+        dynamic quantity = value['QUANTITY'] ?? 0;
+        if (name.isNotEmpty && quantity != 0) {
+          items.add('$name($quantity)');
+        }
+      }
+    });
+  }
+  
+  return items.isEmpty ? '-' : items.join(', ');
+}
+
 List<List<String>> convertCustomerReportToRows(
   List<CustomerReportModel> reports,
 ) {
@@ -462,9 +495,7 @@ List<List<String>> convertCustomerReportToRows(
       report.followUpDate != null
           ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
           : '-',
-      report.depositCount.toString(),
-      report.facilityCount.toString(),
-      report.hotAndCoolDispenserCount.toString()
+      formatProductsAndCoupons(report),
     ];
   }).toList();
 }

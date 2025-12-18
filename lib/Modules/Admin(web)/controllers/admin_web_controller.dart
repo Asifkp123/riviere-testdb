@@ -689,6 +689,12 @@ class AdminWebProvider with ChangeNotifier {
           int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
           currentSupplierController.text.trim(),
           int.tryParse(currentAmountController.text.trim()) ?? 0,
+          filteradminEnquiriesList[index].creditCustomer,
+          filteradminEnquiriesList[index].paymentMode,
+          filteradminEnquiriesList[index].paymentTerm,
+          filteradminEnquiriesList[index].creditLimit,
+
+
         );
         notifyListeners();
       }
@@ -713,6 +719,7 @@ class AdminWebProvider with ChangeNotifier {
     DateTime? currentStartDate;
     DateTime? currentEndDate;
   bool isFetchingEnquiries = false;
+  String setRegionId = '';
 
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
       String regionId,
@@ -865,6 +872,11 @@ class AdminWebProvider with ChangeNotifier {
           _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
           map['CURRENT_SUPPLIER'] ?? "",
           _parseInt(map["CURRENT_PRICE"]),
+          _parseString(map["CREDIT_CUSTOMER"]),
+          _parseString(map["PAYMENT_MODE"]),
+          _parseString(map["PAYMENT_TERM"]),
+          _parseString(map["CREDIT_LIMIT"]),
+
         ));
       }
 
@@ -1377,6 +1389,10 @@ class AdminWebProvider with ChangeNotifier {
           currentWeeklyConsumption,
           map['CURRENT_SUPPLIER'] ?? "",
           currentPrice,
+          map['CREDIT_CUSTOMER'] ?? "",
+          map['PAYMENT_MODE'] ?? "",
+          map['PAYMENT_TERM'] ?? "",
+          map['CREDIT_LIMIT'] ?? "",
         ));
       }
 
