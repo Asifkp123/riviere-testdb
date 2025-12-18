@@ -3225,7 +3225,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
     /// Process FOC_BOTTLES data......................
     final double focBottles = (billData['FOC_BOTTLES'] ?? 0).toDouble();
-
     if (focBottles > 0) {
       const focItemName = 'FIVE_GALLON_BOTTLE';
       const focMode = 'FOC';
@@ -3402,6 +3401,118 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
       }
     }
+
+
+
+    /// Process LOST AGREEMENT data......................
+    List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+    bool hasLostAgreement = agreements.contains('LOST');
+
+    if (hasLostAgreement && billData['FIVE_GALLON_BOTTLE'] != null &&
+        billData['FIVE_GALLON_BOTTLE'] is Map) {
+      final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+
+      final double lostFacilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+      if (lostFacilityQty > 0) {
+        const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
+
+        String facilityMode = 'CASH';
+
+        final double facilityPrice = lostFacilityQty * 20;
+        final double facilityTaxable = facilityPrice;
+        final double facilityVat = 0;  // NO VAT
+        final double facilityNet = facilityTaxable;
+
+        final facilityKey = '$lostFacilityItemName-$facilityMode-20';
+        print('   LOST Facility Key: $facilityKey, qty=$lostFacilityQty, price=$facilityPrice');
+
+        if (groupedData.containsKey(facilityKey)) {
+          groupedData[facilityKey]!['qty'] += lostFacilityQty;
+          groupedData[facilityKey]!['taxable'] += facilityTaxable;
+          groupedData[facilityKey]!['vat'] += facilityVat;
+          groupedData[facilityKey]!['net'] += facilityNet;
+        } else {
+          groupedData[facilityKey] = {
+            'item': lostFacilityItemName,
+            'mode': facilityMode,
+            'qty': lostFacilityQty,
+            'price': 20,
+            'taxable': facilityTaxable,
+            'vat': facilityVat,
+            'net': facilityNet,
+          };
+        }
+      }
+
+      final double lostDepositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+      if (lostDepositQty > 0) {
+        const lostDepositItemName = 'FIVE_GALLON_BOTTLE (DEPOSIT) - LOST';
+
+        String depositMode = 'CASH';
+
+        final depositKey = '$lostDepositItemName-$depositMode-0';
+        print('   LOST Deposit Key: $depositKey, qty=$lostDepositQty');
+
+        if (groupedData.containsKey(depositKey)) {
+          groupedData[depositKey]!['qty'] += lostDepositQty;
+        } else {
+          groupedData[depositKey] = {
+            'item': lostDepositItemName,
+            'mode': depositMode,
+            'qty': lostDepositQty,
+            'price': 0,
+            'taxable': 0,
+            'vat': 0,
+            'net': 0,
+          };
+        }
+      }
+    }
+
+    if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+      final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
+      print('   Found ${productsMap.length} LOST products');
+
+      for (var entry in productsMap.entries) {
+        final item = entry.value;
+        if (item is Map && item['NAME'] != null && item['AGREEMENT_TYPE'] == 'LOST') {
+          final itemName = '${item['NAME'].toString()} - LOST';
+          final double qty = (item['QUANTITY'] ?? 0).toDouble();
+          final double price = (item['PRICE'] ?? 0).toDouble();
+
+          print('   LOST Product: $itemName, qty=$qty, price=$price');
+          String productMode = 'CASH';
+
+          if (qty > 0 && price > 0) {
+            final double itemTaxable = qty * price;
+            final double itemVat = 0;
+            final double itemNet = itemTaxable;
+
+            final key = '$itemName-$productMode-$price';
+            print('   LOST Product Key: $key, taxable=$itemTaxable');
+
+            if (groupedData.containsKey(key)) {
+              groupedData[key]!['qty'] += qty;
+              groupedData[key]!['taxable'] += itemTaxable;
+              groupedData[key]!['vat'] += itemVat;
+              groupedData[key]!['net'] += itemNet;
+            } else {
+              groupedData[key] = {
+                'item': itemName,
+                'mode': productMode,
+                'qty': qty,
+                'price': price,
+                'taxable': itemTaxable,
+                'vat': itemVat,
+                'net': itemNet,
+              };
+            }
+          }
+        }
+      }
+    }
+
+
   });
 
   print('\n📈 Final grouped data: ${groupedData.length} entries');
