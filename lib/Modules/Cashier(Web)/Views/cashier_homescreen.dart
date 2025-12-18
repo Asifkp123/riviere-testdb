@@ -3028,26 +3028,75 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
           print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount - deposit $depositQtyToSubtract), price=$price');
         }
 
+        // if (qty > 0 && price > 0) {
+        //   // Calculate item-specific amounts
+        //   final double itemTaxable = qty * price;
+        //   double itemVat = 0;
+        //   double itemNet = 0;
+        //
+        //   if (modeOfSale == 'COUPON') {
+        //     itemVat = 0;
+        //     itemNet = itemTaxable;
+        //   }
+        //
+        //   // For FIVE_GALLON_BOTTLE, always calculate 5% VAT from the taxable amount
+        //   if (billTaxCategory == 'EXCLUDING') {
+        //     itemVat = itemTaxable * 0.05;  // 5% of taxable amount
+        //     itemNet = itemTaxable + itemVat;  // Sum of taxable and VAT
+        //   } else if (billTaxCategory == 'INCLUDING') {
+        //     // Price already includes tax - no additional VAT
+        //     itemNet = itemTaxable;
+        //     itemVat = 0;
+        //   }
+        //
+        //   final key = '$itemName-$modeOfSale-$price';
+        //   print('   Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
+        //
+        //   // If key exists, sum values
+        //   if (groupedData.containsKey(key)) {
+        //     groupedData[key]!['qty'] += qty;
+        //     groupedData[key]!['taxable'] += itemTaxable;
+        //     groupedData[key]!['vat'] += itemVat;
+        //     groupedData[key]!['net'] += itemNet;
+        //     print('   ✅ Added to existing group');
+        //   } else {
+        //     groupedData[key] = {
+        //       'item': itemName,
+        //       'mode': modeOfSale,
+        //       'qty': qty,
+        //       'price': price,
+        //       'taxable': itemTaxable,
+        //       'vat': itemVat,
+        //       'net': itemNet,
+        //     };
+        //     print('   ✅ Created new group');
+        //   }
+        // }
         if (qty > 0 && price > 0) {
-          // Calculate item-specific amounts
           final double itemTaxable = qty * price;
           double itemVat = 0;
           double itemNet = 0;
 
-          // For FIVE_GALLON_BOTTLE, always calculate 5% VAT from the taxable amount
-          if (billTaxCategory == 'EXCLUDING') {
-            itemVat = itemTaxable * 0.05;  // 5% of taxable amount
-            itemNet = itemTaxable + itemVat;  // Sum of taxable and VAT
-          } else if (billTaxCategory == 'INCLUDING') {
-            // Price already includes tax - no additional VAT
+          if (modeOfSale == 'COUPON') {
+            itemVat = 0;
+            itemNet = itemTaxable;
+            print('   → COUPON mode: NO VAT');
+          }
+
+          else if (billTaxCategory == 'EXCLUDING') {
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+            print('   → EXCLUDING: VAT = $itemVat');
+          }
+          else if (billTaxCategory == 'INCLUDING') {
             itemNet = itemTaxable;
             itemVat = 0;
+            print('   → INCLUDING: No additional VAT');
           }
 
           final key = '$itemName-$modeOfSale-$price';
           print('   Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
 
-          // If key exists, sum values
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += qty;
             groupedData[key]!['taxable'] += itemTaxable;
