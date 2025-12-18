@@ -12556,6 +12556,9 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       String section,
       )
   async {
+    print(section);
+    print("section123");
+
     isBuildingLoad = true;
     notifyListeners();
 
@@ -12568,7 +12571,11 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       // print(" Region ID: $regionId");
       // print(" Added By ID: $addedById");
       String today = DateFormat('EEEE').format(startDate);
-
+print(today);
+print(regionId);
+print(section);
+print(routeNumber);
+print("routeNumber1122222");
 
       final results = await Future.wait([
         db.collection("CUSTOMERS")
@@ -12609,6 +12616,8 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get(),
 

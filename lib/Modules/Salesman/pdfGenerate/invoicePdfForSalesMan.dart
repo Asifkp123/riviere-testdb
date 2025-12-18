@@ -4923,9 +4923,9 @@ class CombinedPdfExport {
         tableData.add([
           '${item.productName} ',
           item.plans,
-          item.price.toStringAsFixed(2),
+          '0',
           item.salesCount.toStringAsFixed(2),
-          (item.salesCount * item.price).toStringAsFixed(2),
+          '0',
         ]);
       }
     }
@@ -4956,9 +4956,9 @@ class CombinedPdfExport {
       tableData.add([
         '${item.productName} ',
         'Facility',
-        item.price.toStringAsFixed(2),
+        '0',
         item.salesCount.toStringAsFixed(2),
-        (item.salesCount * item.price).toStringAsFixed(2),
+        '0',
       ]);
     }
 
