@@ -1019,7 +1019,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     'SHORTAGE_OR_EXCESS': 0,
     'TOTAL SALES AMOUNT': 0.0,
   };
-  Future<void> getDashBoardCount(String routeNo,) async {
+  Future<void>  getDashBoardCount(String routeNo,) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
