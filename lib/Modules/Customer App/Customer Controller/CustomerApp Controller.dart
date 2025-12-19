@@ -27,6 +27,7 @@ import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSu
 import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import 'package:flutter/material.dart' as MaterialColors;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -215,7 +216,7 @@ class CustomerProvider extends ChangeNotifier {
     } else if (enterOtp == secondOtp.toString()) {
       callNextReplacement(BottomNavigationBarForLoginCustomer(userId: '', userName: '',), context);
     } else if (enterOtp == thirdOtp.toString()) {
-      callNextReplacement(BottomNavigationBarForSubscriberCustomer(userId: '', userName: '',), context);
+      callNextReplacement(BottomNavigationBarForSubscriberCustomer(customerId: '',), context);
     }
   }
 
@@ -733,6 +734,7 @@ class CustomerProvider extends ChangeNotifier {
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
           ),
         );
       }
@@ -745,6 +747,268 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+
+  List<MergedProductModel>productAccessoriesList = [];
+
+  bool productAccessoriesLoader = false;
+
+  Future<void> fetchAccessories(String region) async {
+    debugPrint("Fetching accessories for region: $region");
+
+    try {
+      productAccessoriesList.clear();
+      productAccessoriesLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Accessories")
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        productAccessoriesList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      productAccessoriesList.clear();
+      productAccessoriesLoader = false;
+    }
+    productAccessoriesLoader = false;
+    notifyListeners();
+  }
+
+
+  List<MergedProductModel>similarAccessoriesList = [];
+
+  bool similarAccessoriesLoader = false;
+
+  Future<void> fetchSimilarAccessories(String region,productId) async {
+    debugPrint("Fetching accessories for region: $region");
+
+    try {
+      similarAccessoriesList.clear();
+      similarAccessoriesLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Accessories")
+          .where("PRODUCT_ID",isNotEqualTo: productId)
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        similarAccessoriesList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      similarAccessoriesList.clear();
+      similarAccessoriesLoader = false;
+    }
+    similarAccessoriesLoader = false;
+    notifyListeners();
+  }
+
+  List<MergedProductModel>productPetBottlesList = [];
+
+  bool productPetBottlesLoader = false;
+
+  Future<void> fetchPetBottles(String region) async {
+    debugPrint("Fetching petBottles for region: $region");
+
+    try {
+      productPetBottlesList.clear();
+      productPetBottlesLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Pet Bottles")
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        productPetBottlesList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      productPetBottlesList.clear();
+      productPetBottlesLoader = false;
+    }
+    productPetBottlesLoader = false;
+    notifyListeners();
+  }
+
+
+  List<MergedProductModel>similarPetBottlesList = [];
+
+  bool similarPetBottlesLoader = false;
+
+  Future<void> fetchSimilarPetBottles(String region,productId) async {
+    debugPrint("Fetching petBottles for region: $region");
+
+    try {
+      similarPetBottlesList.clear();
+      similarPetBottlesLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Pet Bottles")
+          .where("PRODUCT_ID",isNotEqualTo: productId)
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        similarPetBottlesList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      similarPetBottlesList.clear();
+      similarPetBottlesLoader = false;
+    }
+    similarPetBottlesLoader = false;
+    notifyListeners();
+  }
 
   List<RegionModel> regionModelList = [];
 
@@ -932,6 +1196,62 @@ class CustomerProvider extends ChangeNotifier {
     photoUrlController.text = "";
     notifyListeners();
   }
+
+
+  bool addToCartLoader = false;
+
+  Future<void> addToCart({
+    required String productId,
+    required String productName,
+    required String productImage,
+    required double price,
+    required double offerPrice,
+    required double offerPercentage,
+  }) async {
+    addToCartLoader = true;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? customerId = prefs.getString("customerId");
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+
+      final DocumentReference cartDocRef = db.collection("CART").doc(id);
+
+      await db.runTransaction((transaction) async {
+        // final DocumentSnapshot snapshot = await transaction.get(cartDocRef);
+
+        // if (snapshot.exists) {
+        //   int currentQty = snapshot.get("QUANTITY") ?? 1;
+        //
+        //   transaction.update(cartDocRef, {
+        //     "QUANTITY": currentQty + 1,
+        //     "UPDATE_AT": FieldValue.serverTimestamp(),
+        //   });
+        // } else {
+          transaction.set(cartDocRef, {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": productName,
+            "PRODUCT_IMAGE": productImage,
+            "PRICE": price,
+            "OFFER_PRICE": offerPrice,
+            "OFFER_PERCENTAGE": offerPercentage,
+            "QUANTITY": 1,
+            "CUSTOMER_ID": customerId,
+            "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+          });
+        // }
+      });
+
+      debugPrint("Item added to cart successfully");
+    } catch (e, stack) {
+      debugPrint("Add to cart error: $e");
+      debugPrint(stack.toString());
+    }
+    addToCartLoader = false;
+    notifyListeners();
+  }
+
 
 
 

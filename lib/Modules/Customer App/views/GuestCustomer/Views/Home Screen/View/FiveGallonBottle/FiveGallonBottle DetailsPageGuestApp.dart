@@ -11,10 +11,13 @@ import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Login Screen/registrationScreen.dart';
+import '../../../../../SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../AddToCart/AddToCartGuestApp.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
 import 'CustomFiveGallonCarousalGuestApp.dart';
 import 'FiveGallonDownListGuestApp.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
   const FiveGallonBottleDetailsPageGuestApp({super.key});
@@ -225,27 +228,33 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
                   children: [
                     // Go to Cart Container
                     Consumer<CustomerProvider>(
-                        builder: (context,custPro,_) {
+                        builder: (context1,custPro,_) {
                         return Expanded(
                           child: InkWell(
-                            onTap: () {
-                              // Show the dialog with the GIF
-                              // showDialog(
-                              //   context: context,
-                              //   barrierDismissible: false,
-                              //   builder: (_) {
-                              //     return Center(
-                              //       child:
-                              //           Image.asset("assets/gif/cartLoading.gif"),
-                              //     );
-                              //   },
-                              // );
-                              custPro.getAllRegions();
-                              callNext(RegistrationscreenForCA(), context);
+                            onTap: () async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? custId =  prefs.getString("customerId");
 
-                              Future.delayed(Duration(seconds: 3), () {
-                                Navigator.of(context).pop();
-                              });
+                              if (custId == null || custId.isEmpty) {
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(), context);
+                              }
+                              else{
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) {
+                                    return Center(
+                                      child:
+                                      Image.asset("assets/gif/cartLoading.gif"),
+                                    );
+                                  },
+                                );
+
+                                Future.delayed(Duration(seconds: 3), () {
+                                  Navigator.of(context).pop();
+                                });
+                              }
                             },
                             child: Container(
                               height: height / 18,
@@ -283,13 +292,20 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
                     // Buy Now Container
                     sizedBoxWT16,
                     Consumer<CustomerProvider>(
-                        builder: (context,custPro,_) {
+                        builder: (context1,custPro,_) {
                         return Expanded(
                           child: InkWell(
-                            onTap: () {
+                            onTap: () async {
                               // callNext(PaymentpageGuestApp(), context);
-                              custPro.getAllRegions();
-                              callNext(RegistrationscreenForCA(), context);
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? custId =  prefs.getString("customerId");
+                              if (custId == null || custId.isEmpty) {
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(), context);
+                              }
+                              else{
+                                callNext(PaymentPageSubApp(), context);
+                              }
                             },
                             child: Container(
                               height: height / 18,
@@ -325,87 +341,87 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
   }
 }
 
-class CustomCarousel extends StatefulWidget {
-  const CustomCarousel({Key? key}) : super(key: key);
-
-  @override
-  State<CustomCarousel> createState() => _CustomCarouselState();
-}
-
-class _CustomCarouselState extends State<CustomCarousel> {
-  int _currentIndex = 0;
-  final List<String> images = [
-    'assets/images/1_5ltr[1] (1).png',
-    'assets/images/1_5ltr[1] (1).png',
-    'assets/images/1_5ltr[1] (1).png',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    double width = MediaQuery.of(context).size.width;
-    double height = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        CarouselSlider(
-          options: CarouselOptions(
-            height: height / 3,
-            viewportFraction: 1.0,
-            autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 3),
-            autoPlayAnimationDuration: const Duration(milliseconds: 800),
-            autoPlayCurve: Curves.fastOutSlowIn,
-            onPageChanged: (index, reason) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-          ),
-          items: images.map((image) {
-            return Builder(
-              builder: (BuildContext context) {
-                return Container(
-                  width: MediaQuery.of(context).size.width,
-                  margin: const EdgeInsets.symmetric(horizontal: 5.0),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      // color: const Color(0xFFE6F4F7),
-                      color: Colors.transparent),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        image,
-                        fit: BoxFit.fill,
-                        scale: 2,
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 10),
-        // Updated carousel indicators
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: images.asMap().entries.map((entry) {
-            final bool isSelected = _currentIndex == entry.key;
-            return Container(
-              width: 8.0,
-              height: 8.0,
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4.0),
-                color:
-                    isSelected ? const Color(0xFF2F3897) : Colors.grey.shade300,
-              ),
-              // duration: const Duration(milliseconds: 300), // Smooth transition
-              // curve: Curves.easeInOut,
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-}
+// class CustomCarousel extends StatefulWidget {
+//   const CustomCarousel({Key? key}) : super(key: key);
+//
+//   @override
+//   State<CustomCarousel> createState() => _CustomCarouselState();
+// }
+//
+// class _CustomCarouselState extends State<CustomCarousel> {
+//   int _currentIndex = 0;
+//   final List<String> images = [
+//     'assets/images/1_5ltr[1] (1).png',
+//     'assets/images/1_5ltr[1] (1).png',
+//     'assets/images/1_5ltr[1] (1).png',
+//   ];
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     double width = MediaQuery.of(context).size.width;
+//     double height = MediaQuery.of(context).size.height;
+//     return Column(
+//       children: [
+//         CarouselSlider(
+//           options: CarouselOptions(
+//             height: height / 3,
+//             viewportFraction: 1.0,
+//             autoPlay: true,
+//             autoPlayInterval: const Duration(seconds: 3),
+//             autoPlayAnimationDuration: const Duration(milliseconds: 800),
+//             autoPlayCurve: Curves.fastOutSlowIn,
+//             onPageChanged: (index, reason) {
+//               setState(() {
+//                 _currentIndex = index;
+//               });
+//             },
+//           ),
+//           items: images.map((image) {
+//             return Builder(
+//               builder: (BuildContext context) {
+//                 return Container(
+//                   width: MediaQuery.of(context).size.width,
+//                   margin: const EdgeInsets.symmetric(horizontal: 5.0),
+//                   decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(22),
+//                       // color: const Color(0xFFE6F4F7),
+//                       color: Colors.transparent),
+//                   child: Row(
+//                     mainAxisAlignment: MainAxisAlignment.center,
+//                     children: [
+//                       Image.asset(
+//                         image,
+//                         fit: BoxFit.fill,
+//                         scale: 2,
+//                       ),
+//                     ],
+//                   ),
+//                 );
+//               },
+//             );
+//           }).toList(),
+//         ),
+//         const SizedBox(height: 10),
+//         // Updated carousel indicators
+//         Row(
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           children: images.asMap().entries.map((entry) {
+//             final bool isSelected = _currentIndex == entry.key;
+//             return Container(
+//               width: 8.0,
+//               height: 8.0,
+//               margin: const EdgeInsets.symmetric(horizontal: 4.0),
+//               decoration: BoxDecoration(
+//                 borderRadius: BorderRadius.circular(4.0),
+//                 color:
+//                     isSelected ? const Color(0xFF2F3897) : Colors.grey.shade300,
+//               ),
+//               // duration: const Duration(milliseconds: 300), // Smooth transition
+//               // curve: Curves.easeInOut,
+//             );
+//           }).toList(),
+//         ),
+//       ],
+//     );
+//   }
+// }

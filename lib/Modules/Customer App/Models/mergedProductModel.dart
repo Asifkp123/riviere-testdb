@@ -12,6 +12,7 @@ class MergedProductModel {
   double offerPercentage;
   String region;
   String? returnProductId;
+  String productDescription;
 
   MergedProductModel(
       this.productId,
@@ -26,5 +27,6 @@ class MergedProductModel {
       this.offerPercentage,
       this.region,
       this.returnProductId,
+      this.productDescription,
       );
 }
