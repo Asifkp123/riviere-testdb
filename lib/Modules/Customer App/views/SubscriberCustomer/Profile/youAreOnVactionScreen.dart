@@ -265,7 +265,7 @@ void showLocationWithDrawalAlert(
               Expanded(
                 child: TextButton(
                   onPressed: () {
-                    callNext(ProfilescreenSubscriber(customerId: customerId,), context);
+                    callNext(ProfilescreenSubscriber(customerId: '',), context);
                     // callNext(MarkVacationScreen(), context);
                   },
                   child: Container(

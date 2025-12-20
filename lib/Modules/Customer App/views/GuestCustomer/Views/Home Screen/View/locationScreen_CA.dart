@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
+import '../../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 
 
@@ -140,7 +141,7 @@ class LocationScreenCa extends StatelessWidget {
                              custPro.fetchBanners();
                              custPro.fetchCoupons();
                              custPro.fetchPetBottlesAndAccessories("Al Barsha");
-                              callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                              callNext(BottomNavigationBarForSubscriberCustomer(customerId: '',), context);
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

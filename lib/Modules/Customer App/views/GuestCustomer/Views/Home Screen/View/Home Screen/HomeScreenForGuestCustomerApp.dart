@@ -707,8 +707,10 @@ void callFunctionsForGrid(int index, CustomerProvider custPro, BuildContext cont
     case 1:
       break;
     case 2:
+      custPro.fetchAccessories("Al Barsha");
       break;
     case 3:
+      custPro.fetchPetBottles("Al Barsha");
       break;
     default:
       custPro.fetchCoupons();
