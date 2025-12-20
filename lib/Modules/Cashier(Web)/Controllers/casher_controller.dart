@@ -2617,52 +2617,32 @@ class CashierProvider with ChangeNotifier {
   List<CreditSettlementModel> filteredSettlements = [];
 
   void filterSettlements() {
+    final searchText = creditSearchController.text.toLowerCase().trim();
 
-    // if (creditSearchController.text.isEmpty && filterStartDate == null) {
-    //   filteredSettlements = List.from(creditSettlements);
-    //   calculateTotals();
-    //   notifyListeners();
-    //   return;
-    // }
+    filteredSettlements = creditSettlements.where((e) {
+      final name = e.addedByName?.toLowerCase() ?? '';
+      final routeNo = e.salesmanRoute ?? '';
+      final date = e.addedByDate; // adjust field name if different
 
-    if (creditSearchController.text.isEmpty &&
-        filterStartDate == null &&
-        filterEndDate == null &&
-        (selectedRouteNo == "Select Route" || selectedRouteNo.isEmpty)) {
-      filteredSettlements = List.from(creditSettlements);
-      calculateTotals();
-      notifyListeners();
-      return;
-    }
+      // Staff name filter
+      final matchesName =
+          searchText.isEmpty || name.contains(searchText);
 
-    filteredSettlements = creditSettlements.where((settlement) {
-      bool matchesSearch = true;
-      bool matchesDate = true;
-      bool matchRoute = true;
-
-      // Search by name, route, or employee ID
-      if (creditSearchController.text.isNotEmpty) {
-        String searchTerm = creditSearchController.text.toLowerCase();
-        matchesSearch =
-            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
-                settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
-                settlement.employeeId.toLowerCase().contains(searchTerm);
-      }
+      // Route filter
+      final matchesRoute =
+          selectedRouteNo == "Select Route" ||
+              selectedRouteNo.isEmpty ||
+              routeNo == selectedRouteNo;
 
       // Date filter
-      if (filterStartDate != null && filterEndDate != null) {
-        matchesDate = settlement.settlementDate.isAfter(filterStartDate!) &&
-            settlement.settlementDate
-                .isBefore(filterEndDate!.add(Duration(days: 1)));
-      }
-      if (selectedRouteNo.isNotEmpty && selectedRouteNo != "Select Route") {
-        matchRoute = settlement.salesmanRoute.contains(selectedRouteNo);
-      }
+      final matchesDate =
+          (filterStartDate == null || date.isAfter(filterStartDate!)) &&
+              (filterEndDate == null || date.isBefore(filterEndDate!));
 
-      return matchesSearch && matchesDate && matchRoute;
+      return matchesName && matchesRoute && matchesDate;
     }).toList();
 
-    calculateTotals(); // Add this line after filtering
+    calculateTotals();
     notifyListeners();
   }
 

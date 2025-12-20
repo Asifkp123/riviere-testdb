@@ -372,13 +372,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+
+      QuerySnapshot snapshot4 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other",
+        "LostAdjustment",
+      ])
+          .where("ADDED_BY", isEqualTo: "Sales Executive")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
         ...snapshot2.docs,
-        ...snapshot3.docs
+        ...snapshot3.docs,
+        ...snapshot4.docs
       ];
 
       for (var doc in allDocs) {
@@ -587,12 +608,32 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+
+      QuerySnapshot snapshot3 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other"
+      ])
+          .where("ADDED_BY", isEqualTo: "Sales Executive")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
-        ...snapshot2.docs
+        ...snapshot2.docs,
+        ...snapshot3.docs
       ];
 
       for (var doc in allDocs) {

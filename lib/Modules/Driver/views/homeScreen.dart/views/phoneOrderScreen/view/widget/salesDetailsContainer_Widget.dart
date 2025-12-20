@@ -424,11 +424,14 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                   color: const Color.fromARGB(125, 244, 244, 245),
                                 ),
                                 child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                                   children: [
                                     Image.asset(
                                       "assets/icons/tax.png",
                                       scale:33,
+                                      color: blue3F9D,
                                     ),
+
                                     const SizedBox(
                                       width: 2,
                                     ),
@@ -438,8 +441,9 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                           : customerData.customerTaxCategory == "INCLUDING"
                                           ? "INC VAT"
                                           : "",
-                                      fontSize: font14,
-                                      fontweight: wt500,
+                                      fontSize: font10,
+                                      color: blue3F9D,
+
                                     ),
 
                                   ],
