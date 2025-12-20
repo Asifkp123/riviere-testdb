@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
 import '../AddToCart/addToCartSubApp.dart';
 import '../Cart/CartPageSubApp.dart';
 import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
@@ -12,10 +13,8 @@ import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
 
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
-  String userId;
-  String userName;
-
-  BottomNavigationBarForSubscriberCustomer({super.key,required this.userId,required this.userName});
+  String customerId;
+  BottomNavigationBarForSubscriberCustomer({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +28,10 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.subscriberCurrentIndex,
             children: [
-              HomeScreenForSubscriberApp(),
-              CouponPageSubscriberApp(),
+              HomeScreenForSubscriberApp(customerId: customerId,),
+              CouponPageGuestApp(),
               addToCartSubApp(),
-              ProfilescreenSubscriber(customerId: userId,),
+              ProfilescreenSubscriber(customerId: customerId,),
             ],
           ),
 

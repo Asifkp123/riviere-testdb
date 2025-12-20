@@ -15,10 +15,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
 import '../PreviousComplaints/PreviousComplaintPage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ServiceRequestForCustomer extends StatelessWidget {
-  String customerId;
-   ServiceRequestForCustomer({super.key,required this.customerId});
+   ServiceRequestForCustomer({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -132,8 +132,10 @@ class ServiceRequestForCustomer extends StatelessWidget {
                         ),
                         sizedBoxHT16,
                         InkWell(
-                          onTap: () {
-                            showBottomSheet(context, 'ServiceRequest', customerId,serviceProvider);
+                          onTap: () async {
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                           String? custId =  prefs.getString("customerId");
+                            showBottomSheet(context, 'ServiceRequest', custId!,serviceProvider);
                           },
                           child: Container(
                             height: height / 7,
@@ -233,8 +235,10 @@ class ServiceRequestForCustomer extends StatelessWidget {
               : RoundedBlueButton(
             width: MediaQuery.of(context).size.width / 2.1,
             text: "Submit",
-            onPressed: () {
-              serviceProvider.addServiceRequest(context,customerId);
+            onPressed: () async {
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              String? custId =  prefs.getString("customerId");
+              serviceProvider.addServiceRequest(context,custId!);
             },
           ),)
               ],

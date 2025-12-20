@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
+import '../../Login Screen/registrationScreen.dart';
 import '../Home/views/HomeScreen/AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class addToCartSubApp extends StatelessWidget {
   const addToCartSubApp({super.key});
@@ -92,30 +96,42 @@ class addToCartSubApp extends StatelessWidget {
                     ),
                     SizedBox(height: 30),
                     // Add Products button
-                    Container(
-                      width: width * 0.5,
-                      height: 45,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          callNext(AccessoriesPageSubApp(), context);
-                          // Add your navigation logic here
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue[900],
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(22),
+                    Consumer<CustomerProvider>(
+                      builder: (context,custPro,_) {
+                        return Container(
+                          width: width * 0.5,
+                          height: 45,
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? custId =  prefs.getString("customerId");
+                              if (custId == null || custId.isEmpty) {
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(), context);
+                              }
+                              else{
+                                callNext(AccessoriesPageSubApp(), context);
+                              }
+
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue[900],
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: Text(
+                              'Add Products',
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 26,
+                                fontWeight: wt500,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          'Add Products',
-                          style: GoogleFonts.poppins(
-                            fontSize: width / 26,
-                            fontWeight: wt500,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                        );
+                      }
                     ),
                   ],
                 ),

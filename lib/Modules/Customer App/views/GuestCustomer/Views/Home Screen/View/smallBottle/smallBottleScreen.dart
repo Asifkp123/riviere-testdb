@@ -15,8 +15,10 @@ import '../../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart'
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../Login Screen/registrationScreen.dart';
+import '../../../../../SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 class SmallBottleScreen extends StatelessWidget {
@@ -170,10 +172,16 @@ class SmallBottleScreen extends StatelessWidget {
                                             fontweight: wt700,
                                             fontSize: font14,
                                             textColor: yellowFF00,
-                                            onPressed: (){
-                                          // callNext(PaymentpageGuestApp(), context);
-                                              custPro.getAllRegions();
-                                              callNext(RegistrationscreenForCA(), context);
+                                            onPressed: () async {
+                                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                                              String? custId =  prefs.getString("customerId");
+                                              if (custId == null || custId.isEmpty) {
+                                                custPro.getAllRegions();
+                                                callNext(RegistrationscreenForCA(), context);
+                                              }
+                                              else{
+                                                callNext(PaymentPageSubApp(), context);
+                                              }
                                             }
                                         );
                                       }

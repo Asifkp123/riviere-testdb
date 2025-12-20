@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
 import 'package:flutter/material.dart' as MaterialColors;
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../updateScreen.dart';
 import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
@@ -30,6 +32,7 @@ import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 
+
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
   FirebaseAuth auth = FirebaseAuth.instance;
@@ -37,11 +40,63 @@ class LoginProvider extends ChangeNotifier {
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
 LoginProvider(){
+  lockApp();
+  getPackageName();
+  getAppVersion();
   fixedOtpChecking();
-  firbaseOtpHeader();
+  // firbaseOtpHeader();
 }
 
+  void lockApp() {
+    mRootReference.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app version");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
 
+
+
+  String? appVersion;
+  String currentVersion='';
+  String buildNumber="";
+  Future<void> getAppVersion() async {
+    PackageInfo.fromPlatform().then((value) {
+      currentVersion=value.version;
+      buildNumber = value.buildNumber;
+      appVersion=buildNumber;
+      print(appVersion.toString()+"edfesappversion");
+
+      notifyListeners();
+    });
+
+  }
+
+  String? packageName;
+
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("${packageName}  packagenameee");
+
+  }
 
   int number = 25;
 
@@ -984,7 +1039,6 @@ LoginProvider(){
   // }
 
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-    print("userAuthorized called with phone: $phoneNumber");
 
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
@@ -1000,40 +1054,35 @@ LoginProvider(){
         final SharedPreferences pref = await SharedPreferences.getInstance();
         await pref.setString("CUSTOMER_PHONE", phoneNumber);
 
-        print("Phone saved in SharedPreferences: $phoneNumber");
 
         for (var element in querySnapshot.docs) {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
           Map<String, dynamic> map = element.data();
           String name = map['CUSTOMER_NAME'] ?? '';
           String id = element.id;
+          String custId = map['CUSTOMER_ID'] ?? '';
           String phone = map['CUSTOMER_PHONE'] ?? '';
           String type = map['LOGIN_USER_TYPE'] ?? '';
-
-          print("User details - ID: $id, Name: $name, Phone: $phone, Type: $type");
+          prefs.setString('customerId', custId);
+          prefs.setString('customerPhone', phoneNumber);
+          prefs.setString('customerName', name);
 
           if (!kIsWeb) {
             final provider = Provider.of<AuthProviderForSE>(context, listen: false);
 
-            // Check the package name if necessary
-            // if (provider.packageName == "com.spine.pest_control") {
-
-            // Save phone in SharedPreferences again (redundant but kept from original code)
             await pref.setString("CUSTOMER_PHONE", phone);
 
             if (type == "CUSTOMER") {
               CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
                  custPro.fetchCustDetails(id);
-              // Fetch necessary data for the customer
-              // mainPro.getProductsAll(id);
-              // mainPro.getCategories(id);
-              // mainPro.setLastSaleNumber();
-              // mainPro.getSavedBillList(id);
-
-              // Navigate to the bottom navigation bar for customers
+              await custPro.getCurrentLocationDetails();
+              custPro.fetchBanners();
+              custPro.fetchCoupons();
+              custPro.fetchPetBottlesAndAccessories("Al Barsha");
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) =>
-                    BottomNavigationBarForSubscriberCustomer(userId: id, userName: name),
+                    BottomNavigationBarForSubscriberCustomer(customerId: custId,),
                 ),
                     (route) => false,
               );
