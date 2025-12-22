@@ -1057,7 +1057,7 @@ LoginProvider(){
 
         for (var element in querySnapshot.docs) {
           SharedPreferences prefs = await SharedPreferences.getInstance();
-          Map<String, dynamic> map = element.data();
+          Map<String, dynamic> map = element.data ();
           String name = map['CUSTOMER_NAME'] ?? '';
           String id = element.id;
           String custId = map['CUSTOMER_ID'] ?? '';
