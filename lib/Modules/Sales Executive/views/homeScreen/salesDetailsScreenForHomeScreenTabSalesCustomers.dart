@@ -156,7 +156,43 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                             fontSize: font10,
                                             color: blue3F9D,
                                           ),
-                                        )
+                                        ),
+
+                                        widget.customerData.customerTaxCategory!.isNotEmpty?
+                                        Container(
+                                          margin: const EdgeInsets.only(left: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 5, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: const Color.fromARGB(125, 244, 244, 245),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/tax.png",
+                                                scale:33,
+                                                color: blue3F9D,
+                                              ),
+
+                                              const SizedBox(
+                                                width: 2,
+                                              ),
+                                              Text_Widget(
+                                                text: widget.customerData.customerTaxCategory == "EXCLUDING"
+                                                    ? "EXCL VAT"
+                                                    : widget.customerData.customerTaxCategory == "INCLUDING"
+                                                    ? "INC VAT"
+                                                    : "",
+                                                fontSize: font10,
+                                                color: blue3F9D,
+
+                                              ),
+
+                                            ],
+                                          ),
+                                        ):const SizedBox.shrink(),
                                       ],
                                     ),
                                   ),
@@ -1351,25 +1387,25 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                 );
                               }
                           ),
-                          if(widget.customerData.approvedFocBottles>0)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
-                                    fontSize: font14,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    "0.0 AED",
-                                    // "${provider.waterPrice*(deposit+facility)} AED",
-                                    fontSize: font14,
-                                  ),
-                                ],
-                              ),
-                            ),
+                          // if(widget.customerData.approvedFocBottles>0)
+                          //   Padding(
+                          //     padding: const EdgeInsets.only(bottom: 4),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //       children: [
+                          //         Text_Widget(
+                          //           text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
+                          //           fontSize: font14,
+                          //         ),
+                          //         Text_Widget(
+                          //           text:
+                          //           "0.0 AED",
+                          //           // "${provider.waterPrice*(deposit+facility)} AED",
+                          //           fontSize: font14,
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),
                           sizedBoxHT3,
                           ListView.builder(
                               shrinkWrap: true,

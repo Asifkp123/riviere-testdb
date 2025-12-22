@@ -114,6 +114,8 @@ import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/LoginScreen/loginScreenForGM.dart';
+import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
@@ -541,22 +543,23 @@ class MyApp extends StatelessWidget {
             //Driver
             //
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home: const SplashScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home:SplashScreenForBranchManager(),
+              home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
@@ -578,7 +581,7 @@ class MyApp extends StatelessWidget {
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
           );
         });
   }

@@ -1943,6 +1943,7 @@ selectedRouteForVacationCustomer(String route){
 
   void resetAndFetchPendingTaskProvider() {
     print("cliked............");
+
     resetPendingFilters();
     fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
@@ -2569,7 +2570,7 @@ selectedRouteForVacationCustomer(String route){
     selectedsettlementdate = date;
     notifyListeners();
   }
-  void setSettlementFromDate(String date) {
+  Future<void> setSettlementFromDate(String date) async {
     settlementFromDate = date;
     notifyListeners();
   }void setSettlementToDate(String date) {

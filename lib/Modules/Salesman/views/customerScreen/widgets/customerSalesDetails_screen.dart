@@ -1739,28 +1739,28 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           },
                         ),
 
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context3,provider,child) {
-                              return provider.approvedFocBottles>0?
-                                Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'FOC Bottle (${provider.approvedFocBottles})',
-                                      fontSize: font14,
-                                    ),
-                                    Text_Widget(
-                                      text:
-                                      "0.0 AED",
-                                      fontSize: font14,
-                                    ),
-                                  ],
-                                ),
-                              ):const SizedBox.shrink();
-                            }
-                          ),
+                          // Consumer<SalesExecutiveProvider>(
+                          //     builder: (context3,provider,child) {
+                          //     return provider.approvedFocBottles>0?
+                          //       Padding(
+                          //       padding: const EdgeInsets.only(bottom: 4),
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //         children: [
+                          //           Text_Widget(
+                          //             text: 'FOC Bottle (${provider.approvedFocBottles})',
+                          //             fontSize: font14,
+                          //           ),
+                          //           Text_Widget(
+                          //             text:
+                          //             "0.0 AED",
+                          //             fontSize: font14,
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ):const SizedBox.shrink();
+                          //   }
+                          // ),
                         Consumer<SalesExecutiveProvider>(
                             builder: (context3,provider,child) {
                               return ListView.builder(

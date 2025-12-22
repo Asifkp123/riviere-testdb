@@ -10518,30 +10518,107 @@ print("waterPrice124");
       List<String> selectedComplaints,
       String bottleType,
       int bottleCount,
+      String mainSubIssue,
       String complaintDetails,
-      {Map<String, dynamic>? additionalData})
+      String fiveGallonId,
+      {Map<String, dynamic>? additionalData, CustomerDetailsModel? customerDataSalesMan})
   async {
+    try {
+      print("addCustomerComplaint");
+      print("hrer1111111");
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    print("complaintIdSale created: $complaintIdSale");
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userIdSalesMn = prefs.getString('userId');
+    String? region = prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+    String? jobRole = prefs.getString('job_role');
+    String? section = prefs.getString('section');
+
+    // Convert selectedComplaints List to String (use first element for comparison)
+    String selectedComplaintsStr = selectedComplaints.isNotEmpty ? selectedComplaints.first : '';
 
     // Create the complaint data map
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
-      "BOTTLE_TYPE": bottleType,
-      "BOTTLE_COUNT": bottleCount,
+      "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaintsStr == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaintsStr != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaintsStr != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
-      "ADDED_BY": userId
+      "ADDED_BY": userId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
     };
 
     // Add any additional data if provided
     if (additionalData != null) {
       complaintData.addAll(additionalData);
     }
+    Map<String, dynamic> complaintDataSalesMan = {
+      "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS":"Pending",
+      "ADDED_BY_ID": userIdSalesMn,
+      "ADDED_BY": jobRole,
+      "REGION_ID": regionId,
+      "CALL_TYPE": selectedComplaintsStr,
+      "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaintsStr == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaintsStr != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaintsStr != 'Replacement'?mainSubIssue:'',
+      "COMPLAINT_DETAILS": complaintDetails,
+      "CALL_TYPE_STATUS": "PENDING",
+      "ADDED_DATE": DateTime.now(),
+      "CREATED_AT": DateTime.now(),
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
+
+
+      if (customerDataSalesMan != null) ...{
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+
+
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARKS': customerDataSalesMan.remarks,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
+      },
+    };
+
 
     // For specific complaint types, include the appropriate issues lists
     if (bottleType == 'Water Quality') {
@@ -10567,16 +10644,259 @@ print("waterPrice124");
           additionalData?['bottleDispenserIssue'] ?? [];
     }
 
-    DocumentSnapshot customerDoc =
-        await db.collection("CUSTOMERS").doc(userId).get();
+    // Try to get customer data from customerDataSalesMan first, otherwise fetch from Firestore
+    Map<String, dynamic> customerData;
+    
+    if (customerDataSalesMan != null) {
+      print("Using customerDataSalesMan for customer data");
+      customerData = {
+        'BUILDING_NAME': customerDataSalesMan.buildingName ?? '',
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber ?? '',
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification ?? '',
+        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? '',
+        'FLOOR': customerDataSalesMan.floor ?? '',
+        'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers ?? [],
+        'REGION': customerDataSalesMan.region ?? '',
+        'REGION_ID': customerDataSalesMan.regionId ?? '',
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber ?? '',
+        'ROUTE_NUMBER': customerDataSalesMan.route ?? '',
+        'LOCATION': customerDataSalesMan.location ?? '',
+        'MAIN_ROAD': customerDataSalesMan.mainRoad ?? '',
+        'STREET_NAME': customerDataSalesMan.streetName ?? '',
+        'LAND_MARK': customerDataSalesMan.landMark ?? '',
+        'EMAIL_ID': customerDataSalesMan.email ?? '',
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber ?? customerDataSalesMan.customerPhone ?? '',
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice ?? 0.0,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus ?? '',
+        'DND_STATUS': customerDataSalesMan.dndStatus ?? '',
+        'LATITUDE': customerDataSalesMan.latitude ?? 0.0,
+        'LONGITUDE': customerDataSalesMan.longitude ?? 0.0,
+        'SECTION': customerDataSalesMan.section ?? '',
+        'REMARKS': customerDataSalesMan.remarks ?? '',
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption ?? '',
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor ?? '',
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer ?? '',
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer ?? '',
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles ?? 0,
+      };
+      print("Customer data prepared from customerDataSalesMan");
+    } else {
+      print("Fetching customer document for userId: $userId");
+      DocumentSnapshot? customerDoc;
+      try {
+        customerDoc = await db.collection("CUSTOMERS").doc(userId).get().timeout(
+          const Duration(seconds: 5),
+        );
+        print("Customer document fetched, exists: ${customerDoc.exists}");
+      } on TimeoutException {
+        print("Timeout: Failed to fetch customer document, using default values");
+        customerDoc = null;
+      } catch (e) {
+        print("Error fetching customer document: $e");
+        customerDoc = null;
+      }
 
-    if (!customerDoc.exists) {}
+      if (customerDoc == null || !customerDoc.exists) {
+        print("Customer document not available, using default values");
+        customerData = {
+          'BUILDING_NAME': '',
+          'BUILDING_NUMBER': '',
+          'CUSTOMER_CATEGORY': '',
+          'DELIVERY_DAY': '',
+          'FLOOR': '',
+          'CUSTOMER_NAME': userName,
+          'CUSTOMER_PHONE': '',
+          'CUSTOMER_PHONE_NUMBERS': [],
+          'REGION': '',
+          'REGION_ID': '',
+          'ROOM_NUMBER': '',
+          'ROUTE_NUMBER': '',
+          'LOCATION': '',
+          'MAIN_ROAD': '',
+          'STREET_NAME': '',
+          'LAND_MARK': '',
+          'EMAIL_ID': '',
+          'CUSTOMER_WHATSAP': '',
+          'CUSTOMER_PRICE': 0.0,
+          'CUSTOMER_STATUS': '',
+          'DND_STATUS': '',
+          'LATITUDE': 0.0,
+          'LONGITUDE': 0.0,
+          'SECTION': '',
+          'REMARKS': '',
+          'WEEKLY_CONSUMPTION': '',
+          'CUSTOMER_BACHELOR': '',
+          'CREDIT_CUSTOMER': '',
+          'APPROVED_CREDIT_CUSTOMER': '',
+          'DSR_BOTTLES': 0,
+        };
+      } else {
+        Map<String, dynamic>? customerDataMap = customerDoc.data() as Map<String, dynamic>?;
+        if (customerDataMap == null) {
+          print("Customer document data is null, using default values");
+          customerData = {
+            'BUILDING_NAME': '',
+            'BUILDING_NUMBER': '',
+            'CUSTOMER_CATEGORY': '',
+            'DELIVERY_DAY': '',
+            'FLOOR': '',
+            'CUSTOMER_NAME': userName,
+            'CUSTOMER_PHONE': '',
+            'CUSTOMER_PHONE_NUMBERS': [],
+            'REGION': '',
+            'REGION_ID': '',
+            'ROOM_NUMBER': '',
+            'ROUTE_NUMBER': '',
+            'LOCATION': '',
+            'MAIN_ROAD': '',
+            'STREET_NAME': '',
+            'LAND_MARK': '',
+            'EMAIL_ID': '',
+            'CUSTOMER_WHATSAP': '',
+            'CUSTOMER_PRICE': 0.0,
+            'CUSTOMER_STATUS': '',
+            'DND_STATUS': '',
+            'LATITUDE': 0.0,
+            'LONGITUDE': 0.0,
+            'SECTION': '',
+            'REMARKS': '',
+            'WEEKLY_CONSUMPTION': '',
+            'CUSTOMER_BACHELOR': '',
+            'CREDIT_CUSTOMER': '',
+            'APPROVED_CREDIT_CUSTOMER': '',
+            'DSR_BOTTLES': 0,
+          };
+        } else {
+          customerData = customerDataMap;
+          // Handle field name variations (LANDMARK vs LAND_MARK, MAIN_RODE vs MAIN_ROAD)
+          if (customerData['LAND_MARK'] == null && customerData['LANDMARK'] != null) {
+            customerData['LAND_MARK'] = customerData['LANDMARK'];
+          }
+          if (customerData['MAIN_ROAD'] == null && customerData['MAIN_RODE'] != null) {
+            customerData['MAIN_ROAD'] = customerData['MAIN_RODE'];
+          }
+          if (customerData['ROUTE_NUMBER'] == null && customerData['ROUTE'] != null) {
+            customerData['ROUTE_NUMBER'] = customerData['ROUTE'];
+          }
+          if (customerData['CUSTOMER_WHATSAP'] == null && customerData['WHATSAPP_NUMBER'] != null) {
+            customerData['CUSTOMER_WHATSAP'] = customerData['WHATSAPP_NUMBER'] is List 
+                ? (customerData['WHATSAPP_NUMBER'] as List).isNotEmpty 
+                    ? customerData['WHATSAPP_NUMBER'][0] 
+                    : '' 
+                : customerData['WHATSAPP_NUMBER'];
+          }
+          if (customerData['EMAIL_ID'] == null && customerData['EMAIL'] != null) {
+            customerData['EMAIL_ID'] = customerData['EMAIL'];
+          }
+          print("Customer data fetched successfully from Firestore");
+        }
+      }
+    }
 
-    Map<String, dynamic> customerData =
-        customerDoc.data() as Map<String, dynamic>;
+    // If customerDataSalesMan was null, populate location fields in complaintDataSalesMan from fetched customerData
+    // Also ensure all fields are populated even if customerDataSalesMan was provided (in case some fields were missing)
+    if (customerDataSalesMan == null || 
+        complaintDataSalesMan['LOCATION'] == null || 
+        complaintDataSalesMan['LOCATION'] == '' ||
+        complaintDataSalesMan['MAIN_ROAD'] == null || 
+        complaintDataSalesMan['MAIN_ROAD'] == '' ||
+        complaintDataSalesMan['STREET_NAME'] == null || 
+        complaintDataSalesMan['STREET_NAME'] == '') {
+      
+      // Populate from customerData if not already set or if customerDataSalesMan was null
+      if (complaintDataSalesMan['CUSTOMER_PHONE'] == null || complaintDataSalesMan['CUSTOMER_PHONE'] == '') {
+        complaintDataSalesMan['CUSTOMER_PHONE'] = customerData['CUSTOMER_PHONE'] ?? '';
+      }
+      if (complaintDataSalesMan['CUSTOMER_NAME'] == null || complaintDataSalesMan['CUSTOMER_NAME'] == '') {
+        complaintDataSalesMan['CUSTOMER_NAME'] = customerData['CUSTOMER_NAME'] ?? userName;
+      }
+      if (complaintDataSalesMan['CUSTOMER_ID'] == null || complaintDataSalesMan['CUSTOMER_ID'] == '') {
+        complaintDataSalesMan['CUSTOMER_ID'] = userId;
+      }
+      if (complaintDataSalesMan['BUILDING_NAME'] == null || complaintDataSalesMan['BUILDING_NAME'] == '') {
+        complaintDataSalesMan['BUILDING_NAME'] = customerData['BUILDING_NAME'] ?? '';
+      }
+      if (complaintDataSalesMan['BUILDING_NUMBER'] == null || complaintDataSalesMan['BUILDING_NUMBER'] == '') {
+        complaintDataSalesMan['BUILDING_NUMBER'] = customerData['BUILDING_NUMBER'] ?? '';
+      }
+      if (complaintDataSalesMan['LOCATION'] == null || complaintDataSalesMan['LOCATION'] == '') {
+        complaintDataSalesMan['LOCATION'] = customerData['LOCATION'] ?? '';
+      }
+      if (complaintDataSalesMan['REGION'] == null || complaintDataSalesMan['REGION'] == '') {
+        complaintDataSalesMan['REGION'] = customerData['REGION'] ?? '';
+      }
+      if (complaintDataSalesMan['ROUTE_NUMBER'] == null || complaintDataSalesMan['ROUTE_NUMBER'] == '') {
+        complaintDataSalesMan['ROUTE_NUMBER'] = customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
+      }
+      if (complaintDataSalesMan['ROOM_NUMBER'] == null || complaintDataSalesMan['ROOM_NUMBER'] == '') {
+        complaintDataSalesMan['ROOM_NUMBER'] = customerData['ROOM_NUMBER'] ?? '';
+      }
+      if (complaintDataSalesMan['MAIN_ROAD'] == null || complaintDataSalesMan['MAIN_ROAD'] == '') {
+        complaintDataSalesMan['MAIN_ROAD'] = customerData['MAIN_ROAD'] ?? customerData['MAIN_RODE'] ?? '';
+      }
+      if (complaintDataSalesMan['LAND_MARK'] == null || complaintDataSalesMan['LAND_MARK'] == '') {
+        complaintDataSalesMan['LAND_MARK'] = customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '';
+      }
+      if (complaintDataSalesMan['EMAIL_ID'] == null || complaintDataSalesMan['EMAIL_ID'] == '') {
+        complaintDataSalesMan['EMAIL_ID'] = customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '';
+      }
+      if (complaintDataSalesMan['STREET_NAME'] == null || complaintDataSalesMan['STREET_NAME'] == '') {
+        complaintDataSalesMan['STREET_NAME'] = customerData['STREET_NAME'] ?? '';
+      }
+      if (complaintDataSalesMan['CUSTOMER_WHATSAP'] == null || complaintDataSalesMan['CUSTOMER_WHATSAP'] == '') {
+        var whatsapp = customerData['CUSTOMER_WHATSAP'] ?? customerData['WHATSAPP_NUMBER'];
+        if (whatsapp is List && whatsapp.isNotEmpty) {
+          whatsapp = whatsapp[0];
+        }
+        complaintDataSalesMan['CUSTOMER_WHATSAP'] = whatsapp ?? customerData['CUSTOMER_PHONE'] ?? '';
+      }
+      if (complaintDataSalesMan['CUSTOMER_PRICE'] == null || complaintDataSalesMan['CUSTOMER_PRICE'] == 0.0) {
+        complaintDataSalesMan['CUSTOMER_PRICE'] = customerData['CUSTOMER_PRICE'] ?? customerData['BOTTLE_PRICE'] ?? 0.0;
+      }
+      if (complaintDataSalesMan['CUSTOMER_STATUS'] == null || complaintDataSalesMan['CUSTOMER_STATUS'] == '') {
+        complaintDataSalesMan['CUSTOMER_STATUS'] = customerData['CUSTOMER_STATUS'] ?? '';
+      }
+      if (complaintDataSalesMan['DND_STATUS'] == null || complaintDataSalesMan['DND_STATUS'] == '') {
+        complaintDataSalesMan['DND_STATUS'] = customerData['DND_STATUS'] ?? '';
+      }
+      if (complaintDataSalesMan['LATITUDE'] == null || complaintDataSalesMan['LATITUDE'] == 0.0) {
+        complaintDataSalesMan['LATITUDE'] = customerData['LATITUDE'] ?? 0.0;
+      }
+      if (complaintDataSalesMan['LONGITUDE'] == null || complaintDataSalesMan['LONGITUDE'] == 0.0) {
+        complaintDataSalesMan['LONGITUDE'] = customerData['LONGITUDE'] ?? 0.0;
+      }
+      if (complaintDataSalesMan['SECTION'] == null || complaintDataSalesMan['SECTION'] == '') {
+        complaintDataSalesMan['SECTION'] = customerData['SECTION'] ?? '';
+      }
+      if (complaintDataSalesMan['REMARKS'] == null || complaintDataSalesMan['REMARKS'] == '') {
+        complaintDataSalesMan['REMARKS'] = customerData['REMARKS'] ?? '';
+      }
+      if (complaintDataSalesMan['WEEKLY_CONSUMPTION'] == null || complaintDataSalesMan['WEEKLY_CONSUMPTION'] == '') {
+        complaintDataSalesMan['WEEKLY_CONSUMPTION'] = customerData['WEEKLY_CONSUMPTION'] ?? customerData['CURRENT_WEEKLY_CONSUMPTION'] ?? '';
+      }
+      if (complaintDataSalesMan['CUSTOMER_BACHELOR'] == null || complaintDataSalesMan['CUSTOMER_BACHELOR'] == '') {
+        complaintDataSalesMan['CUSTOMER_BACHELOR'] = customerData['CUSTOMER_BACHELOR'] ?? customerData['BACHELOR'] ?? '';
+      }
+      if (complaintDataSalesMan['CREDIT_CUSTOMER'] == null || complaintDataSalesMan['CREDIT_CUSTOMER'] == '') {
+        complaintDataSalesMan['CREDIT_CUSTOMER'] = customerData['CREDIT_CUSTOMER'] ?? '';
+      }
+      if (complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == null || complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == '') {
+        complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] = customerData['APPROVED_CREDIT_CUSTOMER'] ?? '';
+      }
+      if (complaintDataSalesMan['DSR_BOTTLES'] == null || complaintDataSalesMan['DSR_BOTTLES'] == 0) {
+        complaintDataSalesMan['DSR_BOTTLES'] = customerData['DSR_BOTTLES'] ?? 0;
+      }
+      if (complaintDataSalesMan['CUSTOMER_CATEGORY'] == null || complaintDataSalesMan['CUSTOMER_CATEGORY'] == '') {
+        complaintDataSalesMan['CUSTOMER_CATEGORY'] = customerData['CUSTOMER_CATEGORY'] ?? '';
+      }
+      if (complaintDataSalesMan['ASSIGNED_ROUTE'] == null || complaintDataSalesMan['ASSIGNED_ROUTE'] == '') {
+        complaintDataSalesMan['ASSIGNED_ROUTE'] = customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
+      }
+    }
 
     // Retrieve forwarded user details from SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('userId') ?? 'Unknown';
     String forwardedByName = prefs.getString('userName') ?? 'Unknown';
     String designationID = prefs.getString('job_role') ?? 'Unknown';
@@ -10615,17 +10935,32 @@ print("waterPrice124");
       'ADDED_ADMIN_TYPE': type,
     };
     String key = DateTime.now().microsecondsSinceEpoch.toString();
-    db
+    print("Writing to CUSTOMER_LOGS");
+    await db
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(ticketData, SetOptions(merge: true));
-    db
+    print("Writing to CUSTOMER_COMPLAINTS with complaintId: $complaintId");
+    await db
         .collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));
+    print("complaintIdSale: $complaintIdSale");
+    print("Writing to CUSTOMER_CARE_LOGS with complaintIdSale: $complaintIdSale");
+    print("complaintDataSalesMan keys: ${complaintDataSalesMan.keys.toList()}");
+    await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .doc(complaintIdSale)
+        .set(complaintDataSalesMan, SetOptions(merge: true));
+    print("All data written successfully");
 
     // getCustomerComplaints();
     notifyListeners();
+    } catch (e, stackTrace) {
+      print("Error in addCustomerComplaint: $e");
+      print("Stack trace: $stackTrace");
+      rethrow;
+    }
   }
 
   ///fetch CustomerComplaint

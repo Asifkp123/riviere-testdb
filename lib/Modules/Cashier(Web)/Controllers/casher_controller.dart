@@ -479,6 +479,9 @@ class CashierProvider with ChangeNotifier {
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+      if (data["CREDIT_CUSTOMER"] == "YES") {
+        continue;
+      }
       final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
       final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
       final isCouponOnlySale = grandTotal == 0;
@@ -488,7 +491,9 @@ class CashierProvider with ChangeNotifier {
           : [];
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
+
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+
 
       if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
         continue;
@@ -499,7 +504,6 @@ class CashierProvider with ChangeNotifier {
           : {};
 
       List<Map<String, dynamic>> productsList = [];
-
 
       if (data.containsKey("FOC_BOTTLES")) {
 
@@ -521,6 +525,7 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
+
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -547,18 +552,6 @@ class CashierProvider with ChangeNotifier {
               'returnProductId': "",
               'imageUrl': "",
             });
-          }else{
-            productsList.add({
-              'productName': "Five Gallon ",
-              'category': "Five Gallon ",
-              'price': 20,
-              'qty': facilityCount.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
           }
         }
 
@@ -575,22 +568,11 @@ class CashierProvider with ChangeNotifier {
               'returnProductId': "",
               'imageUrl': "",
             });
-          }else{
-            productsList.add({
-              'productName': "Five Gallon ",
-              'category': "Five Gallon ",
-              'price': 0,
-              'qty': facilityCount.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
           }
         }
 
         else if (agreementType == "RETURN") {
+          print("rfgf");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
@@ -603,40 +585,16 @@ class CashierProvider with ChangeNotifier {
               'returnProductId': "",
               'imageUrl': "",
             });
-          }else{
-            productsList.add({
-              'productName': "Five Gallon ",
-              'category': "Five Gallon ",
-              'price': 0,
-              'qty': facilityCount.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
           }
         }
 
-        else if(agreementType=="CANCEL") {
+        else {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
               'price': 20.0,
               'qty': depositCount.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }else{
-            productsList.add({
-              'productName': "Five Gallon ",
-              'category': "Five Gallon ",
-              'price': 0,
-              'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -684,8 +642,6 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
-
-// ---------------- CASE 2: NO FIVE_GALLON_BOTTLE ----------------
       else {
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
@@ -705,7 +661,6 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
-
 
       productsMap.forEach((key, value) {
         if (value is Map) {
@@ -767,7 +722,177 @@ class CashierProvider with ChangeNotifier {
         'products': productsList,
       });
     }
+
     // cancelled with lost and cancel
+    //   for (var doc in serviceSnapshot.docs) {
+    //     final data = doc.data();
+    //
+    //     final List<dynamic> agreements =
+    //     data["AGREEMENTS"] != null ? List<dynamic>.from(data["AGREEMENTS"]) : [];
+    //
+    //     bool isCancelled = agreements.contains("CANCELLED");
+    //     bool isLost = agreements.contains("LOST");
+    //
+    //     final agreementType = data["AGREEMENT_TYPE"] ?? "";
+    //
+    //     /// ---- VALID AGREEMENT FILTER ----
+    //     bool isValidService =
+    //         agreementType == "CANCEL" ||( agreementType == "LOST" &&
+    //             isCancelled &&
+    //             isLost);
+    //
+    //     if (!isValidService) continue;
+    //
+    //     List<Map<String, dynamic>> productsList = [];
+    //
+    //     // ---------------- FOC ----------------
+    //     if (data.containsKey("FOC_BOTTLES")) {
+    //       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+    //
+    //       if (foc > 0) {
+    //         productsList.add({
+    //           'productName': "FOC Bottle",
+    //           'category': "FOC Bottle",
+    //           'price': 0.0,
+    //           'qty': foc,
+    //           'agreementType': agreementType,
+    //           'plan': "",
+    //           'productId': "",
+    //           'returnProductId': "",
+    //           'imageUrl': "",
+    //         });
+    //       }
+    //     }
+    //
+    //     // ---------------- FIVE GALLON ----------------
+    //     if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+    //       final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+    //
+    //       final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+    //       final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+    //       final facilityCount = (fg["FACILITY"] ?? 0).toInt();
+    //       final mainQty = totalQty - depositCount;
+    //
+    //       // LOST CASE
+    //       if (agreementType == "LOST") {
+    //         if (depositCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Deposit(Lost)",
+    //             'category': "Five Gallon Deposit(Lost)",
+    //             'price': 0.0,
+    //             'qty': depositCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         if (mainQty > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Bottle(Lost)",
+    //             'category': "Five Gallon Bottle(Lost)",
+    //             'price': 0.0,
+    //             'qty': totalQty.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //       }
+    //
+    //       // CANCEL CASE
+    //       if (agreementType == "CANCEL") {
+    //         if (depositCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Deposit(cancel)",
+    //             'category': "Five Gallon Deposit(cancel)",
+    //             'price': -20.0,
+    //             'qty': depositCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         if (facilityCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon(cancel)",
+    //             'category': "Five Gallon(cancel)",
+    //             'price': agreementType == "CANCEL"?0.0:20,
+    //             'qty': facilityCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+    //         final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+    //
+    //         if (filled > 0) {
+    //           productsList.add({
+    //             'productName': "Water",
+    //             'category': "Water",
+    //             'price': price,
+    //             'qty': filled,
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //       }
+    //     }
+    //
+    //     // ---------------- OTHER PRODUCTS ----------------
+    //     final productsMap =
+    //     (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+    //         ? Map<String, dynamic>.from(data["PRODUCTS"])
+    //         : {};
+    //
+    //     productsMap.forEach((key, value) {
+    //       if (value is Map) {
+    //         final product = Map<String, dynamic>.from(value);
+    //         final plan = product["PLAN"] ?? "";
+    //
+    //         productsList.add({
+    //           'productName': product["NAME"] ?? "",
+    //           'category': product["CATEGORY"] ?? "",
+    //           'price': agreementType == "LOST"
+    //               ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
+    //               : (plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble()),
+    //           'qty': (product["QUANTITY"] ?? 0).toDouble(),
+    //           'agreementType': product["AGREEMENT_TYPE"] ?? "",
+    //           'plan': plan,
+    //           'productId': product["PRODUCT_ID"] ?? "",
+    //           'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+    //           'imageUrl': product["IMAGE_URL"] ?? "",
+    //         });
+    //       }
+    //     });
+    //
+    //     customersByCashReceivedList.add({
+    //       'customer name': data["CUSTOMER_NAME"] ?? "",
+    //       'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    //       'customer id': data["CUSTOMER_ID"] ?? "",
+    //       'by cash': (data["CASH"] ?? 0).toDouble(),
+    //       'by card': (data["CARD"] ?? 0).toDouble(),
+    //       'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    //       'time': data["ADDED_BY_DATE"] != null
+    //           ? data["ADDED_BY_DATE"].toDate()
+    //           : DateTime.now(),
+    //       'products': productsList,
+    //     });
+    //   }
     for (var doc in serviceSnapshot.docs) {
       final data = doc.data();
 
@@ -779,9 +904,70 @@ class CashierProvider with ChangeNotifier {
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
+
+      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+        List<Map<String, dynamic>> productsList = [];
+
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+          if (totalQty > 0) {
+            productsList.add({
+              'productName': "Five Gallon Bottle(Lost)",
+              'category': "Five Gallon Bottle(Lost)",
+              'price': 0.0,
+              'qty': totalQty.toDouble(),
+              'agreementType': "LOST",
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            final productName = product["NAME"] ?? "";
+            productsList.add({
+              'productName': "$productName(Lost)",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "LOST",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'by card': 0.0,
+          'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+
+        continue;
+      }
+
       /// ---- VALID AGREEMENT FILTER ----
       bool isValidService =
-          agreementType == "CANCEL" ||( agreementType == "LOST" &&
+          agreementType == "CANCEL" || (agreementType == "LOST" &&
               isCancelled &&
               isLost);
 
@@ -897,7 +1083,7 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
-      // ---------------- OTHER PRODUCTS ----------------
+
       final productsMap =
       (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
           ? Map<String, dynamic>.from(data["PRODUCTS"])
@@ -2617,52 +2803,32 @@ class CashierProvider with ChangeNotifier {
   List<CreditSettlementModel> filteredSettlements = [];
 
   void filterSettlements() {
+    final searchText = creditSearchController.text.toLowerCase().trim();
 
-    // if (creditSearchController.text.isEmpty && filterStartDate == null) {
-    //   filteredSettlements = List.from(creditSettlements);
-    //   calculateTotals();
-    //   notifyListeners();
-    //   return;
-    // }
+    filteredSettlements = creditSettlements.where((e) {
+      final name = e.addedByName?.toLowerCase() ?? '';
+      final routeNo = e.salesmanRoute ?? '';
+      final date = e.addedByDate; // adjust field name if different
 
-    if (creditSearchController.text.isEmpty &&
-        filterStartDate == null &&
-        filterEndDate == null &&
-        (selectedRouteNo == "Select Route" || selectedRouteNo.isEmpty)) {
-      filteredSettlements = List.from(creditSettlements);
-      calculateTotals();
-      notifyListeners();
-      return;
-    }
+      // Staff name filter
+      final matchesName =
+          searchText.isEmpty || name.contains(searchText);
 
-    filteredSettlements = creditSettlements.where((settlement) {
-      bool matchesSearch = true;
-      bool matchesDate = true;
-      bool matchRoute = true;
-
-      // Search by name, route, or employee ID
-      if (creditSearchController.text.isNotEmpty) {
-        String searchTerm = creditSearchController.text.toLowerCase();
-        matchesSearch =
-            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
-                settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
-                settlement.employeeId.toLowerCase().contains(searchTerm);
-      }
+      // Route filter
+      final matchesRoute =
+          selectedRouteNo == "Select Route" ||
+              selectedRouteNo.isEmpty ||
+              routeNo == selectedRouteNo;
 
       // Date filter
-      if (filterStartDate != null && filterEndDate != null) {
-        matchesDate = settlement.settlementDate.isAfter(filterStartDate!) &&
-            settlement.settlementDate
-                .isBefore(filterEndDate!.add(Duration(days: 1)));
-      }
-      if (selectedRouteNo.isNotEmpty && selectedRouteNo != "Select Route") {
-        matchRoute = settlement.salesmanRoute.contains(selectedRouteNo);
-      }
+      final matchesDate =
+          (filterStartDate == null || date.isAfter(filterStartDate!)) &&
+              (filterEndDate == null || date.isBefore(filterEndDate!));
 
-      return matchesSearch && matchesDate && matchRoute;
+      return matchesName && matchesRoute && matchesDate;
     }).toList();
 
-    calculateTotals(); // Add this line after filtering
+    calculateTotals();
     notifyListeners();
   }
 
@@ -4143,25 +4309,6 @@ class CashierProvider with ChangeNotifier {
       } else {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
-
-      // ✅ Parse products
-      // List<Map<String, dynamic>> productsList = [];
-      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-      //   if (fiveGallon > 0) {
-      //     productsList.add({
-      //       'productName': 'Water',
-      //       'category': 'Water',
-      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
-      //       'qty': fiveGallon.toDouble(),
-      //       'agreementType': '',
-      //       'plan': '',
-      //       'productId': '',
-      //       'returnProductId': '',
-      //       'imageUrl': '',
-      //     });
-      //   }
-      // }
       List<Map<String, dynamic>> productsList = [];
 
 
@@ -4323,62 +4470,6 @@ class CashierProvider with ChangeNotifier {
       }
 
 
-      // final filledBottles = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt();
-      //
-      // if (filledBottles > 0) {
-      //   double waterPrice = 0.0;
-      //   String productName = "Water";
-      //
-      //   if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-      //     final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-      //     final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      //
-      //     if (agreementType == "LOST") {
-      //       productName = "Five Gallon Bottle(Lost)";
-      //       waterPrice = (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
-      //     } else {
-      //       waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-      //     }
-      //   } else {
-      //     waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-      //   }
-      // //
-      //   productsList.add({
-      //     'productName': productName,
-      //     'category': productName == "Water" ? "Water" : "Five Gallon Bottle(Lost)",
-      //     'price': waterPrice,
-      //     'qty': filledBottles.toDouble(),
-      //     'agreementType': "",
-      //     'plan': "",
-      //     'productId': "",
-      //     'returnProductId': "",
-      //     'imageUrl': "",
-      //   });
-      // }
-      //
-      // if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
-      //   final Map<String, dynamic> productsMap = Map<String, dynamic>.from(data["PRODUCTS"]);
-      //
-      //   productsMap.forEach((key, value) {
-      //     if (value is Map) {
-      //       final product = Map<String, dynamic>.from(value);
-      //       final plan = product["PLAN"] ?? "";
-      //
-      //       productsList.add({
-      //         'productName': product["NAME"] ?? "",
-      //         'category': product["CATEGORY"] ?? "",
-      //         'price': plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble(),
-      //         'qty': (product["QUANTITY"] ?? 0).toDouble(),
-      //         'agreementType': product["AGREEMENT_TYPE"] ?? "",
-      //         'plan': plan,
-      //         'productId': product["PRODUCT_ID"] ?? "",
-      //         'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-      //         'imageUrl': product["IMAGE_URL"] ?? "",
-      //       });
-      //     }
-      //   });
-      // }
-
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
@@ -4400,26 +4491,6 @@ class CashierProvider with ChangeNotifier {
           }
         });
       }
-
-      // if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-      //   final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-      //
-      //   final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
-      //   final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
-      //
-      //   if (qty > 0) {
-      //     productsList.add({
-      //       'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'price': price,
-      //       'qty': qty,
-      //       'agreementType': "",
-      //       'plan': "",
-      //       'returnProductId': "",
-      //       'imageUrl': "",
-      //     });
-      //   }
-      // }
 
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
@@ -4495,7 +4566,65 @@ class CashierProvider with ChangeNotifier {
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+        List<Map<String, dynamic>> productsList = [];
 
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+          if (totalQty > 0) {
+            productsList.add({
+              'productName': "Five Gallon Bottle(Lost)",
+              'category': "Five Gallon Bottle(Lost)",
+              'price': 0.0,
+              'qty': totalQty.toDouble(),
+              'agreementType': "LOST",
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            final productName = product["NAME"] ?? "";
+            productsList.add({
+              'productName': "$productName(Lost)",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "LOST",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'by card': 0.0,
+          'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+
+        continue;
+      }
       /// ---- VALID AGREEMENT FILTER ----
       bool isValidService =
           agreementType == "CANCEL" ||( agreementType == "LOST" &&
@@ -5128,7 +5257,65 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+        List<Map<String, dynamic>> productsList = [];
 
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+          if (totalQty > 0) {
+            productsList.add({
+              'productName': "Five Gallon Bottle(Lost)",
+              'category': "Five Gallon Bottle(Lost)",
+              'price': 0.0,
+              'qty': totalQty.toDouble(),
+              'agreementType': "LOST",
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            final productName = product["NAME"] ?? "";
+            productsList.add({
+              'productName': "$productName(Lost)",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "LOST",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'by card': 0.0,
+          'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+
+        continue;
+      }
       /// ---- VALID AGREEMENT FILTER ----
       bool isValidService =
           agreementType == "CANCEL" ||( agreementType == "LOST" &&
@@ -5428,7 +5615,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 
     try {
@@ -5455,6 +5643,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        if (data["CREDIT_CUSTOMER"] == "YES") {
+          continue;
+        }
         final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
         final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
         final isCouponOnlySale = grandTotal == 0;
@@ -5697,6 +5888,175 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       }
 
     // cancelled with lost and cancel
+    //   for (var doc in serviceSnapshot.docs) {
+    //     final data = doc.data();
+    //
+    //     final List<dynamic> agreements =
+    //     data["AGREEMENTS"] != null ? List<dynamic>.from(data["AGREEMENTS"]) : [];
+    //
+    //     bool isCancelled = agreements.contains("CANCELLED");
+    //     bool isLost = agreements.contains("LOST");
+    //
+    //     final agreementType = data["AGREEMENT_TYPE"] ?? "";
+    //
+    //     /// ---- VALID AGREEMENT FILTER ----
+    //     bool isValidService =
+    //         agreementType == "CANCEL" ||( agreementType == "LOST" &&
+    //             isCancelled &&
+    //             isLost);
+    //
+    //     if (!isValidService) continue;
+    //
+    //     List<Map<String, dynamic>> productsList = [];
+    //
+    //     // ---------------- FOC ----------------
+    //     if (data.containsKey("FOC_BOTTLES")) {
+    //       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+    //
+    //       if (foc > 0) {
+    //         productsList.add({
+    //           'productName': "FOC Bottle",
+    //           'category': "FOC Bottle",
+    //           'price': 0.0,
+    //           'qty': foc,
+    //           'agreementType': agreementType,
+    //           'plan': "",
+    //           'productId': "",
+    //           'returnProductId': "",
+    //           'imageUrl': "",
+    //         });
+    //       }
+    //     }
+    //
+    //     // ---------------- FIVE GALLON ----------------
+    //     if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+    //       final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+    //
+    //       final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+    //       final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+    //       final facilityCount = (fg["FACILITY"] ?? 0).toInt();
+    //       final mainQty = totalQty - depositCount;
+    //
+    //       // LOST CASE
+    //       if (agreementType == "LOST") {
+    //         if (depositCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Deposit(Lost)",
+    //             'category': "Five Gallon Deposit(Lost)",
+    //             'price': 0.0,
+    //             'qty': depositCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         if (mainQty > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Bottle(Lost)",
+    //             'category': "Five Gallon Bottle(Lost)",
+    //             'price': 0.0,
+    //             'qty': totalQty.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //       }
+    //
+    //       // CANCEL CASE
+    //       if (agreementType == "CANCEL") {
+    //         if (depositCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon Deposit(cancel)",
+    //             'category': "Five Gallon Deposit(cancel)",
+    //             'price': -20.0,
+    //             'qty': depositCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         if (facilityCount > 0) {
+    //           productsList.add({
+    //             'productName': "Five Gallon(cancel)",
+    //             'category': "Five Gallon(cancel)",
+    //             'price': agreementType == "CANCEL"?0.0:20,
+    //             'qty': facilityCount.toDouble(),
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //
+    //         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+    //         final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+    //
+    //         if (filled > 0) {
+    //           productsList.add({
+    //             'productName': "Water",
+    //             'category': "Water",
+    //             'price': price,
+    //             'qty': filled,
+    //             'agreementType': agreementType,
+    //             'plan': "",
+    //             'productId': "",
+    //             'returnProductId': "",
+    //             'imageUrl': "",
+    //           });
+    //         }
+    //       }
+    //     }
+    //
+    //     // ---------------- OTHER PRODUCTS ----------------
+    //     final productsMap =
+    //     (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+    //         ? Map<String, dynamic>.from(data["PRODUCTS"])
+    //         : {};
+    //
+    //     productsMap.forEach((key, value) {
+    //       if (value is Map) {
+    //         final product = Map<String, dynamic>.from(value);
+    //         final plan = product["PLAN"] ?? "";
+    //
+    //         productsList.add({
+    //           'productName': product["NAME"] ?? "",
+    //           'category': product["CATEGORY"] ?? "",
+    //           'price': agreementType == "LOST"
+    //               ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
+    //               : (plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble()),
+    //           'qty': (product["QUANTITY"] ?? 0).toDouble(),
+    //           'agreementType': product["AGREEMENT_TYPE"] ?? "",
+    //           'plan': plan,
+    //           'productId': product["PRODUCT_ID"] ?? "",
+    //           'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+    //           'imageUrl': product["IMAGE_URL"] ?? "",
+    //         });
+    //       }
+    //     });
+    //
+    //     customersByCashReceivedList.add({
+    //       'customer name': data["CUSTOMER_NAME"] ?? "",
+    //       'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    //       'customer id': data["CUSTOMER_ID"] ?? "",
+    //       'by cash': (data["CASH"] ?? 0).toDouble(),
+    //       'by card': (data["CARD"] ?? 0).toDouble(),
+    //       'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    //       'time': data["ADDED_BY_DATE"] != null
+    //           ? data["ADDED_BY_DATE"].toDate()
+    //           : DateTime.now(),
+    //       'products': productsList,
+    //     });
+    //   }
       for (var doc in serviceSnapshot.docs) {
         final data = doc.data();
 
@@ -5708,9 +6068,70 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
+
+        if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+          List<Map<String, dynamic>> productsList = [];
+
+          if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+            final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+            if (totalQty > 0) {
+              productsList.add({
+                'productName': "Five Gallon Bottle(Lost)",
+                'category': "Five Gallon Bottle(Lost)",
+                'price': 0.0,
+                'qty': totalQty.toDouble(),
+                'agreementType': "LOST",
+                'plan': "",
+                'productId': "",
+                'returnProductId': "",
+                'imageUrl': "",
+              });
+            }
+          }
+
+          final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
+
+          productsMap.forEach((key, value) {
+            if (value is Map) {
+              final product = Map<String, dynamic>.from(value);
+              final productName = product["NAME"] ?? "";
+              productsList.add({
+                'productName': "$productName(Lost)",
+                'category': product["CATEGORY"] ?? "",
+                'price': (product["PRICE"] ?? 0).toDouble(),
+                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': "LOST",
+                'plan': product["PLAN"] ?? "",
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+
+          customersByCashReceivedList.add({
+            'customer name': data["CUSTOMER_NAME"] ?? "",
+            'customer phone': data["CUSTOMER_PHONE"] ?? "",
+            'customer id': data["CUSTOMER_ID"] ?? "",
+            'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+            'by card': 0.0,
+            'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+            'time': data["ADDED_BY_DATE"] != null
+                ? data["ADDED_BY_DATE"].toDate()
+                : DateTime.now(),
+            'products': productsList,
+          });
+
+          continue;
+        }
+
         /// ---- VALID AGREEMENT FILTER ----
         bool isValidService =
-            agreementType == "CANCEL" ||( agreementType == "LOST" &&
+            agreementType == "CANCEL" || (agreementType == "LOST" &&
                 isCancelled &&
                 isLost);
 
@@ -5826,7 +6247,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
         }
 
-        // ---------------- OTHER PRODUCTS ----------------
+
         final productsMap =
         (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
             ? Map<String, dynamic>.from(data["PRODUCTS"])
@@ -5866,7 +6287,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'products': productsList,
         });
       }
-
 
       notifyListeners();
     } catch (e, stack) {
@@ -5910,16 +6330,21 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        if (data["CREDIT_CUSTOMER"] == "YES") {
+          continue;
+        }
         final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
         final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
         final isCouponOnlySale = grandTotal == 0;
-        final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
         final List<dynamic> agreements = data["AGREEMENTS"] != null
             ? List<dynamic>.from(data["AGREEMENTS"])
             : [];
         bool isCancelled = agreements.contains("CANCELLED");
         bool isLost = agreements.contains("LOST");
+
+        final agreementType = data["AGREEMENT_TYPE"] ?? "";
+
 
         if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
           continue;
@@ -5998,9 +6423,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
 
           else if (agreementType == "RETURN") {
+            print("rfgf");
             if (depositCount > 0) {
               productsList.add({
-                'productName': "Five Gallon Deposit(Lost)",
+                'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
                 'price': -20.0,
                 'qty': depositCount.toDouble(),
@@ -6086,6 +6512,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             });
           }
         }
+
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
@@ -6146,7 +6573,177 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'products': productsList,
         });
       }
+
       // cancelled with lost and cancel
+      //   for (var doc in serviceSnapshot.docs) {
+      //     final data = doc.data();
+      //
+      //     final List<dynamic> agreements =
+      //     data["AGREEMENTS"] != null ? List<dynamic>.from(data["AGREEMENTS"]) : [];
+      //
+      //     bool isCancelled = agreements.contains("CANCELLED");
+      //     bool isLost = agreements.contains("LOST");
+      //
+      //     final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      //
+      //     /// ---- VALID AGREEMENT FILTER ----
+      //     bool isValidService =
+      //         agreementType == "CANCEL" ||( agreementType == "LOST" &&
+      //             isCancelled &&
+      //             isLost);
+      //
+      //     if (!isValidService) continue;
+      //
+      //     List<Map<String, dynamic>> productsList = [];
+      //
+      //     // ---------------- FOC ----------------
+      //     if (data.containsKey("FOC_BOTTLES")) {
+      //       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      //
+      //       if (foc > 0) {
+      //         productsList.add({
+      //           'productName': "FOC Bottle",
+      //           'category': "FOC Bottle",
+      //           'price': 0.0,
+      //           'qty': foc,
+      //           'agreementType': agreementType,
+      //           'plan': "",
+      //           'productId': "",
+      //           'returnProductId': "",
+      //           'imageUrl': "",
+      //         });
+      //       }
+      //     }
+      //
+      //     // ---------------- FIVE GALLON ----------------
+      //     if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+      //       final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+      //
+      //       final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+      //       final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+      //       final facilityCount = (fg["FACILITY"] ?? 0).toInt();
+      //       final mainQty = totalQty - depositCount;
+      //
+      //       // LOST CASE
+      //       if (agreementType == "LOST") {
+      //         if (depositCount > 0) {
+      //           productsList.add({
+      //             'productName': "Five Gallon Deposit(Lost)",
+      //             'category': "Five Gallon Deposit(Lost)",
+      //             'price': 0.0,
+      //             'qty': depositCount.toDouble(),
+      //             'agreementType': agreementType,
+      //             'plan': "",
+      //             'productId': "",
+      //             'returnProductId': "",
+      //             'imageUrl': "",
+      //           });
+      //         }
+      //
+      //         if (mainQty > 0) {
+      //           productsList.add({
+      //             'productName': "Five Gallon Bottle(Lost)",
+      //             'category': "Five Gallon Bottle(Lost)",
+      //             'price': 0.0,
+      //             'qty': totalQty.toDouble(),
+      //             'agreementType': agreementType,
+      //             'plan': "",
+      //             'productId': "",
+      //             'returnProductId': "",
+      //             'imageUrl': "",
+      //           });
+      //         }
+      //       }
+      //
+      //       // CANCEL CASE
+      //       if (agreementType == "CANCEL") {
+      //         if (depositCount > 0) {
+      //           productsList.add({
+      //             'productName': "Five Gallon Deposit(cancel)",
+      //             'category': "Five Gallon Deposit(cancel)",
+      //             'price': -20.0,
+      //             'qty': depositCount.toDouble(),
+      //             'agreementType': agreementType,
+      //             'plan': "",
+      //             'productId': "",
+      //             'returnProductId': "",
+      //             'imageUrl': "",
+      //           });
+      //         }
+      //
+      //         if (facilityCount > 0) {
+      //           productsList.add({
+      //             'productName': "Five Gallon(cancel)",
+      //             'category': "Five Gallon(cancel)",
+      //             'price': agreementType == "CANCEL"?0.0:20,
+      //             'qty': facilityCount.toDouble(),
+      //             'agreementType': agreementType,
+      //             'plan': "",
+      //             'productId': "",
+      //             'returnProductId': "",
+      //             'imageUrl': "",
+      //           });
+      //         }
+      //
+      //         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+      //         final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      //
+      //         if (filled > 0) {
+      //           productsList.add({
+      //             'productName': "Water",
+      //             'category': "Water",
+      //             'price': price,
+      //             'qty': filled,
+      //             'agreementType': agreementType,
+      //             'plan': "",
+      //             'productId': "",
+      //             'returnProductId': "",
+      //             'imageUrl': "",
+      //           });
+      //         }
+      //       }
+      //     }
+      //
+      //     // ---------------- OTHER PRODUCTS ----------------
+      //     final productsMap =
+      //     (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+      //         ? Map<String, dynamic>.from(data["PRODUCTS"])
+      //         : {};
+      //
+      //     productsMap.forEach((key, value) {
+      //       if (value is Map) {
+      //         final product = Map<String, dynamic>.from(value);
+      //         final plan = product["PLAN"] ?? "";
+      //
+      //         productsList.add({
+      //           'productName': product["NAME"] ?? "",
+      //           'category': product["CATEGORY"] ?? "",
+      //           'price': agreementType == "LOST"
+      //               ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
+      //               : (plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble()),
+      //           'qty': (product["QUANTITY"] ?? 0).toDouble(),
+      //           'agreementType': product["AGREEMENT_TYPE"] ?? "",
+      //           'plan': plan,
+      //           'productId': product["PRODUCT_ID"] ?? "",
+      //           'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+      //           'imageUrl': product["IMAGE_URL"] ?? "",
+      //         });
+      //       }
+      //     });
+      //
+      //     customersByCashReceivedList.add({
+      //       'customer name': data["CUSTOMER_NAME"] ?? "",
+      //       'customer phone': data["CUSTOMER_PHONE"] ?? "",
+      //       'customer id': data["CUSTOMER_ID"] ?? "",
+      //       'by cash': (data["CASH"] ?? 0).toDouble(),
+      //       'by card': (data["CARD"] ?? 0).toDouble(),
+      //       'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+      //       'time': data["ADDED_BY_DATE"] != null
+      //           ? data["ADDED_BY_DATE"].toDate()
+      //           : DateTime.now(),
+      //       'products': productsList,
+      //     });
+      //   }
       for (var doc in serviceSnapshot.docs) {
         final data = doc.data();
 
@@ -6158,9 +6755,70 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
+
+        if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+          List<Map<String, dynamic>> productsList = [];
+
+          if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+            final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+            if (totalQty > 0) {
+              productsList.add({
+                'productName': "Five Gallon Bottle(Lost)",
+                'category': "Five Gallon Bottle(Lost)",
+                'price': 0.0,
+                'qty': totalQty.toDouble(),
+                'agreementType': "LOST",
+                'plan': "",
+                'productId': "",
+                'returnProductId': "",
+                'imageUrl': "",
+              });
+            }
+          }
+
+          final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
+
+          productsMap.forEach((key, value) {
+            if (value is Map) {
+              final product = Map<String, dynamic>.from(value);
+              final productName = product["NAME"] ?? "";
+              productsList.add({
+                'productName': "$productName(Lost)",
+                'category': product["CATEGORY"] ?? "",
+                'price': (product["PRICE"] ?? 0).toDouble(),
+                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': "LOST",
+                'plan': product["PLAN"] ?? "",
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+
+          customersByCashReceivedList.add({
+            'customer name': data["CUSTOMER_NAME"] ?? "",
+            'customer phone': data["CUSTOMER_PHONE"] ?? "",
+            'customer id': data["CUSTOMER_ID"] ?? "",
+            'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+            'by card': 0.0,
+            'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+            'time': data["ADDED_BY_DATE"] != null
+                ? data["ADDED_BY_DATE"].toDate()
+                : DateTime.now(),
+            'products': productsList,
+          });
+
+          continue;
+        }
+
         /// ---- VALID AGREEMENT FILTER ----
         bool isValidService =
-            agreementType == "CANCEL" ||( agreementType == "LOST" &&
+            agreementType == "CANCEL" || (agreementType == "LOST" &&
                 isCancelled &&
                 isLost);
 
@@ -6276,7 +6934,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
         }
 
-        // ---------------- OTHER PRODUCTS ----------------
+
         final productsMap =
         (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
             ? Map<String, dynamic>.from(data["PRODUCTS"])

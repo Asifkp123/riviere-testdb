@@ -143,6 +143,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
+    print("index"+index.toString());
 
     switch (index) {
       case 0:
@@ -239,6 +240,20 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.setToRouteList();
         // branchProvider.fetchSettlements(isRefresh: true,regionId: userRegion);
         // branchProvider.fetchTotalDocCount();
+        final now = DateTime.now();
+
+        final formatted =
+            "${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}";
+
+       await branchProvider.setSettlementFromDate(formatted);
+
+        branchProvider.fetchInitialSettlementsReport(
+            regionId: userRegion,
+            cashierQuery: branchProvider.searchController.text,
+            fromDate:branchProvider.settlementFromDate,
+            toDate:branchProvider.settlementToDate,
+            routeNumber: ''
+        );
         break;
       case 23:
         DateTime day = DateTime.now();

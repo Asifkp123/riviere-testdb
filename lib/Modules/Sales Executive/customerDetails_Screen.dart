@@ -2123,8 +2123,12 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           selectedBottleType!,
                                           isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')
                                               ? bottleCount : 0,
+                                          '', // mainSubIssue
                                           complaintDetailsController.text,
+                                          '', // fiveGallonId
                                           additionalData: additionalData,
+                                          customerDataSalesMan: data!,
+
                                         );
 
                                         // Close loading dialog

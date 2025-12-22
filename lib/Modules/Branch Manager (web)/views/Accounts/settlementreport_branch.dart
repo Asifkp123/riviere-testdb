@@ -196,13 +196,13 @@ class SettlementreportBranch extends StatelessWidget {
                             builder: (context, value10, child) {
                               return SearchButton(
                                 onTap: (){
-                                  value10.fetchInitialSettlementsReport(
-                                    regionId: regionId,
-                                    cashierQuery: value10.searchController.text,
-                                      fromDate:value10.settlementFromDate,
-                                    toDate:value10.settlementToDate,
-                                      routeNumber: value10.selectedRouteNo
-                                    );
+                                    value10.fetchInitialSettlementsReport(
+                                      regionId: regionId,
+                                      cashierQuery: value10.searchController.text,
+                                        fromDate:value10.settlementFromDate,
+                                      toDate:value10.settlementToDate,
+                                        routeNumber: value10.selectedRouteNo
+                                      );
                                 },
                               );
                             },
@@ -221,7 +221,15 @@ class SettlementreportBranch extends StatelessWidget {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
+
                                   value10.resetAndFetchPendingTaskProvider();
+                                  value10.fetchInitialSettlementsReport(
+                                      regionId: regionId,
+                                      cashierQuery: value10.searchController.text,
+                                      fromDate:value10.settlementFromDate,
+                                      toDate:value10.settlementToDate,
+                                      routeNumber: value10.selectedRouteNo
+                                  );
                                 },
                                 child: Container(
                                   width: width / 17,
