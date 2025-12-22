@@ -10537,6 +10537,7 @@ print("waterPrice124");
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
     String? section = prefs.getString('section');
+      print("jobroleeeeeeeeeeeeeeeeee"+jobRole!);
 
     // Convert selectedComplaints List to String (use first element for comparison)
     String selectedComplaintsStr = selectedComplaints.isNotEmpty ? selectedComplaints.first : '';
@@ -10555,13 +10556,16 @@ print("waterPrice124");
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
       "ADDED_BY": userId,
-      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+          'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
     };
 
-    // Add any additional data if provided
-    if (additionalData != null) {
-      complaintData.addAll(additionalData);
-    }
+      if (jobRole == "Sales Executive") {
+        complaintData['ASSIGNED_EXECUTIVE_STAFF_ID'] = [userIdSalesMn];
+      }
+
+      if (additionalData != null) {
+        complaintData.addAll(additionalData);
+      }
     Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
@@ -10579,6 +10583,7 @@ print("waterPrice124");
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+
       "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
 
 
@@ -10619,7 +10624,9 @@ print("waterPrice124");
       },
     };
 
-
+      if (jobRole == "Sales Executive") {
+        complaintDataSalesMan['ASSIGNED_EXECUTIVE_STAFF_ID'] = [userIdSalesMn];
+      }
     // For specific complaint types, include the appropriate issues lists
     if (bottleType == 'Water Quality') {
       complaintData['WATER_QUALITY_ISSUES'] =
@@ -10931,6 +10938,7 @@ print("waterPrice124");
           ? additionalData.values.first.toString()
           : '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
+      'ASSIGNED_EXECUTIVE_STAFF_ID':customerDataSalesMan?.addedById ?? '',
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
       'CUSTOMER_STATUS': "PENDING",
