@@ -557,8 +557,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
+                              // Text_Widget(
+                              //     text: data!.focBottlesCount.toString(), fontSize: font14),
                               Text_Widget(
-                                  text: data!.focBottlesCount.toString(), fontSize: font14),
+                                text: data!.approvedFocBottles != 0
+                                    ? data!.approvedFocBottles.toString()
+                                    : data!.focBottlesCount.toString(),
+                                  fontSize: font14),
                             ],
                           ),
                           data!.classification =="Corporate Customer"?

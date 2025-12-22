@@ -438,7 +438,34 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                         physics: const NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
                                         itemBuilder: (BuildContext context5, int index) {
+                                          print("hiii 111111111");
+                                          print(index);
                                           var items = item.couponDataList.values.toList()[index];
+
+                                          var productMap = item.productsList
+                                              .where((e) => e['category'] == "Accessories")
+                                              .toList()[index];
+                                          var productName = productMap['productName'] ?? "";
+                                          var qty = (productMap['qty'] ?? 0).toDouble();
+                                          var plan = productMap['plan'] ?? "";
+                                          var productVatTotal = productMap['productVatTotal'];
+                                          var amount = 0.0;
+
+                                          if (plan == "Facility") {
+                                            amount = 0.0;
+                                          } else {
+                                            print("i aswwwwwwww");
+
+                                            if (productVatTotal != null && productVatTotal != "" && productVatTotal != 0) {
+                                              amount = (productVatTotal is String)
+                                                  ? (double.tryParse(productVatTotal) ?? 0.0)
+                                                  : (productVatTotal is num ? productVatTotal.toDouble() : 0.0);
+                                            } else {
+                                              print("i hreer");
+                                              var price = (productMap['price'] ?? 0).toDouble();
+                                              amount = price * qty;
+                                            }
+                                          }
                                           return Padding(
                                             padding: const EdgeInsets.only(top: 5),
                                             child: Row(
@@ -448,7 +475,10 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                                   text: '${items.name}',
                                                   fontSize: font11,
                                                 ),
-
+                                                Text_Widget(
+                                                  text: '${amount.toStringAsFixed(2)} AED',
+                                                  fontSize: font13,
+                                                )
                                               ],
                                             ),
                                           );
