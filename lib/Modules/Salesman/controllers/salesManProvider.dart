@@ -10308,8 +10308,17 @@ print("11111");
       querySnapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [
-            "TICKET", "OTHERCALL", "NEW CUSTOMER",
-            "NEW_CONNECTION",
+        "TICKET",
+        "SHIFT_LOCATION",
+        "OTHERCALL",
+        "PRODUCT RETURN",
+        "Replacement",
+        "LostAdjustment",
+        "CancelAgreement",
+        "LostAgreement",
+        "TICKET",
+        "NEW CUSTOMER",
+        "NEW_CONNECTION",
 
             // "PRODUCT RETURN"
           ])
