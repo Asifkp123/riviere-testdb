@@ -10927,7 +10927,9 @@ print("waterPrice124");
       'FORWARDED_BY_NAME': forwardedByName,
       'MAIN_ISSUE': bottleType,
       // 'SUB_ISSUE': additionalData,
-      'SUB_ISSUE': additionalData?.values.first?.toString() ?? '',
+      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
+          ? additionalData.values.first.toString()
+          : '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
