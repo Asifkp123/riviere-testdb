@@ -80,8 +80,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           onCategorySelected: (selectedCategory) async {
                             try{
         
-                              final serviceController =
-                              Provider.of<Servicerequestcontrollers>(context, listen: false);
+                              final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
                               final salesManProvider =
                               Provider.of<SalesManProvider>(context, listen: false);
                               final salesExecutiveProvider =

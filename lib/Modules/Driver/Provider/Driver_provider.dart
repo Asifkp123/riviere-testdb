@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
 import '../../Salesman/models/buildingDataModel.dart';
 import '../../Store Operator/modals/class.dart';
@@ -1716,7 +1717,6 @@ class DriverProvider with ChangeNotifier {
 
   // Driver to Driver transfer calculation
   Future<void> _calculateDriverToDriverTransfer(Map<String, dynamic> data) async {
-    // Malayalam: Driver-ന്റെ current stock എടുത്ത് calculation ചെയ്യുന്നു
     var senderStock = await _getRouteStock(data["REGION_ID"], data["ROUTE_NUMBER"]);
     var receiverStock = await _getRouteStock(data["REGION_ID"], data["TRANSFER_TO_ROUTE_NUMBER"]);
 
@@ -1756,20 +1756,16 @@ class DriverProvider with ChangeNotifier {
       var senderData = senderDoc.data() as Map<String, dynamic>;
       var receiverData = receiverDoc.data() as Map<String, dynamic>;
 
-      // Malayalam: Transfer ചെയ്യുന്ന quantities
       int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-      // Malayalam: Sender calculation - Current loaded stock - transfer quantity
       int senderCurrentFilled = senderData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
       int senderCurrentEmpty = senderData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
 
-      // Malayalam: Receiver calculation - Current loaded stock + transfer quantity
       int receiverCurrentFilled = receiverData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
       int receiverCurrentEmpty = receiverData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
 
-      // Malayalam: Final calculation - Loaded - Unloaded
       int senderNewFilled = senderCurrentFilled - filledBottles; // Loaded - Unloaded
       int senderNewEmpty = senderCurrentEmpty - emptyBottles;
 
@@ -10277,7 +10273,8 @@ bool isReplacing = false;
     required String regionId,
     required String routeId,
     required BuildContext context
-  }) async {
+  })
+  async {
     try {
       final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
       String id = DateTime.now().millisecondsSinceEpoch.toString();
@@ -10313,6 +10310,52 @@ bool isReplacing = false;
       notifyListeners();
     }
   }
+
+  Future<void> addReplacementDamageAddExecutive({
+    required int count,
+    required String ticketId,
+    required String routeNumber,
+    required String regionId,
+    required String staffId,
+    required BuildContext context
+  })
+  async {
+    try {
+      final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      DateTime now = DateTime.now();
+      final value = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      isReplacing = true;
+      notifyListeners();
+      salesManProvider.ticketPendingTasks.removeWhere((task) => task.docId == ticketId);
+      salesManProvider.notifyListeners();
+      Map<String, dynamic> damageData = {
+        "ID": id,
+        "ROUTE_NUMBER": [routeNumber],
+        "REGION_ID": regionId,
+        'ADDED_BY':staffId,
+        "ADDED_BY_TYPE": "Sales Executive",
+        "ADDED_DATE": now,
+        "FROM": "SALES_EXECUTIVE_REPLACE",
+        "FILLED_FIVE_GALLON_BOTTLE": count,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": value.fiveGallonList.isNotEmpty ? value.fiveGallonList.first.productId : '',
+      };
+
+      await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+
+      await value.calculateCurrentStockReplace(staffId!);
+      await value.getDamageExeReplace(staffId!);
+      await value.fetchVehicleStatus(staffId!);
+
+      isReplacing = false;
+      notifyListeners();
+    } catch (e) {
+      print(" Error adding replacement damage: $e");
+      isReplacing = false;
+      notifyListeners();
+    }
+  }
+
 
   Future<void> calculateCurrentStock() async {
     try {

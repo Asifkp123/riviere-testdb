@@ -292,7 +292,8 @@ class BestOfferScreen extends StatelessWidget {
                         // ),
                         // Description Text
                         Align(
-                          alignment: AlignmentGeometry.centerLeft,
+                          // alignment: AlignmentGeometry.centerLeft,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             couponData.description,
                             style: const TextStyle(
@@ -824,7 +825,8 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                         // ),
                         // Description Text
                         Align(
-                          alignment: AlignmentGeometry.centerLeft,
+                          // alignment: AlignmentGeometry.centerLeft,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             accessoryData.productDescription,
                             style: const TextStyle(
@@ -1387,7 +1389,8 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                         // ),
                         // Description Text
                         Align(
-                          alignment: AlignmentGeometry.centerLeft,
+                          // alignment: AlignmentGeometry.centerLeft,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             petBottleData.productDescription,
                             style: const TextStyle(

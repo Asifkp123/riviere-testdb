@@ -643,7 +643,9 @@ Consumer<SalesManagerHomeScreenProvider>(
                                     // width: 150,
                                     text: 'Confirm',
                                     fontSize: 13,
-                                    onPressed: () async {
+
+                                    onPressed:
+                                    customerData.addedBy =="Salesman"?() async {
                                       SharedPreferences prefs = await SharedPreferences.getInstance();
                                       List<String>? routeIdList = prefs.getStringList('routeId');
 
@@ -656,6 +658,22 @@ Consumer<SalesManagerHomeScreenProvider>(
                                           routeNumber: customerData.routeNumber,
                                           regionId: customerData.regionId,
                                           routeId: routeId,
+                                          context: context,
+                                        );
+                                      }
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).pop();
+                                    }:
+                                   () async {
+                                      print('Sales Executive Confirm Button Pressed');
+                                      sale.updateReplacementStatus(customerData.docId);
+                                      if (customerData.bottleType == "Five Gallon Bottle") {
+                                         value.addReplacementDamageAddExecutive(
+                                          count: customerData.bottleCount!.toInt(),
+                                          ticketId: customerData.docId,
+                                          routeNumber: customerData.routeNumber,
+                                          regionId: customerData.regionId,
+                                         staffId: customerData.addedById!,
                                           context: context,
                                         );
                                       }
