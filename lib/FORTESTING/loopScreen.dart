@@ -1158,7 +1158,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1764841272584");
+                      clearStockById("Route1764841272584");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1171,7 +1171,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteCustomersWhereKottappadi();
                       // deleteFiveGallonProducts();
                       // copyFiveGallonToStocks();
-                      addDocIdToAllProducts(context);
+                      // addDocIdToAllProducts(context);
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1527,12 +1527,12 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-    .collection('BILLS')
+    // .collection('BILLS')
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
-    //  .collection('STOCK_TRANSFER')
+     .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
@@ -1546,10 +1546,10 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-      .collection('BILLS')
+      // .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      // .collection('STOCK_TRANSFER')
+      .collection('STOCK_TRANSFER')
       // .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)

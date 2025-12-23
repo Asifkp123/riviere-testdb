@@ -3120,8 +3120,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     }
 
     /// Process DEPOSIT and FACILITY data......................
-    if (billData['FIVE_GALLON_BOTTLE'] != null &&
-        billData['FIVE_GALLON_BOTTLE'] is Map) {
+    if (billData['FIVE_GALLON_BOTTLE'] != null && billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
@@ -3129,18 +3128,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
       final double facilityPrice = (fiveGallonMap['FACILITY_PRICE'] ?? 0).toDouble();
 
-      // ✅ Check if AGREEMENTS contains "RETURN"
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+
       bool hasReturnAgreement = agreements.contains('RETURN');
+      bool hasLostAgreement = agreements.contains('LOST');
 
       print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
       print('   Facility Qty: $facilityQty, Facility Price: $facilityPrice');
 
-      // Only process deposit if qty > 0, price > 0, AND no RETURN agreement
       if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
-
-        // Find non-COUPON payment type for deposit
         String depositMode = 'UNKNOWN';
         for (var payment in paymentList) {
           String mode = payment.toString().toUpperCase();
@@ -3183,7 +3180,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
       // ✅ Process FACILITY data
 // ✅ Process FACILITY data
-      if (facilityQty > 0) {
+      if (facilityQty > 0 && !(hasReturnAgreement || hasLostAgreement)) {
         const facilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY)';
 
         // Find non-COUPON payment type for facility
@@ -3260,7 +3257,9 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
       print('   Found ${productsMap.length} products');
-
+      List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+      bool hasReturnAgreement = agreements.contains('RETURN');
+      bool hasLostAgreement = agreements.contains('LOST');
       for (var entry in productsMap.entries) {
         final item = entry.value;
         if (item is Map && item['NAME'] != null) {
@@ -3268,10 +3267,19 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
           final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double price = (item['PRICE'] ?? 0).toDouble();
           final String plan = (item['PLAN'] ?? '').toString();
-
+          final String? agreementType = item['AGREEMENT_TYPE']?.toString();
           print('   Product: $itemName, qty=$qty, price=$price, plan=$plan');
+          bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
+          bool isLostProduct = agreementType == 'LOST';
 
-          // Find non-COUPON payment type for products
+          if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement)) {
+            continue;
+          }
+
+          if (isLostProduct) {
+            continue;
+          }
+
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
             String mode = payment.toString().toUpperCase();
