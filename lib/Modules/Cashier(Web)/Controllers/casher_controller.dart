@@ -5617,9 +5617,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     DateTime endDate,
   )
   async {
-    print("🔄 Fetching customers by cash received... Staff ID: $staffId");
-    print("📅 Date Range: $startDate to $endDate");
-
     customersByCashReceivedList.clear();
 
     try {
@@ -5632,12 +5629,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         "Residence Customer",
         "Watchman",
         "Corporate Customer",
-        "Shop",
-        "RESIDENCE CUSTOMER",
-        "RESIDENCE",
-        "WATCHMAN",
-        "CORPORATE CUSTOMER",
-        "SHOP",
+        "Shop"
       ]).get();
 
       final serviceSnapshot = await db
@@ -5646,15 +5638,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).
         get();
+
       customersByCashReceivedList.clear();
 
       for (var doc in billsSnapshot.docs) {
-        print(" Loop entered: ${doc.id}");
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
           continue;
         }
-        print("✅ Processing NORMAL customer: ${doc.id}");
         final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
         final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
         final isCouponOnlySale = grandTotal == 0;
@@ -6323,12 +6314,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         "Residence Customer",
         "Watchman",
         "Corporate Customer",
-        "Shop",
-        "RESIDENCE CUSTOMER",
-        "RESIDENCE",
-        "WATCHMAN",
-        "CORPORATE CUSTOMER",
-        "SHOP",
+        "Shop"
       ]).get();
 
       final serviceSnapshot = await db
