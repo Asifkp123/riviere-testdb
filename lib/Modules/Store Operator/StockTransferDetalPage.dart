@@ -269,7 +269,7 @@ import 'modals/class.dart';
                       ),
                     // if (showLoaded || showBoth)
                     Container(
-                      height: height / 10,
+                      height: height / 14,
                       width: width / 1.1,
                       margin: EdgeInsets.only(top: 5, left: 16, right: 16),
                       decoration: BoxDecoration(
@@ -342,32 +342,32 @@ import 'modals/class.dart';
                                   )
                                 ],
                               ),
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
-                                    backgroundColor: grey7C7C,
-                                  ),
-                                  sizedBoxWT10,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "0",
-                                        color: violet3F9D,
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: "Damaged",
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
+                              // Row(
+                              //   children: [
+                              //     CircleAvatar(
+                              //       radius: 8,
+                              //       backgroundColor: grey7C7C,
+                              //     ),
+                              //     sizedBoxWT10,
+                              //     Column(
+                              //       crossAxisAlignment: CrossAxisAlignment.start,
+                              //       children: [
+                              //         Text_Widget(
+                              //           text: "0",
+                              //           color: violet3F9D,
+                              //           fontSize: font14,
+                              //           fontweight: wt600,
+                              //         ),
+                              //         Text_Widget(
+                              //           text: "Damaged",
+                              //           color: grey5454,
+                              //           fontSize: font12,
+                              //           fontweight: wt400,
+                              //         ),
+                              //       ],
+                              //     )
+                              //   ],
+                              // ),
                             ],
                           ),
                         ],
