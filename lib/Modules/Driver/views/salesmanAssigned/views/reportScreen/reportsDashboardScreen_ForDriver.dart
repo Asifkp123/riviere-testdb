@@ -1061,7 +1061,12 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
               child: Consumer<SaleReportScreenProvider>(
                   builder: (context22,reportPro,child) {
                     return Text_Widget(
-                      text: 'Total Cash Payable ${reportPro.adjustedPayableAmount -(reportPro.depositReturnedAmount.abs())} AED ',
+                      // text: 'Total Cash Payable ${reportPro.adjustedPayableAmount -(reportPro.depositReturnedAmount.abs())} AED ',
+                      text: 'Total Cash Payable ${amountFormat(
+                          (reportPro.adjustedPayableAmount.toDouble() -
+                              reportPro.depositReturnedAmount.abs().toDouble())
+                      )} AED',
+
                       fontSize:font14,
                       fontweight: wt700,
                       color: blue3F9D,

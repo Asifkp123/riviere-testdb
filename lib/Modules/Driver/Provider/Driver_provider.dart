@@ -11623,7 +11623,9 @@ bool isShortageLoading = false;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
     String? routeNumber = prefs.getString('route');
-
+    String? staffID = prefs.getString('userId');
+print(staffID);
+print("staffID");
     totalCreditAmount = 0.0;
 
     try {
@@ -11631,6 +11633,7 @@ bool isShortageLoading = false;
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .where('STAFF_ID', isEqualTo: staffID)
           .get();
 
       for (var doc in creditSnapshot.docs) {
