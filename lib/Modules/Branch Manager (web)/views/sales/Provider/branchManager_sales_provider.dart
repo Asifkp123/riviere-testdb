@@ -1079,8 +1079,16 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+
+      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1094,7 +1102,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {
@@ -1162,9 +1170,16 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1178,7 +1193,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {
@@ -1245,8 +1260,16 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+
+      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1260,7 +1283,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {

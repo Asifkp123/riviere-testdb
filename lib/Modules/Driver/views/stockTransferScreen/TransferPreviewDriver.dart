@@ -279,32 +279,32 @@ class TransferpreviewScreen extends StatelessWidget {
                                     )
                                   ],
                                 ),
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 8,
-                                      backgroundColor: grey7C7C,
-                                    ),
-                                    sizedBoxWT10,
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: "0",
-                                          color: violet3F9D,
-                                          fontSize: font14,
-                                          fontweight: wt600,
-                                        ),
-                                        Text_Widget(
-                                          text: "Damaged",
-                                          color: grey5454,
-                                          fontSize: font12,
-                                          fontweight: wt400,
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                ),
+                                // Row(
+                                //   children: [
+                                //     CircleAvatar(
+                                //       radius: 8,
+                                //       backgroundColor: grey7C7C,
+                                //     ),
+                                //     sizedBoxWT10,
+                                //     Column(
+                                //       crossAxisAlignment: CrossAxisAlignment.start,
+                                //       children: [
+                                //         Text_Widget(
+                                //           text: "0",
+                                //           color: violet3F9D,
+                                //           fontSize: font14,
+                                //           fontweight: wt600,
+                                //         ),
+                                //         Text_Widget(
+                                //           text: "Damaged",
+                                //           color: grey5454,
+                                //           fontSize: font12,
+                                //           fontweight: wt400,
+                                //         ),
+                                //       ],
+                                //     )
+                                //   ],
+                                // ),
                                 Row(
                                   children: [
                                     CircleAvatar(

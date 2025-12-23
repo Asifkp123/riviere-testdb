@@ -12329,6 +12329,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       Query query = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("REGION_ID", isEqualTo: regionId);
 
 
@@ -12446,6 +12447,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
@@ -12460,6 +12462,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
       if (staffType == "Route") {

@@ -12944,8 +12944,18 @@ notifyListeners();
             final m = p as Map<String, dynamic>;
             final pid = (m['productId'] ?? '') as String;
             final qty = (m['quantity'] ?? 0) as int;
+            final productCategory = (m['productCategory'] ?? '') as String;
             if (pid.isNotEmpty) {
               unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
+            }
+            if (productCategory.contains('Damage')) {
+              for (final damageDoc in damageSnapshot.docs) {
+                await damageDoc.reference.set(
+                  {'UNLOADED': 'YES'},
+                  SetOptions(merge: true),
+                );
+              }
+              break;
             }
           }
         }
@@ -13006,6 +13016,10 @@ notifyListeners();
         if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
           damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
         }
+        await damageDoc.reference.set(
+          {'UNLOADED': 'YES'},
+          SetOptions(merge: true),
+        );
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
