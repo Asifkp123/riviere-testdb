@@ -775,8 +775,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 salesManPro.fiveGallonList.first.productId,
                                 );
 
-                                // 🔹 Calculate max return possible
-                                final int maxPossible = customerData.dsrBottles;
+                                // 🔹 Calculate max return possible (DSR + FOC in parallel)
+                                final int maxPossible = customerData.dsrBottles + customerData.approvedFocBottles;
                                 print(maxPossible);
 
                                 // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
@@ -895,6 +895,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 newValue,
                                                 customerData.approvedFocBottles,
                                                 context,
+                                                activeDsr: customerData.dsrBottles,
                                               );
 
 
@@ -938,6 +939,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     0,
                                                     customerData.approvedFocBottles,
                                                     context,
+                                                    activeDsr: customerData.dsrBottles,
                                                   );
                                                   return;
                                                 }
@@ -954,6 +956,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     0,
                                                     customerData.approvedFocBottles,
                                                     context,
+                                                    activeDsr: customerData.dsrBottles,
                                                   );
                                                   return;
                                                 }
@@ -962,6 +965,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                   newVal,
                                                   customerData.approvedFocBottles,
                                                   context,
+                                                  activeDsr: customerData.dsrBottles,
                                                 );
                                                 provider.setSoldFocCount();
                                               },
@@ -985,6 +989,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 newValue,
                                                 customerData.approvedFocBottles,
                                                 context,
+                                                activeDsr: customerData.dsrBottles,
                                               );
 
                                               provider.focSelectedCountCT.selection =

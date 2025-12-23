@@ -1680,6 +1680,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
   Future<Map<String, List<ServiceAgreementModel>>> fetchCustomerAgreements(
       String customerId) async {
+
     Map<String, List<ServiceAgreementModel>> agreements = {
       'NEW': [],
       'EXTRA': [],
@@ -1696,6 +1697,28 @@ class CustomerCareWebProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        
+        // Filter products to only include PLAN "Facility"
+        Map<String, dynamic>? filteredProducts;
+        if (data['PRODUCTS'] != null && data['PRODUCTS'] is Map) {
+          final productsMap = data['PRODUCTS'] as Map<String, dynamic>;
+          filteredProducts = {};
+          productsMap.forEach((key, value) {
+            if (value is Map) {
+              final productData = value as Map<String, dynamic>;
+              final plan = productData['PLAN']?.toString() ?? '';
+              // Only include products with PLAN "Facility"
+              if (plan.toUpperCase() == 'FACILITY') {
+                filteredProducts![key] = value;
+              }
+            }
+          });
+          // Set to null if empty after filtering
+          if (filteredProducts.isEmpty) {
+            filteredProducts = null;
+          }
+        }
+        
         final agreement = ServiceAgreementModel(
           filledFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int
               ? data['FILLED_FIVE_GALLON_BOTTLE']
@@ -1718,7 +1741,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           dsrBottle: data['DSR_BOTTLES'] ?? 0,
           requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-          products: data['PRODUCTS'],
+          products: filteredProducts,
           fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] as String? ?? "",
           addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",

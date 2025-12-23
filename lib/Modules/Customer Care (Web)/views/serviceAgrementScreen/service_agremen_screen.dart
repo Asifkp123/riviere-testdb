@@ -38,6 +38,7 @@ class ServiceAgremenScreen extends StatefulWidget {
   _ServiceAgremenScreenState createState() => _ServiceAgremenScreenState();
 }
 
+
 class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
   bool _isLayoutReady = false;
   ServiceAgreementProvider? _cachedServiceProvider;

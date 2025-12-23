@@ -2108,20 +2108,54 @@ class SalesManProvider extends ChangeNotifier {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr) dsrReturnCount++;
       } else if (agreements.isEmpty) {
-        if (totalSold < maxSale && totalSold < stockCount) {
-          if (dsrSaleCount == activeDsr) {
-            setSoldFocCount();
-            dsrReturnCount++;
-          } else {
-            dsrSaleCount++;
-            dsrReturnCount++;
-          }
+        // Allow incrementing DSR and FOC in parallel
+        // Strategy: Increment DSR first up to activeDsr, then FOC up to focBottles
+        // Both can be incremented independently as long as limits and stock allow
+        
+        bool incremented = false;
+        
+        // Try to increment DSR first if possible
+        if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+          dsrSaleCount++;
+          dsrReturnCount++;
+          incremented = true;
+        }
+        // If DSR is at max or can't increment DSR, try to increment FOC
+        else if (dsrSaleCount >= activeDsr && soldFocBottles < focBottles && totalSold < stockCount) {
+          soldFocBottles++;
+          focSelectedCountCT.text = soldFocBottles.toString();
+          incremented = true;
+        }
+        // If both are at max, show appropriate message
+        else if (dsrSaleCount >= activeDsr && soldFocBottles >= focBottles) {
+          showWarningSnackBar(
+            context,
+            '⚠️ Maximum DSR ($activeDsr) and FOC ($focBottles) bottles reached',
+          );
+          return;
+        }
+        // Stock constraint
+        else if (totalSold >= stockCount) {
+          showWarningSnackBar(
+            context,
+            '⚠️ Cannot increment — only $stockCount in stock',
+          );
+          return;
+        }
+        
+        // If nothing was incremented, show error
+        if (!incremented) {
+          showWarningSnackBar(
+            context,
+            '⚠️ Cannot increment — check limits',
+          );
+          return;
         }
       }
 
       // 🔹 Update return field and UI
       returnDsrCt.text = dsrReturnCount.toString();
-      updateReturnDsrAndFocController(); // Sync the combined controller
+      updateReturnDsrAndFocController(); // Sync the combined controller (dsrReturnCount + soldFocBottles)
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
 
@@ -2140,27 +2174,31 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
   
-  /// Updates the returnDsrAndFocCt controller based on current returnDsrCt and focSelectedCountCT values
+  /// Updates the returnDsrAndFocCt controller based on actual dsrReturnCount and soldFocBottles values
+  /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
   void updateReturnDsrAndFocController() {
-    final dsr = int.tryParse(returnDsrCt.text) ?? 0;
-    final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
-    returnDsrAndFocCt.text = (dsr + foc).toString();
+    // Use actual values, not text controllers, to avoid sync issues
+    returnDsrAndFocCt.text = (dsrReturnCount + soldFocBottles).toString();
   }
 
-  void setFocSelectedCount(int count,int approvedFocBottles, BuildContext context) {
+  void setFocSelectedCount(int count, int approvedFocBottles, BuildContext context, {int? activeDsr}) {
+    // Get current FOC count
+    final currentFoc = soldFocBottles;
+    final isIncrementing = count > currentFoc;
+    
+    // Allow FOC to be added in parallel with DSR (no restriction on DSR being at max)
+    // FOC can be incremented independently as long as it's within approved limit
 
     // If count is <= 0 → set 0
     if (count <= 0) {
       focSelectedCountCT.text = '0';
       soldFocBottles = 0;
     }
-
     // If count is within limit → allow
     else if (count <= approvedFocBottles) {
       focSelectedCountCT.text = count.toString();
       soldFocBottles = count;
     }
-
     // If count reaches or exceeds limit → cap to approved max & show warning
     else {
       focSelectedCountCT.text = approvedFocBottles.toString();
@@ -2288,29 +2326,33 @@ class SalesManProvider extends ChangeNotifier {
         return;
       }
       
-      // 🔹 Decrement logic: Prioritize decrementing DSR first, then FOC
-      // When decrementing from return field, only dsrSaleCount should be decremented
+      // 🔹 Decrement logic: Return decrement button ONLY affects DSR, never FOC
+      // When clicking Return decrement, only decrement dsrSaleCount and dsrReturnCount
+      // NEVER decrement soldFocBottles from Return decrement button
       bool decrementedDsr = false;
+      bool shouldUpdateStock = false;
+      
+      // Return decrement: Only affect DSR counts, NEVER soldFocBottles
       if (dsrSaleCount > 0) {
-        // Decrement DSR count first - return field affects DSR, not FOC
+        // Decrement DSR sale count
         dsrSaleCount--;
         decrementedDsr = true;
-      } else if (soldFocBottles > 0) {
-        // Only decrement FOC if DSR is already 0
-        soldFocBottles = (soldFocBottles - 1).clamp(0, focBottles);
-        focSelectedCountCT.text = soldFocBottles.toString();
-      } else {
-        showWarningSnackBar(context, '⚠️ No sale to remove!');
-        return;
-      }
-
-      // 🔹 Return logic - only adjust return count when DSR is decremented, not FOC
-      // FOC bottles don't have return count, so we don't decrement return count when decrementing FOC
-      if (decrementedDsr) {
-        int maxReturn = fiveGallonReturnQuantity;
-        if (dsrReturnCount > maxReturn && dsrReturnCount > 0) {
+        shouldUpdateStock = true;
+        
+        // Decrement return count if it exists
+        if (dsrReturnCount > 0) {
           dsrReturnCount--;
         }
+      } else if (dsrReturnCount > 0) {
+        // If dsrSaleCount is 0 but return count exists, decrement return count
+        // Note: This doesn't affect stock since no sale was made
+        dsrReturnCount--;
+      } else {
+        // No DSR-related counts to decrement - show error
+        // Do NOT decrement FOC from Return decrement button
+        showWarningSnackBar(context, '⚠️ No DSR sale to remove from return!');
+        isDecrementSaleLoading = false;
+        return;
       }
 
       // 🔹 Update return field and UI
@@ -2320,21 +2362,25 @@ class SalesManProvider extends ChangeNotifier {
       salesDetailsGrandTotalSum(customerData);
       
       // 🔹 Add back to Firestore stock (reverse the previous sale)
-      try {
-        await FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(routeID)
-            .collection('PRODUCTS')
-            .doc(productID)
-            .update({'STOCK': FieldValue.increment(1)});
-        print('✅ Stock incremented by 1 for product $productID');
-      } catch (e) {
-        print('⚠️ Failed to update stock: $e');
-        showWarningSnackBar(context, '⚠️ Failed to update stock');
+      // Only update stock if we actually decremented a sale (dsrSaleCount)
+      if (shouldUpdateStock) {
+        try {
+          await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(routeID)
+              .collection('PRODUCTS')
+              .doc(productID)
+              .update({'STOCK': FieldValue.increment(1)});
+          print('✅ Stock incremented by 1 for product $productID');
+        } catch (e) {
+          print('⚠️ Failed to update stock: $e');
+          showWarningSnackBar(context, '⚠️ Failed to update stock');
+        }
       }
     } finally {
-      // 🔓 Release lock
+      // 🔓 Release lock and notify listeners
       isDecrementSaleLoading = false;
+      notifyListeners();
     }
   }
 
@@ -2470,15 +2516,24 @@ class SalesManProvider extends ChangeNotifier {
       soldFocBottles = 0;
       focSelectedCountCT.text = '0';
     } else if (agreements.isEmpty) {
-      dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
-      if (dsrReturnCount + extraQty > activeDsr) {
-        soldFocBottles = (dsrReturnCount + (extraQty - activeDsr)).clamp(0, focBottles);
-        focSelectedCountCT.text = soldFocBottles.toString();
-        dsrSaleCount = dsrReturnCount - soldFocBottles;
-      } else {
-        dsrSaleCount = dsrReturnCount + extraQty;
+      // enteredReturnCount is the combined value (dsrReturnCount + soldFocBottles)
+      // We need to split it correctly
+      int combinedReturn = enteredReturnCount.clamp(0, activeDsr + focBottles);
+      
+      // Calculate how much can be DSR return vs FOC
+      if (combinedReturn <= activeDsr) {
+        // All return is DSR, no FOC
+        dsrReturnCount = combinedReturn;
         soldFocBottles = 0;
         focSelectedCountCT.text = '0';
+        dsrSaleCount = dsrReturnCount + extraQty;
+      } else {
+        // Some return is FOC
+        dsrReturnCount = activeDsr;
+        soldFocBottles = (combinedReturn - activeDsr).clamp(0, focBottles);
+        focSelectedCountCT.text = soldFocBottles.toString();
+        // dsrSaleCount should be the DSR portion only
+        dsrSaleCount = dsrReturnCount + extraQty;
       }
     }
     salesDetailsGrandTotalSum(customerData);
