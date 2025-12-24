@@ -371,10 +371,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                       // const SizedBox(width: 80),
 
                                                       // Edit Button
+                                                      task.calledStatus !="Completed"?
                                                       GestureDetector(
                                                         onTap: () {},
                                                         child: taskProvider.buildEditButton(task, context),
-                                                      ),
+                                                      ):SizedBox(),
 
                                                     ],
                                                   ),
@@ -628,12 +629,35 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(
+                                  "Channel :",
+
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  task.selectedChannel ?? "N/A" ,
+
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              SizedBox(width: 10,),
                               Padding(
                                 padding: const EdgeInsets.only(top: 2.0),
                                 child: Image.asset('assets/icons/1Person.png',width: 14,height: 14,
                                   color:const Color(0xff008ED0),
                                 ),
                               ),
+
+
+
                                 const SizedBox(width: 8),
                                 Text(
                                  "Customer Master",
@@ -2549,7 +2573,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],

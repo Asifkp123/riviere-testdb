@@ -559,10 +559,7 @@ int selectedCustomerDsrBottles=0;
   }
   Future<void> applyInitalActivityLogsAll() async {
 
-    print("activity logs function called" );
-    print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
-    print("selectedRoute: $selectedRoute");
+
 
     isLoadingFetchactivityLogs = true;
     notifyListeners();
@@ -2225,6 +2222,24 @@ notifyListeners();
             }
           }
 
+          // 🔵 ADD COUPONS: Check productModel directly for coupons
+          for (var product in model.productModel) {
+            // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
+            String? category = product.productCategory?.toLowerCase();
+            bool isCoupon = (category == 'coupons' || category == 'coupon') ||
+                            (product.couponId != null && product.couponId!.isNotEmpty);
+            
+            if (isCoupon && product.quantity != null && product.quantity! > 0) {
+              // Only add if not already in the list
+              if (!productNames.contains(product.productName)) {
+                productNames.add(product.productName);
+                print("🟢 Added coupon to table: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+              }
+            }
+          }
+
+          print("🟡 Total products in table: ${productNames.length}");
+          print("🟡 Product names: ${productNames.join(', ')}");
           return productNames.join('\n');
         }
 
@@ -2301,6 +2316,22 @@ notifyListeners();
             }
           }
 
+          // 🔵 ADD COUPON QUANTITIES: Check productModel directly for coupons
+          for (var product in model.productModel) {
+            // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
+            String? category = product.productCategory?.toLowerCase();
+            bool isCoupon = (category == 'coupons' || category == 'coupon') ||
+                            (product.couponId != null && product.couponId!.isNotEmpty);
+            
+            if (isCoupon && product.quantity != null && product.quantity! > 0) {
+              // Find the index in productNames to match the quantity
+              // We'll add quantities in the same order as products
+              quantities.add(product.quantity.toString());
+              print("🟢 Added coupon quantity to table: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+            }
+          }
+
+          print("🟡 Total quantities in table: ${quantities.length}");
           return quantities.join('\n');
         }
 

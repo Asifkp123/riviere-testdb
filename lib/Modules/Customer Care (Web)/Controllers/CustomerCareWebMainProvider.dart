@@ -17051,59 +17051,80 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> getAllProducts(String? religion, String? customerPrice) async {
+    print("🔵 ========== getAllProducts START ==========");
+    print("🔵 Parameters - religion: '$religion', customerPrice: '$customerPrice'");
+    
     isLoadingProducts = true;
     notifyListeners();
 
     try {
-      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      // Clear all product lists at the start
+      print("🔵 Clearing all product lists...");
       couponsListNew.clear();
       accessoriesListNew.clear();
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
+      couponsListNewForPhoneOrder.clear();
+      couponSelections.clear();
+      allProductNames.clear();
+      print("🔵 All lists cleared. allProductNames.length: ${allProductNames.length}");
 
       // DON'T clear selectedProductsForCC when editing a phone order!
       if (_isEditingPhoneOrder) {
         print(
-            "ðŸŸ¡ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+            "✅ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
       } else {
         selectedProductsForCC.clear(); // Clear to avoid duplicates
-        print(
-            "ðŸŸ¢ getAllProducts - Cleared selectedProductsForCC (new order mode)");
+
       }
 
-      allProductNames.clear();
+      // Fetch products from PRODUCTS collection
+      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+
+      int couponsCount = 0;
+      int accessoriesCount = 0;
+      int petBottlesCount = 0;
+      int fiveGallonCount = 0;
+
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
           doc.data() as Map<String, dynamic>,
           doc.id,
         );
-        print(product.productCategoryName);
+        print("🔵 Product: ${product.productName} | Category: ${product.productCategoryName}");
         print(
             "product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
+            couponsCount++;
             couponsListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to couponsListNew: ${product.productName}");
             break;
           case 'accessories':
+            accessoriesCount++;
             accessoriesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to accessoriesListNew: ${product.productName}");
             break;
           case 'pet bottles':
+            petBottlesCount++;
             petBottlesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to petBottlesListNew: ${product.productName}");
             break;
           case 'five gallon bottle':
+            fiveGallonCount++;
             fiveGallonListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
@@ -17117,25 +17138,69 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               price: customerPrice!,
               quantity: 1.0,
             ));
+            print("🔵 Added to fiveGallonListNew: ${product.productName}");
             break;
+          default:
+            print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
         }
       }
 
-      // âŒ Remove product named "Empty Five Gallon Bottle"
+
+
+      // Remove product named "Empty Five Gallon Bottle"
       selectedProductsForCC.removeWhere(
             (product) =>
         product.productName.trim().toLowerCase() ==
             'empty five gallon bottle',
       );
-      print(couponsListNew.length.toString() + "asdasdfffffff");
+
+      // Fetch coupons from COUPONS collection (filtered by region)
+      if (religion != null && religion.isNotEmpty) {
+        print("🔵 ========== Fetching from COUPONS collection ==========");
+        print("🔵 religion: '$religion'");
+        print("religionreligion");
+
+        final couponSnapshot = await db
+            .collection('COUPONS')
+            .where("REGION", isEqualTo: religion)
+            .get();
+        
+        print("🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
+
+        int couponsFromCouponsCollection = 0;
+        for (var doc in couponSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          print("sdsdasdasdasdasdasdasd");
+          final coupon = CouponModelNew.fromFirestore(data, doc.id);
+
+          couponsListNewForPhoneOrder.add(coupon);
+          couponsFromCouponsCollection++;
+
+          allProductNames.add(ProductSelection(
+            productId: coupon.documentId,
+            productName: coupon.name,
+          ));
+          print("🔵 Added coupon from COUPONS collection: ${coupon.name}");
+        }
+
+        couponsListNewForPhoneOrder.forEach((c) {
+          couponSelections.add(CouponSelection(c));
+        });
+
+
+      } else {
+        print("🔵 ⚠️ Skipping COUPONS collection - religion is null or empty");
+      }
+
+
     } catch (e) {
-      print('Error fetching products: $e');
+      print('❌ Error fetching products: $e');
+      print('❌ Stack trace: ${StackTrace.current}');
     } finally {
       isLoadingProducts = false;
       notifyListeners();
     }
   }
-
   // void updateQuantity(int index, double newQuantity) {
   //   if (newQuantity > 0) {
   //     selectedProducts[index].quantity = newQuantity;
