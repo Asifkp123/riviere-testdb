@@ -259,7 +259,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
             builder: (context32, cashierPro, child) {
               print("total amountttttttttt"+cashierPro.totalSalesAmount.toString());
               return Text_Widget(
-                text: "${amountFormat(cashierPro.totalSalesAmount)} AED",
+                text: "${amountFormat(cashierPro.totalSalesAmount+cashierPro.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,

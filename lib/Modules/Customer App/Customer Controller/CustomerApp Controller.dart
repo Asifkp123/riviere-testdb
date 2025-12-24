@@ -1077,7 +1077,8 @@ class CustomerProvider extends ChangeNotifier {
   Future<void> fetchCustDetails(String custID) async {
     try {
       DocumentSnapshot doc = await db.collection("CUSTOMERS").doc(custID).get();
-
+     print(custID);
+     print("custID");
       if (doc.exists) {
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -1252,7 +1253,190 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+/// in hand products
 
+
+  bool inHandProductIsLoading = true;
+  Map<String, dynamic> inHandProductData = {};
+
+  Future<void> loadInHandProductData(String customerId) async {
+    print("Loading in-hand products for customerId: $customerId");
+    inHandProductIsLoading = true;
+    notifyListeners();
+    try {
+      final data = await fetchInHandProducts(customerId);
+      inHandProductData = data;
+      inHandProductIsLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error loading product data: $e');
+      inHandProductIsLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<Map<String, dynamic>> fetchInHandProducts(String customerId) async {
+    final billQuerySnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    Map<String, dynamic> results = {
+      'fiveGallonBottle': {
+        'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'total': 0.0,
+        'image': '',
+        'totalFiveGallon': 0.0,
+      },
+      'products': {},
+      'productsTotal': 0.0,
+      'productsCount': 0.0
+    };
+
+    if (billQuerySnapshot.docs.isEmpty) return results;
+
+    double depositIssuedCount = 0.0;
+    double depositReturnCount = 0.0;
+    double facilityIssuedCount = 0.0;
+    double facilityReturnCount = 0.0;
+    double depositPricePerUnit = 0.0;
+    String productImage = "";
+
+    for (var doc in billQuerySnapshot.docs) {
+      final map = Map<String, dynamic>.from(doc.data());
+      final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
+      final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
+      final isNewOrExtra = agreementType == "NEW" || agreementType == "EXTRA";
+
+      // ---- Handle Five Gallon Bottle ----
+      if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+
+        final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+        final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+        productImage = (bottleData["PRODUCT_IMAGE"] ?? "").toString();
+        depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+        if (existingCustomer == "YES" && agreementType.isEmpty) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else {
+          if (isNewOrExtra) {
+            depositIssuedCount += deposit;
+            facilityIssuedCount += facility;
+          } else {
+            depositReturnCount += deposit;
+            facilityReturnCount += facility;
+          }
+        }
+      }
+
+      // ---- Handle Products ----
+      if (map['PRODUCTS'] is Map<String, dynamic>) {
+        try {
+          final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
+
+          for (var entry in productsMap.entries) {
+            final productId = entry.key;
+            final productData = Map<String, dynamic>.from(entry.value);
+
+            // final productId = (productData["PRODUCT_ID"] ?? '').toString();
+            final planType = (productData["PLAN"] ?? '').toString();
+            final category = (productData["CATEGORY"] ?? '').toString();
+            final productName = (productData["NAME"] ?? '').toString();
+            final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
+            final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+            final price = (productData["PRICE"] ?? 0).toDouble();
+
+            if (category == "Accessories" && productName != "Tissue (5pcs)") {
+              // Use product name as the unique key instead of productId to group same products
+              final uniqueKey = productName;
+
+              results['products'].putIfAbsent(uniqueKey, () => {
+                'name': productName,
+                'image': imageUrl,
+                'price': price,
+                'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                'total': 0.0,
+                'totalCount': 0.0
+              });
+
+              final product = results['products'][uniqueKey];
+
+              if (existingCustomer == "YES" && agreementType.isEmpty) {
+                if (planType == "Facility") {
+                  product['facility']['issued'] += quantity;
+                } else if (planType == "Sale") {
+                  product['sale']['issued'] += quantity;
+                }
+              } else {
+                if (planType == "Facility") {
+                  isNewOrExtra
+                      ? product['facility']['issued'] += quantity
+                      : product['facility']['return'] += quantity;
+                } else if (planType == "Sale") {
+                  isNewOrExtra
+                      ? product['sale']['issued'] += quantity
+                      : product['sale']['return'] += quantity;
+                }
+              }
+            }
+          }
+        } catch (e, stackTrace) {
+          debugPrint('Error parsing PRODUCTS: $e');
+          debugPrintStack(stackTrace: stackTrace);
+        }
+      }
+    }
+
+    // ---- Final calculations ----
+    final depositNet = depositIssuedCount - depositReturnCount;
+    final facilityNet = facilityIssuedCount - facilityReturnCount;
+    final totalFiveGallon = depositNet + facilityNet;
+
+    results['fiveGallonBottle']['deposit'] = {
+      'issued': depositIssuedCount,
+      'return': depositReturnCount,
+      'net': depositNet,
+      'total': depositNet * depositPricePerUnit,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['facility'] = {
+      'issued': facilityIssuedCount,
+      'return': facilityReturnCount,
+      'net': facilityNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['total'] =
+    results['fiveGallonBottle']['deposit']['total'];
+    results['fiveGallonBottle']['totalFiveGallon'] = totalFiveGallon;
+
+    double totalProductsAmount = 0.0;
+    double totalProductsCount = 0.0;
+
+    results['products'].forEach((_, product) {
+      product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
+      product['sale']['net'] =
+          (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
+
+      product['total'] =
+          product['sale']['net'] * (product['price'] ?? 0.0);
+      product['totalCount'] =
+          product['sale']['net'] + product['facility']['net'];
+
+      totalProductsAmount += product['total'];
+      totalProductsCount += product['totalCount'];
+    });
+
+    results['productsTotal'] = totalProductsAmount;
+    results['productsCount'] = totalProductsCount;
+
+    return results;
+  }
 
 
 }
