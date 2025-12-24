@@ -613,9 +613,16 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
+                                      // Text_Widget(
+                                      //     text:widget.customerData.focBottlesCount.toString(),
+                                      //     fontSize: font14),
                                       Text_Widget(
-                                          text:widget.customerData.focBottlesCount.toString(),
-                                          fontSize: font14),
+                                        text: widget.customerData.approvedFocBottles != 0
+                                            ? widget.customerData.approvedFocBottles.toString()
+                                            : widget.customerData.focBottlesCount.toString(),
+                                        fontSize: font14,
+                                      ),
+
                                     ],
                                   ),
                                 sizedBoxHT10,

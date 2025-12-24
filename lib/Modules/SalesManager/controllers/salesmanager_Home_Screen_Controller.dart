@@ -3318,9 +3318,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> updateBottleCount(String docId, int newBottleCount) async {
     try {
+      print('Updating bottle count for docId: $docId to $newBottleCount');
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
-
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
       final complaintsDoc =
           await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
       if (complaintsDoc.exists) {
@@ -3343,8 +3345,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }, SetOptions(merge: true));
       }
 
-      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
-      notifyListeners();
+
     } catch (e) {
       print('Error updating bottle count: $e');
     }

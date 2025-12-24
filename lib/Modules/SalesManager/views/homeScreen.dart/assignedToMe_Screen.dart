@@ -520,7 +520,7 @@ Widget pending(BuildContext context, String addedById,
                           ],
                         ),
                       ),
-                      task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType == "CancelAgreement"?
+                      task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType=="Replacement"|| task.callType == "CancelAgreement"?
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
@@ -857,6 +857,7 @@ Widget pending(BuildContext context, String addedById,
                           task.callType =="Other")&& task.callTypeStatus !="COMPLETED"?
                           InkWell(
                             onTap: (){
+                              print("Complete Tap");
                               provider.weeklyAverageConsumption(task.customerId);
                               provider.setInitialCount(task.bottleCount!.toInt());
                               callNext(CustomerDetailsScreenReplacement(customerData: task), context);

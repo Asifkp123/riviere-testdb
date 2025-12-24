@@ -607,7 +607,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             final stockId = await salesManPro.getUnifiedRouteId(context);
                                             if (stockId == null) return; // 🚫 Prevents null/empty crash
 
-                                            final int count = int.tryParse(value) ?? 0;
+                                            final int combinedCount = int.tryParse(value) ?? 0;
 
                                             // 🔹 Fetch stock count from Firestore
                                             final int stockCount = await salesManPro.getStockCount(
@@ -619,15 +619,18 @@ class SalesDetailsScreen extends StatelessWidget {
                                             final int maxPossible = customerData.dsrBottles + customerData.approvedFocBottles;
 
                                             // 🔹 Stock-based restriction
-                                            if (count > stockCount) {
+                                            if (combinedCount > stockCount) {
                                               showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                               salesManPro.resetSaleAndReturnCounts();
                                               return;
                                             }
 
                                             // 🔹 Logical restriction based on bottles count
-                                            if (maxPossible >= count) {
+                                            if (maxPossible >= combinedCount) {
                                               // ✅ Valid input
+                                              // Parse the combined value: it represents dsrReturnCount + focReturnCount
+                                              // Update returnDsrCt with the combined value - setReturnCount will handle splitting
+                                              salesManPro.returnDsrCt.text = combinedCount.toString();
                                               await salesManPro.setReturnCount(
                                                 customerData.dsrBottles,
                                                 customerData.approvedFocBottles,
@@ -636,7 +639,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 salesManPro.fiveGallonList.first.productId,customerData,
                                                 context,
                                               );
-                                              salesManPro.setSoldFocCount();
+                                              // Ensure the combined controller is synced after setReturnCount
+                                              salesManPro.updateReturnDsrAndFocController();
                                               // salesManPro.salesDetailsGrandTotalSum(customerData);
                                             } else {
                                               // ❌ Input exceeds available bottles
@@ -771,8 +775,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 salesManPro.fiveGallonList.first.productId,
                                 );
 
-                                // 🔹 Calculate max return possible
-                                final int maxPossible = customerData.dsrBottles;
+                                // 🔹 Calculate max return possible (DSR + FOC in parallel)
+                                final int maxPossible = customerData.dsrBottles + customerData.approvedFocBottles;
                                 print(maxPossible);
 
                                 // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
@@ -891,6 +895,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 newValue,
                                                 customerData.approvedFocBottles,
                                                 context,
+                                                activeDsr: customerData.dsrBottles,
                                               );
 
 
@@ -934,6 +939,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     0,
                                                     customerData.approvedFocBottles,
                                                     context,
+                                                    activeDsr: customerData.dsrBottles,
                                                   );
                                                   return;
                                                 }
@@ -950,6 +956,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     0,
                                                     customerData.approvedFocBottles,
                                                     context,
+                                                    activeDsr: customerData.dsrBottles,
                                                   );
                                                   return;
                                                 }
@@ -958,6 +965,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                   newVal,
                                                   customerData.approvedFocBottles,
                                                   context,
+                                                  activeDsr: customerData.dsrBottles,
                                                 );
                                                 provider.setSoldFocCount();
                                               },
@@ -981,6 +989,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                                 newValue,
                                                 customerData.approvedFocBottles,
                                                 context,
+                                                activeDsr: customerData.dsrBottles,
                                               );
 
                                               provider.focSelectedCountCT.selection =

@@ -129,6 +129,13 @@ class ServiceAgreementServiceAgreementPDF {
                                 fontSize: 13,
                                 color: PdfColors.black,
                               ),
+                            ), pw.Text(
+                              "${agreement.agreementId}",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 13,
+                                color: PdfColors.black,
+                              ),
                             ),
                             pw.Text(
                               "${agreement.region}-${agreement.route}",

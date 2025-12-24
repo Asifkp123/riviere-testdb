@@ -6632,6 +6632,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Query query = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("REGION_ID", isEqualTo: regionId);
 
       if (staffType == "Route") {
@@ -6682,6 +6683,60 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
+  // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+  //   try {
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('operatorRegionId');
+  //
+  //     Query query = db.collection("MARK_DAMAGE")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("FROM", isEqualTo: "SALESMAN_REPLACE");
+  //
+  //     if (staffType == "Route") {
+  //       query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+  //     } else if (staffType == "Sales Executive") {
+  //       query = query.where("ADDED_BY", isEqualTo: typeId);
+  //     }
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //
+  //
+  //     int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+  //         0,
+  //             (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+  //     );
+  //
+  //     print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+  //
+  //     for (var item in unloadedList) {
+  //       if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
+  //           item.productName == "Bottle Leak") {
+  //
+  //         int currentValue = int.tryParse(item.controller.text) ?? 0;
+  //
+  //         int newTotal = currentValue + totalBottleLeakCount;
+  //
+  //         item.controller.text = newTotal.toString();
+  //         item.quantity = newTotal;
+  //
+  //         // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+  //         break;
+  //       }
+  //     }
+  //
+  //     notifyListeners();
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error fetching salesman replace damage: $e");
+  //     print("StackTrace: $stackTrace");
+  //   }
+  // }
   Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
@@ -6691,40 +6746,63 @@ class DbProviderForStoreOperator with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
 
-      Query query = db.collection("MARK_DAMAGE")
+      Query salesmanQuery = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
-        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+        salesmanQuery = salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
-        query = query.where("ADDED_BY", isEqualTo: typeId);
+        salesmanQuery = salesmanQuery.where("ADDED_BY", isEqualTo: typeId);
       }
 
-      QuerySnapshot querySnapshot = await query.get();
+      QuerySnapshot salesmanSnapshot = await salesmanQuery.get();
 
+      Query executiveQuery = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
+          .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
-      int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+      if (staffType == "Route") {
+        executiveQuery = executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        executiveQuery = executiveQuery.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot executiveSnapshot = await executiveQuery.get();
+
+      int totalBottleLeakCount = 0;
+
+      totalBottleLeakCount += salesmanSnapshot.docs.fold<int>(
           0,
               (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
       );
 
-      print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+      totalBottleLeakCount += executiveSnapshot.docs.fold<int>(
+          0,
+              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+      );
+
+      print("Salesman Replace count: ${salesmanSnapshot.docs.length}");
+      print("Executive Replace count: ${executiveSnapshot.docs.length}");
+      print("Total Bottle Leak count: $totalBottleLeakCount");
 
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
             item.productName == "Bottle Leak") {
 
           int currentValue = int.tryParse(item.controller.text) ?? 0;
-
           int newTotal = currentValue + totalBottleLeakCount;
 
           item.controller.text = newTotal.toString();
           item.quantity = newTotal;
 
-          // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
           break;
         }
       }
@@ -6736,7 +6814,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
-
 
 
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {

@@ -3852,7 +3852,7 @@ class CashierProvider with ChangeNotifier {
           (category.toLowerCase() == "facility" ||
               plan.toLowerCase() == "facility")
               ? 0
-              // : quantity * price;
+          // : quantity * price;
               : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;

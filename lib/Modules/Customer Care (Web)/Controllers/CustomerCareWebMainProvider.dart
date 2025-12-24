@@ -10212,16 +10212,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "consumption history": {
         "headers": [
           "Sl. No",
+          "Product",
           "Quantity",
-          "Payment Type",
+          "Sale Type",
+          "Amount",
           "Total Amount",
           "Date",
           "Time",
         ],
         "fieldMapping": {
           "Sl. No": "sl",
+          "Product": "product",
           "Quantity": "quantity",
-          "Payment Type": "payment type",
+          "Sale Type": "sale type",
+          "Amount": "amount",
           "Total Amount": "total amount",
           "Date": "date",
           "Time": "time",
@@ -10631,25 +10635,153 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           i + 1, 150); // Set each column to 200 pixels wide
     }
 
-    // Populate data rows dynamically
-    for (int i = 0; i < filterConsumptionList.length; i++) {
-      print(filterConsumptionList.length.toString() + "asdadsdwwwwwwww");
-      final rowData = filterConsumptionList[i];
-      final rowIndex = i + 3;
-
-      for (int j = 0; j < headers.length; j++) {
-        String headerName = headers[j];
-        String modelField = fieldMapping[headerName] ?? "";
-
-        // Use reflection to get the value dynamically
-        dynamic value = _getValueByFieldNameForCunsumption(rowData, modelField);
-
-        if (value is num) {
-          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+    // Special handling for consumption history - multiple products per record
+    if (callType == "consumption history") {
+      int slNo = 1;
+      int currentRow = 3; // Start from row 3 (after header)
+      
+      for (int i = 0; i < filterConsumptionList.length; i++) {
+        final activity = filterConsumptionList[i];
+        
+        // Collect all products similar to UI logic
+        List<Map<String, dynamic>> productsList = [];
+        
+        // Separate filled five gallon by Deposit and Facility
+        Map<String, dynamic> filledFiveGallonDeposit = {};
+        Map<String, dynamic> filledFiveGallonFacility = {};
+        
+        // Check fiveGallonBottle map first (like service agreement)
+        if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
+          // Check for DEPOSIT
+          if (activity.fiveGallonBottle!.containsKey('DEPOSIT') && 
+              (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0) > 0) {
+            double depositCount = double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0;
+            double depositPrice = double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0;
+            double facilityPrice = double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0;
+            double totalPrice = (depositPrice * depositCount) + (facilityPrice * depositCount);
+            
+            filledFiveGallonDeposit = {
+              'name': 'Five Gallon (Deposit)',
+              'quantity': depositCount.toString(),
+              'price': totalPrice.toStringAsFixed(2),
+              'saleType': 'Deposit',
+            };
+          }
+          
+          // Check for FACILITY
+          if (activity.fiveGallonBottle!.containsKey('FACILITY') && 
+              (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0) > 0) {
+            double facilityCount = double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0;
+            double facilityPrice = double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0;
+            double totalPrice = facilityPrice * facilityCount;
+            
+            filledFiveGallonFacility = {
+              'name': 'Five Gallon (Facility)',
+              'quantity': facilityCount.toString(),
+              'price': totalPrice.toStringAsFixed(2),
+              'saleType': 'Facility',
+            };
+          }
         } else {
-          sheet
-              .getRangeByIndex(rowIndex, j + 1)
-              .setText(value?.toString() ?? "");
+          // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
+          if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
+            double count = double.tryParse(activity.filledFiveGallonCount) ?? 0;
+            double calculatedPrice = (double.tryParse(activity.customerPrice) ?? 0) * count;
+            
+            if (calculatedPrice > 0) {
+              // Has price = Deposit
+              filledFiveGallonDeposit = {
+                'name': 'Five Gallon (Deposit)',
+                'quantity': activity.filledFiveGallonCount,
+                'price': calculatedPrice.toStringAsFixed(2),
+                'saleType': 'Deposit',
+              };
+            } else {
+              // No price = Facility
+              filledFiveGallonFacility = {
+                'name': 'Five Gallon (Facility)',
+                'quantity': activity.filledFiveGallonCount,
+                'price': '0',
+                'saleType': 'Facility',
+              };
+            }
+          }
+        }
+        
+        // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
+        for (var product in activity.productModel) {
+          // Check if it's a Five Gallon product
+          bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') || 
+                              product.productCategory.toUpperCase().contains('FIVE GALLON');
+          
+          // Skip Five Gallon bottles as they're handled separately above
+          if (product.quantity > 0 && !isFiveGallon) {
+            productsList.add({
+              'name': product.productName,
+              'quantity': product.quantity.toString(),
+              'price': product.productPlan == 'Facility' 
+                  ? '0' 
+                  : (product.quantity * product.productPrice).toStringAsFixed(2),
+              'saleType': product.productPlan ?? 'Facility',
+            });
+          }
+        }
+        
+        // Add all coupons from activity.couponData
+        if (activity.couponData != null && activity.couponData.isNotEmpty) {
+          for (var coupon in activity.couponData) {
+            productsList.add({
+              'name': coupon.name,
+              'quantity': coupon.quantity.toString(),
+              'price': (coupon.quantity * coupon.price).toStringAsFixed(2),
+              'saleType': 'Deposit', // Coupons are typically deposit
+            });
+          }
+        }
+        
+        // Write rows for each product
+        // First: Five Gallon Deposit (if exists)
+        if (filledFiveGallonDeposit.isNotEmpty) {
+          _writeConsumptionRow(sheet, currentRow, slNo, filledFiveGallonDeposit, activity, headers);
+          currentRow++;
+          slNo++;
+        }
+        
+        // Second: Five Gallon Facility (if exists)
+        if (filledFiveGallonFacility.isNotEmpty) {
+          _writeConsumptionRow(sheet, currentRow, slNo, filledFiveGallonFacility, activity, headers);
+          currentRow++;
+          slNo++;
+        }
+        
+        // Third: All other products
+        for (var product in productsList) {
+          _writeConsumptionRow(sheet, currentRow, slNo, product, activity, headers);
+          currentRow++;
+          slNo++;
+        }
+      }
+    } else {
+      // Original logic for other call types
+      for (int i = 0; i < filterConsumptionList.length; i++) {
+        print(filterConsumptionList.length.toString() + "asdadsdwwwwwwww");
+        final rowData = filterConsumptionList[i];
+        final rowIndex = i + 3;
+
+        for (int j = 0; j < headers.length; j++) {
+          String headerName = headers[j];
+          String modelField = fieldMapping[headerName] ?? "";
+
+          // Use reflection to get the value dynamically
+          dynamic value = _getValueByFieldNameForCunsumption(rowData, modelField);
+
+          if (value is num) {
+            sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+          } else {
+            sheet
+                .getRangeByIndex(rowIndex, j + 1)
+                .setText(value?.toString() ?? "");
+          }
         }
       }
     }
@@ -10791,6 +10923,71 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       default:
         return "";
+    }
+  }
+
+  // Helper method to write a consumption row for Excel
+  void _writeConsumptionRow(
+    xlsio.Worksheet sheet,
+    int rowIndex,
+    int slNo,
+    Map<String, dynamic> product,
+    ConsumptionModel activity,
+    List<String> headers,
+  ) {
+    for (int j = 0; j < headers.length; j++) {
+      String headerName = headers[j];
+      dynamic value;
+      
+      switch (headerName) {
+        case 'Sl. No':
+          value = slNo;
+          break;
+        case 'Product':
+          value = product['name'] ?? '';
+          break;
+        case 'Quantity':
+          value = product['quantity'] ?? '0';
+          break;
+        case 'Sale Type':
+          value = product['saleType'] ?? '';
+          break;
+        case 'Amount':
+          value = product['price'] ?? '0';
+          break;
+        case 'Total Amount':
+          value = activity.totalAmount;
+          break;
+        case 'Date':
+          value = activity.date;
+          break;
+        case 'Time':
+          value = activity.time;
+          break;
+        default:
+          value = '';
+      }
+      
+      // Handle numeric values for Quantity and Amount
+      if (headerName == 'Quantity' || headerName == 'Amount') {
+        double? numValue = double.tryParse(value?.toString() ?? '0');
+        if (numValue != null) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(numValue);
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      } else if (headerName == 'Sl. No') {
+        sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+      } else if (headerName == 'Total Amount') {
+        double? numValue = double.tryParse(value?.toString() ?? '0');
+        if (numValue != null) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(numValue);
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      } else {
+        sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+      }
     }
   }
 

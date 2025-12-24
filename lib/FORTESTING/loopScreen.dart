@@ -350,11 +350,12 @@ class _LoopScreenState extends State<LoopScreen> {
   }
 
   Future<void> deleteCustomersWhereKottappadi() async {
+    print("clicked");
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "101")
+        .collection("SERVICE_AGREEMENTS")
+        .where("ROUTE_NUMBER", isEqualTo: "8086")
         .get();
 
     WriteBatch batch = db.batch();
@@ -380,6 +381,70 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("✅ Deleted $totalDeleted customers safely.");
   }
+
+
+  Future<void> updateCustomerCategoryForRouteAndRegion() async {
+
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("BILLS")
+        .where("ROUTE_NUMBER", isEqualTo: "101")
+        .where("REGION_ID", isEqualTo: "1739871723728000")
+        .get();
+
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalUpdated = 0;
+
+    for (var doc in snap.docs) {
+      print(doc.id);
+      print("doc.id");
+      final data = doc.data();
+      final String? category = data["CUSTOMER_CATEGORY"];
+
+      String? updatedCategory;
+
+      if (category == "RESIDENCE") {
+        updatedCategory = "Residence Customer";
+      } else if (category == "OFFICE") {
+        updatedCategory = "Corporate Customer";
+      } else if (category == "WATCHMAN") {
+        updatedCategory = "Watchman";
+      } else if (category == "SHOP") {
+        updatedCategory = "Shop";
+      }
+
+      // Skip if category doesn't match any condition
+      if (updatedCategory == null) continue;
+
+      batch.set(
+        doc.reference,
+        {
+          "CUSTOMER_CATEGORY": updatedCategory,
+        },
+        SetOptions(merge: true),
+      );
+
+      operationCount++;
+      totalUpdated++;
+
+      // 🔹 Commit in chunks (safe margin)
+      if (operationCount == 400) {
+        await batch.commit();
+        batch = db.batch();
+        operationCount = 0;
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+    }
+
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print("✅ Updated $totalUpdated customer categories successfully.");
+  }
+
   Future<void> deleteAccessoriesProducts() async {
     final firestore = FirebaseFirestore.instance;
 
@@ -427,6 +492,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("\n✅ TOTAL DELETED: $totalDeleted");
   }
+
   Future<void> copyAccessoriesToStocks() async {
     final firestore = FirebaseFirestore.instance;
 
@@ -1158,7 +1224,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1764841272584");
+                      clearStockById("Route1764841272584");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1171,7 +1237,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteCustomersWhereKottappadi();
                       // deleteFiveGallonProducts();
                       // copyFiveGallonToStocks();
-                      addDocIdToAllProducts(context);
+                      // addDocIdToAllProducts(context);
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1271,6 +1337,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       deleteCustomersWhereKottappadi();
+                      // updateCustomerCategoryForRouteAndRegion();
                     },
                     child: const Text('Delete loop customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1527,12 +1594,12 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-    .collection('BILLS')
+    // .collection('BILLS')
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
-    //  .collection('STOCK_TRANSFER')
+     .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
@@ -1546,10 +1613,10 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-      .collection('BILLS')
+      // .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      // .collection('STOCK_TRANSFER')
+      .collection('STOCK_TRANSFER')
       // .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
