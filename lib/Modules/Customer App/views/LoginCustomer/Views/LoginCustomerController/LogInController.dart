@@ -358,7 +358,6 @@ LoginProvider(){
     loginPhone = phone;
 
     try {
-      // Check user exists
       var querySnapshot = await db
           .collection('CUSTOMERS')
           .where('CUSTOMER_PHONE', isEqualTo: loginPhone)
@@ -371,7 +370,7 @@ LoginProvider(){
         notifyListeners();
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             backgroundColor: MaterialColors.Colors.red,
             content: Center(
               child: Text(
@@ -386,7 +385,6 @@ LoginProvider(){
       }
 
 
-      /// ---------------- FIXED OTP CHECK ----------------
       if (isFixedNumber(phone)) {
         randomOtp = getFixedOtp(phone);
         currentOtp = randomOtp;

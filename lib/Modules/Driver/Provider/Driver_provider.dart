@@ -10282,7 +10282,7 @@ print("staffID");
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": now,
+          "ADDED_DATE": Timestamp.fromDate(now),
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
@@ -10291,13 +10291,7 @@ print("staffID");
           "DAMAGE_ITEMS": filledItems,
         };
 
-        // if (filledDocs.docs.isNotEmpty) {
-        //   await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
-        // } else {
-        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
-        //   filledData["ID"] = docId;
-        //   await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
-        // }
+
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
         filledData["ID"] = docId;
         await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
@@ -10334,7 +10328,7 @@ print("staffID");
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": now,
+          "ADDED_DATE": Timestamp.fromDate(now),
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
@@ -10343,13 +10337,6 @@ print("staffID");
           "DAMAGE_ITEMS": emptyItems,
         };
 
-        // if (emptyDocs.docs.isNotEmpty) {
-        //   await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
-        // } else {
-        //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
-        //   emptyData["ID"] = docId;
-        //   await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
-        // }
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
         emptyData["ID"] = docId;
         await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);

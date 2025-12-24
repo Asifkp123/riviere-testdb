@@ -225,7 +225,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
               return Text_Widget(
-                text: "${hcProvider.totalSalesAmount.toStringAsFixed(2)} AED",
+                text: "${amountFormat(hcProvider.totalSalesAmount+hcProvider.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,
@@ -236,7 +236,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
               return Text_Widget(
-                text: "${hcProvider.totalSalesAmount.toStringAsFixed(2)} AED",
+                text: "${amountFormat(hcProvider.totalSalesAmount+hcProvider.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,
@@ -248,7 +248,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
             builder: (context, hcProvider, child) {
               print("total dffamount"+hcProvider.totalSaleAmount.toString());
               return Text_Widget(
-                text: "${hcProvider.totalSaleAmount?.toStringAsFixed(2)} AED",
+                text: "${amountFormat(hcProvider.totalSalesAmount+hcProvider.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
 
 import '../../../../../Constants/fontSize.dart';
@@ -15,8 +16,9 @@ import '../../../widget/containerWidget.dart';
 import '../../Login Screen/getOtpScreen.dart';
 
 class MarkVacationScreen extends StatelessWidget {
-
-  const MarkVacationScreen({super.key});
+ String docId;
+ bool isEdit;
+ MarkVacationScreen({super.key,required this.docId,required this.isEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,7 @@ class MarkVacationScreen extends StatelessWidget {
                   onPressed: () {
                     back(context);
                   },
-                  icon: Icon(
+                  icon: const Icon(
                     Icons.arrow_back_ios,
                     size: 18,
                   ),
@@ -65,11 +67,11 @@ class MarkVacationScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: whiteFFFF),
                             boxShadow: [
-                              BoxShadow(
+                              const BoxShadow(
                                 color: whiteF1F1,
                                 blurRadius: 6,
                                 spreadRadius: -0.25,
-                                offset: const Offset(0, 1),
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
@@ -80,39 +82,36 @@ class MarkVacationScreen extends StatelessWidget {
                                 "assets/gif/mark_vacation.gif",
                                 height: height / 4,
                               )),
-                              InkWell(
-                                onTap: () {
-                                  callNext(PreviousVacationScreen(customerId: '',), context);
-                                },
-                                child: Container(
-                                  height: height / 16,
-                                  width: width / 2.2,
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: whiteF1F1),
-                                    // boxShadow: [
-                                    //   BoxShadow(
-                                    //     color: whiteEBEB,
-                                    //     blurRadius: 6,
-                                    //     spreadRadius: -0.25,
-                                    //     offset: const Offset(0, 4),
-                                    //   ),
-                                    // ],
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Previous Complaints",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w600,
-                                      color: blue3F9D,
-                                      textAlign: TextAlign.center,
+                              Consumer<CustomerProvider>(
+                                  builder: (context,custPro,_) {
+                                  return InkWell(
+                                    onTap: () {
+                                      custPro.fetchCustomerVacations();
+                                      callNext(PreviousVacationScreen(customerId: '',), context);
+                                    },
+                                    child: Container(
+                                      height: height / 16,
+                                      width: width / 2.2,
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: whiteF1F1),
+                                      ),
+                                      child: const Center(
+                                        child: Text_Widget(
+                                          text: "Previous Complaints",
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w600,
+                                          color: blue3F9D,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                }
                               ),
                               sizedBoxHT10,
-                              Text_Widget(
+                              const Text_Widget(
                                 text:
                                     "Click on Previous History to view previously \nMarked Vacations.",
                                 fontSize: 12,
@@ -123,8 +122,8 @@ class MarkVacationScreen extends StatelessWidget {
                             ],
                           )),
                       sizedBoxHT10,
-                      Consumer<SubscriberProvider>(
-                          builder: (context, subController, child) {
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
                         return Container(
                           height: height / 12,
                           width: width,
@@ -133,11 +132,11 @@ class MarkVacationScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: whiteFFFF),
                             boxShadow: [
-                              BoxShadow(
+                              const BoxShadow(
                                 color: whiteF1F1,
                                 blurRadius: 6,
                                 spreadRadius: -0.85,
-                                offset: const Offset(0, 1),
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
@@ -150,7 +149,7 @@ class MarkVacationScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "From Date",
                                       fontSize: 12,
                                       color: grey9B9B,
@@ -158,29 +157,33 @@ class MarkVacationScreen extends StatelessWidget {
                                     ),
                                     Text_Widget(
                                       text:
-                                          "${subController.formattedSelectedFromDate}",
+                                          "${custPro.formattedSelectedFromDate}",
                                       fontSize: 14,
                                       color: black1111,
                                       fontweight: FontWeight.w500,
                                     ),
                                   ],
                                 ),
-                                GestureDetector(
-                                    onTap: () {
-                                      subController.selectFromDate(context);
-                                    },
-                                    child: Icon(
-                                      Icons.calendar_month_outlined,
-                                      color: blue3F9D,
-                                    ))
+                                Builder(
+                                  builder: (context) {
+                                    return GestureDetector(
+                                        onTap: () {
+                                          custPro.selectFromDate(context);
+                                        },
+                                        child: const Icon(
+                                          Icons.calendar_month_outlined,
+                                          color: blue3F9D,
+                                        ));
+                                  }
+                                )
                               ],
                             ),
                           ),
                         );
                       }),
                       sizedBoxHT10,
-                      Consumer<SubscriberProvider>(
-                          builder: (context, sub1Controller, child) {
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
                         return Container(
                           height: height / 12,
                           width: width,
@@ -189,11 +192,11 @@ class MarkVacationScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: whiteFFFF),
                             boxShadow: [
-                              BoxShadow(
+                              const BoxShadow(
                                 color: whiteF1F1,
                                 blurRadius: 6,
                                 spreadRadius: -0.85,
-                                offset: const Offset(0, 1),
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
@@ -206,7 +209,7 @@ class MarkVacationScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "To Date",
                                       fontSize: 12,
                                       color: grey9B9B,
@@ -214,30 +217,99 @@ class MarkVacationScreen extends StatelessWidget {
                                     ),
                                     Text_Widget(
                                       text:
-                                          "${sub1Controller.formattedSelectedToDate}",
+                                          "${custPro.formattedSelectedToDate}",
                                       fontSize: 14,
                                       color: black1111,
                                       fontweight: FontWeight.w500,
                                     ),
                                   ],
                                 ),
-                                GestureDetector(
-                                    onTap: () {
-                                      sub1Controller.selectToDate(context);
-                                    },
-                                    child: Icon(
-                                      Icons.calendar_month_outlined,
-                                      color: blue3F9D,
-                                    ))
+                                Consumer<CustomerProvider>(
+                                  builder: (context,custPro,_) {
+                                    return GestureDetector(
+                                        onTap: () {
+                                          custPro.selectToDate(context);
+                                        },
+                                        child: const Icon(
+                                          Icons.calendar_month_outlined,
+                                          color: blue3F9D,
+                                        ));
+                                  }
+                                )
                               ],
                             ),
                           ),
                         );
                       }),
                       sizedBoxHT10,
-                      CustomTextFormField_Widget(
-                        title: 'Remark',
-                        keyboardType: TextInputType.text,
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
+                            return Container(
+                              height: height / 12,
+                              width: width,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: whiteFFFF),
+                                boxShadow: [
+                                  const BoxShadow(
+                                    color: whiteF1F1,
+                                    blurRadius: 6,
+                                    spreadRadius: -0.85,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text_Widget(
+                                          text: "Next Delivery Date",
+                                          fontSize: 12,
+                                          color: grey9B9B,
+                                          fontweight: FontWeight.w300,
+                                        ),
+                                        Text_Widget(
+                                          text:
+                                          "${custPro.formattedSelectedVacationEnd}",
+                                          fontSize: 14,
+                                          color: black1111,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                      ],
+                                    ),
+                                    Builder(
+                                        builder: (context) {
+                                          return GestureDetector(
+                                              onTap: () {
+                                                custPro.setNextDeliveryDate(context);
+                                              },
+                                              child: const Icon(
+                                                Icons.calendar_month_outlined,
+                                                color: blue3F9D,
+                                              ));
+                                        }
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                      sizedBoxHT10,
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
+                          return CustomTextFormField_Widget(
+                            title: 'Remark',
+                            controller: custPro.vacationRemarkController,
+                            keyboardType: TextInputType.text,
+                          );
+                        }
                       ),
                     ],
                   ),
@@ -261,16 +333,94 @@ class MarkVacationScreen extends StatelessWidget {
                   },
                 ),
               ),
-              SizedBox(width: 10), // Add space between buttons
+              const SizedBox(width: 10), // Add space between buttons
               // Submit Button
-              Expanded(
-                child: RoundedBlueButton(
-                  width: MediaQuery.of(context).size.width / 2.1,
-                  text: "Submit",
-                  onPressed: () {
-                    callNext(PreviousVacationScreen(customerId: '',), context);
-                  },
-                ),
+              // Consumer<CustomerProvider>(
+              //   builder: (context,custPro,_) {
+              //     return Expanded(
+              //       child: RoundedBlueButton(
+              //         width: MediaQuery.of(context).size.width / 2.1,
+              //         text: "Submit",
+              //         onPressed: () async {
+              //           {
+              //               try {
+              //                 // Trigger the markCustomerVacation function
+              //                 final success = await custPro.markCustomerVacation(
+              //                   // docId: isEdit ? docId : null,
+              //                   customerMessage: custPro.vacationRemarkController.text,
+              //                   context: context,
+              //                 );
+              //                 Navigator.pop(context);
+              //                 ScaffoldMessenger.of(context).showSnackBar(
+              //                   SnackBar(
+              //                     content: Text(success
+              //                         ? 'Vacation ${'marked'} successfully'
+              //                         : 'Failed to ${'mark'} vacation'),
+              //                     backgroundColor: success ? Colors.green : Colors.red,
+              //                     duration: Duration(seconds: 2),
+              //                   ),
+              //                 );
+              //                 success?callNext(PreviousVacationScreen(customerId: '',), context):null;
+              //               } finally {
+              //                 // _isSubmitting = false; // Reset debounce flag
+              //               }
+              //           }
+              //         },
+              //       ),
+              //     );
+              //   }
+              // ),
+              Consumer<CustomerProvider>(
+                builder: (context,custPro,_) {
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () async {
+                        try {
+                          // Trigger the markCustomerVacation function
+                          print("fhbjgbfhhg");
+                          final success = await custPro.markCustomerVacation(
+                            docId: isEdit ? docId : null,
+                            remark: custPro.vacationRemarkController.text,
+                            context: context,
+                          );
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(success
+                                  ? 'Vacation ${'marked'} successfully'
+                                  : 'Failed to ${'mark'} vacation'),
+                              backgroundColor: success ? Colors.green : Colors.red,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          if(success)callNext(PreviousVacationScreen(customerId: '',), context);
+                        } finally {
+                          // _isSubmitting = false; // Reset debounce flag
+                        }
+                      }, // Handles button press
+                      child: Container(
+                        height: height/15,
+                        width: width,
+                        decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(50), // Rounded corners
+                        ),
+                        child: Center(
+                          child:
+                          custPro.markLoading
+                              ? const Center(child: CircularProgressIndicator())
+                              : Text_Widget(text:
+                            "Submit",
+                            color: whiteFFFF,
+                            // fontSize: 16,
+                            fontSize: MediaQuery.of(context).size.width /27,
+                            fontweight: FontWeight.w600,textAlign: TextAlign.center,),
+
+                        ),
+                      ),
+                    ),
+                  );
+                }
               ),
             ],
           ),
@@ -307,11 +457,11 @@ class CustomTextFormField_Widget extends StatelessWidget {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(
+          const BoxShadow(
             color: whiteF5F5,
             blurRadius: 6,
             spreadRadius: -0.25,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -324,7 +474,7 @@ class CustomTextFormField_Widget extends StatelessWidget {
           label: Text_Widget(
             text: title!,
             fontSize: font18,
-            color: Color(0xff545454),
+            color: const Color(0xff545454),
           ),
           hintText: hintText,
           hintStyle: TextStyle(
