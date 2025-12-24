@@ -40,7 +40,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
               },
               child: TotalAmountCardForHeadCashier(
                   title: "Total Sales Amount",
-                  amount: amountFormat(mainPro.totalSalesAmount),
+                  amount: amountFormat(mainPro.totalSalesAmount+mainprovider.saleByCouponAmount),
                   amountColor: blue3F9D),
             );
           }

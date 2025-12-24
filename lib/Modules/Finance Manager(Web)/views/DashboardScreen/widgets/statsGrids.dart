@@ -218,7 +218,7 @@ class StatsGrid extends StatelessWidget {
                         },
                         child: TotalAmountCardForHeadCashier(
                             title: "Total Sales Amount",
-                            amount: amountFormat(provider.totalSalesAmount),
+                            amount: amountFormat(provider.totalSalesAmount+provider.saleByCouponAmount),
                             amountColor: blue3F9D),
                       ),
                       InkWell(

@@ -262,7 +262,25 @@ class CashierProvider with ChangeNotifier {
           'amount': 0,
         });
       }
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+          });
+        }
+      }
       // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
@@ -1752,7 +1770,6 @@ class CashierProvider with ChangeNotifier {
             .get(),
       ]);
 
-       saleByCouponAmount = 0.0;
 
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
           .collection("BILLS")
