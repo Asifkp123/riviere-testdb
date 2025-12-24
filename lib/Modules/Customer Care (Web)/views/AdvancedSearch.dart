@@ -1063,6 +1063,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                             carePro.getGreetingMessage();
                                             carePro.getAllProducts(
                                                 region, customerPrice);
+                                            carePro.getCoupenProducts(region);
+
                                             activityLogPro
                                                 .applyInitalActivityLogs("");
                                             activityLogPro

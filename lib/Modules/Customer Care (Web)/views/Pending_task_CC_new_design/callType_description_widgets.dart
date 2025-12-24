@@ -3368,6 +3368,8 @@ Future<void> handleSearch(
         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
         carePro.getGreetingMessage();
         carePro.getAllProducts(region,customerPrice);
+        carePro.getCoupenProducts(region);
+
         activityLogPro.applyInitalActivityLogs("");
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
