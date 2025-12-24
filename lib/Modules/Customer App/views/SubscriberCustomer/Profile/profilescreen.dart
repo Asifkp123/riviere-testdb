@@ -24,6 +24,8 @@ import 'bottleConsumption.dart';
 import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 
 class ProfilescreenSubscriber extends StatelessWidget {
@@ -63,11 +65,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'In Hand Products',
     'Customer Support',
   ];
-  final List<Widget> headPages = [
+  late final List<Widget> headPages = [
     MyorderSubscriber(),
     bottleConsumption(),
     serviceAgreementSub(),
-    In_hand_Products(),
+    In_hand_Products(customerId: customerId,),
     CustomerSupportSub()
   ];
   final List<String> headitem = [
@@ -1005,73 +1007,80 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       ),
                       sizedBoxHT15,
                       SizedBox(
-                        child: ListView.builder(
-                            itemCount: head.length,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemBuilder: (BuildContext context, int index) {
-                              return InkWell(
-                                onTap: () {
-                                  callNext(headPages[index], context);
-                                },
-                                child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 15),
-                                    margin:
-                                    const EdgeInsets.symmetric(vertical: 5),
-                                    width: width,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: whiteFFFF,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Color(
-                                              0x0F000000), // Equivalent to #0000000F (6% opacity black)
-                                          blurRadius:
-                                          10.0, // Matches the 10px blur radius in CSS
-                                          spreadRadius:
-                                          0.2, // Matches the 0.2px spread radius in CSS
-                                          offset: Offset(0,
-                                              0), // Matches the x (0px) and y (0px) offsets
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: head[index],
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w500,
-                                              color: black1111,
-                                            ),
-                                            sizedBoxHT5,
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  demoImage[index],
-                                                  scale: 4,
-                                                ),
-                                                sizedBoxWT5,
-                                                Text_Widget(
-                                                  text: headitem[index],
-                                                  fontSize: 11,
-                                                  fontweight: FontWeight.w300,
-                                                  color: black1111,
-                                                ),
-                                              ],
+                        child: Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
+                            return ListView.builder(
+                                itemCount: head.length,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (BuildContext context, int index) {
+                                  return InkWell(
+                                    onTap: () async {
+                                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                                      String? customerId = prefs.getString('customerId');
+                                      custPro.loadInHandProductData(customerId!);
+                                      callNext(headPages[index], context);
+                                    },
+                                    child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10, horizontal: 15),
+                                        margin:
+                                        const EdgeInsets.symmetric(vertical: 5),
+                                        width: width,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(20),
+                                          color: whiteFFFF,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Color(
+                                                  0x0F000000), // Equivalent to #0000000F (6% opacity black)
+                                              blurRadius:
+                                              10.0, // Matches the 10px blur radius in CSS
+                                              spreadRadius:
+                                              0.2, // Matches the 0.2px spread radius in CSS
+                                              offset: Offset(0,
+                                                  0), // Matches the x (0px) and y (0px) offsets
                                             ),
                                           ],
                                         ),
-                                        Spacer(),
-                                        Icon(Icons.keyboard_arrow_right)
-                                      ],
-                                    )),
-                              );
-                            }),
+                                        child: Row(
+                                          children: [
+                                            Column(
+                                              crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(
+                                                  text: head[index],
+                                                  fontSize: 14,
+                                                  fontweight: FontWeight.w500,
+                                                  color: black1111,
+                                                ),
+                                                sizedBoxHT5,
+                                                Row(
+                                                  children: [
+                                                    Image.asset(
+                                                      demoImage[index],
+                                                      scale: 4,
+                                                    ),
+                                                    sizedBoxWT5,
+                                                    Text_Widget(
+                                                      text: headitem[index],
+                                                      fontSize: 11,
+                                                      fontweight: FontWeight.w300,
+                                                      color: black1111,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                            Spacer(),
+                                            Icon(Icons.keyboard_arrow_right)
+                                          ],
+                                        )),
+                                  );
+                                });
+                          }
+                        ),
                       ),
                     ],
                   ),
