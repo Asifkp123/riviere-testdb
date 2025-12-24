@@ -1496,6 +1496,7 @@ class CashierProvider with ChangeNotifier {
   double totalLostAmount =0;
   double totalDepositReturnBottles = 0;
   double returnTotal = 0;
+  double saleByCouponAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -1535,6 +1536,7 @@ class CashierProvider with ChangeNotifier {
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
       returnTotal = 0;
+      saleByCouponAmount = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -1750,6 +1752,31 @@ class CashierProvider with ChangeNotifier {
             .get(),
       ]);
 
+       saleByCouponAmount = 0.0;
+
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
+
+
+
+
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: userId)
@@ -1953,7 +1980,7 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0 totel sale amount
+          totalSalesAmount+saleByCouponAmount, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
@@ -1987,7 +2014,7 @@ class CashierProvider with ChangeNotifier {
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0
+          totalSalesAmount+saleByCouponAmount, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount, // index 2
@@ -3817,7 +3844,25 @@ class CashierProvider with ChangeNotifier {
           'amount': 0,
         });
       }
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+          });
+        }
+      }
       // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
@@ -4062,7 +4107,25 @@ class CashierProvider with ChangeNotifier {
           'amount': 0,
         });
       }
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+          });
+        }
+      }
       // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
@@ -7225,7 +7288,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               'imageUrl': "",
             });
           }
+
         }
+
+
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
               (data["PRODUCTS"] is Map<String, dynamic>)
@@ -8437,6 +8503,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       shortageCount = 0;
       excessCount = 0;
       excessAmount = 0;
+      saleByCouponAmount = 0;
       totalCreditCustomerAmount = 0;
       totalCreditCustomerCount = 0;
       depositReturnedCount = 0;
@@ -8676,6 +8743,30 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .get(),
       ]);
 
+
+      saleByCouponAmount = 0.0;
+
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
+
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
@@ -8883,7 +8974,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0 totel sale amount
+          totalSalesAmount+saleByCouponAmount, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
@@ -8917,7 +9008,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0
+          totalSalesAmount+saleByCouponAmount, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount, // index 2
