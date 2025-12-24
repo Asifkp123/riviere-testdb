@@ -1078,17 +1078,28 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
-
+      final couponBillsQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
       final billAggregations = await Future.wait([
         billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
       final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
       final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-
-      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1259,18 +1270,39 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final couponBillsQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       final billAggregations = await Future.wait([
         billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
       ]);
       final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
       final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon  - totalLostAmount - totalDepositAmount;
+      print("═══════════════════════════════════════════════");
 
-      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
-
+      print("📊 TOTAL_SALES_AMOUNT (Products): $totalSalesAmount AED");
+      print("📊 COUPON_COUNT: $totalCouponCount");
+      print("📊 COUPON_LEAF_PRICE (Total): $totalCouponPrice AED");
+      print("📊 COUPON_SALE_AMOUNT: $couponSaleAmount AED");
+      print("📊 TOTAL_SALES_WITH_COUPON: $totalSalesWithCoupon AED");
+      print("📊 LOST_AMOUNT: $totalLostAmount AED");
+      print("📊 DEPOSIT_TOTAL: $totalDepositAmount AED");
+      print("✅ FINAL_TOTAL_SALES: $finalTotalSales AED");
+      print("═══════════════════════════════════════════════");
       final results = await Future.wait([
         newCustomerFuture,
         enquiryFuture,
