@@ -3221,7 +3221,7 @@ DateTime selectedDateForCashier=DateTime.now();
   double totalLostAmount =0;
   double totalDepositReturnBottles =0;
   int newcouponCount =0;
-
+  double saleByCouponAmount = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
@@ -3256,6 +3256,7 @@ DateTime selectedDateForCashier=DateTime.now();
       excessAmount=0;
       totalLostAmount =0;
       totalDepositReturnBottles =0;
+      saleByCouponAmount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
       final results = await Future.wait([
@@ -3408,6 +3409,26 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
 
     ]);
+
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
 
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db

@@ -4264,7 +4264,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   int? salesByCreditCountInfo = 0;
   int totalCouponsFromData = 0;
   double totalDepositReturnBottles =0;
-
+  double saleByCouponAmount = 0.0;
 
 
   List<double> cashierSalesReportAmountList = [];
@@ -4303,6 +4303,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
        totalCouponBookSaleAmount = 0;
        totalCouponBookSaleCount = 0;
       totalDepositReturnBottles = 0;
+      saleByCouponAmount = 0;
 
       final results = await Future.wait([
         db
@@ -4435,6 +4436,26 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .get(),
 
       ]);
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          // .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
+
 
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -4661,6 +4682,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
       totalCouponsFromData = 0;
+      saleByCouponAmount =0.0;
 
       final results = await Future.wait([
         db
@@ -4793,7 +4815,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .count()
             .get(),
       ]);
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
 
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
@@ -5765,6 +5805,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'amount': 0,
         });
       }
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+          });
+        }
+      }
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMapInDoc = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -6152,6 +6211,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'unitPrice': 0,
           'amount': 0,
         });
+      }
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+          });
+        }
       }
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMapInDoc = Map<String, dynamic>.from(data['PRODUCTS']);
