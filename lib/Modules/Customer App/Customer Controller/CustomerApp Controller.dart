@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
@@ -18,7 +19,13 @@ import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Admin(web)/models/bennersModelClass.dart';
+import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
+import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Customer Care (Web)/modalClass/modals.dart';
+import '../../Salesman/models/serviceAgreement_model.dart';
 import '../Models/mergedProductModel.dart';
+import '../Models/vacationModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
@@ -28,6 +35,7 @@ import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscribe
 import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import 'package:flutter/material.dart' as MaterialColors;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -1259,6 +1267,7 @@ class CustomerProvider extends ChangeNotifier {
   bool inHandProductIsLoading = true;
   Map<String, dynamic> inHandProductData = {};
 
+
   Future<void> loadInHandProductData(String customerId) async {
     print("Loading in-hand products for customerId: $customerId");
     inHandProductIsLoading = true;
@@ -1303,6 +1312,8 @@ class CustomerProvider extends ChangeNotifier {
     String productImage = "";
 
     for (var doc in billQuerySnapshot.docs) {
+      print(doc.id);
+      print("sdhbggh");
       final map = Map<String, dynamic>.from(doc.data());
       final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
       final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
@@ -1333,6 +1344,7 @@ class CustomerProvider extends ChangeNotifier {
 
       // ---- Handle Products ----
       if (map['PRODUCTS'] is Map<String, dynamic>) {
+        print("dsjbhfjhdfsbh");
         try {
           final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
 
@@ -1438,5 +1450,425 @@ class CustomerProvider extends ChangeNotifier {
     return results;
   }
 
+
+  List<ConsumptionModel> consumptionList = [];
+  bool consumptionLoader = false;
+
+  Future<void> fetchLast3ConsumptionHistory(String customerId) async {
+    consumptionList.clear();
+    consumptionLoader = true;
+    notifyListeners();
+
+    try {
+      final querySnapshot = await db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          DateTime addedDate = DateTime.now();
+          if (map['ADDED_BY_DATE'] is Timestamp) {
+            addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          }
+
+          String paymentType = '';
+          if (map['PAYMENT_TYPE'] != null) {
+            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+          }
+
+          // Handle TIME
+          String formattedTime = "-";
+          if (map["ADDED_BY_DATE"] != null &&
+              map['ADDED_BY_DATE'] is Timestamp) {
+            try {
+              // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+              DateTime parsedTime =
+              (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              formattedTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (e) {
+              formattedTime = '-';
+            }
+          }
+
+          // Handle DATE
+          String formattedDate = "-";
+          if (map["ADDED_BY_DATE"] != null) {
+            if (map["ADDED_BY_DATE"] is Timestamp) {
+              formattedDate = DateFormat('dd-MM-yyyy')
+                  .format((map["ADDED_BY_DATE"] as Timestamp).toDate());
+            } else if (map["ADDED_BY_DATE"] is String) {
+              try {
+                DateTime parsedDate = DateTime.parse(map["ADDED_BY_DATE"]);
+                formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+              } catch (e) {
+                formattedDate = '-';
+              }
+            }
+          }
+
+          List<SelectedProduct> selectedProductsForCC = [];
+          if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+            Map<String, dynamic> productsMap =
+            Map<String, dynamic>.from(map["PRODUCTS"]);
+            productsMap.forEach((productId, productData) {
+              selectedProductsForCC.add(
+                SelectedProduct.fromMap(
+                    productId, Map<String, dynamic>.from(productData)),
+              );
+            });
+          }
+
+          // Extract COUPON_DATA
+          List<CouponData> couponDataList = [];
+          if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+            Map<String, dynamic> couponMap =
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
+            couponMap.forEach((couponId, couponDataMap) {
+              couponDataList.add(
+                CouponData.fromMap(
+                    couponId, Map<String, dynamic>.from(couponDataMap)),
+              );
+            });
+          }
+
+          consumptionList.add(ConsumptionModel(
+            dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
+            paymentType: paymentType,
+            addedDate: addedDate,
+            date: formattedDate,
+            time: formattedTime,
+            totalAmount: (map["GRAND_TOTAL"]?.toString()) ?? "",
+            saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
+            productModel: selectedProductsForCC,
+            filledFiveGallonCount:
+            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+            customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+            couponData: couponDataList,
+          ));
+        }
+      }
+
+      print("Last 3 history length : ${consumptionList.length}");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching last 3 history: $e");
+    }
+    consumptionLoader = false;
+    notifyListeners();
+  }
+
+
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? _nextDeliveryDate;
+
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+  DateTime? get nextDeliveryDate => _nextDeliveryDate;
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+  String get formattedSelectedVacationEnd => _nextDeliveryDate != null
+      ? "${_nextDeliveryDate!.day}/${_nextDeliveryDate!.month}/${_nextDeliveryDate!.year}"
+      : "Next Delivery Date";
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime today = DateTime.now();
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? today,
+      firstDate: today,
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    if (_selectedFromDate == null) return;
+
+    DateTime minToDate =
+    _selectedFromDate!.add(const Duration(days: 1));
+
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? minToDate,
+      firstDate: minToDate,
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setNextDeliveryDate(BuildContext context) async {
+    if (_selectedFromDate == null) return;
+
+    DateTime minToDate =
+    _selectedFromDate!.add(const Duration(days: 1));
+
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _nextDeliveryDate ?? minToDate,
+      firstDate: minToDate,
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _nextDeliveryDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+
+  TextEditingController vacationRemarkController = TextEditingController();
+  Map<String, dynamic>? customerDetailsForExistingCustomer;
+
+  clearCustomerMessage() {
+    _selectedFromDate = null;
+    _nextDeliveryDate = null;
+    _selectedToDate = null;
+    vacationRemarkController.clear();
+    notifyListeners();
+  }
+  bool markLoading = false;
+
+  Future<bool> markCustomerVacation(
+       {
+        String? remark,
+        String? docId,
+        required BuildContext context,
+      }) async {
+    markLoading = true;
+    if (_selectedFromDate == null || _selectedToDate == null) {
+      debugPrint('Vacation dates not set');
+      markLoading = false;
+      notifyListeners();
+      return false;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('customerId') ?? 'Unknown';
+    String forwardedByName = prefs.getString('customerName') ?? 'Unknown';
+    // String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    // String? type = prefs.getString('Designation');
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
+    try {
+      print(docId);
+      print('docId');
+      final int vacationDays =
+          _selectedToDate!.difference(_selectedFromDate!).inDays + 1;
+
+      // Create a Firestore batch
+      WriteBatch batch = db.batch();
+
+      // Update customer status
+      final customerRef = db.collection('CUSTOMERS').doc(forwardedById);
+
+      batch.update(customerRef, {
+        'VACATION_FROM': Timestamp.fromDate(_selectedFromDate!),
+        'VACATION_TO': Timestamp.fromDate(_selectedToDate!),
+        // 'VACATION_NEXT_DELIVERY_DATE':
+        // Timestamp.fromDate(_nextDeliveryDate!),
+        'VACATION_NEXT_DELIVERY_DATE':
+        _nextDeliveryDate != null
+            ? Timestamp.fromDate(_nextDeliveryDate!)
+            : null,
+
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        // 'CUSTOMER_MESSAGE': messageController.text,
+        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        'VACATION_UPDATED_BY': forwardedById,
+        'VACATION_STATUS': 'ON_VACATION'
+      });
+
+      // Fetch customer data
+      DocumentSnapshot customerDoc = await customerRef.get();
+      if (!customerDoc.exists) {
+        debugPrint('Customer $forwardedById not found');
+        return false;
+      }
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+
+      addPrefixes(
+          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(forwardedById.toLowerCase());
+
+      // Ticket data
+      final ticketData = {
+        'CUSTOMER_ID': forwardedById,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'LOCATION': customerData['LOCATION'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'ADDED_BY_ID': forwardedById,
+        'ADDED_BY_DESIGNATION': "CUSTOMER",
+        'SEARCHABLE_FIELD': prefixes.toList(),
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        // 'ROLE': selectedRole ?? '',
+        'COMPLAINT_BRIEF': remark ?? '',
+        // 'CUSTOMER_MESSAGE': customerMessage ?? '',
+        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "MARK VACATION",
+        'VACATION_STATUS': 'ON_VACATION',
+        'VACATION_FROM': Timestamp.fromDate(_selectedFromDate!),
+        'VACATION_TO': Timestamp.fromDate(_selectedToDate!),
+        // 'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(_nextDeliveryDate!),
+        'VACATION_NEXT_DELIVERY_DATE': _nextDeliveryDate != null
+            ? Timestamp.fromDate(_nextDeliveryDate!)
+            : null,
+
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        // 'CUSTOMER_MESSAGE': messageController.text,
+        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        'ADDED_ADMIN_TYPE': "CUSTOMER",
+        'VACATION_DAYS': vacationDays,
+        // 'SELECTED_CHANNEL': selectedActionLabel,
+      };
+
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Add ticket data to collections
+
+      print(key);
+      batch.set(db.collection("MARK VACATION").doc(key), ticketData,
+          SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
+          SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMERS").doc(forwardedById).collection('VACATION').doc(key), ticketData, SetOptions(merge: true));
+
+      // customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "VACATION";
+      // customerDetailsForExistingCustomer!['VACATION_FROM'] =
+      //     Timestamp.fromDate(_selectedFromDate!);
+      // customerDetailsForExistingCustomer!['VACATION_TO'] =
+      //     Timestamp.fromDate(_selectedToDate!);
+
+      // Commit the batch
+      await batch.commit();
+      // Fetch updated logs and tasks
+      // pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      fetchCustomerVacations();
+      if (docId != null && docId.isNotEmpty) {
+        print("here2222222");
+
+      }
+
+      clearCustomerMessage();
+
+      debugPrint('Vacation marked successfully');
+      markLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Error marking vacation: $e');
+      markLoading = false;
+      notifyListeners();
+      return false;
+    }
+
+  }
+
+  List<VacationModel> vacationModelList = [];
+  bool customerVacationLoader = false;
+  Future<void> fetchCustomerVacations() async {
+    customerVacationLoader = true;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String customerId = prefs.getString('customerId') ?? 'Unknown';
+      final snapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .collection('VACATION')
+          .orderBy('VACATION_FROM', descending: true)
+          .get();
+
+      vacationModelList = snapshot.docs
+          .map((doc) => VacationModel.fromMap(doc.data(), doc.id))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching vacations: $e');
+    }
+    customerVacationLoader = false;
+    notifyListeners();
+  }
+
+  bool canEditVacation(DateTime endDate) {
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final endDateOnly = DateTime(endDate.year, endDate.month, endDate.day);
+
+    return endDateOnly.isAfter(todayDate);
+  }
+
+  void fetchSingleVacation(VacationModel vacation){
+    _selectedFromDate = vacation.startDate;
+    _selectedToDate = vacation.endDate;
+    _nextDeliveryDate = vacation.nextDeliveryDate;
+    vacationRemarkController.text = vacation.remarks ??"";
+    notifyListeners();
+  }
+
+  List<ServiceAgreementModelForSalesman>serviceAgreementsForCustomerList=[];
+  fetchServiceAgreementsForCustomer(String customerId,String agreementType) async {
+    serviceAgreementsForCustomerList.clear();
+    print("djjsnjvnsn : $customerId");
+    print("agreementType : $agreementType");
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .where("AGREEMENT_TYPE",isEqualTo: agreementType)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      serviceAgreementsForCustomerList.clear();
+      for(var element in billQuerySnapshot.docs){
+        Map<String,dynamic>map=element.data();
+        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman.fromMap(map));
+      }
+      notifyListeners();
+    }else{
+    }
+  }
 
 }
