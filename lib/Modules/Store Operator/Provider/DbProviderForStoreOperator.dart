@@ -987,7 +987,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
-
+print("Adding stock transfer for staff type: $staffType");
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
       return;
@@ -1276,13 +1276,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
       try {
         await batch.commit();
         if (hasUnloadedItems) {
+          print("Unloaded stock transfer added with ID: $UdocumentId");
           await linkDamageItemsToTransfer(
             transferId: transferId,
             transferTo: staffType,
             executiveId: staffType == 'Sales Executive' ? (_selectedExecutiveDetails?.staffId ?? '') : null,
-            routeNumber: staffType == 'Route' ? currentStaffDetails?.staffRoute?.first : null,
+            routeNumber: staffType == 'Route' ? currentRoute : null,
             regionId: currentStaffDetails?.staffRegionId,
           );
+          print("Linked damage items to unloaded transfer ID: $UdocumentId");
         }
         if (staffType == 'Sales Executive') {
           await pendingStatusAddExe(_selectedExecutiveDetails?.staffId ?? '', selectedExecutive);
@@ -1360,7 +1362,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         damageQuery = damageQuery.where('REGION_ID', isEqualTo: regionId);
 
-        // print("Searching damage for Route: $routeNumber, Region: $regionId");
+        print("Searching damage for Route: $routeNumber, Region: $regionId");
       }
 
       final damageSnapshot = await damageQuery.get();
@@ -1370,7 +1372,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         return;
       }
 
-      // print(" Found ${damageSnapshot.docs.length} damage document(s)");
+      print(" Found ${damageSnapshot.docs.length} damage document(s)");
 
       List<QueryDocumentSnapshot> filteredDocs = [];
 
@@ -1381,7 +1383,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (routeNumbers != null && routeNumbers.contains(routeNumber)) {
             filteredDocs.add(doc);
-            // print("Matched route number: ${doc.id}");
+            print("Matched route number: ${doc.id}");
           }
         }
       } else {
@@ -1403,12 +1405,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
           SetOptions(merge: true),
         );
         updateCount++;
-        // print("Linked damage doc ${damageDoc.id} → TRANSFER_ID: $transferId");
+        print("Linked damage doc ${damageDoc.id} → TRANSFER_ID: $transferId");
       }
 
       if (updateCount > 0) {
         await damageBatch.commit();
-        // print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
       }
 
     } catch (e) {
