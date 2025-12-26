@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../widget/containerWidget.dart';
 import '../../GuestCustomer/Views/GuestModule/CustomerSupport_GuestModule.dart';
 import '../../Login Screen/registrationScreen.dart';
@@ -1007,8 +1008,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       ),
                       sizedBoxHT15,
                       SizedBox(
-                        child: Consumer<CustomerProvider>(
-                          builder: (context,custPro,_) {
+                        child: Consumer2<CustomerProvider,ServiceAgreementProviderForSalesMan>(
+                          builder: (context,custPro,servicePro,_) {
                             return ListView.builder(
                                 itemCount: head.length,
                                 shrinkWrap: true,
@@ -1020,7 +1021,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       String? customerId = prefs.getString('customerId');
                                       custPro.clearCustomerMessage();
                                       custPro.loadInHandProductData(customerId!);
-                                      custPro.fetchServiceAgreementsForCustomer(customerId,"NEW");
+                                      servicePro.setSelectedCategory("NEW");
+                                      servicePro.fetchServiceAgreementsForCustomer(customerId,"NEW");
                                       callNext(headPages[index], context);
                                     },
                                     child: Container(
