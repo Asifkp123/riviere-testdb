@@ -1851,24 +1851,70 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<ServiceAgreementModelForSalesman>serviceAgreementsForCustomerList=[];
-  fetchServiceAgreementsForCustomer(String customerId,String agreementType) async {
-    serviceAgreementsForCustomerList.clear();
-    print("djjsnjvnsn : $customerId");
-    print("agreementType : $agreementType");
-    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
-        .where("CUSTOMER_ID",isEqualTo: customerId)
-        .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        .get();
-    if(billQuerySnapshot.docs.isNotEmpty){
-      serviceAgreementsForCustomerList.clear();
-      for(var element in billQuerySnapshot.docs){
-        Map<String,dynamic>map=element.data();
-        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSalesman.fromMap(map));
-      }
+  List<MergedProductModel>productFiveGallonList = [];
+
+  bool productFiveGallonLoader = false;
+
+  Future<void> fetchFiveGallon(String region) async {
+    debugPrint("Fetching FiveGallon for region: $region");
+
+    try {
+      productFiveGallonList.clear();
+      productFiveGallonLoader = true;
       notifyListeners();
-    }else{
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        productFiveGallonList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching FiveGallon products: $error");
+      productFiveGallonList.clear();
+      productFiveGallonLoader = false;
     }
+    productFiveGallonLoader = false;
+    notifyListeners();
   }
+
 
 }

@@ -705,6 +705,7 @@ void callFunctionsForGrid(int index, CustomerProvider custPro, BuildContext cont
       custPro.fetchCoupons();
       break;
     case 1:
+      custPro.fetchFiveGallon("Al Barsha");
       break;
     case 2:
       custPro.fetchAccessories("Al Barsha");
