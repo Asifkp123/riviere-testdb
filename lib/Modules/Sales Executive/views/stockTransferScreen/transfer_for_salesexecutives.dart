@@ -453,10 +453,8 @@ class TransferForSalesExecutives extends StatelessWidget {
                     })
                         .toList();
 
-                    List<Map<String, dynamic>> loadedAccessoriesData = value
-                        .loadingList
-                        .where((item) =>
-                    item.productCategory == "Accessories" &&
+                    List<Map<String, dynamic>> loadedAccessoriesData = value.loadingList.where((item) =>
+                    (item.productCategory == "Accessories" || item.productCategory == "Others") &&
                         (int.tryParse(item.controller.text) ?? 0) > 0)
                         .map((item) => {
                       'productName': item.productName,
@@ -484,7 +482,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                     List<Map<String, dynamic>> unloadedAccessoriesData = value
                         .unloadedList
                         .where((item) =>
-                    item.productCategory == "Accessories" &&
+                    (item.productCategory == "Accessories" || item.productCategory == "Others") &&
                         (int.tryParse(item.controller.text) ?? 0) > 0)
                         .map((item) => {
                       'productName': item.productName,
