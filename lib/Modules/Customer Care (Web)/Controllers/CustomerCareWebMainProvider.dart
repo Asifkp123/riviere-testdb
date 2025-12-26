@@ -12911,8 +12911,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // }
 
     String key = DateTime.now().microsecondsSinceEpoch.toString();
-    print(pro.selectedCustomerID);
-    print("pro.selectedCustomerID");
+
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
@@ -12925,7 +12924,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Map<String, dynamic> customerData =
       customerDoc.data() as Map<String, dynamic>;
-      print("1111111111111111111");
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -12934,11 +12932,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
 
-      print(forwardedById);
-      print(forwardedByName);
-      print(designationID);
-      print(type);
-      print("typetypetypetypetypetype");
+
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -13006,6 +13000,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ticketData['image'] = Blob(compressedImage!);
       }
 
+
+
+     await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+
+      print("CUSTOMER_CARE_PENDING_TASKS");
+      print(ticketData);
       db
           .collection("SERVICE_REQUEST")
           .doc(key)
@@ -13016,9 +13019,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      print(designationID);
-      print(selectedJobRollID);
-      print("selectedJobRollIDselectedJobRollID");
+
       if (designationID == selectedJobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -13146,10 +13147,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Perform Firestore writes in a batch for efficiency
       final batch = db.batch();
+      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId), ticketData,
+          SetOptions(merge: true));
       batch.set(db.collection("SERVICE_REQUEST").doc(requestId), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_LOGS").doc(requestId), ticketData,
           SetOptions(merge: true));
+
+
+      print("CUSTOMER_CARE_PENDING_TASKS1111");
+      print(ticketData);
 
       if (prefs.getString('Designation_id') != selectedJobRoll.jobRollID) {
         final pendingDoc = await db
