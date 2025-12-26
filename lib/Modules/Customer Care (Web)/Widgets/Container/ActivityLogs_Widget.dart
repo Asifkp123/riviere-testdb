@@ -144,6 +144,12 @@ class ActivityLogs_Widget extends StatelessWidget {
 
   Widget _buildPhoneOrderCard(BuildContext context, ActivityModel log, int index, double height, double width) {
       print("Phone Order Log: ${log.id}, Status: ${log.phoneOrderDeliveryStatus} payment Status: ${log.phoneOrderTransactionStatus}");
+      print("🟡 Phone Order - productModel.length: ${log.productModel.length}");
+      print("🟡 Phone Order - productModel items:");
+      for (var i = 0; i < log.productModel.length; i++) {
+        var p = log.productModel[i];
+        print("  [$i] ${p.productName} | Qty: ${p.quantity} | Price: ${p.productPrice} | Category: ${p.productCategory}");
+      }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(

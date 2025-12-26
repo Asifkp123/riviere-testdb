@@ -10224,9 +10224,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Sl. No": "sl",
           "Product": "product",
           "Quantity": "quantity",
-          "Sale Type": "sale type",
+          "Sale Type": "saleType",
           "Amount": "amount",
-          "Total Amount": "total amount",
+          "Total Amount": "totalAmount",
           "Date": "date",
           "Time": "time",
         }
@@ -10635,94 +10635,91 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           i + 1, 150); // Set each column to 200 pixels wide
     }
 
-    // Special handling for consumption history - multiple products per record
+    // Populate data rows dynamically
     if (callType == "consumption history") {
+      // Special handling for consumption history - create multiple rows per consumption record
+      int currentRowIndex = 3;
       int slNo = 1;
-      int currentRow = 3; // Start from row 3 (after header)
       
       for (int i = 0; i < filterConsumptionList.length; i++) {
         final activity = filterConsumptionList[i];
         
-        // Collect all products similar to UI logic
+        // Collect all products/items for this consumption record
         List<Map<String, dynamic>> productsList = [];
         
-        // Separate filled five gallon by Deposit and Facility
-        Map<String, dynamic> filledFiveGallonDeposit = {};
-        Map<String, dynamic> filledFiveGallonFacility = {};
-        
-        // Check fiveGallonBottle map first (like service agreement)
+        // Handle Five Gallon Bottle - Deposit
+        Map<String, dynamic>? filledFiveGallonDeposit;
         if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
-          // Check for DEPOSIT
           if (activity.fiveGallonBottle!.containsKey('DEPOSIT') && 
               (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0) > 0) {
-            double depositCount = double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0;
-            double depositPrice = double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0;
-            double facilityPrice = double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0;
+            double depositCount = (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0);
+            double depositPrice = (double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0);
+            double facilityPrice = (double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0);
             double totalPrice = (depositPrice * depositCount) + (facilityPrice * depositCount);
             
             filledFiveGallonDeposit = {
-              'name': 'Five Gallon (Deposit)',
-              'quantity': depositCount.toString(),
-              'price': totalPrice.toStringAsFixed(2),
+              'product': 'Five Gallon (Deposit)',
+              'quantity': depositCount.toStringAsFixed(0),
               'saleType': 'Deposit',
+              'amount': totalPrice.toStringAsFixed(2),
             };
+            productsList.add(filledFiveGallonDeposit);
           }
           
-          // Check for FACILITY
+          // Handle Five Gallon Bottle - Facility
           if (activity.fiveGallonBottle!.containsKey('FACILITY') && 
               (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0) > 0) {
-            double facilityCount = double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0;
-            double facilityPrice = double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0;
+            double facilityCount = (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0);
+            double facilityPrice = (double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0);
             double totalPrice = facilityPrice * facilityCount;
             
-            filledFiveGallonFacility = {
-              'name': 'Five Gallon (Facility)',
-              'quantity': facilityCount.toString(),
-              'price': totalPrice.toStringAsFixed(2),
+            productsList.add({
+              'product': 'Five Gallon (Facility)',
+              'quantity': facilityCount.toStringAsFixed(0),
               'saleType': 'Facility',
-            };
+              'amount': totalPrice.toStringAsFixed(2),
+            });
           }
         } else {
           // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
           if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
             double count = double.tryParse(activity.filledFiveGallonCount) ?? 0;
-            double calculatedPrice = (double.tryParse(activity.customerPrice) ?? 0) * count;
+            double price = double.tryParse(activity.customerPrice) ?? 0;
+            double calculatedPrice = price * count;
             
             if (calculatedPrice > 0) {
-              // Has price = Deposit
-              filledFiveGallonDeposit = {
-                'name': 'Five Gallon (Deposit)',
-                'quantity': activity.filledFiveGallonCount,
-                'price': calculatedPrice.toStringAsFixed(2),
+              productsList.add({
+                'product': 'Five Gallon (Deposit)',
+                'quantity': count.toStringAsFixed(0),
                 'saleType': 'Deposit',
-              };
+                'amount': calculatedPrice.toStringAsFixed(2),
+              });
             } else {
-              // No price = Facility
-              filledFiveGallonFacility = {
-                'name': 'Five Gallon (Facility)',
-                'quantity': activity.filledFiveGallonCount,
-                'price': '0',
+              productsList.add({
+                'product': 'Five Gallon (Facility)',
+                'quantity': count.toStringAsFixed(0),
                 'saleType': 'Facility',
-              };
+                'amount': '0',
+              });
             }
           }
         }
         
         // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
         for (var product in activity.productModel) {
-          // Check if it's a Five Gallon product
           bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') || 
                               product.productCategory.toUpperCase().contains('FIVE GALLON');
           
-          // Skip Five Gallon bottles as they're handled separately above
           if (product.quantity > 0 && !isFiveGallon) {
+            String amount = product.productPlan == 'Facility' 
+                ? '0' 
+                : (product.quantity * product.productPrice).toStringAsFixed(2);
+            
             productsList.add({
-              'name': product.productName,
-              'quantity': product.quantity.toString(),
-              'price': product.productPlan == 'Facility' 
-                  ? '0' 
-                  : (product.quantity * product.productPrice).toStringAsFixed(2),
+              'product': product.productName,
+              'quantity': product.quantity.toStringAsFixed(0),
               'saleType': product.productPlan ?? 'Facility',
+              'amount': amount,
             });
           }
         }
@@ -10731,35 +10728,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (activity.couponData != null && activity.couponData.isNotEmpty) {
           for (var coupon in activity.couponData) {
             productsList.add({
-              'name': coupon.name,
+              'product': coupon.name,
               'quantity': coupon.quantity.toString(),
-              'price': (coupon.quantity * coupon.price).toStringAsFixed(2),
-              'saleType': 'Deposit', // Coupons are typically deposit
+              'saleType': 'Deposit',
+              'amount': (coupon.quantity * coupon.price).toStringAsFixed(2),
             });
           }
         }
         
-        // Write rows for each product
-        // First: Five Gallon Deposit (if exists)
-        if (filledFiveGallonDeposit.isNotEmpty) {
-          _writeConsumptionRow(sheet, currentRow, slNo, filledFiveGallonDeposit, activity, headers);
-          currentRow++;
-          slNo++;
+        // Create one row per product/item
+        for (var productItem in productsList) {
+          for (int j = 0; j < headers.length; j++) {
+            String headerName = headers[j];
+            String modelField = fieldMapping[headerName] ?? "";
+            
+            dynamic value;
+            if (modelField == "sl") {
+              value = slNo;
+            } else if (modelField == "product") {
+              value = productItem['product'] ?? "";
+            } else if (modelField == "quantity") {
+              value = productItem['quantity'] ?? "";
+            } else if (modelField == "saleType") {
+              value = productItem['saleType'] ?? "";
+            } else if (modelField == "amount") {
+              value = productItem['amount'] ?? "";
+            } else {
+              value = _getValueByFieldNameForCunsumption(activity, modelField);
+            }
+            
+            if (value is num) {
+              sheet.getRangeByIndex(currentRowIndex, j + 1).setNumber(value.toDouble());
+            } else {
+              sheet.getRangeByIndex(currentRowIndex, j + 1).setText(value?.toString() ?? "");
+            }
+          }
+          currentRowIndex++;
         }
         
-        // Second: Five Gallon Facility (if exists)
-        if (filledFiveGallonFacility.isNotEmpty) {
-          _writeConsumptionRow(sheet, currentRow, slNo, filledFiveGallonFacility, activity, headers);
-          currentRow++;
-          slNo++;
-        }
-        
-        // Third: All other products
-        for (var product in productsList) {
-          _writeConsumptionRow(sheet, currentRow, slNo, product, activity, headers);
-          currentRow++;
-          slNo++;
-        }
+        // Only increment SL.No once per consumption record
+        slNo++;
       }
     } else {
       // Original logic for other call types
@@ -10909,6 +10917,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'payment type':
         return model.paymentType;
       case 'total amount':
+      case 'totalAmount':
         return model.totalAmount;
       case 'date':
         return model.date;
@@ -10923,71 +10932,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       default:
         return "";
-    }
-  }
-
-  // Helper method to write a consumption row for Excel
-  void _writeConsumptionRow(
-    xlsio.Worksheet sheet,
-    int rowIndex,
-    int slNo,
-    Map<String, dynamic> product,
-    ConsumptionModel activity,
-    List<String> headers,
-  ) {
-    for (int j = 0; j < headers.length; j++) {
-      String headerName = headers[j];
-      dynamic value;
-      
-      switch (headerName) {
-        case 'Sl. No':
-          value = slNo;
-          break;
-        case 'Product':
-          value = product['name'] ?? '';
-          break;
-        case 'Quantity':
-          value = product['quantity'] ?? '0';
-          break;
-        case 'Sale Type':
-          value = product['saleType'] ?? '';
-          break;
-        case 'Amount':
-          value = product['price'] ?? '0';
-          break;
-        case 'Total Amount':
-          value = activity.totalAmount;
-          break;
-        case 'Date':
-          value = activity.date;
-          break;
-        case 'Time':
-          value = activity.time;
-          break;
-        default:
-          value = '';
-      }
-      
-      // Handle numeric values for Quantity and Amount
-      if (headerName == 'Quantity' || headerName == 'Amount') {
-        double? numValue = double.tryParse(value?.toString() ?? '0');
-        if (numValue != null) {
-          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(numValue);
-        } else {
-          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
-        }
-      } else if (headerName == 'Sl. No') {
-        sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
-      } else if (headerName == 'Total Amount') {
-        double? numValue = double.tryParse(value?.toString() ?? '0');
-        if (numValue != null) {
-          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(numValue);
-        } else {
-          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
-        }
-      } else {
-        sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
-      }
     }
   }
 
@@ -17107,59 +17051,80 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> getAllProducts(String? religion, String? customerPrice) async {
+    print("🔵 ========== getAllProducts START ==========");
+    print("🔵 Parameters - religion: '$religion', customerPrice: '$customerPrice'");
+    
     isLoadingProducts = true;
     notifyListeners();
 
     try {
-      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      // Clear all product lists at the start
+      print("🔵 Clearing all product lists...");
       couponsListNew.clear();
       accessoriesListNew.clear();
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
+      couponsListNewForPhoneOrder.clear();
+      couponSelections.clear();
+      allProductNames.clear();
+      print("🔵 All lists cleared. allProductNames.length: ${allProductNames.length}");
 
       // DON'T clear selectedProductsForCC when editing a phone order!
       if (_isEditingPhoneOrder) {
         print(
-            "ðŸŸ¡ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+            "✅ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
       } else {
         selectedProductsForCC.clear(); // Clear to avoid duplicates
-        print(
-            "ðŸŸ¢ getAllProducts - Cleared selectedProductsForCC (new order mode)");
+
       }
 
-      allProductNames.clear();
+      // Fetch products from PRODUCTS collection
+      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+
+      int couponsCount = 0;
+      int accessoriesCount = 0;
+      int petBottlesCount = 0;
+      int fiveGallonCount = 0;
+
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
           doc.data() as Map<String, dynamic>,
           doc.id,
         );
-        print(product.productCategoryName);
+        print("🔵 Product: ${product.productName} | Category: ${product.productCategoryName}");
         print(
             "product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
+            couponsCount++;
             couponsListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to couponsListNew: ${product.productName}");
             break;
           case 'accessories':
+            accessoriesCount++;
             accessoriesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to accessoriesListNew: ${product.productName}");
             break;
           case 'pet bottles':
+            petBottlesCount++;
             petBottlesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to petBottlesListNew: ${product.productName}");
             break;
           case 'five gallon bottle':
+            fiveGallonCount++;
             fiveGallonListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
@@ -17173,25 +17138,69 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               price: customerPrice!,
               quantity: 1.0,
             ));
+            print("🔵 Added to fiveGallonListNew: ${product.productName}");
             break;
+          default:
+            print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
         }
       }
 
-      // âŒ Remove product named "Empty Five Gallon Bottle"
+
+
+      // Remove product named "Empty Five Gallon Bottle"
       selectedProductsForCC.removeWhere(
             (product) =>
         product.productName.trim().toLowerCase() ==
             'empty five gallon bottle',
       );
-      print(couponsListNew.length.toString() + "asdasdfffffff");
+
+      // Fetch coupons from COUPONS collection (filtered by region)
+      if (religion != null && religion.isNotEmpty) {
+        print("🔵 ========== Fetching from COUPONS collection ==========");
+        print("🔵 religion: '$religion'");
+        print("religionreligion");
+
+        final couponSnapshot = await db
+            .collection('COUPONS')
+            .where("REGION", isEqualTo: religion)
+            .get();
+        
+        print("🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
+
+        int couponsFromCouponsCollection = 0;
+        for (var doc in couponSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          print("sdsdasdasdasdasdasdasd");
+          final coupon = CouponModelNew.fromFirestore(data, doc.id);
+
+          couponsListNewForPhoneOrder.add(coupon);
+          couponsFromCouponsCollection++;
+
+          allProductNames.add(ProductSelection(
+            productId: coupon.documentId,
+            productName: coupon.name,
+          ));
+          print("🔵 Added coupon from COUPONS collection: ${coupon.name}");
+        }
+
+        couponsListNewForPhoneOrder.forEach((c) {
+          couponSelections.add(CouponSelection(c));
+        });
+
+
+      } else {
+        print("🔵 ⚠️ Skipping COUPONS collection - religion is null or empty");
+      }
+
+
     } catch (e) {
-      print('Error fetching products: $e');
+      print('❌ Error fetching products: $e');
+      print('❌ Stack trace: ${StackTrace.current}');
     } finally {
       isLoadingProducts = false;
       notifyListeners();
     }
   }
-
   // void updateQuantity(int index, double newQuantity) {
   //   if (newQuantity > 0) {
   //     selectedProducts[index].quantity = newQuantity;

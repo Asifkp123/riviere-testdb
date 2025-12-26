@@ -172,6 +172,7 @@ class appbarWithblue extends StatelessWidget {
                                         carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
                                         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
                                         carePro.getAllProducts(region,customerPrice);
+                                        carePro.getCoupenProducts(region);
                                         activityLogPro.applyInitalActivityLogs("");
                                         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                         activityLogPro.getUserName();

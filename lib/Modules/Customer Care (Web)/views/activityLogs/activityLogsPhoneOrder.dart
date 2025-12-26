@@ -13,7 +13,7 @@ import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
 
-class Activitylogsphoneorder extends StatelessWidget {
+  class Activitylogsphoneorder extends StatelessWidget {
   Activitylogsphoneorder({super.key});
 
   final selectedRouteNotifier = ValueNotifier<String?>(null);
@@ -864,6 +864,29 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     });
                                                   }
                                                 }
+
+                                                // 🔵 ADD COUPONS: Check productModel directly for coupons
+                                                for (var product in activity.productModel) {
+                                                  // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
+                                                  String? category = product.productCategory?.toLowerCase();
+                                                  bool isCoupon = (category == 'coupons' || category == 'coupon') ||
+                                                                  (product.couponId != null && product.couponId!.isNotEmpty);
+                                                  
+                                                  if (isCoupon && product.quantity != null && product.quantity! > 0) {
+                                                    // Check if not already added (to avoid duplicates)
+                                                    bool alreadyAdded = productsList.any((p) => p['name'] == product.productName);
+                                                    if (!alreadyAdded) {
+                                                      productsList.add({
+                                                        'name': product.productName,
+                                                        'quantity': product.quantity.toString(),
+                                                      });
+                                                      print("🟢 Added coupon to table in activityLogsPhoneOrder: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+                                                    }
+                                                  }
+                                                }
+
+                                                print("🟡 activityLogsPhoneOrder - Total products in list: ${productsList.length}");
+                                                print("🟡 activityLogsPhoneOrder - Products: ${productsList.map((p) => '${p['name']} (${p['quantity']})').join(', ')}");
                                                 return TableRow(
 
                                                   decoration: BoxDecoration(color: colorRow),
