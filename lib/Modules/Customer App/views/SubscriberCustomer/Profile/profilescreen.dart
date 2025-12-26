@@ -240,7 +240,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                 child: Row(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
-                                                  children: [
+                                                  children: const [
                                                     Text_Widget(
                                                       text: "Show More",
                                                       fontSize: 12,
@@ -525,7 +525,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   child: Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment.center,
-                                                    children: [
+                                                    children: const [
                                                       Text_Widget(
                                                         text: "Show Less",
                                                         fontSize: 12,
@@ -732,7 +732,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   child: Row(
                                     mainAxisAlignment:
                                     MainAxisAlignment.center,
-                                    children: [
+                                    children: const [
                                       Text_Widget(
                                         text: "Show More",
                                         fontSize: 12,
@@ -871,7 +871,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     child: Row(
                                       mainAxisAlignment:
                                       MainAxisAlignment.center,
-                                      children: [
+                                      children: const [
                                         Text_Widget(
                                           text: "Show Less",
                                           fontSize: 12,
@@ -910,7 +910,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               sizedBoxWT10,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                                children: const [
                                   Text_Widget(
                                     text: "Refer & Earn",
                                     fontSize: 14,
@@ -954,57 +954,62 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT15,
-                      GridView.builder(
-                        itemCount: gridtitle.length,
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisExtent: 50,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10),
-                        itemBuilder: (context, index) => InkWell(
-                          onTap: () {
-                            callNext(gridPage[index], context);
-                          },
-                          child: Container(
-                            width: width / 2,
-                            padding: EdgeInsets.only(
-                              left: 10,
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
+                          return GridView.builder(
+                            itemCount: gridtitle.length,
+                            shrinkWrap: true,
+                            physics: NeverScrollableScrollPhysics(),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisExtent: 50,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10),
+                            itemBuilder: (context, index) => InkWell(
+                              onTap: () {
+                                custPro.clearCustomerMessage();
+                                callNext(gridPage[index], context);
+                              },
+                              child: Container(
+                                width: width / 2,
+                                padding: EdgeInsets.only(
+                                  left: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white, // Background color
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(
+                                          0x1A000000), // Matches #0000000F
+                                      offset:
+                                      Offset(0, 0), // Centered shadow (no offset)
+                                      blurRadius: 10, // Blur effect
+                                      spreadRadius: 0.2, // Slight expansion of shadow
+                                    ),
+                                  ],
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Image.asset(
+                                      gridimg[index],
+                                      scale: 4,
+                                    ),
+                                    SizedBox(
+                                      width: 4,
+                                    ),
+                                    Text_Widget(
+                                      text: gridtitle[index],
+                                      fontSize: width / 32,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.white, // Background color
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                      0x1A000000), // Matches #0000000F
-                                  offset:
-                                  Offset(0, 0), // Centered shadow (no offset)
-                                  blurRadius: 10, // Blur effect
-                                  spreadRadius: 0.2, // Slight expansion of shadow
-                                ),
-                              ],
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  gridimg[index],
-                                  scale: 4,
-                                ),
-                                SizedBox(
-                                  width: 4,
-                                ),
-                                Text_Widget(
-                                  text: gridtitle[index],
-                                  fontSize: width / 32,
-                                  fontweight: FontWeight.w400,
-                                  color: black1111,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                          );
+                        }
                       ),
                       sizedBoxHT15,
                       SizedBox(
@@ -1019,10 +1024,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     onTap: () async {
                                       SharedPreferences prefs = await SharedPreferences.getInstance();
                                       String? customerId = prefs.getString('customerId');
-                                      custPro.clearCustomerMessage();
-                                      custPro.loadInHandProductData(customerId!);
-                                      servicePro.setSelectedCategory("NEW");
-                                      servicePro.fetchServiceAgreementsForCustomer(customerId,"NEW");
+                                      callFunctionsForList(index,custPro,servicePro,customerId!,context);
                                       callNext(headPages[index], context);
                                     },
                                     child: Container(
@@ -1034,7 +1036,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(20),
                                           color: whiteFFFF,
-                                          boxShadow: [
+                                          boxShadow: const [
                                             BoxShadow(
                                               color: Color(
                                                   0x0F000000), // Equivalent to #0000000F (6% opacity black)
@@ -1304,7 +1306,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 color: whiteFFFF,
-                                boxShadow: [
+                                boxShadow: const [
                                   BoxShadow(
                                     color: Color(
                                         0x0F000000), // Equivalent to #0000000F
@@ -1344,7 +1346,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         RichText(
                           textAlign: TextAlign.center,
                           text: TextSpan(
-                            children: [
+                            children: const [
                               TextSpan(
                                 text: "Don't Waste Your Time\n",
                                 style: TextStyle(
@@ -1446,4 +1448,23 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
       );
     },
   );
+}
+
+void callFunctionsForList(int index, CustomerProvider custPro,ServiceAgreementProviderForSalesMan servicePro,String? customerId, BuildContext context) {
+  switch (index) {
+    case 0:
+      break;
+    case 1:
+      custPro.fetchLast3ConsumptionHistory(customerId!);
+      break;
+    case 2:
+      servicePro.setSelectedCategory("NEW");
+      servicePro.fetchServiceAgreementsForCustomer(customerId!,"NEW");
+      break;
+    case 3:
+      custPro.loadInHandProductData(customerId!);
+      break;
+    default:
+      break;
+  }
 }
