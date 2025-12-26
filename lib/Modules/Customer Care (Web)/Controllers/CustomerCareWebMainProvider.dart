@@ -13147,25 +13147,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Perform Firestore writes in a batch for efficiency
       final batch = db.batch();
-      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId), ticketData,
-          SetOptions(merge: true));
+      
+      // Always update these collections
       batch.set(db.collection("SERVICE_REQUEST").doc(requestId), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_LOGS").doc(requestId), ticketData,
           SetOptions(merge: true));
 
-
-      print("CUSTOMER_CARE_PENDING_TASKS1111");
+      print(" ");
       print(ticketData);
 
       if (prefs.getString('Designation_id') != selectedJobRoll.jobRollID) {
+        // Different designation - move from pending to logs
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(requestId)
             .get();
         if (pendingDoc.exists) {
           final pendingData = pendingDoc.data() ?? <String, dynamic>{};
-          final mergedData = <String, Object?>{...ticketData, ...pendingData};
+          // Merge ticketData with pendingData, ticketData takes precedence
+          final mergedData = <String, Object?>{...pendingData, ...ticketData};
           batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
               mergedData, SetOptions(merge: true));
           batch.delete(
@@ -13175,11 +13176,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               ticketData, SetOptions(merge: true));
         }
       } else {
+        // Same designation - update both pending tasks and logs
+        // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
+        final existingLogsDoc = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(requestId)
+            .get();
+        
+        print("🔍 Checking CUSTOMER_CARE_LOGS document: exists=${existingLogsDoc.exists}");
+        
+        if (existingLogsDoc.exists) {
+          final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
+          print("📋 Existing CUSTOMER_CARE_LOGS data keys: ${existingData.keys.toList()}");
+          // Merge existing data with ticketData, ticketData takes precedence for updates
+          final mergedLogsData = <String, Object?>{...existingData, ...ticketData};
+          print("📝 Merged data keys: ${mergedLogsData.keys.toList()}");
+          print("📝 Merged EDITED_BY_NAME: ${mergedLogsData['EDITED_BY_NAME']}");
+          print("📝 Merged COMPLAINT_BRIEF: ${mergedLogsData['COMPLAINT_BRIEF']}");
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
+              mergedLogsData, SetOptions(merge: true));
+        } else {
+          print("📝 Document doesn't exist in CUSTOMER_CARE_LOGS, creating new");
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
+              ticketData, SetOptions(merge: true));
+        }
+        
         batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId),
             ticketData, SetOptions(merge: true));
       }
 
       await batch.commit();
+      
+      // Debug: Verify what was written to CUSTOMER_CARE_LOGS
+      final verifyDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      if (verifyDoc.exists) {
+        print("✅ CUSTOMER_CARE_LOGS updated successfully:");
+        print(verifyDoc.data());
+      } else {
+        print("⚠️ CUSTOMER_CARE_LOGS document not found after update");
+      }
+      
       print(selectedCategory);
       print("selectedCategory");
       await pendingTasksProvider.fetchInitalPendingTasks(
@@ -19980,7 +20016,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchedMobileNumbers.clear();
     fetchedWhatsAppNumbers.clear();
     selectedProductsForCC.clear();
-    selectedWhatsAppIndexes.clear();
+    selectedWhatsAppIndexes = {}; // Create new mutable set instead of clearing
 
     salesProvider.existingAccessoriesList.clear();
 

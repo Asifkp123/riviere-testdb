@@ -3308,7 +3308,12 @@ shape: BoxShape.circle
             children: [
               Expanded(child: _buildDetailItem('Complaint Category', activity.mainIssue)),
               Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
-              Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+              // Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+              activity.assignedTo == "Sales Manager"?
+              _buildDetailItemList('Assigned to', activity.assignedStaffName):
+
+
+              _buildDetailItem('Assigned to',_getSafeString(activity.assignedRoute) ),
               // View Image Button
               if (activity.photo != null)
                 Expanded(

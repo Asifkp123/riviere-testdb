@@ -29,6 +29,8 @@ import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../Widgets/product_accessory_count_list_widget.dart';
 import '../../Widgets/showDialogs/addNewCustomer.dart';
 import '../widgets/customerFormData.dart';
+import '../../../../add_customer.dart';
+import '../newConnectionScreen.dart' as new_connection;
 
 class CustomerFormScreen extends StatefulWidget {
   String id, from;
@@ -55,6 +57,65 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
   final _customerFormData = CustomerFormData();
   String _selectedRegion = 'Dubai';
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch existing customer data when editing
+    if (widget.isEditing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final provider = Provider.of<CustomerCareWebMainProvider>(
+          context,
+          listen: false,
+        );
+        await provider.fetchDataForEdit(context, widget.id);
+        
+        // Initialize MobileNumberProvider with existing numbers
+        final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+        mobPro.clearAll(); // Clear any existing data
+        
+        // Use fetchedMobileNumbers from provider (preferred) or fallback to widget parameters
+        final mobileNumbersToUse = provider.fetchedMobileNumbers.isNotEmpty 
+            ? provider.fetchedMobileNumbers 
+            : (widget.existingMobileNumbers ?? []);
+        
+        // Add existing mobile numbers
+        if (mobileNumbersToUse.isNotEmpty) {
+          for (String number in mobileNumbersToUse) {
+            if (number.length == 10) {
+              mobPro.addMobileNumber(number);
+            }
+          }
+        }
+        
+        // Set WhatsApp indexes - use provider's selectedWhatsAppIndexes or widget parameter
+        final whatsappIndexesToUse = provider.selectedWhatsAppIndexes.isNotEmpty
+            ? provider.selectedWhatsAppIndexes
+            : (widget.existingWhatsAppIndexes ?? {});
+        
+        if (whatsappIndexesToUse.isNotEmpty) {
+          for (int index in whatsappIndexesToUse) {
+            if (index < mobPro.mobileNumbers.length) {
+              mobPro.selectWhatsAppIndex(index);
+            }
+          }
+        }
+        
+        // Set manual WhatsApp numbers - use provider's fetchedWhatsAppNumbers or widget parameter
+        final manualWhatsappToUse = provider.fetchedWhatsAppNumbers.isNotEmpty
+            ? provider.fetchedWhatsAppNumbers
+            : (widget.existingManualWhatsApp ?? []);
+        
+        if (manualWhatsappToUse.isNotEmpty) {
+          for (String whatsapp in manualWhatsappToUse) {
+            if (whatsapp.isNotEmpty && whatsapp.length == 10) {
+              mobPro.setManualWhatsApp(whatsapp);
+            }
+          }
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -284,14 +345,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                       buildDropdown(
                                         label: 'Payment Mode',
                                         options: pro.paymentModeOptions,
-                                        value: pro.selectedPaymentMode ?? pro.paymentModeOptions.first,
+                                        value: pro.selectedPaymentMode ?? (pro.paymentModeOptions.isNotEmpty ? pro.paymentModeOptions.first : ''),
                                         onChanged: (v) { if (v!=null) pro.setPaymentMode(v); },
                                         isRequired: true,
                                       ),
                                       buildDropdown(
                                         label: 'Payment Term',
                                         options: pro.paymentTermOptions,
-                                        value: pro.selectedPaymentTerm ?? pro.paymentTermOptions.first,
+                                        value: pro.selectedPaymentTerm ?? (pro.paymentTermOptions.isNotEmpty ? pro.paymentTermOptions.first : ''),
                                         onChanged: (v) { if (v!=null) pro.setPaymentTerm(v); },
                                         isRequired: true,
                                       ),
@@ -453,7 +514,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          MobileNumberForm(
+                          new_connection.MobileNumberForm(
                             onNumbersChanged: (List<String> mobileNumbers,
                                 Set<int> whatsappIndexes,
                                 [List<String> manualWhatsappNumbers =
@@ -464,6 +525,58 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                       listen: false);
                               log.updateMobileNumbers(mobileNumbers,
                                   whatsappIndexes, manualWhatsappNumbers);
+                            },
+                          ),
+                          Consumer<MobileNumberProvider>(
+                            builder: (context, value, child) {
+                              // If all mobile flags are false and list is not empty, return empty space
+                              if (!value.mobilenumer1 &&
+                                  !value.mobilenumer2 &&
+                                  !value.mobilenumer3 &&
+                                  value.mobileNumbers.isNotEmpty) {
+                                return const SizedBox();
+                              }
+                              if(value.mobilenumer1 &&
+                                  !value.mobilenumer2 ){
+                                return const SizedBox(height: 25,);
+                              }
+
+                              // Show WhatsApp field if 1 and 2 are true and 3 is false
+                              if (value.mobilenumer1 &&
+                                  value.mobilenumer2 &&
+                                  !value.mobilenumer3) {
+                                return Column(
+                                  children: [
+                                    sizedBoxHT30,
+                                    _buildFormField(
+                                        controller:
+                                        log.whatsAppNumberController,
+                                        label: 'WhatsApp Number',
+                                        hint: 'Enter WhatsApp number',
+                                        focusNode: _customerFormData
+                                            .whatsappNumberFocus,
+                                        isRequired: true,
+                                        onChanged: (number)=>value.setManualWhatsApp(number)
+                                    ),
+                                    sizedBoxHT35,
+                                  ],
+                                );
+                              }
+
+                              // Show mobile number 3 if mobilenumer3 is true
+                              if (value.mobilenumer3) {
+                                return Column(
+                                  children: [
+                                    sizedBoxHT15,
+                                    new_connection.mobileNumber(
+                                      number: value.mobileNumbers[2],
+                                      lable: "Mobile Number 3", index: '2',
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              return const SizedBox(); // Fallback
                             },
                           ),
                           const SizedBox(height: 16),
@@ -585,9 +698,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                   String buildingId =
                                       nValue.buildingIdMap[selection] ?? "";
                                   nValue.setBuildingId(buildingId);
-                                  print(
-                                      "Selected buildingname-----: ${selection.buildingName}");
-                                  print("Selected building ID: $buildingId");
+                                  // print(
+                                  //     "Selected buildingname-----: ${selection.buildingName}");
+                                  // print("Selected building ID: $buildingId");
                                 },
                               );
                             },
@@ -3727,6 +3840,11 @@ Widget buildDropdown({
   required Function(String?) onChanged,
   bool isRequired = false,
 }) {
+  // Validate that the value exists in options, or set to null
+  final validatedValue = options.isNotEmpty && options.contains(value)
+      ? value
+      : null;
+  
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Column(
@@ -3771,8 +3889,15 @@ Widget buildDropdown({
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: value,
+              value: validatedValue,
               isExpanded: true,
+              hint: Text(
+                'Select $label',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                ),
+              ),
               icon: const Icon(Icons.keyboard_arrow_down),
               style: const TextStyle(
                 fontSize: 14,
