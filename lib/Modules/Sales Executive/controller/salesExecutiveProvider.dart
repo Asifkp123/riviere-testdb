@@ -7627,15 +7627,21 @@ loadSalesReport(bool value){
       }
 
 
-      List<LoadedClass> loadedProductsWithQuantity = loadingList
-          .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          !(product.productCategory?.toLowerCase() == "others" ||
-              product.subCategoryName?.toLowerCase() == "others" ||
-              (product.productCategory?.toLowerCase() == "accessories" &&
-                  product.subCategoryName?.toLowerCase() == "others")))
-          .toList();
+      List<LoadedClass> loadedProductsWithQuantity = loadingList.where((product) {
+        try {
+          int qty = int.tryParse(product.controller.text) ?? 0;
+
+          bool isFiveGallon =
+              product.productId == (fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : null) ||
+                  product.productId == (emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : null) ||
+                  (product.productName?.toLowerCase().contains("Filled Five Gallon Bottle") ?? false) ||
+                  (product.productName?.toLowerCase().contains("Empty Five Gallon Bottle") ?? false);
+
+          return qty > 0 && !isFiveGallon;
+        } catch (e) {
+          return false;
+        }
+      }).toList();
 
       List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
           .where((product) =>
@@ -12778,7 +12784,7 @@ notifyListeners();
 
   /// speed funtion ..
 
-  Future<void> incrementReceiverStockExecutive(
+  Future<void> incrementInStockExecutive(
       {
         String? transferToExecutiveId,
         String? executiveId,
@@ -12924,8 +12930,11 @@ notifyListeners();
       }
 
       for (final d in unloadedSnapshot.docs) {
-        print("Unloaded document: ${d.id}, Data: ${d.data()}");
+        print("Unloaded documentddddddddddd: ${d.id}, Data: ${d.data()}");
         final data = d.data() as Map<String, dynamic>;
+        final transferId = data['TRANSFER_ID'];
+        final transferStatus = (data['TRANSFER_STATUS'] ?? '') as String;
+        print("Transfer Statussssssssssssssssssssssss: $transferStatus");
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
         if (currentFilledBottleId.isNotEmpty) {
@@ -12940,6 +12949,7 @@ notifyListeners();
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
+          bool hasDamageInThisUnload = false;
           for (final p in other) {
             final m = p as Map<String, dynamic>;
             final pid = (m['productId'] ?? '') as String;
@@ -12949,13 +12959,26 @@ notifyListeners();
               unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
             }
             if (productCategory.contains('Damage')) {
-              for (final damageDoc in damageSnapshot.docs) {
+              hasDamageInThisUnload = true;
+            }
+          }
+
+          if (hasDamageInThisUnload && transferId.isNotEmpty) {
+            print("Marking damage as UNLOADED for TRANSFER_ID: $transferId");
+
+            for (final damageDoc in damageSnapshot.docs) {
+              final damageData = damageDoc.data() as Map<String, dynamic>;
+              final damageTransferId = (damageData['TRANSFER_ID'] ?? '') as String;
+
+              if (damageTransferId == transferId && damageTransferId.isNotEmpty) {
+                print("Updating damage doc ${damageDoc.id} to UNLOADED: YES");
                 await damageDoc.reference.set(
                   {'UNLOADED': 'YES'},
                   SetOptions(merge: true),
                 );
+              } else {
+                print("Skipping damage doc ${damageDoc.id} - TRANSFER_ID doesn't match");
               }
-              break;
             }
           }
         }
@@ -13016,10 +13039,7 @@ notifyListeners();
         if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
           damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
         }
-        await damageDoc.reference.set(
-          {'UNLOADED': 'YES'},
-          SetOptions(merge: true),
-        );
+
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
@@ -16469,6 +16489,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       print("Error calculating stock: $e");
     }
   }
+
   Future<void> calculateCurrentStockReplace(String userId) async {
     try {
       // SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -17136,6 +17157,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           "ADDED_BY": staffId,
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
+          "UNLOADED": "NO",
           "ADDED_DATE": Timestamp.fromDate(now),
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,

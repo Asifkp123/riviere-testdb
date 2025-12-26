@@ -8613,6 +8613,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       try {
         await batch.commit();
+        if (hasUnloadedItems) {
+          await linkDamageItemsToTransfer(
+            transferId: transferId,
+            transferTo: staffType,
+            executiveId: staffType == 'Sales Executive' ? selectedExecutiveId : null,
+            routeNumber: staffType == 'Route' ? currentRoute : null,
+            regionId: currentStaffDetails?.staffRegionId,
+          );
+        }
 
 
         clearSelection();
@@ -8646,7 +8655,101 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  Future<void> linkDamageItemsToTransfer({
+    required String transferId,
+    required String transferTo,
+    String? executiveId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
+    try {
+      print("Starting damage link process...");
+      print("TRANSFER_ID: $transferId");
+      print("TRANSFER_TO: $transferTo");
 
+      final now = DateTime.now();
+      final startDate = DateTime(now.year, now.month, now.day);
+      final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      Query damageQuery = FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('UNLOADED', isEqualTo: 'NO');
+
+      if (transferTo == 'Sales Executive') {
+
+        if (executiveId == null || executiveId.isEmpty) {
+          print("ERROR: Executive ID is required");
+          return;
+        }
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: executiveId);
+        // print("Searching damage for Executive: $executiveId");
+
+      } else {
+
+        if (regionId == null || regionId.isEmpty) {
+          print("ERROR: Region ID is required");
+          return;
+        }
+
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: regionId);
+        // print("Searching damage for Route: $routeNumber, Region: $regionId");
+      }
+
+      final damageSnapshot = await damageQuery.get();
+
+      if (damageSnapshot.docs.isEmpty) {
+        // print("ℹNo matching damage documents found");
+        return;
+      }
+
+      // print(" Found ${damageSnapshot.docs.length} damage document(s)");
+
+      List<QueryDocumentSnapshot> filteredDocs = [];
+
+      if (transferTo == 'Route') {
+        for (final doc in damageSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final routeNumbers = data['ROUTE_NUMBER'] as List<dynamic>?;
+
+          if (routeNumbers != null && routeNumbers.contains(routeNumber)) {
+            filteredDocs.add(doc);
+            // print(" Matched route number: ${doc.id}");
+          }
+        }
+      } else {
+        filteredDocs = damageSnapshot.docs;
+      }
+
+      if (filteredDocs.isEmpty) {
+        print("ℹ️ No damage documents after route number filtering");
+        return;
+      }
+
+
+      WriteBatch damageBatch = FirebaseFirestore.instance.batch();
+      int updateCount = 0;
+
+      for (final damageDoc in filteredDocs) {
+        damageBatch.set(
+          damageDoc.reference,
+          {'TRANSFER_ID': transferId},
+          SetOptions(merge: true),
+        );
+        updateCount++;
+        // print(" Linked damage doc ${damageDoc.id} → TRANSFER_ID: $transferId");
+      }
+
+      if (updateCount > 0) {
+        await damageBatch.commit();
+        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+      }
+
+    } catch (e) {
+      print("Error linking damage items to transfer: $e");
+    }
+  }
   /// incremet and decrement....... Driver
   bool isApprovingDriverStoreManager = false;
   bool isCancellingDriverStoreManager = false;
