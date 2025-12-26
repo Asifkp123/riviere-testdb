@@ -2654,7 +2654,11 @@ shape: BoxShape.circle
                     children: [
                       _buildDetailItem('Payment Type', activity.paymentType),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Assigned to', activity.assignedTo),
+                      activity.assignedTo == "Sales Executive"?
+                      _buildDetailItemList('Assigned to', activity.assignedStaffName):
+
+
+                      _buildDetailItem('Assigned to', activity.assignedRoute),
                     ],
                   ),
                 ),
@@ -4163,19 +4167,59 @@ shape: BoxShape.circle
       ),
     );
   }
+  Widget _buildDetailItemList(
+      String label,
+      List<String> values, {
+        bool isClickable = false,
+      }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 🔹 Label
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: black5454,
+              fontWeight: FontWeight.w400,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 4),
 
-  // Helper method to safely format dates
-  String _formatDateSafely(String dateString) {
-    if (dateString.isEmpty || dateString == '-' || dateString == 'null') {
-      return '-';
-    }
-    
-    try {
-      final date = DateTime.parse(dateString);
-      return outputDateFormat.format(date);
-    } catch (e) {
-      return '-';
-    }
+          // 🔹 Values list
+          if (values.isNotEmpty)
+            ...values.map(
+                  (value) => Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  value,
+                  style: GoogleFonts.poppins(
+                    color: isClickable
+                        ? const Color(0xff3F9DD1)
+                        : black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    decoration: isClickable
+                        ? TextDecoration.underline
+                        : TextDecoration.none,
+                  ),
+                ),
+              ),
+            )
+          else
+            Text(
+              '-',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   // Image viewer method

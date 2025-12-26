@@ -68,7 +68,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
   late final List<Widget> headPages = [
     MyorderSubscriber(),
     bottleConsumption(),
-    serviceAgreementSub(),
+    serviceAgreementSub(customerId: customerId,),
     In_hand_Products(customerId: customerId,),
     CustomerSupportSub()
   ];
@@ -83,7 +83,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> gridPage = [
-      MarkVacationScreen(),
+      MarkVacationScreen(docId: '', isEdit: false,),
       ShiftlocCustomer(),
       ComplaintRegistrationScreen(),
       DoNotDisturbScreen(),
@@ -1018,7 +1018,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     onTap: () async {
                                       SharedPreferences prefs = await SharedPreferences.getInstance();
                                       String? customerId = prefs.getString('customerId');
+                                      custPro.clearCustomerMessage();
                                       custPro.loadInHandProductData(customerId!);
+                                      custPro.fetchServiceAgreementsForCustomer(customerId,"NEW");
                                       callNext(headPages[index], context);
                                     },
                                     child: Container(
