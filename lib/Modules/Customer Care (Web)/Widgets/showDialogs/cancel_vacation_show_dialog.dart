@@ -20,7 +20,7 @@ class CancelVacationShowDialog extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(
-      backgroundColor: whiteF7F7,
+      backgroundColor: whiteF7F7, 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),

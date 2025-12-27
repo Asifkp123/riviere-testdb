@@ -1145,6 +1145,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isCreditCustomer = false;
   toggleCreditCustomer(bool value) {
     isCreditCustomer = value;
+    // Initialize payment mode and term with default values when credit customer is enabled
+    if (value && selectedPaymentMode == null) {
+      selectedPaymentMode = paymentModeOptions.first;
+    }
+    if (value && selectedPaymentTerm == null) {
+      selectedPaymentTerm = paymentTermOptions.first;
+    }
     notifyListeners();
   }
 
@@ -1172,11 +1179,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedPaymentTerm;
   void setPaymentMode(String mode) {
     selectedPaymentMode = mode;
+    print("✅ Payment Mode set to: $mode");
     notifyListeners();
   }
 
   void setPaymentTerm(String term) {
     selectedPaymentTerm = term;
+    print("✅ Payment Term set to: $term");
     notifyListeners();
   }
 
@@ -3489,8 +3498,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["DESIGNATION"] = designationController.text.trim();
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
-          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
-          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
+          // Set default values if not explicitly selected
+          final paymentMode = selectedPaymentMode ?? paymentModeOptions.first;
+          final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
+          map["PAYMENT_MODE"] = paymentMode;
+          map["PAYMENT_TERM"] = paymentTerm;
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
+          print("   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
       }
       map["CALLED_STATUS"] = "Pending";
@@ -9662,6 +9676,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+          map["CREDIT_LIMIT"]?.toString() ?? "-",
+          map["PAYMENT_TERM"]?.toString() ?? "-",
+          map["PAYMENT_MODE"]?.toString() ?? "-",
+          map["CREDIT_CUSTOMER"]?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -12298,13 +12316,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Clear compressed image
     compressedImage = null;
+    selectedOtherCallImage = null;
 
+    // Clear job roles
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
     }
+    
+    // Clear other call job roles
+    for (var role in fetchOtherCallJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+
+    // Clear selected agents
+    selectedAgents.clear();
 
     selectedComplaint = "";
-    selectedOtherCallImage = null;
 
     print("Form data cleared");
     notifyListeners();
@@ -12754,40 +12781,88 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ticketData['image'] = Blob(compressedImage!);
       }
 
-      db
+      // Always update OTHERCALL and CUSTOMER_LOGS collections
+      await db
           .collection("OTHERCALL")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-
-      if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      }
-      db
+      await db
           .collection("CUSTOMER_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
+
+      // Handle CUSTOMER_CARE_PENDING_TASKS and CUSTOMER_CARE_LOGS based on designation
+      if (isEditing) {
+        // When editing, check if designation changed
+        if (designationID != selectedJobRollID) {
+          // Different designation - move from pending to logs
+          print("🔄 Moving other call from PENDING_TASKS to LOGS (designation changed)");
+          print("   designationID: $designationID, selectedJobRollID: $selectedJobRollID");
+          
+          final pendingDoc = await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(key)
+              .get();
+          
+          if (pendingDoc.exists) {
+            final pendingData = pendingDoc.data() ?? <String, dynamic>{};
+            // Merge ticketData with pendingData, ticketData takes precedence
+            final mergedData = <String, Object?>{...pendingData, ...ticketData};
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(mergedData, SetOptions(merge: true));
+            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).delete();
+            print("✅ Moved other call from PENDING_TASKS to LOGS");
+          } else {
+            // Document not in pending tasks, just update logs
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(ticketData, SetOptions(merge: true));
+            print("✅ Updated other call in LOGS (was not in PENDING_TASKS)");
+          }
+        } else {
+          // Same designation - update both pending tasks and logs
+          print("✅ Updating other call in both PENDING_TASKS and LOGS (same designation)");
+          
+          // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
+          final existingLogsDoc = await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(key)
+              .get();
+          
+          if (existingLogsDoc.exists) {
+            final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
+            // Merge existing data with ticketData, ticketData takes precedence
+            final mergedLogsData = <String, Object?>{...existingData, ...ticketData};
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(mergedLogsData, SetOptions(merge: true));
+          } else {
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(ticketData, SetOptions(merge: true));
+          }
+          
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        }
+      } else {
+        // New entry - add to appropriate collection based on designation
+        if (designationID == selectedJobRollID) {
+          print("✅ Adding new other call to PENDING_TASKS");
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        } else {
+          print("✅ Adding new other call to LOGS");
+          await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        }
+      }
+      
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
-        print("here2222222");
-        print("here2222222");
-
+        print("🔄 Refreshing pending tasks after edit");
         PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
         PendingTaskProviderNew pendingTaskNew =
         Provider.of<PendingTaskProviderNew>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks(
+        await pendingTaskPro.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
       return TicketResult(
@@ -18385,6 +18460,111 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Fetch Other Call data for editing
+  Future<void> fetchOtherCallDataToEdit(String docId) async {
+    try {
+      // Try to fetch from OTHERCALL collection first
+      DocumentSnapshot? doc = await db.collection("OTHERCALL").doc(docId).get();
+      
+      // If not found, try CUSTOMER_CARE_PENDING_TASKS
+      if (!doc.exists) {
+        doc = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      }
+      
+      // If still not found, try CUSTOMER_CARE_LOGS
+      if (!doc.exists) {
+        doc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      }
+
+      if (!doc.exists) {
+        print('Other call document not found: $docId');
+        return;
+      }
+
+      final data = doc.data() as Map<String, dynamic>;
+      
+      // Set customer message
+      messageController.text = data['CUSTOMER_MESSAGE']?.toString() ?? '';
+      
+      // Set remark
+      remarkForCallOtherCT.text = data['remark']?.toString() ?? 
+                                   data['COMPLAINT_BRIEF']?.toString() ?? '';
+      
+      // Set selected job role
+      final role = data['ROLE']?.toString() ?? '';
+      String? selectedRoleName;
+      for (var jobRole in fetchOtherCallJobRolesList) {
+        jobRole.isJobRollSelected = jobRole.jobRollName == role;
+        if (jobRole.isJobRollSelected) {
+          selectedRoleName = jobRole.jobRollName;
+        }
+      }
+      
+      // Load the image if it exists
+      if (data['image'] != null) {
+        try {
+          Blob imageBlob = data['image'] as Blob;
+          selectedOtherCallImage = Uint8List.fromList(imageBlob.bytes);
+          compressedImage = selectedOtherCallImage;
+          print('Other call image loaded successfully');
+        } catch (e) {
+          print('Error loading other call image: $e');
+          selectedOtherCallImage = null;
+          compressedImage = null;
+        }
+      } else {
+        selectedOtherCallImage = null;
+        compressedImage = null;
+        print('No image found for this other call');
+      }
+      
+      // Set assigned agents
+      final List<dynamic> assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
+      final List<dynamic> assignedNames = data['ASSIGNED_STAFF_NAME'] ?? [];
+      
+      // Clear current selection
+      selectedAgents.clear();
+      
+      // Match agents by ID or name from all available agent lists
+      // Note: If lists are empty, agents will be matched when they're loaded via job role selection
+      // Check agentsList (Customer Care agents)
+      for (var agent in agentsList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      // Check salesAgentList (Sales Manager)
+      for (var agent in salesAgentList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      // Check salesExecutiveList (Sales Executive)
+      for (var agent in salesExecutiveList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      print('Other call data loaded: message=${messageController.text}, remark=${remarkForCallOtherCT.text}, role=$role');
+      print('Matched ${selectedAgents.length} agents from available lists');
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading other call for edit: $e');
+    }
+  }
+
   // Initialize Other Call data for editing
   void initializeOtherCallData({
     required String customerMessage,
@@ -20737,9 +20917,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
-          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
-          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
-          map["PAYMENT_METHOD"] = selectedPaymentTerm ?? "";
+          // Set default values if not explicitly selected
+          final paymentMode = selectedPaymentMode ?? paymentModeOptions.first;
+          final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
+          map["PAYMENT_MODE"] = paymentMode;
+          map["PAYMENT_TERM"] = paymentTerm;
+          map["PAYMENT_METHOD"] = paymentTerm;
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm (submitData)");
+          print("   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         } else {
           map["CREDIT_LIMIT"] = '';
           map["PAYMENT_MODE"] = "";

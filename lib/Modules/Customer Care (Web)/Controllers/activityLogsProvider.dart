@@ -1503,6 +1503,10 @@ int selectedCustomerDsrBottles=0;
           data["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
           data["ADDED_ADMIN_TYPE"]?.toString() ??"-",
 
+          data["CREDIT_LIMIT"]?.toString() ??"-",
+          data["PAYMENT_TERM"]?.toString() ??"-",
+          data["PAYMENT_MODE"]?.toString() ??"-",
+          data["CREDIT_CUSTOMER"]?.toString() ??"-",
 
 
 
@@ -1583,8 +1587,8 @@ notifyListeners();
     phoneOrderMap["VACATION_STATUS"]="CANCELLED";
     phoneOrderMap["CUSTOMER_STATUS"]="ACTIVE";
     // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
-    phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
-    phoneOrderMap["REASON"]=cancellationReasonCt.text;
+    phoneOrderMap["CANCELLATION_REASON"]=vacationCancellationReasonCt.text;
+    phoneOrderMap["REASON"]=vacationCancellationReasonCt.text;
     // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
@@ -1593,7 +1597,8 @@ print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].vacationStatus= "CANCELLED" ;
       db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
-    db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    // Delete from CUSTOMER_CARE_LOGS when vacation is cancelled
+    db.collection("CUSTOMER_CARE_LOGS").doc(docID).delete();
     db.collection("CUSTOMERS").doc(customerId).set({"CUSTOMER_STATUS" : "ACTIVE",'VACATION_STATUS': 'NO',},SetOptions(merge: true));
     pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
     finish(context);

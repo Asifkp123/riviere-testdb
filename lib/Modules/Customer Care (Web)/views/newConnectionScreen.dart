@@ -848,7 +848,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                 controller: log.customerfocController,
                                                 label: "Enter FOC",
                                                 hint: "Enter FOC",
-                                                focusNode: _customerFormData.floorFocus,
+                                                focusNode: _customerFormData.focFocus,
                                                 nextFocus: _customerFormData
                                                     .numberofDispenserFocus,
                                                 isRequired: true,

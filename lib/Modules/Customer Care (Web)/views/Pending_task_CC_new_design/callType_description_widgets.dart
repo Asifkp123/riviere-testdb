@@ -1366,44 +1366,56 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
-            Expanded(
-              child: task.photo != null
-                  ? InkWell(
-                onTap: () {
-                  try {
-                    _showImageViewer(context, task.photo!, task.id);
-                  } catch (e) {
-                    print('Error showing image viewer: $e');
-                  }
-                },
-                child: Container(
-                  decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: Color(0xffDBF3FF)
-                  ),
-                  width: 151,
-                  height: 41,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
-                      const SizedBox(width: 5),
-                      Text(
-                        'View Image',
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xff2C3F9D),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-                  : _buildDetailItem('Image', 'No image'),
+            // Expanded(
+            //   child: task.photo != null
+            //       ? InkWell(
+            //     onTap: () {
+            //       try {
+            //         _showImageViewer(context, task.photo!, task.id);
+            //       } catch (e) {
+            //         print('Error showing image viewer: $e');
+            //       }
+            //     },
+            //     child: Container(
+            //       decoration: const BoxDecoration(
+            //           borderRadius: BorderRadius.all(Radius.circular(8)),
+            //           color: Color(0xffDBF3FF)
+            //       ),
+            //       width: 151,
+            //       height: 41,
+            //       child: Row(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+            //           const SizedBox(width: 5),
+            //           Text(
+            //             'View Image',
+            //             style: GoogleFonts.poppins(
+            //               color: const Color(0xff2C3F9D),
+            //               fontWeight: FontWeight.w500,
+            //               fontSize: 14,
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //     ),
+            //   )
+            //       : _buildDetailItem('Image', 'No image'),
+            // ),
+            // const Expanded(child: SizedBox()),
+            Expanded(child:
+    task.creditCustomer.toLowerCase()=="yes"?
+            _buildDetailItem('Credit Limit', _getSafeString(task.creditLimit)):
+    Expanded(child: SizedBox()),
             ),
-            const Expanded(child: SizedBox()),
-            const Expanded(child:  SizedBox()),
+            task.creditCustomer.toLowerCase()=="yes"?
+            Expanded(child: _buildDetailItem('Payment Term', _getSafeString(task.paymentTerm))):
+            Expanded(child: SizedBox()),
+            task.creditCustomer.toLowerCase()=="yes"?
+            Expanded(child: _buildDetailItem('Payment Mode', _getSafeString(task.paymentMode))):
+            Expanded(child: SizedBox()),
+
+            // const Expanded(child:  SizedBox()),
           ],
         ),
       ],
@@ -2920,7 +2932,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
             // Expanded(child: _buildDetailItem('Location', task.location)),

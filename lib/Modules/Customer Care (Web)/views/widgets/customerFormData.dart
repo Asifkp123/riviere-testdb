@@ -46,6 +46,7 @@ class CustomerFormData {
   final FocusNode buildingNameFocus = FocusNode();
   final FocusNode buildingNumberFocus = FocusNode();
   final FocusNode floorFocus = FocusNode();
+  final FocusNode focFocus = FocusNode();
   final FocusNode roomNumberFocus = FocusNode();
   final FocusNode currentSupplierFocus = FocusNode();
   final FocusNode currentWeeklyConsumptionFocus = FocusNode();
@@ -71,7 +72,6 @@ class CustomerFormData {
   final FocusNode serviceDayFocus = FocusNode();
   final FocusNode customerTypeFocusNode = FocusNode();
   final FocusNode customerfocFocus = FocusNode();
-  final FocusNode focFocus = FocusNode();
   final FocusNode routeFocus = FocusNode();
 
   // Corporate-specific focus nodes

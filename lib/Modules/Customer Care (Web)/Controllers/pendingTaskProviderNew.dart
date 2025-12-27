@@ -9,6 +9,7 @@ import '../Widgets/serviceRequestForCustomerCare.dart';
 import '../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import '../Widgets/showDialogs/raise_a_ticket.dart';
 import '../Widgets/showDialogs/returnProduct_showDialog.dart';
+import '../Widgets/otherCallForCustomerCare.dart';
 import '../modalClass/activityModel.dart';
 import '../views/PendingTasksForCustomerCare/editPendingTasks.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
@@ -887,12 +888,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
         Color buttonColor = Color(0xff008ED0);
         Color textColor = Colors.white;
 
-        if (activity.callType == "NEW_CONNECTION") {
-          buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved"
-              ? const Color(0xFFFC7C7C) // webFC7 equivalent
-              : const Color(0xFFBCBCBC); // webBC8 equivalent
-          textColor = Colors.black;
-        }
+        // if (activity.callType == "NEW_CONNECTION") {
+        //   buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved"
+        //       ? const Color(0xFFFC7C7C) // webFC7 equivalent
+        //       : const Color(0xFFBCBCBC); // webBC8 equivalent
+        //   textColor = Colors.black;
+        // }
 
         return Consumer<CustomerCareWebMainProvider>(
             builder: (context,value10,child) {
@@ -1203,9 +1204,32 @@ provider.getCoupenProducts(activity.customerRegion);
     );
   }
 
-  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // TODO: Implement other call edit flow
-    _showComingSoonDialog(context, 'Other Call Edit');
+  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+    print("🔵 Starting other call edit for: ${activity.id}");
+    
+    // Fetch job roles first
+    await provider.fetchOtherCallJobRoles();
+    
+    // Fetch other call data for editing
+    await provider.fetchOtherCallDataToEdit(activity.id);
+    
+    // Note: Agents are loaded dynamically when job role is selected in the dialog
+    // So we don't need to fetch them here - they'll be loaded when the user selects a job role
+    
+    print("🔵 Other call data loaded, showing dialog");
+    
+    // Show other call dialog with edit mode
+    showDialog(
+      context: context,
+      builder: (context) {
+        return OtherCallForCustomerCare(
+          cusId: activity.customerId,
+          route: activity.customerRoute ?? activity.assignedRoute ?? '',
+          routeId: activity.assignedRoute ?? '',
+          docId: activity.id, // Pass docId for edit mode
+        );
+      },
+    );
   }
 
   void _handleCallBackEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {

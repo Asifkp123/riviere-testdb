@@ -264,6 +264,10 @@ class ActivityModel {
   String weeklyConsumption;
   String addedCustomerBuildingLocation;
   String addedAdminType;
+  String creditLimit;
+  String paymentTerm;
+  String paymentMode;
+  String creditCustomer;
 
 
 
@@ -380,6 +384,10 @@ class ActivityModel {
   this.weeklyConsumption,
   this.addedCustomerBuildingLocation,
   this.addedAdminType,
+  this.creditLimit,
+  this.paymentTerm,
+  this.paymentMode,
+  this.creditCustomer,
 
 
 
@@ -849,6 +857,11 @@ class ActivityModel {
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+      map["CREDIT_LIMIT"]?.toString() ??"-",
+      map["PAYMENT_TERM"]?.toString() ??"-",
+      map["PAYMENT_MODE"]?.toString() ??"-",
+      map["CREDIT_CUSTOMER"]?.toString() ??"-",
+
 
 
 
