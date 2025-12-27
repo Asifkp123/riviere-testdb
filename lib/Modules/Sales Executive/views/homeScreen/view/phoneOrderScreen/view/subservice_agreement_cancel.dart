@@ -179,7 +179,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                             ),
                                             InkWell(
                                               onTap:(){
-                                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,customerData);
+                                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData);
                                                 salesmanPro.cancelGrandTotal(customerData);
                                                 },
                                               child: const CircleAvatar(
@@ -643,7 +643,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text_Widget(
-                              text: 'Facility ${customerData.fiveGallonBottle.facility+customerData.approvedFocBottles}',
+                              // text: 'Facility ${customerData.fiveGallonBottle.facility+customerData.approvedFocBottles}',
+                              text: 'Facility ${customerData.fiveGallonBottle.facility}',
                               fontSize: font12,
                               color: Colors.black,
                             ),
@@ -652,6 +653,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       ),
                     ],
                   ),
+
                   sizedBoxHT20,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -704,8 +706,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                   InkWell(
                                     onTap: (){
                                       salesmanPro.incrementCancelQuantity(customerData.fiveGallonBottle.deposit,
-                                          customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,
-                                          customerData.fiveGallonBottle.depositPrice);
+                                          customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
                                       salesmanPro.cancelGrandTotal(customerData);
                                     },
                                     child: const CircleAvatar(
@@ -901,7 +902,168 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       });
                 }
             ),
+
+            /// foc container.............
             sizedBoxHT10,
+            Consumer<SalesManProvider>(
+              builder: (context, salesmanPro, child) {
+                if (customerData.approvedFocBottles == 0) {
+                  return const SizedBox.shrink();
+                }
+
+                return Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment(-0.99, 0),
+                      child: Text_Widget(
+                        text: "FOC Bottles",
+                        fontSize: 16,
+                        fontweight: FontWeight.w600,
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 3),
+                                          child: Icon(
+                                            Icons.card_giftcard,
+                                            color: Colors.green,
+                                            size: 12,
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                              top: 3, bottom: 3, left: 5, right: 5),
+                                          child: Text_Widget(
+                                            text: "FOC",
+                                            fontSize: font10,
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Available ${customerData.approvedFocBottles}',
+                                      fontSize: font12,
+                                      color: Colors.green,
+                                      fontweight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: width / 3.7,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/water_bottle.png",
+                                      scale: 4,
+                                    ),
+                                    sizedBoxWT20,
+                                    Text_Widget(
+                                      text: 'Cancel',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                width: width / 3.4,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+
+                                    InkWell(
+                                      onTap: () {
+                                        salesmanPro.decrementCancelFocQuantity();
+                                        salesmanPro.cancelGrandTotal(customerData);
+                                      },
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: salesmanPro.cancelledFocBottles.toString(),
+                                      fontSize: font22,
+                                      fontweight: wt500,
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        salesmanPro.incrementCancelFocQuantity(
+                                            customerData.approvedFocBottles);
+                                        salesmanPro.cancelGrandTotal(customerData);
+                                      },
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.plus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT10,
+                  ],
+                );
+              },
+            ),
+
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
               decoration: BoxDecoration(
@@ -937,6 +1099,40 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         color: blue3F9D,
                       ),
                     ],
+                  ),
+                  Consumer<SalesManProvider>(
+                      builder: (context, salesmanPro, child) {
+                        return (salesmanPro.cancelledFocBottles > 0)
+                            ? Padding(
+                          padding: const EdgeInsets.only(top: 10, bottom: 5),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.green.withOpacity(0.3)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.info_outline,
+                                  size: 16,
+                                  color: Colors.green,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text_Widget(
+                                    text: 'FOC bottles (${salesmanPro.cancelledFocBottles}) added ',
+                                    fontSize: font11,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                            : const SizedBox.shrink();
+                      }
                   ),
                   sizedBoxHT10,
                   const Divider(
