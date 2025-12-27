@@ -392,6 +392,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
 
                                     print("passeddoc............."+myTicketModelSm.docId);
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
@@ -425,6 +429,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
 
                                     print("passeddoc............."+myTicketModelSm.docId);
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
@@ -459,7 +467,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
                                     print("passeddoc............."+myTicketModelSm.docId);
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
+                                    print("foc value in pending task...........${salesmanPro.cancelledFocBottles}");
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
                                     salesmanPro.clearInHandControllers();
