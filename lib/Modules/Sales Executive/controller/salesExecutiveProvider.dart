@@ -7248,12 +7248,20 @@ loadSalesReport(bool value){
   //   filterStockTransferList.removeWhere((e)=>e.docId==transferDocId);
   //   notifyListeners();
   // }
-  Future<void> stockTransferApprove(String transferDocId, String executiveId, String receiverRouteId, {String? senderExecutiveId}) async {
-    print("Starting stockTransferApprove for transferDocId: $transferDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
+  Future<void> stockTransferApprove(
+      String actualDocId,
+      String executiveId,
+      String receiverRouteId,
+      {String? senderExecutiveId}
+      ) async {
+    print("Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     isApprovingDriverToExecutive = true;
     notifyListeners();
+
     try {
       final userData = await getUserData();
+      print("DEBUG: Fetched user data: $userData");
+
       final updateData = {
         "APPROVED_BY": userData["userId"] ?? "",
         "APPROVED_BY_NAME": userData["userName"] ?? "",
@@ -7264,22 +7272,26 @@ loadSalesReport(bool value){
         "TRANSFER_STATUS": "Approved",
       };
 
-      // Main STOCK_TRANSFER document update
-      final transferQuery = await db.collection("STOCK_TRANSFER")
-          .where('TRANSFER_ID', isEqualTo: transferDocId)
-          .get();
+      await db.collection("STOCK_TRANSFER").doc(actualDocId).update(updateData);
+      print("DEBUG: Updated main STOCK_TRANSFER document ID: $actualDocId");
 
-      print("DEBUG: Found ${transferQuery.docs.length} documents with TRANSFER_ID: $transferDocId");
-
-      if (transferQuery.docs.isNotEmpty) {
-        final actualDocId = transferQuery.docs.first.id;
-        print("DEBUG: Actual document ID: $actualDocId");
-
-        await db.collection("STOCK_TRANSFER").doc(actualDocId).update(updateData);
-        print("DEBUG: Main STOCK_TRANSFER document updated successfully");
+      final docSnapshot = await db.collection("STOCK_TRANSFER").doc(actualDocId).get();
+      if (!docSnapshot.exists) {
+        print("ERROR: Document not found");
+        isApprovingDriverToExecutive = false;
+        notifyListeners();
+        return;
       }
 
-      // Update Executive (Receiver) subcollection
+      final transferDocId = docSnapshot.data()?['TRANSFER_ID'] ?? '';
+      if (transferDocId.isEmpty) {
+        print("ERROR: TRANSFER_ID not found in document");
+        isApprovingDriverToExecutive = false;
+        notifyListeners();
+        return;
+      }
+      print("DEBUG: TRANSFER_ID: $transferDocId");
+
       final stockDocExec = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: executiveId)
@@ -7300,10 +7312,10 @@ loadSalesReport(bool value){
 
         for (var doc in subTransferQuery.docs) {
           await doc.reference.set(updateData, SetOptions(merge: true));
+          print("DEBUG: Updated executive subcollection doc: ${doc.id}");
         }
       }
 
-      // Update Sender Executive subcollection (NEW CODE)
       if (senderExecutiveId != null && senderExecutiveId.isNotEmpty) {
         print("DEBUG: Updating sender executive: $senderExecutiveId");
 
@@ -7327,36 +7339,40 @@ loadSalesReport(bool value){
 
           for (var doc in senderSubTransferQuery.docs) {
             await doc.reference.set(updateData, SetOptions(merge: true));
+            print("DEBUG: Updated sender subcollection doc: ${doc.id}");
           }
         }
       }
 
-      // Update Receiver Route subcollection
-      final stockDocReceiver = await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .where('TYPE_ID', isEqualTo: receiverRouteId)
-          .get();
 
-      if (stockDocReceiver.docs.isNotEmpty) {
-        final stockDocId = stockDocReceiver.docs.first.id;
-        print("DEBUG: Receiver stock doc ID: $stockDocId");
-
-        final subTransferQuery = await FirebaseFirestore.instance
+      if (receiverRouteId.isNotEmpty) {
+        final stockDocReceiver = await FirebaseFirestore.instance
             .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('STOCK_TRANSFER')
-            .where('TRANSFER_ID', isEqualTo: transferDocId)
+            .where('TYPE_ID', isEqualTo: receiverRouteId)
             .get();
 
-        print("DEBUG: Found ${subTransferQuery.docs.length} receiver subcollection docs");
+        if (stockDocReceiver.docs.isNotEmpty) {
+          final stockDocId = stockDocReceiver.docs.first.id;
+          print("DEBUG: Receiver stock doc ID: $stockDocId");
 
-        for (var doc in subTransferQuery.docs) {
-          await doc.reference.set(updateData, SetOptions(merge: true));
+          final subTransferQuery = await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(stockDocId)
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_ID', isEqualTo: transferDocId)
+              .get();
+
+          print("DEBUG: Found ${subTransferQuery.docs.length} receiver subcollection docs");
+
+          for (var doc in subTransferQuery.docs) {
+            await doc.reference.set(updateData, SetOptions(merge: true));
+            print("DEBUG: Updated receiver subcollection doc: ${doc.id}");
+          }
         }
       }
 
-      // List item remove
-      int index = filterStockTransferList.indexWhere((e) => e.docId == transferDocId);
+
+      int index = filterStockTransferList.indexWhere((e) => e.docId == actualDocId);
       if (index != -1) {
         filterStockTransferList[index].transferStatus = "Approved";
         filterStockTransferList.removeAt(index);
@@ -7365,8 +7381,12 @@ loadSalesReport(bool value){
 
       isApprovingDriverToExecutive = false;
       notifyListeners();
+      print("DEBUG: Stock transfer approval completed successfully");
+
     } catch (e) {
       print("Error in stockTransferApprove: $e");
+      isApprovingDriverToExecutive = false;
+      notifyListeners();
     }
   }
 

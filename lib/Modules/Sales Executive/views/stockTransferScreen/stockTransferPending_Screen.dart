@@ -442,13 +442,14 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                         onPressed: () async {
                           // print("cliked......................");
                           if (item.addedByType == "Driver") {
-                            await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,item.routeId.first);
+                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,item.routeId.first);
                             await exeProv.incrementInStockExecutive(routeId: item.routeId.first,driverId:item.addedById,routeNumber:item.routeNumber.first,regionId:item.regionId,from: "driver");
                           } else if (item.addedByType == "Sales Executive") {
-                            await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,'',senderExecutiveId: item.addedById);
+                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,'',senderExecutiveId: item.addedById);
                             await exeProv.incrementInStockExecutive(executiveId: item.addedById,from: "executive");
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await exeProv.stockTransferApprove(item.transferId,item.transferToExecutiveId,'');
+                            await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,'');
+                            print("executiveId for increment stock : ${item.transferId}");
                             await exeProv.incrementInStockExecutive(executiveId: item.transferToExecutiveId,regionId:item.regionId,from: "region");
                           }
 
