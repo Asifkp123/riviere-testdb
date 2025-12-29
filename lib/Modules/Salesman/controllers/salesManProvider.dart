@@ -5375,6 +5375,10 @@ print("here reached");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] = (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles;
+    if (cancelledFocBottles > 0) {
+      salesMap["CANCEL_FOC_BOTTLES"] = cancelledFocBottles;
+      cancelAgreementMap["CANCEL_FOC_BOTTLES"] = cancelledFocBottles;
+    }
     print("return bottles in cancel with lost agreement  ${salesMap["RETURN_BOTTLES"]} ");
 
     Map<String, dynamic> cancelProductsMap = {};
@@ -5454,6 +5458,12 @@ print("here reached");
         .collection("SERVICE_AGREEMENTS")
         .doc("Cl$key")
         .set(cancelAgreementMap);
+    if (cancelledFocBottles > 0) {
+      await updateCancelledFocBottlesInCollections(
+        customerData.customerId,
+        cancelledFocBottles,
+      );
+    }
   }
 
 
@@ -5469,6 +5479,10 @@ print("here reached");
   async {
     try {
       salesMap["STATUS"] = "COMPLETED";
+      if (cancelledFocBottles > 0) {
+        salesMap["CANCEL_FOC_BOTTLES"] = cancelledFocBottles;
+        cancelAgreementMap["CANCEL_FOC_BOTTLES"] = cancelledFocBottles;
+      }
       Map<String, dynamic> activeProductsMap = {};
       // for (var accessory in getSelectedCancelAgreementItems(customerData)) {
       int index = 0;
@@ -5572,6 +5586,12 @@ print("here reached");
           .collection("SERVICE_AGREEMENTS")
           .doc("Cl$key")
           .set(cancelAgreementMap);
+      if (cancelledFocBottles > 0) {
+        await updateCancelledFocBottlesInCollections(
+          customerData.customerId,
+          cancelledFocBottles,
+        );
+      }
     } catch (e) {
       debugPrint("Error processing simple cancellation: $e");
       rethrow;
@@ -5734,7 +5754,35 @@ print("here reached");
     }
   }
 
+  Future<void> updateCancelledFocBottlesInCollections(String customerId, int cancelledFocCount,)
+  async {
+    if (cancelledFocCount <= 0) return;
 
+    try {
+
+      await db.collection("CUSTOMERS").doc(customerId).set({
+        'APPROVED_FOC_BOTTLES': cancelledFocCount,
+      }, SetOptions(merge: true));
+
+      // await db.collection("ENQUIRIES").doc(customerId).set({
+      //   'APPROVED_FOC_BOTTLES': cancelledFocCount,
+      // }, SetOptions(merge: true));
+
+      final focRequestsQuery = await db
+          .collection("FOC_REQUESTS")
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
+
+      for (var doc in focRequestsQuery.docs) {
+        await db.collection("FOC_REQUESTS").doc(doc.id).set({
+          'APPROVED_FOC_BOTTLES': cancelledFocCount,
+        }, SetOptions(merge: true));
+      }
+
+    } catch (e) {
+      print("Error updating FOC bottles: $e");
+    }
+  }
   Map<String, dynamic> createProductMap(
       String agreementType, dynamic item, String route, String key,String taxCategory,
       {bool isReturn = false, bool isCancel = false}) {
@@ -9947,7 +9995,7 @@ print("11111");
       final totalBottleQuery = db
           .collection('CREDIT_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver']);
 
       final aggregateQuery = totalBottleQuery

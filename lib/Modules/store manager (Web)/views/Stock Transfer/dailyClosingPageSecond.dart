@@ -372,6 +372,11 @@ class BottleTrackerTable extends StatelessWidget {
                               ? 'Loading...'
                               : dbprovider.totalDepositCount.toString()),
                       _buildDataRow(
+                          'Canceled Foc Bottles',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.cancelFocBottle.toString()),
+                      _buildDataRow(
                           'Short',
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'

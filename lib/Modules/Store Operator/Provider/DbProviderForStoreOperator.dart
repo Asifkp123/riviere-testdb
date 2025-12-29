@@ -5240,6 +5240,7 @@ print("Adding stock transfer for staff type: $staffType");
   int totalDepositCount = 0;
   int depositBottles = 0;
   int depositBottlesCount = 0;
+  int cancelFocBottle = 0;
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
@@ -5266,6 +5267,7 @@ print("Adding stock transfer for staff type: $staffType");
     int lostAgreement = 0;
     totalDepositCount = 0;
     depositBottles = 0;
+    cancelFocBottle = 0;
     // print('===== DEBUG VALUES =====');
     // print('empty = $empty');
     // print('emptybottle = $emptybottle');
@@ -5348,6 +5350,8 @@ print("Adding stock transfer for staff type: $staffType");
       final data = doc.data();
       final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
+      final cancelFoc = int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
+      cancelFocBottle += cancelFoc;
     }
 
     final agreementSnapshot = await FirebaseFirestore.instance

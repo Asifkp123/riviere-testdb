@@ -768,7 +768,65 @@ class CashierHomeScreen extends StatelessWidget {
                                 );
                               }
                             ),
+                            const SizedBox(width: 15,),
+                            Consumer<CashierProvider>(
+                              builder: (context58, cashierPro,child){
+                                if (fromWhere!="SALES_EXECUTIVE") {
+                                  return const SizedBox.shrink();
+                                }
 
+                                return Container(
+                                  height: 45,
+                                  width: 45,
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey),
+                                      borderRadius: const BorderRadius.all(Radius.circular(15))
+                                  ),
+                                  child: IconButton(
+                                    onPressed: () async {
+                                      if (cashierPro.isFetchingSalesReport) return;
+
+                                      // Show loading dialog
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (_) => const Center(child: CircularProgressIndicator(backgroundColor: Colors.transparent,),),
+                                      );
+
+                                      try {
+                                        DateTime day = DateTime.now();
+                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
+                                        await cashierPro.fetchSeOrRouteSalesReport(
+                                            docId,
+                                            firstDate,
+                                            endDate,
+                                            isSalesmenRequired: true
+                                        );
+
+                                        Navigator.of(context).pop();
+
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Report refreshed successfully')),
+                                        );
+                                      } catch (e) {
+                                        Navigator.of(context).pop();
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Error refreshing: $e')),
+                                        );
+                                      }
+                                    },
+                                    icon: const Icon(
+                                      Icons.refresh,
+                                      color: Colors.blue,
+                                      size: 24,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
