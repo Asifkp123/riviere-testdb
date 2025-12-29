@@ -83,9 +83,13 @@ class CustomerSupportGuestModule extends StatelessWidget {
                                     SizedBox(
                                       height: height/25, // Fixed height for button
                                       width: width/2.5,
-                                      child: PrimaryButton_Widget(
-                                        text: 'Call Now',
-                                        onPressed: () {},
+                                      child: Builder(
+                                        builder: (context) {
+                                          return PrimaryButton_Widget(
+                                            text: 'Call Now',
+                                            onPressed: () {},
+                                          );
+                                        }
                                       ),
                                     ),
                                     sizedBoxHT15,

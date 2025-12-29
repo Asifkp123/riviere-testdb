@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../widget/containerWidget.dart';
 import '../../GuestCustomer/Views/GuestModule/CustomerSupport_GuestModule.dart';
@@ -86,9 +87,13 @@ class ProfilescreenSubscriber extends StatelessWidget {
     final List<Widget> gridPage = [
       MarkVacationScreen(docId: '', isEdit: false,),
       ShiftlocCustomer(),
-      ComplaintRegistrationScreen(),
-      DoNotDisturbScreen(),
-      ServiceRequestForCustomer(),
+      ShiftlocCustomer(),
+      // ComplaintRegistrationScreen(customerData: ,),
+      // DoNotDisturbScreen(),
+      // ServiceRequestForCustomer(),
+      // ServiceRequestForCustomer(),
+      ShiftlocCustomer(),
+      ShiftlocCustomer(),
     ];
 
     var height = MediaQuery.of(context).size.height;
@@ -954,8 +959,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT15,
-                      Consumer<CustomerProvider>(
-                          builder: (context,custPro,_) {
+                      Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
+                          builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
                             itemCount: gridtitle.length,
                             shrinkWrap: true,
@@ -966,9 +971,39 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10),
                             itemBuilder: (context, index) => InkWell(
-                              onTap: () {
+                              onTap: () async {
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                String? custId = prefs.getString("customerId");
                                 custPro.clearCustomerMessage();
-                                callNext(gridPage[index], context);
+                                custPro.clearSelectedImage();
+                                if(index == 2) {
+                                  custPro.getCustomerDetails(custId!).then((
+                                      customerDetailsModel) async {
+                                    callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
+                                    // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
+                                    // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
+                                  });
+                                }
+                                if(index == 3) {
+                                  servicePro.fetchDNDStatus(custId!);
+                                  custPro.getCustomerDetails(custId!).then((
+                                      customerDetailsModel) async {
+                                    callNext(DoNotDisturbScreen(customerData: customerDetailsModel!,),context);
+                                    // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
+                                    // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
+                                  });
+                                }
+                                if(index == 4) {
+                                  serviceRequest.setSubmittingRequest(false);
+                                  serviceRequest.clearRequestControllers();
+                                  custPro.getCustomerDetails(custId!).then((
+                                      customerDetailsModel) async {
+                                    callNext(ServiceRequestForCustomer(customerData: customerDetailsModel!,),context);
+                                  });
+                                }
+                                else{
+                                  callNext(gridPage[index], context);
+                                }
                               },
                               child: Container(
                                 width: width / 2,

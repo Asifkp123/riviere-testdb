@@ -10,6 +10,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:provider/provider.dart';
+
+import '../../../Customer Controller/CustomerApp Controller.dart';
+
 class CustomerSupportSub extends StatelessWidget {
   const CustomerSupportSub({Key? key}) : super(key: key);
 
@@ -111,10 +115,16 @@ class CustomerSupportSub extends StatelessWidget {
                                               width: width/2.5,
                                               child: Padding(
                                                 padding: const EdgeInsets.symmetric(vertical: 5),
-                                                child: PrimaryButton_Widget(
-                                                  text: 'Call Now',
-                                                  onPressed: () {},
-                                                  fontSize: 10,
+                                                child: Consumer<CustomerProvider>(
+                                                    builder: (context,custPro,_) {
+                                                    return PrimaryButton_Widget(
+                                                      text: 'Call Now',
+                                                      onPressed: () {
+                                                        custPro.makeSupportPhoneCall('9048001001');
+                                                      },
+                                                      fontSize: 10,
+                                                    );
+                                                  }
                                                 ),
                                               ),
                                             ),

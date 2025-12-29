@@ -2701,6 +2701,11 @@ print("pro.selectedComplaintType");
         map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
         map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
         map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+        map["CREDIT_LIMIT"]?.toString() ??"-",
+        map["PAYMENT_TERM"]?.toString() ??"-",
+        map["PAYMENT_MODE"]?.toString() ??"-",
+        map["CREDIT_CUSTOMER"]?.toString() ??"-",
+
 
 
 

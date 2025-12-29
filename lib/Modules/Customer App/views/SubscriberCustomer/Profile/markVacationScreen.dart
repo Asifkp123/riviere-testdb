@@ -99,7 +99,7 @@ class MarkVacationScreen extends StatelessWidget {
                                       ),
                                       child: const Center(
                                         child: Text_Widget(
-                                          text: "Previous Complaints",
+                                          text: "Previous Vacation",
                                           fontSize: 12,
                                           fontweight: FontWeight.w600,
                                           color: blue3F9D,

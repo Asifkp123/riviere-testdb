@@ -108,7 +108,6 @@ class Getotpscreen extends StatelessWidget {
                             keyboardType: TextInputType.phone,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(10),
                             ],
                             validator: (value) {
                               if (value == null || value.isEmpty) {
