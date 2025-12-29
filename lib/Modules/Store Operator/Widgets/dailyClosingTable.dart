@@ -550,6 +550,11 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               ? 'Loading...'
                               : dbprovider.depositBottlesCount.toString()),
                       _buildDataRow(
+                          'Canceled Foc Bottles',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.cancelFocBottle.toString()),
+                      _buildDataRow(
                           'Return Agreement',
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'

@@ -530,7 +530,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int totalDepositCount = 0;
   int depositBottles = 0;
   int depositBottlesCount = 0;
-
+  int cancelFocBottle = 0;
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
@@ -554,6 +554,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int lostAgreement = 0;
     totalDepositCount = 0;
      depositBottles = 0;
+    cancelFocBottle = 0;
     print('===== DEBUG VALUES =====');
     print('loaded = $loaded');
     print('empty = $empty');
@@ -659,6 +660,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final data = doc.data();
       final bottles = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       sales += bottles;
+      final cancelFoc = int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
+      cancelFocBottle += cancelFoc;
     }
 
     final agreementSnapshot = await FirebaseFirestore.instance
