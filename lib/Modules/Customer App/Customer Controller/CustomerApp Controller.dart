@@ -6,14 +6,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
-
+import 'package:image_cropper/image_cropper.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
@@ -23,7 +26,11 @@ import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart' as m;
+import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/vacationModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
@@ -36,6 +43,8 @@ import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dar
 import 'package:flutter/material.dart' as MaterialColors;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'package:url_launcher/url_launcher.dart';
+
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -1216,6 +1225,7 @@ class CustomerProvider extends ChangeNotifier {
     required double price,
     required double offerPrice,
     required double offerPercentage,
+    required String productCategory,
   }) async {
     addToCartLoader = true;
     notifyListeners();
@@ -1228,16 +1238,6 @@ class CustomerProvider extends ChangeNotifier {
       final DocumentReference cartDocRef = db.collection("CART").doc(id);
 
       await db.runTransaction((transaction) async {
-        // final DocumentSnapshot snapshot = await transaction.get(cartDocRef);
-
-        // if (snapshot.exists) {
-        //   int currentQty = snapshot.get("QUANTITY") ?? 1;
-        //
-        //   transaction.update(cartDocRef, {
-        //     "QUANTITY": currentQty + 1,
-        //     "UPDATE_AT": FieldValue.serverTimestamp(),
-        //   });
-        // } else {
           transaction.set(cartDocRef, {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
@@ -1245,6 +1245,7 @@ class CustomerProvider extends ChangeNotifier {
             "PRICE": price,
             "OFFER_PRICE": offerPrice,
             "OFFER_PERCENTAGE": offerPercentage,
+            "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": 1,
             "CUSTOMER_ID": customerId,
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
@@ -1915,6 +1916,474 @@ class CustomerProvider extends ChangeNotifier {
     productFiveGallonLoader = false;
     notifyListeners();
   }
+
+  List<MergedProductModel>similarFiveGallonList = [];
+
+  bool similarFiveGallonLoader = false;
+
+  Future<void> fetchSimilarFiveGallon(String region,productId) async {
+    debugPrint("Fetching accessories for region: $region");
+
+    try {
+      similarFiveGallonList.clear();
+      similarFiveGallonLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .where("PRODUCT_ID",isNotEqualTo: productId)
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        similarFiveGallonList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching FiveGallon products: $error");
+      similarFiveGallonList.clear();
+      similarFiveGallonLoader = false;
+    }
+    similarFiveGallonLoader = false;
+    notifyListeners();
+  }
+
+
+  Future<void> makeSupportPhoneCall(String phoneNumber) async {
+    final Uri uri = Uri(scheme: 'tel', path: phoneNumber);
+
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      throw 'Could not launch $phoneNumber';
+    }
+  }
+
+  Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
+    debugPrint('Customer enquiry $customerId');
+
+    try {
+      final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
+      // final docSnapshot = await db.collection('enquiries_test').doc(enquiryId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $customerId exist');
+        try{
+          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+        }
+        catch(e){
+          debugPrint(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone $customerId does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+
+  ///addCustomer Complaint
+  Future<void> addCustomerComplaint(
+      String userId,
+      String userName,
+      String selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String mainSubIssue,
+      String complaintDetails,
+      String fiveGallonId,
+      {Map<String, dynamic>? additionalData,CustomerDetailsModel? customerDataSalesMan, }) async {
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userIdSalesMn = prefs.getString('customerId');
+    String? regionId = '1757318619480000';
+
+    String? imageUrl = await uploadComplaintImage(complaintId);
+
+
+    Map<String, dynamic> complaintData = {
+      "COMPLAINT_ID": complaintId,
+      "COMPLAINT_TYPES": selectedComplaints,
+      "BOTTLE_TYPE": selectedComplaints == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaints == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaints != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
+      "COMPLAINT_DETAILS": complaintDetails,
+      "STATUS": "PENDING",
+      "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_BY": userId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      'COMPLAINT_IMAGE': imageUrl,
+    };
+    Map<String, dynamic> complaintDataSalesMan = {
+      "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS":"Pending",
+      "ADDED_BY_ID": userIdSalesMn,
+      "ADDED_BY": 'CUSTOMER',
+      "REGION_ID": regionId,
+      "CALL_TYPE": selectedComplaints,
+      "BOTTLE_TYPE": selectedComplaints == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaints == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaints != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
+      "COMPLAINT_DETAILS": complaintDetails,
+      "CALL_TYPE_STATUS": "PENDING",
+      "ADDED_DATE": DateTime.now(),
+      "CREATED_AT": DateTime.now(),
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
+      'COMPLAINT_IMAGE': imageUrl,
+
+      if (customerDataSalesMan != null) ...{
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+
+
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARKS': customerDataSalesMan.remarks,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
+      },
+    };
+
+    if (additionalData != null) {
+      complaintData.addAll(additionalData);
+    }
+
+    if (bottleType == 'Water Quality') {
+      complaintData['WATER_QUALITY_ISSUES'] =
+          additionalData?['waterQualityIssues'] ?? [];
+    } else if (bottleType == 'Bottle Quality') {
+      complaintData['BOTTLE_QUALITY_ISSUES'] =
+          additionalData?['bottleQualityIssues'] ?? [];
+    } else if (bottleType == 'Delivery Problems') {
+      complaintData['DELIVERY_PROBLEMS'] =
+          additionalData?['deliveryProblems'] ?? [];
+    } else if (bottleType == 'Salesman Behavior') {
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] =
+          additionalData?['salesmanBehavior'] ?? [];
+    } else if (bottleType == 'Subscription Issues') {
+      complaintData['SUBSCRIPTION_ISSUES'] =
+          additionalData?['subscriptionIssues'] ?? [];
+    } else if (bottleType == 'Cooler Problems') {
+      complaintData['COOLER_PROBLEMS'] =
+          additionalData?['coolerProblems'] ?? [];
+    } else if (bottleType == 'Bottle Dispenser Issues') {
+      complaintData['BOTTLE_DISPENSER_ISSUES'] =
+          additionalData?['bottleDispenserIssue'] ?? [];
+    }
+
+    DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(userId).get();
+
+    if (!customerDoc.exists) {}
+
+    Map<String, dynamic> customerData =
+    customerDoc.data() as Map<String, dynamic>;
+
+
+    String forwardedById = prefs.getString('customerId') ?? 'Unknown';
+    String forwardedByName = prefs.getString('customerName') ?? 'Unknown';
+
+    final ticketData = {
+      'CUSTOMER_ID': userId,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'REGION_ID': customerData['REGION_ID'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+      'SEARCHABLE_FIELD': [
+        customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+        customerData['CUSTOMER_PHONE'] ?? '',
+        userId.toLowerCase()
+      ],
+      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+      'FORWARDED_BY_ID': forwardedById,
+      'FORWARDED_BY_NAME': forwardedByName,
+      'MAIN_ISSUE': bottleType,
+      // 'SUB_ISSUE': additionalData,
+      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
+          ? additionalData.values.first.toString()
+          : '',
+      // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
+      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALL_TYPE': "TICKET",
+      'CUSTOMER_STATUS': "PENDING",
+      'ADDED_ADMIN_TYPE': 'CUSTOMER',
+      'COMPLAINT_IMAGE': imageUrl,
+    };
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+    db
+        .collection("CUSTOMER_LOGS")
+        .doc(key)
+        .set(ticketData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_COMPLAINTS")
+        .doc(complaintId)
+        .set(complaintData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_CARE_LOGS")
+        .doc(complaintIdSale)
+        .set(complaintDataSalesMan, SetOptions(merge: true));
+
+    // getCustomerComplaints();
+    notifyListeners();
+  }
+
+  File? _complaintImage;
+  File? _compressedComplaintImage;
+  String? _uploadedImageUrl;
+
+  File? get complaintImage => _complaintImage;
+  File? get compressedComplaintImage => _compressedComplaintImage;
+  String? get uploadedImageUrl => _uploadedImageUrl;
+
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> pickComplaintImage({
+    required ImageSource source,
+  }) async {
+    try {
+      final pickedFile = await _picker.pickImage(
+        source: source,
+        imageQuality: 100,
+      );
+
+      if (pickedFile != null) {
+        await cropImage(pickedFile.path);
+      }
+    } catch (e) {
+      debugPrint("Pick image error: $e");
+    }
+  }
+
+
+  Future<void> cropImage(String path) async {
+    try {
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Image',
+            toolbarColor: clFFFFFF,
+            toolbarWidgetColor: cl000000,
+          ),
+          IOSUiSettings(title: 'Crop Image'),
+        ],
+      );
+
+      if (croppedFile == null) return;
+
+      final File croppedImage = File(croppedFile.path);
+      _complaintImage = croppedImage;
+
+      _compressedComplaintImage = await compressImage(croppedImage);
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("❗ Crop error: $e");
+    }
+  }
+
+  Future<File> compressImage(File file) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final targetPath =
+          "${dir.path}/compressed_${DateTime.now().millisecondsSinceEpoch}.jpg";
+
+      final XFile? result = await FlutterImageCompress.compressAndGetFile(
+        file.path,
+        targetPath,
+        quality: 50,
+        minWidth: 800,
+        minHeight: 800,
+        format: CompressFormat.jpeg,
+      );
+
+      return result != null ? File(result.path) : file;
+    } catch (e) {
+      debugPrint("❗ Compress error: $e");
+      return file;
+    }
+  }
+
+  Future<String?> uploadComplaintImage(String complaintId) async {
+    try {
+      if (_compressedComplaintImage == null) return null;
+
+      final ref = FirebaseStorage.instance
+          .ref()
+          .child("COMPLAINT_IMAGES")
+          .child("$complaintId.jpg");
+
+      await ref.putFile(_compressedComplaintImage!);
+      _uploadedImageUrl = await ref.getDownloadURL();
+
+      notifyListeners();
+      return _uploadedImageUrl;
+    } catch (e) {
+      debugPrint("Upload error: $e");
+      return null;
+    }
+  }
+
+  void clearSelectedImage() {
+    _complaintImage = null;
+    _compressedComplaintImage = null;
+    _uploadedImageUrl = null;
+    notifyListeners();
+  }
+
+  void showImagePickerBottomSheet(BuildContext context, String from) {
+    final navigator = Navigator.of(context);
+
+    showModalBottomSheet(
+      context: context,
+      shape: const m.RoundedRectangleBorder(
+        borderRadius: m.BorderRadius.vertical(top: m.Radius.circular(16)),
+      ),
+      builder: (context) {
+        return m.SafeArea(
+          child: m.Wrap(
+            children: [
+              m.ListTile(
+                leading: const m.Icon(m.Icons.photo_library),
+                title: const m.Text('Choose from Gallery'),
+                onTap: () async {
+                  navigator.pop();
+                  await Future.delayed(const Duration(milliseconds: 100));
+                  if (context.mounted) {
+                    pickComplaintImage(source: ImageSource.gallery);
+                  }
+                },
+              ),
+              m.ListTile(
+                leading: const m.Icon(m.Icons.camera_alt),
+                title: const m.Text('Take a Photo'),
+                onTap: () async {
+                  navigator.pop();
+                  await Future.delayed(const Duration(milliseconds: 100));
+                  if (context.mounted) {
+                    pickComplaintImage(source: ImageSource.camera);
+                  }
+                },
+              ),
+              const m.Divider(height: 1),
+              m.ListTile(
+                leading: const m.Icon(m.Icons.close),
+                title: const m.Text('Cancel'),
+                onTap: () => navigator.pop(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<ServiceRequestSalesMan> customerServiceRequests = [];
+  bool isServiceRequestLoading = false;
+
+  Future<void> fetchServiceRequestsByCustomer(String customerId) async {
+    isServiceRequestLoading = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_REQUEST")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          // .orderBy("CREATED_AT", descending: true)
+          .get();
+
+      customerServiceRequests = snapshot.docs
+          .map((doc) =>
+          ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint("Error fetching service requests: $e");
+    } finally {
+      isServiceRequestLoading = false;
+      notifyListeners();
+    }
+  }
+
+
 
 
 }

@@ -3,12 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/ChatWithUs.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../GuestModule/chatWithUs.dart';
+import 'package:provider/provider.dart';
 
 
 Widget CustomerSupportContainer (){
@@ -122,26 +124,32 @@ Widget CustomerSupportContainer (){
                         ),
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF0288D1),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: width * 0.06,
-                          vertical: width * 0.02,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(width * 0.05),
-                        ),
-                      ),
-                      child: Text(
-                        'Call Now',
-                        style: GoogleFonts.poppins(
-                            fontSize: width * 0.030,
-                          fontWeight: wt500,
-                          color: Colors.white
-                        ),
-                      ),
+                    Consumer<CustomerProvider>(
+                      builder: (context,custPro,_) {
+                        return ElevatedButton(
+                          onPressed: () {
+                            custPro.makeSupportPhoneCall('9048001001');
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFF0288D1),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width * 0.06,
+                              vertical: width * 0.02,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(width * 0.05),
+                            ),
+                          ),
+                          child: Text(
+                            'Call Now',
+                            style: GoogleFonts.poppins(
+                                fontSize: width * 0.030,
+                              fontWeight: wt500,
+                              color: Colors.white
+                            ),
+                          ),
+                        );
+                      }
                     ),
                   ],
                 ),

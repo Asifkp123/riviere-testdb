@@ -34,7 +34,7 @@ class CouponPageGuestApp extends StatelessWidget {
               scrolledUnderElevation: 0,
               leading: IconButton(
                 onPressed: () {
-                  callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
+                  back(context);
                 },
                 icon: const Icon(
                   Icons.arrow_back_ios,

@@ -1592,6 +1592,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   width: width / 2.90,
                                   scale: 4.60,
                                   onTap: () {
+                                    if(custPro.productFiveGallonLoader){
+                                      return;
+                                    }
+                                    custPro.fetchFiveGallon("Al Barsha");
                                     callNext(FiveGallonBottlePageGuestApp(), context);
                                     // callNext(FiveGallonBottlePageSubApp(), context);
                                   },

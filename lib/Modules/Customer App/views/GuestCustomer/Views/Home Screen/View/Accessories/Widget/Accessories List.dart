@@ -14,39 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../bestOfferScreen.dart';
 
-
-List<String> AccessoriesName = [
-  "Mini Water Dispenser",
-  "Riviere Manual Pump",
-  "Hot & Cool Dispenser",
-  "Fresh RiviereTissue",
-];
-
-List<String> Accessoriesimage1 = [
-  "assets/miniwaterdispenser.png",
-  "assets/RiviereManualPump.png",
-  "assets/hot_and_cool_dispenser[1].png",
-  "assets/RiviereTissue.png",
-];
-
-List<String> AccessoriesPrice = [
-  "30 AED",
-  "15 AED",
-  "350 AED",
-  "359 AED",
-];
-List<String> AccessoriesOffer = [
-  "16% off",
-  "20% off",
-  "25% off",
-  "16% off",
-];
-List<String> AccessoriesMrp = [
-  "35 AED",
-  "20 AED",
-  "380 AED",
-  "11 AED",
-];
 // List<bool> isItemAdded = [false, false, false, false]; // Track clicked status.
 
 Widget AccessoriesListWidget(BuildContext context) {
@@ -132,6 +99,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                     price: accessory.price,
                                     offerPrice: accessory.offerPrice,
                                     offerPercentage: accessory.offerPercentage,
+                                    productCategory: accessory.productCategory,
                                   );
                                   showDialog(
                                     context: context,

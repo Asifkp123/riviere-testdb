@@ -2620,6 +2620,7 @@ class SalesManProvider extends ChangeNotifier {
     '4:00 PM - 6:00 PM',
   ];
   List<String> getAvailableSlots() {
+    print("object");
     final now = DateTime.now();
 
     final slotTimes = <Map<String, dynamic>>[
