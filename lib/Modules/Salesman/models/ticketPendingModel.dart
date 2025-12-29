@@ -46,6 +46,10 @@ class TicketModelSm {
   String? remarks;
   String addedDate;
   String agreementId;
+  String? focCancelled;
+
+
+
   TicketModelSm({
     required this.docId,
     required this.assignedRoute,
@@ -92,6 +96,8 @@ class TicketModelSm {
     this.remarks,
     required this.addedDate,
     required this.agreementId,
+    this.focCancelled,
+
 
 
   });
@@ -153,6 +159,8 @@ class TicketModelSm {
       remarks: map['REMARKS'] ?? '-',
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
       agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
+      focCancelled: map['FOC_CANCELLED']?.toString() ?? '-',
+
     );
   }
   Map<String, dynamic> toMap() {
@@ -195,6 +203,8 @@ class TicketModelSm {
       'REMARKS': remarks,
       'ADDED_DATE': addedDate,
       'AGREEMENT_ID': agreementId,
+      'FOC_CANCELLED': focCancelled,
+
     };
   }
 }

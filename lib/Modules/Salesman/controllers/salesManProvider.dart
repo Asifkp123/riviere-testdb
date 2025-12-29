@@ -4696,9 +4696,7 @@ print("here reached");
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
       int totalLostBottles = fiveGallonLostDeposit + fiveGallonLostFacility;
-      int totalDsrBottles = customerData.dsrBottles +
-          extraFiveGallonFacilityQty +
-          extraFiveGallonDepositQty -
+      int totalDsrBottles = customerData.dsrBottles + extraFiveGallonFacilityQty + extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
       List<String> paymentTypeListNew = [];
@@ -5144,6 +5142,7 @@ print("here reached");
     safeAdd("BILL_ID", "${customerData.route}_$key");
     safeAdd("LAST_SERVICE_QUANTITY", dsrSaleCount);
     safeAdd("RETURN_BOTTLES", (int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0));
+    print("returnbottleeeeeeeeeeeeee"+((int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0)).toString());
     safeAdd("NUMBER_OF_COUPONS", numberOfCoupons);
     safeAdd("TOTAL_FIVE_GALLON_BOTTLE_PRICE",
         customerData.customerPrice * dsrSaleCount);
@@ -5375,7 +5374,8 @@ print("here reached");
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
-    salesMap["RETURN_BOTTLES"] = cancelledDepositFiveGallon + cancelledFacilityFiveGallon;
+    salesMap["RETURN_BOTTLES"] = (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles;
+    print("return bottles in cancel with lost agreement  ${salesMap["RETURN_BOTTLES"]} ");
 
     Map<String, dynamic> cancelProductsMap = {};
 
@@ -5394,7 +5394,7 @@ print("here reached");
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
       "DEPOSIT": cancelledDepositFiveGallon,
-      "FACILITY": cancelledFacilityFiveGallon,
+      "FACILITY": cancelledFacilityFiveGallon + cancelledFocBottles,
       "TOTAL_PRICE": cancelledFacilityFiveGallon *
           customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
@@ -5483,11 +5483,15 @@ print("here reached");
       }
       productsMapToBills.addAll(activeProductsMap);
       print("dfjfnifudnuivndiun $productsMapToBills");
+      print("cancelfocccccccccccc $cancelledFocBottles");
+      print("return bottles minus part = " + ((customerData.dsrBottles - lostDepositQuantity) + cancelledFocBottles).toString()
+      );
+
       Map<String, dynamic> fiveGallonData = {
         "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
         "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
         "DEPOSIT": cancelledDepositFiveGallon,
-        "FACILITY": cancelledFacilityFiveGallon,
+        "FACILITY": cancelledFacilityFiveGallon + cancelledFocBottles,
         "TOTAL_PRICE": cancelledFacilityFiveGallon *
             customerData.fiveGallonBottle.depositPrice,
         "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
@@ -5510,8 +5514,7 @@ print("here reached");
         // "DSR_BOTTLES": customerData.dsrBottles,
         "DSR_BOTTLES": 0,
         // "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
-        "RETURN_BOTTLES":
-            cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+        "RETURN_BOTTLES": (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles,
         "FILLED_FIVE_GALLON_BOTTLE": 0,
         "FOC_BOTTLES": soldFocBottles,
         "CANCELLED_REMARKS": cancelRemarkController.text,
@@ -5895,9 +5898,7 @@ print("here reached");
           updateData["DSR_BOTTLES"] = totalDsrBottles;
         } else {
           if (isCancelAgreement == "YES") {
-            totalDsrBottles = totalFiveGallonBottle -
-                cancelledFacilityFiveGallon +
-                cancelledDepositFiveGallon;
+            totalDsrBottles = totalFiveGallonBottle - cancelledFacilityFiveGallon + cancelledDepositFiveGallon+cancelledFocBottles;
             updateData["DSR_BOTTLES"] = totalDsrBottles;
           }
         }
@@ -6738,11 +6739,11 @@ print("here reached");
   double cancelFiveGallonTotalPrice = 0;
 
   /// cancel with lost agreement
-  void incrementLostQuantity(int deposit, int facility, int focBottles,
+  void incrementLostQuantity(int deposit, int facility,
       CustomerDetailsModel customerData) {
     double depositPrice = customerData.fiveGallonBottle.depositPrice;
     int totalCancelCount = fiveGallonCancelQuantity;
-    int totalQuantity = (facility + focBottles + deposit) - totalCancelCount;
+    int totalQuantity = (facility +deposit) - totalCancelCount;
 
     if (lostDepositQuantity < totalQuantity) {
       print("entered to 1");
@@ -6753,7 +6754,7 @@ print("here reached");
       int totalFacilityUsed =
           lostFacilityFiveGallon + cancelledFacilityFiveGallon;
       int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
-      int availableFacility = (facility + focBottles) - totalFacilityUsed;
+      int availableFacility = (facility) - totalFacilityUsed;
       int availableDeposit = deposit - totalDepositUsed;
 
       if (availableFacility > 0) {
@@ -6925,16 +6926,16 @@ print("here reached");
     notifyListeners();
   }
   void incrementCancelQuantity(
-      int deposit, int facility, int focBottle, double depositPrice) {
+      int deposit, int facility, double depositPrice) {
     int totalLostCount = lostDepositQuantity;
-    int totalQuantity = (deposit + facility + focBottle) - totalLostCount;
+    int totalQuantity = (deposit + facility) - totalLostCount;
 
     if (fiveGallonCancelQuantity < totalQuantity) {
       // Check available bottles for cancel - FACILITY FIRST LOGIC
       int totalFacilityUsed =
           lostFacilityFiveGallon + cancelledFacilityFiveGallon;
       int totalDepositUsed = lostDepositFiveGallon + cancelledDepositFiveGallon;
-      int availableFacility = (facility + focBottle) - totalFacilityUsed;
+      int availableFacility = (facility) - totalFacilityUsed;
       int availableDeposit = deposit - totalDepositUsed;
 
       if (availableFacility > 0) {
@@ -6976,7 +6977,24 @@ print("here reached");
     }
     notifyListeners();
   }
+  int cancelledFocBottles = 0;
+  int availableFocForCancel = 0;
 
+
+  void incrementCancelFocQuantity(int totalApprovedFoc) {
+    if (cancelledFocBottles < totalApprovedFoc) {
+      cancelledFocBottles++;
+      notifyListeners();
+    }
+  }
+
+
+  void decrementCancelFocQuantity() {
+    if (cancelledFocBottles > 0) {
+      cancelledFocBottles--;
+      notifyListeners();
+    }
+  }
   void incrementCancelledAccessory(
     ProductsModel product,
   ) {
@@ -7315,6 +7333,7 @@ print("11111");
   clearCancelAgreement() {
     lostFiveGallonTotalPrice = 0;
     lostDepositQuantity = 0;
+    availableFocForCancel = 0;
     cancelRemarkController.clear();
     cancelAgreementGrandTotal = 0;
     cancelAgreementTotalAmount = 0;
@@ -7326,19 +7345,23 @@ print("11111");
     notifyListeners();
   }
 
+  focClearing() {
+    cancelledFocBottles = 0;
+    notifyListeners();
+  }
+
   setCancelledFiveGallon(CustomerDetailsModel customerData) {
     lostDepositFiveGallon = 0;
     lostFacilityFiveGallon = 0;
     cancelFiveGallonTotalPrice = 0;
     final fiveGallon = customerData.fiveGallonBottle;
-    int totalQuantity = fiveGallon.deposit +
-        fiveGallon.facility +
-        customerData.approvedFocBottles;
+    // int totalQuantity = fiveGallon.deposit + fiveGallon.facility + customerData.approvedFocBottles;
+    int totalQuantity = fiveGallon.deposit + fiveGallon.facility ;
     fiveGallonCancelQuantity = totalQuantity;
     cancelledDepositFiveGallon = fiveGallon.deposit;
     cancelledFacilityFiveGallon = fiveGallon.facility;
-    cancelFiveGallonTotalPrice =
-        cancelledDepositFiveGallon * fiveGallon.depositPrice;
+    cancelFiveGallonTotalPrice = cancelledDepositFiveGallon * fiveGallon.depositPrice;
+    availableFocForCancel = customerData.approvedFocBottles;
     notifyListeners();
   }
 
@@ -7733,6 +7756,7 @@ print("11111");
             context);
       }
     });
+    // focClearing();
     notifyListeners();
 
   }
@@ -8757,7 +8781,8 @@ print("11111");
   // }
 
   Future<void> decrementInStocksOld(String routeId, String regionId,
-      String routeNumber, String billId) async {
+      String routeNumber, String billId)
+  async {
     if (kDebugMode) {
       print("Route ID: $routeId");
       print("regionId: $regionId");
@@ -8775,8 +8800,7 @@ print("11111");
       }
 
       final stockData = stockDoc.data()!;
-      String filledFiveGallonId =
-          stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+      String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
@@ -8790,8 +8814,7 @@ print("11111");
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
@@ -8803,10 +8826,8 @@ print("11111");
       for (var doc in transferQuery.docs) {
         final data = doc.data();
 
-        totalFilledGallonStock +=
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        totalEmptyGallonStock +=
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
         print("filled.................." + totalEmptyGallonStock.toString());
         print("empty.................." + totalEmptyGallonStock.toString());
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
@@ -8828,8 +8849,7 @@ print("11111");
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
@@ -8841,14 +8861,10 @@ print("11111");
       for (var doc in unloadedTransferQuery.docs) {
         final data = doc.data();
 
-        totalUnloadedFilledGallonStock +=
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        totalUnloadedEmptyGallonStock +=
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        print("unloaded filled.................." +
-            totalUnloadedFilledGallonStock.toString());
-        print("unloaded empty.................." +
-            totalUnloadedEmptyGallonStock.toString());
+        totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        print("unloaded filled.................." + totalUnloadedFilledGallonStock.toString());
+        print("unloaded empty.................." + totalUnloadedEmptyGallonStock.toString());
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -8863,10 +8879,8 @@ print("11111");
         }
       }
 
-      int actualFilledGallonStock =
-          totalFilledGallonStock - totalUnloadedFilledGallonStock;
-      int actualEmptyGallonStock =
-          totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+      int actualFilledGallonStock =totalFilledGallonStock - totalUnloadedFilledGallonStock;
+      int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
 
       print("LOADED Filled Gallon Stock: $totalFilledGallonStock");
       print("UNLOADED Filled Gallon Stock: $totalUnloadedFilledGallonStock");
@@ -8885,15 +8899,12 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get();
 
-        int filledSoldCount =
-            filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+        int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
         int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
 
         await db
@@ -8921,10 +8932,8 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('RETURN_BOTTLES'))
             .get();
 
@@ -8958,10 +8967,8 @@ print("11111");
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE',
-              isLessThan: Timestamp.fromDate(startOfTomorrow))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
       for (var doc in billsSnapshot.docs) {
@@ -9338,8 +9345,7 @@ print("11111");
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount);
 
-      final int updatedEmptyStock =
-          actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
+      final int updatedEmptyStock = actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
 
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};
@@ -9541,8 +9547,7 @@ print("11111");
       }
 
       final stockData = stockDoc.data()!;
-      String filledFiveGallonId =
-          stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+      String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
@@ -9556,8 +9561,7 @@ print("11111");
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
@@ -9567,10 +9571,8 @@ print("11111");
 
       for (var doc in transferQuery.docs) {
         final data = doc.data();
-        totalFilledGallonStock +=
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        totalEmptyGallonStock +=
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -9590,8 +9592,7 @@ print("11111");
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
@@ -9601,10 +9602,8 @@ print("11111");
 
       for (var doc in unloadedTransferQuery.docs) {
         final data = doc.data();
-        totalUnloadedFilledGallonStock +=
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        totalUnloadedEmptyGallonStock +=
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -9618,19 +9617,15 @@ print("11111");
         }
       }
 
-      int actualFilledGallonStock =
-          totalFilledGallonStock - totalUnloadedFilledGallonStock;
-      int actualEmptyGallonStock =
-          totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+      int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+      int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
 
       final serviceAgreementQuery = await db
           .collection('STOCK_TRANSFER')
           .where('BILL_ID', isEqualTo: billId)
           .where('AGREEMENT_TYPE', whereIn: ['RETURN', 'CANCEL'])
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE',
-              isLessThan: Timestamp.fromDate(startOfTomorrow))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
       if (serviceAgreementQuery.docs.isEmpty) {
@@ -12582,7 +12577,8 @@ print("11111");
         }
       });
 
-      int availableFacilityFromCustomer = customerData.fiveGallonBottle.facility + customerData.approvedFocBottles;
+      // int availableFacilityFromCustomer = customerData.fiveGallonBottle.facility + customerData.approvedFocBottles;
+      int availableFacilityFromCustomer = customerData.fiveGallonBottle.facility;
       int availableDepositFromCustomer = customerData.fiveGallonBottle.deposit;
 
       /// LOST FIVE GALLON - Deposit first, then Facility
@@ -12809,7 +12805,8 @@ print("11111");
         "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
         "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
         "DEPOSIT": cancelledDepositFiveGallon,
-        "FACILITY": cancelledFacilityFiveGallon,
+        // "FACILITY": cancelledFacilityFiveGallon,
+        "FACILITY": cancelledFacilityFiveGallon + cancelledFocBottles,
         "TOTAL_PRICE": cancelledDepositFiveGallon * customerData.fiveGallonBottle.depositPrice,
         "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
       };
@@ -12823,6 +12820,7 @@ print("11111");
         }
       }
       Map<String, dynamic> cancelAgreementMap = {
+        "FOC_CANCELLED": cancelledFocBottles,
         "CALL_TYPE":finalCallType,
         "PRODUCTS": cancelProductsMap,
         "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -12990,6 +12988,7 @@ print("11111");
         };
 
         Map<String, dynamic> lostAgreementMap = {
+          "FOC_CANCELLED": cancelledFocBottles,
           "CALL_TYPE":finalCallType,
           "PRODUCTS": lostProductsMap,
           "FIVE_GALLON_BOTTLE": lostFiveGallonData,

@@ -1279,16 +1279,21 @@ class DriverProvider with ChangeNotifier {
       }
 
 
-      List<LoadedClass> loadedProductsWithQuantity = loadingList
-          .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          !(product.productCategory?.toLowerCase() == "others" ||
-              product.subCategoryName?.toLowerCase() == "others" ||
-              (product.productCategory?.toLowerCase() == "accessories" &&
-                  product.subCategoryName?.toLowerCase() == "others")))
-          .toList();
+      List<LoadedClass> loadedProductsWithQuantity = loadingList.where((product) {
+        try {
+          int qty = int.tryParse(product.controller.text) ?? 0;
 
+          bool isFiveGallon =
+              product.productId == (fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : null) ||
+                  product.productId == (emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : null) ||
+                  (product.productName?.toLowerCase().contains("Filled Five Gallon Bottle") ?? false) ||
+                  (product.productName?.toLowerCase().contains("Empty Five Gallon Bottle") ?? false);
+
+          return qty > 0 && !isFiveGallon;
+        } catch (e) {
+          return false;
+        }
+      }).toList();
       List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
           .where((product) =>
       product.controller.text.isNotEmpty &&
@@ -2056,7 +2061,7 @@ class DriverProvider with ChangeNotifier {
       // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
-
+        final transferId = data['TRANSFER_ID'];
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
 
@@ -2075,6 +2080,7 @@ class DriverProvider with ChangeNotifier {
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
+          bool hasDamageInThisUnload = false;
           for (final p in other) {
             final m = p as Map<String, dynamic>;
             final pid = (m['productId'] ?? '') as String;
@@ -2084,13 +2090,26 @@ class DriverProvider with ChangeNotifier {
               unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
             }
             if (productCategory.contains('Damage')) {
-              for (final damageDoc in damageSnapshot.docs) {
+              hasDamageInThisUnload = true;
+            }
+          }
+
+          if (hasDamageInThisUnload && transferId.isNotEmpty) {
+            print("Marking damage as UNLOADED for TRANSFER_ID: $transferId");
+
+            for (final damageDoc in damageSnapshot.docs) {
+              final damageData = damageDoc.data() as Map<String, dynamic>;
+              final damageTransferId = (damageData['TRANSFER_ID'] ?? '') as String;
+
+              if (damageTransferId == transferId && damageTransferId.isNotEmpty) {
+                print("Updating damage doc ${damageDoc.id} to UNLOADED: YES");
                 await damageDoc.reference.set(
                   {'UNLOADED': 'YES'},
                   SetOptions(merge: true),
                 );
+              } else {
+                print("Skipping damage doc ${damageDoc.id} - TRANSFER_ID doesn't match");
               }
-              break;
             }
           }
         }

@@ -671,7 +671,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: settlement.salesByCard.toString(),
+                                                                  text: settlement.salesByCard.toStringAsFixed(2),
                                                                   style: TextStyle(
                                                                     fontSize: 12,
                                                                     fontWeight: wt500,
@@ -722,7 +722,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: settlement.salesByCredit.toString(),
+                                                                  text: settlement.salesByCredit.toStringAsFixed(2),
                                                                   style: TextStyle(
                                                                     fontSize: 12,
                                                                     fontWeight: wt500,
@@ -773,7 +773,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: settlement.salesByCash.toString(),
+                                                                  text: settlement.salesByCash.toStringAsFixed(2),
                                                                   style: TextStyle(
                                                                     fontSize: 12,
                                                                     fontWeight: wt500,
@@ -819,7 +819,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        settlement.cashReceived.toString(),
+                                                        settlement.cashReceived.toStringAsFixed(2),
                                                         style: GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight: FontWeight.w500,
@@ -833,7 +833,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                       alignment: Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        settlement.receivableAmount.toString(),
+                                                        settlement.receivableAmount.toStringAsFixed(2),
                                                         style: GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight: FontWeight.w500,
@@ -852,7 +852,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: settlement.pendingAmount.toString(),
+                                                                  text: settlement.pendingAmount.toStringAsFixed(2),
                                                                   style: TextStyle(
                                                                     fontSize: 12,
                                                                     fontWeight: wt500,
