@@ -40,6 +40,46 @@ class RoundedBlueButton extends StatelessWidget {
   }
 }
 
+class RoundedBlueButtonWithLoader extends StatelessWidget {
+  final double width;
+  final String text;
+  final VoidCallback? onPressed;
+  bool isLoaderOn;
+
+   RoundedBlueButtonWithLoader({
+    Key? key,
+    required this.width,
+    required this.text,
+    this.onPressed,
+    required this. isLoaderOn,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
+    return GestureDetector(
+      onTap: onPressed, // Handles button press
+      child: Container(
+        height: height/15,
+        width: width,
+        decoration: BoxDecoration(
+          color: blue2C3F,
+          borderRadius: BorderRadius.circular(50), // Rounded corners
+        ),
+        child: Center(
+          child:
+          isLoaderOn?CircularProgressIndicator(color: clFFFFFF,):Text_Widget(text:
+            text,color: whiteFFFF,
+            // fontSize: 16,
+            fontSize: MediaQuery.of(context).size.width /27,
+            fontweight: FontWeight.w600,textAlign: TextAlign.center,),
+
+        ),
+      ),
+    );
+  }
+}
+
 class RoundedWhiteButton extends StatelessWidget {
   final double width;
   final String text;

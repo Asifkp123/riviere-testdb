@@ -611,358 +611,358 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               )
 
                           ),
-                          Positioned(
-                              top: 20,
-                              right: 0,
-                              child: InkWell(
-                                onTap: () {
-                                  callNext(MyWallet(), context);
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 15, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: blue2C3F,
-                                    borderRadius: BorderRadius.circular(70),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.account_balance_wallet,
-                                        color: whiteFFFF,
-                                      ),
-                                      sizedBoxWT5,
-                                      Text_Widget(
-                                        text: "My Wallet",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w600,
-                                        color: whiteFFFF,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ))
+                          // Positioned(
+                          //     top: 20,
+                          //     right: 0,
+                          //     child: InkWell(
+                          //       onTap: () {
+                          //         callNext(MyWallet(), context);
+                          //       },
+                          //       child: Container(
+                          //         padding: EdgeInsets.symmetric(
+                          //             horizontal: 15, vertical: 8),
+                          //         decoration: BoxDecoration(
+                          //           color: blue2C3F,
+                          //           borderRadius: BorderRadius.circular(70),
+                          //         ),
+                          //         child: Row(
+                          //           children: [
+                          //             Icon(
+                          //               Icons.account_balance_wallet,
+                          //               color: whiteFFFF,
+                          //             ),
+                          //             sizedBoxWT5,
+                          //             Text_Widget(
+                          //               text: "My Wallet",
+                          //               fontSize: 14,
+                          //               fontweight: FontWeight.w600,
+                          //               color: whiteFFFF,
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ),
+                          //     ))
                         ],
                       ),
-                      sizedBoxHT15,
-                      Container(
-                        width: width,
-                        padding:
-                        EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                        decoration: BoxDecoration(
-                          color: blueDBF3FF, // Background color of the container
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text:
-                              "There are three methods to validate a coupon",
-                              fontSize: 13,
-                              fontweight: FontWeight.w500,
-                              color: black1111,
-                            ),
-                            sizedBoxHT15,
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(17),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "Auto Validation: ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 12,
-                                              color: black1111,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: "The coupon is "
-                                                "automatically validated through either OTP "
-                                                "verification or notification confirmation"
-                                                ", allowing the salesman to validate without "
-                                                "additional input.",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 12,
-                                              color: black1111,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Transform.scale(
-                                    scale: 0.8,
-                                    child: Switch(
-                                      value: val.isautoval,
-                                      onChanged: (value) {
-                                        val.toggleautoval(value);
-                                      },
-                                      activeColor: whiteFFFF,
-                                      activeTrackColor: blue3F9D,
-                                      inactiveTrackColor: Colors.grey,
-                                      inactiveThumbColor: whiteFFFF,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT15,
-                            InkWell(
-                              onTap: () {
-                                val.togglemethod();
-                              },
-                              child: val.isExpandedmethod
-                                  ? SizedBox()
-                                  : Center(
-                                child: Container(
-                                  width: width / 3.5,
-                                  padding:
-                                  EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                      borderRadius:
-                                      BorderRadius.circular(21),
-                                      border: Border.all(color: blue2C3F)),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.center,
-                                    children: const [
-                                      Text_Widget(
-                                        text: "Show More",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w600,
-                                        color: blue2C3F,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            val.isExpandedmethod == true
-                                ? Column(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 15, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(17),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text:
-                                                "Notification Validation: ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: black1111,
-                                                  fontWeight:
-                                                  FontWeight.w600,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text:
-                                                "A notification and confirmation message will appear. Verify it to complete the process.",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: black1111,
-                                                  fontWeight:
-                                                  FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Transform.scale(
-                                        scale: 0.8,
-                                        child: Switch(
-                                          value: val.isnotif,
-                                          onChanged: (value) {
-                                            val.togglenot(value);
-                                          },
-                                          activeColor: whiteFFFF,
-                                          activeTrackColor: blue3F9D,
-                                          inactiveTrackColor: Colors.grey,
-                                          inactiveThumbColor: whiteFFFF,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxHT15,
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 15, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(17),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "OTP Verification: ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: black1111,
-                                                  fontWeight:
-                                                  FontWeight.w600,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text:
-                                                "Share the received OTP with the salesman for validation.",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: black1111,
-                                                  fontWeight:
-                                                  FontWeight.w400,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Transform.scale(
-                                        scale: 0.8,
-                                        child: Switch(
-                                          value: val.isotp,
-                                          onChanged: (value) {
-                                            val.toggleotp(value);
-                                          },
-                                          activeColor: whiteFFFF,
-                                          activeTrackColor: blue3F9D,
-                                          inactiveTrackColor: Colors.grey,
-                                          inactiveThumbColor: whiteFFFF,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxHT15,
-                                InkWell(
-                                  onTap: () {
-                                    val.togglemethod();
-                                  },
-                                  child: val.isExpandedmethod
-                                      ? Container(
-                                    width: width / 3.5,
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 10),
-                                    decoration: BoxDecoration(
-                                        borderRadius:
-                                        BorderRadius.circular(21),
-                                        border: Border.all(
-                                            color: blue2C3F)),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.center,
-                                      children: const [
-                                        Text_Widget(
-                                          text: "Show Less",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w600,
-                                          color: blue2C3F,
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                      : SizedBox(),
-                                ),
-                              ],
-                            )
-                                : SizedBox()
-                          ],
-                        ),
-                      ),
-                      sizedBoxHT15,
-                      InkWell(
-                        onTap: () {
-                          callNext(ReferandearnCustomer(), context);
-                        },
-                        child: Container(
-                          width: width,
-                          padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                          decoration: BoxDecoration(
-                              color: blueDBF3FF,
-                              borderRadius: BorderRadius.circular(20)),
-                          child: Row(
-                            children: [
-                              Image.asset(
-                                "assets/icons/share-02.png",
-                                scale: 4,
-                              ),
-                              sizedBoxWT10,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text_Widget(
-                                    text: "Refer & Earn",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
-                                  Text_Widget(
-                                    text: "Earn Five Gallon Free",
-                                    fontSize: 11,
-                                    fontweight: FontWeight.w300,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
-                              Spacer(),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                    color: blue2C3F,
-                                    borderRadius: BorderRadius.circular(39)),
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Share",
-                                      fontSize: 13,
-                                      fontweight: FontWeight.w500,
-                                      color: Colors.white,
-                                    ),
-                                    sizedBoxWT8,
-                                    Icon(
-                                      Icons.share,
-                                      color: Colors.white,
-                                      size: 15,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // sizedBoxHT15,
+                      // Container(
+                      //   width: width,
+                      //   padding:
+                      //   EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                      //   decoration: BoxDecoration(
+                      //     color: blueDBF3FF, // Background color of the container
+                      //     borderRadius: BorderRadius.circular(20),
+                      //   ),
+                      //   child: Column(
+                      //     mainAxisSize: MainAxisSize.min,
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       Text_Widget(
+                      //         text:
+                      //         "There are three methods to validate a coupon",
+                      //         fontSize: 13,
+                      //         fontweight: FontWeight.w500,
+                      //         color: black1111,
+                      //       ),
+                      //       sizedBoxHT15,
+                      //       Container(
+                      //         padding: EdgeInsets.symmetric(
+                      //             horizontal: 15, vertical: 8),
+                      //         decoration: BoxDecoration(
+                      //           color: whiteFFFF,
+                      //           borderRadius: BorderRadius.circular(17),
+                      //         ),
+                      //         child: Row(
+                      //           children: [
+                      //             Expanded(
+                      //               child: RichText(
+                      //                 text: TextSpan(
+                      //                   children: [
+                      //                     TextSpan(
+                      //                       text: "Auto Validation: ",
+                      //                       style: GoogleFonts.poppins(
+                      //                         fontSize: 12,
+                      //                         color: black1111,
+                      //                         fontWeight: FontWeight.w600,
+                      //                       ),
+                      //                     ),
+                      //                     TextSpan(
+                      //                       text: "The coupon is "
+                      //                           "automatically validated through either OTP "
+                      //                           "verification or notification confirmation"
+                      //                           ", allowing the salesman to validate without "
+                      //                           "additional input.",
+                      //                       style: GoogleFonts.poppins(
+                      //                         fontSize: 12,
+                      //                         color: black1111,
+                      //                         fontWeight: FontWeight.w400,
+                      //                       ),
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //               ),
+                      //             ),
+                      //             Transform.scale(
+                      //               scale: 0.8,
+                      //               child: Switch(
+                      //                 value: val.isautoval,
+                      //                 onChanged: (value) {
+                      //                   val.toggleautoval(value);
+                      //                 },
+                      //                 activeColor: whiteFFFF,
+                      //                 activeTrackColor: blue3F9D,
+                      //                 inactiveTrackColor: Colors.grey,
+                      //                 inactiveThumbColor: whiteFFFF,
+                      //               ),
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       ),
+                      //       sizedBoxHT15,
+                      //       InkWell(
+                      //         onTap: () {
+                      //           val.togglemethod();
+                      //         },
+                      //         child: val.isExpandedmethod
+                      //             ? SizedBox()
+                      //             : Center(
+                      //           child: Container(
+                      //             width: width / 3.5,
+                      //             padding:
+                      //             EdgeInsets.symmetric(vertical: 10),
+                      //             decoration: BoxDecoration(
+                      //                 borderRadius:
+                      //                 BorderRadius.circular(21),
+                      //                 border: Border.all(color: blue2C3F)),
+                      //             child: Row(
+                      //               mainAxisAlignment:
+                      //               MainAxisAlignment.center,
+                      //               children: const [
+                      //                 Text_Widget(
+                      //                   text: "Show More",
+                      //                   fontSize: 12,
+                      //                   fontweight: FontWeight.w600,
+                      //                   color: blue2C3F,
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       ),
+                      //       val.isExpandedmethod == true
+                      //           ? Column(
+                      //         children: [
+                      //           Container(
+                      //             padding: EdgeInsets.symmetric(
+                      //                 horizontal: 15, vertical: 8),
+                      //             decoration: BoxDecoration(
+                      //               color: whiteFFFF,
+                      //               borderRadius: BorderRadius.circular(17),
+                      //             ),
+                      //             child: Row(
+                      //               children: [
+                      //                 Expanded(
+                      //                   child: RichText(
+                      //                     text: TextSpan(
+                      //                       children: [
+                      //                         TextSpan(
+                      //                           text:
+                      //                           "Notification Validation: ",
+                      //                           style: GoogleFonts.poppins(
+                      //                             fontSize: 12,
+                      //                             color: black1111,
+                      //                             fontWeight:
+                      //                             FontWeight.w600,
+                      //                           ),
+                      //                         ),
+                      //                         TextSpan(
+                      //                           text:
+                      //                           "A notification and confirmation message will appear. Verify it to complete the process.",
+                      //                           style: GoogleFonts.poppins(
+                      //                             fontSize: 12,
+                      //                             color: black1111,
+                      //                             fontWeight:
+                      //                             FontWeight.w400,
+                      //                           ),
+                      //                         ),
+                      //                       ],
+                      //                     ),
+                      //                   ),
+                      //                 ),
+                      //                 Transform.scale(
+                      //                   scale: 0.8,
+                      //                   child: Switch(
+                      //                     value: val.isnotif,
+                      //                     onChanged: (value) {
+                      //                       val.togglenot(value);
+                      //                     },
+                      //                     activeColor: whiteFFFF,
+                      //                     activeTrackColor: blue3F9D,
+                      //                     inactiveTrackColor: Colors.grey,
+                      //                     inactiveThumbColor: whiteFFFF,
+                      //                   ),
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           ),
+                      //           sizedBoxHT15,
+                      //           Container(
+                      //             padding: EdgeInsets.symmetric(
+                      //                 horizontal: 15, vertical: 8),
+                      //             decoration: BoxDecoration(
+                      //               color: whiteFFFF,
+                      //               borderRadius: BorderRadius.circular(17),
+                      //             ),
+                      //             child: Row(
+                      //               children: [
+                      //                 Expanded(
+                      //                   child: RichText(
+                      //                     text: TextSpan(
+                      //                       children: [
+                      //                         TextSpan(
+                      //                           text: "OTP Verification: ",
+                      //                           style: GoogleFonts.poppins(
+                      //                             fontSize: 12,
+                      //                             color: black1111,
+                      //                             fontWeight:
+                      //                             FontWeight.w600,
+                      //                           ),
+                      //                         ),
+                      //                         TextSpan(
+                      //                           text:
+                      //                           "Share the received OTP with the salesman for validation.",
+                      //                           style: GoogleFonts.poppins(
+                      //                             fontSize: 12,
+                      //                             color: black1111,
+                      //                             fontWeight:
+                      //                             FontWeight.w400,
+                      //                           ),
+                      //                         ),
+                      //                       ],
+                      //                     ),
+                      //                   ),
+                      //                 ),
+                      //                 Transform.scale(
+                      //                   scale: 0.8,
+                      //                   child: Switch(
+                      //                     value: val.isotp,
+                      //                     onChanged: (value) {
+                      //                       val.toggleotp(value);
+                      //                     },
+                      //                     activeColor: whiteFFFF,
+                      //                     activeTrackColor: blue3F9D,
+                      //                     inactiveTrackColor: Colors.grey,
+                      //                     inactiveThumbColor: whiteFFFF,
+                      //                   ),
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           ),
+                      //           sizedBoxHT15,
+                      //           InkWell(
+                      //             onTap: () {
+                      //               val.togglemethod();
+                      //             },
+                      //             child: val.isExpandedmethod
+                      //                 ? Container(
+                      //               width: width / 3.5,
+                      //               padding: EdgeInsets.symmetric(
+                      //                   vertical: 10),
+                      //               decoration: BoxDecoration(
+                      //                   borderRadius:
+                      //                   BorderRadius.circular(21),
+                      //                   border: Border.all(
+                      //                       color: blue2C3F)),
+                      //               child: Row(
+                      //                 mainAxisAlignment:
+                      //                 MainAxisAlignment.center,
+                      //                 children: const [
+                      //                   Text_Widget(
+                      //                     text: "Show Less",
+                      //                     fontSize: 12,
+                      //                     fontweight: FontWeight.w600,
+                      //                     color: blue2C3F,
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //             )
+                      //                 : SizedBox(),
+                      //           ),
+                      //         ],
+                      //       )
+                      //           : SizedBox()
+                      //     ],
+                      //   ),
+                      // ),
+                      // sizedBoxHT15,
+                      // InkWell(
+                      //   onTap: () {
+                      //     callNext(ReferandearnCustomer(), context);
+                      //   },
+                      //   child: Container(
+                      //     width: width,
+                      //     padding:
+                      //     EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                      //     decoration: BoxDecoration(
+                      //         color: blueDBF3FF,
+                      //         borderRadius: BorderRadius.circular(20)),
+                      //     child: Row(
+                      //       children: [
+                      //         Image.asset(
+                      //           "assets/icons/share-02.png",
+                      //           scale: 4,
+                      //         ),
+                      //         sizedBoxWT10,
+                      //         Column(
+                      //           crossAxisAlignment: CrossAxisAlignment.start,
+                      //           children: const [
+                      //             Text_Widget(
+                      //               text: "Refer & Earn",
+                      //               fontSize: 14,
+                      //               fontweight: FontWeight.w500,
+                      //               color: black1111,
+                      //             ),
+                      //             Text_Widget(
+                      //               text: "Earn Five Gallon Free",
+                      //               fontSize: 11,
+                      //               fontweight: FontWeight.w300,
+                      //               color: black1111,
+                      //             ),
+                      //           ],
+                      //         ),
+                      //         Spacer(),
+                      //         Container(
+                      //           padding: EdgeInsets.symmetric(
+                      //               horizontal: 12, vertical: 8),
+                      //           decoration: BoxDecoration(
+                      //               color: blue2C3F,
+                      //               borderRadius: BorderRadius.circular(39)),
+                      //           child: Row(
+                      //             children: [
+                      //               Text_Widget(
+                      //                 text: "Share",
+                      //                 fontSize: 13,
+                      //                 fontweight: FontWeight.w500,
+                      //                 color: Colors.white,
+                      //               ),
+                      //               sizedBoxWT8,
+                      //               Icon(
+                      //                 Icons.share,
+                      //                 color: Colors.white,
+                      //                 size: 15,
+                      //               ),
+                      //             ],
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
                       sizedBoxHT15,
                       Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
                           builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
-                            itemCount: gridtitle.length,
+                            itemCount: 5,
                             shrinkWrap: true,
                             physics: NeverScrollableScrollPhysics(),
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -976,7 +976,13 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 String? custId = prefs.getString("customerId");
                                 custPro.clearCustomerMessage();
                                 custPro.clearSelectedImage();
-                                if(index == 2) {
+                                if(index == 0) {
+                                  callNext(MarkVacationScreen(docId: '', isEdit: false,),context);
+                                }
+                               else if(index == 1) {
+                                  callNext(ShiftlocCustomer(),context);
+                                }
+                                else if(index == 2) {
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
                                     callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
@@ -984,7 +990,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                if(index == 3) {
+                                else if(index == 3) {
                                   servicePro.fetchDNDStatus(custId!);
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
@@ -993,7 +999,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                if(index == 4) {
+                                else if(index == 4) {
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
@@ -1001,9 +1007,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     callNext(ServiceRequestForCustomer(customerData: customerDetailsModel!,),context);
                                   });
                                 }
-                                else{
-                                  callNext(gridPage[index], context);
-                                }
+
                               },
                               child: Container(
                                 width: width / 2,

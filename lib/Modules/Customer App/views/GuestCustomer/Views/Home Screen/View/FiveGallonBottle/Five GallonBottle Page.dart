@@ -10,6 +10,7 @@ import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../bestOfferScreen.dart';
 import 'FiveGallonBottle DetailsPageGuestApp.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 class FiveGallonBottlePageGuestApp extends StatelessWidget {
@@ -203,11 +204,15 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                       children: List.generate(custPro.productFiveGallonList.length, (subIndex) {
                                         var item = custPro.productFiveGallonList[subIndex];
                                         return InkWell(
-                                          onTap: () {
-                                            if(custPro.similarCouponLoader){
+                                          onTap: () async {
+                                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                                            String? custId = prefs.getString("customerId");
+                                            String? region = prefs.getString("region");
+
+                                            if(custPro.similarFiveGallonLoader){
                                               return;
                                             }
-                                            custPro.fetchSimilarFiveGallon("Al Barsha",item.productId);
+                                            custPro.fetchSimilarFiveGallon(region!,item.productId);
                                             callNext(BestOfferScreenForFiveGallon(accessoryData: item,), context);
                                           },
                                           highlightColor: Colors.transparent,

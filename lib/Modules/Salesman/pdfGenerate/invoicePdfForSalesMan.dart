@@ -7442,9 +7442,9 @@ class ServiceAgreementsPdfExportInDb {
           item.productName,
           item.plans,
           agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
-          item.quantity.toString(),
+          item.quantityController.toString(),
           agreementType == "Lost"
-              ? (item.price * item.quantity).toStringAsFixed(2)
+              ? (item.price * item.quantityController).toStringAsFixed(2)
               : '0.0',
         ]);
       }
@@ -9907,8 +9907,8 @@ class ServiceAgreementsPdfExportInDb {
         item.productName,
         item.productCategory == "Accessories" ? item.plans : "Sale",
         item.price.toStringAsFixed(2),
-        item.quantity.toString(),
-        (item.price * item.quantity).toStringAsFixed(2)
+        item.quantityController.toString(),
+        (item.price * item.quantityController).toStringAsFixed(2)
       ]);
     }
 
@@ -10609,7 +10609,7 @@ class ServiceAgreementsPdfExportInDb {
         print("SKIPPING: Accessories with Facility plan - ${item.productName}");
         continue; // Skip this item
       }
-      addRow(item.productName, item.quantity);
+      addRow(item.productName, item.quantityController);
     }
 
     // Add coupons to delivery note
@@ -10806,7 +10806,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add products
     print("Total products in summary: ${summaryData.products.length}");
     for (var item in summaryData.products.values) {
-      print("Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
+      print("Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantityController}, Price: ${item.price}");
       
       // Check if it's tissue (case-insensitive)
       bool isTissue = item.productName.toLowerCase().contains("tissue");
@@ -10839,9 +10839,9 @@ class ServiceAgreementsPdfExportInDb {
         print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
       }
       
-      if (shouldInclude && item.quantity > 0) {
+      if (shouldInclude && item.quantityController > 0) {
         double rate = item.price;
-        int quantity = item.quantity;
+        int quantity = item.quantityController;
         double unitPrice = calculateUnitPrice(rate, taxCategory);
         double grossAmount = calculateGrossAmount(unitPrice, quantity);
         double vatAmount = calculateVATAmount(grossAmount);
@@ -11108,12 +11108,12 @@ class ServiceAgreementsPdfExportInDb {
         print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
       }
 
-      if (shouldInclude && item.quantity > 0) {
-        double itemTotal = calculateNetAmount(item.price, item.quantity);
+      if (shouldInclude && item.quantityController > 0) {
+        double itemTotal = calculateNetAmount(item.price, item.quantityController);
         total += itemTotal;
         print("ADDED TO TOTAL: ${item.productName} - Amount: $itemTotal");
       } else {
-        print("SKIPPED: ${item.productName} - shouldInclude: $shouldInclude, quantity: ${item.quantity}");
+        print("SKIPPED: ${item.productName} - shouldInclude: $shouldInclude, quantity: ${item.quantityController}");
       }
       print("====================");
     }
