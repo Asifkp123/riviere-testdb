@@ -9103,7 +9103,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   bool loaderBool = false;
 
   Future<void> fetchTodayBillsToGlobalMap(
-      String staffID, DateTime startOfDay, DateTime endOfDay) async {
+      String staffID, DateTime startOfDay, DateTime endOfDay)
+  async {
     print('$staffID staffff IDDDD');
     try {
       loaderBool = true;
@@ -9125,10 +9126,42 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           todayBillsMap[doc.id] = data;
         }
       }
+      print('🔵 Fetching SERVICE_AGREEMENTS...');
+      print('   staffID: $staffID');
+      print('   startOfDay: $startOfDay');
+      print('   endOfDay: $endOfDay');
+
+      final QuerySnapshot agreementsSnapshot = await db
+          .collection('SERVICE_AGREEMENTS')
+          .where('ADDED_BY_ID', isEqualTo: staffID)
+          .where('ADDED_BY_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('AGREEMENT_TYPE', isEqualTo: 'LOST')
+          .get();
+
+      print('🔵 SERVICE_AGREEMENTS Collection: Found ${agreementsSnapshot.docs.length} documents');
+
+      for (var doc in agreementsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+
+        if (data['PAYMENT_TYPE'] == null || (data['PAYMENT_TYPE'] as List).isEmpty) {
+          data['PAYMENT_TYPE'] = ['CASH'];
+        }
+
+        final String? agreementType = data['AGREEMENT_TYPE'];
+        if (agreementType == 'LOST') {
+          todayBillsMap[doc.id] = data;
+          print('   ✅ Added SERVICE_AGREEMENT: ${doc.id}');
+        }
+      }
+
       loaderBool = false;
       notifyListeners();
-      print(
-          '✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+      print('✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+      print('   BILLS: ${snapshot.docs.length}');
+      print('   SERVICE_AGREEMENTS: ${agreementsSnapshot.docs.length}');
       print(todayBillsMap);
     } catch (e) {
       loaderBool = false;

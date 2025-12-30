@@ -3474,12 +3474,38 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
     bool hasLostAgreement = agreements.contains('LOST');
 
+// ========== DEBUG PRINTS START ==========
+    print('🔴 DEBUG LOST: billId = $billId');
+    print('🔴 DEBUG LOST: agreements = $agreements');
+    print('🔴 DEBUG LOST: hasLostAgreement = $hasLostAgreement');
+    print('🔴 DEBUG LOST: FIVE_GALLON_BOTTLE exists? ${billData['FIVE_GALLON_BOTTLE'] != null}');
+    print('🔴 DEBUG LOST: FIVE_GALLON_BOTTLE is Map? ${billData['FIVE_GALLON_BOTTLE'] is Map}');
+// ========== DEBUG PRINTS END ==========
+
     if (hasLostAgreement && billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
+
+      // ========== DEBUG PRINT ==========
+      print('🟢 ENTERED LOST PROCESSING BLOCK for $billId');
+      // ================================
+
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
+      // ========== DEBUG PRINT ==========
+      print('🔴 DEBUG LOST: fiveGallonMap = $fiveGallonMap');
+      // ================================
+
       final double lostFacilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+
+      // ========== DEBUG PRINT ==========
+      print('🔴 DEBUG LOST: lostFacilityQty = $lostFacilityQty');
+      // ================================
+
       if (lostFacilityQty > 0) {
+        // ========== DEBUG PRINT ==========
+        print('🟢 ENTERED lostFacilityQty > 0 BLOCK');
+        // ================================
+
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
 
         String facilityMode = 'CASH';
@@ -3492,12 +3518,26 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         final facilityKey = '$lostFacilityItemName-$facilityMode-20';
         print('   LOST Facility Key: $facilityKey, qty=$lostFacilityQty, price=$facilityPrice');
 
+        // ========== DEBUG PRINT ==========
+        print('🔴 DEBUG LOST: facilityTaxable = $facilityTaxable');
+        print('🔴 DEBUG LOST: facilityNet = $facilityNet');
+        print('🔴 DEBUG LOST: About to add to groupedData...');
+        // ================================
+
         if (groupedData.containsKey(facilityKey)) {
+          // ========== DEBUG PRINT ==========
+          print('🟡 ADDING TO EXISTING KEY: $facilityKey');
+          // ================================
+
           groupedData[facilityKey]!['qty'] += lostFacilityQty;
           groupedData[facilityKey]!['taxable'] += facilityTaxable;
           groupedData[facilityKey]!['vat'] += facilityVat;
           groupedData[facilityKey]!['net'] += facilityNet;
         } else {
+          // ========== DEBUG PRINT ==========
+          print('🟡 CREATING NEW KEY: $facilityKey');
+          // ================================
+
           groupedData[facilityKey] = {
             'item': lostFacilityItemName,
             'mode': facilityMode,
@@ -3508,10 +3548,28 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             'net': facilityNet,
           };
         }
+
+        // ========== DEBUG PRINT ==========
+        print('🟢 ADDED TO groupedData: ${groupedData[facilityKey]}');
+        print('🟢 Total groupedData entries now: ${groupedData.length}');
+        // ================================
+      } else {
+        // ========== DEBUG PRINT ==========
+        print('🔴 SKIPPED: lostFacilityQty is NOT > 0 (value = $lostFacilityQty)');
+        // ================================
       }
 
       final double lostDepositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+
+      // ========== DEBUG PRINT ==========
+      print('🔴 DEBUG LOST: lostDepositQty = $lostDepositQty');
+      // ================================
+
       if (lostDepositQty > 0) {
+        // ========== DEBUG PRINT ==========
+        print('🟢 ENTERED lostDepositQty > 0 BLOCK');
+        // ================================
+
         const lostDepositItemName = 'FIVE_GALLON_BOTTLE (DEPOSIT) - LOST';
 
         String depositMode = 'CASH';
@@ -3532,7 +3590,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             'net': 0,
           };
         }
+
+        // ========== DEBUG PRINT ==========
+        print('🟢 ADDED DEPOSIT TO groupedData: ${groupedData[depositKey]}');
+        // ================================
       }
+    } else {
+      // ========== DEBUG PRINT ==========
+      print('🔴 SKIPPED LOST PROCESSING BLOCK for $billId');
+      print('   Reason: hasLostAgreement=$hasLostAgreement, FIVE_GALLON_BOTTLE exists=${billData['FIVE_GALLON_BOTTLE'] != null}');
+      // ================================
     }
 
     if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
@@ -3578,9 +3645,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
     }
 
-
   });
-
   print('\n📈 Final grouped data: ${groupedData.length} entries');
   groupedData.forEach((key, value) {
     print('   $key: ${value['qty']} qty, mode=${value['mode']}, taxable=${value['taxable']}, vat=${value['vat']}, net=${value['net']}');
