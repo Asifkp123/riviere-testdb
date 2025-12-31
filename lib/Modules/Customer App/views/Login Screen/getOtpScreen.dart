@@ -133,7 +133,7 @@ class Getotpscreen extends StatelessWidget {
                               value.getOtpApi(value.mobileNumberController.text, '', '', context);
                               // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
                             },
-                              child: RoundedBlueButton(width: width, text: "Get OTP"));
+                              child: RoundedBlueButtonWithLoader(width: width, text: "Get OTP",isLoaderOn: value.showLoading,));
                         }
                       ),
 

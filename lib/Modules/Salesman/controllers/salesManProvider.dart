@@ -7981,6 +7981,7 @@ print("11111");
       String regionId,
       String route,
       String taskId,
+      bool isFromTask,
   CustomerDetailsModel? customerData
        ) async {
     otpLoader(true);
@@ -8035,6 +8036,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
+                isFromTask: isFromTask,
               ),
               context);
         } else {
@@ -8051,6 +8053,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
+                isFromTask: isFromTask,
               ),
               context);
         }
@@ -9121,7 +9124,8 @@ print("11111");
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId) async {
+      String routeNumber, String billId)
+  async {
     if (kDebugMode) {
       print("Route ID: $routeId, Region ID: $regionId");
     }
@@ -9451,19 +9455,38 @@ print("11111");
         }
 
         // Process coupons
+        // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        // if (couponsMap != null) {
+        //   for (var entry in couponsMap.entries) {
+        //     final couponData = entry.value as Map<String, dynamic>;
+        //     final String couponId = couponData['COUPON_ID'] ?? '';
+        //     final int quantity = (couponData['QUANTITY'] is int)
+        //         ? couponData['QUANTITY']
+        //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+        //
+        //     if (couponId == salesExecutiveProvider.couponPlusCooler) {
+        //       allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
+        //           "NIL";
+        //       couponPlusCoolerQuantity += quantity;
+        //     }
+        //   }
+        // }
+        // Process coupons
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
             final couponData = entry.value as Map<String, dynamic>;
             final String couponId = couponData['COUPON_ID'] ?? '';
+            final String name = couponData['NAME'] ?? '';
+
             final int quantity = (couponData['QUANTITY'] is int)
                 ? couponData['QUANTITY']
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-
-            if (couponId == salesExecutiveProvider.couponPlusCooler) {
-              allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
-                  "NIL";
+            if (name.contains('J Coupon- 28+Cooler') ||
+                name.contains('U Coupon Cooler - 11')) {
+              allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
+              print("bjcubcuuceb enteredddddd " + couponPlusCoolerQuantity.toString());
             }
           }
         }
@@ -9947,32 +9970,46 @@ print("11111");
   /// fetch credit Amount..........
   double totalCreditAmount = 0.0;
   bool isLoadingCreditAmount = false;
-
   Future<void> fetchCreditAmount(String staffId) async {
     isLoadingCreditAmount = true;
     notifyListeners();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
-    String? routeNumber = prefs.getString('route');
 
     totalCreditAmount = 0.0;
 
     try {
-      final query = db
+      /// -------- Pendings from CASHIER_SETTLEMENT --------
+      final pendingQuery = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver']).where(
-              'ROUTE_NUMBER',
-              arrayContains: routeNumber);
-      // .where('STAFF_ID', isEqualTo: staffId);
+          .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('PENDING_AMOUNT'))
+          .get();
 
-      final aggregateSnapshot =
-          await query.aggregate(sum('PENDING_AMOUNT')).get();
+      double pendingAmount =
+      (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
 
-      totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
+      print("Pending Amount: $pendingAmount");
 
-      print("Total Credit Amount: $totalCreditAmount");
+      /// -------- Received from CREDIT_SETTLEMENT --------
+      final receivedQuery = await db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('RECEIVED_AMOUNT'))
+          .get();
+
+      double receivedAmount =
+      (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+
+      print("Received Amount: $receivedAmount");
+
+      /// -------- Final Credit (Pending - Received) -------
+      totalCreditAmount = pendingAmount - receivedAmount;
+      print("Final Credit Balance: $totalCreditAmount");
+
     } catch (e) {
       print("Error fetching credit amount: $e");
     } finally {
@@ -9980,6 +10017,7 @@ print("11111");
       notifyListeners();
     }
   }
+
 
   double totalCreditPaidAmount = 0.0;
   Future<void> fetchTotalPaidCreditAmount() async {
@@ -10296,6 +10334,9 @@ print("11111");
   Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber,
       String fromWhere, String userId)
   async {
+    print("userIdddddd"+userId);
+    print("routenumber"+routeNumber);
+    print("regionIdd"+regionId);
     ticketPendingTasks.clear();
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot;
@@ -10333,6 +10374,7 @@ print("11111");
         "TICKET",
         "NEW CUSTOMER",
         "NEW_CONNECTION",
+        "ENQUIRY",
 
       ])
           .where("REGION_ID", isEqualTo: regionId)
@@ -10445,6 +10487,7 @@ print("11111");
         "TICKET",
         "NEW CUSTOMER",
         "NEW_CONNECTION",
+        "ENQUIRY",
 
             // "PRODUCT RETURN"
           ])

@@ -35,10 +35,11 @@ import '../../../../controller/serviceAgreementControllerForSE.dart';
 class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,taskId,customerTaxCategory;
+  bool isFromTask;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
-     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,});
-  
+     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,required this.isFromTask,});
+
   @override
   State<SalesDetailsScreen_AddEnquirySE> createState() => _SalesDetailsScreen_AddEnquirySEState();
 }
@@ -57,7 +58,6 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
       }
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -2250,9 +2250,9 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,null);
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,widget.isFromTask,null);
                                 }
                               }
 

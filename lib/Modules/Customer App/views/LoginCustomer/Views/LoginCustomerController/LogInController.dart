@@ -691,7 +691,6 @@ LoginProvider(){
           /// Success login
           userAuthorized(phone, context);
 
-          otpLoader = false;
           notifyListeners();
 
           callNext(
@@ -732,7 +731,7 @@ LoginProvider(){
 
         userAuthorized(phone, context);
 
-        otpLoader = false;
+        // otpLoader = false;
         notifyListeners();
 
         callNext(
@@ -991,6 +990,8 @@ LoginProvider(){
           String regionId = map['REGION_ID'] ?? '';
           String dndStatus = map['DND_STATUS'] ?? '';
           String vacationStatus = map['VACATION_STATUS'] ?? '';
+          String buildingLocation = map['BUILDING_LOCATION'] ?? '';
+          String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
           prefs.setString('customerId', custId);
           prefs.setString('customerPhone', phoneNumber);
           prefs.setString('customerName', name);
@@ -1000,6 +1001,7 @@ LoginProvider(){
           prefs.setString('regionId', regionId);
           prefs.setString('dndStatus', dndStatus);
           prefs.setString('vacationStatus', vacationStatus);
+          prefs.setString('buildingLocation', buildingLocation);
 
           if (!kIsWeb) {
             final provider = Provider.of<AuthProviderForSE>(context, listen: false);
@@ -1008,6 +1010,7 @@ LoginProvider(){
 
             // if (type == "CUSTOMER") {
               CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
+              custPro.photoUrlController.text = imageUrl;
                  custPro.fetchCustDetails(id);
               await custPro.getCurrentLocationDetails();
               custPro.fetchBanners();
@@ -1015,10 +1018,11 @@ LoginProvider(){
             print("asddfffdsf");
               custPro.fetchPetBottlesAndAccessories(region);
               custPro.fetchWaterPriceByRegion();
+              custPro.fetchAllCartProducts();
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) =>
-                    BottomNavigationBarForSubscriberCustomer(customerId: custId, registerType: registerType, customerName: name,),
+                    BottomNavigationBarForSubscriberCustomer(customerId: custId, registerType: registerType, customerName: name,buildingLocation:buildingLocation,),
                 ),
                     (route) => false,
               );
@@ -1054,6 +1058,8 @@ LoginProvider(){
         ),
       );
     }
+    otpLoader = false;
+    notifyListeners();
   }
 
   logOutAlert(BuildContext context) {
@@ -1082,8 +1088,8 @@ LoginProvider(){
                     const Text('No', style: TextStyle(color: Colors.black)),
                     onPressed: () async{
                       Navigator.pop(context);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.clear();
+                      // final prefs = await SharedPreferences.getInstance();
+                      // await prefs.clear();
                     }),
               ),
               Container(
@@ -1103,8 +1109,8 @@ LoginProvider(){
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       mobileNumberController.clear();
                       otpController.clear();
-                      pushAndRemoveUntil(Getotpscreen(), context);
                       prefs.clear();
+                      pushAndRemoveUntil(Getotpscreen(), context);
 
                       notifyListeners();
                     }),

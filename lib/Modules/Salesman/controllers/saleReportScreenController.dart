@@ -552,41 +552,6 @@ for(var element in filterSalesByCardList){
               }
             }
 
-
-            // Update Accessories counts
-            // for (var product in productsByCategory['Accessories']!) {
-            //   final productName = product['productName'];
-            //   final productId = product['productId'];
-            //   final imageUrl = product['imageUrl'];
-            //
-            //   for (var entry in productsData.entries) {
-            //     final productInfo = entry.value;
-            //
-            //
-            //     if (productInfo['PRODUCT_ID'] == productId) {
-            //       final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
-            //       final String productSaleType = productInfo['PLAN'] ?? '';
-            //       final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
-            //
-            //       if (productCount > 0) {
-            //         final existing = accessoriesMap[productId]!;
-            //         final double additionalTotal = productSaleType == "Sale"
-            //             ? productCount * unitPrice
-            //             : 0.0;
-            //
-            //         accessoriesMap[productId] = existing.copyWith(
-            //           productId: productId,
-            //           productName: productName,
-            //           imageUrl: imageUrl,
-            //           count:existing.count + productCount,
-            //           productTotal: existing.productTotal + additionalTotal,
-            //         );
-            //       }
-            //     }
-            //   }
-            // }
-
-
             for (var product in productsByCategory['Accessories']??[]) {
               final productName = product['productName'];
               final productId = product['productId'];
@@ -613,14 +578,13 @@ for(var element in filterSalesByCardList){
                 }
               }
 
-              // 🔥 Add coupon data once per bill for this product
-              const String targetCouponId = "1759827285509";
               const String targetProductId = "1747819277742";
-
               if (productId == targetProductId) {
                 if(couponData!=null){
                   couponData.forEach((key, couponInfo) {
-                    if (couponInfo['COUPON_ID'] == targetCouponId) {
+                    final String couponName = couponInfo['NAME'] ?? '';
+                    if (couponName.contains('J Coupon- 28+Cooler') ||
+                        couponName.contains('U Coupon Cooler - 11')) {
                       final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
                       totalProductCount += couponQuantity;
                       print("Coupon applied: +$couponQuantity for $productId");

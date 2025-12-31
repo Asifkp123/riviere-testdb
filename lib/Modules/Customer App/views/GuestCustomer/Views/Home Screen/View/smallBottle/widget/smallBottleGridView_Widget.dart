@@ -77,6 +77,8 @@ Widget SmallBottleViewWidget(BuildContext context) {
           itemCount: custPro.productPetBottlesList.length,
           itemBuilder: (context, index) {
             var petBottle = custPro.productPetBottlesList[index];
+            final isInCart = custPro.cartProductIds.contains(petBottle.productId);
+
             return StatefulBuilder(builder: (context, setState) {
               return InkWell(
                 onTap: () async {
@@ -121,27 +123,43 @@ Widget SmallBottleViewWidget(BuildContext context) {
                           alignment: Alignment.topRight,
                           child: Padding(
                             padding: EdgeInsets.all(8.0),
-                            child: GestureDetector(
+                            child:
+                            GestureDetector(
                               onTap: () async {
-                                // Show GIF Animation
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) {
-                                    return Center(
-                                      child: SizedBox(
-                                        height: 200,
-                                        width: 200,
-                                        child: Image.asset("assets/gif/cartLoading.gif"),
-                                      ),
-                                    );
-                                  },
-                                );
-                                // Wait for 2 seconds
-                                await Future.delayed(Duration(seconds: 3));
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                String? custId = prefs.getString("customerId");
 
-                                // Close Dialog
-                                Navigator.of(context).pop();
+                                if (custId == null || custId.isEmpty) {
+                                  custPro.getAllRegions();
+                                  callNext(RegistrationscreenForCA(), context);
+                                  return;
+                                }
+
+                                else{
+                                  await custPro.addToCart(
+                                    productId: petBottle.productId,
+                                    productName: petBottle.productName,
+                                    productImage: petBottle.productImage,
+                                    price: petBottle.price,
+                                    offerPrice: petBottle.offerPrice,
+                                    offerPercentage: petBottle.offerPercentage,
+                                    productCategory: petBottle.productCategory,
+                                  );
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (_) {
+                                      return Center(
+                                        child: Image.asset("assets/gif/cartLoading.gif"),
+                                      );
+                                    },
+                                  );
+                                  // Wait for 2 seconds
+                                  await Future.delayed(Duration(seconds: 3));
+
+                                  // Close Dialog
+                                  Navigator.of(context).pop();
+                                }
 
                                 // Change the Icon
                                 // setState(() {
@@ -165,14 +183,13 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                   radius: width / 19.45,
                                   backgroundColor: Colors.transparent,
                                   child:
-                                  // isItemAdded[index]
-                                  //     ? Image.asset(
-                                  //   "assets/cartImageGreen.png",
-                                  //   fit: BoxFit.contain,
-                                  //   height: width / 16,
-                                  // )
-                                  //     :
-                                  Icon(
+                                  isInCart?
+                                  Image.asset(
+                                    "assets/cartImageGreen.png",
+                                    fit: BoxFit.contain,
+                                    height: width / 16,
+                                  )
+                                      : Icon(
                                     Icons.shopping_cart_outlined,
                                     color: Colors.black,
                                     size: width / 18.45,
@@ -249,10 +266,22 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                               productId: petBottle.productId,
                                               productPrice: double.parse(petBottle.price.toString()),
                                             );
-                                          } else {
-                                            callNext(
-                                                const PaymentpageGuestApp(), context);
                                           }
+                                          else {
+                                            custPro.addCustomerPhoneOrder(
+                                              context,
+                                              productPrice: petBottle.price,
+                                              productId: petBottle.productId,
+                                              productCategory: petBottle.productCategory,
+                                              offerPrice: petBottle.offerPrice,
+                                              productName: petBottle.productName,
+                                              fromWhere: 'products',
+                                            );
+                                          }
+                                          // else {
+                                          //   callNext(
+                                          //       const PaymentpageGuestApp(), context);
+                                          // }
                                         }
                                       },
                                       style: OutlinedButton.styleFrom(

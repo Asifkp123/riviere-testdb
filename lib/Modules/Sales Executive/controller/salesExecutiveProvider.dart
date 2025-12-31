@@ -1614,7 +1614,7 @@ fetchCustomerCategory(){
     return hasChanged;
   }
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,)
+      String userPhone,String docId,String addedType,String fromWhere,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -1776,6 +1776,13 @@ if(addedType=="Continue"){
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       double currentPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      if(isFromTask){
+        enquiryMap["ADDED_DATE"]=now;
+        enquiryMap["ADDED_BY_ID"]=loginUserId!;
+        enquiryMap["ADDED_BY_NAME"]=loginUserName!;
+        enquiryMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+        enquiryMap["ADDED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
+      }
 
       if (currentPrice == regionWaterPrice) {
         enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
@@ -1995,6 +2002,9 @@ if(fromWhere == "NEW"){
 
 }
 
+    if(isFromTask ==true){
+      addOtherCallCompletedStatus(docId);
+    }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2027,7 +2037,7 @@ if(fromWhere == "NEW"){
 
 
   addEnquiryForExistingCustomer(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,)
+      String userPhone,String docId,String addedType,String fromWhere,bool isFromTask)
   async {
     HashMap<String, Object> customerMap = HashMap();
 
@@ -2192,6 +2202,9 @@ if(fromWhere == "NEW"){
 
     }
 
+    if(isFromTask ==true){
+      addOtherCallCompletedStatus(docId);
+    }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -3893,18 +3906,36 @@ if(fromWhere == "NEW"){
         }
 
         // Process coupons
+        // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        // if (couponsMap != null) {
+        //   for (var entry in couponsMap.entries) {
+        //     final couponData = entry.value as Map<String, dynamic>;
+        //     final String couponId = couponData['COUPON_ID'] ?? '';
+        //     final int quantity = (couponData['QUANTITY'] is int)
+        //         ? couponData['QUANTITY']
+        //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+        //
+        //     if (couponId == couponPlusCooler) {
+        //       allBillProducts[freshCoolerProductId] = "NIL";
+        //       couponPlusCoolerQuantity += quantity;
+        //     }
+        //   }
+        // }
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
             final couponData = entry.value as Map<String, dynamic>;
             final String couponId = couponData['COUPON_ID'] ?? '';
+            final String name = couponData['NAME'] ?? '';
+
             final int quantity = (couponData['QUANTITY'] is int)
                 ? couponData['QUANTITY']
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-
-            if (couponId == couponPlusCooler) {
+            if (name.contains('J Coupon- 28+Cooler') ||
+                name.contains('U Coupon Cooler - 11')) {
               allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
+              print("bjcubcuuceb enteredddddd " + couponPlusCoolerQuantity.toString());
             }
           }
         }
@@ -11615,73 +11646,9 @@ notifyListeners();
                   print("$agreementType - Incremented $quantity for $targetProductId");
                   break;
 
-              // switch (agreementType.toUpperCase()) {
-              //   case 'NEW':
-              //   // decrement
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NEW - Decremented $quantity for $productId");
-              //     break;
-              //   case 'CANCEL':
-              //   // Cancel increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("CANCEL - Incremented $quantity for $productId");
-              //     break;
-              //   case 'EXTRA':
-              //   // Extra increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("EXTRA - Incremented $quantity for $productId");
-              //     break;
-              //   case 'RETURN':
-              //   // Return- increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("RETURN - Incremented $quantity for $productId");
-              //     break;
-              //   case 'NIL':
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NIL/OTHER - Incremented $quantity for $productId");
-              //     break;
               }
             }
           }
-          // for (final productEntry in products.entries) {
-          //   final productName = productEntry.key;
-          //   final productData = productEntry.value as Map<String, dynamic>;
-          //
-          //   final productId = (productData['PRODUCT_ID'] ?? '') as String;
-          //   final quantity = (productData['QUANTITY'] ?? 0) as int;
-          //   final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
-          //
-          //   if (productId.isNotEmpty) {
-          //     print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
-          //     switch (agreementType.toUpperCase()) {
-          //       case 'NEW':
-          //       // decrement
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NEW - Decremented $quantity for $productId");
-          //         break;
-          //       case 'CANCEL':
-          //       // Cancel  increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("CANCEL - Incremented $quantity for $productId");
-          //         break;
-          //       case 'EXTRA':
-          //       // Extra  increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("EXTRA - Incremented $quantity for $productId");
-          //         break;
-          //       case 'RETURN':
-          //       // Return- increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("RETURN - Incremented $quantity for $productId");
-          //         break;
-          //
-          //       case 'NIL':
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NIL/OTHER - Incremented $quantity for $productId");
-          //         break;
-          //     }
-          //   }
-          // }
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
@@ -11691,7 +11658,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] =
                   (salesProducts[targetProductId] ?? 0) - couponQuantity;
@@ -12118,7 +12086,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -12558,7 +12527,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");

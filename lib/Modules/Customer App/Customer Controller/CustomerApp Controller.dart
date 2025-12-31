@@ -32,6 +32,7 @@ import '../../Salesman/models/serviceAgreement_model.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
 import '../../Salesman/models/serviceRequestSalesman.dart';
+import '../Models/cartModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
 import '../Models/vacationModel.dart';
@@ -243,6 +244,7 @@ class CustomerProvider extends ChangeNotifier {
             customerId: '',
             registerType: '',
             customerName: '',
+            buildingLocation: '',
           ),
           context);
     }
@@ -1123,15 +1125,22 @@ class CustomerProvider extends ChangeNotifier {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: clFFFFFF,
         title: Text(title),
         content: Text(message),
         actions: [
           TextButton(
-            child: Text("No"),
+            child: Text(
+              "No",
+              style: TextStyle(color: cl000000),
+            ),
             onPressed: () => Navigator.pop(context, false),
           ),
           ElevatedButton(
-            child: Text("Yes"),
+            child: Text(
+              "Yes",
+              style: TextStyle(color: cl000000),
+            ),
             onPressed: () => Navigator.pop(context, true),
           ),
         ],
@@ -1147,17 +1156,9 @@ class CustomerProvider extends ChangeNotifier {
 
     serviceRequestPhotoFile = File(pickedFile.path);
 
-    bool setImage = await _showConfirmationDialog(
-      parentContext, // <- MUST use parent context
-      "Set this picture?",
-      "Do you want to use this selected image?",
-    );
-
-    if (!setImage) return;
-
     bool addDb = await _showConfirmationDialog(
       parentContext, // <- MUST use parent context
-      "Add to Database?",
+      "Add Profile Picture?",
       "Do you want to update this customer's profile picture?",
     );
 
@@ -1183,7 +1184,7 @@ class CustomerProvider extends ChangeNotifier {
       String url = await ref.getDownloadURL();
 
       await db.collection("CUSTOMERS").doc(customerId).update({
-        "PROFILE_IMAGE": url,
+        "CUSTOMER_IMAGE": url,
       });
 
       // Update local UI
@@ -1207,7 +1208,7 @@ class CustomerProvider extends ChangeNotifier {
     if (!remove) return;
 
     await db.collection("CUSTOMERS").doc(id).update({
-      "PROFILE_IMAGE": "",
+      "CUSTOMER_IMAGE": "",
     });
 
     photoUrlController.text = "";
@@ -1220,45 +1221,242 @@ class CustomerProvider extends ChangeNotifier {
     required String productId,
     required String productName,
     required String productImage,
-    required double price,
-    required double offerPrice,
-    required double offerPercentage,
+    required num price,
+    required num offerPrice,
+    required num offerPercentage,
     required String productCategory,
   }) async {
     addToCartLoader = true;
     notifyListeners();
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final String? customerId = prefs.getString("customerId");
 
-      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      if (customerId == null || customerId.isEmpty) {
+        throw Exception("Customer ID not found");
+      }
 
-      final DocumentReference cartDocRef = db.collection("CART").doc(id);
+      final cartCollection = db.collection("CART");
 
       await db.runTransaction((transaction) async {
-        transaction.set(cartDocRef, {
-          "PRODUCT_ID": productId,
-          "PRODUCT_NAME": productName,
-          "PRODUCT_IMAGE": productImage,
-          "PRICE": price,
-          "OFFER_PRICE": offerPrice,
-          "OFFER_PERCENTAGE": offerPercentage,
-          "PRODUCT_CATEGORY": productCategory,
-          "QUANTITY": 1,
-          "CUSTOMER_ID": customerId,
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-        });
-        // }
-      });
+        final querySnapshot = await cartCollection
+            .where("PRODUCT_ID", isEqualTo: productId)
+            .where("CUSTOMER_ID", isEqualTo: customerId)
+            .limit(1)
+            .get();
 
-      debugPrint("Item added to cart successfully");
+        if (querySnapshot.docs.isNotEmpty) {
+          final doc = querySnapshot.docs.first;
+          final docRef = doc.reference;
+
+          final currentQty = (doc["QUANTITY"] ?? 1) as int;
+
+          transaction.update(docRef, {
+            "QUANTITY": currentQty + quantityController,
+          });
+        } else {
+          String id = DateTime.now().millisecondsSinceEpoch.toString();
+          final cartDocRef = cartCollection.doc(id);
+
+          transaction.set(cartDocRef, {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": productName,
+            "PRODUCT_IMAGE": productImage,
+            "PRICE": price,
+            "OFFER_PRICE": offerPrice,
+            "OFFER_PERCENTAGE": offerPercentage,
+            "PRODUCT_CATEGORY": productCategory,
+            "QUANTITY": quantityController,
+            "CUSTOMER_ID": customerId,
+            "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+          });
+        }
+      });
+      cartProductIds.add(productId);
+      fetchCartProducts();
+      fetchAllCartProducts();
+      debugPrint("Item added/updated in cart successfully");
     } catch (e, stack) {
       debugPrint("Add to cart error: $e");
       debugPrint(stack.toString());
     }
+
     addToCartLoader = false;
     notifyListeners();
   }
+
+  num get cartOfferTotal {
+    return cartModelList.fold(
+      0,
+      (sum, item) => sum + (item.offerPrice * item.quantity),
+    );
+  }
+
+  Set<String> cartProductIds = {};
+  bool cartCheckLoader = false;
+  Future<void> fetchCartProducts() async {
+    try {
+      cartProductIds.clear();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? customerId = prefs.getString("customerId");
+
+      if (customerId == null || customerId.isEmpty) return;
+
+      final snapshot = await db
+          .collection("CART")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        cartProductIds.add(doc["PRODUCT_ID"]);
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Cart fetch error: $e");
+    }
+  }
+
+  List<CartModel> cartModelList = [];
+  bool cartLoader = false;
+
+  Future<void> fetchAllCartProducts() async {
+    cartLoader = true;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? customerId = prefs.getString("customerId");
+
+      if (customerId == null || customerId.isEmpty) {
+        cartModelList.clear();
+        cartLoader = false;
+        notifyListeners();
+        return;
+      }
+
+      final snapshot = await db
+          .collection("CART")
+          // .where("CUSTOMER_ID", isEqualTo: customerId)
+          // .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      cartModelList.clear();
+      // cartProductIds.clear();
+
+      for (var doc in snapshot.docs) {
+        final cartItem = CartModel.fromFirestore(doc);
+        cartModelList.add(cartItem);
+      }
+    } catch (e) {
+      debugPrint("Fetch cart error: $e");
+      cartModelList.clear();
+      // cartProductIds.clear();
+    }
+
+    cartLoader = false;
+    notifyListeners();
+  }
+
+  // Future<void> updateCartQuantity({
+  //   required String cartId,
+  //   required bool isIncrement,
+  // }) async {
+  //   final docRef = db.collection("CART").doc(cartId);
+  //
+  //   await db.runTransaction((tx) async {
+  //     final snap = await tx.get(docRef);
+  //     int qty = snap["QUANTITY"] ?? 1;
+  //
+  //     if (!isIncrement && qty == 1) return;
+  //
+  //     tx.update(docRef, {
+  //       "QUANTITY": isIncrement ? qty + 1 : qty - 1,
+  //     });
+  //   });
+  //
+  //   await fetchCartProducts();
+  // }
+
+  Future<void> updateCartQuantity({
+    required String cartId,
+    required bool isIncrement,
+  }) async {
+    final index = cartModelList.indexWhere((e) => e.cartId == cartId);
+    if (index == -1) return;
+
+    int currentQty = cartModelList[index].quantity;
+
+    if (!isIncrement && currentQty == 1) return;
+
+    cartModelList[index] = CartModel(
+      cartId: cartModelList[index].cartId,
+      productId: cartModelList[index].productId,
+      productName: cartModelList[index].productName,
+      productImage: cartModelList[index].productImage,
+      price: cartModelList[index].price,
+      offerPrice: cartModelList[index].offerPrice,
+      offerPercentage: cartModelList[index].offerPercentage,
+      productCategory: cartModelList[index].productCategory,
+      quantity: isIncrement ? currentQty + 1 : currentQty - 1,
+      addedByDate: cartModelList[index].addedByDate,
+    );
+
+    notifyListeners();
+    try {
+      await db.collection("CART").doc(cartId).update({
+        "QUANTITY": isIncrement ? currentQty + 1 : currentQty - 1,
+      });
+    } catch (e) {
+      debugPrint("Quantity update failed: $e");
+    }
+  }
+
+  Future<void> removeFromCart(
+      String cartId, String productId, BuildContext context) async {
+    await db.collection("CART").doc(cartId).delete();
+    cartProductIds.remove(productId);
+    cartModelList.removeWhere((e) => e.productId == productId);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Phone order saved successfully')),
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearCartByCustomerId() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? customerId = prefs.getString("customerId");
+
+      if (customerId == null || customerId.isEmpty) return;
+
+      final snapshot = await db
+          .collection("CART")
+          // .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      if (snapshot.docs.isEmpty) return;
+
+      final batch = db.batch();
+
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+
+      await batch.commit();
+
+      cartProductIds.clear();
+      cartModelList.clear();
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Clear cart error: $e");
+    }
+  }
+
 
   /// in hand products
 
@@ -1924,6 +2122,7 @@ class CustomerProvider extends ChangeNotifier {
     debugPrint("Fetching accessories for region: $region");
 
     try {
+      _quantityController = 1;
       similarFiveGallonList.clear();
       similarFiveGallonLoader = true;
       notifyListeners();
@@ -2501,27 +2700,49 @@ class CustomerProvider extends ChangeNotifier {
     String? dndStatus = prefs.getString('dndStatus');
     String? vacationStatus = prefs.getString('vacationStatus');
 
-    Map<String, Map<String, dynamic>> convertProductsToMap() {
-      return {
-        productId: {
-          'NAME': productName,
-          'PRICE': offerPrice,
-          'TOTAL_PRICE': offerPrice * quantityController,
-          'CATEGORY': productCategory,
-          'QUANTITY': quantityController,
-        }
+    // Map<String, Map<String, dynamic>> convertProductsToMap() {
+    //   return {
+    //     productId: {
+    //       'NAME': productName,
+    //       'PRICE': offerPrice.toDouble(),
+    //       'TOTAL_PRICE': (offerPrice * quantityController).toDouble(),
+    //       'CATEGORY': productCategory,
+    //       'QUANTITY': quantityController,
+    //     }
+    //   };
+    // }
+
+    Map<String, Map<String, dynamic>> convertProductsToMap = {};
+    if (fromWhere == 'cart') {
+      for (final item in cartModelList) {
+        convertProductsToMap[item.productId] = {
+          'NAME': item.productName,
+          'PRICE': item.offerPrice,
+          'QUANTITY': item.quantity,
+          'TOTAL_PRICE': item.offerPrice * item.quantity,
+          'CATEGORY': item.productCategory,
+        };
+      }
+    }
+    else {
+      convertProductsToMap[productId] = {
+        'NAME': productName,
+        'PRICE': offerPrice,
+        'TOTAL_PRICE': offerPrice * quantityController,
+        'CATEGORY': productCategory,
+        'QUANTITY': quantityController,
       };
     }
 
-    final Map<String, dynamic> couponsMap = {};
-    couponsMap[productId] = {
-      'COUPON_ID': productId,
-      'NAME': productName,
-      'PRICE': productPrice,
-      'OFFER_PRICE': offerPrice,
-      'QUANTITY': quantityController,
-      'REGION': region,
-    };
+    // final Map<String, dynamic> couponsMap = {};
+    // couponsMap[productId] = {
+    //   'COUPON_ID': productId,
+    //   'NAME': productName,
+    //   'PRICE': productPrice,
+    //   'OFFER_PRICE': offerPrice,
+    //   'QUANTITY': quantityController,
+    //   'REGION': region,
+    // };
 
     String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
     print(docId);
@@ -2531,9 +2752,7 @@ class CustomerProvider extends ChangeNotifier {
     String newCode = docId.replaceFirst("EN", "");
     customerId = loginUserId!;
     // }
-    String enquiryStatus = "";
 
-    enquiryStatus = "SAVED";
     bool changed = checkWaterPriceChange();
     if (changed) {
       print("Water price has been changed — update in data");
@@ -2542,21 +2761,25 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = 'INCLUDING';
 
     enquiryMap["CUSTOMER_NAME"] = loginUserName!;
+
     enquiryMap["NAME_SEARCH"] = loginUserName.toLowerCase();
     List<String> phoneNumbers =
         loginPhoneNumber != null ? [loginPhoneNumber] : [];
     enquiryMap["CUSTOMER_PHONE"] = loginPhoneNumber!;
     enquiryMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
+    enquiryMap["CALLED_STATUS"] = 'Pending';
+    enquiryMap["CALL_TYPE_STATUS"] = 'PENDING';
     enquiryMap["EMAIL_ID"] = '';
     enquiryMap["CUSTOMER_BACHELOR"] = "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = "NO";
     enquiryMap["CREDIT_CUSTOMER"] = "NO";
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
-    if (fromWhere == 'products') {
-      enquiryMap['ORDERED_PRODUCTS'] = convertProductsToMap();
-    } else {
-      enquiryMap["COUPONS"] = couponsMap;
-    }
+    enquiryMap["DOC_ID"] = docId;
+    // if (fromWhere == 'products') {
+    enquiryMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+    // } else {
+    //   enquiryMap["COUPONS"] = couponsMap;
+    // }
 
     // if(isCreditCustomer){
     //   enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
@@ -2573,6 +2796,7 @@ class CustomerProvider extends ChangeNotifier {
     // enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     enquiryMap["TRN_NUMBER"] = '';
     enquiryMap["REGION"] = region!;
+    enquiryMap["ASSIGNED_REGION_ID"] = regionId!;
     enquiryMap["REGION_ID"] = regionId!;
     enquiryMap["ROUTE_NUMBER"] = '';
     enquiryMap["STREET_NAME"] = '';
@@ -2586,6 +2810,7 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["REQUIRED_BOTTLES"] = quantityController;
 
     enquiryMap["FLOOR"] = '';
+    enquiryMap["CALL_TYPE"] = 'ENQUIRY';
     enquiryMap["ROOM_NUMBER"] = '';
     enquiryMap["DND_STATUS"] = dndStatus!;
     enquiryMap["VACATION_STATUS"] = vacationStatus!;
@@ -2594,11 +2819,11 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["LOCATION"] = '';
     // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CUSTOMER_PRICE"] =
-        double.parse(enquiryCustomerWaterPriceCt.text);
+        double.tryParse(enquiryCustomerWaterPriceCt.text.trim()) ?? 0.0;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] = 0;
-    enquiryMap["CURRENT_PRICE"] = 0;
-    enquiryMap["LATITUDE"] = 0;
-    enquiryMap["LONGITUDE"] = 0;
+    enquiryMap["CURRENT_PRICE"] = 0.0;
+    enquiryMap["LATITUDE"] = 0.0;
+    enquiryMap["LONGITUDE"] = 0.0;
     enquiryMap["BUILDING_LOCATION"] = '';
     enquiryMap["CURRENT_SUPPLIER"] = '';
     enquiryMap["CURRENT_SUPPLIER_ID"] = '';
@@ -2607,8 +2832,9 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["CUSTOMER_CATEGORY"] = "Residence Customer";
 
     // if(fromWhere=="NEW"){
+    enquiryMap["CREATED_AT"] = now;
     enquiryMap["ENQUIRY_DATE"] = now;
-    enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
+    enquiryMap["ENQUIRY_STATUS"] = "SAVED";
     enquiryMap["FOLLOWUP_STATUS"] = "NOT_VIEWED";
     enquiryMap["ENQUIRY_ID"] = enquiryId;
     enquiryMap["CUSTOMER_ID"] = customerId;
@@ -2662,6 +2888,10 @@ class CustomerProvider extends ChangeNotifier {
         .collection("ENQUIRIES")
         .doc(enquiryId)
         .set(enquiryMap, SetOptions(merge: true));
+    await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .doc(enquiryId)
+        .set(enquiryMap, SetOptions(merge: true));
     addEnquiryToPendingTasks(enquiryId, enquiryMap);
 
     // if (addedType == "Save") {
@@ -2672,7 +2902,13 @@ class CustomerProvider extends ChangeNotifier {
         backgroundColor: green00A82A,
       ),
     );
-    finish(context);
+    if(fromWhere != 'cart') {
+      back(context);
+    }
+    if(fromWhere == 'cart')
+      {
+        clearCartByCustomerId();
+      }
     // }
 
     isEnquiryLoaderOff();
@@ -2705,6 +2941,7 @@ class CustomerProvider extends ChangeNotifier {
     required num productPrice,
     required num offerPrice,
     required String productCategory,
+    required String fromWhere,
   }) async {
     isEnquiryLoaderOn();
     addCustomerPhoneOrderLoading = true;
@@ -2728,30 +2965,63 @@ class CustomerProvider extends ChangeNotifier {
       final formattedDate = DateTime.now() != null
           ? DateFormat('dd/MM/yy').format(DateTime.now()!)
           : '';
-      final customerDoc = await db
-          .collection('CUSTOMERS')
-          .doc(customerId)
-          .get();
+      final customerDoc =
+          await db.collection('CUSTOMERS').doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
 
-      Map<String, Map<String, dynamic>> convertProductsToMap() {
-        return {
-          productId: {
-            'NAME': productName,
-            'PRICE': offerPrice,
-            'TOTAL_PRICE': offerPrice * quantityController,
-            'CATEGORY': productCategory,
-            'QUANTITY': quantityController,
-          }
+      Map<String, Map<String, dynamic>> convertProductsToMap = {};
+      if (fromWhere == 'cart') {
+        for (final item in cartModelList) {
+          convertProductsToMap[item.productId] = {
+            'NAME': item.productName,
+            'PRICE': item.offerPrice,
+            'QUANTITY': item.quantity,
+            'TOTAL_PRICE': item.offerPrice * item.quantity,
+            'CATEGORY': item.productCategory,
+          };
+        }
+      }
+      else {
+        convertProductsToMap[productId] = {
+          'NAME': productName,
+          'PRICE': offerPrice,
+          'TOTAL_PRICE': offerPrice * quantityController,
+          'CATEGORY': productCategory,
+          'QUANTITY': quantityController,
         };
       }
 
-      List<String> convertProductsId = productId != null ? [productId] : [];
-      // -- Prefixes for search
+      // Map<String, Map<String, dynamic>> convertProductsToMap() {
+      //   return {
+      //     productId: {
+      //       'NAME': productName,
+      //       'PRICE': offerPrice,
+      //       'TOTAL_PRICE': offerPrice * quantityController,
+      //       'CATEGORY': productCategory,
+      //       'QUANTITY': quantityController,
+      //     }
+      //   };
+      // }
+
+      // List<String> convertProductsId = productId != null ? [productId] : [];
+      // // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
         for (int i = 1; i <= str.length; i++) {
           prefixes.add(str.substring(0, i));
+        }
+      }
+
+      List<String> convertProductsId = [];
+
+
+      if (fromWhere == 'cart') {
+        for (final item in cartModelList) {
+          convertProductsId.add(item.productId);
+        }
+      } else {
+        if (productId != null) {
+          convertProductsId.add(productId);
         }
       }
 
@@ -2764,7 +3034,7 @@ class CustomerProvider extends ChangeNotifier {
         'DELIVERY_DATE': formattedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': now_milli,
-        'PRODUCTS': convertProductsToMap(),
+        'PRODUCTS': convertProductsToMap,
         'PRODUCTS_IDS': convertProductsId,
         'GRAND_TOTAL': offerPrice * quantityController,
         // "FIVE_GALLON_BOTTLE": fiveGallonBottles,
@@ -2834,15 +3104,15 @@ class CustomerProvider extends ChangeNotifier {
       //   phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
       // }
 
-        phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
-        phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
-        phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
-        phoneOrderData['ADDED_DATE'] = now;
-        phoneOrderData['CALLED_STATUS'] = "Pending";
+      phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+      phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
+      phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
+      phoneOrderData['ADDED_DATE'] = now;
+      phoneOrderData['CALLED_STATUS'] = "Pending";
 
       // if (compressedImage != null) {
-        phoneOrderData['TRANSACTION_IMAGE'] = '';
-        phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PENDING";
+      phoneOrderData['TRANSACTION_IMAGE'] = '';
+      phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PENDING";
       // }
 
       // --- Firestore Batch Write
@@ -2869,7 +3139,7 @@ class CustomerProvider extends ChangeNotifier {
         //   print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
         //   await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
         // } else {
-          await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+        await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
         // }
       }
 
@@ -2879,8 +3149,13 @@ class CustomerProvider extends ChangeNotifier {
 
       clearCustomerMessage();
       notifyListeners();
-      back(context);
-
+      if(fromWhere != 'cart') {
+        back(context);
+      }
+      if(fromWhere == 'cart')
+      {
+        clearCartByCustomerId();
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Phone order saved successfully')),
@@ -2911,5 +3186,4 @@ class CustomerProvider extends ChangeNotifier {
     }
     return 0;
   }
-
 }

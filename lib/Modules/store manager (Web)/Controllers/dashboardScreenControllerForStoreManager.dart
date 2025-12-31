@@ -979,7 +979,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("28+Cooler") && quantity > 0) {
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
@@ -1345,12 +1345,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
           couponData.forEach((couponKey, couponValue) {
             if (couponValue is Map<String, dynamic>) {
+              String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              productQuantities["Fresh Hot & Cool Dispenser"] =
-                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
-              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
+                productQuantities["Fresh Hot & Cool Dispenser"] =
+                    (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
+                print("COUPON SALE - $name: $quantity added to Fresh Hot & Cool Dispenser");
+              }
             }
           });
         }

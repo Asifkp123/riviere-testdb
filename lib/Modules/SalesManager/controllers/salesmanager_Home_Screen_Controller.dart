@@ -334,6 +334,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SERVICE_REQUEST",
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
+            "ENQUIRY",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
@@ -392,6 +393,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+
+      QuerySnapshot snapshot5 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          // .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          // .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          // .orderBy("CREATED_AT", descending: true)
+          .get();
+
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -399,7 +411,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot1.docs,
         ...snapshot2.docs,
         ...snapshot3.docs,
-        ...snapshot4.docs
+        ...snapshot4.docs,
+        ...snapshot5.docs,
       ];
 
       for (var doc in allDocs) {
@@ -498,6 +511,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SERVICE_REQUEST",
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
+            "ENQUIRY",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
@@ -582,6 +596,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SERVICE_REQUEST",
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
+            "ENQUIRY",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
@@ -669,6 +684,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String customerRoute,
   }) async {
     try {
+      print("adhbjhbfhjf");
       clearTaskControllers();
       updatingTaskIds.add(docId);
       notifyListeners();
@@ -678,11 +694,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection('CUSTOMER_CARE_LOGS')
           .doc(docId);
       final docSnapshot = await docRef.get();
-
+      print("dfdfdfdfdfds");
       if (docSnapshot.exists) {
+        print("dfdfdfdsf");
         Map<String, dynamic> taskData =
             docSnapshot.data() as Map<String, dynamic>;
         String callType = taskData['CALL_TYPE'] ?? "";
+        print(callType);
+        print("callType");
         if (callType == 'SHIFT_LOCATION') {
           String shiftedRegionId = taskData['SHIFTED_REGION_ID'] ?? '';
           taskAssignedBySm = 'Route';
@@ -710,7 +729,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               ),
             );
           }
-        } else if (callType == 'NEW_CONNECTION' || callType == 'NEW CUSTOMER') {
+        } else if (callType == 'NEW_CONNECTION' || callType == 'NEW CUSTOMER'|| callType == 'ENQUIRY') {
           taskAssignedBySm = 'Sales Executive';
           isNeedCheckBox(false);
           isAssignedTaskTo(true);
@@ -864,6 +883,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
             selectedExecutiveName ?? ""
           ];
+        }
+        if (callType == "ENQUIRY") {
+          taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
         }
       }
 
@@ -1815,7 +1837,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .get();
 
-      final results = await Future.wait([q1, q2, q3]);
+      final q4 =  db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+      // .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+      // .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+      // .orderBy("CREATED_AT", descending: true)
+          .get();
+
+      final results = await Future.wait([q1, q2, q3, q4]);
 
       // final mergedTaskCount =
       //     results[0].docs.length +
@@ -1827,6 +1858,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...results[0].docs,
         ...results[1].docs,
         ...results[2].docs,
+        ...results[3].docs,
       ];
 
       Map<String, dynamic> uniqueMap = {};

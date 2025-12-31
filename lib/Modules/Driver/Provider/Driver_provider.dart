@@ -2301,7 +2301,9 @@ class DriverProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (
+                couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -2742,7 +2744,8 @@ class DriverProvider with ChangeNotifier {
             final couponName = couponEntry.key;
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -8853,7 +8856,6 @@ bool isReplacing = false;
 
   Future<void> calculateCurrentStock() async {
     try {
-
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       List<String> routeIdList = prefs.getStringList('routeId') ?? [];
@@ -8938,11 +8940,13 @@ bool isReplacing = false;
 
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
+      final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles; ;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 
@@ -9104,11 +9108,13 @@ bool isReplacing = false;
 
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
+      final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 
@@ -10119,25 +10125,38 @@ bool isShortageLoading = false;
     String? regionId = prefs.getString('regionId');
     String? routeNumber = prefs.getString('route');
     String? staffID = prefs.getString('userId');
-print(staffID);
-print("staffID");
+
+    print("Staff ID: $staffID");
+    print("Region ID: $regionId");
+
     totalCreditAmount = 0.0;
 
     try {
-      final creditSnapshot = await db
+      /// -------- Pendings from CASHIER_SETTLEMENT --------
+      final pendingQuery = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ROUTE_NUMBER', arrayContains: routeNumber)
           .where('STAFF_ID', isEqualTo: staffID)
+          .aggregate(sum('PENDING_AMOUNT'))
           .get();
 
-      for (var doc in creditSnapshot.docs) {
-        final data = doc.data();
-        final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-        totalCreditAmount += pendingAmount;
-      }
+      double pendingAmount = (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      print("Total Pending Amount: $pendingAmount");
 
-      print("Total Credit Amount: $totalCreditAmount");
+      /// -------- Received from CREDIT_SETTLEMENT --------
+      final receivedQuery = await db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ID', isEqualTo: staffID)
+          .aggregate(sum('RECEIVED_AMOUNT'))
+          .get();
+
+      double receivedAmount = (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+      print("Total Received Amount: $receivedAmount");
+
+      /// -------- Calculate Net Credit --------
+      totalCreditAmount = pendingAmount - receivedAmount;
+      print("Total Credit Amount (Pending - Received): $totalCreditAmount");
 
     } catch (e) {
       print("Error fetching credit amount: $e");
