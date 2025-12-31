@@ -1287,7 +1287,7 @@ class CashierHomeScreen extends StatelessWidget {
                               : SingleChildScrollView(
                             scrollDirection: Axis.vertical,
                             child:
-                            _buildItemsTable(value.todayBillsMap),
+                            _buildItemsTable(value.todayBillsMap,value.todayLostAdjustmentMap),
                           )
                               : null,
                         );
@@ -2991,7 +2991,7 @@ class CashierHomeScreen extends StatelessWidget {
     );
   }}
 
-Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
+Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic> todayLostMap,) {
   // Grouped data: key = itemName-modeOfSale-price
   final Map<String, Map<String, dynamic>> groupedData = {};
 
@@ -3131,25 +3131,42 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         //   }
         // }
         if (qty > 0 && price > 0) {
-          final double itemTaxable = qty * price;
+          double unitPrice;
+          double itemTaxable;
           double itemVat = 0;
           double itemNet = 0;
 
           if (modeOfSale == 'COUPON') {
+            // COUPON mode: No VAT calculation, unitPrice = price
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
             itemVat = 0;
             itemNet = itemTaxable;
             print('   → COUPON mode: NO VAT');
           }
-
+          else if (billTaxCategory == 'INCLUDING') {
+            // Extract base price from VAT-inclusive price
+            unitPrice = price / 1.05;
+            itemTaxable = qty * unitPrice;
+            itemNet = qty * price; // Net is the original price (includes VAT)
+            itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+            print('   → INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+          }
           else if (billTaxCategory == 'EXCLUDING') {
+            // Price is already base price
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
             print('   → EXCLUDING: VAT = $itemVat');
           }
-          else if (billTaxCategory == 'INCLUDING') {
-            itemNet = itemTaxable;
-            itemVat = 0;
-            print('   → INCLUDING: No additional VAT');
+          else {
+            // Default to EXCLUDING if category is unknown
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+            print('   → DEFAULT (EXCLUDING): VAT = $itemVat');
           }
 
           final key = '$itemName-$modeOfSale-$price';
@@ -3166,7 +3183,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
               'item': itemName,
               'mode': modeOfSale,
               'qty': qty,
-              'price': price,
+              'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
               'net': itemNet,
@@ -3353,25 +3370,38 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             double itemTaxable = 0;
             double itemVat = 0;
             double itemNet = 0;
+            double unitPrice = 0;
 
             // ✅ If PLAN is "Facility", only show qty
             if (plan.toUpperCase() == 'FACILITY') {
               itemTaxable = 0;
               itemVat = 0;
               itemNet = 0;
+              unitPrice = 0;
               productModeOfSale = 'FACILITY';
               print('   → Facility item: price/vat/net set to 0');
             } else {
-              itemTaxable = qty * price;
-
-              if (billTaxCategory == 'EXCLUDING') {
+              if (billTaxCategory == 'INCLUDING') {
+                // Extract base price from VAT-inclusive price
+                unitPrice = price / 1.05;
+                itemTaxable = qty * unitPrice;
+                itemNet = qty * price; // Net is the original price (includes VAT)
+                itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+                print('   → Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+              } else if (billTaxCategory == 'EXCLUDING') {
+                // Price is already base price
+                unitPrice = price;
+                itemTaxable = qty * unitPrice;
                 itemVat = itemTaxable * 0.05;
                 itemNet = itemTaxable + itemVat;
                 print('   → Tax EXCLUDING: calculated 5% VAT = $itemVat');
-              } else if (billTaxCategory == 'INCLUDING') {
-                itemVat = 0;
-                itemNet = itemTaxable;
-                print('   → Tax INCLUDING: no additional VAT');
+              } else {
+                // Default to EXCLUDING if category is unknown
+                unitPrice = price;
+                itemTaxable = qty * unitPrice;
+                itemVat = itemTaxable * 0.05;
+                itemNet = itemTaxable + itemVat;
+                print('   → Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat');
               }
             }
 
@@ -3389,7 +3419,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'price': plan.toUpperCase() == 'FACILITY' ? 0 : price,
+                'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
@@ -3428,18 +3458,32 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
           }
 
           if (modeOfSale != 'UNKNOWN') {
-            double itemTaxable = qty * price;
+            double unitPrice;
+            double itemTaxable;
             double itemVat = 0;
             double itemNet = 0;
 
-            if (billTaxCategory == 'EXCLUDING') {
+            if (billTaxCategory == 'INCLUDING') {
+              // Extract base price from VAT-inclusive price
+              unitPrice = price / 1.05;
+              itemTaxable = qty * unitPrice;
+              itemNet = qty * price; // Net is the original price (includes VAT)
+              itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+              print('   → Coupon Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet $billId');
+            } else if (billTaxCategory == 'EXCLUDING') {
+              // Price is already base price
+              unitPrice = price;
+              itemTaxable = qty * unitPrice;
               itemVat = itemTaxable * 0.05;
               itemNet = itemTaxable + itemVat;
               print('   → Coupon Tax EXCLUDING: calculated 5% VAT = $itemVat $billId');
-            } else if (billTaxCategory == 'INCLUDING') {
-              itemVat = 0;
-              itemNet = itemTaxable;
-              print('   → Coupon Tax INCLUDING: no additional VAT');
+            } else {
+              // Default to EXCLUDING if category is unknown
+              unitPrice = price;
+              itemTaxable = qty * unitPrice;
+              itemVat = itemTaxable * 0.05;
+              itemNet = itemTaxable + itemVat;
+              print('   → Coupon Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat $billId');
             }
 
             final key = '$itemName-$modeOfSale-$price';
@@ -3456,7 +3500,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
                 'item': itemName,
                 'mode': modeOfSale,
                 'qty': qty,
-                'price': price,
+                'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
@@ -3535,6 +3579,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
     }
 
+
     if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
       print('   Found ${productsMap.length} LOST products');
@@ -3578,13 +3623,133 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
     }
 
-
   });
+  todayLostMap.forEach((docId, lostData) {
+    final String callType = lostData['CALL_TYPE'] ?? '';
+    print('   CALL_TYPE: $callType');
 
+    if (callType == 'LostAgreement') {
+      if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
+          lostData['LOST_PRODUCTS_GIVEN'] is Map) {
+
+        final lostProductsGiven = lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
+        // print('   Found LOST_PRODUCTS_GIVEN: ${lostProductsGiven.keys.length} items');
+
+        lostProductsGiven.forEach((productKey, productData) {
+          if (productData is Map) {
+            final String productId = productData['PRODUCT_ID'] ?? '';
+            final String productName = productData['PRODUCT_NAME'] ?? '';
+            final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
+            final double price = (productData['PRICE'] ?? 0).toDouble();
+
+            // print('   Product: $productName, qty=$quantity, price=$price');
+
+            if (quantity > 0) {
+              String itemName;
+              double finalPrice;
+
+              if (productKey == 'FIVE_GALLON') {
+                itemName = 'FIVE_GALLON_BOTTLE (LOST)';
+                finalPrice = 20;
+              } else {
+                itemName = '$productName - LOST';
+                finalPrice = price;
+              }
+
+              const mode = 'CASH';
+              final double totalAmount = quantity * finalPrice;
+              final double taxable = totalAmount;
+              final double vat = 0;
+              final double net = taxable;
+
+              final key = '$itemName-$mode-$finalPrice';
+
+
+              if (groupedData.containsKey(key)) {
+                groupedData[key]!['qty'] += quantity;
+                groupedData[key]!['taxable'] += taxable;
+                groupedData[key]!['vat'] += vat;
+                groupedData[key]!['net'] += net;
+              } else {
+                groupedData[key] = {
+                  'item': itemName,
+                  'mode': mode,
+                  'qty': quantity,
+                  'price': finalPrice,
+                  'taxable': taxable,
+                  'vat': vat,
+                  'net': net,
+                };
+
+              }
+            }
+          }
+        });
+      } else {
+        print('  No LOST_PRODUCTS_GIVEN found');
+      }
+    }
+
+    else if (callType == 'LostAdjustment') {
+
+      if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
+          lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
+
+        final lostProductsNotGiven = lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
+        // print('   Found LOST_PRODUCTS_NOT_GIVEN: ${lostProductsNotGiven.keys.length} items');
+
+        lostProductsNotGiven.forEach((productKey, productData) {
+          if (productData is Map) {
+            final String productName = productData['PRODUCT_NAME'] ?? '';
+            final double notGivenQty = (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+            final double price = (productData['PRICE'] ?? 0).toDouble();
+
+            // print('   Product: $productName, NOT_GIVEN_QTY=$notGivenQty, price=$price');
+
+            if (notGivenQty > 0) {
+              final String itemName = '$productName - LOST';
+              const mode = 'CASH';
+
+              final double totalAmount = notGivenQty * price;
+              final double taxable = totalAmount;
+              final double vat = 0;
+              final double net = taxable;
+
+              final key = '$itemName-$mode-$price';
+              // print('   → Key: $key, Amount: ₹$totalAmount');
+
+              if (groupedData.containsKey(key)) {
+                groupedData[key]!['qty'] += notGivenQty;
+                groupedData[key]!['taxable'] += taxable;
+                groupedData[key]!['vat'] += vat;
+                groupedData[key]!['net'] += net;
+              } else {
+                groupedData[key] = {
+                  'item': itemName,
+                  'mode': mode,
+                  'qty': notGivenQty,
+                  'price': price,
+                  'taxable': taxable,
+                  'vat': vat,
+                  'net': net,
+                };
+              }
+            } else {
+              print('  Skipped - NOT_GIVEN_QUANTITY is 0');
+            }
+          }
+        });
+      } else {
+        print('No LOST_PRODUCTS_NOT_GIVEN found');
+      }
+    }
+  });
   print('\n📈 Final grouped data: ${groupedData.length} entries');
   groupedData.forEach((key, value) {
     print('   $key: ${value['qty']} qty, mode=${value['mode']}, taxable=${value['taxable']}, vat=${value['vat']}, net=${value['net']}');
   });
+
+
 
   if (groupedData.isEmpty) {
     return const Center(

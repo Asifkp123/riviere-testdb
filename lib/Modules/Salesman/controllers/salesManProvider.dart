@@ -12728,11 +12728,16 @@ print("11111");
 
 
   List<CouponPurchaseModel> couponPurchaseList = [];
-  Future<void> getCustomerCoupons(String customerId) async {
+  Future<void> getCustomerCoupons(String region) async {
+    print(region);
+    print("region12121");
     try {
       final snapshot = await FirebaseFirestore.instance
-          .collection('COUPON_PURCHASE_DETAILS')
-          .where('CUSTOMER_ID', isEqualTo: customerId)
+          // .collection('COUPON_PURCHASE_DETAILS')
+          // .where('CUSTOMER_ID', isEqualTo: customerId)
+      ///asif commented for meeeting chagnge januvary 1 2026
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
           .get();
 
       couponPurchaseList = snapshot.docs.map((doc) {
@@ -12747,8 +12752,20 @@ print("11111");
 
 
   List<CouponPurchaseModel> allCouponsList = [];
+  bool _isLoadingAllCoupons = false;
 
   Future<void> getAllCoupons() async {
+    // Prevent multiple simultaneous calls
+    if (_isLoadingAllCoupons) {
+      return;
+    }
+    
+    // If list is already populated, skip fetching
+    if (allCouponsList.isNotEmpty) {
+      return;
+    }
+
+    _isLoadingAllCoupons = true;
     final prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
     try {
@@ -12770,8 +12787,11 @@ print("11111");
 
 
       print("Coupons Loaded: ${allCouponsList.length}");
+      notifyListeners();
     } catch (e) {
       print("Error fetching coupons: $e");
+    } finally {
+      _isLoadingAllCoupons = false;
     }
   }
   double _parsePrice(dynamic value) {
@@ -12969,18 +12989,20 @@ print("11111");
 
             productsMap[productId] = {
               "PRODUCT_ID": productId,
-              "PRODUCT_NAME": productName,
+              "PRODUCT_NAME": "$productName (Lost Ad)",
               "QUANTITY": qty,
+              "PRICE": product.price,
             };
           }
         });
-
+print("ifsectionnnnnnnnnnnnnnnnnnnnnnn1");
         if (inHandFiveGallonQty > 0) {
+          print("inHandFiveGallonQty...."+inHandFiveGallonQty.toString());
           String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
 
           productsMap["FIVE_GALLON_BOTTLE"] = {
             "PRODUCT_ID": fiveGallonId,
-            "PRODUCT_NAME": "Five Gallon Bottle",
+            "PRODUCT_NAME": "Five Gallon Bottle(Lost Ad)",
             "QUANTITY": inHandFiveGallonQty,
           };
         }
@@ -12994,13 +13016,15 @@ print("11111");
                   "PRODUCT_ID": item.productId,
                   "PRODUCT_NAME": item.productName,
                   "QUANTITY": item.salesCount,
+                  "PRICE":item.price,
                 };
               }
             });
-
+            print("ifsectionnnnnnnnnnnnnnnnnnnnnnn2");
             if (fiveGallonCancelQuantity > 0) {
+              String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
               productsMap["FIVE_GALLON_BOTTLE"] = {
-                "PRODUCT_ID": "FIVE_GALLON",
+                "PRODUCT_ID": fiveGallonId,
                 "PRODUCT_NAME": "Five Gallon Bottle (Cancel)",
                 "QUANTITY": fiveGallonCancelQuantity,
               };
@@ -13039,6 +13063,65 @@ print("11111");
           "TOTAL_PRICE": lostFiveGallonTotalPrice,
           "TOTAL_COUNT": lostDepositFiveGallon + lostFacilityFiveGallon,
         };
+
+
+        /// new map,,,,,,,,,,,
+        Map<String, dynamic> lostProductsGiven = {};
+        if (lostFacilityFiveGallon > 0) {
+          lostProductsGiven["FIVE_GALLON"] = {
+            "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : 'FIVE_GALLON',
+            "PRODUCT_NAME": "Five Gallon Bottle",
+            "QUANTITY": lostFacilityFiveGallon,
+            "PRICE": customerData.fiveGallonBottle.depositPrice,
+          };
+        }
+        for (var item in lostAccessoriesList.where((e) => e.salesCount > 0)) {
+          lostProductsGiven[item.productId] = {
+            "PRODUCT_ID": item.productId,
+            "PRODUCT_NAME": item.productName,
+            "QUANTITY": item.salesCount,
+            "PRICE": item.price,
+          };
+        }
+
+        Map<String, dynamic> lostProductsNotGiven = {};
+        if (inHandFiveGallonQty > 0) {
+          lostProductsNotGiven["FIVE_GALLON"] = {
+            "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : 'FIVE_GALLON',
+            "PRODUCT_NAME": "Five Gallon Bottle",
+            "QUANTITY": inHandFiveGallonQty,
+            "FACILITY_QUANTITY": lostFacilityFiveGallon,
+            "NOT_GIVEN_QUANTITY": (lostFacilityFiveGallon - inHandFiveGallonQty) < 0
+                ? 0
+                : (lostFacilityFiveGallon - inHandFiveGallonQty),
+            "PRICE":customerData.fiveGallonBottle.depositPrice,
+          };
+        }
+
+        inHandProductQty.forEach((productId, qty) {
+          if (qty > 0) {
+            final product = cancelledAccessoriesList.firstWhere(
+                  (item) => item.productId == productId,
+              orElse: () => ProductsModel(
+                productId: productId,
+                productName: "",
+                price: 0,
+              ),
+            );
+            int facilityQty = product.salesCount ?? 0;
+
+            lostProductsNotGiven[productId] = {
+              "PRODUCT_ID": productId,
+              "PRODUCT_NAME": product.productName,
+              "FACILITY_QUANTITY": facilityQty,
+              "NOT_GIVEN_QUANTITY": (facilityQty - qty) < 0 ? 0 : (facilityQty - qty),
+              "QUANTITY": qty,
+              "PRICE": product.price,
+            };
+          }
+        });
+
+
 
         Map<String, dynamic> lostAgreementMap = {
           "FOC_CANCELLED": cancelledFocBottles,
@@ -13111,6 +13194,8 @@ print("11111");
           'CREDIT_CUSTOMER': customerData.isCreditCustomer,
           'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
           'LOST_PRODUCTS': productsMap,
+          'LOST_PRODUCTS_GIVEN': lostProductsGiven,
+          'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
 
         };
         await db

@@ -1671,7 +1671,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                         salesmanPro.fetchPetBottlesAndTissue();
                         salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
                         salesmanPro.notifySalesShowCount(updatedCustomerDetails);
-                        salesmanPro.getCustomerCoupons(updatedCustomerDetails.customerId);
+                        salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
 
                         if (widget.from != 'salesman' && widget.from != 'driver') {
                           callNext(
