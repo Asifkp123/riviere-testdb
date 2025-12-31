@@ -1287,7 +1287,7 @@ class CashierHomeScreen extends StatelessWidget {
                               : SingleChildScrollView(
                             scrollDirection: Axis.vertical,
                             child:
-                            _buildItemsTable(value.todayBillsMap),
+                            _buildItemsTable(value.todayBillsMap,value.todayLostAdjustmentMap),
                           )
                               : null,
                         );
@@ -2991,7 +2991,7 @@ class CashierHomeScreen extends StatelessWidget {
     );
   }}
 
-Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
+Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic> todayLostMap,) {
   // Grouped data: key = itemName-modeOfSale-price
   final Map<String, Map<String, dynamic>> groupedData = {};
 
@@ -3474,38 +3474,12 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
     bool hasLostAgreement = agreements.contains('LOST');
 
-// ========== DEBUG PRINTS START ==========
-    print('🔴 DEBUG LOST: billId = $billId');
-    print('🔴 DEBUG LOST: agreements = $agreements');
-    print('🔴 DEBUG LOST: hasLostAgreement = $hasLostAgreement');
-    print('🔴 DEBUG LOST: FIVE_GALLON_BOTTLE exists? ${billData['FIVE_GALLON_BOTTLE'] != null}');
-    print('🔴 DEBUG LOST: FIVE_GALLON_BOTTLE is Map? ${billData['FIVE_GALLON_BOTTLE'] is Map}');
-// ========== DEBUG PRINTS END ==========
-
     if (hasLostAgreement && billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
-
-      // ========== DEBUG PRINT ==========
-      print('🟢 ENTERED LOST PROCESSING BLOCK for $billId');
-      // ================================
-
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
-      // ========== DEBUG PRINT ==========
-      print('🔴 DEBUG LOST: fiveGallonMap = $fiveGallonMap');
-      // ================================
-
       final double lostFacilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
-
-      // ========== DEBUG PRINT ==========
-      print('🔴 DEBUG LOST: lostFacilityQty = $lostFacilityQty');
-      // ================================
-
       if (lostFacilityQty > 0) {
-        // ========== DEBUG PRINT ==========
-        print('🟢 ENTERED lostFacilityQty > 0 BLOCK');
-        // ================================
-
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
 
         String facilityMode = 'CASH';
@@ -3518,26 +3492,12 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         final facilityKey = '$lostFacilityItemName-$facilityMode-20';
         print('   LOST Facility Key: $facilityKey, qty=$lostFacilityQty, price=$facilityPrice');
 
-        // ========== DEBUG PRINT ==========
-        print('🔴 DEBUG LOST: facilityTaxable = $facilityTaxable');
-        print('🔴 DEBUG LOST: facilityNet = $facilityNet');
-        print('🔴 DEBUG LOST: About to add to groupedData...');
-        // ================================
-
         if (groupedData.containsKey(facilityKey)) {
-          // ========== DEBUG PRINT ==========
-          print('🟡 ADDING TO EXISTING KEY: $facilityKey');
-          // ================================
-
           groupedData[facilityKey]!['qty'] += lostFacilityQty;
           groupedData[facilityKey]!['taxable'] += facilityTaxable;
           groupedData[facilityKey]!['vat'] += facilityVat;
           groupedData[facilityKey]!['net'] += facilityNet;
         } else {
-          // ========== DEBUG PRINT ==========
-          print('🟡 CREATING NEW KEY: $facilityKey');
-          // ================================
-
           groupedData[facilityKey] = {
             'item': lostFacilityItemName,
             'mode': facilityMode,
@@ -3548,28 +3508,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             'net': facilityNet,
           };
         }
-
-        // ========== DEBUG PRINT ==========
-        print('🟢 ADDED TO groupedData: ${groupedData[facilityKey]}');
-        print('🟢 Total groupedData entries now: ${groupedData.length}');
-        // ================================
-      } else {
-        // ========== DEBUG PRINT ==========
-        print('🔴 SKIPPED: lostFacilityQty is NOT > 0 (value = $lostFacilityQty)');
-        // ================================
       }
 
       final double lostDepositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
-
-      // ========== DEBUG PRINT ==========
-      print('🔴 DEBUG LOST: lostDepositQty = $lostDepositQty');
-      // ================================
-
       if (lostDepositQty > 0) {
-        // ========== DEBUG PRINT ==========
-        print('🟢 ENTERED lostDepositQty > 0 BLOCK');
-        // ================================
-
         const lostDepositItemName = 'FIVE_GALLON_BOTTLE (DEPOSIT) - LOST';
 
         String depositMode = 'CASH';
@@ -3590,17 +3532,9 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             'net': 0,
           };
         }
-
-        // ========== DEBUG PRINT ==========
-        print('🟢 ADDED DEPOSIT TO groupedData: ${groupedData[depositKey]}');
-        // ================================
       }
-    } else {
-      // ========== DEBUG PRINT ==========
-      print('🔴 SKIPPED LOST PROCESSING BLOCK for $billId');
-      print('   Reason: hasLostAgreement=$hasLostAgreement, FIVE_GALLON_BOTTLE exists=${billData['FIVE_GALLON_BOTTLE'] != null}');
-      // ================================
     }
+
 
     if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
@@ -3646,10 +3580,139 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     }
 
   });
+  todayLostMap.forEach((docId, lostData) {
+    print('\n🔍 Processing LOST Doc: $docId');
+    final String callType = lostData['CALL_TYPE'] ?? '';
+    print('   CALL_TYPE: $callType');
+
+    if (callType == 'LostAgreement') {
+      print('   → Processing LostAgreement (Normal Lost)');
+      if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
+          lostData['LOST_PRODUCTS_GIVEN'] is Map) {
+
+        final lostProductsGiven = lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
+        print('   Found LOST_PRODUCTS_GIVEN: ${lostProductsGiven.keys.length} items');
+
+        lostProductsGiven.forEach((productKey, productData) {
+          if (productData is Map) {
+            final String productId = productData['PRODUCT_ID'] ?? '';
+            final String productName = productData['PRODUCT_NAME'] ?? '';
+            final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
+            final double price = (productData['PRICE'] ?? 0).toDouble();
+
+            print('   Product: $productName, qty=$quantity, price=$price');
+
+            if (quantity > 0) {
+              String itemName;
+              double finalPrice;
+
+              if (productKey == 'FIVE_GALLON') {
+                itemName = 'FIVE_GALLON_BOTTLE (LOST)';
+                finalPrice = 20;
+                print('   → FIVE_GALLON detected, using hardcoded price: ₹20');
+              } else {
+                itemName = '$productName - LOST';
+                finalPrice = price;
+              }
+
+              const mode = 'CASH';
+              final double totalAmount = quantity * finalPrice;
+              final double taxable = totalAmount;
+              final double vat = 0;
+              final double net = taxable;
+
+              final key = '$itemName-$mode-$finalPrice';
+              print('   → Key: $key, Amount: ₹$totalAmount');
+
+              if (groupedData.containsKey(key)) {
+                groupedData[key]!['qty'] += quantity;
+                groupedData[key]!['taxable'] += taxable;
+                groupedData[key]!['vat'] += vat;
+                groupedData[key]!['net'] += net;
+                print('   ✅ Added to existing group');
+              } else {
+                groupedData[key] = {
+                  'item': itemName,
+                  'mode': mode,
+                  'qty': quantity,
+                  'price': finalPrice,
+                  'taxable': taxable,
+                  'vat': vat,
+                  'net': net,
+                };
+                print('   ✅ Created new group');
+              }
+            }
+          }
+        });
+      } else {
+        print('   ⚠️ No LOST_PRODUCTS_GIVEN found');
+      }
+    }
+
+    else if (callType == 'LostAdjustment') {
+      print('   → Processing LostAdjustment (Adjusted Lost)');
+
+      if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
+          lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
+
+        final lostProductsNotGiven = lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
+        print('   Found LOST_PRODUCTS_NOT_GIVEN: ${lostProductsNotGiven.keys.length} items');
+
+        lostProductsNotGiven.forEach((productKey, productData) {
+          if (productData is Map) {
+            final String productName = productData['PRODUCT_NAME'] ?? '';
+            final double notGivenQty = (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+            final double price = (productData['PRICE'] ?? 0).toDouble();
+
+            print('   Product: $productName, NOT_GIVEN_QTY=$notGivenQty, price=$price');
+
+            if (notGivenQty > 0) {
+              final String itemName = '$productName - LOST (Adjusted)';
+              const mode = 'CASH';
+
+              final double totalAmount = notGivenQty * price;
+              final double taxable = totalAmount;
+              final double vat = 0;
+              final double net = taxable;
+
+              final key = '$itemName-$mode-$price';
+              print('   → Key: $key, Amount: ₹$totalAmount');
+
+              if (groupedData.containsKey(key)) {
+                groupedData[key]!['qty'] += notGivenQty;
+                groupedData[key]!['taxable'] += taxable;
+                groupedData[key]!['vat'] += vat;
+                groupedData[key]!['net'] += net;
+                print('   ✅ Added to existing group');
+              } else {
+                groupedData[key] = {
+                  'item': itemName,
+                  'mode': mode,
+                  'qty': notGivenQty,
+                  'price': price,
+                  'taxable': taxable,
+                  'vat': vat,
+                  'net': net,
+                };
+                print('   ✅ Created new group');
+              }
+            } else {
+              print('   ⚠️ Skipped - NOT_GIVEN_QUANTITY is 0');
+            }
+          }
+        });
+      } else {
+        print('   ⚠️ No LOST_PRODUCTS_NOT_GIVEN found');
+      }
+    }
+  });
   print('\n📈 Final grouped data: ${groupedData.length} entries');
   groupedData.forEach((key, value) {
     print('   $key: ${value['qty']} qty, mode=${value['mode']}, taxable=${value['taxable']}, vat=${value['vat']}, net=${value['net']}');
   });
+
+
 
   if (groupedData.isEmpty) {
     return const Center(
