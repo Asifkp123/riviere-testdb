@@ -5872,7 +5872,7 @@ print("Adding stock transfer for staff type: $staffType");
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("28+Cooler") && quantity > 0) {
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
