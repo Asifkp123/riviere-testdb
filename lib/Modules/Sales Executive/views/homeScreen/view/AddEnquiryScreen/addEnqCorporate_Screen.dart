@@ -1927,6 +1927,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 customerId = "CT$newCode";
                                               }
                                               value3.clearCouponQRVariables();
+
                                               callNext(
                                                   SalesDetailsScreen_AddEnquirySE(
                                                     docId: key,

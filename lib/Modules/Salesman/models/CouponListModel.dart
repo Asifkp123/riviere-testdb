@@ -19,7 +19,7 @@ class CouponPurchaseModel {
       id: docId,                                 // <-- assigning doc.id
       couponId: json['COUPON_ID'] ?? '',
       couponName: json['NAME'] ?? '',
-      price: (json['PRICE'] ?? 0).toDouble(),
+      price: (json['COUPON_PRICE'] ?? 0).toDouble(),
         leafCount: (json['LEAF_COUNT'] ?? 0).toInt(),
     );
   }
@@ -28,7 +28,7 @@ class CouponPurchaseModel {
     return {
       'COUPON_ID': couponId,
       'NAME': couponName,
-      'PRICE': price,
+      'COUPON_PRICE': price,
     };
   }
 }

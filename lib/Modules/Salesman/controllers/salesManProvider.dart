@@ -12761,11 +12761,16 @@ print("11111");
 
 
   List<CouponPurchaseModel> couponPurchaseList = [];
-  Future<void> getCustomerCoupons(String customerId) async {
+  Future<void> getCustomerCoupons(String region) async {
+    print(region);
+    print("region12121");
     try {
       final snapshot = await FirebaseFirestore.instance
-          .collection('COUPON_PURCHASE_DETAILS')
-          .where('CUSTOMER_ID', isEqualTo: customerId)
+          // .collection('COUPON_PURCHASE_DETAILS')
+          // .where('CUSTOMER_ID', isEqualTo: customerId)
+      ///asif commented for meeeting chagnge januvary 1 2026
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
           .get();
 
       couponPurchaseList = snapshot.docs.map((doc) {
@@ -12780,8 +12785,20 @@ print("11111");
 
 
   List<CouponPurchaseModel> allCouponsList = [];
+  bool _isLoadingAllCoupons = false;
 
   Future<void> getAllCoupons() async {
+    // Prevent multiple simultaneous calls
+    if (_isLoadingAllCoupons) {
+      return;
+    }
+    
+    // If list is already populated, skip fetching
+    if (allCouponsList.isNotEmpty) {
+      return;
+    }
+
+    _isLoadingAllCoupons = true;
     final prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
     try {
@@ -12803,8 +12820,11 @@ print("11111");
 
 
       print("Coupons Loaded: ${allCouponsList.length}");
+      notifyListeners();
     } catch (e) {
       print("Error fetching coupons: $e");
+    } finally {
+      _isLoadingAllCoupons = false;
     }
   }
   double _parsePrice(dynamic value) {
