@@ -979,11 +979,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
+                                                  text: '${item.productName}(${item.quantityController})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${item.price * item.quantity} AED',
+                                                  text: '${item.price * item.quantityController} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1112,10 +1112,10 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                           // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
                                           double displayPrice = 0.0;
                                           if (summary.agreementType == "LOST") {
-                                            displayPrice = item.plans == "Facility" ? item.price * item.quantity : 0.0;
+                                            displayPrice = item.plans == "Facility" ? item.price * item.quantityController : 0.0;
                                           } else {
                                             // For non-LOST: Show price for Sale plan or tissue
-                                            displayPrice = (item.plans == "Sale" || isTissue) ? item.price * item.quantity : 0.0;
+                                            displayPrice = (item.plans == "Sale" || isTissue) ? item.price * item.quantityController : 0.0;
                                           }
                                           
                                           return Padding(
@@ -1124,7 +1124,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
+                                                  text: '${item.productName}(${item.quantityController})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
@@ -1173,11 +1173,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
+                                                  text: '${item.productName}(${item.quantityController})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${item.price * item.quantity} AED',
+                                                  text: '${item.price * item.quantityController} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1368,7 +1368,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                         // 2. Accessories with Deposit plan
                                         double accessoriesDepositAmount = summary.products.values
                                             .where((item) => item.plans == "Deposit")
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantityController));
 
                                         // Total deposit amount (excluded from VAT)
                                         double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
@@ -1387,13 +1387,13 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                         // Include all Pet Bottles
                                         double petBottlesAmount = summary.products.values
                                             .where((e) => e.productCategory == "Pet Bottles")
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantityController));
 
                                         // Include Accessories with Sale plan OR Tissue (case-insensitive check)
                                         double accessoriesSaleAmount = summary.products.values
                                             .where((e) => e.productCategory == "Accessories" && 
                                                 (e.plans == "Sale" || e.productName.toLowerCase().contains("tissue")))
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantityController));
 
                                         // Include Others category products (includes tissue)
                                         double othersAmount = summary.products.values
@@ -1401,7 +1401,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                 (e.productCategory != "Accessories" && 
                                                  e.productCategory != "Pet Bottles" &&
                                                  e.productName.toLowerCase().contains("tissue")))
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantityController));
 
                                         // ========== COUPON PRICE CALCULATION - ADDED ==========
                                         // Calculate total coupon price from couponDataList

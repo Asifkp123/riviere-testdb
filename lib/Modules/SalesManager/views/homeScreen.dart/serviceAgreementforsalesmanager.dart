@@ -118,13 +118,13 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text_Widget(
-                                                text: '${productItem.productName}(${productItem.quantity})',
+                                                text: '${productItem.productName}(${productItem.quantityController})',
                                                 fontSize: font12h,
                                                 fontweight: wt400,
                                                 color: Colors.black
                                             ),
                                             Text_Widget(
-                                                text: '${productItem.price*productItem.quantity} AED',
+                                                text: '${productItem.price*productItem.quantityController} AED',
                                                 fontSize: font12h,
                                                 fontweight: wt400,
                                                 color: Colors.black
@@ -148,13 +148,13 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text_Widget(
-                                              text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+                                              text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantityController})',
                                               fontSize: font12h,
                                               fontweight: wt400,
                                               color: Colors.black
                                           ),
                                           Text_Widget(
-                                              text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
+                                              text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantityController:0} AED',
                                               fontSize: font12h,
                                               fontweight: wt400,
                                               color: Colors.black

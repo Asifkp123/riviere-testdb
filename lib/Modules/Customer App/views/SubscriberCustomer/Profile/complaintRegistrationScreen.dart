@@ -18,6 +18,7 @@ import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
 import '../PreviousComplaints/PreviousComplaintPage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RegisterComplaintScreen extends StatefulWidget {
   final CustomerDetailsModel customerData;
@@ -263,36 +264,46 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                 ),
               ),
               sizedBoxHT10,
-              InkWell(
-                onTap: () {
-                  callNext(PreviousComplaintPage(), context);
-                },
-                child: Container(
-                  height: height / 16,
-                  width: width / 2.2,
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: whiteFFFF),
-                    boxShadow: [
-                      BoxShadow(
-                        color: whiteEBEB,
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 1),
+              Consumer<CustomerProvider>(
+                builder: (context1,custPro,_) {
+                  return InkWell(
+                    onTap: () async {
+                      if(custPro.isLoadingComplaints){
+                        return;
+                      }
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      String? custId = prefs.getString("customerId");
+                      custPro.fetchCustomerComplaints(custId!);
+                      callNext(PreviousCustomerComplaintPage(), context);
+                    },
+                    child: Container(
+                      height: height / 16,
+                      width: width / 2.2,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: whiteFFFF),
+                        boxShadow: [
+                          BoxShadow(
+                            color: whiteEBEB,
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text_Widget(
-                      text: "Previous Complaints",
-                      fontSize: 12,
-                      fontweight: FontWeight.w600,
-                      color: blue3F9D,
-                      textAlign: TextAlign.center,
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Previous Complaints",
+                          fontSize: 12,
+                          fontweight: FontWeight.w600,
+                          color: blue3F9D,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }
               ),
               sizedBoxHT10,
               Container(

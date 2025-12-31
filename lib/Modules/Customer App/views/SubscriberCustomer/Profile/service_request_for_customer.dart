@@ -81,6 +81,9 @@ class ServiceRequestForCustomer extends StatelessWidget {
                   builder: (context23,custPro,child) {
                             return InkWell(
                               onTap: () async {
+                                if(custPro.isServiceRequestLoading){
+                                  return;
+                                }
                                 SharedPreferences prefs = await SharedPreferences.getInstance();
                                 String? custId = prefs.getString("customerId");
                                 custPro.fetchServiceRequestsByCustomer(custId!);

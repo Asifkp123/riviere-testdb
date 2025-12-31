@@ -1083,6 +1083,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreenForSubscriberApp extends StatelessWidget {
   String customerId;
+  String customerName;
+  String registerType;
   final SubscriberProvider subValue = SubscriberProvider();
 
   List<String> imageForGrid = [
@@ -1142,7 +1144,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
     SmallBottleScreen(),
   ];
 
-  HomeScreenForSubscriberApp({super.key,required this.customerId});
+  HomeScreenForSubscriberApp({super.key,required this.customerId,required this.registerType,required this.customerName});
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
@@ -1285,7 +1287,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
 
                 // SizedBox(height: height/44.78,),
                 // hai asif Container
-                if(customerId.isNotEmpty)Stack(
+                if(customerId.isNotEmpty && registerType =='FALSE')Stack(
                   children: [
                     Container(
                       padding: EdgeInsets.only(top: 20),
@@ -1302,7 +1304,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Hi Asif Saheer KP,",
+                              text: "$customerName,",
                               fontSize: 22,
                               fontweight: wt600,
                               color: Color(0xffEBA500).withOpacity(1),
@@ -1347,231 +1349,236 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         //First Container
-                        subValue.numberForSub != 0
-                            ? Expanded(
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 340,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(25),
-                                    image: DecorationImage(
-                                      image: AssetImage(
-                                          "assets/countContainer.png"),
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(25),
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Colors.transparent,
-                                          Colors.black.withOpacity(0.4),
-                                        ],
-                                      ),
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        Positioned(
-                                          top: 134,
-                                          left: 0,
-                                          right: 0,
-                                          child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            child: Opacity(
-                                              opacity: 0.3,
-                                              child: SizedBox(
-                                                width: double.infinity,
-                                                height: 130,
-                                                child: Image.asset(
-                                                  "assets/gif/homeWatterFlow.gif",
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Content Layer
-                                        Positioned.fill(
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment
-                                                .center, // Vertically center the column
-                                            crossAxisAlignment: CrossAxisAlignment
-                                                .center, // Horizontally center the column
-                                            children: [
-                                              // Top Arabic Text
-                                              Text(
-                                                'ريفيير',
-                                                textAlign: TextAlign.center,
-                                                style: GoogleFonts.inter(
-                                                  color: Colors.white,
-                                                  fontSize: width / 29.56,
-                                                  fontWeight: FontWeight.w900,
-                                                  height: 1.1,
-                                                ),
-                                              ),
-                                              sizedBoxHT10,
-
-                                              // Middle Text
-                                              Text(
-                                                'bottles left in\nyour plan!',
-                                                textAlign: TextAlign.center,
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.white,
-                                                  fontSize: 24,
-                                                  fontWeight: FontWeight.w900,
-                                                ),
-                                              ),
-                                              sizedBoxHT10,
-                                              Text(
-                                                subValue.numberForSub
-                                                    .toString(),
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.white,
-                                                  fontSize: 90,
-                                                  fontWeight: FontWeight.w900,
-                                                ),
-                                              ),
-
-                                              // Button
-                                              ElevatedButton(
-                                                onPressed: () {
-                                                  callNext(CouponPageSubscriberApp(),
-                                                      context);
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      Color(0xffFEE700)
-                                                          .withOpacity(1),
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: width * 0.10,
-                                                    vertical: width * 0.02,
-                                                  ),
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            width * 0.05),
-                                                  ),
-                                                ),
-                                                child: Text(
-                                                  'Refill Coupon',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 12,
-                                                    color: Colors.black,
-                                                    fontWeight: wt700,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : //Second Container
-                            Expanded(
-                                child: Container(
-                                  height: 340,
-                                  padding: EdgeInsets.symmetric(vertical: 12),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(33),
-                                      color: Colors.white,
-                                      border: Border.all(
-                                          color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.10),
-                                          width: 1)),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Column(
-                                        children: [
-                                          sizedBoxHT10,
-                                          Image.asset(
-                                            "assets/icons/rivieraIcon.png",
-                                            scale: 4,
-                                          ),
-                                          sizedBoxHT10,
-                                          Image.asset(
-                                            "assets/gif/couponEnd.gif",
-                                            height: 100,
-                                            width: 100,
-                                            fit: BoxFit.contain,
-                                          ),
-                                          // Timer Text
-                                          Text(
-                                            "Coupon Expired",
-                                            style: TextStyle(
-                                              color: Colors.red,
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          sizedBoxHT10,
-                                          Text(
-                                            "Your current coupons have expired.\nTap the 'Refill Coupon' button to add \na new one.",
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      sizedBoxHT25,
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          CouponPageSubscriberApp();
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Color(0xff2C3F9D).withOpacity(1),
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: width * 0.10,
-                                            vertical: width * 0.02,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                width * 0.05),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Refill Coupon',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 11,
-                                            color: Colors.white,
-                                            fontWeight: wt700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-                        SizedBox(
-                          width: 7,
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                             SizedBox(width: width / 34.56),
+                        // subValue.numberForSub != 0
+                        //     ? Expanded(
+                        //         child: Container(
+                        //           width: double.infinity,
+                        //           height: 340,
+                        //           decoration: BoxDecoration(
+                        //             borderRadius: BorderRadius.circular(25),
+                        //             image: DecorationImage(
+                        //               image: AssetImage(
+                        //                   "assets/countContainer.png"),
+                        //               fit: BoxFit.cover,
+                        //             ),
+                        //           ),
+                        //           child: Container(
+                        //             decoration: BoxDecoration(
+                        //               borderRadius: BorderRadius.circular(25),
+                        //               gradient: LinearGradient(
+                        //                 begin: Alignment.topCenter,
+                        //                 end: Alignment.bottomCenter,
+                        //                 colors: [
+                        //                   Colors.transparent,
+                        //                   Colors.black.withOpacity(0.4),
+                        //                 ],
+                        //               ),
+                        //             ),
+                        //             child: Stack(
+                        //               children: [
+                        //                 Positioned(
+                        //                   top: 134,
+                        //                   left: 0,
+                        //                   right: 0,
+                        //                   child: ClipRRect(
+                        //                     borderRadius:
+                        //                         BorderRadius.circular(10),
+                        //                     child: Opacity(
+                        //                       opacity: 0.3,
+                        //                       child: SizedBox(
+                        //                         width: double.infinity,
+                        //                         height: 130,
+                        //                         child: Image.asset(
+                        //                           "assets/gif/homeWatterFlow.gif",
+                        //                           fit: BoxFit.cover,
+                        //                         ),
+                        //                       ),
+                        //                     ),
+                        //                   ),
+                        //                 ),
+                        //
+                        //                 // Content Layer
+                        //                 Positioned.fill(
+                        //                   child: Column(
+                        //                     mainAxisAlignment: MainAxisAlignment
+                        //                         .center, // Vertically center the column
+                        //                     crossAxisAlignment: CrossAxisAlignment
+                        //                         .center, // Horizontally center the column
+                        //                     children: [
+                        //                       // Top Arabic Text
+                        //                       Text(
+                        //                         'ريفيير',
+                        //                         textAlign: TextAlign.center,
+                        //                         style: GoogleFonts.inter(
+                        //                           color: Colors.white,
+                        //                           fontSize: width / 29.56,
+                        //                           fontWeight: FontWeight.w900,
+                        //                           height: 1.1,
+                        //                         ),
+                        //                       ),
+                        //                       sizedBoxHT10,
+                        //
+                        //                       // Middle Text
+                        //                       Text(
+                        //                         'bottles left in\nyour plan!',
+                        //                         textAlign: TextAlign.center,
+                        //                         style: GoogleFonts.poppins(
+                        //                           color: Colors.white,
+                        //                           fontSize: 24,
+                        //                           fontWeight: FontWeight.w900,
+                        //                         ),
+                        //                       ),
+                        //                       sizedBoxHT10,
+                        //                       Text(
+                        //                         subValue.numberForSub
+                        //                             .toString(),
+                        //                         style: GoogleFonts.poppins(
+                        //                           color: Colors.white,
+                        //                           fontSize: 90,
+                        //                           fontWeight: FontWeight.w900,
+                        //                         ),
+                        //                       ),
+                        //
+                        //                       // Button
+                        //                       ElevatedButton(
+                        //                         onPressed: () {
+                        //                           callNext(CouponPageSubscriberApp(),
+                        //                               context);
+                        //                         },
+                        //                         style: ElevatedButton.styleFrom(
+                        //                           backgroundColor:
+                        //                               Color(0xffFEE700)
+                        //                                   .withOpacity(1),
+                        //                           padding: EdgeInsets.symmetric(
+                        //                             horizontal: width * 0.10,
+                        //                             vertical: width * 0.02,
+                        //                           ),
+                        //                           shape: RoundedRectangleBorder(
+                        //                             borderRadius:
+                        //                                 BorderRadius.circular(
+                        //                                     width * 0.05),
+                        //                           ),
+                        //                         ),
+                        //                         child: Text(
+                        //                           'Refill Coupon',
+                        //                           style: GoogleFonts.poppins(
+                        //                             fontSize: 12,
+                        //                             color: Colors.black,
+                        //                             fontWeight: wt700,
+                        //                           ),
+                        //                         ),
+                        //                       ),
+                        //                     ],
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       )
+                        //     : //Second Container
+                        //     Expanded(
+                        //         child: Container(
+                        //           height: 340,
+                        //           padding: EdgeInsets.symmetric(vertical: 12),
+                        //           decoration: BoxDecoration(
+                        //               borderRadius: BorderRadius.circular(33),
+                        //               color: Colors.white,
+                        //               border: Border.all(
+                        //                   color: CupertinoColors.inactiveGray
+                        //                       .withOpacity(0.10),
+                        //                   width: 1)),
+                        //           child: Column(
+                        //             crossAxisAlignment:
+                        //                 CrossAxisAlignment.center,
+                        //             children: [
+                        //               Column(
+                        //                 children: [
+                        //                   sizedBoxHT10,
+                        //                   Image.asset(
+                        //                     "assets/icons/rivieraIcon.png",
+                        //                     scale: 4,
+                        //                   ),
+                        //                   sizedBoxHT10,
+                        //                   Image.asset(
+                        //                     "assets/gif/couponEnd.gif",
+                        //                     height: 100,
+                        //                     width: 100,
+                        //                     fit: BoxFit.contain,
+                        //                   ),
+                        //                   // Timer Text
+                        //                   Text(
+                        //                     "Coupon Expired",
+                        //                     style: TextStyle(
+                        //                       color: Colors.red,
+                        //                       fontSize: 18,
+                        //                       fontWeight: FontWeight.bold,
+                        //                     ),
+                        //                   ),
+                        //                   sizedBoxHT10,
+                        //                   Text(
+                        //                     "Your current coupons have expired.\nTap the 'Refill Coupon' button to add \na new one.",
+                        //                     textAlign: TextAlign.center,
+                        //                     style: TextStyle(
+                        //                       color: Colors.black,
+                        //                       fontSize: 12,
+                        //                     ),
+                        //                   ),
+                        //                 ],
+                        //               ),
+                        //               sizedBoxHT25,
+                        //               ElevatedButton(
+                        //                 onPressed: () {
+                        //                   CouponPageSubscriberApp();
+                        //                 },
+                        //                 style: ElevatedButton.styleFrom(
+                        //                   backgroundColor:
+                        //                       Color(0xff2C3F9D).withOpacity(1),
+                        //                   padding: EdgeInsets.symmetric(
+                        //                     horizontal: width * 0.10,
+                        //                     vertical: width * 0.02,
+                        //                   ),
+                        //                   shape: RoundedRectangleBorder(
+                        //                     borderRadius: BorderRadius.circular(
+                        //                         width * 0.05),
+                        //                   ),
+                        //                 ),
+                        //                 child: Text(
+                        //                   'Refill Coupon',
+                        //                   style: GoogleFonts.poppins(
+                        //                     fontSize: 11,
+                        //                     color: Colors.white,
+                        //                     fontWeight: wt700,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ),
+                        //       ),
+                        //
+                        // SizedBox(
+                        //   width: 7,
+                        // ),
+                        // Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   mainAxisAlignment: MainAxisAlignment.start,
+                        //   children: [
+                             // SizedBox(width: width / 34.56),
                             Consumer<CustomerProvider>(
                                 builder: (context,custPro,_) {
                                 return dynamicContainerSubApp(
                                   imagePath: "assets/Coupons For Grid.png",
                                   text: 'Coupons',
-                                  height: 164,
-                                  width: width / 2.90,
-                                  scale: 3.20,
-                                  onTap: () {
+                                  // height: 164,
+                                  height: 135,
+                                  width: width / 2.30,
+                                  // width: width / 2.90,
+                                  scale: 4.2,
+                                  // scale: 3.20,
+                                  onTap: () async {
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    String? region = prefs.getString("region");
                                     if(custPro.couponListLoader){
                                       return;
                                     }
@@ -1582,28 +1589,53 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                 );
                               }
                             ),
-                            sizedBoxHT17,
-                            Consumer<CustomerProvider>(
-                                builder: (context,custPro,_) {
-                                return dynamicContainerSubApp(
-                                  imagePath: "assets/galonBottle For Grid.png",
-                                  text: 'Five Gallon Bottle',
-                                  height: 164,
-                                  width: width / 2.90,
-                                  scale: 4.60,
-                                  onTap: () {
-                                    if(custPro.productFiveGallonLoader){
-                                      return;
-                                    }
-                                    custPro.fetchFiveGallon("Al Barsha");
-                                    callNext(FiveGallonBottlePageGuestApp(), context);
-                                    // callNext(FiveGallonBottlePageSubApp(), context);
-                                  },
-                                );
-                              }
-                            ),
-                          ],
-                        )
+                        //     sizedBoxHT17,
+                        //     Consumer<CustomerProvider>(
+                        //         builder: (context,custPro,_) {
+                        //         return dynamicContainerSubApp(
+                        //           imagePath: "assets/galonBottle For Grid.png",
+                        //           text: 'Five Gallon Bottle',
+                        //           height: 164,
+                        //           width: width / 2.90,
+                        //           scale: 4.60,
+                        //           onTap: () {
+                        //             if(custPro.productFiveGallonLoader){
+                        //               return;
+                        //             }
+                        //             custPro.fetchFiveGallon("Al Barsha");
+                        //             callNext(FiveGallonBottlePageGuestApp(), context);
+                        //             // callNext(FiveGallonBottlePageSubApp(), context);
+                        //           },
+                        //         );
+                        //       }
+                        //     ),
+                        //   ],
+                        // )
+                        Spacer(),
+                        Consumer<CustomerProvider>(
+                            builder: (context,custPro,_) {
+                              return dynamicContainerSubApp(
+                                imagePath: "assets/galonBottle For Grid.png",
+                                text: 'Five Gallon Bottle',
+                                height: 135,
+                                // height: 164,
+                                width: width / 2.30,
+                                // width: width / 2.90,
+                                scale: 4.8,
+                                // scale: 4.60,
+                                onTap: () async {
+                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                  String? region = prefs.getString("region");
+                                  if(custPro.productFiveGallonLoader){
+                                    return;
+                                  }
+                                  custPro.fetchFiveGallon(region!);
+                                  callNext(FiveGallonBottlePageGuestApp(), context);
+                                  // callNext(FiveGallonBottlePageSubApp(), context);
+                                },
+                              );
+                            }
+                        ),
                       ],
                     ),
                     sizedBoxHT10,
@@ -1617,12 +1649,14 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               height: 135,
                               width: width / 2.30,
                               scale: 4.30,
-                              onTap: () {
+                              onTap: () async {
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                String? region = prefs.getString("region");
                                 // callNext(AccessoriesPageSubApp(), context);
                                 if(custPro.productAccessoriesLoader){
                                   return;
                                 }
-                                custPro.fetchAccessories("Al Barsha");
+                                custPro.fetchAccessories(region!);
                                 callNext(AccessoriesPage(), context);
                               },
                             );
@@ -1637,11 +1671,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               height: 135,
                               width: width / 2.30,
                               scale: 4.30,
-                              onTap: () {
+                              onTap: () async {
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                String? region = prefs.getString("region");
                                 if(custPro.productPetBottlesLoader){
                                   return;
                                 }
-                                custPro.fetchPetBottles("Al Barsha");
+                                custPro.fetchPetBottles(region!);
                                 callNext(SmallBottleScreen(), context);
                                 // callNext(SmallBottleScreenSubscribedCA(), context);
                               },
@@ -1969,10 +2005,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 ),
 
                 //Phone Order Devaider
-                if(customerId.isNotEmpty)SizedBox(
+                if(customerId.isNotEmpty && registerType == 'FALSE')SizedBox(
                   height: height / 23.87,
                 ),
-                if(customerId.isNotEmpty) Center(
+                if(customerId.isNotEmpty && registerType == 'FALSE') Center(
                   child: SizedBox(
                     width: width / 1.11,
                     child: Row(
@@ -2003,10 +2039,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 ),
 
                 //PhoneOrder Container
-                if(customerId.isNotEmpty) SizedBox(
+                if(customerId.isNotEmpty && registerType == 'FALSE') SizedBox(
                   height: height / 58.87,
                 ),
-                if(customerId.isNotEmpty) PhoneOrderContainerSubApp(),
+                if(customerId.isNotEmpty && registerType == 'FALSE') PhoneOrderContainerSubApp(),
 
                 //why us Devaider
                 SizedBox(

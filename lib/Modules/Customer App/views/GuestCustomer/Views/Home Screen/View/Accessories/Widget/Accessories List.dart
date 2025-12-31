@@ -39,8 +39,10 @@ Widget AccessoriesListWidget(BuildContext context) {
           var accessory = custPro.productAccessoriesList[index];
           return StatefulBuilder(builder: (context, setState) {
             return InkWell(
-              onTap: (){
-                custPro.fetchSimilarAccessories("Al Barsha", accessory.productId);
+              onTap: () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String? region = prefs.getString("region");
+                custPro.fetchSimilarAccessories(region!, accessory.productId);
                 callNext(BestOfferScreenForAccessories(accessoryData: accessory,), context);
               },
               child: Container(
@@ -218,13 +220,28 @@ Widget AccessoriesListWidget(BuildContext context) {
                                         // callNext(PaymentpageGuestApp(), context);
                                         SharedPreferences prefs = await SharedPreferences.getInstance();
                                         String? custId =  prefs.getString("customerId");
+                                        String? registerType =  prefs.getString("registerType");
 
                                         if (custId == null || custId.isEmpty) {
                                           custPro.getAllRegions();
                                           callNext(RegistrationscreenForCA(), context);
                                         }
                                         else{
-                                          callNext(PaymentPageSubApp(), context);
+                                          if (registerType == "TRUE") {
+                                            custPro.addEnquiry(
+                                              context,
+                                              fromWhere: 'products',
+                                              productName: accessory.productName,
+                                              offerPrice: double.parse(
+                                                  accessory.offerPrice.toString()),
+                                              productCategory: accessory.productCategory,
+                                              productId: accessory.productId,
+                                              productPrice: double.parse(accessory.price.toString()),
+                                            );
+                                          } else {
+                                            callNext(
+                                                const PaymentpageGuestApp(), context);
+                                          }
                                         }
                                       },
                                       style: OutlinedButton.styleFrom(

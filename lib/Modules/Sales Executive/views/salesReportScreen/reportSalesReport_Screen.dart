@@ -880,11 +880,11 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text_Widget(
-                                              text: '${items.productName}(${items.quantity})',
+                                              text: '${items.productName}(${items.quantityController})',
                                               fontSize: font11,
                                             ),
                                             Text_Widget(
-                                              text: '${items.price * items.quantity} AED',
+                                              text: '${items.price * items.quantityController} AED',
                                               fontSize: font13,
                                             )
                                           ],
@@ -997,19 +997,19 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         .where((e) => e.productCategory == "Accessories")
                                         .toSet()
                                         .toList()[index];
-                                    return items.quantity!=0?
+                                    return items.quantityController!=0?
                                     Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text_Widget(
-                                            text: '${items.productName}(${items.quantity})',
+                                            text: '${items.productName}(${items.quantityController})',
                                             fontSize: font11,
                                           ),
                                           Text_Widget(
                                             text: items.plans=="Facility"?'0 AED':
-                                            '${items.price * items.quantity} AED',
+                                            '${items.price * items.quantityController} AED',
                                             fontSize: font13,
                                           ),
                                         ],
