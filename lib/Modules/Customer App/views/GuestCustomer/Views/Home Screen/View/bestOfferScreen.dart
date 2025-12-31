@@ -334,9 +334,9 @@ class BestOfferScreen extends StatelessWidget {
                         Consumer<CustomerProvider>(
                             builder: (context1, custPro, _) {
                           return custPro.similarCouponLoader
-                              ? CircularProgressIndicator()
+                              ? const CircularProgressIndicator()
                               : custPro.similarProductCouponsList.isEmpty
-                                  ? Text("No Product Found")
+                                  ? const Text("No Product Found")
                                   : ListView.builder(
                                       shrinkWrap: true,
                                       physics: const BouncingScrollPhysics(),
@@ -555,7 +555,7 @@ class BestOfferScreen extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     Center(
+                                                                     const Center(
                                                                   child:
                                                                   Text(
                                                                     'Buy Now',
@@ -605,7 +605,7 @@ class BestOfferScreen extends StatelessWidget {
                       Consumer<CustomerProvider>(
                         builder: (context, subValue, child) {
                           return InkWell(
-                            onTap: () {
+                            onTap: () async {
                               // if (subValue.buttonText == "Go to Cart") {
                               //   // Navigate to CartpageSubscriber
                               //   Navigator.of(context).push(
@@ -629,8 +629,36 @@ class BestOfferScreen extends StatelessWidget {
                               //     subValue.updateButtonText("Go to Cart");
                               //   });
                               // }
-                              subValue.getAllRegions();
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? custId = prefs.getString("customerId");
+                              if (custId == null || custId.isEmpty) {
+                                subValue.getAllRegions();
                               callNext(RegistrationscreenForCA(), context);
+                              } else{
+                                await subValue.addToCart(
+                                  productId: couponData.couponId,
+                                  productName: couponData.couponName,
+                                  productImage: couponData.couponImage,
+                                  price: couponData.couponPrice,
+                                  offerPrice: couponData.couponPrice,
+                                  offerPercentage: 0,
+                                  productCategory: "coupons",
+                                );
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) {
+                                    return Center(
+                                      child: Image.asset("assets/gif/cartLoading.gif"),
+                                    );
+                                  },
+                                );
+                                // Wait for 2 seconds
+                                await Future.delayed(Duration(seconds: 3));
+
+                                // Close Dialog
+                                Navigator.of(context).pop();
+                              }
                             },
                             child: Container(
                               height: height / 14,
@@ -702,8 +730,8 @@ class BestOfferScreen extends StatelessWidget {
                                     fromWhere: 'coupons',
                                     productName: couponData.couponName,
                                     offerPrice: double.parse(
-                                        couponData.couponOfferPrice.toString()),
-                                    productCategory: '',
+                                        couponData.couponPrice.toString()),
+                                    productCategory: "coupons",
                                     productId: couponData.couponId,
                                     productPrice: double.parse(
                                         couponData.couponPrice.toString()),
@@ -714,8 +742,9 @@ class BestOfferScreen extends StatelessWidget {
                                     productPrice:couponData.couponPrice,
                                     productId: couponData.couponId,
                                     productCategory: 'coupons',
-                                    offerPrice: couponData.couponOfferPrice,
+                                    offerPrice: couponData.couponPrice,
                                     productName: couponData.couponName,
+                                    fromWhere: 'coupons',
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -1020,17 +1049,19 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                         Consumer<CustomerProvider>(
                             builder: (context1, custPro, _) {
                           return custPro.similarAccessoriesLoader
-                              ? CircularProgressIndicator()
+                              ? const CircularProgressIndicator()
                               : custPro.similarAccessoriesList.isEmpty
-                                  ? Text("No Product Found")
+                                  ? const Text("No Product Found")
                                   : ListView.builder(
                                       shrinkWrap: true,
                                       physics: const BouncingScrollPhysics(),
+
                                       itemCount:
                                           custPro.similarAccessoriesList.length,
                                       itemBuilder: (context, index) {
                                         var item = custPro
                                             .similarAccessoriesList[index];
+
                                         return Padding(
                                           padding: const EdgeInsets.all(5),
                                           child: Container(
@@ -1240,7 +1271,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     Center(
+                                                                     const Center(
                                                                   child: Text(
                                                                     'Buy Now',
                                                                     style:
@@ -1344,7 +1375,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   },
                                 );
                                 // Wait for 2 seconds
-                                await Future.delayed(Duration(seconds: 3));
+                                await Future.delayed(const Duration(seconds: 3));
 
                                 // Close Dialog
                                 Navigator.of(context).pop();
@@ -1433,6 +1464,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                     productCategory: accessoryData.productCategory,
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
+                                    fromWhere: 'products',
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -1737,9 +1769,9 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                         Consumer<CustomerProvider>(
                             builder: (context1, custPro, _) {
                           return custPro.similarPetBottlesLoader
-                              ? CircularProgressIndicator()
+                              ? const CircularProgressIndicator()
                               : custPro.similarPetBottlesList.isEmpty
-                                  ? Text("No Product Found")
+                                  ? const Text("No Product Found")
                                   : ListView.builder(
                                       shrinkWrap: true,
                                       physics: const BouncingScrollPhysics(),
@@ -1961,7 +1993,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     Center(
+                                                                     const Center(
                                                                   child: Text(
                                                                     'Buy Now',
                                                                     style:
@@ -2119,6 +2151,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                     productCategory: petBottleData.productCategory,
                                     offerPrice: petBottleData.offerPrice,
                                     productName: petBottleData.productName,
+                                    fromWhere: 'products',
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -2466,9 +2499,9 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                         Consumer<CustomerProvider>(
                             builder: (context1, custPro, _) {
                           return custPro.similarFiveGallonLoader
-                              ? CircularProgressIndicator()
+                              ? const CircularProgressIndicator()
                               : custPro.similarFiveGallonList.isEmpty
-                                  ? Text("No Product Found")
+                                  ? const Text("No Product Found")
                                   : ListView.builder(
                                       shrinkWrap: true,
                                       physics: const BouncingScrollPhysics(),
@@ -2502,7 +2535,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                                 Container(
                                                   height: height / 6.4,
                                                   width: width / 3.5,
-                                                  margin: EdgeInsets.only(
+                                                  margin: const EdgeInsets.only(
                                                       top: 5, bottom: 5),
                                                   decoration: BoxDecoration(
                                                     image: DecorationImage(
@@ -2695,7 +2728,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     Center(
+                                                                     const Center(
                                                                   child: Text(
                                                                     'Buy Now',
                                                                     style:
@@ -2776,7 +2809,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                   },
                                 );
                                 // Wait for 2 seconds
-                                await Future.delayed(Duration(seconds: 3));
+                                await Future.delayed(const Duration(seconds: 3));
 
                                 // Close Dialog
                                 Navigator.of(context).pop();
@@ -2842,6 +2875,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     productCategory: accessoryData.productCategory,
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
+                                    fromWhere: 'products',
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);

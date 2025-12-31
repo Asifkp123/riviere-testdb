@@ -34,10 +34,11 @@ import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId;
+  bool isFromTask;
   final GlobalKey<FormState> formKey;
    AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,
-     required this.loginUserType,required this.route,required this.from,required this.taskId});
+     required this.loginUserType,required this.route,required this.from,required this.taskId,required this.isFromTask});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1354,7 +1355,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       TextButton(
                                         onPressed: () {
                                           Navigator.pop(context); // Close dialog
-                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context); // Continue save
+                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,isFromTask,context); // Continue save
                                         },
                                         child:  Text("Yes",style:GoogleFonts.poppins(
                                             textStyle: TextStyle(
@@ -1366,7 +1367,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   ),
                                 );
                               } else {
-                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context);
+                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,isFromTask,context);
                               }
                             } else {
                               // Invalid form — show snackbar
@@ -1413,7 +1414,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                      }
                                      value3.isEnquiryLoaderOn();
                                      if(value3.isEnquiryLoading){
-                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,isFromTask);
                                      }
                                    }
                                    else{
@@ -1431,7 +1432,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                        }
                                        value3.isEnquiryLoaderOn();
                                        if(value3.isEnquiryLoading){
-                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,isFromTask);
                                        }
                                      } else{
                                       showSnackbar(context, "Please select customer category");
@@ -1490,7 +1491,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       }
                                       value3.clearCouponQRVariables();
                                       callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere,
-                                        loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,
+                                        loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId, isFromTask: isFromTask,
                                           customerTaxCategory: value3.customerVatType
                                       ), context);
 
@@ -1515,7 +1516,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                         value3.clearCouponQRVariables();
                                         callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone,
                                           region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId:taskId,
-                                            customerTaxCategory: value3.customerVatType
+                                            customerTaxCategory: value3.customerVatType, isFromTask: isFromTask,
                                         ), context);
                                       }else{
                                         showSnackbar(context, "Please select customer category");
@@ -1554,7 +1555,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
   }
 }
 void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExecutiveProvider value3,MainProvider mainPro,region,
-    regionId,userName,userId,userPhone,BuildContext context) {
+    regionId,userName,userId,userPhone,bool isFromTask,BuildContext context) {
   String key;
   String customerId;
 
@@ -1582,6 +1583,7 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
           key,
           'Continue',
           fromWhere,
+          isFromTask,
         );
         value3.addExistingCustomerProducts(key, customerId, context);
       }
@@ -1605,6 +1607,7 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
             key,
             'Continue',
             fromWhere,
+            isFromTask,
           );
           value3.addExistingCustomerProducts(key, customerId, context);
         }

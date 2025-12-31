@@ -94,45 +94,45 @@ class addToCartSubApp extends StatelessWidget {
                         height: 1.5,
                       ),
                     ),
-                    SizedBox(height: 30),
-                    // Add Products button
-                    Consumer<CustomerProvider>(
-                      builder: (context,custPro,_) {
-                        return Container(
-                          width: width * 0.5,
-                          height: 45,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              SharedPreferences prefs = await SharedPreferences.getInstance();
-                              String? custId =  prefs.getString("customerId");
-                              if (custId == null || custId.isEmpty) {
-                                custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
-                              }
-                              else{
-                                callNext(AccessoriesPageSubApp(), context);
-                              }
-
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue[900],
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: Text(
-                              'Add Products',
-                              style: GoogleFonts.poppins(
-                                fontSize: width / 26,
-                                fontWeight: wt500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-                    ),
+                    // SizedBox(height: 30),
+                    // // Add Products button
+                    // Consumer<CustomerProvider>(
+                    //   builder: (context,custPro,_) {
+                    //     return Container(
+                    //       width: width * 0.5,
+                    //       height: 45,
+                    //       child: ElevatedButton(
+                    //         onPressed: () async {
+                    //           SharedPreferences prefs = await SharedPreferences.getInstance();
+                    //           String? custId =  prefs.getString("customerId");
+                    //           if (custId == null || custId.isEmpty) {
+                    //             custPro.getAllRegions();
+                    //             callNext(RegistrationscreenForCA(), context);
+                    //           }
+                    //           else{
+                    //             callNext(AccessoriesPageSubApp(), context);
+                    //           }
+                    //
+                    //         },
+                    //         style: ElevatedButton.styleFrom(
+                    //           backgroundColor: Colors.blue[900],
+                    //           shape: RoundedRectangleBorder(
+                    //             borderRadius: BorderRadius.circular(22),
+                    //           ),
+                    //           elevation: 0,
+                    //         ),
+                    //         child: Text(
+                    //           'Add Products',
+                    //           style: GoogleFonts.poppins(
+                    //             fontSize: width / 26,
+                    //             fontWeight: wt500,
+                    //             color: Colors.white,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     );
+                    //   }
+                    // ),
                   ],
                 ),
               ),

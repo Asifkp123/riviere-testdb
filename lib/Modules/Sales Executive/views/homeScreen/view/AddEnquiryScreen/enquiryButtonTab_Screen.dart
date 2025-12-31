@@ -17,8 +17,9 @@ import 'addEnquiryWatchman_Screen.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,userJobRole,taskId;
+  bool isFromTask;
   EnquiryButtonTabScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.userJobRole,required this.taskId,});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.userJobRole,required this.taskId,required this.isFromTask,});
 
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
@@ -271,14 +272,14 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   Consumer<SalesExecutiveProvider>(
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
-                          ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE', route: value.selectedRoute,from:fromWhere, taskId: taskId,)
+                          ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE', route: value.selectedRoute,from:fromWhere, taskId: taskId,isFromTask: isFromTask,)
                           : value.currentIndexName == "Watchman"
                           ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
-                        route: value.selectedRoute,from:fromWhere, taskId: taskId,)
+                        route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask,)
                           : value.currentIndexName == "Corporate Customer"
-                          ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere, taskId: taskId,)
+                          ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask,)
                           : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
-                        route: value.selectedRoute,from:fromWhere, taskId: taskId,);
+                        route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask,);
                     },
                   ),
                 ],

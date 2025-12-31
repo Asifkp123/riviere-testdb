@@ -1614,7 +1614,7 @@ fetchCustomerCategory(){
     return hasChanged;
   }
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,)
+      String userPhone,String docId,String addedType,String fromWhere,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -1776,6 +1776,13 @@ if(addedType=="Continue"){
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       double currentPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      if(isFromTask){
+        enquiryMap["ADDED_DATE"]=now;
+        enquiryMap["ADDED_BY_ID"]=loginUserId!;
+        enquiryMap["ADDED_BY_NAME"]=loginUserName!;
+        enquiryMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+        enquiryMap["ADDED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
+      }
 
       if (currentPrice == regionWaterPrice) {
         enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
@@ -1995,6 +2002,9 @@ if(fromWhere == "NEW"){
 
 }
 
+    if(isFromTask ==true){
+      addOtherCallCompletedStatus(docId);
+    }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2027,7 +2037,7 @@ if(fromWhere == "NEW"){
 
 
   addEnquiryForExistingCustomer(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,)
+      String userPhone,String docId,String addedType,String fromWhere,bool isFromTask)
   async {
     HashMap<String, Object> customerMap = HashMap();
 
@@ -2192,6 +2202,9 @@ if(fromWhere == "NEW"){
 
     }
 
+    if(isFromTask ==true){
+      addOtherCallCompletedStatus(docId);
+    }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(

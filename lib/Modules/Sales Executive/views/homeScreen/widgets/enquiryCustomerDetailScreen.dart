@@ -212,7 +212,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                                   region: region,
                                                   regionId: regionId,
                                                   fromWhere: 'EDIT',
-                                                  enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId,
+                                                  enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId, isFromTask: false,
                                                 ),
                                                 context,
                                               );

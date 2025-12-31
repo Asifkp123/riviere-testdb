@@ -41,6 +41,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       route,
       from,
       taskId;
+    bool isFromTask;
   final GlobalKey<FormState> formKey;
   AddEnquiryCorporate_Screen(
       {super.key,
@@ -55,7 +56,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       required this.loginUserType,
       required this.route,
       required this.from,
-      required this.taskId});
+      required this.taskId,
+      required this.isFromTask,
+      });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1618,6 +1621,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                       userName,
                                                       userId,
                                                       userPhone,
+                                                      isFromTask,
                                                       context); // Continue save
                                                 },
                                                 child: Text("Yes",
@@ -1643,6 +1647,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             userName,
                                             userId,
                                             userPhone,
+                                            isFromTask,
                                             context);
                                       }
                                     } else {
@@ -1688,7 +1693,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   userPhone,
                                                   key,
                                                   'Save',
-                                                  fromWhere);
+                                                  fromWhere,
+                                                  isFromTask
+                                              );
                                             } else {
                                               value3
                                                   .addEnquiryForExistingCustomer(
@@ -1702,6 +1709,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 key,
                                                 'Continue',
                                                 fromWhere,
+                                                isFromTask,
                                               );
                                               value3
                                                   .addExistingCustomerProducts(
@@ -1730,7 +1738,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     userPhone,
                                                     key,
                                                     'Save',
-                                                    fromWhere);
+                                                    fromWhere,
+                                                  isFromTask,
+                                                );
                                               } else {
                                                 value3
                                                     .addEnquiryForExistingCustomer(
@@ -1744,6 +1754,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   key,
                                                   'Continue',
                                                   fromWhere,
+                                                  isFromTask,
                                                 );
                                                 value3
                                                     .addExistingCustomerProducts(
@@ -1825,7 +1836,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 userPhone,
                                                 key,
                                                 'Save',
-                                                fromWhere);
+                                                fromWhere,
+                                              isFromTask,
+                                            );
                                           }
                                         } else {
                                           showSnackbar(context,
@@ -1855,7 +1868,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   userPhone,
                                                   key,
                                                   'Save',
-                                                  fromWhere);
+                                                  fromWhere,
+                                                isFromTask,
+                                              );
                                             }
                                           } else {
                                             showSnackbar(context,
@@ -1942,6 +1957,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     customerId: customerId,
                                                     fromAddedEnquiry: '',
                                                     taskId: taskId,
+                                                    isFromTask: isFromTask,
                                                     customerTaxCategory:value3.customerVatType ,
                                                   ),
                                                   context);
@@ -1982,6 +1998,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                       customerId: customerId,
                                                       fromAddedEnquiry: '',
                                                       taskId: taskId,
+                                                      isFromTask: isFromTask,
                                                       customerTaxCategory:value3.customerVatType ,
 
                                                     ),
@@ -2034,6 +2051,7 @@ void processSave(
     userName,
     userId,
     userPhone,
+    bool isFromTask,
     BuildContext context) {
   String key;
   String customerId;
@@ -2062,6 +2080,7 @@ void processSave(
           key,
           'Continue',
           fromWhere,
+          isFromTask,
         );
         value3.addExistingCustomerProducts(key, customerId, context);
       }
@@ -2085,6 +2104,7 @@ void processSave(
             key,
             'Continue',
             fromWhere,
+            isFromTask,
           );
           value3.addExistingCustomerProducts(key, customerId, context);
         }

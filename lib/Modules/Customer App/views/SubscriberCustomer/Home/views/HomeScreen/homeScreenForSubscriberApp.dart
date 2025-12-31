@@ -1582,6 +1582,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     if(custPro.couponListLoader){
                                       return;
                                     }
+                                    custPro.fetchCartProducts();
                                     custPro.fetchCoupons();
                                     callNext(CouponPageGuestApp(),context);
                                     // callNext(CouponPageSubscriberApp(), context);
@@ -1629,6 +1630,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   if(custPro.productFiveGallonLoader){
                                     return;
                                   }
+                                  custPro.fetchCartProducts();
                                   custPro.fetchFiveGallon(region!);
                                   callNext(FiveGallonBottlePageGuestApp(), context);
                                   // callNext(FiveGallonBottlePageSubApp(), context);
@@ -1656,6 +1658,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                 if(custPro.productAccessoriesLoader){
                                   return;
                                 }
+                                custPro.fetchCartProducts();
                                 custPro.fetchAccessories(region!);
                                 callNext(AccessoriesPage(), context);
                               },
@@ -1677,6 +1680,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                 if(custPro.productPetBottlesLoader){
                                   return;
                                 }
+                                custPro.fetchCartProducts();
                                 custPro.fetchPetBottles(region!);
                                 callNext(SmallBottleScreen(), context);
                                 // callNext(SmallBottleScreenSubscribedCA(), context);
@@ -1706,6 +1710,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           itemBuilder: (context, index) {
                             return InkWell(
                               onTap: () {
+                                custPro.fetchCartProducts();
                                 callFunctionsForGrid(index,custPro,context);
                                 callNext(pages[index], context);
                               },
