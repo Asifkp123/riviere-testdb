@@ -246,9 +246,7 @@ LoginProvider(){
         "CUSTOMER_ID": customerId,
         "CUSTOMER_STATUS": "ACTIVE",
         "ADDED_DATE": Timestamp.now(), // Use Firestore's Timestamp
-        "ADDED_DATE_MILLIS": DateTime
-            .now()
-            .millisecondsSinceEpoch,
+        "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
 
         // User info
         "CUSTOMER_NAME": customerName,
@@ -268,7 +266,8 @@ LoginProvider(){
 
         // Additional info
         "REFERRAL_CODE": referralCode,
-        'LOGIN_USER_TYPE':'CUSTOMER'
+        'LOGIN_USER_TYPE':'CUSTOMER',
+        'NEW_REGISTERED':'TRUE'
 
       };
 
@@ -986,9 +985,21 @@ LoginProvider(){
           String custId = map['CUSTOMER_ID'] ?? '';
           String phone = map['CUSTOMER_PHONE'] ?? '';
           String type = map['LOGIN_USER_TYPE'] ?? '';
+          String registerType = map['NEW_REGISTERED'] ?? '';
+          String whatsAppNumber = map['WHATSAPP_NUMBER'] ?? '';
+          String region = map['REGION'] ?? '';
+          String regionId = map['REGION_ID'] ?? '';
+          String dndStatus = map['DND_STATUS'] ?? '';
+          String vacationStatus = map['VACATION_STATUS'] ?? '';
           prefs.setString('customerId', custId);
           prefs.setString('customerPhone', phoneNumber);
           prefs.setString('customerName', name);
+          prefs.setString('region', region);
+          prefs.setString('registerType', registerType);
+          prefs.setString('whatsAppNumber', whatsAppNumber);
+          prefs.setString('regionId', regionId);
+          prefs.setString('dndStatus', dndStatus);
+          prefs.setString('vacationStatus', vacationStatus);
 
           if (!kIsWeb) {
             final provider = Provider.of<AuthProviderForSE>(context, listen: false);
@@ -1002,11 +1013,12 @@ LoginProvider(){
               custPro.fetchBanners();
               custPro.fetchCoupons();
             print("asddfffdsf");
-              custPro.fetchPetBottlesAndAccessories("Al Barsha");
+              custPro.fetchPetBottlesAndAccessories(region);
+              custPro.fetchWaterPriceByRegion();
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) =>
-                    BottomNavigationBarForSubscriberCustomer(customerId: custId,),
+                    BottomNavigationBarForSubscriberCustomer(customerId: custId, registerType: registerType, customerName: name,),
                 ),
                     (route) => false,
               );

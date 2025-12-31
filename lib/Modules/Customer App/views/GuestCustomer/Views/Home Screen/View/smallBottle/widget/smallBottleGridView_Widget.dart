@@ -79,11 +79,13 @@ Widget SmallBottleViewWidget(BuildContext context) {
             var petBottle = custPro.productPetBottlesList[index];
             return StatefulBuilder(builder: (context, setState) {
               return InkWell(
-                onTap: (){
+                onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  String? region = prefs.getString("region");
                   if(custPro.similarPetBottlesLoader){
                     return;
                   }
-                  custPro.fetchSimilarPetBottles("Al Barsha", petBottle.productId);
+                  custPro.fetchSimilarPetBottles(region!, petBottle.productId);
                   callNext(BestOfferScreenForPetBottles(petBottleData: petBottle,), context);
                 },
                 child: Container(
@@ -230,12 +232,27 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                       onPressed: () async {
                                         SharedPreferences prefs = await SharedPreferences.getInstance();
                                         String? custId =  prefs.getString("customerId");
+                                        String? registerType =  prefs.getString("registerType");
                                         if (custId == null || custId.isEmpty) {
                                           custPro.getAllRegions();
                                           callNext(RegistrationscreenForCA(), context);
                                         }
                                         else{
-                                          callNext(PaymentPageSubApp(), context);
+                                          if (registerType == "TRUE") {
+                                            custPro.addEnquiry(
+                                              context,
+                                              fromWhere: 'products',
+                                              productName: petBottle.productName,
+                                              offerPrice: double.parse(
+                                                  petBottle.offerPrice.toString()),
+                                              productCategory: petBottle.productCategory,
+                                              productId: petBottle.productId,
+                                              productPrice: double.parse(petBottle.price.toString()),
+                                            );
+                                          } else {
+                                            callNext(
+                                                const PaymentpageGuestApp(), context);
+                                          }
                                         }
                                       },
                                       style: OutlinedButton.styleFrom(

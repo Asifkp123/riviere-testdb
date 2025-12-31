@@ -4311,7 +4311,7 @@ print("here reached");
               if (daysSinceLastService >= 6.0) {
                 petBottlesWithTissueList[index].isSelected = true;
                 petBottlesWithTissueList[index].plans = product.plans;
-                petBottlesWithTissueList[index].salesCount = product.quantity;
+                petBottlesWithTissueList[index].salesCount = product.quantityController;
                 petBottlesWithTissueList[index].price =
                     product.price.toDouble();
                 debugPrint(
@@ -4330,7 +4330,7 @@ print("here reached");
             if (daysSinceLastService >= 27) {
               petBottlesWithTissueList[index].isSelected = true;
               petBottlesWithTissueList[index].plans = product.plans;
-              petBottlesWithTissueList[index].salesCount = product.quantity;
+              petBottlesWithTissueList[index].salesCount = product.quantityController;
               petBottlesWithTissueList[index].price = product.price.toDouble();
             }
             break;
@@ -12984,18 +12984,20 @@ print("11111");
 
             productsMap[productId] = {
               "PRODUCT_ID": productId,
-              "PRODUCT_NAME": productName,
+              "PRODUCT_NAME": "$productName (Lost Ad)",
               "QUANTITY": qty,
+              "PRICE": product.price,
             };
           }
         });
-
+print("ifsectionnnnnnnnnnnnnnnnnnnnnnn1");
         if (inHandFiveGallonQty > 0) {
+          print("inHandFiveGallonQty...."+inHandFiveGallonQty.toString());
           String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
 
           productsMap["FIVE_GALLON_BOTTLE"] = {
             "PRODUCT_ID": fiveGallonId,
-            "PRODUCT_NAME": "Five Gallon Bottle",
+            "PRODUCT_NAME": "Five Gallon Bottle(Lost Ad)",
             "QUANTITY": inHandFiveGallonQty,
           };
         }
@@ -13009,13 +13011,15 @@ print("11111");
                   "PRODUCT_ID": item.productId,
                   "PRODUCT_NAME": item.productName,
                   "QUANTITY": item.salesCount,
+                  "PRICE":item.price,
                 };
               }
             });
-
+            print("ifsectionnnnnnnnnnnnnnnnnnnnnnn2");
             if (fiveGallonCancelQuantity > 0) {
+              String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
               productsMap["FIVE_GALLON_BOTTLE"] = {
-                "PRODUCT_ID": "FIVE_GALLON",
+                "PRODUCT_ID": fiveGallonId,
                 "PRODUCT_NAME": "Five Gallon Bottle (Cancel)",
                 "QUANTITY": fiveGallonCancelQuantity,
               };
@@ -13054,6 +13058,65 @@ print("11111");
           "TOTAL_PRICE": lostFiveGallonTotalPrice,
           "TOTAL_COUNT": lostDepositFiveGallon + lostFacilityFiveGallon,
         };
+
+
+        /// new map,,,,,,,,,,,
+        Map<String, dynamic> lostProductsGiven = {};
+        if (lostFacilityFiveGallon > 0) {
+          lostProductsGiven["FIVE_GALLON"] = {
+            "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : 'FIVE_GALLON',
+            "PRODUCT_NAME": "Five Gallon Bottle",
+            "QUANTITY": lostFacilityFiveGallon,
+            "PRICE": customerData.fiveGallonBottle.depositPrice,
+          };
+        }
+        for (var item in lostAccessoriesList.where((e) => e.salesCount > 0)) {
+          lostProductsGiven[item.productId] = {
+            "PRODUCT_ID": item.productId,
+            "PRODUCT_NAME": item.productName,
+            "QUANTITY": item.salesCount,
+            "PRICE": item.price,
+          };
+        }
+
+        Map<String, dynamic> lostProductsNotGiven = {};
+        if (inHandFiveGallonQty > 0) {
+          lostProductsNotGiven["FIVE_GALLON"] = {
+            "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : 'FIVE_GALLON',
+            "PRODUCT_NAME": "Five Gallon Bottle",
+            "QUANTITY": inHandFiveGallonQty,
+            "FACILITY_QUANTITY": lostFacilityFiveGallon,
+            "NOT_GIVEN_QUANTITY": (lostFacilityFiveGallon - inHandFiveGallonQty) < 0
+                ? 0
+                : (lostFacilityFiveGallon - inHandFiveGallonQty),
+            "PRICE":customerData.fiveGallonBottle.depositPrice,
+          };
+        }
+
+        inHandProductQty.forEach((productId, qty) {
+          if (qty > 0) {
+            final product = cancelledAccessoriesList.firstWhere(
+                  (item) => item.productId == productId,
+              orElse: () => ProductsModel(
+                productId: productId,
+                productName: "",
+                price: 0,
+              ),
+            );
+            int facilityQty = product.salesCount ?? 0;
+
+            lostProductsNotGiven[productId] = {
+              "PRODUCT_ID": productId,
+              "PRODUCT_NAME": product.productName,
+              "FACILITY_QUANTITY": facilityQty,
+              "NOT_GIVEN_QUANTITY": (facilityQty - qty) < 0 ? 0 : (facilityQty - qty),
+              "QUANTITY": qty,
+              "PRICE": product.price,
+            };
+          }
+        });
+
+
 
         Map<String, dynamic> lostAgreementMap = {
           "FOC_CANCELLED": cancelledFocBottles,
@@ -13126,6 +13189,8 @@ print("11111");
           'CREDIT_CUSTOMER': customerData.isCreditCustomer,
           'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
           'LOST_PRODUCTS': productsMap,
+          'LOST_PRODUCTS_GIVEN': lostProductsGiven,
+          'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
 
         };
         await db

@@ -9099,31 +9099,69 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Map<String, dynamic> todayBillsMap = {};
-
+  Map<String, dynamic> todayLostAdjustmentMap = {};
   bool loaderBool = false;
 
   Future<void> fetchTodayBillsToGlobalMap(
-      String staffID, DateTime startOfDay, DateTime endOfDay) async {
+      String staffID, DateTime startOfDay, DateTime endOfDay)
+  async {
     print('$staffID staffff IDDDD');
     try {
       loaderBool = true;
       todayBillsMap.clear();
+      todayLostAdjustmentMap.clear();
       notifyListeners();
 
       final QuerySnapshot snapshot = await db
           .collection('BILLS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
           .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
-      // Filter out CANCEL agreements in code
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         if (data['AGREEMENT_TYPE'] != 'CANCEL') {
           todayBillsMap[doc.id] = data;
         }
+      }
+      print('🔵 Fetching LostAdjustment...');
+      final QuerySnapshot lostAdjSnapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('ADDED_BY_ID', isEqualTo: staffID)
+          .where('ADDED_BY_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('CALL_TYPE', isEqualTo: 'LostAdjustment')
+          .where('CALLED_STATUS', isEqualTo: 'Completed')
+          .get();
+
+      print('🔵 Found ${lostAdjSnapshot.docs.length} LostAdjustment documents');
+
+      for (var doc in lostAdjSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        todayLostAdjustmentMap[doc.id] = data;
+        print('   ✅ Added LostAdjustment: ${doc.id}');
+      }
+
+      print('🔵 Fetching LostAgreement...');
+      final QuerySnapshot lostAgrSnapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('ADDED_BY_ID', isEqualTo: staffID)
+          .where('ADDED_BY_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('CALLED_STATUS', isEqualTo: 'Completed')
+          .where('CALL_TYPE', isEqualTo: 'LostAgreement')
+          .get();
+
+      print('🔵 Found ${lostAgrSnapshot.docs.length} LostAgreement documents');
+
+      for (var doc in lostAgrSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        todayLostAdjustmentMap[doc.id] = data;
+        print('   ✅ Added LostAgreement: ${doc.id}');
       }
       loaderBool = false;
       notifyListeners();
