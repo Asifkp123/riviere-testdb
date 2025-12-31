@@ -2250,9 +2250,9 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: isFromTask), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,isFromTask,null);
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,widget.isFromTask,null);
                                 }
                               }
 

@@ -2259,7 +2259,7 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                                   if (authPro.fixedOtpList.contains("9048521267")){
                                     callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: 'EnquiryDetails', userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId, enquiryId: widget.docId, isFromTask: false,), context);
                                   }else{
-                                    salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,"EnquiryDetails",userId,userName,userPhone,region,regionId,route,taskId,false,customerData);
+                                    salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,"EnquiryDetails",widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,false,widget.customerData);
                                   }
                                 }
                               }
