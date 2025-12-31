@@ -9126,7 +9126,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           todayBillsMap[doc.id] = data;
         }
       }
-      print('🔵 Fetching LostAdjustment...');
       final QuerySnapshot lostAdjSnapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
@@ -9137,15 +9136,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .where('CALLED_STATUS', isEqualTo: 'Completed')
           .get();
 
-      print('🔵 Found ${lostAdjSnapshot.docs.length} LostAdjustment documents');
 
       for (var doc in lostAdjSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         todayLostAdjustmentMap[doc.id] = data;
-        print('   ✅ Added LostAdjustment: ${doc.id}');
       }
 
-      print('🔵 Fetching LostAgreement...');
       final QuerySnapshot lostAgrSnapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
@@ -9156,22 +9152,20 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .where('CALL_TYPE', isEqualTo: 'LostAgreement')
           .get();
 
-      print('🔵 Found ${lostAgrSnapshot.docs.length} LostAgreement documents');
+      // print('Found ${lostAgrSnapshot.docs.length} LostAgreement documents');
 
       for (var doc in lostAgrSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         todayLostAdjustmentMap[doc.id] = data;
-        print('   ✅ Added LostAgreement: ${doc.id}');
+        // print(' Added LostAgreement: ${doc.id}');
       }
       loaderBool = false;
       notifyListeners();
-      print(
-          '✅ Loaded ${todayBillsMap.length} bills for today into global map.');
       print(todayBillsMap);
     } catch (e) {
       loaderBool = false;
       notifyListeners();
-      print("❌ Error fetching today's bills: $e");
+      print("Error fetching today's bills: $e");
     }
   }
 
@@ -9199,14 +9193,46 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           todayBillsMap[doc.id] = data;
         }
       }
+      final QuerySnapshot lostAdjSnapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('CALL_TYPE', isEqualTo: 'LostAdjustment')
+          .where('CALLED_STATUS', isEqualTo: 'Completed')
+          .get();
+
+
+      for (var doc in lostAdjSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        todayLostAdjustmentMap[doc.id] = data;
+      }
+
+      final QuerySnapshot lostAgrSnapshot = await db
+          .collection('CUSTOMER_CARE_LOGS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('CALLED_STATUS', isEqualTo: 'Completed')
+          .where('CALL_TYPE', isEqualTo: 'LostAgreement')
+          .get();
+
+      // print(' Found ${lostAgrSnapshot.docs.length} LostAgreement documents');
+
+      for (var doc in lostAgrSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        todayLostAdjustmentMap[doc.id] = data;
+        // print('  Added LostAgreement: ${doc.id}');
+      }
       loaderBool = false;
       notifyListeners();
-      print(
-          '✅ Loaded ${todayBillsMap.length} bills for route $routeNumber into global map.');
+      // print('Loaded ${todayBillsMap.length} bills for route $routeNumber into global map.');
     } catch (e) {
       loaderBool = false;
       notifyListeners();
-      print("❌ Error fetching route bills: $e");
+      print("Error fetching route bills: $e");
     }
   }
 
