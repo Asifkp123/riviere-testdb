@@ -1692,8 +1692,56 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                       ),
                                     ),
                                   ),
-                                /// Existing dynamic text fields
-                                ...value1.salesPaymentType.map((payment) {
+                                /// Coupon count field - show first if Coupon is selected
+                                if (value1.salesPaymentType.contains("Coupon"))
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 10),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14.0),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.1),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: TextFormField(
+                                        controller: value1.salesPaymentControllers["Coupon"],
+                                        decoration: InputDecoration(
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                          hintText: "Enter the number of coupons",
+                                          hintStyle: TextStyle(
+                                            fontSize: font14,
+                                            fontWeight: wt400,
+                                            color: Colors.black54,
+                                          ),
+                                          errorText: value1.errorText3,
+                                          labelStyle: GoogleFonts.poppins(
+                                            textStyle: TextStyle(fontSize: font14, color: black0000),
+                                          ),
+                                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                                          border: const OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                                            borderSide: BorderSide(color: Colors.black12),
+                                          ),
+                                        ),
+                                        onChanged: (value) => value1.checkGrandTotalAmount("Coupon", context),
+                                        keyboardType: TextInputType.number,
+                                        validator: (String? value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter Amount';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                /// Other payment type fields (Cash, Card) - show after Coupon
+                                ...value1.salesPaymentType.where((payment) => payment != "Coupon").map((payment) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 10),
                                     child: DecoratedBox(
@@ -1713,9 +1761,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         controller: value1.salesPaymentControllers[payment],
                                         decoration: InputDecoration(
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                          hintText: payment == "Coupon"
-                                              ? "Enter the number of coupons"
-                                              : "Enter $payment Amount",
+                                          hintText: "Enter $payment Amount",
                                           hintStyle: TextStyle(
                                             fontSize: font14,
                                             fontWeight: wt400,
@@ -1725,7 +1771,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                               ? value1.errorText1
                                               : payment == "Card"
                                               ? value1.errorText2
-                                              : value1.errorText3,
+                                              : null,
                                           labelStyle: GoogleFonts.poppins(
                                             textStyle: TextStyle(fontSize: font14, color: black0000),
                                           ),
@@ -1821,6 +1867,29 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                   ],
                                 ),
                               ),
+                                            Consumer<SalesExecutiveProvider>(
+                              builder: (context200,salesExePro,child) {
+                                return Visibility(
+                                  visible: (int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                            ),
                             if (provider.depositQuantity != 0)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1836,36 +1905,6 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                   ),
                                 ],
                               ),
-                            Consumer<SalesExecutiveProvider>(
-                              builder: (context200,salesExePro,child) {
-                                return Visibility(
-                                  visible: (int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(top: 4.0),
-                                    child: Consumer<SalesManProvider>(
-                                        builder: (context12,salesManPro,child) {
-                                          return Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              // Text_Widget(
-                                              //   text: "Coupon (${salesmanPro.paymentControllers['Coupon']?.text ?? '0'} Item)",
-                                              //   fontSize: font14,
-                                              // ),
-
-                                              Text_Widget(
-                                                // text: "Coupon ${_getCouponTotal(salesmanPro)} AED",
-                                                text: "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
-                                                fontSize: font14,
-                                              ),
-
-                                            ],
-                                          );
-                                        }
-                                    ),
-                                  ),
-                                );
-                              }
-                            ),
                             if (provider.facilityQuantity != 0)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
