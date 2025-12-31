@@ -3108,12 +3108,19 @@ if(fromWhere == "NEW"){
     salesMap["DELIVERY_DAY"] = customerData.serviceDay;
     List<String> paymentTypeListNew = [];
     // if(customerData.classification=="Corporate Customer"){
+    print("d11111111");
     if(customerData.approvedCreditCustomer=="YES"){
+      print("d222222");
+
       salesMap["CREDIT"] = saleGrandTotalAmount;
       paymentTypeListNew.add("CREDIT");
     }
     else{
+      print("hi111");
+      print("d233333333333");
+
       if(salesPaymentType.length > 1){
+        print("h2222222");
 
         for (var paymentType in salesPaymentType) {
           String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
@@ -3135,12 +3142,35 @@ if(fromWhere == "NEW"){
           }
         }
       }else{
+        print("333333333");
+        print("d66666666666");
+
         String selectedType = salesPaymentType.first.toUpperCase();
-        for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-          salesMap[type] = (type == selectedType) ?  saleGrandTotalAmount: 0;
+        
+        // Check if COUPON is selected and add coupon fields
+        if(selectedType == "COUPON"){
+          String textValue = salesPaymentControllers["Coupon"]?.text ?? '0';
+          double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+          
+          paymentTypeListNew.add("COUPON");
+          salesMap["COUPON"] = parsedValue * customerData.customerPrice;
+          salesMap['COUPON_ID'] = couponID;
+          salesMap['COUPON_NAME'] = couponName;
+          salesMap['COUPON_COUNT'] = parsedValue;
+          salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
+          salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPrice));
+          
+          // Set other payment types to 0
+          salesMap["CASH"] = 0.0;
+          salesMap["CREDIT"] = 0.0;
+          salesMap["CARD"] = 0.0;
+        } else {
+          // For non-coupon payment types
+          for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+            salesMap[type] = (type == selectedType) ?  saleGrandTotalAmount: 0;
+          }
+          paymentTypeListNew.add(selectedType);
         }
-        // salesPaymentType.add(selectedType);
-        paymentTypeListNew.add(selectedType);
       }
 
     }
