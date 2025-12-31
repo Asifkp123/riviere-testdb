@@ -4023,13 +4023,33 @@ resetFocDate(){
                     );
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+                    int finalQuantity = quantity;
+
+
+                    const String targetProductId = "1747819277742";
+                    if (productId == targetProductId) {
+                      final couponDataFromBill = billData["COUPON_DATA"];
+                      if (couponDataFromBill is Map<String, dynamic>) {
+                        couponDataFromBill.forEach((key, couponInfo) {
+                          if (couponInfo is Map<String, dynamic>) {
+                            final String couponName = couponInfo['NAME']?.toString() ?? '';
+                            if (couponName.contains('J Coupon- 28+Cooler') ||
+                                couponName.contains('U Coupon Cooler - 11')) {
+                              final int couponQuantity = _safeIntConversion(couponInfo['QUANTITY']);
+                              finalQuantity += couponQuantity;
+                              print("Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
+                            }
+                          }
+                        });
+                      }
+                    }
+
                     final existing = accessoriesMap[productId]!;
                     accessoriesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      count: existing.count + finalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
-
-                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                  }  else if (category == 'Others' && othersMap.containsKey(productId)) {
                     final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
                       count: existing.count + quantity,
