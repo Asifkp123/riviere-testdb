@@ -3581,17 +3581,15 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
   });
   todayLostMap.forEach((docId, lostData) {
-    print('\n🔍 Processing LOST Doc: $docId');
     final String callType = lostData['CALL_TYPE'] ?? '';
     print('   CALL_TYPE: $callType');
 
     if (callType == 'LostAgreement') {
-      print('   → Processing LostAgreement (Normal Lost)');
       if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_GIVEN'] is Map) {
 
         final lostProductsGiven = lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
-        print('   Found LOST_PRODUCTS_GIVEN: ${lostProductsGiven.keys.length} items');
+        // print('   Found LOST_PRODUCTS_GIVEN: ${lostProductsGiven.keys.length} items');
 
         lostProductsGiven.forEach((productKey, productData) {
           if (productData is Map) {
@@ -3600,7 +3598,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
 
-            print('   Product: $productName, qty=$quantity, price=$price');
+            // print('   Product: $productName, qty=$quantity, price=$price');
 
             if (quantity > 0) {
               String itemName;
@@ -3609,7 +3607,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               if (productKey == 'FIVE_GALLON') {
                 itemName = 'FIVE_GALLON_BOTTLE (LOST)';
                 finalPrice = 20;
-                print('   → FIVE_GALLON detected, using hardcoded price: ₹20');
               } else {
                 itemName = '$productName - LOST';
                 finalPrice = price;
@@ -3622,14 +3619,13 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               final double net = taxable;
 
               final key = '$itemName-$mode-$finalPrice';
-              print('   → Key: $key, Amount: ₹$totalAmount');
+
 
               if (groupedData.containsKey(key)) {
                 groupedData[key]!['qty'] += quantity;
                 groupedData[key]!['taxable'] += taxable;
                 groupedData[key]!['vat'] += vat;
                 groupedData[key]!['net'] += net;
-                print('   ✅ Added to existing group');
               } else {
                 groupedData[key] = {
                   'item': itemName,
@@ -3640,24 +3636,23 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                   'vat': vat,
                   'net': net,
                 };
-                print('   ✅ Created new group');
+
               }
             }
           }
         });
       } else {
-        print('   ⚠️ No LOST_PRODUCTS_GIVEN found');
+        print('  No LOST_PRODUCTS_GIVEN found');
       }
     }
 
     else if (callType == 'LostAdjustment') {
-      print('   → Processing LostAdjustment (Adjusted Lost)');
 
       if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
 
         final lostProductsNotGiven = lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
-        print('   Found LOST_PRODUCTS_NOT_GIVEN: ${lostProductsNotGiven.keys.length} items');
+        // print('   Found LOST_PRODUCTS_NOT_GIVEN: ${lostProductsNotGiven.keys.length} items');
 
         lostProductsNotGiven.forEach((productKey, productData) {
           if (productData is Map) {
@@ -3665,10 +3660,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             final double notGivenQty = (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
 
-            print('   Product: $productName, NOT_GIVEN_QTY=$notGivenQty, price=$price');
+            // print('   Product: $productName, NOT_GIVEN_QTY=$notGivenQty, price=$price');
 
             if (notGivenQty > 0) {
-              final String itemName = '$productName - LOST (Adjusted)';
+              final String itemName = '$productName - LOST';
               const mode = 'CASH';
 
               final double totalAmount = notGivenQty * price;
@@ -3677,14 +3672,13 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               final double net = taxable;
 
               final key = '$itemName-$mode-$price';
-              print('   → Key: $key, Amount: ₹$totalAmount');
+              // print('   → Key: $key, Amount: ₹$totalAmount');
 
               if (groupedData.containsKey(key)) {
                 groupedData[key]!['qty'] += notGivenQty;
                 groupedData[key]!['taxable'] += taxable;
                 groupedData[key]!['vat'] += vat;
                 groupedData[key]!['net'] += net;
-                print('   ✅ Added to existing group');
               } else {
                 groupedData[key] = {
                   'item': itemName,
@@ -3695,15 +3689,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                   'vat': vat,
                   'net': net,
                 };
-                print('   ✅ Created new group');
               }
             } else {
-              print('   ⚠️ Skipped - NOT_GIVEN_QUANTITY is 0');
+              print('  Skipped - NOT_GIVEN_QUANTITY is 0');
             }
           }
         });
       } else {
-        print('   ⚠️ No LOST_PRODUCTS_NOT_GIVEN found');
+        print('No LOST_PRODUCTS_NOT_GIVEN found');
       }
     }
   });
