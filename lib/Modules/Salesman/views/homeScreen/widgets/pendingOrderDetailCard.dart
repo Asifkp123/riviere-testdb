@@ -25,7 +25,7 @@ import '../../../controllers/salesmanHomeScreenController.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
-class PendingOrderDetailCard extends StatelessWidget {
+class PendingOrderDetailCard extends StatefulWidget {
   EnquiryModel items;
   final List<String>? ordersCount;
   final String? customerName;
@@ -35,9 +35,15 @@ class PendingOrderDetailCard extends StatelessWidget {
   String addedByPhone;
   String userJobRole;
   String from;
+
    PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
      required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.from});
 
+  @override
+  State<PendingOrderDetailCard> createState() => _PendingOrderDetailCardState();
+}
+
+class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -74,7 +80,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
                   salesmanPro.notifyAgreementPdf(false);
-                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                  var customerDetailsModel = await salesmanPro.getCustomerDetails(widget.items.customerId);
                   print(customerDetailsModel?.approvedFocBottles.toString());
                   print(' KFJ FNRJKFRF ');
                   if (customerDetailsModel != null) {
@@ -88,14 +94,14 @@ class PendingOrderDetailCard extends StatelessWidget {
                       salesmanPro.clearProducts();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
-                      salesmanPro.getCustomerCoupons(items.customerId);
-                      if(from!='salesman'&&from!='driver')  {
+                      salesmanPro.getCustomerCoupons(widget.items.region);
+                      if(widget.from!='salesman'&&widget.from!='driver')  {
                         callNext(
                           SalesDetailsScreen(
                             customerData: customerDetailsModel,
-                            addedByPhone: addedByPhone,
-                            addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',
+                            addedByPhone: widget.addedByPhone,
+                            addedById: widget.addedById,
+                            addedByName: widget.addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',
                           ),
                           context,
                         );
@@ -113,10 +119,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                   }
                   break;
                 case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
+                  await salesmanPro.fetchSalesCompletedDetails(context, widget.items.customerId, widget.addedByPhone, widget.addedById, widget.addedByName,'SALE',"");
                   break;
                 case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, widget.items.customerId, widget.addedByPhone, widget.addedById, widget.addedByName,widget.userJobRole,"");
                   break;
                 default:
                   break;
@@ -157,7 +163,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                             child: Text_Widget(
-                              text: items.customerCategory,
+                              text: widget.items.customerCategory,
                               fontSize: font11,
                               color: blue3F9D,
                             ),
@@ -172,20 +178,20 @@ class PendingOrderDetailCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
 
-                          if (items.recentlyAdded == "YES")
+                          if (widget.items.recentlyAdded == "YES")
                             const Icon(
                               Icons.circle,
                               size: 13.5,
                               color: greenCF08,
                             ),
-                          if (items.dndStatus == "YES")
+                          if (widget.items.dndStatus == "YES")
                             const Icon(
                               Icons.remove_circle,
                               size: 13.5,
                               color: red30000,
                             ),
 
-                          if (items.vacationStatus == "YES")
+                          if (widget.items.vacationStatus == "YES")
                             CircleAvatar(
                               radius: 6,
                               backgroundColor: yellowD200,
@@ -219,7 +225,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                           child: SizedBox(
                             width: width*.74,
                             child: Text_Widget(
-                              text: items.buildingName,
+                              text: widget.items.buildingName,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
@@ -230,7 +236,7 @@ class PendingOrderDetailCard extends StatelessWidget {
 
                   ],
                 ),
-                CustomerCardWidget(items: items,
+                CustomerCardWidget(items: widget.items,
                 )
               ],
             ),
@@ -289,8 +295,11 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.clearLostControllers();
                   salesmanPro.clearCancelAgreement();
                   salesmanPro.notifyAgreementPdf(false);
+
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
+
+                    salesmanPro.getCustomerCoupons(customerDetailsModel!.region);
                     // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
                     salesExecutivePro.clearCouponQRVariables();
                     salesExecutivePro.clearQrControllers();
@@ -491,7 +500,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 salesmanPro.notifyAgreementPdf(false);
                 var customerDetailsModel = await salesmanPro.getCustomerDetails(
                   customerData.customerId,);
-                salesmanPro.getCustomerCoupons(customerDetailsModel!.customerId);
+                salesmanPro.getCustomerCoupons(customerDetailsModel!.region);
                 if (customerDetailsModel != null) {
                   final prefs = await SharedPreferences.getInstance();
                   List<String>? staffRouteId = prefs.getStringList('routeId');

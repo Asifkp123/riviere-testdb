@@ -32,12 +32,32 @@ import '../../../../../Salesman/models/CouponListModel.dart';
 import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
-class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
+class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,taskId,customerTaxCategory;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
      required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,});
+  
+  @override
+  State<SalesDetailsScreen_AddEnquirySE> createState() => _SalesDetailsScreen_AddEnquirySEState();
+}
+
+class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_AddEnquirySE> {
+  @override
+  void initState() {
+    super.initState();
+    // Call async functions after first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.fetchCoupons(widget.regionId);
+      // Only fetch if list is empty to prevent unnecessary calls
+      if (salesmanPro.allCouponsList.isEmpty) {
+        salesmanPro.getAllCoupons();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -45,6 +65,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
 
 
     return Scaffold(
@@ -1546,16 +1567,17 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              FutureBuilder(
-                                future: value1.getJobRole(),
-                                builder: (context, snapshot) {
-                                  if (!snapshot.hasData) return SizedBox();
-                                  return Visibility(
-                                    visible: snapshot.data == 'SALESMAN',
-                                    child: buildPaymentCheckbox(context, 'Coupon'),
-                                  );
-                                },
-                              ),
+                              // FutureBuilder(
+                              //   future: value1.getJobRole(),
+                              //   builder: (context, snapshot) {
+                              //     if (!snapshot.hasData) return SizedBox();
+                              //     return Visibility(
+                              //       visible: snapshot.data == 'SALESMAN',
+                              //       child: buildPaymentCheckbox(context, 'Coupon'),
+                              //     );
+                              //   },
+                              // ),
+                              buildPaymentCheckbox(context, 'Coupon'),
                             ],
                           ),
                           if (value1.salesPaymentType.length > 1 || value1.salesPaymentType.contains("Coupon"))
@@ -2050,8 +2072,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           return Column(
                             children: [
                               // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                              if ((customerTaxCategory == "EXCLUDING" ||
-                                  (customerTaxCategory.isEmpty || customerTaxCategory == "")) &&
+                              if ((widget.customerTaxCategory == "EXCLUDING" ||
+                                  (widget.customerTaxCategory.isEmpty || widget.customerTaxCategory == "")) &&
                                   provider.taxableTotal > 0) ...[
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2189,9 +2211,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,enquiryId: docId,), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route,taskId,null);
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,null);
                                 }
                               }
 

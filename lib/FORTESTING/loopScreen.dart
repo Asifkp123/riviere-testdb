@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "8086")
+        .where("LOOP_NUMBER", isEqualTo: 80)
         .get();
 
     WriteBatch batch = db.batch();
@@ -381,6 +381,47 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("✅ Deleted $totalDeleted customers safely.");
   }
+  Future<void> updateNameSearchForRoute81() async {
+    final db = FirebaseFirestore.instance;
+
+    final snapshot = await db
+        .collection('CUSTOMERS')
+        .where("LOOP_NUMBER", isEqualTo: 81)
+        .get();
+
+    WriteBatch batch = db.batch();
+    int count = 0;
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+
+      final customerName = (data['CUSTOMER_NAME'] ?? '').toString().trim();
+
+      if (customerName.isEmpty) continue;
+
+      batch.set(
+        doc.reference,
+        {
+          "NAME_SEARCH": customerName.toLowerCase(),
+        },
+        SetOptions(merge: true), // ✅ MERGE TRUE
+      );
+
+      count++;
+
+      // 🔹 Commit every 400 docs (safe limit)
+      if (count % 400 == 0) {
+        await batch.commit();
+        batch = db.batch();
+      }
+    }
+
+    // 🔹 Commit remaining
+    await batch.commit();
+
+    print("✅ NAME_SEARCH updated for ${snapshot.docs.length} customers");
+  }
+
 
 
   Future<void> updateCustomerCategoryForRouteAndRegion() async {
@@ -1336,7 +1377,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      // deleteCustomersWhereKottappadi();
+                      updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
                     child: const Text('Delete loop customer',style: TextStyle(
