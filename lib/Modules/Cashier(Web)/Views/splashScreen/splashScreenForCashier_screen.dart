@@ -35,7 +35,7 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
         authProForCashier.notifyOtpSendValue(false);
         callNextReplacement(const LoginScreenForCashier(), context);
       }else{
-        authProForCashier.userAuthorizedForCashier(user, context);
+        authProForCashier.  userAuthorizedForCashier(user, context);
       }
     });
 

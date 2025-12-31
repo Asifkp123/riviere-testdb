@@ -3131,25 +3131,42 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         //   }
         // }
         if (qty > 0 && price > 0) {
-          final double itemTaxable = qty * price;
+          double unitPrice;
+          double itemTaxable;
           double itemVat = 0;
           double itemNet = 0;
 
           if (modeOfSale == 'COUPON') {
+            // COUPON mode: No VAT calculation, unitPrice = price
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
             itemVat = 0;
             itemNet = itemTaxable;
             print('   → COUPON mode: NO VAT');
           }
-
+          else if (billTaxCategory == 'INCLUDING') {
+            // Extract base price from VAT-inclusive price
+            unitPrice = price / 1.05;
+            itemTaxable = qty * unitPrice;
+            itemNet = qty * price; // Net is the original price (includes VAT)
+            itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+            print('   → INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+          }
           else if (billTaxCategory == 'EXCLUDING') {
+            // Price is already base price
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
             print('   → EXCLUDING: VAT = $itemVat');
           }
-          else if (billTaxCategory == 'INCLUDING') {
-            itemNet = itemTaxable;
-            itemVat = 0;
-            print('   → INCLUDING: No additional VAT');
+          else {
+            // Default to EXCLUDING if category is unknown
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+            print('   → DEFAULT (EXCLUDING): VAT = $itemVat');
           }
 
           final key = '$itemName-$modeOfSale-$price';
@@ -3166,7 +3183,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               'item': itemName,
               'mode': modeOfSale,
               'qty': qty,
-              'price': price,
+              'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
               'net': itemNet,
@@ -3353,25 +3370,38 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             double itemTaxable = 0;
             double itemVat = 0;
             double itemNet = 0;
+            double unitPrice = 0;
 
             // ✅ If PLAN is "Facility", only show qty
             if (plan.toUpperCase() == 'FACILITY') {
               itemTaxable = 0;
               itemVat = 0;
               itemNet = 0;
+              unitPrice = 0;
               productModeOfSale = 'FACILITY';
               print('   → Facility item: price/vat/net set to 0');
             } else {
-              itemTaxable = qty * price;
-
-              if (billTaxCategory == 'EXCLUDING') {
+              if (billTaxCategory == 'INCLUDING') {
+                // Extract base price from VAT-inclusive price
+                unitPrice = price / 1.05;
+                itemTaxable = qty * unitPrice;
+                itemNet = qty * price; // Net is the original price (includes VAT)
+                itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+                print('   → Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+              } else if (billTaxCategory == 'EXCLUDING') {
+                // Price is already base price
+                unitPrice = price;
+                itemTaxable = qty * unitPrice;
                 itemVat = itemTaxable * 0.05;
                 itemNet = itemTaxable + itemVat;
                 print('   → Tax EXCLUDING: calculated 5% VAT = $itemVat');
-              } else if (billTaxCategory == 'INCLUDING') {
-                itemVat = 0;
-                itemNet = itemTaxable;
-                print('   → Tax INCLUDING: no additional VAT');
+              } else {
+                // Default to EXCLUDING if category is unknown
+                unitPrice = price;
+                itemTaxable = qty * unitPrice;
+                itemVat = itemTaxable * 0.05;
+                itemNet = itemTaxable + itemVat;
+                print('   → Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat');
               }
             }
 
@@ -3389,7 +3419,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'price': plan.toUpperCase() == 'FACILITY' ? 0 : price,
+                'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
@@ -3428,18 +3458,32 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           }
 
           if (modeOfSale != 'UNKNOWN') {
-            double itemTaxable = qty * price;
+            double unitPrice;
+            double itemTaxable;
             double itemVat = 0;
             double itemNet = 0;
 
-            if (billTaxCategory == 'EXCLUDING') {
+            if (billTaxCategory == 'INCLUDING') {
+              // Extract base price from VAT-inclusive price
+              unitPrice = price / 1.05;
+              itemTaxable = qty * unitPrice;
+              itemNet = qty * price; // Net is the original price (includes VAT)
+              itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
+              print('   → Coupon Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet $billId');
+            } else if (billTaxCategory == 'EXCLUDING') {
+              // Price is already base price
+              unitPrice = price;
+              itemTaxable = qty * unitPrice;
               itemVat = itemTaxable * 0.05;
               itemNet = itemTaxable + itemVat;
               print('   → Coupon Tax EXCLUDING: calculated 5% VAT = $itemVat $billId');
-            } else if (billTaxCategory == 'INCLUDING') {
-              itemVat = 0;
-              itemNet = itemTaxable;
-              print('   → Coupon Tax INCLUDING: no additional VAT');
+            } else {
+              // Default to EXCLUDING if category is unknown
+              unitPrice = price;
+              itemTaxable = qty * unitPrice;
+              itemVat = itemTaxable * 0.05;
+              itemNet = itemTaxable + itemVat;
+              print('   → Coupon Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat $billId');
             }
 
             final key = '$itemName-$modeOfSale-$price';
@@ -3456,7 +3500,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                 'item': itemName,
                 'mode': modeOfSale,
                 'qty': qty,
-                'price': price,
+                'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
