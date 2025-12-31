@@ -11603,73 +11603,9 @@ notifyListeners();
                   print("$agreementType - Incremented $quantity for $targetProductId");
                   break;
 
-              // switch (agreementType.toUpperCase()) {
-              //   case 'NEW':
-              //   // decrement
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NEW - Decremented $quantity for $productId");
-              //     break;
-              //   case 'CANCEL':
-              //   // Cancel increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("CANCEL - Incremented $quantity for $productId");
-              //     break;
-              //   case 'EXTRA':
-              //   // Extra increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("EXTRA - Incremented $quantity for $productId");
-              //     break;
-              //   case 'RETURN':
-              //   // Return- increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("RETURN - Incremented $quantity for $productId");
-              //     break;
-              //   case 'NIL':
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NIL/OTHER - Incremented $quantity for $productId");
-              //     break;
               }
             }
           }
-          // for (final productEntry in products.entries) {
-          //   final productName = productEntry.key;
-          //   final productData = productEntry.value as Map<String, dynamic>;
-          //
-          //   final productId = (productData['PRODUCT_ID'] ?? '') as String;
-          //   final quantity = (productData['QUANTITY'] ?? 0) as int;
-          //   final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
-          //
-          //   if (productId.isNotEmpty) {
-          //     print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
-          //     switch (agreementType.toUpperCase()) {
-          //       case 'NEW':
-          //       // decrement
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NEW - Decremented $quantity for $productId");
-          //         break;
-          //       case 'CANCEL':
-          //       // Cancel  increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("CANCEL - Incremented $quantity for $productId");
-          //         break;
-          //       case 'EXTRA':
-          //       // Extra  increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("EXTRA - Incremented $quantity for $productId");
-          //         break;
-          //       case 'RETURN':
-          //       // Return- increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("RETURN - Incremented $quantity for $productId");
-          //         break;
-          //
-          //       case 'NIL':
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NIL/OTHER - Incremented $quantity for $productId");
-          //         break;
-          //     }
-          //   }
-          // }
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
@@ -11679,7 +11615,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] =
                   (salesProducts[targetProductId] ?? 0) - couponQuantity;
@@ -12106,7 +12043,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -12546,7 +12484,8 @@ notifyListeners();
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('J Coupon- 28+Cooler') ||
+                couponName.contains('U Coupon Cooler - 11')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
