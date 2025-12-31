@@ -10125,25 +10125,38 @@ bool isShortageLoading = false;
     String? regionId = prefs.getString('regionId');
     String? routeNumber = prefs.getString('route');
     String? staffID = prefs.getString('userId');
-print(staffID);
-print("staffID");
+
+    print("Staff ID: $staffID");
+    print("Region ID: $regionId");
+
     totalCreditAmount = 0.0;
 
     try {
-      final creditSnapshot = await db
+      /// -------- Pendings from CASHIER_SETTLEMENT --------
+      final pendingQuery = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ROUTE_NUMBER', arrayContains: routeNumber)
           .where('STAFF_ID', isEqualTo: staffID)
+          .aggregate(sum('PENDING_AMOUNT'))
           .get();
 
-      for (var doc in creditSnapshot.docs) {
-        final data = doc.data();
-        final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
-        totalCreditAmount += pendingAmount;
-      }
+      double pendingAmount = (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      print("Total Pending Amount: $pendingAmount");
 
-      print("Total Credit Amount: $totalCreditAmount");
+      /// -------- Received from CREDIT_SETTLEMENT --------
+      final receivedQuery = await db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ID', isEqualTo: staffID)
+          .aggregate(sum('RECEIVED_AMOUNT'))
+          .get();
+
+      double receivedAmount = (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+      print("Total Received Amount: $receivedAmount");
+
+      /// -------- Calculate Net Credit --------
+      totalCreditAmount = pendingAmount - receivedAmount;
+      print("Total Credit Amount (Pending - Received): $totalCreditAmount");
 
     } catch (e) {
       print("Error fetching credit amount: $e");

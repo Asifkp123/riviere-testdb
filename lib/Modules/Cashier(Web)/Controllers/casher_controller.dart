@@ -2393,8 +2393,7 @@ class CashierProvider with ChangeNotifier {
   }
 
   void calculatePendingAmount() {
-    pendingAmount =
-        selectedSalesmanCredit - (double.parse(recivedAmountController.text));
+    pendingAmount = selectedSalesmanCredit - (double.parse(recivedAmountController.text));
     notifyListeners();
   }
 
