@@ -7981,6 +7981,7 @@ print("11111");
       String regionId,
       String route,
       String taskId,
+      bool isFromTask,
   CustomerDetailsModel? customerData
        ) async {
     otpLoader(true);
@@ -8035,6 +8036,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
+                isFromTask: isFromTask,
               ),
               context);
         } else {
@@ -8051,6 +8053,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
+                isFromTask: isFromTask,
               ),
               context);
         }
@@ -10333,6 +10336,7 @@ print("11111");
         "TICKET",
         "NEW CUSTOMER",
         "NEW_CONNECTION",
+        "ENQUIRY",
 
       ])
           .where("REGION_ID", isEqualTo: regionId)
@@ -10445,6 +10449,7 @@ print("11111");
         "TICKET",
         "NEW CUSTOMER",
         "NEW_CONNECTION",
+        "ENQUIRY",
 
             // "PRODUCT RETURN"
           ])

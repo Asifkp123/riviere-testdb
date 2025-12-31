@@ -11,9 +11,17 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentP
 
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Login Screen/registrationScreen.dart';
+import '../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class CartpageSubscriber extends StatelessWidget {
-  CartpageSubscriber({super.key});
+  String customerId;
+  String customerName;
+  String registerType;
+  String buildingLocation;
+  CartpageSubscriber({super.key,required this.customerId,required this.customerName,required this.registerType,required this.buildingLocation,});
 
   final List<String> demoImage = [
     'assets/bottle_Img.png',
@@ -38,19 +46,19 @@ class CartpageSubscriber extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           elevation: 0,
-          leading: IconButton(
-            onPressed: () {
-              back(context);
-            },
-            icon: Icon(
-              Icons.arrow_back_ios,
-              size: 18,
-            ),
-          ),
+          // leading: IconButton(
+          //   onPressed: () {
+          //     back(context);
+          //   },
+          //   icon: Icon(
+          //     Icons.arrow_back_ios,
+          //     size: 18,
+          //   ),
+          // ),
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Consumer<SubscriberProvider>(builder: (context, val, child) {
+          child: Consumer<SubscriberProvider>(builder: (context2, val, child) {
             return Column(
               children: [
                 Container(
@@ -81,36 +89,36 @@ class CartpageSubscriber extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.edit_outlined,
-                                size: 15,
-                              ),
-                              SizedBox(
-                                width: 2,
-                              ),
-                              Text_Widget(
-                                text: "Edit",
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
+                          SizedBox()
+                          // Row(
+                          //   children: [
+                          //     Icon(
+                          //       Icons.edit_outlined,
+                          //       size: 15,
+                          //     ),
+                          //     SizedBox(
+                          //       width: 2,
+                          //     ),
+                          //     Text_Widget(
+                          //       text: "Edit",
+                          //       fontSize: 12,
+                          //       fontweight: FontWeight.w400,
+                          //       color: black1111,
+                          //     ),
+                          //   ],
+                          // ),
                         ],
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text: "Shabiya",
+                        text: customerName,
                         fontSize: 16,
                         fontweight: FontWeight.w400,
                         color: black1111,
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text:
-                            "Mohamed Bin Zayed City,62968,Shabiya, 26, Abu dhabi",
+                        text: buildingLocation,
                         fontSize: 10,
                         fontweight: FontWeight.w300,
                         color: black1111,
@@ -119,220 +127,259 @@ class CartpageSubscriber extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT8,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Icon(
-                      Icons.add_to_photos_outlined,
-                      color: blue008E,
-                      size: 15,
+                Align(
+                  alignment: AlignmentGeometry.centerRight,
+                  child: InkWell(
+                    onTap: (){
+                      Provider.of<SubscriberProvider>(context, listen: false).updateSubscriberAppBottomBarIndex(0);
+                    },
+
+                    child: Container(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Icon(
+                            Icons.add_to_photos_outlined,
+                            color: blue008E,
+                            size: 15,
+                          ),
+                          SizedBox(
+                            width: 5,
+                          ),
+                          Text_Widget(
+                            text: "Add more to cart",
+                            fontSize: 10,
+                            fontweight: FontWeight.w400,
+                            color: blue008E,
+                          ),
+                        ],
+                      ),
                     ),
-                    SizedBox(
-                      width: 5,
-                    ),
-                    Text_Widget(
-                      text: "Add more to cart",
-                      fontSize: 10,
-                      fontweight: FontWeight.w400,
-                      color: blue008E,
-                    ),
-                  ],
+                  ),
                 ),
                 sizedBoxHT15,
-                ListView.builder(
-                    itemCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (BuildContext context, int index) {
-                      return Stack(
-                        children: [
-                          Container(
-                            width: width,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 15),
-                            margin: EdgeInsets.only(bottom: 10),
-                            decoration: BoxDecoration(
-                              color: Colors
-                                  .white, // Background color of the container
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(
-                                      0x0F000000), // Equivalent to #0000000F (6% opacity black)
-                                  blurRadius:
-                                      10.0, // Matches the 10px blur in CSS
-                                  spreadRadius:
-                                      0.2, // Matches the 0.2px spread in CSS
-                                  offset: Offset(0,
-                                      0), // Matches the x (0px) and y (0px) offsets
-                                ),
-                              ],
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            // color: whiteFFFF,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 66,
-                                      height: 66,
-                                      decoration: BoxDecoration(
-                                          image: DecorationImage(
-                                        image: AssetImage(demoImage[index]),
-                                      )),
+                Consumer<CustomerProvider>(
+                  builder: (context1, custPro, _) {
+                    if (custPro.cartLoader) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (custPro.cartModelList.isEmpty) {
+                      return const Center(child: Text("Cart is empty"));
+                    }
+
+                    return Expanded(
+                      child: ListView.builder(
+                        itemCount: custPro.cartModelList.length,
+                        shrinkWrap: true,
+                        physics: ScrollPhysics(),
+                        itemBuilder: (BuildContext context, int index) {
+                          final item = custPro.cartModelList[index];
+
+                          return Stack(
+                            children: [
+                              Container(
+                                width: width,
+                                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                                margin: const EdgeInsets.only(bottom: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x0F000000),
+                                      blurRadius: 10.0,
+                                      spreadRadius: 0.2,
+                                      offset: Offset(0, 0),
                                     ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                  ],
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        // PRODUCT IMAGE
+                                        Container(
+                                          width: 66,
+                                          height: 66,
+                                          decoration: BoxDecoration(
+                                            image: DecorationImage(
+                                              image: NetworkImage(item.productImage),
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+
+                                        // PRODUCT DETAILS
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text_Widget(
-                                                text: head[index],
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w500,
-                                                color: black1111,
-                                              ),
+                                              // NAME + OFFER PRICE
                                               Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
+                                                  Expanded(
+                                                    child: Text_Widget(
+                                                      text: item.productName,
+                                                      fontSize: 14,
+                                                      fontweight: FontWeight.w500,
+                                                      color: black1111,
+                                                      textOverflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
                                                   Text_Widget(
-                                                    text: "13 AED",
+                                                    text: "${item.offerPrice} AED",
                                                     fontSize: 14,
                                                     fontweight: FontWeight.w500,
                                                     color: black1111,
                                                   ),
                                                 ],
                                               ),
-                                            ],
-                                          ),
-                                          sizedBoxHT5,
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
+
+                                              sizedBoxHT5,
+
+                                              // PRICE + DISCOUNT + QUANTITY
                                               Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  Text(
-                                                    "7 AED",
-                                                    style: GoogleFonts.poppins(
-                                                      decoration: TextDecoration
-                                                          .lineThrough,
-                                                      decorationColor: grey9B9B,
-                                                      fontWeight: wt400,
-                                                      fontSize: 12,
-                                                      color: grey9B9B,
-                                                    ),
+                                                  if(item.offerPercentage >0)Row(
+                                                    children: [
+                                                      Text(
+                                                        "${item.price} AED",
+                                                        style: GoogleFonts.poppins(
+                                                          decoration: TextDecoration.lineThrough,
+                                                          fontWeight: wt400,
+                                                          fontSize: 12,
+                                                          color: grey9B9B,
+                                                        ),
+                                                      ),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text:
+                                                        "${item.offerPercentage.toStringAsFixed(0)}% off",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: orangeD64700,
+                                                      ),
+                                                    ],
                                                   ),
-                                                  sizedBoxWT10,
-                                                  Text_Widget(
-                                                    text: "10% off",
+                                                  if(item.offerPercentage <=0)Text_Widget(
+                                                    text:
+                                                    "Total: ${(item.offerPrice * item.quantity)} AED",
                                                     fontSize: 12,
-                                                    fontweight: FontWeight.w400,
-                                                    color: orangeD64700,
+                                                    fontweight: FontWeight.w300,
+                                                    color: grey9B9B,
+                                                  ),
+                                                  // QUANTITY CONTROLS
+                                                  Row(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          custPro.updateCartQuantity(
+                                                            cartId: item.cartId,
+                                                            isIncrement: false,
+                                                          );
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 12,
+                                                          backgroundColor: blue008E,
+                                                          child: Icon(
+                                                            CupertinoIcons.minus,
+                                                            color: whiteFFFF,
+                                                            size: 15,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text: item.quantity.toString(),
+                                                        fontSize: 16,
+                                                        fontweight: wt500,
+                                                        color: black1111,
+                                                      ),
+                                                      sizedBoxWT10,
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          custPro.updateCartQuantity(
+                                                            cartId: item.cartId,
+                                                            isIncrement: true,
+                                                          );
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 12,
+                                                          backgroundColor: blue008E,
+                                                          child: Icon(
+                                                            CupertinoIcons.add,
+                                                            color: whiteFFFF,
+                                                            size: 15,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ],
                                               ),
-                                              Row(
-                                                children: [
-                                                  GestureDetector(
-                                                    onTap: () => val
-                                                        .decrementCount(index),
-                                                    child: Container(
-                                                      height: 24,
-                                                      width: 24,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                        color: blue008E,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                      child: Icon(
-                                                        CupertinoIcons.minus,
-                                                        color: whiteFFFF,
-                                                        size: 15,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  sizedBoxWT10,
-                                                  Text_Widget(
-                                                    text: val.counts[index]
-                                                        .toString(),
-                                                    fontSize: 16,
-                                                    fontweight: wt500,
-                                                    color: black1111,
-                                                  ),
-                                                  sizedBoxWT10,
-                                                  GestureDetector(
-                                                    onTap: () => val
-                                                        .incrementCount(index),
-                                                    child: Container(
-                                                      height: 24,
-                                                      width: 24,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                        color: blue008E,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                      child: Icon(
-                                                        CupertinoIcons.add,
-                                                        color: whiteFFFF,
-                                                        size: 15,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
+
+                                              if(item.offerPercentage >0) sizedBoxHT5,
+
+                                              // TOTAL PRICE (offerPrice * qty)
+                                              if(item.offerPercentage >0)Text_Widget(
+                                                text:
+                                                "Total: ${(item.offerPrice * item.quantity)} AED",
+                                                fontSize: 12,
+                                                fontweight: FontWeight.w300,
+                                                color: grey9B9B,
                                               ),
                                             ],
                                           ),
-                                          sizedBoxHT5,
-                                          Text_Widget(
-                                            text: "6.5 AED",
-                                            fontSize: 12,
-                                            fontweight: FontWeight.w300,
-                                            color: grey9B9B,
-                                          ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                              right: -2,
-                              top: -10,
-                              child: Container(
-                                height: 30,
-                                width: 30,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors
-                                      .white, // Background color of the container
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Color(
-                                          0x1A000000), // Equivalent to #0000001A (10% opacity black)
-                                      blurRadius:
-                                          4.0, // Matches the 4px blur in CSS
-                                      spreadRadius:
-                                          0.0, // Matches the 0px spread in CSS
-                                      offset: Offset(0,
-                                          4), // Matches the x (0px) and y (4px) offsets
+                              ),
+
+                              // DELETE ICON
+                              Positioned(
+                                right: -2,
+                                top: -10,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    custPro.removeFromCart(item.cartId, item.productId,context);
+                                  },
+                                  child: Container(
+                                    height: 30,
+                                    width: 30,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Color(0x1A000000),
+                                          blurRadius: 4.0,
+                                          offset: Offset(0, 4),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                    child: Image.asset(
+                                      "assets/icons/delete.png",
+                                      scale: 4,
+                                    ),
+                                  ),
                                 ),
-                                child: Image.asset(
-                                  "assets/icons/delete.png",
-                                  scale: 4,
-                                ),
-                              )),
-                        ],
-                      );
-                    }),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: 80,),
+
               ],
             );
           }),
@@ -354,7 +401,7 @@ class CartpageSubscriber extends StatelessWidget {
                 topRight: Radius.circular(22),
                 topLeft: Radius.circular(22),
               )),
-          child: Consumer<SubscriberProvider>(builder: (context, val, child) {
+          child: Consumer2<SubscriberProvider,CustomerProvider>(builder: (context4, val,custPro, child) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -363,7 +410,7 @@ class CartpageSubscriber extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                            text: "2 Items in your cart",
+                            text: "${custPro.cartModelList.length} Items in your cart",
                             fontSize: 12,
                             fontweight: FontWeight.w400,
                             color: grey9B9B,
@@ -386,7 +433,7 @@ class CartpageSubscriber extends StatelessWidget {
                                 color: grey9B9B,
                               ),
                               Text_Widget(
-                                text: "24.5 AED",
+                                text: "${custPro.cartOfferTotal} AED",
                                 fontSize: 15,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
@@ -404,7 +451,8 @@ class CartpageSubscriber extends StatelessWidget {
                                 color: grey9B9B,
                               ),
                               Text_Widget(
-                                text: "- 1.5 AED",
+                                // text: "- 1.5 AED",
+                                text: "-",
                                 fontSize: 15,
                                 fontweight: FontWeight.w400,
                                 color: green35CB,
@@ -444,7 +492,7 @@ class CartpageSubscriber extends StatelessWidget {
                                 color: black1111,
                               ),
                               Text_Widget(
-                                text: "23 AED",
+                                text: "${custPro.cartOfferTotal} AED",
                                 fontSize: 17,
                                 fontweight: FontWeight.w500,
                                 color: black1111,
@@ -471,7 +519,7 @@ class CartpageSubscriber extends StatelessWidget {
                                     ? Icon(Icons.keyboard_arrow_up)
                                     : Icon(Icons.keyboard_arrow_down)),
                             Text_Widget(
-                              text: "2 Items ",
+                              text: "${custPro.cartModelList.length} Items ",
                               fontSize: 11,
                               fontweight: FontWeight.w400,
                               color: grey9B9B,
@@ -488,7 +536,7 @@ class CartpageSubscriber extends StatelessWidget {
                                     ),
                                   ),
                                   TextSpan(
-                                    text: "23 AED",
+                                    text: "${custPro.cartOfferTotal} AED",
                                     style: GoogleFonts.poppins(
                                       fontSize: 17,
                                       color: black1111,
@@ -501,19 +549,56 @@ class CartpageSubscriber extends StatelessWidget {
                           ],
                         ),
                         InkWell(
-                          onTap: () {
-                            callNext(PaymentPageSubApp(), context);
+                          onTap: () async {
+                            if(custPro.isEnquiryLoading){
+                              return;
+                            }
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                            String? custId = prefs.getString("customerId");
+                            String? registerType =  prefs.getString("registerType");
+
+
+                            if (custId == null || custId.isEmpty) {
+                              custPro.getAllRegions();
+                              callNext(RegistrationscreenForCA(), context);
+                            } else {
+                              if (registerType == "TRUE") {
+                                custPro.addEnquiry(
+                                  context,
+                                  fromWhere: 'cart',
+                                  productName: '',
+                                  offerPrice: 0,
+                                  productCategory: '',
+                                  productId: '',
+                                  productPrice: 0,
+                                );
+                              } else {
+                                custPro.addCustomerPhoneOrder(
+                                  context,
+                                  productPrice: 0,
+                                  productId: '',
+                                  productCategory: '',
+                                  offerPrice: 0,
+                                  productName: '',
+                                  fromWhere: 'cart',
+                                );
+                                // callNext(
+                                //     const PaymentpageGuestApp(), context);
+                              }
+                            }
                           },
                           child: Container(
-                            width: width / 2,
-                            padding: EdgeInsets.symmetric(vertical: 15),
+                            width: width / 2.5,
+                            padding: EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                                 color: blue2C3F,
                                 borderRadius: BorderRadius.circular(20)),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text_Widget(
+                               custPro.isEnquiryLoading?Center(child: SizedBox(
+                                 height: 17,
+                                   child: CircularProgressIndicator(color: clFFFFFF,))): Text_Widget(
                                   text: "Place order",
                                   fontSize: 16,
                                   fontweight: FontWeight.w600,

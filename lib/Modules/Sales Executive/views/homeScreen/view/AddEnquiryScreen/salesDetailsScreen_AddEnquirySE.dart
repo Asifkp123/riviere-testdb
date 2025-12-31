@@ -35,9 +35,10 @@ import '../../../../controller/serviceAgreementControllerForSE.dart';
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,taskId,customerTaxCategory;
+  bool isFromTask;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
-     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,});
+     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,required this.isFromTask,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -2189,9 +2190,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,enquiryId: docId,), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,enquiryId: docId,isFromTask: isFromTask), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route,taskId,null);
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route,taskId,isFromTask,null);
                                 }
                               }
 

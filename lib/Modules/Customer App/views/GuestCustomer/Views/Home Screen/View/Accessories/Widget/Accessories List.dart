@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -19,262 +18,306 @@ import '../../bestOfferScreen.dart';
 Widget AccessoriesListWidget(BuildContext context) {
   double width = MediaQuery.of(context).size.width;
   double height = MediaQuery.of(context).size.height;
-  return Consumer<CustomerProvider>(
-    builder: (context1,custPro,_) {
-      return custPro.productAccessoriesLoader?SizedBox(
-         height: context.height/2,
-          child: Center(child: const CircularProgressIndicator())):
-      custPro.productAccessoriesList.isEmpty?const Text("No Accessories Available"): GridView.builder(
-        shrinkWrap: true,
-        physics: ScrollPhysics(),
-        scrollDirection: Axis.vertical,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisExtent: 300,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-        ),
-        itemCount: custPro.productAccessoriesList.length,
-        itemBuilder: (context, index) {
-          var accessory = custPro.productAccessoriesList[index];
-          return StatefulBuilder(builder: (context, setState) {
-            return InkWell(
-              onTap: () async {
-                SharedPreferences prefs = await SharedPreferences.getInstance();
-                String? region = prefs.getString("region");
-                custPro.fetchSimilarAccessories(region!, accessory.productId);
-                callNext(BestOfferScreenForAccessories(accessoryData: accessory,), context);
-              },
-              child: Container(
-                margin: EdgeInsets.symmetric(vertical: 8, horizontal: 3),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+  return Consumer<CustomerProvider>(builder: (context1, custPro, _) {
+    return custPro.productAccessoriesLoader
+        ? SizedBox(
+            height: context.height / 2,
+            child: Center(child: const CircularProgressIndicator()))
+        : custPro.productAccessoriesList.isEmpty
+            ? const Text("No Accessories Available")
+            : GridView.builder(
+                shrinkWrap: true,
+                physics: ScrollPhysics(),
+                scrollDirection: Axis.vertical,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisExtent: 300,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
                 ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Image at the top
-                      Container(
-                        height: 150,
+                itemCount: custPro.productAccessoriesList.length,
+                itemBuilder: (context, index) {
+                  var accessory = custPro.productAccessoriesList[index];
+                  final isInCart =
+                      custPro.cartProductIds.contains(accessory.productId);
+
+                  return StatefulBuilder(builder: (context, setState) {
+                    return InkWell(
+                      onTap: () async {
+                        SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                        String? region = prefs.getString("region");
+                        custPro.fetchSimilarAccessories(
+                            region!, accessory.productId);
+                        callNext(
+                            BestOfferScreenForAccessories(
+                              accessoryData: accessory,
+                            ),
+                            context);
+                      },
+                      child: Container(
+                        margin:
+                            EdgeInsets.symmetric(vertical: 8, horizontal: 3),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          image: DecorationImage(
-                            image: NetworkImage(accessory.productImage,),
-                            fit: BoxFit.contain,
-                          ),
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(12),
-                            topRight: Radius.circular(12),
-                          ),
-                        ),
-                        child: Align(
-                          alignment: Alignment.topRight,
-                          child: Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child:
-                            GestureDetector(
-                              onTap: () async {
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                String? custId = prefs.getString("customerId");
-
-                                if (custId == null || custId.isEmpty) {
-                                  custPro.getAllRegions();
-                                  callNext(RegistrationscreenForCA(), context);
-                                  return;
-                                }
-
-                                else{
-                                  await custPro.addToCart(
-                                    productId: accessory.productId,
-                                    productName: accessory.productName,
-                                    productImage: accessory.productImage,
-                                    price: accessory.price,
-                                    offerPrice: accessory.offerPrice,
-                                    offerPercentage: accessory.offerPercentage,
-                                    productCategory: accessory.productCategory,
-                                  );
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (_) {
-                                      return Center(
-                                        child: Image.asset("assets/gif/cartLoading.gif"),
-                                      );
-                                    },
-                                  );
-                                  // Wait for 2 seconds
-                                  await Future.delayed(Duration(seconds: 3));
-
-                                  // Close Dialog
-                                  Navigator.of(context).pop();
-                                }
-
-                                // Change the Icon
-                                // setState(() {
-                                //   isItemAdded[index] = true;
-                                // });
-                              },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.10),
-                                      spreadRadius: 2,
-                                      blurRadius: 5,
-                                      offset: Offset(2, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: CircleAvatar(
-                                  radius: width / 19.45,
-                                  backgroundColor: Colors.transparent,
-                                  child:
-                                  // isItemAdded[index]
-                                  //     ?
-                                  Image.asset(
-                                    "assets/cartImageGreen.png",
-                                    fit: BoxFit.contain,
-                                    height: width / 16,
-                                  )
-                                  //     : Icon(
-                                  //   Icons.shopping_cart_outlined,
-                                  //   color: Colors.black,
-                                  //   size: width / 18.45,
-                                  // ),
-                                ),
-                              ),
-
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding:  EdgeInsets.all(8.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              accessory.productName,
-                              style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w400,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            sizedBoxHT5,
-                            // Price, MRP, and Offer
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "${accessory.offerPrice.toString()} AED",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                Text(
-                                  "${accessory.price.toString()} AED",
-                                  style: GoogleFonts.inter(
-                                    fontSize: width / 34.34,
-                                    fontWeight: wt400,
-                                    color: Colors.grey,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    "#${accessory.offerPercentage}% off",
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 10,
-                                      fontWeight: wt600,
-                                      color: Colors.red,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 8),
-                            // "Buy Now" Button
-                            Center(
-                              child: Consumer<CustomerProvider>(
-                                  builder: (context,custPro,_) {
-                                  return SizedBox(
-                                    width: double.infinity,
-                                    child: OutlinedButton(
-                                      onPressed: () async {
-                                        // callNext(PaymentpageGuestApp(), context);
-                                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                                        String? custId =  prefs.getString("customerId");
-                                        String? registerType =  prefs.getString("registerType");
-
-                                        if (custId == null || custId.isEmpty) {
-                                          custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(), context);
-                                        }
-                                        else{
-                                          if (registerType == "TRUE") {
-                                            custPro.addEnquiry(
-                                              context,
-                                              fromWhere: 'products',
-                                              productName: accessory.productName,
-                                              offerPrice: double.parse(
-                                                  accessory.offerPrice.toString()),
-                                              productCategory: accessory.productCategory,
-                                              productId: accessory.productId,
-                                              productPrice: double.parse(accessory.price.toString()),
-                                            );
-                                          } else {
-                                            callNext(
-                                                const PaymentpageGuestApp(), context);
-                                          }
-                                        }
-                                      },
-                                      style: OutlinedButton.styleFrom(
-                                        backgroundColor: Colors.white,
-                                        side: BorderSide(color: Colors.grey.withOpacity(0.20)),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(28),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        "Buy Now",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: width / 30.45,
-                                          fontWeight: wt600,
-                                          color: blue3F9D,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }
-                              ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
                             ),
                           ],
                         ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Image at the top
+                              Container(
+                                height: 150,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  image: DecorationImage(
+                                    image: NetworkImage(
+                                      accessory.productImage,
+                                    ),
+                                    fit: BoxFit.contain,
+                                  ),
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(12),
+                                    topRight: Radius.circular(12),
+                                  ),
+                                ),
+                                child: Align(
+                                  alignment: Alignment.topRight,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: GestureDetector(
+                                      onTap: () async {
+                                        SharedPreferences prefs =
+                                            await SharedPreferences
+                                                .getInstance();
+                                        String? custId =
+                                            prefs.getString("customerId");
+
+                                        if (custId == null || custId.isEmpty) {
+                                          custPro.getAllRegions();
+                                          callNext(RegistrationscreenForCA(),
+                                              context);
+                                          return;
+                                        } else {
+                                          await custPro.addToCart(
+                                            productId: accessory.productId,
+                                            productName: accessory.productName,
+                                            productImage:
+                                                accessory.productImage,
+                                            price: accessory.price,
+                                            offerPrice: accessory.offerPrice,
+                                            offerPercentage:
+                                                accessory.offerPercentage,
+                                            productCategory:
+                                                accessory.productCategory,
+                                          );
+                                          showDialog(
+                                            context: context,
+                                            barrierDismissible: false,
+                                            builder: (_) {
+                                              return Center(
+                                                child: Image.asset(
+                                                    "assets/gif/cartLoading.gif"),
+                                              );
+                                            },
+                                          );
+                                          // Wait for 2 seconds
+                                          await Future.delayed(
+                                              Duration(seconds: 3));
+
+                                          // Close Dialog
+                                          Navigator.of(context).pop();
+                                        }
+
+                                        // Change the Icon
+                                        // setState(() {
+                                        //   isItemAdded[index] = true;
+                                        // });
+                                      },
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black
+                                                  .withOpacity(0.10),
+                                              spreadRadius: 2,
+                                              blurRadius: 5,
+                                              offset: Offset(2, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: CircleAvatar(
+                                          radius: width / 19.45,
+                                          backgroundColor: Colors.transparent,
+                                          child: isInCart
+                                              ? Image.asset(
+                                                  "assets/cartImageGreen.png",
+                                                  fit: BoxFit.contain,
+                                                  height: width / 16,
+                                                )
+                                              : Icon(
+                                                  Icons.shopping_cart_outlined,
+                                                  color: Colors.black,
+                                                  size: width / 18.45,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      accessory.productName,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    sizedBoxHT5,
+                                    // Price, MRP, and Offer
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "${accessory.offerPrice.toString()} AED",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        Text(
+                                          "${accessory.price.toString()} AED",
+                                          style: GoogleFonts.inter(
+                                            fontSize: width / 34.34,
+                                            fontWeight: wt400,
+                                            color: Colors.grey,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                          ),
+                                        ),
+                                        Flexible(
+                                          child: Text(
+                                            "#${accessory.offerPercentage}% off",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              fontWeight: wt600,
+                                              color: Colors.red,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 8),
+                                    // "Buy Now" Button
+                                    Center(
+                                      child: Consumer<CustomerProvider>(
+                                          builder: (context, custPro, _) {
+                                        return SizedBox(
+                                          width: double.infinity,
+                                          child: OutlinedButton(
+                                            onPressed: () async {
+                                              // callNext(PaymentpageGuestApp(), context);
+                                              SharedPreferences prefs =
+                                                  await SharedPreferences
+                                                      .getInstance();
+                                              String? custId =
+                                                  prefs.getString("customerId");
+                                              String? registerType = prefs
+                                                  .getString("registerType");
+
+                                              if (custId == null ||
+                                                  custId.isEmpty) {
+                                                custPro.getAllRegions();
+                                                callNext(
+                                                    RegistrationscreenForCA(),
+                                                    context);
+                                              } else {
+                                                if (registerType == "TRUE") {
+                                                  custPro.addEnquiry(
+                                                    context,
+                                                    fromWhere: 'products',
+                                                    productName:
+                                                        accessory.productName,
+                                                    offerPrice: double.parse(
+                                                        accessory.offerPrice
+                                                            .toString()),
+                                                    productCategory: accessory
+                                                        .productCategory,
+                                                    productId:
+                                                        accessory.productId,
+                                                    productPrice: double.parse(
+                                                        accessory.price
+                                                            .toString()),
+                                                  );
+                                                } else {
+                                                  custPro.addCustomerPhoneOrder(
+                                                    context,
+                                                    productPrice: accessory.price,
+                                                    productId: accessory.productId,
+                                                    productCategory: accessory.productCategory,
+                                                    offerPrice: accessory.offerPrice,
+                                                    productName: accessory.productName,
+                                                    fromWhere: 'products',
+                                                  );
+                                                }
+                                                // else {
+                                                // callNext(
+                                                //     const PaymentpageGuestApp(), context);
+                                                // }
+                                              }
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                              backgroundColor: Colors.white,
+                                              side: BorderSide(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.20)),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(28),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              "Buy Now",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: width / 30.45,
+                                                fontWeight: wt600,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          });
-        },
-      );
-    }
-  );
+                    );
+                  });
+                },
+              );
+  });
 }

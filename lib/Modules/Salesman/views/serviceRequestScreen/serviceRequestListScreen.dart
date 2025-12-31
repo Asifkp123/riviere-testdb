@@ -23,6 +23,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
@@ -296,6 +297,44 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                                       callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: addedById,
                                         userName: addedbyName, userPhone: addedbyPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: 'YES', taskId: taskId,), context);
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer details not found'))
+                                      );
+                                    }
+                                  });
+                                  break;
+                                  case "ENQUIRY":
+                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
+                                  provider.clearAddEnquiryControllers();
+                                  provider.fetchSuppliers();
+                                  provider.fetchPetBottlesAndAccessories(region);
+                                  provider.fetchLocation(provider.homeSelectedRoute,region);
+                                  provider.updateIndex('Residence Customer');
+                                  provider.setSelectedCategory('Residence Customer');
+                                  provider.fetchWaterPriceByRegion();
+                                  // await provider.fetchLocation(provider.selectedRoute,region);
+                                  // await provider.fetchSuppliers();
+                                  final prefs = await SharedPreferences.getInstance();
+                                  String jobRole= prefs.getString('job_role') ?? '';
+                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
+                                    if (customerDetailsModel != null) {
+                                      provider.setCustomerWaterPrice(customerDetailsModel.customerPrice);
+                                      provider.initializeControllers(customerDetailsModel);
+
+                                      callNext(
+                                        EnquiryButtonTabScreen(
+                                              userId: addedById,
+                                              userName: addedbyName,
+                                              userPhone: addedbyPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true,
+                                            ),
+                                            context,
+                                          );
                                     } else {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                           const SnackBar(content: Text('Customer details not found'))

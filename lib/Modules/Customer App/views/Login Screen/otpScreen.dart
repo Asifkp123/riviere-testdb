@@ -168,6 +168,7 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                           fontSize: font16,
                           height: height / 15.6,
                           width: width,
+                          showLoader: logPro.otpLoader,
                           onPressed: () {
                             // if (value.otpControllerCA.text.isNotEmpty) {
                             //   // ScaffoldMessenger.of(context).showSnackBar(

@@ -49,7 +49,7 @@ class PrimaryButton_Widget extends StatelessWidget {
           fixedSize: Size(width ?? 177, height ?? 41),
           shape: shapeBorder,
           side: BorderSide(color: borderColor ?? Colors.transparent)),
-      child:child?? Text(text,
+      child: showLoader!?Center(child: CircularProgressIndicator(color: clFFFFFF,)):child?? Text(text,
           style: GoogleFonts.poppins(
             textStyle: TextStyle(
                 color: textColor ?? whiteFFFF,

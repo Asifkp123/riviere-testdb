@@ -33,11 +33,12 @@ import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId;
+  bool isFromTask;
 
   final GlobalKey<FormState> formKey;
    AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
      required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,
-     required this.route,required this.from,required this.taskId,});
+     required this.route,required this.from,required this.taskId,required this.isFromTask,});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1319,7 +1320,7 @@ const SizedBox(height: 10,),
                                       TextButton(
                                         onPressed: () {
                                           Navigator.pop(context); // Close dialog
-                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context); // Continue save
+                                          processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,isFromTask,context); // Continue save
                                         },
                                         child:  Text("Yes",style:GoogleFonts.poppins(
                                             textStyle: TextStyle(
@@ -1331,7 +1332,7 @@ const SizedBox(height: 10,),
                                   ),
                                 );
                               } else {
-                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,context);
+                                processSave(fromWhere,loginUserType,enquiryId,value3,mainPro,region,regionId,userName,userId,userPhone,isFromTask,context);
                               }
                             } else {
                               // Invalid form — show snackbar
@@ -1392,7 +1393,9 @@ const SizedBox(height: 10,),
                                               userPhone,
                                               key,
                                               'Save',
-                                              fromWhere,);}
+                                              fromWhere,
+                                            isFromTask,
+                                          );}
                                       } else{
                                        showSnackbar(context, "Please select customer category");
                                       }
@@ -1417,7 +1420,9 @@ const SizedBox(height: 10,),
                                                 userPhone,
                                                 key,
                                                 'Save',
-                                                fromWhere,);
+                                                fromWhere,
+                                                isFromTask,
+                                            );
                                           }
                                         } else{
                                          showSnackbar(context, "Please select customer category");
@@ -1478,7 +1483,7 @@ const SizedBox(height: 10,),
                                         }
                                         value3.clearCouponQRVariables();
                                         value3.fetchFocRequestStatus(customerId);
-                                        callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,customerTaxCategory: value3.customerVatType), context);
+                                        callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId, isFromTask: isFromTask,customerTaxCategory: value3.customerVatType), context);
 
                                       }else{
                                         showSnackbar(context, "Please select customer category");
@@ -1500,7 +1505,7 @@ const SizedBox(height: 10,),
                                           }
                                           value3.clearCouponQRVariables();
                                           value3.fetchFocRequestStatus(customerId);
-                                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId: taskId,customerTaxCategory: value3.customerVatType), context);
+                                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId: taskId, isFromTask: isFromTask,customerTaxCategory: value3.customerVatType), context);
                                         }else{
                                           showSnackbar(context, "Please select customer category");
                                         }
@@ -1538,7 +1543,7 @@ const SizedBox(height: 10,),
   }
 }
 void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExecutiveProvider value3,MainProvider mainPro,region,
-    regionId,userName,userId,userPhone,BuildContext context) {
+    regionId,userName,userId,userPhone,bool isFromTask,BuildContext context) {
   String key;
   String customerId;
 
@@ -1566,6 +1571,7 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
           key,
           'Continue',
           fromWhere,
+          isFromTask,
         );
         value3.addExistingCustomerProducts(key, customerId, context);
       }
@@ -1589,6 +1595,7 @@ void processSave(String fromWhere,String loginUserType,String enquiryId,SalesExe
             key,
             'Continue',
             fromWhere,
+            isFromTask,
           );
           value3.addExistingCustomerProducts(key, customerId, context);
         }

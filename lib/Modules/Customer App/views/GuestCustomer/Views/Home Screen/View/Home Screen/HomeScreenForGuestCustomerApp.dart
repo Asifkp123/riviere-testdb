@@ -167,6 +167,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                       itemBuilder: (context, index) {
                         return InkWell(
                           onTap: () {
+                            custPro.fetchCartProducts();
                             callFunctionsForGrid(index,custPro,context);
                             callNext(pages[index], context);
                           },

@@ -35,6 +35,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       route,
       taskId,
       enquiryId;
+   bool isFromTask;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.phoneNumber,
@@ -49,6 +50,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.route,
     required this.taskId,
     required this.enquiryId,
+    required this.isFromTask,
   });
 
   @override
@@ -204,6 +206,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           'Continue',
                           fromWhere,
+                          isFromTask,
                         );
                         await provider.addEnquiryFromContinue(
                           docId,
@@ -421,7 +424,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           region,
                           regionId,
                           route,taskId,
-                    null
+                      isFromTask,
+                      null
 
                   )
                       : null,
