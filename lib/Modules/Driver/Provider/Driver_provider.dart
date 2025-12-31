@@ -8853,7 +8853,6 @@ bool isReplacing = false;
 
   Future<void> calculateCurrentStock() async {
     try {
-
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       List<String> routeIdList = prefs.getStringList('routeId') ?? [];
@@ -8938,11 +8937,13 @@ bool isReplacing = false;
 
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
+      final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles; ;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 
@@ -9104,11 +9105,13 @@ bool isReplacing = false;
 
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
+      final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+      int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 

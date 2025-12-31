@@ -3863,18 +3863,36 @@ if(fromWhere == "NEW"){
         }
 
         // Process coupons
+        // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        // if (couponsMap != null) {
+        //   for (var entry in couponsMap.entries) {
+        //     final couponData = entry.value as Map<String, dynamic>;
+        //     final String couponId = couponData['COUPON_ID'] ?? '';
+        //     final int quantity = (couponData['QUANTITY'] is int)
+        //         ? couponData['QUANTITY']
+        //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+        //
+        //     if (couponId == couponPlusCooler) {
+        //       allBillProducts[freshCoolerProductId] = "NIL";
+        //       couponPlusCoolerQuantity += quantity;
+        //     }
+        //   }
+        // }
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
             final couponData = entry.value as Map<String, dynamic>;
             final String couponId = couponData['COUPON_ID'] ?? '';
+            final String name = couponData['NAME'] ?? '';
+
             final int quantity = (couponData['QUANTITY'] is int)
                 ? couponData['QUANTITY']
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-
-            if (couponId == couponPlusCooler) {
+            if (name.contains('J Coupon- 28+Cooler') ||
+                name.contains('U Coupon Cooler - 11')) {
               allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
+              print("bjcubcuuceb enteredddddd " + couponPlusCoolerQuantity.toString());
             }
           }
         }
