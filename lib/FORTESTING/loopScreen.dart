@@ -354,8 +354,8 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("SERVICE_AGREEMENTS")
-        .where("LOOP_NUMBER", isEqualTo: 80)
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -1265,7 +1265,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1764841272584");
+                      // clearStockById("Route1764841272584");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1275,7 +1275,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("101");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      // deleteCustomersWhereKottappadi();
+                      deleteCustomersWhereKottappadi();
                       // deleteFiveGallonProducts();
                       // copyFiveGallonToStocks();
                       // addDocIdToAllProducts(context);

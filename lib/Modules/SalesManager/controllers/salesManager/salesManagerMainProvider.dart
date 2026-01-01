@@ -4680,6 +4680,37 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+  Future<void> fetchSalesManagerRoutesGM() async {
+    try {
+      salesManagerRoutes.clear();
+      // Adding the "All" route first
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, "regionId",
+        ));
+      }
+
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching sales manager routes: $e");
+    }
+  }
 
 // inside SalesManagerMainProvider
   Future<void> reloadFOCData(String region,String route,String status,BuildContext context) async {
