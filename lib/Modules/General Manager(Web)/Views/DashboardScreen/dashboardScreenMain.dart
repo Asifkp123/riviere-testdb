@@ -108,7 +108,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
       sidebarProvider.addListener(_onSidebarIndexChangedGM);
     });
   }
-
+  @override
+  void dispose() {
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+    sidebarProvider.removeListener(_onSidebarIndexChangedGM);
+    super.dispose();
+  }
   Future<void> _onSidebarIndexChangedGM() async {
     final sidebarProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
     final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
