@@ -1904,9 +1904,8 @@ if(addedType=="Continue"){
         print("Water price has been changed — update in data");
 
       }
-        customerMap["NEW_REGISTERED"]= "FALSE";
-        await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
+
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
