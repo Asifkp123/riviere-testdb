@@ -33,12 +33,12 @@ import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId,customerId;
   bool isFromTask;
   final GlobalKey<FormState> formKey;
    AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,
-     required this.loginUserType,required this.route,required this.from,required this.taskId,required this.isFromTask});
+     required this.loginUserType,required this.route,required this.from,required this.taskId,required this.customerId,required this.isFromTask});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1414,7 +1414,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                      }
                                      value3.isEnquiryLoaderOn();
                                      if(value3.isEnquiryLoading){
-                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,isFromTask);
+                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,customerId,isFromTask);
                                      }
                                    }
                                    else{
@@ -1432,7 +1432,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                        }
                                        value3.isEnquiryLoaderOn();
                                        if(value3.isEnquiryLoading){
-                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,isFromTask);
+                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,customerId,isFromTask);
                                        }
                                      } else{
                                       showSnackbar(context, "Please select customer category");
