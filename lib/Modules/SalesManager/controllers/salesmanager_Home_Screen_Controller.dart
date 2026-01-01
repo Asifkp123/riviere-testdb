@@ -398,9 +398,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          // .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          // .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          // .orderBy("CREATED_AT", descending: true)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
           .get();
 
 
@@ -1841,9 +1841,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-      // .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-      // .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-      // .orderBy("CREATED_AT", descending: true)
+      .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+      .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+      .orderBy("CREATED_AT", descending: true)
           .get();
 
       final results = await Future.wait([q1, q2, q3, q4]);
