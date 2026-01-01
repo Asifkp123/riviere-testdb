@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 
 class AuthProviderForGM with ChangeNotifier {
@@ -352,7 +353,8 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
-      CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+      final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      bmpsalero.getDashBoardCountGM();
       // await cashierProvider.clearPreviousSearchTabs(staffId);
       // switch(packageName){
       //  case "com.spine.cashier":

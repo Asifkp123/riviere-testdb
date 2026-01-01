@@ -2581,12 +2581,15 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
   Widget build(BuildContext context) {
     return Column(
       children: [
-        KeyboardListener(
-          focusNode: FocusNode(),
-          onKeyEvent: (event) {
-            if (!_isDropdownOpen || _filteredOptions.isEmpty) return;
+        Focus(
+          skipTraversal: true,
+          canRequestFocus: false,
+          onKey: (FocusNode node, RawKeyEvent event) {
+            if (!_isDropdownOpen || _filteredOptions.isEmpty) {
+              return KeyEventResult.ignored;
+            }
 
-            if (event is KeyDownEvent) {
+            if (event is RawKeyDownEvent) {
               if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
                 if (mounted) {
                   setState(() {
@@ -2596,6 +2599,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                     print("Arrow down: _selectedIndex = $_selectedIndex");
                   });
                 }
+                return KeyEventResult.handled;
               } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
                 if (mounted) {
                   setState(() {
@@ -2605,11 +2609,14 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                     print("Arrow up: _selectedIndex = $_selectedIndex");
                   });
                 }
-              } else if (event.logicalKey == LogicalKeyboardKey.enter) {
-                if (_filteredOptions.isNotEmpty) {
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+                if (_filteredOptions.isNotEmpty && _selectedIndex >= 0 && _selectedIndex < _filteredOptions.length) {
                   print("Enter pressed: Selecting ${_filteredOptions[_selectedIndex].buildingName}");
                   _selectOptions(_filteredOptions[_selectedIndex]);
                 }
+                return KeyEventResult.handled;
               } else if (event.logicalKey == LogicalKeyboardKey.escape) {
                 if (mounted) {
                   setState(() {
@@ -2618,8 +2625,10 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                     print("Escape pressed: Dropdown closed");
                   });
                 }
+                return KeyEventResult.handled;
               }
             }
+            return KeyEventResult.ignored;
           },
           child: Container(
             decoration: BoxDecoration(

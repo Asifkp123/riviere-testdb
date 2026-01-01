@@ -1523,12 +1523,8 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("task call type: ${task.phoneOrderDeliveryStatus} ");
-                  print("task call typess: ${task.callType} ");
-                  if(task.callType == 'PHONEORDER' && task.phoneOrderDeliveryStatus == 'CANCELLED'){
-                    print("Status button tapped for task: ${task.id}, status: ${task.calledStatus} PhoneOrdstatus: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
 
-                  }
+
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1598,88 +1594,6 @@ class TasksListPanel extends StatelessWidget {
                               ),
                                     const SizedBox(height: 8),
 
-                                    // Task Details Row
-                              // Row(
-                              //   children: [
-                              //           // Task ID
-                              //           Text(
-                              //             "#${task.id}",
-                              //       style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //         fontWeight: FontWeight.w500,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //           const SizedBox(width: 24),
-                              //
-                              //           // Call Type
-                              //           Text(
-                              //             taskProvider.getDisplayCallType(task.callType),
-                              //       style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //         fontWeight: FontWeight.w400,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //           const SizedBox(width: 24),
-                              //
-                              //           // Channel Icon
-                              //           Image.asset(
-                              //             _getChannelIcon(task.selectedChannel),
-                              //             width: 16,
-                              //             height: 16,
-                              //             color: Colors.grey[600]
-                              //           ),
-                              //           const SizedBox(width: 4),
-                              //           Text(
-                              //             task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
-                              //             style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //               fontWeight: FontWeight.w400,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //           const SizedBox(width: 24),
-                              //
-                              //           // Agent Name
-                              //           Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                              //           const SizedBox(width: 4),
-                              //           Text(
-                              //             (task.customerName?.isNotEmpty == true) ? task.customerName! : "N/A",
-                              //       style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //         fontWeight: FontWeight.w400,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //           const SizedBox(width: 24),
-                              //
-                              //           // Date
-                              //           Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                              //           const SizedBox(width: 4),
-                              //           Text(
-                              //             task.date,
-                              //             style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //               fontWeight: FontWeight.w400,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //           const SizedBox(width: 24),
-                              //
-                              //           // Time
-                              //           Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                              //           const SizedBox(width: 4),
-                              //           Text(
-                              //             task.time,
-                              //   style: GoogleFonts.poppins(
-                              //               color: Colors.grey[600],
-                              //     fontWeight: FontWeight.w400,
-                              //               fontSize: 13,
-                              //             ),
-                              //           ),
-                              //         ],
-                              //       ),
                               LayoutBuilder(
                                 builder: (context, constraints) {
                                   final totalWidth = constraints.maxWidth;
@@ -1828,7 +1742,7 @@ class TasksListPanel extends StatelessWidget {
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
-                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
+                                  // print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
                               ),

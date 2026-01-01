@@ -433,7 +433,7 @@ class ServiceAgreementsPdfExportInDbforSE {
           "--",
           // "Sale",
           item.plans,
-          item.quantityController.toString(),
+          item.quantity.toString(),
         ]);
       }
     }
@@ -1385,7 +1385,7 @@ class ServiceAgreementsPdfExportInDbforSE {
           item.productName,
           item.plans,
           item.price,
-          item.quantityController.toString(),
+          item.quantity.toString(),
           item.amount.toString(),
         ]);
       }
@@ -1743,8 +1743,8 @@ class ServiceAgreementsPdfExportInDbforSE {
         item.productName,
         item.productCategory=="Accessories"? item.plans:"Sale",
         item.price.toStringAsFixed(2),
-        item.quantityController.toString(),
-        (item.price * item.quantityController).toStringAsFixed(2)
+        item.quantity.toString(),
+        (item.price * item.quantity).toStringAsFixed(2)
       ]);
     }
 
@@ -2052,7 +2052,7 @@ class ServiceAgreementsPdfExportInDbforSE {
         item.productCategory=="Accessories"? item.plans:"Sale",
         item.price.toStringAsFixed(2),
         item.quantityController.toString(),
-        (item.price * item.quantityController).toStringAsFixed(2)
+        (item.price * item.quantity).toStringAsFixed(2)
       ]);
     }
 

@@ -986,7 +986,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                               if(widget.customerData.products.isNotEmpty){
                                                 widget.customerData.products.forEach((key, value) {
                                                   final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                                  final amount = value.plans == 'Facility'?'0.0':value.price * value.quantityController;
+                                                  final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
                                                   final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
 
                                                   if (value.productCategory == "Accessories") {
@@ -994,7 +994,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                       items.add({
                                                         'name': value.productName,
                                                         'type': planType,
-                                                        'quantity': value.quantityController,
+                                                        'quantity': value.quantity,
                                                         'rate': rate,
                                                         'amount': amount.toString(),
                                                       });
@@ -1003,7 +1003,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                     items.add({
                                                       'name': value.productName,
                                                       'type': planType,
-                                                      'quantity': value.quantityController,
+                                                      'quantity': value.quantity,
                                                       'rate': rate,
                                                       'amount': amount.toString(),
                                                     });
@@ -1123,7 +1123,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                         : 'Sale';
                                                     final amount = value.plans == 'Facility'
                                                         ? '0.0'
-                                                        : (value.price * value.quantityController).toString();
+                                                        : (value.price * value.quantity).toString();
                                                     final rate =
                                                     value.plans == 'Facility' ? '0.0' : value.price?.toString();
 
@@ -1132,7 +1132,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                         items.add({
                                                           'name': value.productName,
                                                           'type': planType,
-                                                          'quantity': value.quantityController,
+                                                          'quantity': value.quantity,
                                                           'rate': rate,
                                                           'amount': amount,
                                                         });
@@ -1141,7 +1141,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                       items.add({
                                                         'name': value.productName,
                                                         'type': planType,
-                                                        'quantity': value.quantityController,
+                                                        'quantity': value.quantity,
                                                         'rate': rate,
                                                         'amount': amount,
                                                       });
@@ -1378,7 +1378,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     children: [
                                       Expanded(
                                         child: Text_Widget(
-                                          text: "${item.productName}-${item.plans}(${item.quantityController})",
+                                          text: "${item.productName}-${item.plans}(${item.quantity})",
                                           fontSize: font14,
                                         ),
                                       ),
@@ -1386,7 +1386,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                       Text_Widget(
                                         text: item.plans == 'Facility'
                                             ? '0.0 AED'
-                                            : "${item.price*item.quantityController} AED",
+                                            : "${item.price*item.quantity} AED",
                                         fontSize: font14,
                                       ),
                                     ],
@@ -1459,7 +1459,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                               // 2. Accessories with Deposit plan
                               double accessoriesDepositAmount = widget.customerData.products.values
                                   .where((item) => item.plans == "Deposit")
-                                  .fold(0.0, (sum, item) => sum + (item.price * item.quantityController));
+                                  .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
 
                               // Total deposit amount (excluded from VAT)
                               double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
@@ -1632,13 +1632,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       widget.customerData.products.forEach((key, value) {
         if (value.productCategory == "Accessories" && value.plans != 'Sale') {
           final planType = value.plans ?? 'Sale';
-          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantityController;
+          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
           final rate = planType == 'Facility' ? '0.0' : value.price.toString();
 
           items.add({
             'name': value.productName,
             'type': planType,
-            'quantity': value.quantityController,
+            'quantity': value.quantity,
             'rate': rate,
             'amount': amount.toString(),
           });
@@ -1740,13 +1740,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       widget.customerData.products.forEach((key, value) {
         if (value.productCategory == "Accessories" && value.plans != 'Sale') {
           final planType = value.plans ?? 'Sale';
-          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantityController;
+          final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
           final rate = planType == 'Facility' ? '0.0' : value.price.toString();
 
           items.add({
             'name': value.productName,
             'type': planType,
-            'quantity': value.quantityController,
+            'quantity': value.quantity,
             'rate': rate,
             'amount': amount.toString(),
           });

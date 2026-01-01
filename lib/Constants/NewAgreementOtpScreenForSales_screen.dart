@@ -311,7 +311,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   : 'Sale';
                               final amount = value.plans == 'Facility'
                                   ? '0.0'
-                                  : (value.price * value.quantityController).toString();
+                                  : (value.price * value.quantity).toString();
                               final rate = value.plans == 'Facility'
                                   ? '0.0'
                                   : value.price?.toString();
@@ -321,7 +321,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'type': value.productCategory != "Accessories"
                                     ? planType
                                     : value.plans,
-                                'quantity': value.quantityController,
+                                'quantity': value.quantity,
                                 'rate': rate,
                                 'amount': amount,
                               };
