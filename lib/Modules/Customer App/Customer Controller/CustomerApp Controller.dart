@@ -1339,8 +1339,8 @@ class CustomerProvider extends ChangeNotifier {
 
       final snapshot = await db
           .collection("CART")
-          // .where("CUSTOMER_ID", isEqualTo: customerId)
-          // .orderBy("ADDED_BY_DATE", descending: true)
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
       cartModelList.clear();
@@ -1436,7 +1436,7 @@ class CustomerProvider extends ChangeNotifier {
 
       final snapshot = await db
           .collection("CART")
-          // .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
       if (snapshot.docs.isEmpty) return;
@@ -2589,7 +2589,7 @@ class CustomerProvider extends ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection("CUSTOMER_COMPLAINTS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
-          // .orderBy("ADDED_DATE", descending: true)
+          .orderBy("ADDED_DATE", descending: true)
           .get();
 
       customerComplaintsList = snapshot.docs
@@ -2905,8 +2905,8 @@ class CustomerProvider extends ChangeNotifier {
     if(fromWhere != 'cart') {
       back(context);
     }
-    if(fromWhere == 'cart')
-      {
+    if(fromWhere == 'cart') {
+       print("hbdvhfbvhfd");
         clearCartByCustomerId();
       }
     // }
@@ -3154,6 +3154,7 @@ class CustomerProvider extends ChangeNotifier {
       }
       if(fromWhere == 'cart')
       {
+        print("hbdhbdhbhsbhsf");
         clearCartByCustomerId();
       }
       if (context.mounted) {
