@@ -310,7 +310,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             for (var product in customerData.products.values) {
                               if (item.productName == product.productName) {
                                 saleType = product.plans;
-                                quantity = product.quantityController;
+                                quantity = product.quantity;
                                 break; // Exit loop once match is found
                               }
                             }

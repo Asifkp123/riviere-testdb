@@ -196,7 +196,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                       Text_Widget(
                                                           text: '${productItem
                                                               .productName}(${productItem
-                                                              .quantityController})',
+                                                              .quantity})',
                                                           fontSize: font12h,
                                                           fontweight: wt400,
                                                           color: Colors.black
@@ -204,7 +204,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                       Text_Widget(
                                                           text: '${productItem
                                                               .price * productItem
-                                                              .quantityController} AED',
+                                                              .quantity} AED',
                                                           fontSize: font12h,
                                                           fontweight: wt400,
                                                           color: Colors.black
@@ -244,7 +244,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                         text: '${accessoriesItem
                                                             .productName} - ${accessoriesItem
                                                             .plans}(${accessoriesItem
-                                                            .quantityController})',
+                                                            .quantity})',
                                                         fontSize: font12h,
                                                         fontweight: wt400,
                                                         color: Colors.black
@@ -255,7 +255,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                             ? accessoriesItem
                                                             .price *
                                                             accessoriesItem
-                                                                .quantityController
+                                                                .quantity
                                                             : 0} AED',
                                                         fontSize: font12h,
                                                         fontweight: wt400,

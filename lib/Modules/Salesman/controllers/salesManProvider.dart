@@ -4311,7 +4311,7 @@ print("here reached");
               if (daysSinceLastService >= 6.0) {
                 petBottlesWithTissueList[index].isSelected = true;
                 petBottlesWithTissueList[index].plans = product.plans;
-                petBottlesWithTissueList[index].salesCount = product.quantityController;
+                petBottlesWithTissueList[index].salesCount = product.quantity;
                 petBottlesWithTissueList[index].price =
                     product.price.toDouble();
                 debugPrint(
@@ -4330,7 +4330,7 @@ print("here reached");
             if (daysSinceLastService >= 27) {
               petBottlesWithTissueList[index].isSelected = true;
               petBottlesWithTissueList[index].plans = product.plans;
-              petBottlesWithTissueList[index].salesCount = product.quantityController;
+              petBottlesWithTissueList[index].salesCount = product.quantity;
               petBottlesWithTissueList[index].price = product.price.toDouble();
             }
             break;
