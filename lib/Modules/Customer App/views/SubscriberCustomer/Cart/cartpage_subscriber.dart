@@ -127,36 +127,36 @@ class CartpageSubscriber extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT8,
-                Align(
-                  alignment: AlignmentGeometry.centerRight,
-                  child: InkWell(
-                    onTap: (){
-                      Provider.of<SubscriberProvider>(context, listen: false).updateSubscriberAppBottomBarIndex(0);
-                    },
-
-                    child: Container(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Icon(
-                            Icons.add_to_photos_outlined,
-                            color: blue008E,
-                            size: 15,
-                          ),
-                          SizedBox(
-                            width: 5,
-                          ),
-                          Text_Widget(
-                            text: "Add more to cart",
-                            fontSize: 10,
-                            fontweight: FontWeight.w400,
-                            color: blue008E,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                // Align(
+                //   alignment: Al.centerRight,
+                //   child: InkWell(
+                //     onTap: (){
+                //       Provider.of<SubscriberProvider>(context, listen: false).updateSubscriberAppBottomBarIndex(0);
+                //     },
+                //
+                //     child: Container(
+                //       child: Row(
+                //         mainAxisAlignment: MainAxisAlignment.end,
+                //         children: [
+                //           Icon(
+                //             Icons.add_to_photos_outlined,
+                //             color: blue008E,
+                //             size: 15,
+                //           ),
+                //           SizedBox(
+                //             width: 5,
+                //           ),
+                //           Text_Widget(
+                //             text: "Add more to cart",
+                //             fontSize: 10,
+                //             fontweight: FontWeight.w400,
+                //             color: blue008E,
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //   ),
+                // ),
                 sizedBoxHT15,
                 Consumer<CustomerProvider>(
                   builder: (context1, custPro, _) {

@@ -4023,13 +4023,33 @@ resetFocDate(){
                     );
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+                    int finalQuantity = quantity;
+
+
+                    const String targetProductId = "1747819277742";
+                    if (productId == targetProductId) {
+                      final couponDataFromBill = billData["COUPON_DATA"];
+                      if (couponDataFromBill is Map<String, dynamic>) {
+                        couponDataFromBill.forEach((key, couponInfo) {
+                          if (couponInfo is Map<String, dynamic>) {
+                            final String couponName = couponInfo['NAME']?.toString() ?? '';
+                            if (couponName.contains('J Coupon- 28+Cooler') ||
+                                couponName.contains('U Coupon Cooler - 11')) {
+                              final int couponQuantity = _safeIntConversion(couponInfo['QUANTITY']);
+                              finalQuantity += couponQuantity;
+                              print("Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
+                            }
+                          }
+                        });
+                      }
+                    }
+
                     final existing = accessoriesMap[productId]!;
                     accessoriesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      count: existing.count + finalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
-
-                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                  }  else if (category == 'Others' && othersMap.containsKey(productId)) {
                     final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
                       count: existing.count + quantity,
@@ -4658,6 +4678,37 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     } catch (e) {
       // Log the error message
       debugPrint("❌ Error fetching sales manager routes: $e");
+    }
+  }
+  Future<void> fetchSalesManagerRoutesGM() async {
+    try {
+      salesManagerRoutes.clear();
+      // Adding the "All" route first
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, "regionId",
+        ));
+      }
+
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching sales manager routes: $e");
     }
   }
 
