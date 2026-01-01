@@ -172,43 +172,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          // Row(
-                                          //   crossAxisAlignment: CrossAxisAlignment.start,
-                                          //   children: [
-                                              // // Task Icon
-                                              // Container(
-                                              //   width: 40,
-                                              //   height: 40,
-                                              //   margin: const EdgeInsets.only(right: 12),
-                                              //   decoration: BoxDecoration(
-                                              //     color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
-                                              //     borderRadius: BorderRadius.circular(8),
-                                              //   ),
-                                              //   child: Padding(
-                                              //     padding: const EdgeInsets.all(8.0),
-                                              //     child: ColorFiltered(
-                                              //       colorFilter: ColorFilter.mode(
-                                              //         val.getColorForCallType(task.callType,task),
-                                              //         BlendMode.srcIn,
-                                              //       ),
-                                              //       child: Image.asset(
-                                              //         val.getIconForCallType(task.callType,task),
-                                              //         width: 24,
-                                              //         height: 24,
-                                              //         errorBuilder: (context, error, stackTrace) {
-                                              //           return Icon(
-                                              //             Icons.help_outline,
-                                              //             size: 24,
-                                              //             color: isSelected
-                                              //                 ? Colors.white
-                                              //                 : val.getColorForCallType(task.callType,task),
-                                              //           );
-                                              //         },
-                                              //       ),
-                                              //     ),
-                                              //   ),
-                                              // ),
-                                              // Task Content
                                               Text(
                                                 (task.customerMessage?.isNotEmpty == true)
                                                     ? task.customerMessage!
@@ -329,27 +292,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     ],
                                                   ),
 
-                                                  // Row(
-                                                  //   mainAxisAlignment: MainAxisAlignment
-                                                  //       .spaceEvenly,
-                                                  //   children: [
-                                                  //     const Icon(Icons.person_outline,
-                                                  //         color: black5454, size: 14),
-                                                  //     Text(
-                                                  //       (task.agentName?.isNotEmpty ==
-                                                  //           true)
-                                                  //           ? task.agentName!
-                                                  //           : "Unassigned",
-                                                  //       style: GoogleFonts.poppins(
-                                                  //         color: black5454,
-                                                  //         fontWeight: FontWeight.w400,
-                                                  //         fontSize: 12,
-                                                  //       ),
-                                                  //     ),
-                                                  //     const SizedBox(height: 12),
-                                                  //
-                                                  //   ],
-                                                  // ),
                                                   sizedBoxHT10,
                                                   Row(
                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2805,7 +2747,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
             Expanded(child: _buildDetailItem('WhatsApp Number', task.customerWhatsapp)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('Required Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],

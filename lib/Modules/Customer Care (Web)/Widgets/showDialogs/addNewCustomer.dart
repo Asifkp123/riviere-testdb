@@ -1463,14 +1463,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           color: Color(0xFF545454),
                                         ),
                                       ),
-                                      Text(
-                                        ' *',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.red,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
                                     ],
                                   ),
                                   const SizedBox(
@@ -1609,14 +1601,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           color: Color(0xFF545454),
                                         ),
                                       ),
-                                      Text(
-                                        ' *',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.red,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
                                     ],
                                   ),
                                   const SizedBox(
@@ -1675,8 +1659,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               selection.buildingName);
                                           nValue.setSectionNo(selection.section);
 
-                                          String buildingId =
-                                              nValue.buildingIdMap[selection] ?? "";
+                                          // Use buildingId directly from BuildingModel, fallback to map lookup by name
+                                          String buildingId = selection.buildingId.isNotEmpty
+                                              ? selection.buildingId
+                                              : (nValue.buildingIdMap[selection.buildingName] ?? "");
                                           nValue.setBuildingId(buildingId);
                                         },
                                       );
@@ -1753,14 +1739,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 Color(0xFF545454),
                                                           ),
                                                         ),
-                                                        const Text(
-                                                          ' *',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            color: Colors.red,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
                                                       ],
                                                     ),
                                                   ),
@@ -1802,12 +1780,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             value);
                                                       },
                                                       validator: (value) {
-                                                        // if (value == null ||
-                                                        //     value.isEmpty) {
-                                                        //   return 'Please enter Bottle Count';
-                                                        // }
-                                                        int? bottleCount = int.tryParse(value!);
-                                                        if (bottleCount! <= 0) {//bottleCount == null ||bottleCount <= 0) {
+                                                        // Previous Weekly Consumption is now optional
+                                                        if (value == null || value.isEmpty) {
+                                                          return null; // Allow empty value
+                                                        }
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
                                                           return 'Please enter a valid number greater than zero';
                                                         }
                                                         return null;
@@ -1864,14 +1842,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             Color(0xFF545454),
                                                           ),
                                                         ),
-                                                        Text(
-                                                          ' *',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            color: Colors.red,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
                                                       ],
                                                     ),
                                                   ),
@@ -1913,14 +1883,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                         //     value);
                                                       },
                                                       validator: (value) {
-                                                        // if (value == null ||
-                                                        //     value.isEmpty) {
-                                                        //   return 'Please enter Amount';
-                                                        // }
-                                                        int? bottleCount =
-                                                        int.tryParse(value!);
-                                                        if (bottleCount! <= 0) {//bottleCount == null ||
-
+                                                        // Current Price is now optional
+                                                        if (value == null || value.isEmpty) {
+                                                          return null; // Allow empty value
+                                                        }
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
                                                           return 'Please enter a valid number greater than zero';
                                                         }
                                                         return null;
@@ -2157,13 +2125,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
-                                  final routeValue =
-                                      Provider.of<CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                  bool isRouteSelected = routeValue
-                                      .routeController.text.isNotEmpty;
-
                                   return KeyboardAutocompleteTextFieldNew(
 
                                     hint: 'Select Location',
@@ -2173,52 +2134,43 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     controller: locValue.locationController,
                                     focusNode: _customerFormData.locationFocus,
                                     onTap: () {
-                                      if (!isRouteSelected) {
-                                        // Show SnackBar and prevent interaction if no route is selected
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            backgroundColor: Colors.red,
-                                            content: Text(
-                                                'Please select a route first.'),
-                                            duration: Duration(seconds: 2),
-                                          ),
-                                        );
-                                        // Prevent the field from gaining focus
-                                        _customerFormData.locationFocus
-                                            .unfocus();
-                                        return;
-                                      }
-                                      // Allow interaction if a route is selected
+                                      // Allow interaction - route selection is not required
                                       _customerFormData.locationFocus
                                           .requestFocus();
                                     },
                                     onOptionSelected: (String selection) async {
-                                      if (!isRouteSelected) {
-                                        // Prevent selection if no route is selected
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            backgroundColor: Colors.red,
-                                            content: Text(
-                                                'Please select a route first.'),
-                                            duration: Duration(seconds: 2),
-                                          ),
-                                        );
-                                        return;
-                                      }
-
-                                      // Proceed with the selection logic if a route is selected
-                                      // locValue.setBuildingNAme(selection.buildingName);
+                                      // Proceed with the selection logic
                                       locValue.setLocationSelection(selection);
 
-                                      try {
-                                        await locValue
-                                            .getBuldingNameByLocationCCForNew(
-                                                locValue.regionName,///_selectedRegion,
-                                                locValue.routeNo,
-                                                selection);
-                                      } catch (e) {}
+                                      // Try to fetch buildings if route is selected, otherwise skip
+                                      final routeValue =
+                                          Provider.of<CustomerCareWebMainProvider>(
+                                              context,
+                                              listen: false);
+                                      bool isRouteSelected = routeValue
+                                          .routeController.text.isNotEmpty;
+
+                                      if (isRouteSelected) {
+                                        try {
+                                          await locValue
+                                              .getBuldingNameByLocationCCForNew(
+                                                  locValue.regionName,
+                                                  locValue.routeNo,
+                                                  selection);
+                                        } catch (e) {
+                                          // Silently handle error if building fetch fails
+                                        }
+                                      }
+                                      
+                                      // Navigate focus to DSR Bottles field after location selection
+                                      // Only if not a credit customer (DSR Bottles is hidden for credit customers)
+                                      if (!locValue.isCreditCustomer) {
+                                        Future.delayed(const Duration(milliseconds: 100), () {
+                                          if (mounted) {
+                                            _customerFormData.numberofDispenserFocus.requestFocus();
+                                          }
+                                        });
+                                      }
                                     },
                                   );
                                 },
@@ -2242,7 +2194,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 //     .buildingNumberController,
                                 label: "Building Number",
                                 hint: "Number",
-                                isRequired: true,
+                                isRequired: false,
                                 focusNode:
                                     _customerFormData.buildingNumberFocus,
                                 nextFocus: _customerFormData.floorFocus,
@@ -4080,11 +4032,11 @@ Map<String, dynamic> validateForm(
     }
   }
 
-  // Validate Route Selection
-  if (route.isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['route'] = 'Please select a route';
-  }
+  // Validate Route Selection - REMOVED: Not mandatory
+  // if (route.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['route'] = 'Please select a route';
+  // }
 
   // Validate Location Selection
   if (location.isEmpty) {
@@ -4092,19 +4044,19 @@ Map<String, dynamic> validateForm(
     validationResult['errors']['location'] = 'Please select a location';
   }
 
-  // Validate Building Name Selection
-  if (buildingName.isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['buildingName'] =
-        'Please select a building name';
-  }
+  // Validate Building Name Selection - REMOVED: Not mandatory
+  // if (buildingName.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['buildingName'] =
+  //       'Please select a building name';
+  // }
 
-  // Validate Building Number
-  if (buildingNumber.trim().isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['buildingNumber'] =
-        'Building number is required';
-  }
+  // Validate Building Number - REMOVED: Not mandatory
+  // if (buildingNumber.trim().isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['buildingNumber'] =
+  //       'Building number is required';
+  // }
 
   // Validate Floor
   if (floor.trim().isEmpty) {
@@ -4117,16 +4069,18 @@ Map<String, dynamic> validateForm(
     validationResult['isValid'] = false;
     validationResult['errors']['room'] = 'Room is required';
   }
-  if (previousWeeklyConception.isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['previousWeeklyConception'] =
-    'previousWeeklyConception is required';
-  }
-  if (previousAmount.isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['currentPrice'] =
-    'Current Price is required';
-  }
+  // Validate Previous Weekly Consumption - REMOVED: Not mandatory
+  // if (previousWeeklyConception.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['previousWeeklyConception'] =
+  //   'previousWeeklyConception is required';
+  // }
+  // Validate Current Price - REMOVED: Not mandatory
+  // if (previousAmount.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['currentPrice'] =
+  //   'Current Price is required';
+  // }
   if (log.selectedIndex == 0) {
     if (!assignTo.any((e) => e.isJobRollSelected)) {
       validationResult['isValid'] = false;

@@ -1220,8 +1220,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                               selection.buildingName);
                                           nValue.setSectionNo(selection.section);
 
-                                          String buildingId =
-                                              nValue.buildingIdMap[selection] ?? "";
+                                          // Use buildingId directly from BuildingModel, fallback to map lookup by name
+                                          String buildingId = selection.buildingId.isNotEmpty
+                                              ? selection.buildingId
+                                              : (nValue.buildingIdMap[selection.buildingName] ?? "");
                                           nValue.setBuildingId(buildingId);
                                           print(
                                               "Selected buildingname-----: ${selection.buildingName}");

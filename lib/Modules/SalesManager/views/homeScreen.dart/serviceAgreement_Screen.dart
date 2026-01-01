@@ -607,7 +607,8 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                          text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantityController})',
+                                          text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+
                                           fontSize: font12h,
                                           fontweight: wt400,
                                           color: Colors.black

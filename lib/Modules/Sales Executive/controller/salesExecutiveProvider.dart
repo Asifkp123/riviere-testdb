@@ -4359,6 +4359,26 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
       if (querySnapshot.docs.isNotEmpty) {
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
+          // Safe conversion for latitude and longitude
+          double latitude = 0.0;
+          double longitude = 0.0;
+          
+          if (data["LATITUDE"] != null) {
+            if (data["LATITUDE"] is num) {
+              latitude = (data["LATITUDE"] as num).toDouble();
+            } else if (data["LATITUDE"] is String) {
+              latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
+            }
+          }
+          
+          if (data["LONGITUDE"] != null) {
+            if (data["LONGITUDE"] is num) {
+              longitude = (data["LONGITUDE"] as num).toDouble();
+            } else if (data["LONGITUDE"] is String) {
+              longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
+            }
+          }
+          
           return BuildingModel(
             data["BUILDING_ID"]??"",
             data["BUILDING_NAME"]?? "",
@@ -4368,8 +4388,8 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
-            data["LATITUDE"].toDouble()??0,
-            data["LONGITUDE"].toDouble()??0, data["SECTION"] ?? "",
+            latitude,
+            longitude, data["SECTION"] ?? "",
           );
         }).toList();
         filteredBuildingsList=buildingsList;
