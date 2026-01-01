@@ -129,7 +129,6 @@ class Getotpscreen extends StatelessWidget {
                               if(value.showLoading){
                                 return;
                               }
-                              value.otpController.clear();
                               value.getOtpApi(value.mobileNumberController.text, '', '', context);
                               // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
                             },

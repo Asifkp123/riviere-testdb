@@ -352,6 +352,8 @@ LoginProvider(){
     randomOtp = "";
     currentOtp = "";
     showLoading = true;
+    otpController.clear();
+
     notifyListeners();
 
     loginPhone = phone;
@@ -691,15 +693,15 @@ LoginProvider(){
           /// Success login
           userAuthorized(phone, context);
 
-          notifyListeners();
-
-          callNext(
-            BottomNavigationBarForLoginCustomer(
-              userId: userId,
-              userName: userName,
-            ),
-            context,
-          );
+          // notifyListeners();
+          //
+          // callNext(
+          //   BottomNavigationBarForLoginCustomer(
+          //     userId: userId,
+          //     userName: userName,
+          //   ),
+          //   context,
+          // );
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -732,15 +734,15 @@ LoginProvider(){
         userAuthorized(phone, context);
 
         // otpLoader = false;
-        notifyListeners();
-
-        callNext(
-          BottomNavigationBarForLoginCustomer(
-            userId: userId,
-            userName: userName,
-          ),
-          context,
-        );
+        // notifyListeners();
+        //
+        // callNext(
+        //   BottomNavigationBarForLoginCustomer(
+        //     userId: userId,
+        //     userName: userName,
+        //   ),
+        //   context,
+        // );
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
