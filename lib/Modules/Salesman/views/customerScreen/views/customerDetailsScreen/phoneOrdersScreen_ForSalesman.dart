@@ -282,7 +282,8 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text_Widget(
-                          text: '${productItem.productName}(${productItem.quantityController})',
+                          text: '${productItem.productName}(${productItem.quantity})',
+
                           fontSize: font12h,
                           fontweight: wt400,
                           color: Colors.black,

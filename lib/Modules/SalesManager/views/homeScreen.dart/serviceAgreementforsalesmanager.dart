@@ -118,13 +118,14 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text_Widget(
-                                                text: '${productItem.productName}(${productItem.quantityController})',
+                                                text: '${productItem.productName}(${productItem.quantity})',
+
                                                 fontSize: font12h,
                                                 fontweight: wt400,
                                                 color: Colors.black
                                             ),
                                             Text_Widget(
-                                                text: '${productItem.price*productItem.quantityController} AED',
+                                                text: '${productItem.price*productItem.quantity} AED',
                                                 fontSize: font12h,
                                                 fontweight: wt400,
                                                 color: Colors.black
@@ -155,7 +156,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                               color: Colors.black
                                           ),
                                           Text_Widget(
-                                              text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantityController:0} AED',
+                                              text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
                                               fontSize: font12h,
                                               fontweight: wt400,
                                               color: Colors.black
