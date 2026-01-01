@@ -2713,54 +2713,121 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  /// for gm regionfiltter...........
+  List<Map<String, String>> regions = [];
+  String selectedRegion = "All";
+  String selectedRegionId = "";
+  bool isLoadingRegions = false;
+  DocumentSnapshot? _lastServiceAgreementDoc;
+  bool hasMoreServiceAgreements = true;
+  bool isLoadingMoreServiceAgreements = false;
+  Future<void> fetchRegionsForGM() async {
+    try {
+      isLoadingRegions = true;
+      notifyListeners();
+
+      regions.clear();
+      regions.add({
+        "name": "All",
+        "id": "all"
+      });
+
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection("REGIONS")
+          .orderBy("REGION_NAME")
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        regions.add({
+          "name": data["REGION_NAME"] ?? "",
+          "id": data["REGION_ID"] ?? doc.id,
+        });
+      }
+
+      print("Regions Fetched: ${regions.length}");
+
+    } catch (e) {
+      print("Error fetching regions: $e");
+    } finally {
+      isLoadingRegions = false;
+      notifyListeners();
+    }
+  }
+
+  void selectRegion(String regionName, String regionId) {
+    selectedRegion = regionName;
+    selectedRegionId = regionId;
+    notifyListeners();
+  }
 
   /// fot gm.........
-  Future<void> fetchServiceAgreementsForGM(
+  Future fetchServiceAgreementsForGM(
       String agreementType,
       DateTime startDate,
       DateTime endDate,
+      {bool isLoadMore = false}
       )
   async {
-
-    print("typeeeeeeeeeeeeeeeeeeeee"+agreementType);
-    // print("regionId..................."+addedByRegionId);
-    print("Searching from: $startDate");  // Debug
+    print("Agreement Type: $agreementType");
+    print("Selected Region ID: $selectedRegionId");
+    print("Searching from: $startDate");
     print("Searching to: $endDate");
-    try {
-      // Clear previous data
-      isLoadingService = true;
-      notifyListeners();
-      serviceAgreementsBySalesManager.clear();
-      filterserviceAgreementsBySalesManager.clear();
 
-      final billQuerySnapshot = await FirebaseFirestore.instance
+    try {
+      if (isLoadMore) {
+        isLoadingMoreServiceAgreements = true;
+      } else {
+        isLoadingService = true;
+        serviceAgreementsBySalesManager.clear();
+        filterserviceAgreementsBySalesManager.clear();
+        _lastServiceAgreementDoc = null;
+        hasMoreServiceAgreements = true;
+      }
+      notifyListeners();
+
+      Query query = FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
-          // .where("REGION_ID", isEqualTo: addedByRegionId)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_BY_DATE', descending: true)
-          .get();
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
 
-      // Process documents if available
+      if (selectedRegionId.isNotEmpty && selectedRegionId != "all") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionId);
+      }
+
+      query = query.orderBy('ADDED_BY_DATE', descending: true).limit(100);
+
+      if (isLoadMore && _lastServiceAgreementDoc != null) {
+        query = query.startAfterDocument(_lastServiceAgreementDoc!);
+      }
+
+      final billQuerySnapshot = await query.get();
+
       if (billQuerySnapshot.docs.isNotEmpty) {
-        for (var doc in billQuerySnapshot.docs) {
-          print("Document Data: ${doc.data()}"); // Debug print
-          final map = doc.data();
+        _lastServiceAgreementDoc = billQuerySnapshot.docs.last;
 
-          // Parse products (only 'Accessories' category)
+        if (billQuerySnapshot.docs.length < 100) {
+          hasMoreServiceAgreements = false;
+        }
+
+        for (var doc in billQuerySnapshot.docs) {
+          final map = doc.data() as Map<String, dynamic>;
+
           final Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
-            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map) {
+            final productsMap = map['PRODUCTS'] as Map<dynamic, dynamic>;
             for (var entry in productsMap.entries) {
               final value = entry.value;
-              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
-                products[entry.key] = ProductsModel.fromMap(value);
+              if (value is Map && value["CATEGORY"] == 'Accessories') {
+                products[entry.key.toString()] = ProductsModel.fromMap(
+                    Map<String, dynamic>.from(value as Map)
+                );
               }
             }
           }
 
-          // Parse five gallon bottle info
           FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
             deposit: 0,
             facility: 0,
@@ -2769,13 +2836,15 @@ class MainProvider with ChangeNotifier {
             depositPrice: 0,
             facilityPrice: 0,
           );
-          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+
+          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map) {
             try {
               fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
             } catch (e) {
               print('Error parsing FIVE_GALLON_BOTTLE: $e');
             }
           }
+
           int safeInt(dynamic value) {
             if (value == null) return 0;
             if (value is int) return value;
@@ -2791,9 +2860,9 @@ class MainProvider with ChangeNotifier {
             if (value is String) return double.tryParse(value) ?? 0.0;
             return 0.0;
           }
-          // Create and add service agreement
+
           serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
-            agreementId:map["AGREEMENT_ID"] ?? '',
+            agreementId: map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',
@@ -2819,24 +2888,21 @@ class MainProvider with ChangeNotifier {
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: safeInt(map["FOC_BOTTLES"]),
-
-
           ));
         }
 
-        // Copy to filtered list
         filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
         print("Total Agreements Fetched: ${serviceAgreementsBySalesManager.length}");
-        print("Filtered Agreements Count: ${filterserviceAgreementsBySalesManager.length}");
       } else {
-        print("No service agreements found: $agreementType");
+        hasMoreServiceAgreements = false;
+        print("No more service agreements found");
       }
+
     } catch (e) {
       print("Error fetching service agreements: $e");
-      regionRoutes = ['Error Fetching Routes'];
-      selectedRoute = null;
     } finally {
       isLoadingService = false;
+      isLoadingMoreServiceAgreements = false;
       notifyListeners();
     }
   }
@@ -2967,6 +3033,17 @@ class MainProvider with ChangeNotifier {
     }else{
       filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
           .where((e) => e.route == routeNumber && e.regionId == regionId)
+          .toSet()
+          .toList();
+    }
+    notifyListeners();
+  }
+  void filterServiceAgreementsRegionGM(String routeNumber) {
+    if (routeNumber == "All") {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+          .where((e) => e.route == routeNumber)
           .toSet()
           .toList();
     }
