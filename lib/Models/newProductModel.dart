@@ -29,6 +29,48 @@ class NewProduct {
 
   // Factory constructor to create Product from Firestore document
   factory NewProduct.fromFirestore(Map<String, dynamic> data, String id) {
+    // Read top-level PRICE as fallback
+    final topLevelPrice = (data['PRICE'] as num?)?.toDouble() ?? 0.0;
+    
+    // Read PRODUCT_PRICE map
+    final productPriceMap = (data['PRODUCT_PRICE'] as Map<String, dynamic>?) ?? {};
+    
+    // Debug: Print raw Firestore data for "Test Region"
+    if (productPriceMap.containsKey('Test Region')) {
+      final testRegionData = productPriceMap['Test Region'];
+      print('🔍 Raw Firestore data for "Test Region": $testRegionData');
+      if (testRegionData is Map) {
+        print('   - PRICE: ${testRegionData['PRICE']}');
+        print('   - OFFER_PRICE: ${testRegionData['OFFER_PRICE']}');
+        print('   - OFF_PRICE: ${testRegionData['OFF_PRICE']}');
+      }
+    }
+    
+    // Convert PRODUCT_PRICE map to ProductPrice objects
+    final Map<String, ProductPrice> productPrices = {};
+    productPriceMap.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        final priceObj = ProductPrice.fromMap(value);
+        productPrices[key] = priceObj;
+        
+        // Debug for "Test Region"
+        if (key == 'Test Region') {
+          print('🔍 Parsed "Test Region" -> PRICE: ${priceObj.price}, OFFER_PRICE: ${priceObj.offerPrice}, OFF_PRICE: ${priceObj.offPrice}');
+        }
+      }
+    });
+    
+    // If top-level PRICE exists and is greater than 0, use it as default for regions without specific price
+    // This ensures we have a fallback price when region-specific price is not found
+    if (topLevelPrice > 0) {
+      // Store top-level price with a special key for fallback
+      productPrices['_default'] = ProductPrice(
+        price: topLevelPrice,
+        offerPrice: 0.0,
+        offPrice: 0.0,
+      );
+    }
+    
     return NewProduct(
       productId: id,
       productName: data['PRODUCT_NAME'] ?? '',
@@ -39,13 +81,7 @@ class NewProduct {
       addedBy: data['ADDED_BY'] ?? '',
       addedByName: data['ADDED_BY_NAME'] ?? '',
       addedTime: (data['ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      productPrices: (data['PRODUCT_PRICE'] as Map<String, dynamic>?)?.map(
-            (key, value) => MapEntry(
-          key,
-          ProductPrice.fromMap(value as Map<String, dynamic>),
-        ),
-      ) ??
-          {},
+      productPrices: productPrices,
     );
   }
 
