@@ -1124,13 +1124,6 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       // String routeNo,
       ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final regionID = prefs.getString('regionId') ?? '';
-
-      if (regionID.isEmpty) {
-        print('⚠️ regionId not found in SharedPreferences');
-        return;
-      }
 
       final db = FirebaseFirestore.instance;
 
@@ -1210,7 +1203,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
       branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
-
+print('GM DASHBOARD: $branchRouteHomeDashBordMap');
       notifyListeners();
     } catch (e) {
       print('Error in getDashBoardCount: $e');
