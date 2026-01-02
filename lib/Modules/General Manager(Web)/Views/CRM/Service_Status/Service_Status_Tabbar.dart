@@ -421,7 +421,7 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                 height: 16,
               ),
               Expanded(
-                child: ServiceAgreementForSalesManagerBM(userPhone: userPhone,),
+                child: ServiceAgreementForSalesManagerGM(userPhone: userPhone,),
                 // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
               ),
             ],

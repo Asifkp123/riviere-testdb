@@ -2797,7 +2797,7 @@ class MainProvider with ChangeNotifier {
         query = query.where("REGION_ID", isEqualTo: selectedRegionId);
       }
 
-      query = query.orderBy('ADDED_BY_DATE', descending: true).limit(100);
+      query = query.orderBy('ADDED_BY_DATE', descending: true).limit(2);
 
       if (isLoadMore && _lastServiceAgreementDoc != null) {
         query = query.startAfterDocument(_lastServiceAgreementDoc!);
@@ -2808,7 +2808,7 @@ class MainProvider with ChangeNotifier {
       if (billQuerySnapshot.docs.isNotEmpty) {
         _lastServiceAgreementDoc = billQuerySnapshot.docs.last;
 
-        if (billQuerySnapshot.docs.length < 100) {
+        if (billQuerySnapshot.docs.length < 2) {
           hasMoreServiceAgreements = false;
         }
 
