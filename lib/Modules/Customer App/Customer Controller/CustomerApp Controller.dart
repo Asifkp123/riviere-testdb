@@ -2952,6 +2952,7 @@ class CustomerProvider extends ChangeNotifier {
 
       final customerId = prefs.getString('customerId') ?? 'Unknown';
       final customerName = prefs.getString('customerName') ?? 'Unknown';
+      final routeNo = prefs.getString('routeNo') ?? 'Unknown';
       // final designationID = prefs.getString('Designation_id') ?? 'Unknown';
       // final forwardedById = prefs.getString('id') ?? 'Unknown';
       // final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -3048,7 +3049,7 @@ class CustomerProvider extends ChangeNotifier {
         // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': '',
-        // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
+        'ASSIGNED_ROUTE': routeNo??'',
         'ASSIGNED_STAFF_ID': [],
         "ASSIGNED_STAFF_NAME": [],
         // -- Admin log

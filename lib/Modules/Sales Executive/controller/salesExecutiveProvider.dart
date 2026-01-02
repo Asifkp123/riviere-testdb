@@ -1904,9 +1904,8 @@ if(addedType=="Continue"){
         print("Water price has been changed — update in data");
 
       }
-        customerMap["NEW_REGISTERED"]= "FALSE";
-        await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
+
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
@@ -2820,6 +2819,7 @@ if(fromWhere == "NEW"){
         DateTime now = DateTime.now();
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
+        data["NEW_REGISTERED"]= "FALSE";
         await db.collection("CUSTOMERS").doc(customerId).set(data);
       } else {
         print("Enquiry with ID $enquiryId does not exist.");
@@ -2849,7 +2849,8 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
-      enquiryMap["RECENTLY_ADDED"]="YES";
+      enquiryMap["NEW_REGISTERED"]= "FALSE";
+    enquiryMap["RECENTLY_ADDED"]="YES";
       enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
       enquiryMap["VAT_AMOUNT"]= vatValue;
     enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
