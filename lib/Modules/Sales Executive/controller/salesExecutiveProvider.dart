@@ -1614,7 +1614,7 @@ fetchCustomerCategory(){
     return hasChanged;
   }
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,bool isFromTask,)
+      String userPhone,String docId,String addedType,String fromWhere,String custId,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -1647,6 +1647,9 @@ fetchCustomerCategory(){
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
     }
+    if(isFromTask){
+      customerId = custId;
+    }
     String enquiryStatus="";
 
     int focBottles=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
@@ -1667,6 +1670,7 @@ if(addedType=="Continue"){
   }
 
 }
+
 
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
@@ -1744,7 +1748,6 @@ if(addedType=="Continue"){
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-
     if(fromWhere=="NEW"){
       enquiryMap["ENQUIRY_DATE"]=now;
       enquiryMap["ENQUIRY_STATUS"]=enquiryStatus;
@@ -1881,6 +1884,7 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+      customerMap["NEW_REGISTERED"]= "FALSE";
       customerMap["RECENTLY_ADDED"]="YES";
       customerMap['SEARCHABLE_FIELD']= [
         enquiryCustomerNameCt.text.toLowerCase(),
@@ -1901,6 +1905,7 @@ if(addedType=="Continue"){
 
       }
     }
+
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
       if(!floorExists){
@@ -1955,6 +1960,7 @@ if(addedType=="Continue"){
 
     }
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
+
     addEnquiryToPendingTasks(enquiryId,enquiryMap);
     EnquiryModel newEnquiry = EnquiryModel(
         enquiryId,
@@ -2077,6 +2083,7 @@ if(fromWhere == "NEW"){
       customerMap["ENQUIRY_ID"]=enquiryId;
       customerMap["ENQUIRY_DATE"]=now;
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
+      customerMap["NEW_REGISTERED"]="FALSE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
       customerMap["ADDED_BY_ID"]="";//its not show in referrals
@@ -2812,6 +2819,7 @@ if(fromWhere == "NEW"){
         DateTime now = DateTime.now();
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
+        data["NEW_REGISTERED"]= "FALSE";
         await db.collection("CUSTOMERS").doc(customerId).set(data);
       } else {
         print("Enquiry with ID $enquiryId does not exist.");
@@ -2841,7 +2849,8 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
-      enquiryMap["RECENTLY_ADDED"]="YES";
+      enquiryMap["NEW_REGISTERED"]= "FALSE";
+    enquiryMap["RECENTLY_ADDED"]="YES";
       enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
       enquiryMap["VAT_AMOUNT"]= vatValue;
     enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;

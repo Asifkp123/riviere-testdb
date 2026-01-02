@@ -40,6 +40,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       loginUserType,
       route,
       from,
+      customerId,
       taskId;
     bool isFromTask;
   final GlobalKey<FormState> formKey;
@@ -56,6 +57,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       required this.loginUserType,
       required this.route,
       required this.from,
+      required this.customerId,
       required this.taskId,
       required this.isFromTask,
       });
@@ -1694,6 +1696,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   key,
                                                   'Save',
                                                   fromWhere,
+                                                  customerId,
                                                   isFromTask
                                               );
                                             } else {
@@ -1739,6 +1742,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     key,
                                                     'Save',
                                                     fromWhere,
+                                                  customerId,
                                                   isFromTask,
                                                 );
                                               } else {
@@ -1837,6 +1841,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 key,
                                                 'Save',
                                                 fromWhere,
+                                              customerId,
                                               isFromTask,
                                             );
                                           }
@@ -1869,6 +1874,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   key,
                                                   'Save',
                                                   fromWhere,
+                                                customerId,
                                                 isFromTask,
                                               );
                                             }

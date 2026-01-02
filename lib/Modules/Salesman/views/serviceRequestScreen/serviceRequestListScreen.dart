@@ -331,7 +331,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true,
+                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true, customerId: customerDetailsModel.customerId,
                                             ),
                                             context,
                                           );

@@ -975,6 +975,7 @@ LoginProvider(){
 
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
+        pref.clear();
         await pref.setString("CUSTOMER_PHONE", phoneNumber);
 
 
@@ -994,6 +995,7 @@ LoginProvider(){
           String vacationStatus = map['VACATION_STATUS'] ?? '';
           String buildingLocation = map['BUILDING_LOCATION'] ?? '';
           String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
+          String routeNo = map['ROUTE_NUMBER'] ?? '';
           prefs.setString('customerId', custId);
           prefs.setString('customerPhone', phoneNumber);
           prefs.setString('customerName', name);
@@ -1004,6 +1006,7 @@ LoginProvider(){
           prefs.setString('dndStatus', dndStatus);
           prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
+          prefs.setString('routeNo', routeNo);
 
           if (!kIsWeb) {
             final provider = Provider.of<AuthProviderForSE>(context, listen: false);
