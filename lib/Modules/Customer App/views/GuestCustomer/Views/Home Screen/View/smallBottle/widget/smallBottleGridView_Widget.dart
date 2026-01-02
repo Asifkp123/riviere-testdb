@@ -265,6 +265,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                               productCategory: petBottle.productCategory,
                                               productId: petBottle.productId,
                                               productPrice: double.parse(petBottle.price.toString()),
+                                              productImage: petBottle.productImage,
                                             );
                                           }
                                           else {
@@ -276,6 +277,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                               offerPrice: petBottle.offerPrice,
                                               productName: petBottle.productName,
                                               fromWhere: 'products',
+                                              productImage: petBottle.productImage,
                                             );
                                           }
                                           // else {

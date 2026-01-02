@@ -268,6 +268,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                     productPrice: double.parse(
                                                         accessory.price
                                                             .toString()),
+                                                    productImage: accessory.productImage,
                                                   );
                                                 } else {
                                                   custPro.addCustomerPhoneOrder(
@@ -278,6 +279,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                     offerPrice: accessory.offerPrice,
                                                     productName: accessory.productName,
                                                     fromWhere: 'products',
+                                                    productImage: accessory.productImage,
                                                   );
                                                 }
                                                 // else {

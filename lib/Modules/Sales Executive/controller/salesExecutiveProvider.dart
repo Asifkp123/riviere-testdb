@@ -2820,7 +2820,10 @@ if(fromWhere == "NEW"){
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"]= "FALSE";
-        await db.collection("CUSTOMERS").doc(customerId).set(data);
+        data["LAST_SERVICE_DATE"]=DateTime.now();
+        data["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
+        // data["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+        await db.collection("CUSTOMERS").doc(customerId).set(data,SetOptions(merge: true));
       } else {
         print("Enquiry with ID $enquiryId does not exist.");
       }
@@ -2840,6 +2843,7 @@ if(fromWhere == "NEW"){
     print("sssssssregionId "+loginRegionId!);
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
+
     String newCode = key.replaceFirst("EN", "");
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);

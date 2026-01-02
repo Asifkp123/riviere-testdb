@@ -571,6 +571,7 @@ class CartpageSubscriber extends StatelessWidget {
                                   productCategory: '',
                                   productId: '',
                                   productPrice: 0,
+                                  productImage: '',
                                 );
                               } else {
                                 custPro.addCustomerPhoneOrder(
@@ -581,6 +582,7 @@ class CartpageSubscriber extends StatelessWidget {
                                   offerPrice: 0,
                                   productName: '',
                                   fromWhere: 'cart',
+                                  productImage: '',
                                 );
                                 // callNext(
                                 //     const PaymentpageGuestApp(), context);

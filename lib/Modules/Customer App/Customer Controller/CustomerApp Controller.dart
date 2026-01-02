@@ -465,14 +465,6 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> retrieveLostData() async {
-    final LostDataResponse response = await picker.retrieveLostData();
-    if (response.isEmpty) {
-      return;
-    }
-    if (response.file != null) {}
-  }
-
   // Future<void> _cropImage(String path, String from, String id, BuildContext context) async {
   //   final croppedFile = await ImageCropper().cropImage(
   //     compressQuality: 10,
@@ -747,12 +739,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            price,
+            offerPrice,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            offerPrice,
+            price,
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -812,12 +804,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            price,
+            offerPrice,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            offerPrice,
+            price,
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -879,12 +871,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            price,
+            offerPrice,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            offerPrice,
+            price,
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -943,12 +935,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            price,
+            offerPrice,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            offerPrice,
+            price,
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -1009,12 +1001,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            price,
+            offerPrice,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            offerPrice,
+            price,
             offerPercentage,
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -1091,25 +1083,62 @@ class CustomerProvider extends ChangeNotifier {
   TextEditingController custIDController = TextEditingController();
   TextEditingController custBuildingNameController = TextEditingController();
   TextEditingController custRegionNameController = TextEditingController();
+  TextEditingController custLocationController = TextEditingController();
+  TextEditingController custStreetNameController = TextEditingController();
+  TextEditingController custMainRoadController = TextEditingController();
+  TextEditingController custRegionController = TextEditingController();
+  TextEditingController custRouteController = TextEditingController();
+  TextEditingController custFloorController = TextEditingController();
+  TextEditingController custRoomNumController = TextEditingController();
+  TextEditingController custNextServiceDateController = TextEditingController();
+  TextEditingController custPriceController = TextEditingController();
+  TextEditingController custServiceDayController = TextEditingController();
 
   Future<void> fetchCustDetails(String custID) async {
     try {
       DocumentSnapshot doc = await db.collection("CUSTOMERS").doc(custID).get();
-      print(custID);
-      print("custID");
       if (doc.exists) {
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
         custNameController.text = map["CUSTOMER_NAME"] ?? "";
         custPhoneController.text = map["CUSTOMER_PHONE"] ?? "";
 
-        List whatsappList = map["CUSTOMER_WHATSAPP_NUMBERS"] ?? [];
-        custWhatsAppController.text =
-            whatsappList.isNotEmpty ? whatsappList[0] : "";
+        // List whatsappList = map["CUSTOMER_WHATSAPP_NUMBERS"] ?? [];
+        // custWhatsAppController.text =
+        //     whatsappList.isNotEmpty ? whatsappList[0] : "";
 
+        custWhatsAppController.text = map["WHATSAPP_NUMBER"] ?? "";
+        custLocationController.text = map["LOCATION"] ?? "";
+        custStreetNameController.text = map["STREET_NAME"] ?? "";
+        custMainRoadController.text = map["MAIN_ROAD"] ?? "";
+        custRegionController.text = map["REGION"] ?? "";
+        custRouteController.text = map["ROUTE_NUMBER"] ?? "";
+        custFloorController.text = map["FLOOR"] ?? "";
+        custRoomNumController.text = map["ROOM_NUMBER"] ?? "";
         custIDController.text = map["CUSTOMER_ID"] ?? "";
         custBuildingNameController.text = map["BUILDING_NAME"] ?? "";
         custRegionNameController.text = map["REGION"] ?? "";
+        custPriceController.text =
+        map["CUSTOMER_PRICE"] != null
+            ? map["CUSTOMER_PRICE"].toString()
+            : "";
+        custServiceDayController.text = map["DELIVERY_DAY"] ?? "";
+
+        if (map["LAST_SERVICE_DATE"] != null) {
+          Timestamp lastServiceTimestamp = map["LAST_SERVICE_DATE"];
+          DateTime lastServiceDate = lastServiceTimestamp.toDate();
+
+          DateTime nextServiceDate =
+          lastServiceDate.add(const Duration(days: 7));
+
+          custNextServiceDateController.text =
+          "${nextServiceDate.day.toString().padLeft(2, '0')}/"
+              "${nextServiceDate.month.toString().padLeft(2, '0')}/"
+              "${nextServiceDate.year}";
+        } else {
+          custNextServiceDateController.text = "";
+        }
+
       } else {
         debugPrint("Customer document not found!");
       }
@@ -1263,8 +1292,8 @@ class CustomerProvider extends ChangeNotifier {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
             "PRODUCT_IMAGE": productImage,
-            "PRICE": price,
-            "OFFER_PRICE": offerPrice,
+            "PRICE": offerPrice,
+            "OFFER_PRICE": price,
             "OFFER_PERCENTAGE": offerPercentage,
             "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": quantityController,
@@ -1396,8 +1425,8 @@ class CustomerProvider extends ChangeNotifier {
       productId: cartModelList[index].productId,
       productName: cartModelList[index].productName,
       productImage: cartModelList[index].productImage,
-      price: cartModelList[index].price,
-      offerPrice: cartModelList[index].offerPrice,
+      price: cartModelList[index].offerPrice,
+      offerPrice: cartModelList[index].price,
       offerPercentage: cartModelList[index].offerPercentage,
       productCategory: cartModelList[index].productCategory,
       quantity: isIncrement ? currentQty + 1 : currentQty - 1,
@@ -2054,38 +2083,37 @@ class CustomerProvider extends ChangeNotifier {
   bool productFiveGallonLoader = false;
 
   Future<void> fetchFiveGallon(String region) async {
-    debugPrint("Fetching FiveGallon for region: $region");
 
     try {
       productFiveGallonList.clear();
       productFiveGallonLoader = true;
       notifyListeners();
 
+      double waterPrice = 0;
+
+      final DocumentSnapshot waterPriceDoc = await db
+          .collection("FIVE_GALLON_BOTTLE")
+          .doc(region)
+          .get();
+
+      if (waterPriceDoc.exists) {
+        final data = waterPriceDoc.data() as Map<String, dynamic>;
+        waterPrice = (data["WATER_PRICE"] ?? 0).toDouble();
+      }
+
+
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .where("PRODUCT_NAME", isNotEqualTo: "Empty Five Gallon Bottle")
           .get();
 
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
-        double price = 0;
-        double offerPrice = 0;
-
-        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
-        Map<String, dynamic>? regionMap = productPrice?[region];
-
-        if (regionMap != null) {
-          price = (regionMap["PRICE"] ?? 0).toDouble();
-          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
-        }
-
-        print("PRICE: $price | OFFER: $offerPrice");
+        double price = waterPrice;
+        double offerPrice = waterPrice;
         double offerPercentage = 0;
-
-        if (price > 0 && offerPrice > 0 && offerPrice < price) {
-          offerPercentage = ((price - offerPrice) / price) * 100;
-        }
 
         productFiveGallonList.add(
           MergedProductModel(
@@ -2108,8 +2136,8 @@ class CustomerProvider extends ChangeNotifier {
     } catch (error) {
       debugPrint("Error fetching FiveGallon products: $error");
       productFiveGallonList.clear();
-      productFiveGallonLoader = false;
     }
+
     productFiveGallonLoader = false;
     notifyListeners();
   }
@@ -2118,14 +2146,26 @@ class CustomerProvider extends ChangeNotifier {
 
   bool similarFiveGallonLoader = false;
 
-  Future<void> fetchSimilarFiveGallon(String region, productId) async {
-    debugPrint("Fetching accessories for region: $region");
+  Future<void> fetchSimilarFiveGallon(String region, String productId) async {
 
     try {
       _quantityController = 1;
       similarFiveGallonList.clear();
       similarFiveGallonLoader = true;
       notifyListeners();
+
+      double waterPrice = 0;
+
+      final DocumentSnapshot waterPriceDoc = await db
+          .collection("FIVE_GALLON_BOTTLE")
+          .doc(region)
+          .get();
+
+      if (waterPriceDoc.exists) {
+        final data = waterPriceDoc.data() as Map<String, dynamic>;
+        waterPrice = (data["WATER_PRICE"] ?? 0).toDouble();
+      }
+
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -2136,23 +2176,9 @@ class CustomerProvider extends ChangeNotifier {
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
-        double price = 0;
-        double offerPrice = 0;
-
-        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
-        Map<String, dynamic>? regionMap = productPrice?[region];
-
-        if (regionMap != null) {
-          price = (regionMap["PRICE"] ?? 0).toDouble();
-          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
-        }
-
-        print("PRICE: $price | OFFER: $offerPrice");
+        double price = waterPrice;
+        double offerPrice = waterPrice;
         double offerPercentage = 0;
-
-        if (price > 0 && offerPrice > 0 && offerPrice < price) {
-          offerPercentage = ((price - offerPrice) / price) * 100;
-        }
 
         similarFiveGallonList.add(
           MergedProductModel(
@@ -2173,10 +2199,10 @@ class CustomerProvider extends ChangeNotifier {
         );
       }
     } catch (error) {
-      debugPrint("Error fetching FiveGallon products: $error");
+      debugPrint("Error fetching similar FiveGallon products: $error");
       similarFiveGallonList.clear();
-      similarFiveGallonLoader = false;
     }
+
     similarFiveGallonLoader = false;
     notifyListeners();
   }
@@ -2682,9 +2708,11 @@ class CustomerProvider extends ChangeNotifier {
     required num productPrice,
     required num offerPrice,
     required String productCategory,
+    required String productImage,
   }) async {
     isEnquiryLoaderOn();
     HashMap<String, Object> enquiryMap = HashMap();
+    HashMap<String, Object> orderMap = HashMap();
     DateTime now = DateTime.now();
     String enquiryId = "";
     String customerId = "";
@@ -2721,6 +2749,7 @@ class CustomerProvider extends ChangeNotifier {
           'QUANTITY': item.quantity,
           'TOTAL_PRICE': item.offerPrice * item.quantity,
           'CATEGORY': item.productCategory,
+          'IMAGE': item.productImage,
         };
       }
     }
@@ -2731,6 +2760,7 @@ class CustomerProvider extends ChangeNotifier {
         'TOTAL_PRICE': offerPrice * quantityController,
         'CATEGORY': productCategory,
         'QUANTITY': quantityController,
+        'IMAGE': productImage,
       };
     }
 
@@ -2758,13 +2788,29 @@ class CustomerProvider extends ChangeNotifier {
       print("Water price has been changed — update in data");
     }
 
+    orderMap["CUSTOMER_NAME"] = loginUserName!;
+    orderMap["NAME_SEARCH"] = loginUserName.toLowerCase();
+    List<String> phoneNumbers =
+    loginPhoneNumber != null ? [loginPhoneNumber] : [];
+    orderMap["CUSTOMER_PHONE"] = loginPhoneNumber!;
+    orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+    orderMap["ADDED_BY_ID"] = loginUserId!;
+    orderMap["ADDED_BY_NAME"] = loginUserName!;
+    orderMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
+    orderMap["ADDED_ADMIN_TYPE"] = 'CUSTOMER'.toLowerCase();
+    orderMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+    orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+    orderMap["DOC_ID"] = enquiryId;
+    orderMap["CUSTOMER_ID"] = customerId;
+    orderMap["ORDER_TYPE"] = 'ENQUIRY';
+    orderMap["ORDER_STATUS"] = 'PENDING';
+
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = 'INCLUDING';
 
     enquiryMap["CUSTOMER_NAME"] = loginUserName!;
 
     enquiryMap["NAME_SEARCH"] = loginUserName.toLowerCase();
-    List<String> phoneNumbers =
-        loginPhoneNumber != null ? [loginPhoneNumber] : [];
+
     enquiryMap["CUSTOMER_PHONE"] = loginPhoneNumber!;
     enquiryMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
     enquiryMap["CALLED_STATUS"] = 'Pending';
@@ -2889,6 +2935,10 @@ class CustomerProvider extends ChangeNotifier {
         .doc(enquiryId)
         .set(enquiryMap, SetOptions(merge: true));
     await db
+        .collection("ORDERS")
+        .doc(enquiryId)
+        .set(orderMap, SetOptions(merge: true));
+    await db
         .collection("CUSTOMER_CARE_LOGS")
         .doc(enquiryId)
         .set(enquiryMap, SetOptions(merge: true));
@@ -2941,6 +2991,7 @@ class CustomerProvider extends ChangeNotifier {
     required num productPrice,
     required num offerPrice,
     required String productCategory,
+    required String productImage,
     required String fromWhere,
   }) async {
     isEnquiryLoaderOn();
@@ -2953,10 +3004,6 @@ class CustomerProvider extends ChangeNotifier {
       final customerId = prefs.getString('customerId') ?? 'Unknown';
       final customerName = prefs.getString('customerName') ?? 'Unknown';
       final routeNo = prefs.getString('routeNo') ?? 'Unknown';
-      // final designationID = prefs.getString('Designation_id') ?? 'Unknown';
-      // final forwardedById = prefs.getString('id') ?? 'Unknown';
-      // final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-      // final adminType = prefs.getString('Designation') ?? 'Unknown';
 
       String now_milli = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -2979,6 +3026,7 @@ class CustomerProvider extends ChangeNotifier {
             'QUANTITY': item.quantity,
             'TOTAL_PRICE': item.offerPrice * item.quantity,
             'CATEGORY': item.productCategory,
+            'IMAGE': item.productImage,
           };
         }
       }
@@ -2989,6 +3037,7 @@ class CustomerProvider extends ChangeNotifier {
           'TOTAL_PRICE': offerPrice * quantityController,
           'CATEGORY': productCategory,
           'QUANTITY': quantityController,
+          'IMAGE': productImage,
         };
       }
 
@@ -3031,11 +3080,29 @@ class CustomerProvider extends ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
+      HashMap<String, Object> orderMap = HashMap();
+
+      orderMap["CUSTOMER_NAME"] = customerName!;
+      orderMap["NAME_SEARCH"] = customerName.toLowerCase();
+      orderMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+      orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+      orderMap["ADDED_BY_ID"] = customerId!;
+      orderMap["ADDED_BY_NAME"] = customerName!;
+      orderMap["ADDED_BY_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+      orderMap["ADDED_ADMIN_TYPE"] = 'CUSTOMER'.toLowerCase();
+      orderMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+      orderMap["DOC_ID"] = phoneOrderId;
+      orderMap["CUSTOMER_ID"] = customerId;
+      orderMap["ORDER_TYPE"] = 'ENQUIRY';
+      orderMap["ORDER_STATUS"] = 'PENDING';
+
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': now_milli,
         'PRODUCTS': convertProductsToMap,
+        'ORDERED_PRODUCTS': convertProductsToMap,
         'PRODUCTS_IDS': convertProductsId,
         'GRAND_TOTAL': offerPrice * quantityController,
         // "FIVE_GALLON_BOTTLE": fiveGallonBottles,
@@ -3122,6 +3189,7 @@ class CustomerProvider extends ChangeNotifier {
       // Always write to PHONE_ORDERS and CUSTOMER_LOGS
       batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
           phoneOrderData, SetOptions(merge: true));
+      batch.set(db.collection('ORDERS').doc(phoneOrderId), orderMap, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
       batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
