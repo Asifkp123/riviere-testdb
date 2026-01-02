@@ -976,7 +976,7 @@ LoginProvider(){
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
         pref.clear();
-        await pref.setString("CUSTOMER_PHONE", phoneNumber);
+        pref.setString("CUSTOMER_PHONE", phoneNumber);
 
 
         for (var element in querySnapshot.docs) {
