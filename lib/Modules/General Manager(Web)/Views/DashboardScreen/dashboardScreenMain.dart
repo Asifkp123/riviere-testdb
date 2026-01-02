@@ -86,6 +86,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/add
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
@@ -292,13 +293,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
 
   final List<Widget> sections = [
-    const DashboardScreen_GM(),
-    const ReportScreen_GM(),
+    DashboardScreen_GM(),
+    ReportScreen_BM(),
     NormalAndStaticScreenGM(),
-    const SalesExecutiveToggleGm(),
-    const SalesMenToggleGm(),
-    const DriverToggleGm(),
-    const CustomersToggle_GM(),
+    SalesExecutiveToggleGm(),
+    SalesMenToggleGm(),
+    DriverToggleGm(),
+    CustomersToggle_GM(),
     NewCustomerScreen_Gm(),
     DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),

@@ -118,6 +118,99 @@ class ServiceStatusTabbarGM extends StatelessWidget {
               const SizedBox(
                 height: 16,
               ),
+              Consumer<MainProvider>(
+                builder: (context, regionProvider, child) {
+                  if (regionProvider.isLoadingRegions) {
+                    return Container(
+                      height: 50,
+                      alignment: Alignment.center,
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  if (regionProvider.regions.isEmpty) {
+                    return SizedBox.shrink();
+                  }
+
+                  return Container(
+                    height: 50,
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Wrap(
+                        spacing: 10.0,
+                        runSpacing: 8.0,
+                        alignment: WrapAlignment.start,
+                        children: regionProvider.regions.map((region) {
+                          final isSelected = regionProvider.selectedRegion == region["name"];
+
+                          return InkWell(
+                            onTap: () async {
+                              regionProvider.selectRegion(
+                                region["name"]!,
+                                region["id"]!,
+                              );
+
+                              final smPro = Provider.of<MainProvider>(context, listen: false);
+                              smPro.selectedRoute = "All";
+
+                              final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
+                                  context, listen: false);
+                              DateTime selectedDate = dateProvider.serviceAgreementDate;
+                              DateTime firstDate = DateTime(
+                                  selectedDate.year, selectedDate.month, selectedDate.day);
+                              DateTime endDate = DateTime(selectedDate.year,
+                                  selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+
+                              await categoryProvider.fetchServiceAgreementsForGM(
+                                categoryProvider.selectedSalesManagerCategory.toUpperCase(),
+                                firstDate,
+                                endDate,
+                              );
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? blue3F9D : whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    region["name"]!,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: isSelected ? whiteFFFF : grey5454,
+                                    ),
+                                  ),
+                                ),
+
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Image.asset(
+                                    "assets/images/location.png",
+                                    color: isSelected ? blue3F9D : black1111,
+                                    height: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -233,7 +326,7 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                               onSelected: (RoutesForSalesManagerModel suggestion) {
                                 salesManagerPro.selectRouteNumber(suggestion.routeName);
                                 final mainPro =Provider.of<MainProvider>(context, listen: false);
-                                mainPro.filterServiceAgreementsRegionBM(suggestion.routeName,suggestion.regionId);
+                                mainPro.filterServiceAgreementsRegionGM(suggestion.routeName);
                                 FocusScope.of(context).unfocus(); // Unfocus after selection
                               },
                             );
@@ -328,7 +421,7 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                 height: 16,
               ),
               Expanded(
-                child: ServiceAgreementForSalesManagerBM(userPhone: userPhone,),
+                child: ServiceAgreementForSalesManagerGM(userPhone: userPhone,),
                 // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
               ),
             ],
@@ -368,7 +461,8 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
     builder: (context, provider, child) {
       return Consumer<MainProvider>(
           builder: (context57, provider, child) {
-            return provider.serviceAgreementsBySalesManager.isNotEmpty?ListView.builder(
+            return provider.serviceAgreementsBySalesManager.isNotEmpty
+                ?ListView.builder(
                 itemCount: provider.serviceAgreementsBySalesManager.length,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -710,9 +804,51 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                   sizedBoxHT5,
                   // const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                   sizedBoxHT15,
+                  if (provider.hasMoreServiceAgreements &&
+                      provider.serviceAgreementsBySalesManager.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: provider.isLoadingMoreServiceAgreements
+                          ? const CircularProgressIndicator()
+                          : InkWell(
+                        onTap: () async {
+                          final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
+                              context, listen: false);
+                          DateTime selectedDate = dateProvider.serviceAgreementDate;
+                          DateTime firstDate = DateTime(
+                              selectedDate.year, selectedDate.month, selectedDate.day);
+                          DateTime endDate = DateTime(selectedDate.year,
+                              selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+
+                          await provider.fetchServiceAgreementsForGM(
+                            provider.selectedSalesManagerCategory.toUpperCase(),
+                            firstDate,
+                            endDate,
+                            isLoadMore: true,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: Colors.blue,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            "Load More........",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );
+
           });
     },
   );

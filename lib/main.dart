@@ -560,7 +560,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
-            // home:SplashScreenForGM(),
+            home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
