@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/inf
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/offers_Transperent_Container_CCManager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/water_Transperent_Container_CCManager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomePageForCustomerCareManager extends StatefulWidget {
   const HomePageForCustomerCareManager({super.key});
@@ -23,11 +24,22 @@ class _HomePageForCustomerCareManagerState
     extends State<HomePageForCustomerCareManager>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  String _userName = '';
+  String _userPhone = '';
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this); // 2 tabs
+    _loadUserDetails();
+  }
+
+  Future<void> _loadUserDetails() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _userName = prefs.getString('user_name') ?? 'Unknown';
+      _userPhone = prefs.getString('phone') ?? 'Unknown';
+    });
   }
 
   @override
@@ -63,13 +75,13 @@ class _HomePageForCustomerCareManagerState
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text_Widget(
-                                text: 'Muhammed Naushad Para...',
+                                text: _userName.length > 20 ? "${_userName.substring(0, 20)}..." : _userName,
                                 fontSize: font14,
                                 color: const Color(0xFF122CB1),
                                 fontweight: wt600,
                               ),
                               Text_Widget(
-                                text: '+971 2-8765432',
+                                text: _userPhone,
                                 fontSize: font14,
                                 color: grey5454,
                                 fontweight: wt600,

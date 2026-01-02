@@ -2533,6 +2533,11 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
               "Filtered text: ${_controller.text}, _filteredOptions length: ${_filteredOptions.length}");
         }
         _selectedIndex = 0;
+        // Keep dropdown open if user is typing, even if no matches found
+        // This allows manual typing when no buildings are listed
+        if (_controller.text.isNotEmpty && _filteredOptions.isEmpty) {
+          _isDropdownOpen = false; // Close dropdown when no matches, but allow typing
+        }
       });
     }
   }
