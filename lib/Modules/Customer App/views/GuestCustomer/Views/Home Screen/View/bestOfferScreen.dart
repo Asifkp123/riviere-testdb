@@ -735,6 +735,7 @@ class BestOfferScreen extends StatelessWidget {
                                     productId: couponData.couponId,
                                     productPrice: double.parse(
                                         couponData.couponPrice.toString()),
+                                    productImage: couponData.couponImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
@@ -745,6 +746,7 @@ class BestOfferScreen extends StatelessWidget {
                                     offerPrice: couponData.couponPrice,
                                     productName: couponData.couponName,
                                     fromWhere: 'coupons',
+                                    productImage: couponData.couponImage,
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -1455,6 +1457,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                     productCategory: accessoryData.productCategory,
                                     productId: accessoryData.productId,
                                     productPrice: double.parse(accessoryData.price.toString()),
+                                    productImage: accessoryData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
@@ -1465,6 +1468,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
                                     fromWhere: 'products',
+                                    productImage: accessoryData.productImage,
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -2142,6 +2146,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                     productCategory: petBottleData.productCategory,
                                     productId: petBottleData.productId,
                                     productPrice: double.parse(petBottleData.price.toString()),
+                                    productImage: petBottleData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
@@ -2152,6 +2157,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                     offerPrice: petBottleData.offerPrice,
                                     productName: petBottleData.productName,
                                     fromWhere: 'products',
+                                    productImage: petBottleData.productImage,
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);
@@ -2468,296 +2474,296 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                             ],
                           ),
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: greyEDED,
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            const Text_Widget(
-                              text: "Similar Products",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: grey5454,
-                            ),
-                            sizedBoxWT10,
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: greyEDED,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        sizedBoxHT15,
-                        Consumer<CustomerProvider>(
-                            builder: (context1, custPro, _) {
-                          return custPro.similarFiveGallonLoader
-                              ? const CircularProgressIndicator()
-                              : custPro.similarFiveGallonList.isEmpty
-                                  ? const Text("No Product Found")
-                                  : ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: const BouncingScrollPhysics(),
-                                      itemCount:
-                                          custPro.similarFiveGallonList.length,
-                                      itemBuilder: (context, index) {
-                                        var item = custPro
-                                            .similarFiveGallonList[index];
-                                        return Padding(
-                                          padding: const EdgeInsets.all(5),
-                                          child: Container(
-                                            width: width,
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border:
-                                                  Border.all(color: whiteF3F3),
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                  color: whiteFFFF,
-                                                  offset: Offset(0, -1),
-                                                  blurRadius: 16.6,
-                                                ),
-                                              ],
-                                            ),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Container(
-                                                  height: height / 6.4,
-                                                  width: width / 3.5,
-                                                  margin: const EdgeInsets.only(
-                                                      top: 5, bottom: 5),
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                          item.productImage),
-                                                      fit: BoxFit.fitHeight,
-                                                    ),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(4),
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .end,
-                                                          children: [
-                                                            Container(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          12),
-                                                              height: 30,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: const Color(
-                                                                    0xFFFFF8E1),
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            26),
-                                                              ),
-                                                              child:
-                                                                  const Center(
-                                                                child: Text(
-                                                                  "10 Gallon Free",
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    color: Color(
-                                                                        0xFFD64700),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        const Text_Widget(
-                                                          text:
-                                                              "28 bottle + Cooler",
-                                                          fontSize: 13,
-                                                          fontweight:
-                                                              FontWeight.w600,
-                                                          color: black1111,
-                                                          textOverflow:
-                                                              TextOverflow
-                                                                  .ellipsis,
-                                                        ),
-                                                        Text_Widget(
-                                                          text:
-                                                              item.productName,
-                                                          fontSize:
-                                                              width / 34.45,
-                                                          fontweight:
-                                                              FontWeight.w400,
-                                                          color: const Color(
-                                                              0xff1C526A),
-                                                          textOverflow:
-                                                              TextOverflow
-                                                                  .ellipsis,
-                                                        ),
-                                                        RichText(
-                                                          text: TextSpan(
-                                                            children: [
-                                                              TextSpan(
-                                                                text:
-                                                                    '${item.offerPrice.toString()} AED',
-                                                                style:
-                                                                    const TextStyle(
-                                                                  fontSize: 18,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w800,
-                                                                  color:
-                                                                      black1111,
-                                                                ),
-                                                              ),
-                                                              const TextSpan(
-                                                                text:
-                                                                    "425 AED ",
-                                                                style:
-                                                                    TextStyle(
-                                                                  fontSize: 12,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                  color:
-                                                                      black1111,
-                                                                  decoration:
-                                                                      TextDecoration
-                                                                          .lineThrough,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        const SizedBox(
-                                                            height: 10),
-                                                        Consumer<
-                                                                CustomerProvider>(
-                                                            builder: (context,
-                                                                custPro, _) {
-                                                          return Align(
-                                                            alignment: Alignment
-                                                                .centerRight,
-                                                            child: InkWell(
-                                                              onTap: () async {
-                                                                SharedPreferences
-                                                                    prefs =
-                                                                    await SharedPreferences
-                                                                        .getInstance();
-                                                                String? custId =
-                                                                    prefs.getString(
-                                                                        "customerId");
-                                                                String? registerType =  prefs.getString("registerType");
-                                                                String? region = prefs.getString("region");
-
-                                                                if(custPro.similarFiveGallonLoader){
-                                                                  return;
-                                                                }
-                                                                custPro.fetchSimilarFiveGallon(region!,item.productId);
-                                                                callNextReplacement(BestOfferScreenForFiveGallon(accessoryData: item,), context);
-
-                                                                // if (custId ==
-                                                                //         null ||
-                                                                //     custId
-                                                                //         .isEmpty) {
-                                                                //   custPro
-                                                                //       .getAllRegions();
-                                                                //   callNext(
-                                                                //       RegistrationscreenForCA(),
-                                                                //       context);
-                                                                // } else {
-                                                                //   if (registerType == "TRUE") {
-                                                                //     custPro.addEnquiry(
-                                                                //       context,
-                                                                //       fromWhere: 'products',
-                                                                //       productName: item.productName,
-                                                                //       offerPrice: double.parse(
-                                                                //           item.offerPrice.toString()),
-                                                                //       productCategory: item.productCategory,
-                                                                //       productId: item.productId,
-                                                                //       productPrice: double.parse(item.price.toString()),
-                                                                //     );
-                                                                //   } else {
-                                                                //     custPro.addCustomerPhoneOrder(
-                                                                //       context,
-                                                                //       productPrice:item.price,
-                                                                //       productId: item.productId,
-                                                                //       productCategory: item.productCategory,
-                                                                //       offerPrice: item.offerPrice,
-                                                                //       productName: item.productName,
-                                                                //     );
-                                                                    // callNext(
-                                                                    //     const PaymentpageGuestApp(), context);
-                                                                //   }
-                                                                // }
-                                                              },
-                                                              child: Container(
-                                                                height:
-                                                                    height / 22,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  color:
-                                                                      blue2C3F,
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              50),
-                                                                ),
-                                                                child:
-                                                                     const Center(
-                                                                  child: Text(
-                                                                    'Buy Now',
-                                                                    style:
-                                                                        TextStyle(
-                                                                      color: Colors
-                                                                          .white,
-                                                                      fontSize:
-                                                                          16,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          );
-                                                        }),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                        }),
+                        // sizedBoxHT10,
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.center,
+                        //   children: [
+                        //     Expanded(
+                        //       child: Container(
+                        //         height: 1,
+                        //         color: greyEDED,
+                        //       ),
+                        //     ),
+                        //     sizedBoxWT10,
+                        //     const Text_Widget(
+                        //       text: "Similar Products",
+                        //       fontSize: 14,
+                        //       fontweight: FontWeight.w500,
+                        //       color: grey5454,
+                        //     ),
+                        //     sizedBoxWT10,
+                        //     Expanded(
+                        //       child: Container(
+                        //         height: 1,
+                        //         color: greyEDED,
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                        //
+                        // sizedBoxHT15,
+                        // Consumer<CustomerProvider>(
+                        //     builder: (context1, custPro, _) {
+                        //   return custPro.similarFiveGallonLoader
+                        //       ? const CircularProgressIndicator()
+                        //       : custPro.similarFiveGallonList.isEmpty
+                        //           ? const Text("No Product Found")
+                        //           : ListView.builder(
+                        //               shrinkWrap: true,
+                        //               physics: const BouncingScrollPhysics(),
+                        //               itemCount:
+                        //                   custPro.similarFiveGallonList.length,
+                        //               itemBuilder: (context, index) {
+                        //                 var item = custPro
+                        //                     .similarFiveGallonList[index];
+                        //                 return Padding(
+                        //                   padding: const EdgeInsets.all(5),
+                        //                   child: Container(
+                        //                     width: width,
+                        //                     decoration: BoxDecoration(
+                        //                       color: whiteFFFF,
+                        //                       borderRadius:
+                        //                           BorderRadius.circular(12),
+                        //                       border:
+                        //                           Border.all(color: whiteF3F3),
+                        //                       boxShadow: const [
+                        //                         BoxShadow(
+                        //                           color: whiteFFFF,
+                        //                           offset: Offset(0, -1),
+                        //                           blurRadius: 16.6,
+                        //                         ),
+                        //                       ],
+                        //                     ),
+                        //                     child: Row(
+                        //                       crossAxisAlignment:
+                        //                           CrossAxisAlignment.start,
+                        //                       children: [
+                        //                         Container(
+                        //                           height: height / 6.4,
+                        //                           width: width / 3.5,
+                        //                           margin: const EdgeInsets.only(
+                        //                               top: 5, bottom: 5),
+                        //                           decoration: BoxDecoration(
+                        //                             image: DecorationImage(
+                        //                               image: NetworkImage(
+                        //                                   item.productImage),
+                        //                               fit: BoxFit.fitHeight,
+                        //                             ),
+                        //                           ),
+                        //                         ),
+                        //                         Expanded(
+                        //                           child: Padding(
+                        //                             padding:
+                        //                                 const EdgeInsets.all(4),
+                        //                             child: Column(
+                        //                               crossAxisAlignment:
+                        //                                   CrossAxisAlignment
+                        //                                       .start,
+                        //                               children: [
+                        //                                 Row(
+                        //                                   mainAxisAlignment:
+                        //                                       MainAxisAlignment
+                        //                                           .end,
+                        //                                   children: [
+                        //                                     Container(
+                        //                                       padding:
+                        //                                           const EdgeInsets
+                        //                                               .symmetric(
+                        //                                               horizontal:
+                        //                                                   12),
+                        //                                       height: 30,
+                        //                                       decoration:
+                        //                                           BoxDecoration(
+                        //                                         color: const Color(
+                        //                                             0xFFFFF8E1),
+                        //                                         borderRadius:
+                        //                                             BorderRadius
+                        //                                                 .circular(
+                        //                                                     26),
+                        //                                       ),
+                        //                                       child:
+                        //                                           const Center(
+                        //                                         child: Text(
+                        //                                           "10 Gallon Free",
+                        //                                           style:
+                        //                                               TextStyle(
+                        //                                             fontSize:
+                        //                                                 12,
+                        //                                             fontWeight:
+                        //                                                 FontWeight
+                        //                                                     .w400,
+                        //                                             color: Color(
+                        //                                                 0xFFD64700),
+                        //                                           ),
+                        //                                         ),
+                        //                                       ),
+                        //                                     ),
+                        //                                   ],
+                        //                                 ),
+                        //                                 const Text_Widget(
+                        //                                   text:
+                        //                                       "28 bottle + Cooler",
+                        //                                   fontSize: 13,
+                        //                                   fontweight:
+                        //                                       FontWeight.w600,
+                        //                                   color: black1111,
+                        //                                   textOverflow:
+                        //                                       TextOverflow
+                        //                                           .ellipsis,
+                        //                                 ),
+                        //                                 Text_Widget(
+                        //                                   text:
+                        //                                       item.productName,
+                        //                                   fontSize:
+                        //                                       width / 34.45,
+                        //                                   fontweight:
+                        //                                       FontWeight.w400,
+                        //                                   color: const Color(
+                        //                                       0xff1C526A),
+                        //                                   textOverflow:
+                        //                                       TextOverflow
+                        //                                           .ellipsis,
+                        //                                 ),
+                        //                                 RichText(
+                        //                                   text: TextSpan(
+                        //                                     children: [
+                        //                                       TextSpan(
+                        //                                         text:
+                        //                                             '${item.offerPrice.toString()} AED',
+                        //                                         style:
+                        //                                             const TextStyle(
+                        //                                           fontSize: 18,
+                        //                                           fontWeight:
+                        //                                               FontWeight
+                        //                                                   .w800,
+                        //                                           color:
+                        //                                               black1111,
+                        //                                         ),
+                        //                                       ),
+                        //                                       const TextSpan(
+                        //                                         text:
+                        //                                             "425 AED ",
+                        //                                         style:
+                        //                                             TextStyle(
+                        //                                           fontSize: 12,
+                        //                                           fontWeight:
+                        //                                               FontWeight
+                        //                                                   .w400,
+                        //                                           color:
+                        //                                               black1111,
+                        //                                           decoration:
+                        //                                               TextDecoration
+                        //                                                   .lineThrough,
+                        //                                         ),
+                        //                                       ),
+                        //                                     ],
+                        //                                   ),
+                        //                                 ),
+                        //                                 const SizedBox(
+                        //                                     height: 10),
+                        //                                 Consumer<
+                        //                                         CustomerProvider>(
+                        //                                     builder: (context,
+                        //                                         custPro, _) {
+                        //                                   return Align(
+                        //                                     alignment: Alignment
+                        //                                         .centerRight,
+                        //                                     child: InkWell(
+                        //                                       onTap: () async {
+                        //                                         SharedPreferences
+                        //                                             prefs =
+                        //                                             await SharedPreferences
+                        //                                                 .getInstance();
+                        //                                         String? custId =
+                        //                                             prefs.getString(
+                        //                                                 "customerId");
+                        //                                         String? registerType =  prefs.getString("registerType");
+                        //                                         String? region = prefs.getString("region");
+                        //
+                        //                                         if(custPro.similarFiveGallonLoader){
+                        //                                           return;
+                        //                                         }
+                        //                                         custPro.fetchSimilarFiveGallon(region!,item.productId);
+                        //                                         callNextReplacement(BestOfferScreenForFiveGallon(accessoryData: item,), context);
+                        //
+                        //                                         // if (custId ==
+                        //                                         //         null ||
+                        //                                         //     custId
+                        //                                         //         .isEmpty) {
+                        //                                         //   custPro
+                        //                                         //       .getAllRegions();
+                        //                                         //   callNext(
+                        //                                         //       RegistrationscreenForCA(),
+                        //                                         //       context);
+                        //                                         // } else {
+                        //                                         //   if (registerType == "TRUE") {
+                        //                                         //     custPro.addEnquiry(
+                        //                                         //       context,
+                        //                                         //       fromWhere: 'products',
+                        //                                         //       productName: item.productName,
+                        //                                         //       offerPrice: double.parse(
+                        //                                         //           item.offerPrice.toString()),
+                        //                                         //       productCategory: item.productCategory,
+                        //                                         //       productId: item.productId,
+                        //                                         //       productPrice: double.parse(item.price.toString()),
+                        //                                         //     );
+                        //                                         //   } else {
+                        //                                         //     custPro.addCustomerPhoneOrder(
+                        //                                         //       context,
+                        //                                         //       productPrice:item.price,
+                        //                                         //       productId: item.productId,
+                        //                                         //       productCategory: item.productCategory,
+                        //                                         //       offerPrice: item.offerPrice,
+                        //                                         //       productName: item.productName,
+                        //                                         //     );
+                        //                                             // callNext(
+                        //                                             //     const PaymentpageGuestApp(), context);
+                        //                                         //   }
+                        //                                         // }
+                        //                                       },
+                        //                                       child: Container(
+                        //                                         height:
+                        //                                             height / 22,
+                        //                                         decoration:
+                        //                                             BoxDecoration(
+                        //                                           color:
+                        //                                               blue2C3F,
+                        //                                           borderRadius:
+                        //                                               BorderRadius
+                        //                                                   .circular(
+                        //                                                       50),
+                        //                                         ),
+                        //                                         child:
+                        //                                              const Center(
+                        //                                           child: Text(
+                        //                                             'Buy Now',
+                        //                                             style:
+                        //                                                 TextStyle(
+                        //                                               color: Colors
+                        //                                                   .white,
+                        //                                               fontSize:
+                        //                                                   16,
+                        //                                               fontWeight:
+                        //                                                   FontWeight
+                        //                                                       .bold,
+                        //                                             ),
+                        //                                           ),
+                        //                                         ),
+                        //                                       ),
+                        //                                     ),
+                        //                                   );
+                        //                                 }),
+                        //                               ],
+                        //                             ),
+                        //                           ),
+                        //                         ),
+                        //                       ],
+                        //                     ),
+                        //                   ),
+                        //                 );
+                        //               },
+                        //             );
+                        // }),
                         Container(
                           height: 100,
                         )
@@ -2866,6 +2872,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     productCategory: accessoryData.productCategory,
                                     productId: accessoryData.productId,
                                     productPrice: double.parse(accessoryData.price.toString()),
+                                    productImage: accessoryData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
@@ -2876,6 +2883,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
                                     fromWhere: 'products',
+                                    productImage: accessoryData.productImage,
                                   );
                                   // callNext(
                                   //     const PaymentpageGuestApp(), context);

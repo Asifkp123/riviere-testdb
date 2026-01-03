@@ -169,7 +169,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: "Monday",
+                                            text: val.custServiceDayController.text,
                                             style: GoogleFonts.poppins(
                                               fontSize: 14,
                                               color: black1111,
@@ -315,7 +315,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "105",
+                                                      text: val.custRouteController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -334,7 +334,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "12",
+                                                      text: val.custFloorController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -353,7 +353,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "313",
+                                                      text: val.custRoomNumController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -379,7 +379,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "Wednesday",
+                                                      text: val.custServiceDayController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -398,7 +398,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "10/12/2024",
+                                                      text: val.custNextServiceDateController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -425,7 +425,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: "6.5 AED",
+                                                      text: val.custPriceController.text,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -477,7 +477,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "Location Name",
+                                              text: val.custLocationController.text,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -491,7 +491,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "Street Name",
+                                              text: val.custStreetNameController.text,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -505,7 +505,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "Road Name",
+                                              text: val.custMainRoadController.text,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
