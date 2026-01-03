@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Customers_o
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/ExistingCustomerManager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Other_calls.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Pending%20tasks/pending_task_homeScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pending_task_new_structure_for_customer_care_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/location_shifted_screen.dart';
@@ -14,8 +15,14 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/newCustomer
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/split_account_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/tickets_raised_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/categoryContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/utils/SearchCustomerWidget.dart';
 import '../../../../Customer Care (Web)/views/activityLogs/tickets_dashboard/tickets_dashboard.dart';
 import '../../../../Customer Care (Web)/views/widgets/searchCustomerForCustomerCaremanager.dart';
@@ -214,24 +221,44 @@ class Ticketoverview extends StatelessWidget {
                 ),
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
-                    return InkWell(
-                      onTap: () => callNext(const PendingTaskHomeScreen(), context),
-                      child: CategoryContainer(
-                        completedVisibility: false,
-                        scale: 1,
-                        iconColor: const Color(0xFFF49E01),
-                        cancelledVisibility: false,
-                        deleverdVisibility: true,
-                        pendingVisibility: true,
-                        totalVisibility: true,
-                        cancelledCount: 0,
-                        deliveredCount: dashboardProvider.pendingTask_CompletedCount,
-                        pendingCount: dashboardProvider.pendingTask_PendingCount,
-                        categoryTitle: 'Pending Task',
-                        iconBgColor: const Color.fromARGB(51, 219, 211, 0),
-                        iconImg: 'assets/icons/pendingTask.png',
-                        totalCount: dashboardProvider.pendingTask_TotalCount,
-                      ),
+                    return Consumer4<CustomerCareWebMainProvider,MainProvider,PendingTasksProvider,PendingTaskProviderNew>(
+                      builder: (context1,carePro,mainPro,pendingTaskPro,pendingTaskProNew,child) {
+                        return InkWell(
+                          // onTap: () => callNext(const PendingTaskNewStructureForCustomerCareManager(), context),
+                          onTap: () async {
+
+                            pendingTaskPro.isPendingTskFilterActive = false;
+                            carePro.fetchAgentsData("",context);
+
+                            await pendingTaskPro.getPendingTasksHeaderCount();
+                            await pendingTaskPro.fetchAllStatusCounts(); // Fetch all status counts for dashboard
+
+                            // Trigger initial data fetch
+                            await pendingTaskProNew.selectCategory('All', context);
+
+                            // Navigate to dashboard
+                            callNext(const PendingTaskNewStructureForCustomerCareManager(), context);
+
+
+                          },
+                          child: CategoryContainer(
+                            completedVisibility: false,
+                            scale: 1,
+                            iconColor: const Color(0xFFF49E01),
+                            cancelledVisibility: false,
+                            deleverdVisibility: true,
+                            pendingVisibility: true,
+                            totalVisibility: true,
+                            cancelledCount: 0,
+                            deliveredCount: dashboardProvider.pendingTask_CompletedCount,
+                            pendingCount: dashboardProvider.pendingTask_PendingCount,
+                            categoryTitle: 'Pending Task',
+                            iconBgColor: const Color.fromARGB(51, 219, 211, 0),
+                            iconImg: 'assets/icons/pendingTask.png',
+                            totalCount: dashboardProvider.pendingTask_TotalCount,
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
@@ -317,25 +344,25 @@ class Ticketoverview extends StatelessWidget {
                     totalCount: 4,
                   ),
                 ),
-                InkWell(
-                  onTap: () => callNext(SplitAccountScreen(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 1,
-                    iconColor: Color(0xFF200DED),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Split Account',
-                    iconBgColor: Color(0xFFEEECFE),
-                    iconImg: 'assets/icons/doubleArrow.png',
-                    totalCount: 2,
-                  ),
-                ),
+                // InkWell(
+                //   onTap: () => callNext(SplitAccountScreen(), context),
+                //   child: const CategoryContainer(
+                //     completedVisibility: false,
+                //     scale: 1,
+                //     iconColor: Color(0xFF200DED),
+                //     cancelledVisibility: false,
+                //     deleverdVisibility: false,
+                //     pendingVisibility: false,
+                //     totalVisibility: true,
+                //     cancelledCount: 100,
+                //     deliveredCount: 100,
+                //     pendingCount: 100,
+                //     categoryTitle: 'Split Account',
+                //     iconBgColor: Color(0xFFEEECFE),
+                //     iconImg: 'assets/icons/doubleArrow.png',
+                //     totalCount: 2,
+                //   ),
+                // ),
               ],
             );
           },

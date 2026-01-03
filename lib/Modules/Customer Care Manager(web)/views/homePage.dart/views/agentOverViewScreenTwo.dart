@@ -27,7 +27,8 @@ class _AgentOverviewScreenTwoState extends State<AgentOverviewScreenTwo>
   @override
   void initState() {
     super.initState();
-    tab2controller = TabController(length: 2, vsync: this);
+    // Set default tab to Static (index 1)
+    tab2controller = TabController(length: 2, vsync: this, initialIndex: 1);
   }
 
   @override
@@ -130,33 +131,33 @@ class _AgentOverviewScreenTwoState extends State<AgentOverviewScreenTwo>
                     SizedBox(
                       width: 10,
                     ),
-                    InkWell(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AddStaffDialog(),
-                        );
-                      },
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 27, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(35),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "Add Staff +",
-                              fontSize: 13,
-                              fontweight: wt600,
-                              color: whiteFFFF,
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
+                    // InkWell(
+                    //   onTap: () {
+                    //     showDialog(
+                    //       context: context,
+                    //       builder: (context) => AddStaffDialog(),
+                    //     );
+                    //   },
+                    //   child: Container(
+                    //     padding:
+                    //         EdgeInsets.symmetric(horizontal: 27, vertical: 12),
+                    //     decoration: BoxDecoration(
+                    //       color: blue3F9D,
+                    //       borderRadius: BorderRadius.circular(35),
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.center,
+                    //       children: [
+                    //         Text_Widget(
+                    //           text: "Add Staff +",
+                    //           fontSize: 13,
+                    //           fontweight: wt600,
+                    //           color: whiteFFFF,
+                    //         )
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
                     SizedBox(
                       width: 10,
                     ),

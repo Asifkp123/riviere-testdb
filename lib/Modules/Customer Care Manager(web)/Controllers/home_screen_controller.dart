@@ -1,5 +1,48 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+
+class StaffData {
+  final String staffId;
+  final String name;
+  final String employeeId;
+  final String username;
+  final String password;
+  final String mobileNumber;
+  final String whatsappNumber;
+  final String emiratesId;
+  final String location;
+  final String status;
+  final String supportType; // "Call", "Whatsapp", "Call or Whatsapp"
+  final Uint8List? imageBytes;
+  final int ticketHandled;
+  final int resolved;
+  final int pending;
+  final String hoursLogged;
+  final String docId;
+
+  StaffData({
+    required this.staffId,
+    required this.name,
+    required this.employeeId,
+    required this.username,
+    required this.password,
+    required this.mobileNumber,
+    required this.whatsappNumber,
+    required this.emiratesId,
+    required this.location,
+    required this.status,
+    required this.supportType,
+    this.imageBytes,
+    this.ticketHandled = 0,
+    this.resolved = 0,
+    this.pending = 0,
+    this.hoursLogged = "0",
+    required this.docId,
+  });
+}
 
 class HomeScreenProvider with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
@@ -241,5 +284,262 @@ class HomeScreenProvider with ChangeNotifier {
 
     return date.isAfter(activeRange.start.subtract(const Duration(days: 1))) &&
         date.isBefore(activeRange.end.add(const Duration(days: 1)));
+  }
+
+  // ========== STAFF DATA FETCHING ==========
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  List<StaffData> staffList = [];
+  List<StaffData> filteredStaffList = [];
+  bool isLoadingStaff = false;
+  TextEditingController staffSearchController = TextEditingController();
+  String? selectedJobRoleFilter;
+  String? selectedLocationFilter;
+  String? selectedStatusFilter;
+
+  Future<void> fetchCustomerCareStaff() async {
+    isLoadingStaff = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+          .get();
+
+      staffList.clear();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        
+        // Decode image if available
+        Uint8List? imageBytes;
+        if (data["STAFF_IMAGE_BASE64"] != null && 
+            data["STAFF_IMAGE_BASE64"].toString().isNotEmpty) {
+          try {
+            imageBytes = base64Decode(data["STAFF_IMAGE_BASE64"].toString());
+          } catch (e) {
+            print("Error decoding image for ${data["STAFF_NAME"]}: $e");
+          }
+        }
+
+        // Determine support type based on job role or section
+        String supportType = "Call";
+        String section = data["SECTION"]?.toString() ?? "";
+        if (section.toLowerCase().contains("whatsapp") && 
+            section.toLowerCase().contains("telephone")) {
+          supportType = "Call or Whatsapp";
+        } else if (section.toLowerCase().contains("whatsapp")) {
+          supportType = "Whatsapp";
+        } else if (section.toLowerCase().contains("telephone") || 
+                   section.toLowerCase().contains("call")) {
+          supportType = "Call";
+        }
+
+        // Determine status
+        String status = "Active";
+        if (data["ACTIVE_CUSTOMER"]?.toString() == "NO") {
+          status = "Resigned";
+        } else if (data["VACATION_STATUS"]?.toString() == "On Vacation") {
+          status = "On Vacation";
+        } else if (data["VACATION_STATUS"]?.toString() == "Leave") {
+          status = "Leave";
+        }
+
+        // Fetch ticket counts for this staff member
+        final ticketCounts = await _fetchStaffTicketCounts(
+          data["STAFF_ID"]?.toString() ?? doc.id,
+          data["STAFF_NAME"]?.toString() ?? "",
+        );
+
+        staffList.add(StaffData(
+          staffId: data["STAFF_ID"]?.toString() ?? doc.id,
+          name: data["STAFF_NAME"]?.toString() ?? "",
+          employeeId: data["STAFF_EMPLOYEE_ID"]?.toString() ?? "",
+          username: data["STAFF_NAME"]?.toString() ?? "",
+          password: data["STAFF_PASSWORD"]?.toString() ?? "",
+          mobileNumber: data["STAFF_PHONE_NUMBER"]?.toString() ?? "",
+          whatsappNumber: data["STAFF_WHATSAPP_NUMBER"]?.toString() ?? "",
+          emiratesId: data["STAFF_EMIRATES_ID"]?.toString() ?? "",
+          location: data["STAFF_REGION"]?.toString() ?? "",
+          status: status,
+          supportType: supportType,
+          imageBytes: imageBytes,
+          ticketHandled: ticketCounts['total'] ?? 0,
+          resolved: ticketCounts['resolved'] ?? 0,
+          pending: ticketCounts['pending'] ?? 0,
+          hoursLogged: ticketCounts['hours'] ?? "0",
+          docId: doc.id,
+        ));
+      }
+
+      // Sort by name
+      staffList.sort((a, b) => a.name.compareTo(b.name));
+      filteredStaffList = List.from(staffList);
+      
+      isLoadingStaff = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching customer care staff: $e");
+      isLoadingStaff = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>> _fetchStaffTicketCounts(
+      String staffId, String staffName) async {
+    try {
+      // Query CUSTOMER_LOGS collection for tickets handled by this staff
+      // Try both ADDED_BY_ID and ADDED_BY_NAME as fallback
+      Query totalQuery = db
+          .collection("CUSTOMER_LOGS")
+          .where("ADDED_BY_ID", isEqualTo: staffId);
+      
+      Query resolvedQuery = db
+          .collection("CUSTOMER_LOGS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED");
+      
+      Query pendingQuery = db
+          .collection("CUSTOMER_LOGS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
+
+      final results = await Future.wait([
+        totalQuery.count().get(),
+        resolvedQuery.count().get(),
+        pendingQuery.count().get(),
+      ]);
+
+      int total = results[0].count ?? 0;
+      int resolved = results[1].count ?? 0;
+      int pending = results[2].count ?? 0;
+
+      // If no results found by ID, try by name
+      if (total == 0 && staffName.isNotEmpty) {
+        try {
+          final nameTotalQuery = db
+              .collection("CUSTOMER_LOGS")
+              .where("ADDED_BY_NAME", isEqualTo: staffName);
+          
+          final nameResolvedQuery = db
+              .collection("CUSTOMER_LOGS")
+              .where("ADDED_BY_NAME", isEqualTo: staffName)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED");
+          
+          final namePendingQuery = db
+              .collection("CUSTOMER_LOGS")
+              .where("ADDED_BY_NAME", isEqualTo: staffName)
+              .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
+
+          final nameResults = await Future.wait([
+            nameTotalQuery.count().get(),
+            nameResolvedQuery.count().get(),
+            namePendingQuery.count().get(),
+          ]);
+
+          total = nameResults[0].count ?? 0;
+          resolved = nameResults[1].count ?? 0;
+          pending = nameResults[2].count ?? 0;
+        } catch (e) {
+          print("Error fetching by name for staff $staffName: $e");
+        }
+      }
+
+      // Calculate hours logged (simplified - you may need to adjust based on your data structure)
+      // This is a placeholder - adjust based on your actual hours tracking
+      String hoursLogged = "0";
+
+      return {
+        'total': total,
+        'resolved': resolved,
+        'pending': pending,
+        'hours': hoursLogged,
+      };
+    } catch (e) {
+      print("Error fetching ticket counts for staff $staffId: $e");
+      return {'total': 0, 'resolved': 0, 'pending': 0, 'hours': "0"};
+    }
+  }
+
+  void filterStaffList() {
+    filteredStaffList = staffList.where((staff) {
+      // Search filter
+      if (staffSearchController.text.isNotEmpty) {
+        final searchLower = staffSearchController.text.toLowerCase();
+        if (!staff.name.toLowerCase().contains(searchLower) &&
+            !staff.employeeId.toLowerCase().contains(searchLower) &&
+            !staff.staffId.toLowerCase().contains(searchLower)) {
+          return false;
+        }
+      }
+
+      // Job role filter
+      if (selectedJobRoleFilter != null && 
+          selectedJobRoleFilter != "Job Roll" &&
+          selectedJobRoleFilter != "Both") {
+        if (selectedJobRoleFilter == "Telephone" && 
+            !staff.supportType.contains("Call")) {
+          return false;
+        }
+        if (selectedJobRoleFilter == "Watti" && 
+            !staff.supportType.contains("Whatsapp")) {
+          return false;
+        }
+      }
+
+      // Location filter
+      if (selectedLocationFilter != null && 
+          selectedLocationFilter != "Location") {
+        if (staff.location != selectedLocationFilter) {
+          return false;
+        }
+      }
+
+      // Status filter
+      if (selectedStatusFilter != null && 
+          selectedStatusFilter != "Status") {
+        if (staff.status != selectedStatusFilter) {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    notifyListeners();
+  }
+
+  void updateJobRoleFilter(String? value) {
+    selectedJobRoleFilter = value;
+    filterStaffList();
+  }
+
+  void updateLocationFilter(String? value) {
+    selectedLocationFilter = value;
+    filterStaffList();
+  }
+
+  void updateStatusFilter(String? value) {
+    selectedStatusFilter = value;
+    filterStaffList();
+  }
+
+  void clearStaffFilters() {
+    staffSearchController.clear();
+    selectedJobRoleFilter = null;
+    selectedLocationFilter = null;
+    selectedStatusFilter = null;
+    filteredStaffList = List.from(staffList);
+    notifyListeners();
+  }
+
+  List<String> get uniqueLocations {
+    Set<String> locations = {'Location'};
+    for (var staff in staffList) {
+      if (staff.location.isNotEmpty) {
+        locations.add(staff.location);
+      }
+    }
+    return locations.toList()..sort();
   }
 }
