@@ -2635,14 +2635,19 @@ class SalesManProvider extends ChangeNotifier {
         'end': DateTime(now.year, now.month, now.day, 13, 0),
       },
       {
-        'label': '2:00 PM - 4:00 PM',
+        'label': '2:00 PM - 6:00 PM',
         'start': DateTime(now.year, now.month, now.day, 14, 0),
-        'end': DateTime(now.year, now.month, now.day, 16, 0),
+        'end': DateTime(now.year, now.month, now.day, 18, 0),
       },
       {
-        'label': '4:00 PM - 6:00 PM',
-        'start': DateTime(now.year, now.month, now.day, 16, 0),
-        'end': DateTime(now.year, now.month, now.day, 18, 0),
+        'label': '6:00 PM - 10:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 18, 0),
+        'end': DateTime(now.year, now.month, now.day, 22, 0),
+      },
+      {
+        'label': '10:00 PM - 12:00 am',
+        'start': DateTime(now.year, now.month, now.day, 22, 0),
+        'end': DateTime(now.year, now.month, now.day, 24, 0),
       },
     ];
 
