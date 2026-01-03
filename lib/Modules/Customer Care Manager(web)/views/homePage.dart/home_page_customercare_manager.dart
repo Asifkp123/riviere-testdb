@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/ticketOverview.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/buttonContainer.dart';
@@ -32,6 +34,11 @@ class _HomePageForCustomerCareManagerState
     super.initState();
     _tabController = TabController(length: 2, vsync: this); // 2 tabs
     _loadUserDetails();
+    // Initialize dashboard counts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final dashboardProvider = Provider.of<CustomerCareManagerDashboardProvider>(context, listen: false);
+      dashboardProvider.fetchAllDashboardCounts();
+    });
   }
 
   Future<void> _loadUserDetails() async {

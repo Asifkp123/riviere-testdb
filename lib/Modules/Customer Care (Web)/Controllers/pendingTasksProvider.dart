@@ -4007,6 +4007,7 @@ finish(context);
         "CALLED_BY_ID": userID,
         "CALLED_DATE": dateFormatter.format(now),
         "CALLED_TIME": timeFormatter.format(now),
+        "CALL_TYPE_STATUS": "COMPLETED",
       });
 
       task.calledBy = userName;
@@ -4039,6 +4040,7 @@ finish(context);
       await Future.wait([
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("TICKETS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
         fetchAllPendingTaskTicketRaisedCount();

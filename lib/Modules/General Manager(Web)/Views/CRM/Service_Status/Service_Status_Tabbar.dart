@@ -89,12 +89,14 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                     onCategorySelected: (category) {
                       final dateProvider =
                       Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                      final mainpro =Provider.of<MainProvider>(context, listen: false);
                       DateTime day =DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                       dateProvider.initializeServiceAgreementDate(day);
                       final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                       categoryProvider.setSalesManagerCategory(category);
+                      mainpro.clearRouteFilter();
                       smPro.selectedRoute="All";
                       categoryProvider.fetchServiceAgreementsForGM(category.toUpperCase(),firstDate,endDate);
 
@@ -396,6 +398,7 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextFormField(
+                          controller: categoryProvider.searchCustomerController,
                           decoration: InputDecoration(
                             hintText: "Search Customer",
                             hintStyle: GoogleFonts.poppins(
@@ -410,7 +413,7 @@ class ServiceStatusTabbarGM extends StatelessWidget {
                             fontWeight: FontWeight.w400,
                             fontSize: 14,
                           ),
-                          onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomers(value),
+                          onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomersGM(value),
                         ),
                       ),
                     ],
