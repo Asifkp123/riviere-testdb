@@ -105,6 +105,7 @@ import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Customer Care (Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'Modules/Customer Care (Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'Modules/Customer Care Manager(web)/views/LoginScreen/loginScreenForCustomerCareManager.dart';
+import 'Modules/Customer Care Manager(web)/views/SplashScreen/splashScreenForCustomerCareManager.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
 
@@ -551,7 +552,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
-            home:SplashScreenForSalesManager(),
+            // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
@@ -587,7 +588,9 @@ class MyApp extends StatelessWidget {
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
+            home:SplashScreenForCustomerCareManager(),
+
           );
         });
   }
