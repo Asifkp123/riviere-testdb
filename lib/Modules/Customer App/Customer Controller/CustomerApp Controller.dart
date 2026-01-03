@@ -35,6 +35,7 @@ import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
+import '../Models/myOrdersModel.dart';
 import '../Models/vacationModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
@@ -3243,6 +3244,56 @@ class CustomerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  List<OrderModel> myOrdersModelList = [];
+  bool isLoadingMyOrders = false;
+
+  Future<void> fetchMyOrders(String customerId) async {
+    searchOrdersCt.clear();
+    isLoadingMyOrders = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("ORDERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      myOrdersModelList = snapshot.docs.map((doc) => OrderModel.fromMap(doc.data())).toList();
+      filteredOrders = myOrdersModelList;
+    } catch (e) {
+      debugPrint("Error fetching complaints: $e");
+    }
+
+    isLoadingMyOrders = false;
+    notifyListeners();
+  }
+
+  List<OrderModel> filteredOrders = [];
+  FocusNode searchFocusNode = FocusNode();
+  String _searchText = "";
+
+  void setSearchText(String value) {
+    _searchText = value.toLowerCase();
+    _applySearch();
+  }
+
+  void _applySearch() {
+    if (_searchText.isEmpty) {
+      filteredOrders = myOrdersModelList;
+    } else {
+      filteredOrders = myOrdersModelList.where((order) {
+        return order.orderedProducts.values.any((product) {
+          return product.name.toLowerCase().contains(_searchText);
+        });
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  TextEditingController searchOrdersCt = TextEditingController();
 
   int _parseToInt(dynamic value) {
     if (value == null) return 0;

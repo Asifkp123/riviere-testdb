@@ -10342,7 +10342,8 @@ print("11111");
   addToCustomerOrders(String key,String from) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
-      final now = DateTime.now();
+      final now = Timestamp.fromDate(DateTime.now());
+
       if(from == "Rescheduled"){
         orderMap["RESCHEDULED_DATE"] = now;
         orderMap["ORDER_STATUS"] = "Rescheduled";
