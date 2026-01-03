@@ -35,8 +35,7 @@ import 'NewEnquiriesReportScreen.dart';
 import 'ServiceAgreementReportScreenBM.dart';
 import 'ServiceReportScreen.dart';
 import 'ShiftedCustomersReportScreen.dart';
-
-
+import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
 class ReportScreen_BM extends StatelessWidget {
   // final List<Widget> sections = [
   //   Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
@@ -90,15 +89,12 @@ class ReportScreen_BM extends StatelessWidget {
   //   // ),
   // ];
   final List<Widget> sections = [
-    Consumer<AdminProvider>(builder: (context, adminPro, child) {
-      // adminPro.searchControllerforCustomerReport.clear();
-      return AllCustomersScreen();
-    }
-    ),
+    AllCustomersScreen(),
+    ExistingCustomersScreen(),
     ServiceAgreementReportScreen(),
     ///comment for future
-    // ComingSoonScreen(),
-    // CompanyAdjustmentReportScreen(),
+    //     ComingSoonScreen(),
+    CompanyAdjustmentReportScreen(),
     CustomerConsumptionReportScreen(),
     DepositReportScreen(),
     // ShiftedCustomersReportScreen(),
@@ -112,7 +108,7 @@ class ReportScreen_BM extends StatelessWidget {
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
     // ComingSoonScreen(),
-    // CouponCustomersReport(),
+    CouponCustomersReport(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
@@ -159,7 +155,7 @@ class ReportScreen_BM extends StatelessWidget {
               duration: Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdminBM()),
+              child: ReportSidebarForAdmin()),
 
           sizedBoxWT10,
           // Main Content

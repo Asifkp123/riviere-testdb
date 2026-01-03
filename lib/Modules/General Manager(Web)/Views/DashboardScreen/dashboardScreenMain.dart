@@ -86,8 +86,10 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/add
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
   const DashboardScreenForGM({super.key});
@@ -119,7 +121,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
   Future<void> _onSidebarIndexChangedGM() async {
     final sidebarProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
     final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
-
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     int index = sidebarProvider.selectedIndex;
 
     print("GM INDEX CLICKED : $index");
@@ -131,8 +134,32 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         break;
 
       case 1:
-      // 📊 Report Screen GM
-        print("➡ GM Report Screen Opened");
+        adminPro.fetchRegionsFromFirestore();
+        // custpro.getCoupenProducts();
+        // adminPro.fetchStaffTypes();
+        // adminPro.getAllProducts();
+        // adminPro.fetchAllRegions();
+        // adminPro.getRegionsForAdmin();
+        // adminPro.getCustomerType();
+        // adminPro.getProductCategories();
+        // adminPro.getProductsPriceByCategory();
+        // adminPro.getComplaintCategory();
+        // adminPro.getAllOffers();
+        // adminPro.getJobRollForAdmin();
+        // adminPro.fetchRegions();
+        // adminPro.getRouteDetails();
+        // adminPro.getRegionsForAddRoute();
+        // adminPro.getLocations();
+        // adminPro.getSuppliers();
+        // adminPro.getBuildings();
+        // adminPro.getCustomerTypes();
+        // adminPro.fetchJobRoles();
+        // adminPro.getRegion();
+        // adminPro.fetchAllPendingFOCForAdmin();
+        // adminPro.fetchAllApprovedFOCForAdmin();
+        // adminPro.fetchAndAddSalesExecutiveNames();
+        // adminPro.fetchAndAddSalesExecutiveAndSalesmanNames();
+        // adminPro.fetchAndAddSalesManNames();
         break;
 
       case 2:
