@@ -33,9 +33,11 @@ import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'newConnectionScreen.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
-  String customer,region;
+  String customer,region,from;
     final List<Map<String, dynamic>> customers;
-  ExistingCustomer_Details({super.key, required this.customer,required this.region,required this.customers});
+  ExistingCustomer_Details({super.key, required this.customer,required this.region,required this.customers
+    ,required this.from
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,7 @@ class ExistingCustomer_Details extends StatelessWidget {
           builder: (context2,value,value123,adminPro,child) {
             return Column(
               children: [
-                const appbarWithblue(),
+                 appbarWithblue(from: from,),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Row(

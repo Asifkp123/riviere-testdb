@@ -108,13 +108,13 @@ class _HomePageForCustomerCareManagerState
                   ),
                 ),
               ),
-              const SizedBox(
-                height: 18.75,
-              ),
+              // const SizedBox(
+              //   height: 18.75,
+              // ),
               // Water Themed Header
               Container(
                 //width:
-                height: 90,
+                height: 60,
                 decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(27),
@@ -145,124 +145,230 @@ class _HomePageForCustomerCareManagerState
               ),
               // Tab View
               SizedBox(
-                height: MediaQuery.of(context).size.height, // Fixed height,
+                height: MediaQuery.of(context).size.height+200, // Fixed height,
                 child: TabBarView(
                   controller: _tabController,
                   children: [
                     const Ticketoverview(), // First tab content
-                    AgentOverviewScreen(), // Second tab content
+                    AgentOverviewScreen(),
+
+                    // Second tab content
                   ],
                 ),
               ),
+
+              SizedBox(
+                height: 80,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          showGeneralDialog(
+                            barrierLabel: "Label",
+                            barrierDismissible: true,
+                            barrierColor: Colors.black.withOpacity(0.7),
+                            transitionDuration: const Duration(milliseconds: 700),
+                            context: context,
+                            pageBuilder: (context, anim1, anim2) {
+                              return const Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Offers_TransparentContainerCCManager(),
+                              );
+                            },
+                            transitionBuilder: (context, anim1, anim2, child) {
+                              return SlideTransition(
+                                position: Tween(
+                                    begin: const Offset(0, 1),
+                                    end: const Offset(0, 0))
+                                    .animate(anim1),
+                                child: child,
+                              );
+                            },
+                          );
+                        },
+                        child: const Buttoncontainer1(
+                            image: "assets/icons/offer.png", buttonName: "Offers"),
+                      ),
+                    ),
+                    const SizedBox(width: 35),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          showGeneralDialog(
+                            barrierLabel: "Label",
+                            barrierDismissible: true,
+                            barrierColor: Colors.black.withOpacity(0.7),
+                            transitionDuration: const Duration(milliseconds: 700),
+                            context: context,
+                            pageBuilder: (context, anim1, anim2) {
+                              return const Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Information_TransparentContainerCCManager(),
+                              );
+                            },
+                            transitionBuilder: (context, anim1, anim2, child) {
+                              return SlideTransition(
+                                position: Tween(
+                                    begin: const Offset(0, 1),
+                                    end: const Offset(0, 0))
+                                    .animate(anim1),
+                                child: child,
+                              );
+                            },
+                          );
+                        },
+                        child: const Buttoncontainer1(
+                            image: "assets/icons/info.png",
+                            buttonName: "informations"),
+                      ),
+                    ),
+                    const SizedBox(width: 35),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          showGeneralDialog(
+                            barrierLabel: "Label",
+                            barrierDismissible: true,
+                            barrierColor: Colors.black.withOpacity(0.7),
+                            transitionDuration: const Duration(milliseconds: 700),
+                            context: context,
+                            pageBuilder: (context, anim1, anim2) {
+                              return const Align(
+                                alignment: Alignment.bottomCenter,
+                                child:
+                                waterCombinations_TransparentContainerCCManager(),
+                              );
+                            },
+                            transitionBuilder: (context, anim1, anim2, child) {
+                              return SlideTransition(
+                                position: Tween(
+                                    begin: const Offset(0, 1),
+                                    end: const Offset(0, 0))
+                                    .animate(anim1),
+                                child: child,
+                              );
+                            },
+                          );
+                        },
+                        child: const Buttoncontainer1(
+                            image: "assets/icons/water.png",
+                            buttonName: "Water Combinations"),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
             ],
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
-        child: SizedBox(
-          height: 80,
-          child: Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    showGeneralDialog(
-                      barrierLabel: "Label",
-                      barrierDismissible: true,
-                      barrierColor: Colors.black.withOpacity(0.7),
-                      transitionDuration: const Duration(milliseconds: 700),
-                      context: context,
-                      pageBuilder: (context, anim1, anim2) {
-                        return const Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Offers_TransparentContainerCCManager(),
-                        );
-                      },
-                      transitionBuilder: (context, anim1, anim2, child) {
-                        return SlideTransition(
-                          position: Tween(
-                                  begin: const Offset(0, 1),
-                                  end: const Offset(0, 0))
-                              .animate(anim1),
-                          child: child,
-                        );
-                      },
-                    );
-                  },
-                  child: const Buttoncontainer1(
-                      image: "assets/icons/offer.png", buttonName: "Offers"),
-                ),
-              ),
-              const SizedBox(width: 35),
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    showGeneralDialog(
-                      barrierLabel: "Label",
-                      barrierDismissible: true,
-                      barrierColor: Colors.black.withOpacity(0.7),
-                      transitionDuration: const Duration(milliseconds: 700),
-                      context: context,
-                      pageBuilder: (context, anim1, anim2) {
-                        return const Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Information_TransparentContainerCCManager(),
-                        );
-                      },
-                      transitionBuilder: (context, anim1, anim2, child) {
-                        return SlideTransition(
-                          position: Tween(
-                                  begin: const Offset(0, 1),
-                                  end: const Offset(0, 0))
-                              .animate(anim1),
-                          child: child,
-                        );
-                      },
-                    );
-                  },
-                  child: const Buttoncontainer1(
-                      image: "assets/icons/info.png",
-                      buttonName: "informations"),
-                ),
-              ),
-              const SizedBox(width: 35),
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    showGeneralDialog(
-                      barrierLabel: "Label",
-                      barrierDismissible: true,
-                      barrierColor: Colors.black.withOpacity(0.7),
-                      transitionDuration: const Duration(milliseconds: 700),
-                      context: context,
-                      pageBuilder: (context, anim1, anim2) {
-                        return const Align(
-                          alignment: Alignment.bottomCenter,
-                          child:
-                              waterCombinations_TransparentContainerCCManager(),
-                        );
-                      },
-                      transitionBuilder: (context, anim1, anim2, child) {
-                        return SlideTransition(
-                          position: Tween(
-                                  begin: const Offset(0, 1),
-                                  end: const Offset(0, 0))
-                              .animate(anim1),
-                          child: child,
-                        );
-                      },
-                    );
-                  },
-                  child: const Buttoncontainer1(
-                      image: "assets/icons/water.png",
-                      buttonName: "Water Combinations"),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      // bottomNavigationBar: Padding(
+      //   padding: const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
+      //   child: SizedBox(
+      //     height: 80,
+      //     child: Row(
+      //       children: [
+      //         Expanded(
+      //           child: InkWell(
+      //             onTap: () {
+      //               showGeneralDialog(
+      //                 barrierLabel: "Label",
+      //                 barrierDismissible: true,
+      //                 barrierColor: Colors.black.withOpacity(0.7),
+      //                 transitionDuration: const Duration(milliseconds: 700),
+      //                 context: context,
+      //                 pageBuilder: (context, anim1, anim2) {
+      //                   return const Align(
+      //                     alignment: Alignment.bottomCenter,
+      //                     child: Offers_TransparentContainerCCManager(),
+      //                   );
+      //                 },
+      //                 transitionBuilder: (context, anim1, anim2, child) {
+      //                   return SlideTransition(
+      //                     position: Tween(
+      //                             begin: const Offset(0, 1),
+      //                             end: const Offset(0, 0))
+      //                         .animate(anim1),
+      //                     child: child,
+      //                   );
+      //                 },
+      //               );
+      //             },
+      //             child: const Buttoncontainer1(
+      //                 image: "assets/icons/offer.png", buttonName: "Offers"),
+      //           ),
+      //         ),
+      //         const SizedBox(width: 35),
+      //         Expanded(
+      //           child: InkWell(
+      //             onTap: () {
+      //               showGeneralDialog(
+      //                 barrierLabel: "Label",
+      //                 barrierDismissible: true,
+      //                 barrierColor: Colors.black.withOpacity(0.7),
+      //                 transitionDuration: const Duration(milliseconds: 700),
+      //                 context: context,
+      //                 pageBuilder: (context, anim1, anim2) {
+      //                   return const Align(
+      //                     alignment: Alignment.bottomCenter,
+      //                     child: Information_TransparentContainerCCManager(),
+      //                   );
+      //                 },
+      //                 transitionBuilder: (context, anim1, anim2, child) {
+      //                   return SlideTransition(
+      //                     position: Tween(
+      //                             begin: const Offset(0, 1),
+      //                             end: const Offset(0, 0))
+      //                         .animate(anim1),
+      //                     child: child,
+      //                   );
+      //                 },
+      //               );
+      //             },
+      //             child: const Buttoncontainer1(
+      //                 image: "assets/icons/info.png",
+      //                 buttonName: "informations"),
+      //           ),
+      //         ),
+      //         const SizedBox(width: 35),
+      //         Expanded(
+      //           child: InkWell(
+      //             onTap: () {
+      //               showGeneralDialog(
+      //                 barrierLabel: "Label",
+      //                 barrierDismissible: true,
+      //                 barrierColor: Colors.black.withOpacity(0.7),
+      //                 transitionDuration: const Duration(milliseconds: 700),
+      //                 context: context,
+      //                 pageBuilder: (context, anim1, anim2) {
+      //                   return const Align(
+      //                     alignment: Alignment.bottomCenter,
+      //                     child:
+      //                         waterCombinations_TransparentContainerCCManager(),
+      //                   );
+      //                 },
+      //                 transitionBuilder: (context, anim1, anim2, child) {
+      //                   return SlideTransition(
+      //                     position: Tween(
+      //                             begin: const Offset(0, 1),
+      //                             end: const Offset(0, 0))
+      //                         .animate(anim1),
+      //                     child: child,
+      //                   );
+      //                 },
+      //               );
+      //             },
+      //             child: const Buttoncontainer1(
+      //                 image: "assets/icons/water.png",
+      //                 buttonName: "Water Combinations"),
+      //           ),
+      //         ),
+      //       ],
+      //     ),
+      //   ),
+      // ),
     );
   }
 }
