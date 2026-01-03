@@ -77,7 +77,7 @@ class Ticketoverview extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       // callNext(TicketsRaisedScreen(), context);
-                      callNext(TicketsDashboard(), context);
+                      callNext(const TicketsDashboard(initialCallType: 'Tickets Raised'), context);
                     },
                     child: CategoryContainer(
                       completedVisibility: true,
@@ -169,7 +169,7 @@ class Ticketoverview extends StatelessWidget {
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
                       onTap: () => callNext(
-                          const PhoneOrdersForCustomerCareManager(), context),
+                          const TicketsDashboard(initialCallType: 'Phoneorder'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         scale: 0.8,
@@ -192,7 +192,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(LocationShiftedScreen(), context),
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Location shifted'), context),
                       child: CategoryContainer(
                         completedVisibility: true,
                         scale: 1,
@@ -238,7 +238,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const NewCustomers(), context),
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'New customers'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         iconColor: blue3F9D,
@@ -260,7 +260,7 @@ class Ticketoverview extends StatelessWidget {
                 Consumer<CustomerCareManagerDashboardProvider>(
                   builder: (context, dashboardProvider, child) {
                     return InkWell(
-                      onTap: () => callNext(const OtherCalls(), context),
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Other call'), context),
                       child: CategoryContainer(
                         completedVisibility: false,
                         iconColor: black0000,
@@ -280,7 +280,7 @@ class Ticketoverview extends StatelessWidget {
                   },
                 ),
                 InkWell(
-                  onTap: () => callNext(const CustomersOnVacation(), context),
+                  onTap: () => callNext(const TicketsDashboard(initialCallType: 'Customer on vacation'), context),
                   child: const CategoryContainer(
                     completedVisibility: false,
                     scale: 1,
@@ -300,7 +300,7 @@ class Ticketoverview extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () =>
-                      callNext( ExistingCustomerManager(cusID: "",region: "", routeId: '',), context),
+                      callNext(const TicketsDashboard(initialCallType: 'Existing customer'), context),
                   child: const CategoryContainer(
                     completedVisibility: false,
                     iconColor: Color(0xFFB11F9F),

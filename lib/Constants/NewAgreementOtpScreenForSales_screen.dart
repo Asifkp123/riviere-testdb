@@ -190,6 +190,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           customerId,context
                         );
+                          await provider.addToCustomerOrders(docId, customerId,context);
                         print("docId: $docId");
                       }
                       else {

@@ -117,6 +117,8 @@ class _SearchCustomerWidgetState extends State<Searchcustomerforcustomercaremana
               customer: activityLogPro.selectedCustomerID,
               region: activityLogPro.selectedCustomerRegion,
               customers: customers,
+              from: "CC-Manager",
+
             ),
             context,
           );

@@ -298,30 +298,32 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   // ========== TICKET FETCH METHODS ==========
   Future<void> fetchTicketsCountsFromTicketsCollection() async {
     try {
-      // Get resolved count from TICKETS collection
+      // Get resolved count from CUSTOMER_LOGS collection
       final resolvedQuery = db
-          .collection("TICKETS")
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET")
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
           .count();
       final resolvedSnapshot = await resolvedQuery.get();
       ticketRaised_ResolvedCount = resolvedSnapshot.count!;
 
-      // Get pending count from TICKETS collection
+      // Get pending count from CUSTOMER_LOGS collection
       final pendingQuery = db
-          .collection("TICKETS")
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET")
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .count();
       final pendingSnapshot = await pendingQuery.get();
       ticketRaised_PendingCount = pendingSnapshot.count!;
     } catch (e) {
-      print("Unable to fetch ticket counts from TICKETS collection: $e");
+      print("Unable to fetch ticket counts from CUSTOMER_LOGS collection: $e");
     } finally {
       notifyListeners();
     }
   }
 
   Future<void> fetchInitalTickets() async {
-    print("Ticket fetch started from TICKETS collection");
+    print("Ticket fetch started from CUSTOMER_LOGS collection");
     activityPages.clear();
     activityList.clear();
     filterActivityList.clear();
@@ -330,7 +332,9 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     notifyListeners();
 
     try {
-      final collectionRef = db.collection("TICKETS");
+      final collectionRef = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET");
 
       final countQuery = collectionRef.count();
       final snapshot = await countQuery.get();
@@ -355,7 +359,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       } else {
         activityList.clear();
         filterActivityList.clear();
-        print("No tickets found in TICKETS collection");
+        print("No tickets found in CUSTOMER_LOGS collection");
       }
     } catch (e) {
       print("Error fetching tickets: $e");
@@ -366,12 +370,14 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   }
 
   Future<void> applyInitialTicketsFilter() async {
-    print("Applying initial tickets filter from TICKETS collection");
+    print("Applying initial tickets filter from CUSTOMER_LOGS collection");
     isLoadingFetchActivity = true;
     notifyListeners();
 
     try {
-      Query baseQuery = db.collection("TICKETS");
+      Query baseQuery = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET");
 
       if (activitySearchNewController.text.isNotEmpty) {
         baseQuery = baseQuery.where("SEARCHABLE_FIELD",
@@ -478,7 +484,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   }
 
   Future<void> processFetchedTickets(List<DocumentSnapshot> docs) async {
-    print("Processing tickets from TICKETS collection");
+    print("Processing tickets from CUSTOMER_LOGS collection");
     activityList.clear();
     filterActivityList.clear();
 
@@ -586,9 +592,10 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           custMessage = map["CUSTOMER_MESSAGE"].toString();
         }
 
-        // Get customer status from CALL_TYPE_STATUS (TICKETS collection uses this)
+        // Get customer status from CALL_TYPE_STATUS or CUSTOMER_STATUS (CUSTOMER_LOGS collection)
         String customerStatus = map["CALL_TYPE_STATUS"] ??
             map["COMPLAINT_STATUS"] ??
+            map["CUSTOMER_STATUS"] ??
             "PENDING";
 
         // Add to activity list
@@ -604,7 +611,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
-          map["ROUTE_NUMBER"]?.toString() ?? "-",
+          map["ROUTE"] ?? map["ROUTE_NUMBER"]?.toString() ?? "-",
           formattedDate,
           map["FORWARDED_BY_ID"] ?? "-",
           map["ADDED_BY_NAME"] ?? "-",
@@ -717,7 +724,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     }
 
     filterActivityList = List.from(activityList);
-    print('${filterActivityList.length} tickets processed from TICKETS collection');
+    print('${filterActivityList.length} tickets processed from CUSTOMER_LOGS collection');
     notifyListeners();
   }
 
@@ -726,7 +733,9 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     ticketRaised_PendingCount = 0;
 
     try {
-      final collection = FirebaseFirestore.instance.collection("TICKETS");
+      final collection = FirebaseFirestore.instance
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET");
 
       final completedCountFuture = collection
           .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
@@ -744,10 +753,471 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       ticketRaised_ResolvedCount = results[0].count ?? 0;
       ticketRaised_PendingCount = results[1].count ?? 0;
     } catch (e) {
-      print("Error fetching ticket counts from TICKETS collection: $e");
+      print("Error fetching ticket counts from CUSTOMER_LOGS collection: $e");
     } finally {
       notifyListeners();
     }
+  }
+
+  // ========== FETCH METHODS FOR CUSTOMER_LOGS COLLECTION ==========
+  // Generic fetch function for all call types from CUSTOMER_LOGS collection
+  Future<void> fetchInitalActivitiesFromCustomerLogs(String callType) async {
+    print("Fetching $callType from CUSTOMER_LOGS collection");
+    activityPages.clear();
+    activityList.clear();
+    filterActivityList.clear();
+    activityCurrentPageIndex = 0;
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = db.collection("CUSTOMER_LOGS");
+
+      // Apply call type filter
+      if (callType.isNotEmpty && callType != "Pending") {
+        if (callType == "MARK VACATION") {
+          baseQuery = baseQuery
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else {
+          baseQuery = baseQuery.where("CALL_TYPE", isEqualTo: callType);
+        }
+      }
+
+      // Get count
+      final countQuery = baseQuery.count();
+      final snapshot = await countQuery.get();
+      activityDocCount = snapshot.count!;
+      print("Total $callType count: $activityDocCount");
+      notifyListeners();
+
+      // Fetch query
+      Query query = baseQuery.orderBy("CREATED_AT", descending: true).limit(activityPageSize);
+      final querySnapshot = await query.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+        activityPages = [results];
+        activityCurrentPageIndex = 0;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivitiesFromCustomerLogs(results, callType);
+      } else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No $callType found in CUSTOMER_LOGS collection");
+      }
+    } catch (e) {
+      print("Error fetching $callType: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+  }
+
+  // Process fetched activities from CUSTOMER_LOGS collection
+  Future<void> processFetchedActivitiesFromCustomerLogs(
+      List<DocumentSnapshot> docs, String callType) async {
+    print("Processing $callType from CUSTOMER_LOGS collection");
+    activityList.clear();
+    filterActivityList.clear();
+
+    int startSerialNumber = activityCurrentPageIndex * activityPageSize + 1;
+
+    for (int i = 0; i < docs.length; i++) {
+      try {
+        var doc = docs[i];
+        Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+        String dsrCount = '-';
+        if (map['DSR_BOTTLES'] != null) {
+          dsrCount = map['DSR_BOTTLES'].toString();
+        }
+
+        String createdAt = "-";
+        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+          createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+        }
+
+        String formattedTime = "-";
+        if (map["TIME"] != null && map["TIME"] is String) {
+          try {
+            DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+            formattedTime = DateFormat('hh:mm a').format(parsedTime);
+          } catch (e) {
+            formattedTime = map["TIME"];
+          }
+        }
+
+        String formattedDate = "-";
+        if (map["DATE"] != null) {
+          if (map["DATE"] is Timestamp) {
+            formattedDate = DateFormat('dd MMMM yyyy')
+                .format((map["DATE"] as Timestamp).toDate());
+          } else if (map["DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["DATE"]);
+              formattedDate = DateFormat('dd MMMM yyyy').format(parsedDate);
+            } catch (e) {
+              formattedDate = map["DATE"];
+            }
+          }
+        }
+
+        DateTime createdAtDateTime = DateTime.now();
+        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+          createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+        }
+
+        String subIssue = map["SUB_ISSUE"] ?? "-";
+        String subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
+        String mainIssue = map["MAIN_ISSUE"] ?? "-";
+        String calledStatus = map["CALLED_STATUS"] ?? "-";
+        String calledBy = map["CALLED_BY"] ?? "-";
+        String calledDate = map["CALLED_DATE"] ?? "-";
+        String calledTime = map["CALLED_TIME"] ?? "-";
+
+        // Handle image
+        Uint8List? imageBytes;
+        dynamic imageData = map["image"];
+        if (imageData != null) {
+          try {
+            if (imageData is Blob) {
+              imageBytes = (imageData as Blob).bytes;
+            }
+          } catch (e) {
+            print("Error handling image data: $e");
+          }
+        }
+
+        String custMessage = "";
+        if (map["CUSTOMER_MESSAGE"] != null) {
+          custMessage = map["CUSTOMER_MESSAGE"].toString();
+        }
+
+        String customerStatus = map["CUSTOMER_STATUS"] ??
+            map["COMPLAINT_STATUS"] ??
+            map["CALL_TYPE_STATUS"] ??
+            "PENDING";
+
+        // Add to activity list
+        activityList.add(ActivityModel(
+          startSerialNumber + i,
+          doc.id,
+          callType,
+          map["COMPLAINT_BRIEF"] ?? "-",
+          createdAt,
+          map["CUSTOMER_ID"] ?? "-",
+          custMessage,
+          map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"] ?? "-",
+          map["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          map["REGION"] ?? "-",
+          map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
+          formattedDate,
+          map["FORWARDED_BY_ID"] ?? "-",
+          map["ADDED_BY_NAME"] ?? "-",
+          map["ISSUE"] ?? "-",
+          map["ROLE"] ?? "-",
+          formattedTime,
+          map["BUILDING_NAME"] ?? "-",
+          map["CUSTOMER_CATEGORY"] ?? "-",
+          map["DELIVARY_DAY"] ?? map["DELIVERY_DAY"] ?? "-",
+          map["FLOOR"]?.toString() ?? "-",
+          map["ROOM_NUMBER"]?.toString() ?? "-",
+          map["VACATION_FROM"] != null
+              ? DateFormat('dd-MM-yyyy')
+                  .format((map["VACATION_FROM"] as Timestamp).toDate())
+              : "-",
+          map["VACATION_TO"] != null
+              ? DateFormat('dd-MM-yyyy')
+                  .format((map["VACATION_TO"] as Timestamp).toDate())
+              : "-",
+          map["VACATION_TO"] != null
+              ? (map["VACATION_TO"] as Timestamp).toDate()
+              : null,
+          map["ASSIGNED_TO"] ?? "-",
+          List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+          map["DELIVERY_DAY"] ?? "-",
+          map["DSR_IN_SHIFT"] ?? "-",
+          map["LAND_MARK"] ?? "-",
+          map["SHIFTING_DATE"] != null
+              ? DateFormat('dd-MM-yyyy')
+                  .format((map["SHIFTING_DATE"] as Timestamp).toDate())
+              : "-",
+          map["SHIFTED_BUILDING_NAME"] ?? "-",
+          map["SHIFTED_BUILDING_NUMBER"] ?? "-",
+          map["SHIFTED_FLOOR"] ?? "-",
+          map["SHIFTED_LAND_MARK"] ?? "-",
+          map["SHIFTED_ROOM_NUMBER"] ?? "-",
+          map["SHIFTED_STREET_NAME"] ?? "-",
+          map["SHIFTED_REGION"] ?? "-",
+          map["SHIFTED_ROUTE"] ?? "-",
+          dsrCount,
+          map["LOCATION"] ?? "-",
+          map["STREET_NAME"] ?? "-",
+          map["MAIN_ROAD"] ?? "-",
+          "0",
+          "0",
+          "0",
+          "0",
+          map["DELIVARY_DATE"] ?? "-",
+          customerStatus,
+          map["VACATION_NEXT_DELIVERY_DATE"] != null
+              ? DateFormat('dd-MM-yyyy').format(
+                  (map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate())
+              : "-",
+          imageBytes,
+          map["PAYMENT_TYPE"] ?? "-",
+          0,
+          map["NEW_REGION"] ?? "-",
+          map["NEW_ROUTE"] ?? "-",
+          map["NEW_CUSTOMERCATEGORY"] ?? "-",
+          map["NEW_BUILDINGNAME"] ?? "-",
+          map["NEW_CUSTOMERNAME"] ?? "-",
+          [],
+          false,
+          map["PHONE_ORDER_DELIVERY_DATE"] != null
+              ? (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString()
+              : "-",
+          calledStatus,
+          calledBy,
+          calledDate,
+          calledTime,
+          subIssue,
+          subDetaiIssue,
+          mainIssue,
+          createdAtDateTime,
+          map["PHONE_ORDER_STATUS"] ?? "-",
+          map["PHONE_ORDER_PAYMENT_STATUS"] ?? "-",
+          map["CUSTOMER_PHONE"] ?? "-",
+          map["SHIFTING_LOCATION"] ?? "-",
+          map["CANCELLATION_REASON"] ?? "-",
+          (map["SHIFTED_STREET_LAT"] ?? 0).toDouble(),
+          (map["SHIFTED_STREET_LONG"] ?? 0).toDouble(),
+          map["SHIFTED_STATUS"] ?? "-",
+          map["ADDED_BY_REGION"] ?? "-",
+          map["ADDED_BY_ROUTE"] ?? "-",
+          map["ADDED_BY_CUSTOMER_TYPE"] ?? "-",
+          map["ADDED_BY_CUSTOMER_NAME"] ?? "-",
+          map["ADDED_BY_BUILDING_NAME"] ?? "-",
+          map["VACATION_STATUS"] ?? "-",
+          customerStatus,
+          map["PHONE_ORDER_SCHEDULED_DATE"] != null
+              ? DateFormat('dd-MM-yyyy').format(
+                  (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate())
+              : "-",
+          map["DSR_BOTTLES"] ?? 0,
+          map["ATTENDED_BY_NAME"] ?? "-",
+          map["CANCELLED_ORDER_STATUS"] ?? "-",
+          map["ASSIGNED_ROUTE"] ?? "-",
+          map["RETURN_STATUS"] ?? "-",
+          null,
+          customerStatus,
+          null,
+          null,
+          map["remark"]?.toString() ?? "-",
+          map["SELECTED_CHANNEL"]?.toString() ?? "-",
+          {},
+          map["BUILDING_NUMBER"]?.toString() ?? "-",
+          map["BUILDING_LOCATION"]?.toString() ?? "-",
+          map["EMAIL_ID"]?.toString() ?? "-",
+          _parseToInt(map["CUSTOMER_PRICE"]),
+          map["DND_STATUS"] ?? "-",
+          map["CURRENT_SUPPLIER"] ?? "-",
+          0,
+          map["NEW_CONNECTION_ADDED_BY"] ?? "-",
+          map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
+          map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
+          map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
+          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
+          map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+          map["CREDIT_LIMIT"]?.toString() ?? "-",
+          map["PAYMENT_TERM"]?.toString() ?? "-",
+          map["PAYMENT_MODE"]?.toString() ?? "-",
+          map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+        ));
+      } catch (e, stacktrace) {
+        print("Unable to fetch activity data: $e");
+        print("Stack trace: $stacktrace");
+      }
+    }
+
+    filterActivityList = List.from(activityList);
+    print('${filterActivityList.length} $callType processed from CUSTOMER_LOGS collection');
+    notifyListeners();
+  }
+
+  // Count functions for each call type
+  Future<void> fetchAllActivitiesPhoneOrderCount() async {
+    try {
+      final collection = db.collection("CUSTOMER_LOGS");
+      final snapshot = await collection
+          .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+          .count()
+          .get();
+      // You can add specific counts here if needed
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching phone order count: $e");
+    }
+  }
+
+  Future<void> fetchAllActivitiesLocationShiftedCount() async {
+    try {
+      final collection = db.collection("CUSTOMER_LOGS");
+      final snapshot = await collection
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .count()
+          .get();
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching location shifted count: $e");
+    }
+  }
+
+  Future<void> fetchAllActivitiesNewCustomerCount() async {
+    try {
+      final collection = db.collection("CUSTOMER_LOGS");
+      final snapshot = await collection
+          .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
+          .count()
+          .get();
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching new customer count: $e");
+    }
+  }
+
+  Future<void> fetchAllActivitiesOtherCount() async {
+    try {
+      final collection = db.collection("CUSTOMER_LOGS");
+      final snapshot = await collection
+          .where("CALL_TYPE", isEqualTo: "OTHERCALL")
+          .count()
+          .get();
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching other call count: $e");
+    }
+  }
+
+  Future<void> fetchAllVacationCount() async {
+    try {
+      final collection = db.collection("CUSTOMER_LOGS");
+      final snapshot = await collection
+          .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+          .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+          .count()
+          .get();
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching vacation count: $e");
+    }
+  }
+
+  // Filter function for CUSTOMER_LOGS
+  Future<void> applyInitialActivitiesFilterFromCustomerLogs(String callType) async {
+    print("Applying filter for $callType from CUSTOMER_LOGS collection");
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = db.collection("CUSTOMER_LOGS");
+
+      if (callType.isNotEmpty && callType != "Pending") {
+        if (callType == "MARK VACATION") {
+          baseQuery = baseQuery
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else {
+          baseQuery = baseQuery.where("CALL_TYPE", isEqualTo: callType);
+        }
+      }
+
+      if (activitySearchNewController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [activitySearchNewController.text.toLowerCase()]);
+        isActivityFilterActive = true;
+      }
+
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        isActivityFilterActive = true;
+      }
+
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        isActivityFilterActive = true;
+      }
+
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        isActivityFilterActive = true;
+      }
+
+      if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
+        baseQuery = baseQuery.where("SELECTED_CHANNEL",
+            isEqualTo: selectedChannelFilter);
+        isActivityFilterActive = true;
+      }
+
+      if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
+        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+        isActivityFilterActive = true;
+      }
+
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE",
+            isEqualTo: selectedActivityRoute.value);
+        isActivityFilterActive = true;
+      }
+
+      // Get total document count
+      final countQuery = baseQuery.count();
+      final snapshot = await countQuery.get();
+      activityDocCount = snapshot.count ?? 0;
+      print("Total $callType found with filters: $activityDocCount");
+      notifyListeners();
+
+      // Execute final query with ordering and pagination
+      var finalQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityPageSize);
+
+      final querySnapshot = await finalQuery.get();
+
+      // Process results
+      if (querySnapshot.docs.isNotEmpty) {
+        activityPages.clear();
+        activityList.clear();
+        filterActivityList.clear();
+
+        List<QueryDocumentSnapshot> results = querySnapshot.docs;
+
+        activityPages = [results];
+        activityCurrentPageIndex = 0;
+        activityLastDocument = results.isNotEmpty ? results.last : null;
+        processFetchedActivitiesFromCustomerLogs(results, callType);
+      } else {
+        activityList.clear();
+        filterActivityList.clear();
+        print("No $callType found with the applied filters");
+      }
+    } catch (e) {
+      print("Error fetching $callType with filters: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+    notifyListeners();
   }
 
   // ========== RESET METHODS ==========

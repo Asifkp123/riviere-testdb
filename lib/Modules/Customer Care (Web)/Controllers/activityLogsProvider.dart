@@ -1566,7 +1566,7 @@ print("docIDdocIDdocID");
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("PHONE_ORDERS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
-
+    addToCustomerOrders(docID,'cancelled');
     finish(context);
 notifyListeners();
 
@@ -1678,6 +1678,7 @@ notifyListeners();
       db.collection('PHONE_ORDERS').doc(logId).set(map, SetOptions(merge: true));
         ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
         ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "Rescheduled" ;
+      addToCustomerOrders(logId,'Rescheduled');
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {
@@ -1685,6 +1686,29 @@ notifyListeners();
     }
     notifyListeners();
   }
+
+  addToCustomerOrders(String key,String from) async {
+    try {
+      HashMap<String, Object> orderMap = HashMap();
+      final now = DateTime.now();
+      if(from == "Rescheduled"){
+        orderMap["RESCHEDULED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "Rescheduled";
+      }
+      else if(from == "cancelled"){
+        orderMap["CANCELLED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "CANCELLED";
+      }
+
+      await  db.collection("ORDERS").doc(key).set(orderMap, SetOptions(merge: true));
+      notifyListeners();
+    }
+    catch(e){
+      debugPrint("failed to add to orders :$e");
+      notifyListeners();
+    }
+  }
+
 
   Future<void> rescheduleOrderForTableRechedule(String logId, String newDate, String message,BuildContext context,int index,) async {
     try {

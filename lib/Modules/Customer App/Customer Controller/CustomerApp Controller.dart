@@ -3094,7 +3094,7 @@ class CustomerProvider extends ChangeNotifier {
       orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       orderMap["DOC_ID"] = phoneOrderId;
       orderMap["CUSTOMER_ID"] = customerId;
-      orderMap["ORDER_TYPE"] = 'ENQUIRY';
+      orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
       orderMap["ORDER_STATUS"] = 'PENDING';
 
       final Map<String, dynamic> phoneOrderData = {
