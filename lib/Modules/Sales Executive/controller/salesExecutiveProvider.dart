@@ -2822,13 +2822,31 @@ if(fromWhere == "NEW"){
         data["NEW_REGISTERED"]= "FALSE";
         data["LAST_SERVICE_DATE"]=DateTime.now();
         data["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
-        // data["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+        data["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
         await db.collection("CUSTOMERS").doc(customerId).set(data,SetOptions(merge: true));
       } else {
         print("Enquiry with ID $enquiryId does not exist.");
       }
     } catch (e) {
       print("Error adding customer from enquiry: $e");
+    }
+  }
+
+  addToCustomerOrders(String key,String customerId,BuildContext context) async {
+    try {
+      HashMap<String, Object> orderMap = HashMap();
+      final now = DateTime.now();
+      orderMap["COMPLETED_DATE"] = now;
+      orderMap["ORDER_STATUS"] = "COMPLETED";
+      orderMap["PAYMENT_TYPE"] =
+      salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
+      await db.collection("ORDERS").doc(key).set(
+          orderMap, SetOptions(merge: true));
+      notifyListeners();
+    }
+    catch(e){
+      debugPrint("failed to add to orders :$e");
+      notifyListeners();
     }
   }
 
