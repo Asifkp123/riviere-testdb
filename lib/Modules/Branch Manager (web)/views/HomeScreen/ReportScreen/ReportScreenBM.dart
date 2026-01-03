@@ -24,6 +24,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../../../../../Constants/comingSoon_view.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import 'CompanyAdjustmentReportScreen.dart';
 import 'ComplaintsReportScreen.dart';
@@ -38,67 +39,13 @@ import 'ShiftedCustomersReportScreen.dart';
 
 
 class ReportScreen_BM extends StatelessWidget {
-  // final List<Widget> sections = [
-  //   Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
-  //     // adminPro.searchControllerforCustomerReport.clear();
-  //     return AllCustomersScreen();
-  //   }
-  //   ),
-  //   ServiceAgreementReportScreenBM(),
-  //   ///comment for future
-  //   //     ComingSoonScreen(),
-  //   // CompanyAdjustmentReportScreenBM(),
-  //   CustomerConsumptionReportScreenBM(),
-  //   DepositReportScreenBM(),
-  //   // ShiftedCustomersReportScreenBM(),
-  //   DailySalesReportScreenBM(),
-  //   NewEnquiriesReportScreenBM(),
-  //   // NewReferalsReportScreen(),
-  //   ComingSoonScreen(),
-  //   // NewReferalsReportScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //
-  //   // ServiceReportScreen(),
-  //   ComplaintsReportScreenBM(),
-  //   // AccessoriesTrackingReportScreen(),
-  //   // ComingSoonScreen(),
-  //   CouponCustomersReport(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //
-  //
-  //   // CouponRedemptionReport(),
-  //   // CouponIssueReport(),
-  //   // DSRClearanceReportScreen(),
-  //   StoreReportScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //   // ComingSoonScreen(),
-  //
-  //   // Center(
-  //   //   child: Text('Customer Details Changes Report'),
-  //   // ),
-  //   // Center(
-  //   //   child: Text('Sales Commission Report'),
-  //   // ),
-  //   // Center(
-  //   //   child: Text('Executive Commission Report'),
-  //   // ),
-  // ];
   final List<Widget> sections = [
-    Consumer<AdminProvider>(builder: (context, adminPro, child) {
-      // adminPro.searchControllerforCustomerReport.clear();
-      return AllCustomersScreen();
-    }
-    ),
+    AllCustomersScreen(),
+    ExistingCustomersScreen(),
     ServiceAgreementReportScreen(),
     ///comment for future
-    // ComingSoonScreen(),
-    // CompanyAdjustmentReportScreen(),
+    //     ComingSoonScreen(),
+    CompanyAdjustmentReportScreen(),
     CustomerConsumptionReportScreen(),
     DepositReportScreen(),
     // ShiftedCustomersReportScreen(),
@@ -112,7 +59,7 @@ class ReportScreen_BM extends StatelessWidget {
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
     // ComingSoonScreen(),
-    // CouponCustomersReport(),
+    CouponCustomersReport(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),

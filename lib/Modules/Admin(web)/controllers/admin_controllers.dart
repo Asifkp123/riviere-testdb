@@ -42,6 +42,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
+    // fetchRegionsFromFirestore();
     fetchStaffTypes();
     getAllProducts();
     fetchAllRegions();
@@ -73,7 +74,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllApprovedFOCForAdmin();
     // getZonesForAdmin();
     // fetchCustomersReport();
-    fetchRegionsFromFirestore();
+
     fetchAndAddSalesExecutiveNames();
     fetchAndAddSalesExecutiveAndSalesmanNames();
     fetchAndAddSalesManNames();
@@ -16127,22 +16128,28 @@ String _searchQuery='';
   List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegionsFromFirestore() async {
-    print('entering.............');
+    print('entering adminfetc,,,,,,,,,,,,,,.............');
+
     final snapshot = await db.collection('REGIONS').get();
 
-    // Start with a default option
+    print("TOTAL DOCS : ${snapshot.docs.length}");
+
     regionListForRepost = ['Region'];
 
-    // Add all region names from the documents
     for (var doc in snapshot.docs) {
+      print('docdataregions: ${doc.data()}');
+
       final name = doc['REGION_NAME'] as String?;
       if (name != null && name.isNotEmpty) {
         regionListForRepost.add(name);
       }
     }
 
+    print("FINAL LIST: $regionListForRepost");
+
     notifyListeners();
   }
+
 
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
