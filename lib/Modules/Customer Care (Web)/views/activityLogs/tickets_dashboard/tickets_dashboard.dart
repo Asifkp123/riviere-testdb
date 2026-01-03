@@ -29,7 +29,9 @@ import '../shared_widgets/activity_shared_widgets.dart' show ActivityTaskListIte
 
 // Main Tickets Dashboard
 class TicketsDashboard extends StatelessWidget {
-  const TicketsDashboard({super.key});
+  final String? initialCallType;
+  
+  const TicketsDashboard({super.key, this.initialCallType});
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +41,15 @@ class TicketsDashboard extends StatelessWidget {
         ChangeNotifierProvider.value(value: Provider.of<PendingTasksProvider>(context, listen: false)),
         ChangeNotifierProvider.value(value: Provider.of<MainProvider>(context, listen: false)),
       ],
-      child: const TicketsDashboardMain(),
+      child: TicketsDashboardMain(initialCallType: initialCallType),
     );
   }
 }
 
 class TicketsDashboardMain extends StatefulWidget {
-  const TicketsDashboardMain({super.key});
+  final String? initialCallType;
+  
+  const TicketsDashboardMain({super.key, this.initialCallType});
 
   @override
   State<TicketsDashboardMain> createState() => _TicketsDashboardMainState();
@@ -57,13 +61,14 @@ class _TicketsDashboardMainState extends State<TicketsDashboardMain> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AllCallTypeProviderCustomerCareManager>(context, listen: false);
-      provider.selectCategory('Tickets Raised');
+      // Use initialCallType if provided, otherwise default to 'Tickets Raised'
+      String category = widget.initialCallType ?? 'Tickets Raised';
+      provider.selectCategory(category);
       provider.fetchActivityRegions();
       provider.fetchComplaintTypes();
       provider.fetchAgents();
-      provider.fetchTicketsCountsFromTicketsCollection();
-      provider.fetchInitalTickets();
-      provider.fetchAllTicketsCountFromTicketsCollection();
+      // Load initial data based on selected category
+      loadCategoryData(provider, category);
     });
   }
 
@@ -151,9 +156,14 @@ class _TicketsDashboardMainState extends State<TicketsDashboardMain> {
 }
 
 // Left Sidebar for Tickets
-class TicketsLeftSidebar extends StatelessWidget {
+class TicketsLeftSidebar extends StatefulWidget {
   const TicketsLeftSidebar({super.key});
 
+  @override
+  State<TicketsLeftSidebar> createState() => _TicketsLeftSidebarState();
+}
+
+class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
   @override
   Widget build(BuildContext context) {
     return Consumer<AllCallTypeProviderCustomerCareManager>(
@@ -241,17 +251,87 @@ class TicketsLeftSidebar extends StatelessWidget {
                   ],
                 ),
               ),
-              // Menu Items - Only Tickets Raised
+              // Menu Items - All Call Types
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
                       icon: "assets/icons/ticketRaisedWhite.png",
-                      title: 'Tickets Raised',
+                      title: 'Tickets',
                       count: provider.ticketRaised_PendingCount + provider.ticketRaised_ResolvedCount,
-                      isSelected: true,
-                      onTap: () {},
+                      isSelected: provider.selectedCategory == 'Tickets Raised',
+                      onTap: () {
+                        provider.selectCategory('Tickets Raised');
+                        loadCategoryData(provider, 'Tickets Raised');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                      title: 'Phoneorder',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'Phoneorder',
+                      onTap: () {
+                        provider.selectCategory('Phoneorder');
+                        loadCategoryData(provider, 'Phoneorder');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/locationShiftedBlbColor.jpg",
+                      title: 'Location shifted',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'Location shifted',
+                      onTap: () {
+                        provider.selectCategory('Location shifted');
+                        loadCategoryData(provider, 'Location shifted');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/newCusBlkColor.jpg",
+                      title: 'New customers',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'New customers',
+                      onTap: () {
+                        provider.selectCategory('New customers');
+                        loadCategoryData(provider, 'New customers');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/otherIconBlkColor.png",
+                      title: 'Other call',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'Other call',
+                      onTap: () {
+                        provider.selectCategory('Other call');
+                        loadCategoryData(provider, 'Other call');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/onVactionBlkColor.jpg",
+                      title: 'Customer on vacation',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'Customer on vacation',
+                      onTap: () {
+                        provider.selectCategory('Customer on vacation');
+                        loadCategoryData(provider, 'Customer on vacation');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: "assets/icons/personBlkColor.jpg",
+                      title: 'Existing customer',
+                      count: 0, // Add count if available
+                      isSelected: provider.selectedCategory == 'Existing customer',
+                      onTap: () {
+                        provider.selectCategory('Existing customer');
+                        loadCategoryData(provider, 'Existing customer');
+                        provider.changeThisPageValue('listing');
+                      },
                     ),
                   ],
                 ),
@@ -328,6 +408,60 @@ class TicketsLeftSidebar extends StatelessWidget {
 }
 
 // Top Header for Tickets
+String _getCallTypeCode(String category) {
+  switch (category) {
+    case 'Tickets Raised':
+      return 'TICKET';
+    case 'Phoneorder':
+      return 'PHONEORDER';
+    case 'Location shifted':
+      return 'SHIFT_LOCATION';
+    case 'New customers':
+      return 'NEW CUSTOMER';
+    case 'Other call':
+      return 'OTHERCALL';
+    case 'Customer on vacation':
+      return 'MARK VACATION';
+    case 'Existing customer':
+      return 'EXISTING CUSTOMER';
+    default:
+      return '';
+  }
+}
+
+void loadCategoryData(AllCallTypeProviderCustomerCareManager provider, String category) {
+  switch (category) {
+    case 'Tickets Raised':
+      provider.fetchTicketsCountsFromTicketsCollection();
+      provider.fetchInitalTickets();
+      provider.fetchAllTicketsCountFromTicketsCollection();
+      break;
+    case 'Phoneorder':
+      provider.fetchAllActivitiesPhoneOrderCount();
+      provider.fetchInitalActivitiesFromCustomerLogs('PHONEORDER');
+      break;
+    case 'Location shifted':
+      provider.fetchAllActivitiesLocationShiftedCount();
+      provider.fetchInitalActivitiesFromCustomerLogs('SHIFT_LOCATION');
+      break;
+    case 'New customers':
+      provider.fetchAllActivitiesNewCustomerCount();
+      provider.fetchInitalActivitiesFromCustomerLogs('NEW CUSTOMER');
+      break;
+    case 'Other call':
+      provider.fetchAllActivitiesOtherCount();
+      provider.fetchInitalActivitiesFromCustomerLogs('OTHERCALL');
+      break;
+    case 'Customer on vacation':
+      provider.fetchAllVacationCount();
+      provider.fetchInitalActivitiesFromCustomerLogs('MARK VACATION');
+      break;
+    case 'Existing customer':
+      provider.fetchInitalActivitiesFromCustomerLogs('EXISTING CUSTOMER');
+      break;
+  }
+}
+
 class TicketsTopHeader extends StatelessWidget {
   const TicketsTopHeader({super.key});
 
@@ -700,7 +834,12 @@ class TicketsTopHeader extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                      onPressed: () {
-                       carePro.applyInitialTicketsFilter();
+                       if (carePro.selectedCategory == 'Tickets Raised') {
+                         carePro.applyInitialTicketsFilter();
+                       } else {
+                         String callType = _getCallTypeCode(carePro.selectedCategory);
+                         carePro.applyInitialActivitiesFilterFromCustomerLogs(callType);
+                       }
                      },
                     child: Container(
                       width: 80,
@@ -726,8 +865,7 @@ class TicketsTopHeader extends StatelessWidget {
                     ),
                      onPressed: () {
                        carePro.clearActivityController();
-                       carePro.fetchInitalTickets();
-                       carePro.fetchAllTicketsCountFromTicketsCollection();
+                       loadCategoryData(carePro, carePro.selectedCategory);
                      },
                     child: Container(
                       width: 50,

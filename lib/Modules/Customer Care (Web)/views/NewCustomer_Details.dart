@@ -26,7 +26,7 @@ class NewCustomer_Details extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            appbarWithblue(),
+            appbarWithblue(from: "Customer Care",),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
