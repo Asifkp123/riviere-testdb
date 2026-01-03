@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 
 class AuthProviderForCustomerCareManager with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -281,9 +281,9 @@ class AuthProviderForCustomerCareManager with ChangeNotifier {
         prefs.setString('id', userDoc["STAFF_ID"]);
 
         if (userDoc["STAFF_JOB_ROLE"] == "Customer Care Manager") {
-          prefs.setString('hotelID', userDoc.id);
-          prefs.setString('hotelName', userDoc["STAFF_NAME"]);
-          prefs.setString('hotelPhone', userDoc["STAFF_PHONE_NUMBER"]);
+          prefs.setString('ID', userDoc.id);
+          prefs.setString('Name', userDoc["STAFF_NAME"]);
+          prefs.setString('Phone', userDoc["STAFF_PHONE_NUMBER"]);
         }
         print({"status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]});
 

@@ -39,6 +39,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_Custome
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
@@ -468,6 +469,9 @@ void main() async {
       create: (context) => AuthProviderForCustomerCareManager(),
     ),
     ChangeNotifierProvider(
+      create: (context) => CustomerCareManagerDashboardProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),
     ),
     //copy of customer care web main provider
@@ -560,7 +564,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
-            home:SplashScreenForGM(),
+            // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
@@ -568,7 +572,7 @@ class MyApp extends StatelessWidget {
             // home: const LoopScreen(),
             // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
-            // home:  const LoginScreenForCustomerCareManager(),
+            home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
             //  home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),

@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -11367,7 +11368,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection('CUSTOMER_CARE_PENDING_TASKS')
           .doc(id)
           .update(updatedData);
-      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+      await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+      await db.collection('TICKETS').doc(id).update(updatedData);
 
       // Fetch selected job role
 
@@ -22793,4 +22795,5 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return [];
     }
   }
+
 }
