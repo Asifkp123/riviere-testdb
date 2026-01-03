@@ -668,7 +668,7 @@ class SalesManProvider extends ChangeNotifier {
 
     if (fromWhere == "PHONE_ORDER") {
       print("herere");
-
+      addToCustomerOrders(phoneOrderId,"cancelled");
       cancelMap["ORDER_TYPE"] = 'PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
       db
@@ -2635,14 +2635,19 @@ class SalesManProvider extends ChangeNotifier {
         'end': DateTime(now.year, now.month, now.day, 13, 0),
       },
       {
-        'label': '2:00 PM - 4:00 PM',
+        'label': '2:00 PM - 6:00 PM',
         'start': DateTime(now.year, now.month, now.day, 14, 0),
-        'end': DateTime(now.year, now.month, now.day, 16, 0),
+        'end': DateTime(now.year, now.month, now.day, 18, 0),
       },
       {
-        'label': '4:00 PM - 6:00 PM',
-        'start': DateTime(now.year, now.month, now.day, 16, 0),
-        'end': DateTime(now.year, now.month, now.day, 18, 0),
+        'label': '6:00 PM - 10:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 18, 0),
+        'end': DateTime(now.year, now.month, now.day, 22, 0),
+      },
+      {
+        'label': '10:00 PM - 12:00 am',
+        'start': DateTime(now.year, now.month, now.day, 22, 0),
+        'end': DateTime(now.year, now.month, now.day, 24, 0),
       },
     ];
 
@@ -4657,6 +4662,9 @@ print("here reached");
         //   "COMPLETED_BY_ID":userData["userId"] ?? "",
         //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
         //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+
+        addToCustomerOrders(phoneOrderId,"sold");
+
       }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
@@ -5028,6 +5036,7 @@ print("here reached");
         await decrementInStocks(routeIdString, userData["regionId"] ?? "",
             customerData.route, "${customerData.route}_$key");
       }
+
 
       // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
       // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
@@ -10304,6 +10313,7 @@ print("11111");
                     }
                     if (rescheduleSelectDatetime != null) {
                       addRescheduledData(orderId);
+                      addToCustomerOrders(orderId,"Rescheduled");
                       Navigator.of(dialogContext).pop();
                       Navigator.of(dialogContext).pop();
                       Navigator.of(dialogContext).pop();
@@ -10328,6 +10338,37 @@ print("11111");
       },
     );
   }
+
+  addToCustomerOrders(String key,String from) async {
+    try {
+      HashMap<String, Object> orderMap = HashMap();
+      final now = DateTime.now();
+      if(from == "Rescheduled"){
+        orderMap["RESCHEDULED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "Rescheduled";
+      }
+      else if(from == "cancelled"){
+        orderMap["CANCELLED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "CANCELLED";
+        orderMap["PAYMENT_TYPE"] =
+        selectedPaymentTypes.isEmpty ? ["CASH"] : selectedPaymentTypes;
+      }
+      else {
+        orderMap["COMPLETED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "COMPLETED";
+        orderMap["PAYMENT_TYPE"] =
+        selectedPaymentTypes.isEmpty ? ["CASH"] : selectedPaymentTypes;
+      }
+
+      await  db.collection("ORDERS").doc(key).set(orderMap, SetOptions(merge: true));
+      notifyListeners();
+    }
+    catch(e){
+      debugPrint("failed to add to orders :$e");
+      notifyListeners();
+    }
+  }
+
 
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasks = [];
