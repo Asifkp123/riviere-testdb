@@ -707,6 +707,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
         'PHONE_ORDER_DELIVERY_DATE': selectedDate,
+        'CALL_TYPE_STATUS': 'PENDING',
 
         // -- Customer details
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
