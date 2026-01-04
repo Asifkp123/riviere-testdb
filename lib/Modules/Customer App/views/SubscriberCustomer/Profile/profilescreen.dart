@@ -68,7 +68,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'Customer Support',
   ];
   late final List<Widget> headPages = [
-    MyorderSubscriber(),
+    MyOrderSubscriber(),
     bottleConsumption(),
     serviceAgreementSub(customerId: customerId,),
     In_hand_Products(customerId: customerId,),
@@ -1492,6 +1492,8 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
 void callFunctionsForList(int index, CustomerProvider custPro,ServiceAgreementProviderForSalesMan servicePro,String? customerId, BuildContext context) {
   switch (index) {
     case 0:
+      custPro.setSearchText('');
+      custPro.fetchMyOrders(customerId!);
       break;
     case 1:
       custPro.fetchLast3ConsumptionHistory(customerId!);
