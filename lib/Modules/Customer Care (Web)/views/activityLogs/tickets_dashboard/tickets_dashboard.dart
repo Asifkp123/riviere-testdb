@@ -63,6 +63,7 @@ class _TicketsDashboardMainState extends State<TicketsDashboardMain> {
       final provider = Provider.of<AllCallTypeProviderCustomerCareManager>(context, listen: false);
       // Use initialCallType if provided, otherwise default to 'Tickets Raised'
       String category = widget.initialCallType ?? 'Tickets Raised';
+      provider.selectedActivityIndex = -1; // Reset selected index
       provider.selectCategory(category);
       provider.fetchActivityRegions();
       provider.fetchComplaintTypes();
@@ -216,7 +217,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                           child: provider.isCollapsed
                               ? const SizedBox.shrink()
                               : Text(
-                                  'Tickets Raised',
+                                  provider.selectedCategory,
                                   style: GoogleFonts.poppins(
                                     color: Colors.white,
                                     fontSize: 14,
@@ -262,6 +263,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: provider.ticketRaised_PendingCount + provider.ticketRaised_ResolvedCount,
                       isSelected: provider.selectedCategory == 'Tickets Raised',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Tickets Raised');
                         loadCategoryData(provider, 'Tickets Raised');
                         provider.changeThisPageValue('listing');
@@ -273,6 +275,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Phoneorder',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Phoneorder');
                         loadCategoryData(provider, 'Phoneorder');
                         provider.changeThisPageValue('listing');
@@ -284,6 +287,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Location shifted',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Location shifted');
                         loadCategoryData(provider, 'Location shifted');
                         provider.changeThisPageValue('listing');
@@ -295,6 +299,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'New customers',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('New customers');
                         loadCategoryData(provider, 'New customers');
                         provider.changeThisPageValue('listing');
@@ -306,6 +311,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Other call',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Other call');
                         loadCategoryData(provider, 'Other call');
                         provider.changeThisPageValue('listing');
@@ -317,6 +323,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Customer on vacation',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Customer on vacation');
                         loadCategoryData(provider, 'Customer on vacation');
                         provider.changeThisPageValue('listing');
@@ -328,6 +335,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Existing customer',
                       onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Existing customer');
                         loadCategoryData(provider, 'Existing customer');
                         provider.changeThisPageValue('listing');
@@ -1140,7 +1148,7 @@ class TicketsDescription extends StatelessWidget {
             /// LEFT PANEL - List of tickets
             Expanded(
               flex: 1,
-              child: Consumer<CustomerCareWebMainProvider>(
+              child: Consumer<AllCallTypeProviderCustomerCareManager>(
                 builder: (context1, provider, child) {
                   final tasks = provider.filterActivityList;
                   
@@ -1196,13 +1204,17 @@ class TicketsDescription extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 30),
-                                          Text(
-                                            'Tickets Raised',
-                                            style: GoogleFonts.poppins(
-                                              color: black5454,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 12,
-                                            ),
+                                          Consumer<AllCallTypeProviderCustomerCareManager>(
+                                            builder: (context, provider, child) {
+                                              return Text(
+                                                provider.selectedCategory,
+                                                style: GoogleFonts.poppins(
+                                                  color: black5454,
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 12,
+                                                ),
+                                              );
+                                            },
                                           ),
                                         ],
                                       ),
@@ -1281,7 +1293,7 @@ class TicketsDescription extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Consumer<CustomerCareWebMainProvider>(
+                  Consumer<AllCallTypeProviderCustomerCareManager>(
                     builder: (context11, provider, child) {
                       if (provider.selectedActivityIndex < 0 ||
                           provider.selectedActivityIndex >= provider.filterActivityList.length) {
