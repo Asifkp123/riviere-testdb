@@ -3267,12 +3267,12 @@ print("here reached");
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(phoneMap, SetOptions(merge: true));
-
-    await db
-        .collection("ORDERS")
-        .doc(key)
-        .set(orderMap, SetOptions(merge: true));
-
+    if(fromWhere == "CUSTOMER") {
+      await db
+          .collection("ORDERS")
+          .doc(key)
+          .set(orderMap, SetOptions(merge: true));
+    }
     // Uncomment if needed
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
