@@ -161,6 +161,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                   showCursor: true,
                   onChanged: (String pin) async {
+                    final timestampMillis =
+                        DateTime.now().microsecondsSinceEpoch;
+                    String billId = timestampMillis.toString();
                     if (pin.length == 6) {
 
                       mainPro.updateTabHome('Enquiries');
@@ -190,7 +193,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           customerId,context
                         );
-                          await provider.addToCustomerOrders(docId, customerId,context);
+                          await provider.addToCustomerOrders(docId, customerId,billId);
                         print("docId: $docId");
                       }
                       else {
@@ -221,9 +224,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         final customerDetailsModel =
                         await provider.getCustomerDetailsFromEnquiries(docId);
                         if (customerDetailsModel != null) {
-                          final timestampMillis =
-                              DateTime.now().microsecondsSinceEpoch;
-                          String billId = timestampMillis.toString();
+                          // final timestampMillis =
+                          //     DateTime.now().microsecondsSinceEpoch;
+                          // String billId = timestampMillis.toString();
                           String agreementId = "Nw$billId";
 
                           await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,salesmanPro.couponIDController.text,

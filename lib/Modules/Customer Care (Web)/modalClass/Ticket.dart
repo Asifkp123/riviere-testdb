@@ -8,6 +8,7 @@ class TicketResult {
 }
 
 class ConsumptionModel {
+  final String billId;
   final String filledFiveGallonCount;
   final String customerPrice;
   final String dsrCount;
@@ -22,6 +23,7 @@ class ConsumptionModel {
   final Map<String, dynamic>? fiveGallonBottle; // Add this field like service agreement
 
   ConsumptionModel({
+    required this.billId,
     required this.filledFiveGallonCount,
     required this.customerPrice,
     required this.dsrCount,
@@ -39,6 +41,7 @@ class ConsumptionModel {
   @override
   String toString() {
     return 'ConsumptionModel('
+        'billId: $billId, '
         'filledFiveGallonCount: $filledFiveGallonCount, '
         'customerPrice: $customerPrice, '
         'dsrCount: $dsrCount, '

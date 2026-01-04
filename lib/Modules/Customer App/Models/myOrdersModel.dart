@@ -6,6 +6,7 @@ class OrderModel {
   final String customerName;
   final String customerPhone;
   final String orderType;
+  final String billId;
   final String orderStatus;
   final String addedById;
   final String addedByName;
@@ -24,6 +25,7 @@ class OrderModel {
     required this.customerName,
     required this.customerPhone,
     required this.orderType,
+    required this.billId,
     required this.orderStatus,
     required this.addedById,
     required this.addedByName,
@@ -58,6 +60,7 @@ class OrderModel {
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? '',
       orderType: map['ORDER_TYPE'] ?? '',
+      billId: map['BILL_ID'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
       addedById: map['ADDED_BY_ID'] ?? '',
       addedByName: map['ADDED_BY_NAME'] ?? '',

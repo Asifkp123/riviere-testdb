@@ -19321,6 +19321,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
+        billId: (map["BILL_ID"]?.toString()) ?? "",
       );
     }).toList();
   }
@@ -19578,6 +19579,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
@@ -19686,6 +19688,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
