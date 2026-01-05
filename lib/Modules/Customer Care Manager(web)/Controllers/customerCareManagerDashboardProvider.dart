@@ -253,7 +253,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchPendingTaskCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+      final baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
           .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
 

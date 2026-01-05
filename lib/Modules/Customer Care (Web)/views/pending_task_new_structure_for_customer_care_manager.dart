@@ -1,0 +1,1804 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/callType_description_widgets_for_customer_care_manager.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart' as myColors;
+import '../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+import '../../Customer Care Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
+import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/pendingTaskProviderNew.dart';
+import '../Controllers/pendingTasksProvider.dart';
+import '../Widgets/appbarWidget/navigation_row_widget.dart';
+import 'PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
+import 'Pending_task_CC_new_design/callType_description_widgets.dart';
+
+// Data model for pending tasks
+class PendingTask {
+  final String id;
+  final String type;
+  final String title;
+  final String assignee;
+  final String date;
+  final String time;
+  final String status;
+  final String description;
+  final Map<String, String> details;
+
+  PendingTask({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.assignee,
+    required this.date,
+    required this.time,
+    required this.status,
+    required this.description,
+    required this.details,
+  });
+}
+
+
+// Main Pending Tasks Dashboard
+class PendingTaskNewStructureForCustomerCareManager extends StatelessWidget {
+  const   PendingTaskNewStructureForCustomerCareManager({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        // Use existing PendingTaskProviderNew from parent instead of creating new instance
+        ChangeNotifierProvider.value(value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
+        // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
+        ChangeNotifierProvider.value(value: Provider.of<CustomerCareWebMainProvider>(context, listen: false)),
+        // Use existing PendingTasksProvider from parent instead of creating new instance
+        ChangeNotifierProvider.value(value: Provider.of<PendingTasksProvider>(context, listen: false)),
+      ],
+      child: const PendingTasksScreen(),
+    );
+  }
+}
+
+class PendingTasksScreen extends StatelessWidget {
+  const PendingTasksScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: Row(
+        children: [
+          // Left Sidebar
+          const LeftSidebar(),
+          // Main Content
+          Consumer<PendingTaskProviderNew>(
+              builder: (context1, provider, child) {
+                return ValueListenableBuilder<String>(
+                  valueListenable: provider.thisPage,
+                  builder: (context, pageValue, child) {
+                    return Expanded(
+                      child: Column(
+                        children: [
+                          // pageValue == 'listing'
+                          //     ?  SizedBox(
+                          //   height: 60,
+                          //   child: NavigationRowWidget(
+                          //     backgroundColor: Colors.transparent,
+                          //     selectedItemColor: Colors.white,
+                          //     unselectedItemColor: Colors.white70,
+                          //     textColor: Colors.white,
+                          //     brandName: "Rivière",
+                          //     selectedPage: "Pending Task",
+                          //     padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                          //     brandSpacing: 50,
+                          //     from: "Table",
+                          //   ),
+                          // ):const SizedBox(),
+                          pageValue == 'listing'
+                              ? Expanded(
+                            child: Column(
+                              children: [
+                                // Top Header
+                                const TopHeader(),
+                                // Status Summary Bar
+                                // Main Content Area
+                                Expanded(
+                                  child: Container(
+                                    margin: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const TasksListPanel(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                              // : const Expanded(child: PendingTaskCallTypeDescription()),
+                              : Expanded(child: CalltypeDescriptionWidgetsForCustomerCareManager()),
+                        ],
+                      ),
+                    );
+
+                  },
+                );
+              }
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Left Sidebar
+class LeftSidebar extends StatelessWidget {
+  const LeftSidebar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<PendingTaskProviderNew>(
+      builder: (context, provider, child) {
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          width: provider.isCollapsed ? 100 : 250,
+          color: Colors.black,
+          child: Column(
+            children: [
+              // Header
+              Container(
+
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+
+
+                ),
+                child: Row(
+                  children: [
+                    // Back icon - fade out when collapsed
+                    AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: 1,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        // width: provider.isCollapsed ? 0 : 20,
+                        child: InkWell(
+                            onTap: () {
+                              if(provider.thisPage.value == 'listing'){
+
+
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => HomePageForCustomerCareManager(), // 👈 Replace with your page
+                                  ),
+                                      (route) => false, // removes all previous routes
+                                );
+
+                              }
+                              else{
+                                provider.changeThisPageValue('listing');
+
+                              }
+
+                            },
+                            child: const Icon(Icons.arrow_back, color: Colors.white, size: 20)),
+                      ),
+                    ),
+
+                    // Spacing
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: provider.isCollapsed ? 0 : 12,
+                    ),
+
+                    // Title text with fade transition
+                    Expanded(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 300),
+                        opacity: provider.isCollapsed ? 0 : 1,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          child: provider.isCollapsed
+                              ? const SizedBox.shrink()
+                              : Text(
+                            'Pending Task',
+                            style: GoogleFonts.poppins(
+                              color:Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Collapse button
+                    ValueListenableBuilder<String>(
+                      valueListenable: provider.thisPage,
+                      builder: (context, pageValue, child) {
+                        return pageValue == 'listing' ?
+                        GestureDetector(
+                          onTap: () => provider.toggleCollapse(),
+                          child: Container(
+                            height: 34,
+                            width: 34,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: const Color(0xFFF2F2F2),
+                            ),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: AnimatedRotation(
+                                  turns: provider.isCollapsed ? 0.5 : 0,
+                                  duration: const Duration(milliseconds: 300),
+                                  child: Image.asset('assets/menucollapse.png'),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ) : const SizedBox.shrink();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              // Menu Items
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  children: [
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/all.png",
+                            title: 'All',
+                            count: pendingTasksProvider.totalallCount,
+                            isSelected: provider.selectedCategory == 'All',
+                            onTap: () async => await provider.selectCategory('All', context),
+                          );
+                        }
+                    ),
+
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/pendingTaskSupport.png",
+                            title: 'Assigned to Call Centre',
+                            count: pendingTasksProvider.totalAssignToCallCenterCount,
+                            isSelected: provider.selectedCategory == 'Assigned to Call Centre',
+                            onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                          );
+                        }
+                    ),
+                    const Divider(height: 2),
+
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                            title: 'Phone Orders',
+                            count: pendingTasksProvider.getCountForCallType('PHONEORDER'),
+                            isSelected: provider.selectedCategory == 'Phone Orders',
+                            onTap: () async => await provider.selectCategory('Phone Orders', context),
+                          );
+                        }
+                    ),
+
+
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/ticket.png",
+                            title: 'Tickets Raised',
+                            count: pendingTasksProvider.getCountForCallType('TICKET'),
+                            isSelected: provider.selectedCategory == 'Tickets Raised',
+                            onTap: () async => await provider.selectCategory('Tickets Raised', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/locationShiftedBlbColor.jpg",
+                            title: 'Shift Location',
+                            count: pendingTasksProvider.getCountForCallType('SHIFT_LOCATION'),
+                            isSelected: provider.selectedCategory == 'Location Shifted',
+                            onTap: () async => await provider.selectCategory('Location Shifted', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/return_product_img.png",
+                            title: 'Return Product',
+                            count: pendingTasksProvider.getCountForCallType('PRODUCT RETURN'),
+                            isSelected: provider.selectedCategory == 'Return Product',
+                            onTap: () async => await provider.selectCategory('Return Product', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/serviceBlKcOLORIcons.jpg",
+                            title: 'Service Request',
+                            count: pendingTasksProvider.getCountForCallType('SERVICE_REQUEST'),
+                            isSelected: provider.selectedCategory == 'Service Request',
+                            onTap: () async => await provider.selectCategory('Service Request', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/newCustomerBlkColor.png",
+                            title: 'New Customer',
+                            count: pendingTasksProvider.getCountForCallType('NEW CUSTOMER'),
+                            isSelected: provider.selectedCategory == 'New Customer',
+                            onTap: () async => await provider.selectCategory('New Customer', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/newCusBlkColor.jpg",
+                            title: 'New Connection',
+                            count: pendingTasksProvider.getCountForCallType('NEW_CONNECTION'),
+                            isSelected: provider.selectedCategory == 'New Connection',
+                            onTap: () async => await provider.selectCategory('New Connection', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/otherIconBlkColor.png",
+                            title: 'Other',
+                            count: pendingTasksProvider.getCountForCallType('OTHERCALL'),
+                            isSelected: provider.selectedCategory == 'Other',
+                            onTap: () async => await provider.selectCategory('Other', context),
+                          );
+                        }
+                    ),
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'Split Account',
+                    //   count: 10,
+                    //   isSelected: provider.selectedCategory == 'Split Account',
+                    //   onTap: () => provider.selectCategory('Split Account'),
+                    // ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/call.png",
+                            title: 'Call Back',
+                            count: pendingTasksProvider.getCountForCallType('CALL_BACK'),
+                            isSelected: provider.selectedCategory == 'Call Back',
+                            onTap: () async => await provider.selectCategory('Call Back', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/canceldsricon.png",
+                            title: 'Cancelled Orders',
+                            count: pendingTasksProvider.getCountForCallType('Cancelled'),
+                            isSelected: provider.selectedCategory == 'Cancelled Orders',
+                            onTap: () async => await provider.selectCategory('Cancelled Orders', context),
+                          );
+                        }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                          return _buildMenuItem(
+                            icon: "assets/icons/reschedule.png",
+                            title: 'Rescheduled Orders',
+                            count: pendingTasksProvider.getCountForCallType('Rescheduled'),
+                            isSelected: provider.selectedCategory == 'Rescheduled Orders',
+                            onTap: () async => await provider.selectCategory('Rescheduled Orders', context),
+                          );
+                        }
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMenuItem({
+    required String  icon,
+    required String title,
+    required int count,
+    bool isSelected = false,
+    required VoidCallback onTap,
+  }) {
+    return Consumer<PendingTaskProviderNew>(
+      builder: (context, provider, child) {
+        return InkWell(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            width: provider.isCollapsed ? 104 : 210,
+            height: 45,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(horizontal: provider.isCollapsed ? 8 : 8),
+            decoration: BoxDecoration(
+              color: isSelected ? Colors.blue[600] : Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Icon (always visible)
+                Image.asset(
+                  icon,
+                  width: 20,
+                  height: 20,
+                  color: isSelected ? Colors.white : Colors.white,
+                ),
+                // Spacing
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: provider.isCollapsed ? 8 : 8,
+                ),
+
+                // Title text with fade transition
+                if (!provider.isCollapsed)
+                  Expanded(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: provider.isCollapsed ? 0 : 1,
+                      child: Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          color: isSelected ? Colors.white : Colors.white,
+                          fontSize: 13,
+                          fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+
+                // Spacer when collapsed
+                if (provider.isCollapsed && !isSelected)
+                  const Expanded(child: SizedBox()),
+
+                // Count (always visible)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: provider.isCollapsed ? 4 : 6,
+                      vertical: provider.isCollapsed ? 1 : 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.grey : Colors.grey,
+                      borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
+                      // border: Border.all(
+                      //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
+                      //   width: 1,
+                      // ),
+                    ),
+                    child: Text(
+                      count.toString(),
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: provider.isCollapsed ? 10 : 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Top Header
+class TopHeader extends StatelessWidget {
+  const TopHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
+
+    double baseFontSize = (screenWidth / 1920) * 14;
+
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
+    return Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+      builder: (context,care2,val4,mProvider,proNew,child) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.white,
+          child: Row(
+            children: [
+              Container(
+                width: width/1.45,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      // Search bar
+                      Container(
+                        width: width / 7.4,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: const Color(0xfff9B9B9B)),
+                        ),
+                        child: TextFormField(
+
+                          controller: care2.pendingSearchController,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.zero,
+
+                            prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
+                            hintText: "Search Customer Name, ID",
+                            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+
+                      Consumer<PendingTasksProvider>(
+                          builder: (context,pendPro,child) {
+                            return Row(
+                              children: [
+
+                                GestureDetector(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text(" Date ",style:
+                                        TextStyle(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 14,
+
+                                          color: Colors.black,
+                                        )
+
+                                        ),
+                                        content: SizedBox(
+                                          height: 300,
+                                          width: 300,
+                                          child: SfDateRangePicker(
+
+                                            // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
+                                            selectionMode: DateRangePickerSelectionMode.range,
+                                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                              if (args.value is PickerDateRange) {
+                                                pendPro.setActivityAllDate(args);
+                                              }
+                                            },
+                                            initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
+                                            maxDate: DateTime.now(),
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(context),
+                                            child: const Text("OK"),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              pendPro.setActivityAllDateClear();
+                                            },
+                                            child: const Text("Clear"),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 40,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: const Color(0xfff9B9B9B)),
+                                      borderRadius: BorderRadius.circular(30),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.calendar_month, size: 16, color: Colors.black),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          pendPro.fromDate != null && pendPro.toDate != null
+                                              ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
+                                              : " Date ",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : myColors.grey9B9B,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+
+
+                                const SizedBox(width: 5),
+
+                                Consumer<PendingTasksProvider>(
+                                    builder: (context1,value10,child) {
+                                      if (value10.dateRanges.isNotEmpty &&
+                                          !value10.dateRanges.contains(value10.selectedWeek)) {
+                                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                                          value10.selectCusWeekDate(value10.dateRanges.first);
+                                        });
+                                      }
+                                      if (![
+                                        "Select Month",
+                                        "January",
+                                        "February",
+                                        "March",
+                                        "April",
+                                        "May",
+                                        "June",
+                                        "July",
+                                        "August",
+                                        "September",
+                                        "October",
+                                        "November",
+                                        "December"
+                                      ].contains(value10.selectedMonth)) {
+                                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                                          value10.selectMonth("Select Month");
+                                        });
+                                      }
+
+                                      return Container(
+                                        width: 142,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(30),
+                                          border: Border.all(color: Colors.grey.shade400,width: 1),
+                                          // boxShadow: [
+                                          //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                          //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                          // ],
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Center(
+                                            child: DropdownButtonHideUnderline(
+                                              child: DropdownButton2<dynamic>(
+                                                iconStyleData: const IconStyleData(
+                                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                                ),
+                                                isExpanded: true,
+                                                items: value10.dateRanges.map((item) {
+                                                  return DropdownMenuItem(
+                                                    value: item,
+                                                    child: Column(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                                        const Divider(color: clF2F2F2, thickness: 1),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                                value: value10.selectedWeek,
+                                                onChanged: (value) {
+                                                  value10.selectCusWeekDate(value);
+                                                  value10.weekClear();
+                                                },
+                                                buttonStyleData: ButtonStyleData(width: width / 8),
+                                                dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                                menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                                selectedItemBuilder: (BuildContext context) {
+                                                  return value10.dateRanges.map((item) {
+                                                    return Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        item,
+                                                        style: GoogleFonts.poppins(
+                                                          color: value10.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 125,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }).toList();
+                                                },
+                                                onMenuStateChange: (isOpen) {
+                                                  if (!isOpen) {}
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                ),
+                                sizedBoxWT10,
+                                Consumer<PendingTasksProvider>(
+                                    builder: (context,value10,child) {
+                                      return Container(
+                                        width: width / 9.3,
+                                        height:40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(30),
+                                          border: Border.all(color: Colors.grey.shade400,width: 1),
+                                          // boxShadow: [
+                                          //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                          //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                          // ],
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Center(
+                                            child: DropdownButtonHideUnderline(
+                                              child: DropdownButton2<dynamic>(
+                                                iconStyleData: const IconStyleData(
+                                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                                ),
+                                                isExpanded: true,
+                                                items: [
+                                                  "Select Month",
+                                                  "January",
+                                                  "February",
+                                                  "March",
+                                                  "April",
+                                                  "May",
+                                                  "June",
+                                                  "July",
+                                                  "August",
+                                                  "September",
+                                                  "October",
+                                                  "November",
+                                                  "December"
+                                                ].map((item) {
+                                                  return DropdownMenuItem(
+                                                    value: item,
+                                                    child: Column(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(item, style: TextStyle(fontSize: width / 125,
+                                                            color:  Colors.black
+                                                        )),
+                                                        const Divider(color: clF2F2F2, thickness: 1),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                                value: value10.selectedActivityMonth,
+                                                style: GoogleFonts.poppins(
+                                                    color: value10.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+                                                ),
+                                                onChanged: (value) {
+                                                  value10.selectMonth(value);
+                                                  value10.monthClear();
+                                                },
+                                                buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                                                dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                                menuItemStyleData: const MenuItemStyleData(),
+                                                selectedItemBuilder: (BuildContext context) {
+                                                  return [
+                                                    "Select Month",
+                                                    "January",
+                                                    "February",
+                                                    "March",
+                                                    "April",
+                                                    "May",
+                                                    "June",
+                                                    "July",
+                                                    "August",
+                                                    "September",
+                                                    "October",
+                                                    "November",
+                                                    "December"
+                                                  ].map((item) {
+                                                    return Container(
+                                                      height: height / 18,
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        item,
+                                                        style: GoogleFonts.poppins(
+                                                          color: value10.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 125,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }).toList();
+                                                },
+                                                onMenuStateChange: (isOpen) {
+                                                  if (!isOpen) {}
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                ),
+
+                                Row (
+                                  children: [
+
+                                    // sizedBoxWT5,
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, value100, child) {
+                                        return buildDropdownField(
+                                            'Region',
+                                            value100.regionModelList.map((e) => e.regionName).toList(),
+                                            value100.selectedPendingTaskRegion,
+                                                (value) {
+                                              value100.selectedPendingTaskRegion.value = value;
+                                              value100.fetchRoutesByRegion(value!);
+                                              // print("Selected status: $value");
+                                            },
+                                            120,
+                                            40,
+                                            baseFontSize,
+                                            20//baseIconSize,
+                                        );
+                                      },
+                                    ),
+                                    // sizedBoxWT5,
+
+                                    const SizedBox(width: 5),
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, value123, child) {
+                                        return buildDropdownField(
+                                            'Route',
+                                            value123.routeList,
+                                            value123.selectedPendingTaskRoute,
+                                                (value) {
+                                              value123.setSelectedRoute(value); // Use the provider method to update the value
+                                              // print("Selected status: $value");
+                                            },
+                                            120,
+                                            40,
+                                            baseFontSize,
+                                            20//baseIconSize,
+
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(width: 5),
+
+                                    // Status Filter
+                                    Consumer2<CustomerCareWebMainProvider,PendingTaskProviderNew>(
+                                      builder: (context, careProvider,pendingPro, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          careProvider.selectedStatusFilter ?? 'Status',
+                                        );
+
+                                        return
+                                          pendingPro.selectedCategory == "Phone Orders" ?buildDropdownFieldService(
+                                            label: 'Status',
+                                            items:  ['Status', 'Pending', 'Attending'],
+                                            selectedValueNotifier: selectedValueNotifier,
+                                            onChanged: (String? value) {
+                                              selectedValueNotifier.value = value!;
+                                              careProvider.setStatusFilter(value == 'Status' ? null : value);
+                                            },
+                                            width: 120,
+                                            height: 40,
+                                            fontSize: baseFontSize,
+                                            iconSize: 20,
+                                          ): buildDropdownFieldService(
+                                            label: 'Status',
+                                            items:  ['Status', 'Pending', 'Attending', 'Completed'],
+                                            selectedValueNotifier: selectedValueNotifier,
+                                            onChanged: (String? value) {
+                                              selectedValueNotifier.value = value!;
+                                              careProvider.setStatusFilter(value == 'Status' ? null : value);
+                                            },
+                                            width: 120,
+                                            height: 40,
+                                            fontSize: baseFontSize,
+                                            iconSize: 20,
+                                          );
+                                      },
+                                    ),
+                                    const SizedBox(width: 5),
+
+                                    // Channel Filter
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, pendingProvider, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          pendingProvider.selectedChannelFilter ?? 'Channel',
+                                        );
+
+                                        return buildDropdownFieldService(
+                                          label: 'Channel',
+                                          items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
+                                          selectedValueNotifier: selectedValueNotifier,
+                                          onChanged: (String? value) {
+                                            selectedValueNotifier.value = value!;
+                                            pendingProvider.setChannelFilter(value == 'Channel' ? null : value);
+                                          },
+                                          width: 120,
+                                          height: 40,
+                                          fontSize: baseFontSize,
+                                          iconSize: 20,
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(width: 10),
+
+                                    // Agent Filter
+                                    Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
+                                      builder: (context, pendingProvider, careProvider, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          pendingProvider.selectedAgentFilter ?? 'Agent',
+                                        );
+
+                                        // Create dynamic items list from fetched agents
+                                        final List<String> agentItems = ['Agent'] +
+                                            careProvider.agentsList.map((agent) => agent.agentName).toList();
+
+                                        return buildDropdownFieldService(
+                                          label: 'Agent',
+                                          items: agentItems,
+                                          selectedValueNotifier: selectedValueNotifier,
+                                          onChanged: (String? value) {
+                                            selectedValueNotifier.value = value!;
+                                            pendingProvider.setAgentFilter(value == 'Agent' ? null : value);
+                                          },
+                                          width: 140,
+                                          height: 40,
+                                          fontSize: baseFontSize,
+                                          iconSize: 20,
+                                        );
+                                      },
+                                    ),
+
+
+
+                                    Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+                                        builder: (context,care2,val4,mProvider,provider,child) {
+                                          print( mProvider.selectedCategory );
+                                          print(" mProvider.selectedCategory 11111111111");
+                                          return
+                                            // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
+                                            // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
+                                            provider.selectedCategory == "Phone Orders" ?
+                                            Row(
+                                              children: [
+                                                const SizedBox(width: 10),
+                                                buildProductDropdownField(
+                                                  'Products',
+                                                  val4.allProductNames, // List of categories
+                                                  val4.selectedProductName, // ValueNotifier for selected category
+                                                      (value) {
+                                                    // val4.selectedProductName.value = value; // Update selected category
+                                                    val4.selectedProductName.value = value; // Update selected category
+                                                  },
+                                                  110, // Width
+                                                  40, // Height
+                                                  baseFontSize, // Font size
+                                                  16, // Icon size
+                                                ),
+                                              ],
+                                            ):const SizedBox();
+                                        }
+                                    )
+
+                                  ],
+                                ),
+
+                              ],
+                            );
+                          }
+                      ),
+
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+
+              Row(
+                children: [
+                  // sizedBoxWT5,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () {
+                      care2.fetchInitalPendingTasks( proNew.selectedCategory ,context);
+                    },
+                    child: Container(
+                      width: 100,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: care2.isPendingTskFilterActive?myColors.blue3F9D:myColors.clr818181,
+                        borderRadius: BorderRadius.circular(28),
+                        // boxShadow: [
+                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        // ],
+                      ),
+                      child:  Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                          // sizedBoxWT5,
+                          Text_Widget(text: "Apply", fontSize: 14, fontweight: wt500, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        shape: const CircleBorder()
+                    ),
+                    onPressed: () {
+                      try {
+                        care2.resetAndFetchPendingTaskProvider(proNew.selectedCategory,context);
+                      } catch (e, stack) {
+                        print('Error in resetPendingFilters: $e\n$stack');
+                      }
+                    },
+                    child: Container(
+                      width:40,
+                      height: height / 17,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: myColors.blue3F9D,
+                        // boxShadow: [
+                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        // ],
+                      ),
+                      child: const Icon(Icons.replay, color: myColors.whiteFFFF, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+
+
+
+
+              // Filter buttons
+
+              // const SizedBox(width: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+}
+
+// Status Summary Bar
+class StatusSummaryBar extends StatelessWidget {
+  const StatusSummaryBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
+
+    return Consumer2<PendingTaskProviderNew, PendingTasksProvider>(
+      builder: (context, taskProvider, pendingProvider, child) {
+        // Get the currently selected category
+        String selectedCategory = taskProvider.selectedCategory;
+
+        // Map category to appropriate status counts
+        Map<String, int> statusCounts = _getStatusCountsForCategory(selectedCategory, pendingProvider);
+
+        int completedCount = statusCounts['completed'] ?? 0;
+        int attendingCount = statusCounts['attending'] ?? 0;
+        int pendingCount = statusCounts['pending'] ?? 0;
+        int totalCount = statusCounts['total'] ?? 0;
+
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Total",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: totalCount.toString(),  fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
+              // // Total Container (only for Phone Orders)
+              // if (selectedCategory == 'Phone Orders') ...[
+
+              // ],
+              // Pending Container
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Pending",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: pendingCount.toString() , fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
+              // Attending Container
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+              // Only show Completed container if not Phone Orders or Return Product
+              if (selectedCategory != 'Phone Orders' && selectedCategory != 'Return Product') ...[
+                Expanded(
+                  child: Container(
+                    height: height/16.5,
+                    // width: width/5,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                          sizedBoxWT30,
+                          Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+              ],
+
+
+
+              // Download button
+              InkWell(
+                onTap: () async {
+                  // print("dowmloadddd..");
+                  // await pendingProvider.setPendingTaskTypeForDownload(selectedCategory);
+                  print(selectedCategory);
+                  print("fdbhjbhjfda");
+                  pendingProvider.exportActivityReportToExcel(selectedCategory,context);
+                },
+                child: Container(
+                  height: height/16.5,
+                  width: width/10,
+                  decoration: BoxDecoration(
+                    color: clFFFFFF,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 6,
+                        spreadRadius: -0.25,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset("assets/images/excel icon.png", scale: 4.5, color: const Color(0xff238D3E)),
+                      sizedBoxWT5,
+                      Text_Widget(
+                        text: "Download",
+                        fontSize: width/108,
+                        fontweight: wt500,
+                        color: const Color(0xff238D3E),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // Helper method to get status counts based on selected category
+  Map<String, int> _getStatusCountsForCategory(String category, PendingTasksProvider provider) {
+    print("categorycategory: $category");
+
+    switch (category) {
+      case 'Tickets Raised':
+        return {
+          'completed': provider.ticketRaised_ResolvedCount,
+          'attending': provider.ticketRaised_AttendingCount,
+          'pending': provider.ticketRaised_PendingCount,
+          'total': provider.ticketRaised_AttendingCount + provider.ticketRaised_PendingCount+provider.ticketRaised_ResolvedCount,
+
+        };
+
+      case 'Phone Orders':
+        return {
+          'completed': 0, // No completed status for Phone Orders
+          'attending': provider.phoneOrders_AttendingCount,
+          'pending': provider.phoneOrders_PendingCount,
+          'total': provider.phoneOrders_AttendingCount + provider.phoneOrders_PendingCount,
+        };
+
+      case 'Location Shifted':
+        return {
+          'completed': provider.locationShifted_VerifiedCount,
+          'attending': provider.locationShifted_AttentingCount,
+          'pending': provider.locationShifted_PendingCount,
+          'total': provider.locationShifted_VerifiedCount + provider.locationShifted_AttentingCount+provider.locationShifted_PendingCount,
+
+        };
+
+      case 'Return Product':
+        return {
+          'completed': 0, // No completed status for Return Product
+          'attending': provider.returnProduct_AttentingCount,
+          'pending': provider.returnProduct_PendingCount,
+          'total': provider.returnProduct_AttentingCount + provider.returnProduct_PendingCount,
+
+        };
+
+      case 'Service Request':
+        return {
+          'completed': provider.serviceRequest_ResolvedCount,
+          'attending': provider.serviceRequest_AttendingCount,
+          'pending': provider.serviceRequest_PendingCount,
+          'total': provider.serviceRequest_ResolvedCount + provider.serviceRequest_AttendingCount+provider.serviceRequest_PendingCount,
+
+        };
+
+      case 'New Customer':
+        return {
+          'completed': provider.newCustomer_ActiveCount,
+          'attending': provider.newCustomer_AttendingCount,
+          'pending': provider.newCustomer_PendingCount,
+          'total': provider.newCustomer_ActiveCount + provider.newCustomer_AttendingCount+provider.newCustomer_PendingCount,
+
+        };
+
+      case 'New Connection':
+        return {
+          'completed': 0, // No completed count available
+          'attending': provider.newConnection_AttentingCount,
+          'pending': provider.newConnection_PendingCount,
+          'total': provider.newConnection_AttentingCount + provider.newConnection_PendingCount,
+
+        };
+
+      case 'Call Back':
+        return {
+          'completed': provider.callBack_ResolvedCount,
+          'attending': provider.callBack_AttendinglCount,
+          'pending': provider.callBack_PendingCount,
+          'total': provider.callBack_ResolvedCount + provider.callBack_AttendinglCount+provider.callBack_PendingCount,
+
+        };
+
+      case 'Other':
+        return {
+          'completed': provider.otherCall_CompletedCount,
+          'attending': provider.otherCall_AttentingCount,
+          'pending': provider.otherCall_PendingCount,
+          'total': provider.otherCall_CompletedCount + provider.otherCall_AttentingCount + provider.otherCall_PendingCount,
+
+        };
+
+      case 'Cancelled Orders':
+        return {
+          'total': provider.cancelledOrders_TotalCount,
+          'completed': provider.cancelledOrders_CompletedCount,
+          'attending': provider.cancelledOrders_AttendingCount,
+          'pending': provider.cancelledOrders_PendingCount,
+        };
+
+      case 'Rescheduled Orders':
+        return {
+          'total': provider.rescheduledOrders_TotalCount,
+          'completed': provider.rescheduledOrders_CompletedCount,
+          'attending': provider.rescheduledOrders_AttendingCount,
+          'pending': provider.rescheduledOrders_PendingCount,
+        };
+
+      case 'All':
+      // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
+        return {
+          'total':(provider.ticketRaised_ResolvedCount +
+              provider.callBack_ResolvedCount +
+              provider.newCustomer_ActiveCount +
+              provider.locationShifted_VerifiedCount +
+              provider.serviceRequest_ResolvedCount)+(provider.ticketRaised_AttendingCount +
+              provider.callBack_AttendinglCount +
+              provider.phoneOrders_AttendingCount +
+              provider.locationShifted_AttentingCount +
+              provider.newCustomer_AttendingCount +
+              provider.serviceRequest_AttendingCount +
+              provider.otherCall_AttentingCount +
+              provider.returnProduct_AttentingCount +
+              provider.newConnection_AttentingCount)+(provider.ticketRaised_PendingCount +
+              provider.callBack_PendingCount +
+              provider.phoneOrders_PendingCount +
+              provider.locationShifted_PendingCount +
+              provider.newCustomer_PendingCount +
+              provider.serviceRequest_PendingCount +
+              provider.otherCall_PendingCount +
+              provider.returnProduct_PendingCount +
+              provider.newConnection_PendingCount) ,
+
+          'completed': provider.ticketRaised_ResolvedCount +
+              provider.callBack_ResolvedCount +
+              provider.newCustomer_ActiveCount +
+              provider.locationShifted_VerifiedCount +
+              provider.serviceRequest_ResolvedCount +
+              provider.otherCall_CompletedCount,
+          // Removed returnProduct_CompletedCount - Return Product has no completed status
+          'attending': provider.ticketRaised_AttendingCount +
+              provider.callBack_AttendinglCount +
+              provider.phoneOrders_AttendingCount +
+              provider.locationShifted_AttentingCount +
+              provider.newCustomer_AttendingCount +
+              provider.serviceRequest_AttendingCount +
+              provider.otherCall_AttentingCount +
+              provider.returnProduct_AttentingCount +
+              provider.newConnection_AttentingCount,
+          'pending': provider.ticketRaised_PendingCount +
+              provider.callBack_PendingCount +
+              provider.phoneOrders_PendingCount +
+              provider.locationShifted_PendingCount +
+              provider.newCustomer_PendingCount +
+              provider.serviceRequest_PendingCount +
+              provider.otherCall_PendingCount +
+              provider.returnProduct_PendingCount +
+              provider.newConnection_PendingCount,
+        };
+
+      default:
+        return {
+          'completed': 0,
+          'attending': 0,
+          'pending': 0,
+        };
+    }
+  }
+}
+
+
+
+// Tasks List Panel
+class TasksListPanel extends StatelessWidget {
+  const TasksListPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<PendingTasksProvider>(
+      builder: (context, pendingTasksProvider, child) {
+
+
+        // Show loading state
+        if (pendingTasksProvider.isLoadingFetchpendingTask) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
+                  'Loading tasks...',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Show empty state
+        if (pendingTasksProvider.pendingTaskList.isEmpty) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.inbox_outlined, size: 64, color: Colors.grey),
+                SizedBox(height: 16),
+                Text(
+                  'No pending tasks available',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            const StatusSummaryBar(),
+
+            // List
+            Expanded(
+              child: ListView.builder(
+                itemCount: pendingTasksProvider.pendingTaskList.length,
+                itemBuilder: (context, index) {
+                  final task = pendingTasksProvider.pendingTaskList[index];
+
+
+                  return Consumer<PendingTaskProviderNew>(
+                      builder: (context,taskProvider,child) {
+                        return InkWell(
+                          onTap: (){
+                            // Get the PendingTaskProviderNew to update selection
+                            taskProvider.selectTask(index);
+                            taskProvider.changeThisPageValue('description');
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            padding: const EdgeInsets.all(16),
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // Task Icon
+                                Container(
+                                  // width: 45,
+                                  // height: 45,
+                                  decoration: BoxDecoration(
+                                    color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: ColorFiltered(
+                                      colorFilter: ColorFilter.mode(
+                                        taskProvider.getColorForCallType(task.callType,task),
+                                        BlendMode.srcIn,
+                                      ),
+                                      child: Image.asset(
+                                        taskProvider.getIconForCallType(task.callType,task),
+                                        width: 23,
+                                        height: 23,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return Icon(
+                                            Icons.help_outline,
+                                            size: 24,
+                                            color: taskProvider.getColorForCallType(task.callType,task),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                // Task Content
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      // Customer Message and ID
+                                      Text(
+                                        (task.customerMessage?.isNotEmpty == true)
+                                            ? task.customerMessage!
+                                            : "customer message",
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black87,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+
+                                      LayoutBuilder(
+                                        builder: (context, constraints) {
+                                          final totalWidth = constraints.maxWidth;
+
+                                          final idWidth = totalWidth * 0.05;
+                                          final callTypeWidth = totalWidth * 0.12;
+                                          final channelWidth = totalWidth * 0.14;
+                                          final agentWidth = totalWidth * 0.16;
+                                          final dateWidth = totalWidth * 0.14;
+                                          final timeWidth = totalWidth * 0.3;
+
+                                          return Row(crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                width: idWidth,
+                                                child: Text(
+                                                  "#${task.sl}",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.grey[600],
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width:16),
+
+                                              SizedBox(
+                                                width: callTypeWidth,
+                                                child: Text(
+                                                  taskProvider.getDisplayCallType(task.callType),
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.grey[600],
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width:16),
+                                              Container(alignment: Alignment.centerLeft,
+                                                width: channelWidth,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                                  children: [
+                                                    Image.asset(
+                                                      _getChannelIcon(task.selectedChannel),
+                                                      width: 16,
+                                                      height: 16,
+                                                      color: Colors.grey[600],
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    Flexible(
+                                                      child: Text(
+                                                        task.selectedChannel.isNotEmpty
+                                                            ? task.selectedChannel
+                                                            : "Call",
+                                                        // overflow: TextOverflow.ellipsis,
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width:16),
+                                              Container(alignment: Alignment.centerLeft,
+                                                width: agentWidth,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  crossAxisAlignment:CrossAxisAlignment.start,
+                                                  children: [
+                                                    Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
+                                                    const SizedBox(width: 4),
+                                                    Flexible(
+                                                      child: Text(
+                                                        (task.customerName?.isNotEmpty == true)
+                                                            ? task.customerName!
+                                                            : "N/A",
+                                                        // overflow: TextOverflow.ellipsis,
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width:16),
+                                              Container(alignment: Alignment.centerLeft,
+                                                width: dateWidth,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                                    SvgPicture.asset('assets/icons/calendarIcon.svg',width: 16,),
+                                                    const SizedBox(width: 4),
+                                                    Flexible(
+                                                      child: Text(
+                                                        task.date,
+                                                        // overflow: TextOverflow.ellipsis,
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width:16),
+                                              Container(alignment: Alignment.centerLeft,
+                                                width: timeWidth,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                                    SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 16,),
+                                                    const SizedBox(width: 4),
+                                                    Flexible(
+                                                      child: Text(
+                                                        task.time,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // const SizedBox(width: 16),
+                                // Assignee
+                                task.attentingBy!.isNotEmpty? taskProvider.buildAssigneeChip((task.attentingBy?.isNotEmpty == true) ? task.attentingBy! : "") :SizedBox(),
+                                const SizedBox(width: 5),
+                                // Status Button - wrapped to prevent InkWell interference
+                                // GestureDetector(
+                                //   onTap: () {
+                                //     // print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
+                                //   },
+                                //   child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
+                                // ),
+                                // const SizedBox(width: 12),
+                                //
+                                // // Edit Button - wrapped to prevent InkWell interference
+                                // ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?const SizedBox():   GestureDetector(
+                                //   onTap: () {}, // Empty onTap to prevent parent InkWell from handling
+                                //   child: taskProvider.buildEditButton(task, context),
+                                // ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                  );
+                },
+              ),
+            ),
+            // Pagination
+            Consumer<PendingTasksProvider>(
+              builder: (context, pendingTasksProvider, child) {
+                // Get the current call type, default to ALL if not set
+                String callType = pendingTasksProvider.selectedCallTypeNotifier.value ?? 'ALL';
+                print('Pagination using callType: $callType');
+                return PaginationForPendingTaskWidget(
+                  callType: callType,
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// Helper function to get channel icon asset
+String _getChannelIcon(String channel) {
+  print(channel);
+  print("channelchannel");
+  switch (channel.toLowerCase()) {
+    case 'call':
+      return 'assets/call_icon_customer_care.png';
+    case 'whatsapp':
+      return 'assets/icons/wati.png';
+    case 'mail':
+      return 'assets/icons/mail.png';
+    case 'app':
+      return 'assets/icons/laptop-phone-sync.png';
+    case 'other':
+      return 'assets/icons/basil_other.png';
+    default:
+      return 'assets/icons/laptop-phone-sync.png';
+  }
+}

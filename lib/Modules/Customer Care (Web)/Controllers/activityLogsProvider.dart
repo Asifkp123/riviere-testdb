@@ -1566,7 +1566,7 @@ print("docIDdocIDdocID");
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("PHONE_ORDERS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
-    addToCustomerOrders(docID,'cancelled');
+    addToCustomerOrders(docID,'cancelled',);
     finish(context);
 notifyListeners();
 
@@ -1687,10 +1687,10 @@ notifyListeners();
     notifyListeners();
   }
 
-  addToCustomerOrders(String key,String from) async {
+  addToCustomerOrders(String key,String from,) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
-      final now = DateTime.now();
+      final now = Timestamp.fromDate(DateTime.now());
       if(from == "Rescheduled"){
         orderMap["RESCHEDULED_DATE"] = now;
         orderMap["ORDER_STATUS"] = "Rescheduled";

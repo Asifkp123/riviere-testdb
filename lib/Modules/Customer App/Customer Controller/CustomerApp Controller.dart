@@ -35,6 +35,7 @@ import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
+import '../Models/myOrdersModel.dart';
 import '../Models/vacationModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
@@ -118,6 +119,7 @@ class CustomerProvider extends ChangeNotifier {
 
   void setSelectedTab(String category) {
     _selectedtab = category;
+    fetchMyOrders();
     notifyListeners();
   }
 
@@ -1775,6 +1777,7 @@ class CustomerProvider extends ChangeNotifier {
                 (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
@@ -3244,6 +3247,85 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+
+  List<OrderModel> myOrdersModelList = [];
+  bool isLoadingMyOrders = false;
+
+  Future<void> fetchMyOrders() async {
+    searchOrdersCt.clear();
+    filteredOrders.clear();
+    myOrdersModelList.clear();
+    isLoadingMyOrders = true;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? customerId = prefs.getString('customerId');
+
+      final snapshot = await db
+          .collection("ORDERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      myOrdersModelList = snapshot.docs.map((doc) => OrderModel.fromMap(doc.data())).toList();
+      filteredOrders = myOrdersModelList;
+    } catch (e) {
+      debugPrint("Error fetching complaints: $e");
+    }
+
+    isLoadingMyOrders = false;
+    notifyListeners();
+  }
+
+  List<OrderModel> filteredOrders = [];
+  FocusNode searchFocusNode = FocusNode();
+  String _searchText = "";
+
+  void setSearchText(String value) {
+    _searchText = value.toLowerCase();
+    _applySearch();
+  }
+
+  // void _applySearch() {
+  //   if (_searchText.isEmpty) {
+  //     filteredOrders = myOrdersModelList;
+  //   } else {
+  //     filteredOrders = myOrdersModelList.where((order) {
+  //       return order.orderedProducts.values.any((product) {
+  //         return product.name.toLowerCase().contains(_searchText);
+  //       });
+  //     }).toList();
+  //   }
+  //   notifyListeners();
+  // }
+
+
+  void _applySearch() {
+    filteredOrders = myOrdersModelList.where((order) {
+      final couponProducts = order.orderedProducts.values
+          .where((p) => p.category.toLowerCase() == "coupons")
+          .toList();
+
+      if (selectedTab.toLowerCase() == "coupons") {
+        return couponProducts.isNotEmpty &&
+            (_searchText.isEmpty ||
+                couponProducts.any((p) =>
+                    p.name.toLowerCase().contains(_searchText)));
+      }
+
+      // All Orders
+      return order.orderedProducts.values.any((p) =>
+      _searchText.isEmpty ||
+          p.name.toLowerCase().contains(_searchText));
+    }).toList();
+
+    notifyListeners();
+  }
+
+
+  TextEditingController searchOrdersCt = TextEditingController();
+
   int _parseToInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -3256,4 +3338,5 @@ class CustomerProvider extends ChangeNotifier {
     }
     return 0;
   }
+
 }
