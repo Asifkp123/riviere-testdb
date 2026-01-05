@@ -34,44 +34,6 @@ class Ticketoverview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(horizontal: 180.0),
-        //   child: Container(
-        //       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-        //       decoration: BoxDecoration(
-        //           color: const Color(0xFFEBEBEB),
-        //           borderRadius: BorderRadius.circular(26)),
-        //       child: TextFormField(
-        //         decoration: InputDecoration(
-        //             // contentPadding: EdgeInsets.all(16),
-        //             hintStyle: const TextStyle(
-        //                 fontSize: 12.5, fontWeight: FontWeight.w400),
-        //             hintText: 'Mobile Number or Customer ID',
-        //             border: InputBorder.none,
-        //             suffixIcon: Container(
-        //               width: 103,
-        //               decoration: BoxDecoration(
-        //                   color: blue3F9D,
-        //                   borderRadius: BorderRadius.circular(25)),
-        //               padding: const EdgeInsets.symmetric(horizontal: 17),
-        //               child: const Row(
-        //                 children: [
-        //                   Text_Widget(
-        //                     text: "Search",
-        //                     fontSize: 12.5,
-        //                     fontweight: FontWeight.w500,
-        //                     color: whiteFFFF,
-        //                   ),
-        //                   Icon(
-        //                     Icons.search,
-        //                     size: 18,
-        //                     color: whiteFFFF,
-        //                   )
-        //                 ],
-        //               ),
-        //             )),
-        //       )),
-        // ),
         Searchcustomerforcustomercaremanager(),
         const SizedBox(
           height: 40,
@@ -306,43 +268,51 @@ class Ticketoverview extends StatelessWidget {
                     );
                   },
                 ),
-                InkWell(
-                  onTap: () => callNext(const TicketsDashboard(initialCallType: 'Customer on vacation'), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 1,
-                    iconColor: Color(0xFFDBD300),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Customer on Vacation',
-                    iconBgColor: Color.fromARGB(40, 219, 212, 0),
-                    iconImg: 'assets/icons/markVacation_Img.png',
-                    totalCount: 20,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Customer on vacation'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        scale: 1,
+                        iconColor: const Color(0xFFDBD300),
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'Customer on Vacation',
+                        iconBgColor: const Color.fromARGB(40, 219, 212, 0),
+                        iconImg: 'assets/icons/markVacation_Img.png',
+                        totalCount: dashboardProvider.vacation_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () =>
-                      callNext(const TicketsDashboard(initialCallType: 'Existing customer'), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    iconColor: Color(0xFFB11F9F),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Existing Customer',
-                    iconBgColor: Color(0xFFF8E9F6),
-                    iconImg: 'assets/icons/person.png',
-                    totalCount: 4,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () =>
+                          callNext(const TicketsDashboard(initialCallType: 'Existing customer'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        iconColor: const Color(0xFFB11F9F),
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'Existing Customer',
+                        iconBgColor: const Color(0xFFF8E9F6),
+                        iconImg: 'assets/icons/person.png',
+                        totalCount: dashboardProvider.existingCustomer_TotalCount,
+                      ),
+                    );
+                  },
                 ),
                 // InkWell(
                 //   onTap: () => callNext(SplitAccountScreen(), context),

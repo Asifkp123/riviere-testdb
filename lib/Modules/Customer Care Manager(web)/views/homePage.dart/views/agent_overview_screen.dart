@@ -44,7 +44,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
       children: [
         Row(
           children: [
-            Expanded(
+            const Expanded(
               flex: 2,
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -55,13 +55,13 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
                 ),
               ),
             ),
-            Expanded(flex: 6, child: SizedBox()),
+            const Expanded(flex: 6, child: SizedBox()),
             Expanded(
               flex: 2,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: whiteF4F4,
                     ),
@@ -80,9 +80,9 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
                   indicatorColor: Colors.transparent,
                   dividerColor: Colors.transparent,
                   labelColor: Colors.white,
-                  labelPadding: EdgeInsets.symmetric(vertical: 5),
+                  labelPadding: const EdgeInsets.symmetric(vertical: 5),
                   labelStyle:
-                      TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                      const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                   indicator: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
                     color: blue8ED0,
@@ -100,7 +100,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
             ),
           ],
         ),
-        SizedBox(
+        const SizedBox(
           height: 28,
         ),
         Flexible(
@@ -110,7 +110,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
               AgentOverviewDashboardSection(
                 showDatepicker: false,
               ), // First tab content
-              AgentOverviewStaticSection(), // Second tab content
+              const AgentOverviewStaticSection(), // Second tab content
             ],
           ),
         ),

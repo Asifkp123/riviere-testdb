@@ -90,6 +90,8 @@ import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
   const DashboardScreenForGM({super.key});
@@ -99,30 +101,39 @@ class DashboardScreenForGM extends StatefulWidget {
 }
 
 class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
+  DashboardScreenProviderForGM? _sidebarProvider;
 
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final sidebarProvider =
-      Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+      _sidebarProvider =
+          Provider.of<DashboardScreenProviderForGM>(context, listen: false);
 
-      sidebarProvider.addListener(_onSidebarIndexChangedGM);
+      _sidebarProvider!.addListener(_onSidebarIndexChangedGM);
     });
   }
+
   @override
   void dispose() {
-    final sidebarProvider =
-    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
-    sidebarProvider.removeListener(_onSidebarIndexChangedGM);
+    _sidebarProvider?.removeListener(_onSidebarIndexChangedGM);
     super.dispose();
   }
+
   Future<void> _onSidebarIndexChangedGM() async {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
-    final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
-    final adminPro = Provider.of<AdminProvider>(context, listen: false);
-    final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    if (!mounted) return;
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+    final financeProvider =
+    Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    final bmpsalero =
+    Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final adminPro =
+    Provider.of<AdminProvider>(context, listen: false);
+    final custpro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
     int index = sidebarProvider.selectedIndex;
 
     print("GM INDEX CLICKED : $index");
@@ -131,192 +142,144 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
       case 0:
         bmpsalero.getDashBoardCountGM();
+        print("➡ Dashboard");
         break;
 
       case 1:
-        adminPro.fetchRegionsFromFirestore();
-        // custpro.getCoupenProducts();
-        // adminPro.fetchStaffTypes();
-        // adminPro.getAllProducts();
-        // adminPro.fetchAllRegions();
-        // adminPro.getRegionsForAdmin();
-        // adminPro.getCustomerType();
-        // adminPro.getProductCategories();
-        // adminPro.getProductsPriceByCategory();
-        // adminPro.getComplaintCategory();
-        // adminPro.getAllOffers();
-        // adminPro.getJobRollForAdmin();
-        // adminPro.fetchRegions();
-        // adminPro.getRouteDetails();
-        // adminPro.getRegionsForAddRoute();
-        // adminPro.getLocations();
-        // adminPro.getSuppliers();
-        // adminPro.getBuildings();
-        // adminPro.getCustomerTypes();
-        // adminPro.fetchJobRoles();
-        // adminPro.getRegion();
-        // adminPro.fetchAllPendingFOCForAdmin();
-        // adminPro.fetchAllApprovedFOCForAdmin();
-        // adminPro.fetchAndAddSalesExecutiveNames();
-        // adminPro.fetchAndAddSalesExecutiveAndSalesmanNames();
-        // adminPro.fetchAndAddSalesManNames();
+        print("➡ Reports");
         break;
 
       case 2:
-      // ⚙ Normal & Static Screen
-        print("➡ GM Normal & Static Screen Opened");
+        print("➡ Normal & Static Screen");
         break;
 
       case 3:
-      // 👔 Sales Executive Toggle
-        print("➡ GM Sales Executive Toggle Screen Opened");
+        print("➡ Sales Executive Toggle");
         break;
 
       case 4:
-      // 🧑‍🤝‍🧑 Salesmen Toggle
-        print("➡ GM Salesmen Toggle Screen Opened");
+        print("➡ Salesmen Toggle");
         break;
 
       case 5:
-      // 🚚 Driver Toggle
-        print("➡ GM Driver Toggle Screen Opened");
+        print("➡ Driver Toggle");
         break;
 
       case 6:
-      // 👥 Customers Toggle
-        print("➡ GM Customers Toggle Screen Opened");
+        print("➡ Customers Toggle");
         break;
 
       case 7:
-      // 🆕 New Customer Pending Screen
-        print("➡ GM New Customer Screen (Pending) Opened");
+        print("➡ New Customer (Pending)");
         break;
 
       case 8:
-      // 🎧 CRM Dashboard
-        print("➡ GM CRM Dashboard Screen Opened");
+        print("➡ CRM Dashboard");
         break;
 
       case 9:
-      // 🎫 Tickets Raised
-        print("➡ GM Tickets Raised Screen Opened");
+        print("➡ Tickets Raised");
         break;
 
       case 10:
-      // ☎ Phone Order Screen
-        print("➡ GM Phone Order Screen Opened");
+        print("➡ Phone Order");
         break;
 
       case 11:
-      // 📄 Service Status Tabbar
-        print("➡ GM Service Status Tab Bar Screen Opened");
+        print("➡ Service Status Tabbar");
         break;
 
       case 12:
-      // 📍 Location Shifted Screen
-        print("➡ GM Location Shifted Screen Opened");
+        print("➡ Location Shifted");
         break;
 
       case 13:
-      // 🆕 New Customer CRM
-        print("➡ GM New Customer CRM Screen Opened");
+        print("➡ New Customer CRM");
         break;
 
       case 14:
-      // 🏖 Customer on Vacation
-        print("➡ GM Customer On Vacation Screen Opened");
+        print("➡ Customer On Vacation");
         break;
 
       case 15:
-      // ✂ Split Account
-        print("➡ GM Split Account Screen Opened");
+        print("➡ Split Account");
         break;
 
       case 16:
-      // 📞 Other Call CRM
-        print("➡ GM Other Calls Screen Opened");
+        print("➡ Other Calls");
         break;
 
       case 17:
-      // 👨‍👩‍👧 Existing Customers
-        print("➡ GM Existing Customers Screen Opened");
+        print("➡ Existing Customers");
         break;
 
       case 18:
-      // 📝 Pending Task
-        print("➡ GM Pending Task Screen Opened");
+        print("➡ Pending Task");
         break;
 
       case 19:
-      // 🧑‍💼 Agent Main
-        print("➡ GM Agent Main Screen Opened");
+        print("➡ Agent Main");
         break;
 
+    // ---------- ACCOUNTS ----------
+
       case 20:
-      // 🧾 Accounts Dashboard
-        print("➡ GM Accounts Dashboard Screen Opened");
+        print("➡ Accounts Dashboard");
         break;
 
       case 21:
-      // 💰 Head Cashiers Home
-        print("➡ GM Head Cashier Home Screen Opened");
+        print("➡ Settlement Report");
         break;
 
       case 22:
-      // 🧮 Settlement Report
-        print("➡ GM Settlement Report Screen Opened");
+        print("➡ Credit Settlement");
         break;
 
       case 23:
-      // 💳 Credit Settlement
-        print("➡ GM Credit Settlement Screen Opened");
+        print("➡ Corporate Customer");
+
+        financeProvider.clearCreditCustomerDateFilter(context);
         break;
 
+    // ---------- STORE ----------
+
       case 24:
-      // 🏦 Corporate Customer General
-        print("➡ GM Corporate Customer Screen Opened");
+        print("➡ Store Current Status");
         break;
 
       case 25:
-      // 🏬 Store Current Status
-        print("➡ GM Store Current Status Screen Opened");
+        print("➡ Route Store");
         break;
 
       case 26:
-      // 🚚 Route Store
-        print("➡ GM Route Store Screen Opened");
+        print("➡ Inventory Report");
         break;
 
       case 27:
-      // 📦 Inventory Report
-        print("➡ GM Inventory Report Screen Opened");
+        print("➡ Store Operator Screen");
         break;
 
+    // ---------- REGION ADD ----------
+
       case 28:
-      // 🧑‍🔧 Store Operator Screen
-        print("➡ GM Store Operator Screen Opened");
+        print("➡ Add Building Screen");
         break;
 
       case 29:
-      // 🏢 Add Building Screen
-        print("➡ GM Add Building Screen Opened");
+        print("➡ Add Routes Screen");
         break;
 
       case 30:
-      // 🛣 Add Routes Screen
-        print("➡ GM Add Routes Screen Opened");
-        break;
-
-      case 31:
-      // 🌍 Add Region Screen
-        print("➡ GM Add Region Screen Opened");
+        print("➡ Add Region Screen");
         break;
 
       default:
-        print("➡ GM Unknown Index");
+        print("➡ Unknown Index");
         break;
     }
   }
+
+
 
 
   final List<Widget> sections = [
@@ -341,10 +304,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     pensingTaskGM(),
     const AgentMainScreen_GM(),
     const DashboardScreenForAccInGM(),
-    HeadCashiersHomeGM(),
     SettlementreportGen(),
     CreditsettlementGen(),
-    CorpcustGeneral(),
+    CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
     StorecurrentstatusGen(),
     const RoutestoreGen(),
     InventoryReportTabGen(),
@@ -360,9 +322,6 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
-
-      /// 🔥 YOUR FULL EXISTING SWITCH BLOCK
-      /// 👉 I DID NOT CHANGE ANYTHING BELOW
 
         case 0:
           if (sidebarProvider.showPhoneOrder == true)
@@ -483,35 +442,6 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           if (sidebarProvider.showTotalReceivedDetailScreen == true)
             return TotalRecievedAmountDetailScreenForGM();
           return sections[20];
-
-        case 21:
-          if (sidebarProvider.showHeadCashierTotalSalesScreen == true)
-            return TotalSalesAmountForHeadCashiers();
-          if (sidebarProvider.showHeadCashierTotalReceivedScreen == true)
-            return TotalRecievedAmountAll();
-          if (sidebarProvider.showSalesByCardHC == true)
-            return SalesByCardDetailScreenHC();
-          if (sidebarProvider.showSalesByCashHC == true)
-            return SalesByCashDetailScreenHC();
-          if (sidebarProvider.showSalesByCreditDetailScreenHC == true)
-            return SalesByCreditDetailScreenHC();
-          if (sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true)
-            return SalesByOnlineDetailScreenHC();
-          if (sidebarProvider.showCompanyAdjustmentDetailScreenHC == true)
-            return CompanyAdjustmentDetailScreenHC();
-          if (sidebarProvider.showPenaltyDetailScreenHC == true)
-            return PenaltyDetailScreenHC();
-          if (sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true)
-            return SalesByOfflineDetailScreenHC();
-          if (sidebarProvider.showCorporateCustomersDetailScreenHC == true)
-            return CorporateCustomerDetailScreenHC();
-          if (sidebarProvider.showMaintenanceChargeDetailScreenHC == true)
-            return MaintenanceChargeDetailScreenHC();
-          if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
-            return CouponBookSaleDetailScreenHC();
-          if (sidebarProvider.showHeadCashierInfoScreen == true)
-            return HeadCashiersInfo();
-          return sections[21];
 
         case 24:
           if (sidebarProvider.showPaymentHistoryScreen == true)
