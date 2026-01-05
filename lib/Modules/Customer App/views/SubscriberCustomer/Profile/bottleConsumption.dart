@@ -235,6 +235,10 @@ class bottleConsumption extends StatelessWidget {
                                             builder: (ctx, salesmanPro, agreementPro, _) {
                                               return TextButton.icon(
                                                 onPressed: () {
+                                                  if(agreementPro.isGeneratePdf){
+                                                    return;
+                                                  }
+                                                  agreementPro.isLoadingPdf(true);
                                                   runOnce((){
                                                     InvoicePdfExport.generateConsumptionInvoiceCA(
                                                       context: context,
