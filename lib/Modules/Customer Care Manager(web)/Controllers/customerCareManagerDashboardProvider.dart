@@ -49,6 +49,12 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   int agents_CompletedCount = 0;
   int agents_PendingCount = 0;
 
+  // ==================== VACATION COUNTS (TODAY ONLY) ====================
+  int vacation_TotalCount = 0;
+
+  // ==================== EXISTING CUSTOMER COUNTS (TODAY ONLY) ====================
+  int existingCustomer_TotalCount = 0;
+
   // ==================== HELPER METHODS ====================
 
   /// Get today's start and end DateTime
@@ -181,30 +187,30 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchNewCustomersCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+      final baseQuery = db.collection("CUSTOMER_LOGS")
           .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
           .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
 
       final results = await Future.wait([
-        baseQuery
-            .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
-            .count()
-            .get(),
-        baseQuery
-            .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'ACTIVE')
-            .count()
-            .get(),
+        // baseQuery
+        //     .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+        //     // .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+        //     .count()
+        //     .get(),
+        // baseQuery
+        //     .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+        //     // .where("CALL_TYPE_STATUS", isEqualTo: 'ACTIVE')
+        //     .count()
+        //     .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
             .count()
             .get(), // Total
       ]);
 
-      newCustomers_PendingCount = results[0].count ?? 0;
-      newCustomers_ActiveCount = results[1].count ?? 0;
-      newCustomers_TotalCount = results[2].count ?? 0;
+      newCustomers_TotalCount = results[0].count ?? 0;
+      // newCustomers_ActiveCount = results[1].count ?? 0;
+      // newCustomers_TotalCount = results[2].count ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -304,6 +310,55 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     }
   }
 
+  // ==================== VACATION COUNTS (TODAY ONLY) ====================
+
+  Future<void> fetchVacationCountsToday() async {
+    try {
+      final (startOfDay, endOfDay) = _getTodayDateRange();
+      final baseQuery = db.collection("CUSTOMER_LOGS")
+          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
+          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+
+      final results = await Future.wait([
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'MARK VACATION')
+            .where("VACATION_STATUS", isEqualTo: 'ON_VACATION')
+            .count()
+            .get(), // Total
+      ]);
+
+      vacation_TotalCount = results[0].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching vacation counts: $e");
+    }
+  }
+
+  // ==================== EXISTING CUSTOMER COUNTS (TODAY ONLY) ====================
+
+  Future<void> fetchExistingCustomerCountsToday() async {
+    try {
+      final (startOfDay, endOfDay) = _getTodayDateRange();
+      final baseQuery = db.collection("CUSTOMER_LOGS")
+          .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
+          .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+
+      final results = await Future.wait([
+        baseQuery
+            .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+            .count()
+            .get(), // Total
+      ]);
+
+      existingCustomer_TotalCount = results[0].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching existing customer counts: $e");
+    }
+  }
+
   // ==================== MASTER METHOD - FETCH ALL COUNTS ====================
 
   /// Fetches all dashboard counts in parallel
@@ -328,6 +383,8 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
         fetchOtherCallCountsToday(),       // TODAY only
         fetchPendingTaskCountsToday(),     // TODAY only
         fetchAgentsCount(),                // Agents count
+        fetchVacationCountsToday(),        // TODAY only
+        fetchExistingCustomerCountsToday(), // TODAY only
       ]);
 
       _lastCountFetchTime = DateTime.now();
@@ -372,6 +429,10 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
     agents_TotalCount = 0;
     agents_CompletedCount = 0;
     agents_PendingCount = 0;
+
+    vacation_TotalCount = 0;
+
+    existingCustomer_TotalCount = 0;
 
     _lastCountFetchTime = null;
     notifyListeners();

@@ -3778,7 +3778,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["NUMBER_OF_BOTTLES"] =
               int.tryParse(customerfocController.text.trim()) ?? 0;
         }
-      } else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3859,7 +3860,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3931,7 +3933,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        print("addd");
         await db
             .collection("CUSTOMERS")
             .doc(id)
@@ -3963,12 +3964,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(id)
             .set(map, SetOptions(merge: true));
         await db
+            .collection("NEW_CUSTOMER")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
             .collection("FOC_REQUESTS")
             .doc(id)
             .set(map, SetOptions(merge: true));
       } else {
         await db
             .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("EXISTING_CUSTOMER")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
