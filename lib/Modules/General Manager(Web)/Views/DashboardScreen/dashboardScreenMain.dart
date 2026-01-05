@@ -236,7 +236,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
       case 23:
         print("➡ Corporate Customer");
-        await financeProvider.fetchRegions();
+
         financeProvider.clearCreditCustomerDateFilter(context);
         break;
 

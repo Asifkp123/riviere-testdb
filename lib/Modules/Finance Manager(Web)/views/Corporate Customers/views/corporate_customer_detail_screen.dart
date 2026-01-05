@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -841,7 +842,7 @@ class CorporateCustomer2DetailScreenGM extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () {
-            provider.backToPreviousScreen();
+            back(context);
             value.clearFiltersForPaymentStatus();
           },
           child: const Icon(

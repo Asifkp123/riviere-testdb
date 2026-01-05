@@ -109,6 +109,7 @@ class CorporateCustomersScreengGM extends StatelessWidget {
   final String? jobRole;
   final String? staffId;
   CorporateCustomersScreengGM({super.key, this.jobRole, this.staffId});
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -118,19 +119,145 @@ class CorporateCustomersScreengGM extends StatelessWidget {
         builder: (context2, value2, child) {
           return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
-            // WidgetsBinding.instance.addPostFrameCallback((_) {
-            //   if (!value2.hasInitialDataFetchCreditSettle &&
-            //       value2.filteredCorporateCustomerList.isEmpty &&
-            //       !value2.isLoading) {
-            //     print("Initial load - fetching all Credit settlement data");
-            //     value2.fetchCorporateCustomer();
-            //   }
-            // });
 
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        // Search Bar
+                        Container(
+                          width: 200,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.5),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            controller: value2.corporateSearchController,
+                            onChanged: (query) {
+                              value2.clearDateFilter();
+                              value2.searchCorporateCustomers(query);
+                            },
+                            decoration: InputDecoration(
+                              hintText: 'Search Corporate Customers...',
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: Colors.grey[600],
+                              ),
+                              suffixIcon: value2.corporateSearchQuery.isNotEmpty
+                                  ? IconButton(
+                                icon: Icon(Icons.clear, size: 18),
+                                onPressed: () {
+                                  value2.clearCorporateCustomerSearch();
+                                },
+                              )
+                                  : null,
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.grey),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.grey),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 15),
+
+                        // Date Filter
+                        Container(
+                          width: 165,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.5),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            controller: value2.toDateController,
+                            readOnly: true,
+                            onTap: () {
+                              value2.selectToDate(context);
+                            },
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                              color: Colors.grey[700],
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Select Date',
+                              hintStyle: TextStyle(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 15,
+                                color: Colors.grey[700],
+                              ),
+                              prefixIcon: Icon(
+                                Icons.calendar_today,
+                                color: Colors.grey[600],
+                                size: 16,
+                              ),
+                              suffixIcon: value2.selectedToDate != null
+                                  ? IconButton(
+                                icon: Icon(Icons.clear, size: 16),
+                                onPressed: () {
+                                  value2.clearDateFilter();
+                                },
+                              )
+                                  : null,
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.grey),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.grey),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Region Tabs
                   Row(
                     children: [
                       CustomTabBarForFM(
@@ -146,26 +273,25 @@ class CorporateCustomersScreengGM extends StatelessWidget {
                   ),
                   sizedBoxHT15,
                   getContentForSelectedCategory(
-                      selectedCategory, context, value2.regionsListForFM,value2,staffId??'',jobRole??''),
-
+                      selectedCategory, context, value2.regionsListForFM, value2, staffId ?? '', jobRole ?? ''),
                 ],
               ),
             );
           });
         });
   }
-  Widget getContentForSelectedCategory(String category, BuildContext context,
-      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider,String staffId,String jobrole) {
 
+  Widget getContentForSelectedCategory(String category, BuildContext context,
+      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider, String staffId, String jobrole) {
     if (category == "All") {
-      return CorporateCustomerListgm(jobRole: jobrole,staffId: staffId,);
+      return CorporateCustomerListgm(jobRole: jobrole, staffId: staffId);
     }
 
     bool regionExists = regionsList.any((region) => region.regionName == category);
 
     if (regionExists) {
       if (provider.filteredCorporateCustomerList.isNotEmpty) {
-        return  CorporateCustomerListgm(jobRole: jobrole,staffId: staffId,);
+        return CorporateCustomerListgm(jobRole: jobrole, staffId: staffId);
       } else if (provider.isLoading) {
         return const Center(
           child: CircularProgressIndicator(),
