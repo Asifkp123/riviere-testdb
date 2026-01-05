@@ -2566,14 +2566,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (!fiveGallonListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
           fiveGallonListNew.add(fiveGallonProduct);
         }
+        
+        // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+        if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+          accessoriesListNew.add(fiveGallonProduct);
+          print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from addDefaultFiveGallonBottle");
+        }
 
-        // Add it to selected products (product must exist in fiveGallonListNew first)
-        addProductForCC(
-            'FIVE_GALLON_BOTTLE_$region',
-            'Filled Five Gallon Bottle',
-            'Five Gallon Bottle',
-            region,
-            adminProvider);
+        // Add it directly to selectedProductsForCC (automatically selected)
+        if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
+          final selectedProduct = SelectedProduct(
+            productID: 'FIVE_GALLON_BOTTLE_$region',
+            productName: 'Filled Five Gallon Bottle',
+            productCategory: 'Five Gallon Bottle',
+            price: "${waterPrice.toStringAsFixed(2)} AED",
+            quantity: 1.0,
+          );
+          // Ensure proQuantity controller is initialized
+          selectedProduct.proQuantity.text = "1";
+          selectedProductsForCC.add(selectedProduct);
+          print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC from addDefaultFiveGallonBottle with price: $waterPrice AED");
+        }
 
         // Find the newly added product in selectedProductsForCC
         int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
@@ -7890,12 +7903,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else if (callType == "PRODUCT RETURN") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        } else if (callType == "PRODUCT RETURN") {
+          query = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       } else if (callType == "TICKET") {
@@ -17452,16 +17465,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               fiveGallonListNew.add(fiveGallonProduct);
               fiveGallonCount++;
               
-              // Add to selectedProductsForCC with WATER_PRICE as price
-              if (!_isEditingPhoneOrder) {
-                selectedProductsForCC.add(SelectedProduct(
+              // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+              if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+                accessoriesListNew.add(fiveGallonProduct);
+                accessoriesCount++;
+                print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from FIVE_GALLON_BOTTLE collection");
+              }
+              
+              // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
+              if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
+                final selectedProduct = SelectedProduct(
                   productID: 'FIVE_GALLON_BOTTLE_${religion}',
                   productName: 'Filled Five Gallon Bottle',
                   productCategory: 'Five Gallon Bottle',
                   price: "${waterPrice.toStringAsFixed(2)} AED",
                   quantity: 1.0,
-                ));
-                print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC with price: $waterPrice AED");
+                );
+                // Ensure proQuantity controller is initialized with the quantity value
+                selectedProduct.proQuantity.text = "1";
+                selectedProductsForCC.add(selectedProduct);
+                print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
               }
               
               allProductNames.add(ProductSelection(
