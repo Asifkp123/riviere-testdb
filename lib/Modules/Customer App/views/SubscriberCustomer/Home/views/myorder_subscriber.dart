@@ -14,6 +14,8 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Models/myOrdersModel.dart';
 import '../../Profile/orderDetails_customerAppSub.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class MyOrderSubscriber extends StatelessWidget {
   const MyOrderSubscriber({super.key});
 
@@ -21,7 +23,7 @@ class MyOrderSubscriber extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final sub = Provider.of<SubscriberProvider>(context);
+    final sub = Provider.of<CustomerProvider>(context);
     final selectedTab = sub.selectedTab;
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -146,9 +148,12 @@ class MyOrderSubscriber extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT15,
-                    Consumer<SubscriberProvider>(builder: (context, val, child) {
+                    Consumer<CustomerProvider>(builder: (context, val, child) {
                       return HomeTab(
-                        onCategorySelected: (category) => val.setSelectedTab(category),
+                        onCategorySelected: (category) {
+                          val.setSearchText('');
+                          val.setSelectedTab(category);
+                          },
                       );
                     }),
                     SizedBox(
@@ -174,7 +179,7 @@ class HomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    return Consumer<SubscriberProvider>(
+    return Consumer<CustomerProvider>(
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedTab;
         return Container(
@@ -514,8 +519,16 @@ Widget orderTab(BuildContext context) {
           final products = order.orderedProducts.values.toList();
 
           return InkWell(
-            onTap: () {
-              callNext(orderDetails_customerAppSub(), context);
+            onTap: () async {
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              String? customerId = prefs.getString('customerId');
+              custPro.getCustomerDetails(customerId!).then((
+                  customerDetailsModel) async {
+                callNext(orderDetails_customerAppSub(orderedProducts: products, orderStatus: order.orderStatus,
+                  billId: order.billId, customerData: customerDetailsModel!,), context);
+                // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
+                // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
+              });
               },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
@@ -661,78 +674,95 @@ Widget coupenTab(BuildContext context) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
     child: Consumer<CustomerProvider>(builder: (context, val, child) {
-      return Column(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          ListView.builder(
-              itemCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (BuildContext context, int index) {
-                return InkWell(
-                  onTap: () {},
-                  child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 10, horizontal: 15),
-                      margin: const EdgeInsets.symmetric(vertical: 5),
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(15),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(
-                                0x0F000000), // Equivalent to #0000000F (6% opacity black)
-                            blurRadius:
-                                10.0, // Matches the 10px blur radius in CSS
-                            spreadRadius:
-                                0.2, // Matches the 0.2px spread radius in CSS
-                            offset: Offset(0,
-                                0), // Matches the x (0px) and y (0px) offsets
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            height: 66,
-                            width: 66,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: greyF4F5,
-                            ),
-                            child: Image.asset(
-                              "assets/icons/coupon-59 1.png",
-                              scale: 4,
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: "Buy 60 Five Gallon Bottle....",
-                                fontSize: 16,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                text: "Purchased on July 01",
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: grey9B9B,
-                              ),
-                            ],
-                          ),
-                        ],
-                      )),
-                );
-              }),
-        ],
-      );
+       if (val.filteredOrders.isEmpty) {
+        return const Center(child: Text("No Coupons Found"));
+      }
+
+      return ListView.builder(
+         shrinkWrap: true,
+         physics: const ScrollPhysics(),
+         itemCount: val.filteredOrders
+             .expand((o) => o.orderedProducts.values)
+             .where((p) => p.category.toLowerCase() == "coupons")
+             .length,
+         itemBuilder: (context, index) {
+           final couponProducts = val.filteredOrders
+               .expand((o) => o.orderedProducts.values)
+               .where((p) => p.category.toLowerCase() == "coupons")
+               .toList();
+
+           final couponProduct = couponProducts[index];
+
+           return InkWell(
+             child: _CouponItem(
+               couponProduct: couponProduct,
+             ),
+           );
+         },
+       );
+
     }),
   );
+}
+
+class _CouponItem extends StatelessWidget {
+  final OrderedProductModel couponProduct;
+
+  const _CouponItem({required this.couponProduct});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {},
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: whiteFFFF,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F000000),
+              blurRadius: 10,
+              spreadRadius: 0.2,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 66,
+              width: 66,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: greyF4F5,
+              ),
+              child: Image.asset(
+                "assets/icons/coupon-59 1.png",
+                scale: 4,
+              ),
+            ),
+            sizedBoxWT10,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: context.width/1.9,
+                  child: Text_Widget(
+                    text: couponProduct.name,
+                    fontSize: 16,
+                    fontweight: FontWeight.w400,
+                    color: black1111,
+                    textOverflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 String getOrderDateText(OrderModel order) {

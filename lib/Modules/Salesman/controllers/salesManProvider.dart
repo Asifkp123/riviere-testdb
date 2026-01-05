@@ -668,7 +668,7 @@ class SalesManProvider extends ChangeNotifier {
 
     if (fromWhere == "PHONE_ORDER") {
       print("herere");
-      addToCustomerOrders(phoneOrderId,"cancelled");
+      addToCustomerOrders(phoneOrderId,"cancelled",'');
       cancelMap["ORDER_TYPE"] = 'PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
       db
@@ -3164,6 +3164,36 @@ print("here reached");
       phoneMap["PRODUCTS"] = productsMap;
     }
 
+    HashMap<String, Object> orderMap = HashMap();
+    if(fromWhere == "CUSTOMER"){
+      Map<String, dynamic> map = querySnapshot.docs.first.data();
+
+      Map<String, Map<String, dynamic>> convertProductsToMap = {};
+
+      convertProductsToMap[map["PRODUCT_ID"]] = {
+        'NAME': "Five Gallon Bottle",
+        'PRICE': customerData.customerPrice,
+        'TOTAL_PRICE': customerData.customerPrice * phoneOrderDsrSaleCount,
+        'CATEGORY': map["PRODUCT_CATEGORY_NAME"] ?? "",
+        'QUANTITY': phoneOrderDsrSaleCount,
+        'IMAGE': '',
+      };
+      orderMap["CUSTOMER_NAME"] = customerData.customerName;
+      orderMap["NAME_SEARCH"] = customerData.customerName.toLowerCase();
+      orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+      orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+      orderMap["ADDED_BY_ID"] = customerData.customerId;
+      orderMap["ADDED_BY_NAME"] = customerData.customerName;
+      orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
+      orderMap["ADDED_ADMIN_TYPE"] = 'CUSTOMER'.toLowerCase();
+      orderMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+      orderMap["DOC_ID"] = key;
+      orderMap["CUSTOMER_ID"] = customerData.customerId;
+      orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
+      orderMap["ORDER_STATUS"] = 'PENDING';
+    }
+
     // 🔹 Order Basic Info
     phoneMap["PHONE_ORDER_ID"] = key;
     phoneMap["ADDED_DATE"] = DateTime.now();
@@ -3237,7 +3267,12 @@ print("here reached");
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(phoneMap, SetOptions(merge: true));
-
+    if(fromWhere == "CUSTOMER") {
+      await db
+          .collection("ORDERS")
+          .doc(key)
+          .set(orderMap, SetOptions(merge: true));
+    }
     // Uncomment if needed
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
@@ -4663,7 +4698,7 @@ print("here reached");
         //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
         //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
 
-        addToCustomerOrders(phoneOrderId,"sold");
+        addToCustomerOrders(phoneOrderId,"sold","${customerData.route}_$key");
 
       }
       if (fromShiftLocation == "YES") {
@@ -10313,7 +10348,7 @@ print("11111");
                     }
                     if (rescheduleSelectDatetime != null) {
                       addRescheduledData(orderId);
-                      addToCustomerOrders(orderId,"Rescheduled");
+                      addToCustomerOrders(orderId,"Rescheduled",'');
                       Navigator.of(dialogContext).pop();
                       Navigator.of(dialogContext).pop();
                       Navigator.of(dialogContext).pop();
@@ -10339,7 +10374,7 @@ print("11111");
     );
   }
 
-  addToCustomerOrders(String key,String from) async {
+  addToCustomerOrders(String key,String from,String billId) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
       final now = Timestamp.fromDate(DateTime.now());
@@ -10357,6 +10392,7 @@ print("11111");
       else {
         orderMap["COMPLETED_DATE"] = now;
         orderMap["ORDER_STATUS"] = "COMPLETED";
+        orderMap["BILL_ID"] = billId;
         orderMap["PAYMENT_TYPE"] =
         selectedPaymentTypes.isEmpty ? ["CASH"] : selectedPaymentTypes;
       }

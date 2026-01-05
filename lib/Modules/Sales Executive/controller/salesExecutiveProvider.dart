@@ -2832,11 +2832,12 @@ if(fromWhere == "NEW"){
     }
   }
 
-  addToCustomerOrders(String key,String customerId,BuildContext context) async {
+  addToCustomerOrders(String key,String customerId,String billId,) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
       final now = Timestamp.fromDate(DateTime.now());
       orderMap["COMPLETED_DATE"] = now;
+      orderMap["BILL_ID"] = billId;
       orderMap["ORDER_STATUS"] = "COMPLETED";
       orderMap["PAYMENT_TYPE"] =
       salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;

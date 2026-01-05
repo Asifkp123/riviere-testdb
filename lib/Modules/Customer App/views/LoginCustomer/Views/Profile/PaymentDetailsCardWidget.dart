@@ -5,15 +5,30 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Customer Care (Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
+import '../../../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
+import '../../../../Models/myOrdersModel.dart';
+import 'package:provider/provider.dart';
 
 class PaymentDetailsCardWidget extends StatefulWidget {
-
+  List<OrderedProductModel> orderedProducts;
+  String orderStatus;
+  num totalPrice;
+  String billId;
   final double discount;
+  CustomerDetailsModel customerData;
 
-  const PaymentDetailsCardWidget({
+   PaymentDetailsCardWidget({
     Key? key,
-
+   required this.orderedProducts,
+   required this.orderStatus,
+   required this.totalPrice,
+   required this.billId,
+   required this.customerData,
     this.discount = 0,
   }) : super(key: key);
 
@@ -66,7 +81,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                       ),
                        SizedBox(height: 4),
                       Text(
-                        '1 item',
+                        '${widget.orderedProducts.length} item',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.grey,
                         ),
@@ -91,7 +106,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                           style: DefaultTextStyle.of(context).style,
                           children: <TextSpan>[
                             new TextSpan(
-                                text: '350 AED',
+                                text: '${widget.totalPrice} AED',
                                 style: new TextStyle(fontWeight: wt500,fontSize: 17)),
 
                           ],
@@ -120,15 +135,15 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
               ),
               if (_isDropdownVisible) ...[
                 const SizedBox(height: 24),
-                _buildDetailRow('Price', '350 AED'),
+                _buildDetailRow('Price', '${widget.totalPrice} AED'),
                 const SizedBox(height: 12),
-                _buildDetailRow('Discount', '${widget.discount}'),
-                const SizedBox(height: 12),
+                // _buildDetailRow('Discount', '${widget.discount}'),
+                // const SizedBox(height: 12),
                 _buildDetailRow('Delivery charge', 'Free', valueColor: Colors.green),
                 const Divider(height: 32),
                 _buildDetailRow(
                   'Total amount',
-                  '350 AED',
+                  '${widget.totalPrice} AED',
                   isBold: true,
                 ),
                 sizedBoxHT15,
@@ -138,7 +153,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                          Text_Widget(text: "2 Items", fontSize: font11,fontweight: wt400,color: grey9B9B,),
+                          Text_Widget(text: "${widget.orderedProducts.length} Items", fontSize: font11,fontweight: wt400,color: grey9B9B,),
                         sizedBoxHT5,
                         _isDropdownVisible?
                         RichText(
@@ -147,7 +162,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                             style: DefaultTextStyle.of(context).style,
                             children: <TextSpan>[
                               new TextSpan(
-                                  text: '350 AED',
+                                  text: '${widget.totalPrice} AED',
                                   style: new TextStyle(fontWeight: wt500,fontSize: 17)),
 
                             ],
@@ -176,8 +191,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                         :sizedBoxHT5,
                   ],
                 ),
-                const SizedBox(height: 24),
-                Center(
+                if(widget.orderStatus == "COMPLETED")const SizedBox(height: 24),
+                if(widget.orderStatus == "COMPLETED")Center(
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -191,15 +206,35 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                         ),
                       ],
                     ),
-                    child: TextButton.icon(
-                      onPressed: () {
-                        // Add download functionality here
-                      },
-                      icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
-                      label: const Text(
-                        'Download Invoice',
-                        style: TextStyle(color: Color(0xFF3949AB)),
-                      ),
+                    child: Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                        builder: (ctx, salesmanPro, agreementPro, _) {
+                        return TextButton.icon(
+                          onPressed: () {
+                            runOnce((){
+                              agreementPro.isLoadingPdf(true);
+                              final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
+
+                                InvoicePdfExport.generateAndSharePdfForCA(
+                                  orderedProducts: widget.orderedProducts,
+                                  context: context,
+                                  customerData: widget.customerData,
+                                  billId: widget.billId,
+                                  salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                                  totalAmount: widget.totalPrice,
+                                  showDeliveryNote: false,
+                                );
+                          },);
+                            },
+                          icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
+                          label: agreementPro.isGeneratePdf?Center(child: SizedBox(
+                               height: 30,
+                              width: 30,
+                              child: CircularProgressIndicator(color: Color(0xFF3949AB),))): Text(
+                            'Download Invoice',
+                            style: TextStyle(color: Color(0xFF3949AB)),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 )

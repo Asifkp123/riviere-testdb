@@ -4,6 +4,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/HomeScreen/Widget/PhoneOrderDialogSubApp.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -68,12 +69,13 @@ Widget PhoneOrderContainerSubApp() {
                   spacing: width * 0.03,
                   runSpacing: width * 0.02,
                   children: [
-                    Consumer<CustomerProvider>(builder: (context, custPro, _) {
+                    Consumer2<CustomerProvider,SalesManProvider>(builder: (context, custPro,salesPro, _) {
                       return ElevatedButton(
                         onPressed: () async {
                           SharedPreferences prefs =
                               await SharedPreferences.getInstance();
                           String? custId = prefs.getString("customerId");
+                          salesPro.clearPhoneOrderControllers();
                           custPro
                               .getCustomerDetails(custId!)
                               .then((customerDetailsModel) async {

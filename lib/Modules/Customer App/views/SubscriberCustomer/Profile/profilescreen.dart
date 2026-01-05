@@ -69,7 +69,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
   ];
   late final List<Widget> headPages = [
     MyOrderSubscriber(),
-    bottleConsumption(),
+    MyOrderSubscriber(),
+    // bottleConsumption(),
     serviceAgreementSub(customerId: customerId,),
     In_hand_Products(customerId: customerId,),
     CustomerSupportSub()
@@ -1064,7 +1065,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       SharedPreferences prefs = await SharedPreferences.getInstance();
                                       String? customerId = prefs.getString('customerId');
                                       callFunctionsForList(index,custPro,servicePro,customerId!,context);
-                                      callNext(headPages[index], context);
+                                      if(index==1){
+                                        custPro.getCustomerDetails(customerId!).then((
+                                            customerDetailsModel) async {
+                                          callNext(bottleConsumption(customerData: customerDetailsModel!,),context);
+                                        });
+                                      }
+                                      else {
+                                        callNext(headPages[index], context);
+                                      }
                                     },
                                     child: Container(
                                         padding: const EdgeInsets.symmetric(
@@ -1492,8 +1501,9 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
 void callFunctionsForList(int index, CustomerProvider custPro,ServiceAgreementProviderForSalesMan servicePro,String? customerId, BuildContext context) {
   switch (index) {
     case 0:
+      custPro.setSelectedTab('All Orders');
       custPro.setSearchText('');
-      custPro.fetchMyOrders(customerId!);
+      custPro.fetchMyOrders();
       break;
     case 1:
       custPro.fetchLast3ConsumptionHistory(customerId!);

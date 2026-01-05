@@ -119,6 +119,7 @@ class CustomerProvider extends ChangeNotifier {
 
   void setSelectedTab(String category) {
     _selectedtab = category;
+    fetchMyOrders();
     notifyListeners();
   }
 
@@ -1776,6 +1777,7 @@ class CustomerProvider extends ChangeNotifier {
                 (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
@@ -3249,13 +3251,18 @@ class CustomerProvider extends ChangeNotifier {
   List<OrderModel> myOrdersModelList = [];
   bool isLoadingMyOrders = false;
 
-  Future<void> fetchMyOrders(String customerId) async {
+  Future<void> fetchMyOrders() async {
     searchOrdersCt.clear();
+    filteredOrders.clear();
+    myOrdersModelList.clear();
     isLoadingMyOrders = true;
     notifyListeners();
 
     try {
-      final snapshot = await FirebaseFirestore.instance
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? customerId = prefs.getString('customerId');
+
+      final snapshot = await db
           .collection("ORDERS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -3280,18 +3287,42 @@ class CustomerProvider extends ChangeNotifier {
     _applySearch();
   }
 
+  // void _applySearch() {
+  //   if (_searchText.isEmpty) {
+  //     filteredOrders = myOrdersModelList;
+  //   } else {
+  //     filteredOrders = myOrdersModelList.where((order) {
+  //       return order.orderedProducts.values.any((product) {
+  //         return product.name.toLowerCase().contains(_searchText);
+  //       });
+  //     }).toList();
+  //   }
+  //   notifyListeners();
+  // }
+
+
   void _applySearch() {
-    if (_searchText.isEmpty) {
-      filteredOrders = myOrdersModelList;
-    } else {
-      filteredOrders = myOrdersModelList.where((order) {
-        return order.orderedProducts.values.any((product) {
-          return product.name.toLowerCase().contains(_searchText);
-        });
-      }).toList();
-    }
+    filteredOrders = myOrdersModelList.where((order) {
+      final couponProducts = order.orderedProducts.values
+          .where((p) => p.category.toLowerCase() == "coupons")
+          .toList();
+
+      if (selectedTab.toLowerCase() == "coupons") {
+        return couponProducts.isNotEmpty &&
+            (_searchText.isEmpty ||
+                couponProducts.any((p) =>
+                    p.name.toLowerCase().contains(_searchText)));
+      }
+
+      // All Orders
+      return order.orderedProducts.values.any((p) =>
+      _searchText.isEmpty ||
+          p.name.toLowerCase().contains(_searchText));
+    }).toList();
+
     notifyListeners();
   }
+
 
   TextEditingController searchOrdersCt = TextEditingController();
 
@@ -3307,4 +3338,5 @@ class CustomerProvider extends ChangeNotifier {
     }
     return 0;
   }
+
 }

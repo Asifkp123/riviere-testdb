@@ -12,10 +12,15 @@ import '../../../../../Widgets/containerWidgets/Cancelled_delivered_Widget.dart'
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 
 class bottleConsumption extends StatelessWidget {
-  const bottleConsumption({super.key});
+  CustomerDetailsModel customerData;
+   bottleConsumption({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +213,45 @@ class bottleConsumption extends StatelessWidget {
                                             ),
                                           ],
                                         )),
+                                        sizedBoxHT10,
+                                        Center(
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(21),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.1),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 4,
+                                                  offset: const Offset(0, 2), // changes position of shadow
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                                            builder: (ctx, salesmanPro, agreementPro, _) {
+                                              return TextButton.icon(
+                                                onPressed: () {
+                                                  runOnce((){
+                                                    InvoicePdfExport.generateConsumptionInvoiceCA(
+                                                      context: context,
+                                                      customerData: customerData,
+                                                      billId: item.billId,
+                                                      consumption: item,
+                                                    );
+                                                  },);
+                                                },
+                                                icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
+                                                label: Text(
+                                                  'Download Invoice',
+                                                  style: TextStyle(color: Color(0xFF3949AB)),
+                                                ),
+                                              );
+                                            }
+                                        ),
                                       ],
                                     ),
                                   ),

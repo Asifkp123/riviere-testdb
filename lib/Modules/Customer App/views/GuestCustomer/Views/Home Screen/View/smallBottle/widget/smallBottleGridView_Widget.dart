@@ -126,6 +126,9 @@ Widget SmallBottleViewWidget(BuildContext context) {
                             child:
                             GestureDetector(
                               onTap: () async {
+                                if(custPro.isEnquiryLoading){
+                                  return;
+                                }
                                 SharedPreferences prefs = await SharedPreferences.getInstance();
                                 String? custId = prefs.getString("customerId");
 

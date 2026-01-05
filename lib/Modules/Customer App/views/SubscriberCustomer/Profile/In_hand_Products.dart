@@ -552,8 +552,10 @@ class InHandProductForCustomer extends StatelessWidget {
                                   SharedPreferences prefs = await SharedPreferences.getInstance();
                                   String? custId = prefs.getString("customerId");
                                   custPro.fetchLast3ConsumptionHistory(custId!);
-                                  callNext(bottleConsumption(), context);
-                                },
+                                  custPro.getCustomerDetails(custId!).then((
+                                      customerDetailsModel) async {
+                                    callNext(bottleConsumption(customerData: customerDetailsModel!,),context);
+                                  });                                },
                                 child: FiveGallonDisplayWidget(
                                   productName: "Five Gallon Bottle",
                                   imageAsset: "assets/Bottle.png",
@@ -581,8 +583,10 @@ class InHandProductForCustomer extends StatelessWidget {
                                     SharedPreferences prefs = await SharedPreferences.getInstance();
                                     String? custId = prefs.getString("customerId");
                                     custPro.fetchLast3ConsumptionHistory(custId!);
-                                    callNext(bottleConsumption(), context);
-                                  },
+                                    custPro.getCustomerDetails(custId!).then((
+                                        customerDetailsModel) async {
+                                      callNext(bottleConsumption(customerData: customerDetailsModel!,),context);
+                                    });                                  },
                                   child: ProductDisplayWidget(
                                     productName: product['name'],
                                     // imageAsset: getProductImage(product['name']),
