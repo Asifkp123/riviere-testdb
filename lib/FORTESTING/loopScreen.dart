@@ -1266,7 +1266,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1764841272584");
+                      clearStockById("1749710106477");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1276,7 +1276,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("101");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      // deleteCustomersWhereKottappadi();
                       // deleteFiveGallonProducts();
                       // copyFiveGallonToStocks();
                       // addDocIdToAllProducts(context);
