@@ -1894,16 +1894,63 @@ class InvoicePdfExport {
       ),
     );
 
+    // final randomNumber = Random().nextInt(99);
+    // final pdfBytes = await pdf.save();
+    // ServiceAgreementProviderForSE serviceProvider =
+    // Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+    // serviceProvider.isLoadingPdf(false);
+    // unawaited(Printing.sharePdf(
+    //   bytes: pdfBytes,
+    //   filename: 'invoice$randomNumber.pdf',
+    // ));
+
     final randomNumber = Random().nextInt(99);
     final pdfBytes = await pdf.save();
+
+    final fileName = 'invoice_$randomNumber.pdf';
+
+     await savePdfToDownloads(
+      bytes: pdfBytes,
+      fileName: fileName,
+    );
+
+    await Printing.sharePdf(
+      bytes: pdfBytes,
+      filename: fileName,
+    );
+
     ServiceAgreementProviderForSE serviceProvider =
     Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
     serviceProvider.isLoadingPdf(false);
-    unawaited(Printing.sharePdf(
-      bytes: pdfBytes,
-      filename: 'invoice$randomNumber.pdf',
-    ));
+
   }
+
+  static Future<File?> savePdfToDownloads({
+    required List<int> bytes,
+    required String fileName,
+  }) async {
+    try {
+      Directory? directory;
+
+      if (Platform.isAndroid) {
+        directory = Directory('/storage/emulated/0/Download');
+      } else if (Platform.isIOS) {
+        directory = await getApplicationDocumentsDirectory();
+      }
+
+      if (directory == null) return null;
+
+      final file = File('${directory.path}/$fileName');
+      await file.writeAsBytes(bytes, flush: true);
+      return file;
+    } catch (e) {
+      debugPrint('PDF save error: $e');
+      return null;
+    }
+  }
+
+
+
 
   static pw.Widget _buildItemsTableWithVATForCA({
     required List<OrderedProductModel> orderedProducts,
@@ -2089,11 +2136,29 @@ class InvoicePdfExport {
       ),
     );
 
-    final bytes = await pdf.save();
-    await Printing.sharePdf(
-      bytes: bytes,
-      filename: 'invoice_$billId.pdf',
+    // final bytes = await pdf.save();
+    // await Printing.sharePdf(
+    //   bytes: bytes,
+    //   filename: 'invoice_$billId.pdf',
+    // );
+    final randomNumber = Random().nextInt(99);
+    final pdfBytes = await pdf.save();
+
+    final fileName = 'invoice_$randomNumber.pdf';
+
+    await savePdfToDownloads(
+      bytes: pdfBytes,
+      fileName: fileName,
     );
+
+    await Printing.sharePdf(
+      bytes: pdfBytes,
+      filename: fileName,
+    );
+
+    ServiceAgreementProviderForSE serviceProvider =
+    Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+    serviceProvider.isLoadingPdf(false);
   }
 
 

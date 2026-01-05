@@ -20,41 +20,68 @@ class SplashScreenForGM extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreenForGM> {
-  late SharedPreferences prefs;
-
+  SharedPreferences? prefs;
+  Timer? _timer;
+  AuthProviderForGM? _authProvider;
 
   @override
   void initState() {
-    localDB();
-    // TODO: implement initState
     super.initState();
+    _initializeApp();
+  }
 
-    Timer(const Duration(seconds: 4), ()  {
-      AuthProviderForGM authProForCashier=Provider.of<AuthProviderForGM>(context,listen: false);
-      authProForCashier.fixedOtpChecking();
-      var user = prefs.getString("phoneNumber");
+  Future<void> _initializeApp() async {
+    try {
+      prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      _authProvider = Provider.of<AuthProviderForGM>(context, listen: false);
+      _startNavigationTimer();
+    } catch (e) {
+      print("Error initializing app: $e");
+      // Handle error appropriately
+    }
+  }
+
+  void _startNavigationTimer() {
+    _timer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+
+      _authProvider?.fixedOtpChecking();
+
+      final user = prefs?.getString("phoneNumber");
+
       if (user == null) {
-        authProForCashier.notifyOtpSendValue(false);
-        callNextReplacement(const LoginScreenForGM(), context);
-      }else{
-        authProForCashier.userAuthorizedForGM(user, context);
+        _authProvider?.notifyOtpSendValue(false);
+        if (mounted) {
+          callNextReplacement(const LoginScreenForGM(), context);
+        }
+      } else {
+        if (mounted) {
+          _authProvider?.userAuthorizedForGM(user, context);
+        }
       }
     });
-
-
   }
-  Future<void> localDB() async {
-    prefs = await SharedPreferences.getInstance();
 
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    _authProvider = null;
+    prefs = null;
+
+    super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(
-        child: Image.asset("assets/images/imagesplash.png",scale: 5,),
+        child: Image.asset(
+          "assets/images/imagesplash.png",
+          scale: 5,
+        ),
       ),
     );
   }

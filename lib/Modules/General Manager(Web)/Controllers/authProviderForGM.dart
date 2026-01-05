@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 
 class AuthProviderForGM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -356,7 +357,10 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('job_role', staffJobRole);
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
+      final financeProvider =
+      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
       bmpsalero.getDashBoardCountGM();
+      financeProvider.fetchRegions();
       // mainpro.fetchRegionsForGM();
       // await cashierProvider.clearPreviousSearchTabs(staffId);
       // switch(packageName){

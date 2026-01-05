@@ -16,7 +16,6 @@ class SidebarForGM extends StatelessWidget {
     return Container(
       width: 290,
       height: double.infinity,
-      //padding: EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -24,13 +23,11 @@ class SidebarForGM extends StatelessWidget {
             color: Colors.black.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: Offset(0, 3),
           ),
         ],
       ),
       child: ListView(
-        // crossAxisAlignment: CrossAxisAlignment.start,
-        // mainAxisSize: MainAxisSize.max,
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 15.0, top: 15),
@@ -57,10 +54,9 @@ class SidebarForGM extends StatelessWidget {
                 : false,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              //width: 250,
               height: 50,
               color:
-                  sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
+              sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -70,7 +66,7 @@ class SidebarForGM extends StatelessWidget {
                         ? Colors.white
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Home',
                     fontSize: 16,
@@ -92,8 +88,7 @@ class SidebarForGM extends StatelessWidget {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .homeToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.homeToggleExpansion();
             },
             childrenPadding: EdgeInsets.all(0),
             children: [
@@ -115,18 +110,17 @@ class SidebarForGM extends StatelessWidget {
           ),
           ExpansionTile(
             tilePadding: EdgeInsets.symmetric(horizontal: 16),
-            showTrailingIcon: false, childrenPadding: EdgeInsets.all(0),
+            showTrailingIcon: false,
+            childrenPadding: EdgeInsets.all(0),
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isSalesToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              //width: 250,
               height: 50,
               color:
-                  sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
+              sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -136,7 +130,7 @@ class SidebarForGM extends StatelessWidget {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Sale',
                     fontSize: 16,
@@ -158,8 +152,7 @@ class SidebarForGM extends StatelessWidget {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .salesToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.salesToggleExpansion();
             },
             children: [
               SideBarItemForGM(
@@ -213,144 +206,8 @@ class SidebarForGM extends StatelessWidget {
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isCRMToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              //width: 250,
-              height: 50,
-              color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/BranchManager/CRMIcon.png',
-                    scale: 4,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                  ),
-                  SizedBox(width: 8), // Add some spacing
-                  Text_Widget(
-                    text: 'CRM',
-                    fontSize: 16,
-                    fontweight: wt500,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? Colors.white
-                        : grey5454,
-                  ),
-                  Spacer(),
-                  Icon(
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                    sidebarProvider.isCRMToggleExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                  ),
-                ],
-              ),
-            ),
-            onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .crmToggleExpansion(); // Toggle the expansion state
-            },
-            children: [
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 8,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(8);
-                },
-                title: 'Dashboard',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 9,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(9);
-                },
-                title: 'Total Raised Tickets',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 10,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(10);
-                },
-                title: 'Phone Orders',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 11,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(11);
-                },
-                title: 'Service Status',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 12,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(12);
-                },
-                title: 'Location Shifted',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 13,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(13);
-                },
-                title: 'New Customer',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 14,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(14);
-                },
-                title: 'On Vacation',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 15,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(15);
-                },
-                title: 'Split Account',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 16,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(16);
-                },
-                title: 'Other Call',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 17,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(17);
-                },
-                title: 'Existing Customer',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 18,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(18);
-                },
-                title: 'Pending Task',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 19,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(19);
-                },
-                title: 'Agents',
-              ),
-            ],
-          ),
-          ExpansionTile(
-            tilePadding: EdgeInsets.symmetric(horizontal: 16),
-            showTrailingIcon: false,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: Colors.transparent),
-            ),
-            backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isAccountsToggleExpanded,
-            title: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              // width: 250,
               height: 50,
               color: provider.isAccountsToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
@@ -362,7 +219,7 @@ class SidebarForGM extends StatelessWidget {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Accounts',
                     fontSize: 16,
@@ -384,7 +241,7 @@ class SidebarForGM extends StatelessWidget {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              provider.accountsToggleExpansion(); // Toggle the expansion state
+              provider.accountsToggleExpansion();
             },
             children: [
               SideBarItemForGM(
@@ -399,26 +256,19 @@ class SidebarForGM extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(21);
                 },
-                title: 'Head Cashier',
+                title: 'Settlement Reports',
               ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 22,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(22);
                 },
-                title: 'Settlement Reports',
+                title: 'Credit Settlement',
               ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 23,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(23);
-                },
-                title: 'Credit Settlement',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 24,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(24);
                 },
                 title: 'Corporate Customer',
               ),
@@ -431,10 +281,8 @@ class SidebarForGM extends StatelessWidget {
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              //width: 250,
               height: 50,
               color: provider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
@@ -443,9 +291,9 @@ class SidebarForGM extends StatelessWidget {
                     'assets/BranchManager/StoreIcon.png',
                     scale: 4,
                     color:
-                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Store',
                     fontSize: 16,
@@ -457,7 +305,7 @@ class SidebarForGM extends StatelessWidget {
                   Spacer(),
                   Icon(
                     color:
-                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                     provider.isStoreToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -466,34 +314,34 @@ class SidebarForGM extends StatelessWidget {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              provider.storeToggleExpansion(); // Toggle the expansion state
+              provider.storeToggleExpansion();
             },
             children: [
+              SideBarItemForGM(
+                selected: sidebarProvider.selectedIndex == 24,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(24);
+                },
+                title: 'Current Status',
+              ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 25,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(25);
                 },
-                title: 'Current Status',
+                title: 'Routes',
               ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 26,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(26);
                 },
-                title: 'Routes',
+                title: 'Inventory Reports',
               ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 27,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(27);
-                },
-                title: 'Inventory Reports',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 28,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(28);
                 },
                 title: 'Store Operators',
               ),
@@ -506,10 +354,8 @@ class SidebarForGM extends StatelessWidget {
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              //    width: 250,
               height: 50,
               color: provider.isAddRigionToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
@@ -521,7 +367,7 @@ class SidebarForGM extends StatelessWidget {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Add Region',
                     fontSize: 16,
@@ -543,27 +389,27 @@ class SidebarForGM extends StatelessWidget {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              provider.addRigionToggleExpansion(); // Toggle the expansion state
+              provider.addRigionToggleExpansion();
             },
             children: [
+              SideBarItemForGM(
+                selected: sidebarProvider.selectedIndex == 28,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(28);
+                },
+                title: 'Add Building',
+              ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 29,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(29);
                 },
-                title: 'Add Building',
+                title: 'Create Route',
               ),
               SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 30,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(30);
-                },
-                title: 'Create Route',
-              ),
-              SideBarItemForGM(
-                selected: sidebarProvider.selectedIndex == 31,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(31);
                 },
                 title: 'Add Region',
               ),
@@ -607,9 +453,9 @@ class SidebarForGM extends StatelessWidget {
 class SideBarItemForGM extends StatelessWidget {
   const SideBarItemForGM(
       {super.key,
-      required this.selected,
-      required this.onTap,
-      required this.title});
+        required this.selected,
+        required this.onTap,
+        required this.title});
   final bool selected;
   final String title;
   final VoidCallback onTap;
@@ -622,7 +468,6 @@ class SideBarItemForGM extends StatelessWidget {
         child: Container(
           color: selected ? greyF4F5 : whiteFFFF,
           padding: EdgeInsets.symmetric(horizontal: 20),
-          // width: 250,
           height: 50,
           child: Center(
             child: ListTile(
