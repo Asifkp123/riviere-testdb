@@ -36,7 +36,7 @@ class bottleConsumption extends StatelessWidget {
                 onPressed: () {
                   back(context);
                 },
-                icon: Icon(
+                icon: const Icon(
                   Icons.arrow_back_ios,
                   size: 18,
                 ),
@@ -62,7 +62,7 @@ class bottleConsumption extends StatelessWidget {
                       Consumer<CustomerProvider>(
                         builder: (context, ccMainPro, child) {
                           if (ccMainPro.consumptionLoader) {
-                            Center(
+                            const Center(
                               child: SizedBox(
                                 width: 50,
                                 height: 50,
@@ -72,7 +72,7 @@ class bottleConsumption extends StatelessWidget {
                               ),
                             );
                           } else if (ccMainPro.consumptionList.isEmpty) {
-                            return Text("No Consumption Found");
+                            return const Text("No Consumption Found");
                           }
 
                           return ListView.builder(
@@ -247,9 +247,8 @@ class bottleConsumption extends StatelessWidget {
                                                 },
                                               );
                                             },
-                                            icon: const Icon(Icons.download,
-                                                color: Color(0xFF3949AB)),
-                                            label: Text(
+                                            icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
+                                            label: const Text(
                                               'Download Invoice',
                                               style: TextStyle(
                                                   color: Color(0xFF3949AB)),
