@@ -487,7 +487,7 @@ class CorporateCustomerListgm extends StatelessWidget {
                 print(staffId,);
                 print(jobRole,);
                 // provider.showCorporateCustomer2Screen(item,staffId,jobRole);
-                // callNext(CorporateCustomer2DetailScreenFinanace(), context);
+                callNext(CorporateCustomer2DetailScreenGM(staffId:item.staffId,staffJobRole: jobRole,customer:item ,), context);
                 value.clearFiltersForPaymentStatus();
                 await value.getGrandTotal(item.customerId);
 
