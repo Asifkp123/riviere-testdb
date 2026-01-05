@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -75,6 +77,95 @@ class CorporateCustomersScreen extends StatelessWidget {
     if (regionExists) {
       if (provider.filteredCorporateCustomerList.isNotEmpty) {
         return  CorporateCustomerList(jobRole: jobrole,staffId: staffId,);
+      } else if (provider.isLoading) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      } else {
+        return const Center(
+          child: Text(
+            "No Data Available",
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        );
+      }
+    } else {
+      return const Center(
+        child: Text(
+          "No Data Available",
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+  }
+}
+class CorporateCustomersScreengGM extends StatelessWidget {
+  final String? jobRole;
+  final String? staffId;
+  CorporateCustomersScreengGM({super.key, this.jobRole, this.staffId});
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Consumer<FinanaceManagerMainProvider>(
+        builder: (context2, value2, child) {
+          return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
+            String selectedCategory = value.selectedTab;
+            // WidgetsBinding.instance.addPostFrameCallback((_) {
+            //   if (!value2.hasInitialDataFetchCreditSettle &&
+            //       value2.filteredCorporateCustomerList.isEmpty &&
+            //       !value2.isLoading) {
+            //     print("Initial load - fetching all Credit settlement data");
+            //     value2.fetchCorporateCustomer();
+            //   }
+            // });
+
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CustomTabBarForFM(
+                        tabs: [
+                          "All",
+                          ...value2.regionsListForFM
+                              .map((region) => region.regionName)
+                              .toList()
+                        ],
+                        onTabChanged: (selectedTab) {},
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT15,
+                  getContentForSelectedCategory(
+                      selectedCategory, context, value2.regionsListForFM,value2,staffId??'',jobRole??''),
+
+                ],
+              ),
+            );
+          });
+        });
+  }
+  Widget getContentForSelectedCategory(String category, BuildContext context,
+      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider,String staffId,String jobrole) {
+
+    if (category == "All") {
+      return CorporateCustomerListgm(jobRole: jobrole,staffId: staffId,);
+    }
+
+    bool regionExists = regionsList.any((region) => region.regionName == category);
+
+    if (regionExists) {
+      if (provider.filteredCorporateCustomerList.isNotEmpty) {
+        return  CorporateCustomerListgm(jobRole: jobrole,staffId: staffId,);
       } else if (provider.isLoading) {
         return const Center(
           child: CircularProgressIndicator(),
@@ -336,6 +427,146 @@ class CorporateCustomerList extends StatelessWidget {
                            Text(
                              item.dueDate.isNotEmpty
                                  ? 'Due on ${item.dueDate}'  
+                                 : 'No Due Date',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+class CorporateCustomerListgm extends StatelessWidget {
+   String jobRole;
+   String staffId;
+   CorporateCustomerListgm({
+    Key? key,
+    required this.jobRole,
+    required this.staffId,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProvider>(context);
+    return Consumer<FinanaceManagerMainProvider>(
+      builder: (context, value, child) {
+        return value.corporatesCustomerLoader
+            ? CircularProgressIndicator(color: Colors.transparent)
+            : value.filteredCorporateCustomerList.isEmpty
+            ? Center(
+          child: SizedBox(
+            height: 100,
+            width: 150,
+            child: Center(child: Text("No data found...")),
+          ),
+        )
+            : ListView.builder(
+          itemCount: value.filteredCorporateCustomerList.length,
+          shrinkWrap: true,
+          physics: ScrollPhysics(),
+          itemBuilder: (context, index) {
+            var item = value.filteredCorporateCustomerList[index];
+            var bottle = item.fiveGallonBottle.isNotEmpty
+                ? item.fiveGallonBottle.first
+                : null;
+
+            return InkWell(
+              onTap: () async{
+                print('ggggggggggggggggggggg');
+                print(staffId,);
+                print(jobRole,);
+                // provider.showCorporateCustomer2Screen(item,staffId,jobRole);
+                // callNext(CorporateCustomer2DetailScreenFinanace(), context);
+                value.clearFiltersForPaymentStatus();
+                await value.getGrandTotal(item.customerId);
+
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(9),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x19000000),
+                        offset: Offset(0, 4),
+                        blurRadius: 4,
+                        spreadRadius: -1,
+                      ),
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        offset: Offset(0, 8),
+                        blurRadius: 16,
+                        spreadRadius: -1,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset('assets/images/user 2.png',
+                          scale: 2),
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.customerName,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            item.customerPhone,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            bottle != null
+                                ? '${bottle.totalPrice.toStringAsFixed(1)} AED'
+                                : '0 AED',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            bottle != null
+                                ? '${bottle.totalCount.toStringAsFixed(1)} Bottles'
+                                : '0 Bottles',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                           Text(
+                             item.dueDate.isNotEmpty
+                                 ? 'Due on ${item.dueDate}'
                                  : 'No Due Date',
                             style: TextStyle(
                               fontSize: 14,
