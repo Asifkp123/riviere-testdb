@@ -101,27 +101,28 @@ class DashboardScreenForGM extends StatefulWidget {
 }
 
 class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
+  DashboardScreenProviderForGM? _sidebarProvider;
 
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final sidebarProvider =
-      Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+      _sidebarProvider =
+          Provider.of<DashboardScreenProviderForGM>(context, listen: false);
 
-      sidebarProvider.addListener(_onSidebarIndexChangedGM);
+      _sidebarProvider!.addListener(_onSidebarIndexChangedGM);
     });
   }
+
   @override
   void dispose() {
-    final sidebarProvider =
-    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
-    sidebarProvider.removeListener(_onSidebarIndexChangedGM);
+    _sidebarProvider?.removeListener(_onSidebarIndexChangedGM);
     super.dispose();
   }
-  Future<void> _onSidebarIndexChangedGM() async {
 
+  Future<void> _onSidebarIndexChangedGM() async {
+    if (!mounted) return;
     final sidebarProvider =
     Provider.of<DashboardScreenProviderForGM>(context, listen: false);
     final financeProvider =
