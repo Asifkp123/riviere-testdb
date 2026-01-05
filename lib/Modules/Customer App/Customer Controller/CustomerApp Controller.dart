@@ -2965,6 +2965,7 @@ class CustomerProvider extends ChangeNotifier {
     // }
 
     isEnquiryLoaderOff();
+    isAnyPendingOrder = true;
     notifyListeners();
   }
 
@@ -3220,6 +3221,7 @@ class CustomerProvider extends ChangeNotifier {
       await handleCareCollections();
 
       clearCustomerMessage();
+      isAnyPendingOrder = true;
       notifyListeners();
       if(fromWhere != 'cart') {
         back(context);
@@ -3338,5 +3340,19 @@ class CustomerProvider extends ChangeNotifier {
     }
     return 0;
   }
+
+  bool isAnyPendingOrder = false;
+
+  Future<bool> hasPendingOrder(String customerId) async {
+    final snapshot = await db
+        .collection("ORDERS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ORDER_STATUS", isEqualTo: "PENDING")
+        .limit(1)
+        .get();
+
+    return snapshot.docs.isNotEmpty;
+  }
+
 
 }

@@ -128,7 +128,7 @@ android {
         }
         CustomerApp{
             dimension "app"
-            resValue "string","app_name","SERVICE TECHNICIAN"
+            resValue "string","app_name","CUSTOMER"
             applicationId "com.spine.CustomerApp"
         }
     }
