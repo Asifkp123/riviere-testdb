@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
-
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/corporateCustomerDetailScreen.dart';
@@ -91,6 +92,7 @@ import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreen
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
@@ -124,15 +126,12 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
   Future<void> _onSidebarIndexChangedGM() async {
     if (!mounted) return;
     final sidebarProvider =
-    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
-    final financeProvider =
-    Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-    final bmpsalero =
-    Provider.of<BranchManagerSalesProvider>(context, listen: false);
-    final adminPro =
-    Provider.of<AdminProvider>(context, listen: false);
-    final custpro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false);final
+    financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    final financeProviderM = Provider.of<FinanceManagerProvider>(context, listen: false);
+    final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     int index = sidebarProvider.selectedIndex;
 
@@ -228,6 +227,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         break;
 
       case 21:
+        financeProvider.getRouteDetails();
+        financeProvider.fetchCashiersByJobRole();
+        financeProvider.fetchJobRoles();
+        financeProvider.resetRegionToAll();
+        financeProvider.refreshSettlement();
+        financeProviderM.resetTabToAll();
+        financeProvider.fetchCashierSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         print("➡ Settlement Report");
         break;
 
@@ -304,7 +310,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     pensingTaskGM(),
     const AgentMainScreen_GM(),
     const DashboardScreenForAccInGM(),
-    SettlementreportGen(),
+    FinanceSettlementTabGM(),
     CreditsettlementGen(),
     CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
     StorecurrentstatusGen(),

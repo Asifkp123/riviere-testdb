@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -910,7 +911,8 @@ class CorporateCustomer2DetailScreenGM extends StatelessWidget {
     return InkWell(
       onTap: ()async {
         await value.fetchPaymentHistory(customer.customerId);
-        provider.showPaymentHistory(customer);
+        // provider.showPaymentHistory(customer);
+        callNext(PaymentHistory(customer:customer,), context);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

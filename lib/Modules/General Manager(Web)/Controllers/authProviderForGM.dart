@@ -329,63 +329,73 @@ class AuthProviderForGM with ChangeNotifier {
 
     return true;
   }
-  Future<void> userAuthorizedForGM(String? phoneNumber, BuildContext context) async {
-    final QuerySnapshot staffSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
-        .where("STATUS", isEqualTo: "ACTIVE")
-        .get();
-    if (staffSnapshot.docs.isNotEmpty) {
-      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+  Future<void> userAuthorizedForGM(String phoneNumber, BuildContext context) async {
+    try {
+      // Step 1: Fetch staff details from Firestore
+      final QuerySnapshot staffSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "General Manager")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      if (staffSnapshot.docs.isEmpty) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text("You are not authorized to access this app"),
+            ),
+          );
+        }
+        return;
+      }
+
+      // Step 2: Extract and save user data
+      Map<String, dynamic> staffData = staffSnapshot.docs.first.data() as Map<String, dynamic>;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String staffId= map["STAFF_ID"]??"";
-      String staffName= map["STAFF_NAME"]??"";
-      String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
-      String staffRegion= map["STAFF_REGION"]??"";
-      String staffRegionId= map["STAFF_REGION_ID"]??"";
-      String staffJobRole= map["STAFF_JOB_ROLE"]??"";
-      List staffRoutes = (map["STAFF_ROUTE"] ?? []) as List;
-      String firstRoute = staffRoutes.isNotEmpty ? staffRoutes.first.toString() : "";
-      prefs.setString('userName', staffName);
-      prefs.setString('userId', staffId);
-      prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
-      prefs.setString('phoneNumber', staffPhone);
-      prefs.setString('region', staffRegion);
-      prefs.setString('regionId', staffRegionId);
-      prefs.setString('job_role', staffJobRole);
+      await prefs.setString('userName', staffData["STAFF_NAME"] ?? "");
+      await prefs.setString('userId', staffData["STAFF_ID"] ?? "");
+      await prefs.setString('employeeId', staffData["STAFF_EMPLOYEE_ID"] ?? "");
+      await prefs.setString('phoneNumber', staffData["STAFF_PHONE_NUMBER"] ?? "");
+      await prefs.setString('region', staffData["STAFF_REGION"] ?? "");
+      await prefs.setString('regionId', staffData["STAFF_REGION_ID"] ?? "");
+      await prefs.setString('job_role', staffData["STAFF_JOB_ROLE"] ?? "");
+
+      if (!context.mounted) return;
+
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
-      final financeProvider =
-      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-      bmpsalero.getDashBoardCountGM();
-      financeProvider.fetchRegions();
-      // mainpro.fetchRegionsForGM();
-      // await cashierProvider.clearPreviousSearchTabs(staffId);
-      // switch(packageName){
-      //  case "com.spine.cashier":
+      final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      // Fetch dashboard data
+      await bmpsalero.getDashBoardCountGM();
 
+      // Fetch regions data
+      await financeProvider.fetchRegions();
+
+      // Notify all listeners
       notifyListeners();
-      print("comiongdashhhhhhhhhhhhhhhhhhhhhhh");
 
-      callNextReplacement(DashboardScreenForGM(),context);
-      // break;
-      //   default:
-      //     break;
-      // }
+      if (!context.mounted) return;
 
-
-
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Colors.red,
-          content: Text("You are not authorized to access this app"),
-        ),
+      // Step 4: Navigate to dashboard only after all data is loaded
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => DashboardScreenForGM()),
       );
-    }
 
+    } catch (e) {
+      print("❌ Error in userAuthorizedForGM: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Error loading data: ${e.toString()}"),
+          ),
+        );
+      }
+    }
   }
   bool isOtpSentGM=false;
 

@@ -1522,29 +1522,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  // Future<void> selectToDate(BuildContext context) async {
-  //   final DateTime? picked = await showDatePicker(
-  //     context: context,
-  //     initialDate: selectedToDate ?? DateTime.now(),
-  //     firstDate: DateTime(2020),
-  //     lastDate: DateTime.now(),
-  //   );
-  //
-  //   if (picked != null) {
-  //     selectedToDate = picked;
-  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-  //
-  //     print("Selected Date: ${picked.toString()}");
-  //     print("Total settlements: ${settlements.length}");
-  //
-  //     if (settlements.isEmpty) {
-  //       await fetchSettlementsForRoute();
-  //     }
-  //     filterByExactDate();
-  //
-  //     print("Filtered settlements: ${filteredSettlements.length}");
-  //   }
-  // }
   Future<void> selectToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1557,15 +1534,38 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       selectedToDate = picked;
       toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
 
-      // Convert to 00:00–23:59
-      final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
-      final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      print("Selected Date: ${picked.toString()}");
+      print("Total settlements: ${settlements.length}");
 
-      // Call Algolia fetch
+      if (settlements.isEmpty) {
+        await fetchSettlementsForRoute();
+      }
+      filterByExactDate();
 
-      notifyListeners();
+      print("Filtered settlements: ${filteredSettlements.length}");
     }
   }
+  // Future<void> selectToDate(BuildContext context) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: selectedToDate ?? DateTime.now(),
+  //     firstDate: DateTime(2020),
+  //     lastDate: DateTime.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     selectedToDate = picked;
+  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+  //
+  //     // Convert to 00:00–23:59
+  //     final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+  //     final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+  //
+  //     // Call Algolia fetch
+  //
+  //     notifyListeners();
+  //   }
+  // }
 
 // Clear filter function
   Future<void> clearDateFilter() async {
@@ -1726,7 +1726,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   Future<void> getRouteDetails() async {
     try {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
-
+print("clikedroute,,,,,,,,,,,,,,,,");
       if (querySnapshot.docs.isNotEmpty) {
         routeDetailsList.clear(); // ✅ Clear old data
 
