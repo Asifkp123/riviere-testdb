@@ -630,7 +630,16 @@ class CustomTabBarForFM extends StatelessWidget {
                     tabProvider.selectTab(tab);
 
                     if (tab == "All") {
-                      // value.fetchSettlementReportAlgolia(regionId: tab,singleDate: value.selectedToDate,);
+                      value.fetchCashierSettlementReportAlgolia(
+                        regionId: '',
+                        singleDate: DateTime.now(),
+                        routeNo: '',
+                        staffId: '',
+                        staffJobRole: '',
+                        cashierId: '',
+                        selectedMonth: null,
+
+                      );
                       await value.setSelectedRegion( "All",  "All");
                       value.getRoutesByRegion(context,"All");
                       value.fetchCashiersByJobRole();
@@ -647,7 +656,8 @@ class CustomTabBarForFM extends StatelessWidget {
 
                       if (regionId != null) {
                        await value.setSelectedRegion(regionId, regionName!);
-                        // value.fetchSettlementReportAlgolia(regionId: regionId,singleDate: value.selectedToDate,);
+                       value.fetchCashierSettlementReportAlgolia(regionId: regionId, singleDate: value.selectedToDate,
+                       );
                         value.getRoutesByRegion(context, regionId);
                         value.fetchCashiersByJobRole();
                       } else {

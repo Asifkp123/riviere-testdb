@@ -94,6 +94,7 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
+import '../../../Finance Manager(Web)/views/credit_settlement.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
   const DashboardScreenForGM({super.key});
@@ -238,6 +239,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         break;
 
       case 22:
+        financeProvider.getRouteDetails();
+        financeProvider.fetchCashiersByJobRole();
+        financeProvider.fetchJobRoles();
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        financeProvider.refreshSettlement();
+        financeProvider.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         print("➡ Credit Settlement");
         break;
 
@@ -311,7 +319,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     const AgentMainScreen_GM(),
     const DashboardScreenForAccInGM(),
     FinanceSettlementTabGM(),
-    CreditsettlementGen(),
+    CreditSettlementGM(),
     CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
     StorecurrentstatusGen(),
     const RoutestoreGen(),
