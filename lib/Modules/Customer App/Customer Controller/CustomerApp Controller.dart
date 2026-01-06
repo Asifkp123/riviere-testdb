@@ -2554,7 +2554,7 @@ class CustomerProvider extends ChangeNotifier {
             toolbarColor: clFFFFFF,
             toolbarWidgetColor: cl000000,
           ),
-          IOSUiSettings(title: 'Crop Image'),
+          // IOSUiSettings(title: 'Crop Image'),
         ],
       );
 
