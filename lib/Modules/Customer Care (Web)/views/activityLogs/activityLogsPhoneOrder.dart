@@ -808,25 +808,37 @@ import '../../modalClass/modals.dart';
                                                 // Collect all products with non-zero quantities
                                                 List<Map<String, dynamic>> productsList = [];
 
-                                                // Accessories
-                                                for (var product in tValue.accessoriesListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity > 0) {
+                                                // // Accessories
+                                                // for (var product in tValue.accessoriesListNew) {
+                                                //   var matchedProduct = activity.productModel.firstWhere(
+                                                //         (p) => p.productID == product.productId,
+                                                //     orElse: () => SelectedProduct(
+                                                //         productID: '',
+                                                //         productName: '',
+                                                //         productCategory: '',
+                                                //         price: '',
+                                                //         quantity: 0),
+                                                //   );
+                                                //   if (matchedProduct.quantity > 0) {
+                                                //     productsList.add({
+                                                //       'name': product.productName,
+                                                //       'quantity': matchedProduct.quantity.toString(),
+                                                //     });
+                                                //   }
+                                                // }
+                                                for (var product in activity.productModel) {
+                                                  if (product.productCategory?.toLowerCase() == 'accessories' &&
+                                                      product.quantity != null &&
+                                                      product.quantity! > 0) {
+
                                                     productsList.add({
                                                       'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
+                                                      'quantity': product.quantity.toString(),
                                                     });
+
+                                                    print("🟢 Added accessory: ${product.productName}");
                                                   }
                                                 }
-
                                                 // Pet Bottles
                                                 for (var product in tValue.petBottlesListNew) {
                                                   var matchedProduct = activity.productModel.firstWhere(
@@ -847,21 +859,36 @@ import '../../modalClass/modals.dart';
                                                 }
 
                                                 // Five Gallon
-                                                for (var product in tValue.fiveGallonListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity > 0) {
+                                                // for (var product in tValue.fiveGallonListNew) {
+                                                //   print(tValue.fiveGallonListNew.length);
+                                                //   print("object");
+                                                //   var matchedProduct = activity.productModel.firstWhere(
+                                                //         (p) => p.productID == product.productId,
+                                                //     orElse: () => SelectedProduct(
+                                                //         productID: '',
+                                                //         productName: '',
+                                                //         productCategory: '',
+                                                //         price: '',
+                                                //         quantity: 0),
+                                                //   );
+                                                //   if (matchedProduct.quantity > 0) {
+                                                //     productsList.add({
+                                                //       'name': product.productName,
+                                                //       'quantity': matchedProduct.quantity.toString(),
+                                                //     });
+                                                //   }
+                                                // }
+                                                for (var product in activity.productModel) {
+                                                  if (product.productCategory?.toLowerCase().contains('gallon') == true &&
+                                                      product.quantity != null &&
+                                                      product.quantity! > 0) {
+
                                                     productsList.add({
                                                       'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
+                                                      'quantity': product.quantity.toString(),
                                                     });
+
+                                                    print("🟢 Added five gallon: ${product.productName}");
                                                   }
                                                 }
 

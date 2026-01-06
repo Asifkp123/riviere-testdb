@@ -524,7 +524,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         'name': coupon.name,
                                                         'quantity': coupon.quantity.toString(),
                                                         'price': (coupon.quantity * coupon.price).toString(),
-                                                        'saleType': 'Deposit', // Coupons are typically deposit
+                                                        'saleType': 'Sale', // Coupons are typically deposit
                                                       });
                                                     }
                                                   }

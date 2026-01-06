@@ -20,8 +20,8 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
 import 'package:algolia_client_search/algolia_client_search.dart';
 
 import 'finance_manager_controllers.dart';
-// import 'dart:html' as html;
-// import 'package:universal_html/html.dart' as html;
+import 'dart:html' as html;
+import 'package:universal_html/html.dart' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1522,29 +1522,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  // Future<void> selectToDate(BuildContext context) async {
-  //   final DateTime? picked = await showDatePicker(
-  //     context: context,
-  //     initialDate: selectedToDate ?? DateTime.now(),
-  //     firstDate: DateTime(2020),
-  //     lastDate: DateTime.now(),
-  //   );
-  //
-  //   if (picked != null) {
-  //     selectedToDate = picked;
-  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-  //
-  //     print("Selected Date: ${picked.toString()}");
-  //     print("Total settlements: ${settlements.length}");
-  //
-  //     if (settlements.isEmpty) {
-  //       await fetchSettlementsForRoute();
-  //     }
-  //     filterByExactDate();
-  //
-  //     print("Filtered settlements: ${filteredSettlements.length}");
-  //   }
-  // }
   Future<void> selectToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1557,15 +1534,38 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       selectedToDate = picked;
       toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
 
-      // Convert to 00:00–23:59
-      final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
-      final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      print("Selected Date: ${picked.toString()}");
+      print("Total settlements: ${settlements.length}");
 
-      // Call Algolia fetch
+      if (settlements.isEmpty) {
+        await fetchSettlementsForRoute();
+      }
+      filterByExactDate();
 
-      notifyListeners();
+      print("Filtered settlements: ${filteredSettlements.length}");
     }
   }
+  // Future<void> selectToDate(BuildContext context) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: selectedToDate ?? DateTime.now(),
+  //     firstDate: DateTime(2020),
+  //     lastDate: DateTime.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     selectedToDate = picked;
+  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+  //
+  //     // Convert to 00:00–23:59
+  //     final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+  //     final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+  //
+  //     // Call Algolia fetch
+  //
+  //     notifyListeners();
+  //   }
+  // }
 
 // Clear filter function
   Future<void> clearDateFilter() async {
@@ -1726,7 +1726,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   Future<void> getRouteDetails() async {
     try {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
-
+print("clikedroute,,,,,,,,,,,,,,,,");
       if (querySnapshot.docs.isNotEmpty) {
         routeDetailsList.clear(); // ✅ Clear old data
 
@@ -1840,7 +1840,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     String? cashierId,
     DateTime? singleDate,
     DateTime? selectedMonth,
-  }) async {
+  })
+  async {
     try {
       hasInitialDataFetch = true;
       notifyListeners();
@@ -2824,35 +2825,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       final bytes = await pdf.save();
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/pdf');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("PDF opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3029,35 +3030,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("Excel file opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3493,35 +3494,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       final bytes = await pdf.save();
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/pdf');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("PDF opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3692,35 +3693,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("Excel file opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

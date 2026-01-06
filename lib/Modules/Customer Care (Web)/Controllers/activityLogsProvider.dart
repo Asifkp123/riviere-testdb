@@ -1414,6 +1414,7 @@ int selectedCustomerDsrBottles=0;
             vacationTo,
           data["ASSIGNED_TO"]?.toString() ?? "-",
           List<String>.from(data["ASSIGNED_STAFF_NAME"] ?? []),
+          List<String>.from(data["DELIVERY_DAYS"] ?? []),
 
           data["DELIVERY_DAY"]?.toString() ?? "-",
           data["DSR_IN_SHIFT"]?.toString() ?? "-",
@@ -1499,6 +1500,8 @@ int selectedCustomerDsrBottles=0;
           data["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
           data["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
           data["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+          data["ADDED_BY_SERVICE_DAY"]?.toString() ??"-",
+
           data["WEEKLY_CONSUMPTION"]?.toString() ??"-",
           data["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
           data["ADDED_ADMIN_TYPE"]?.toString() ??"-",
