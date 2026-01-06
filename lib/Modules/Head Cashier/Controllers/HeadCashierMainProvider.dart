@@ -3221,7 +3221,7 @@ DateTime selectedDateForCashier=DateTime.now();
   double totalLostAmount =0;
   double totalDepositReturnBottles =0;
   int newcouponCount =0;
-
+  double saleByCouponAmount = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
@@ -3256,6 +3256,7 @@ DateTime selectedDateForCashier=DateTime.now();
       excessAmount=0;
       totalLostAmount =0;
       totalDepositReturnBottles =0;
+      saleByCouponAmount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
       final results = await Future.wait([
@@ -3408,6 +3409,26 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
 
     ]);
+
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
 
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -4507,7 +4528,65 @@ DateTime selectedDateForCashier=DateTime.now();
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+        List<Map<String, dynamic>> productsList = [];
 
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+
+          if (totalQty > 0) {
+            productsList.add({
+              'productName': "Five Gallon Bottle(Lost)",
+              'category': "Five Gallon Bottle(Lost)",
+              'price': 0.0,
+              'qty': totalQty.toDouble(),
+              'agreementType': "LOST",
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            final productName = product["NAME"] ?? "";
+            productsList.add({
+              'productName': "$productName(Lost)",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "LOST",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'by card': 0.0,
+          'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+
+        continue;
+      }
       /// ---- VALID AGREEMENT FILTER ----
       bool isValidService =
           agreementType == "CANCEL" ||( agreementType == "LOST" &&

@@ -110,89 +110,90 @@ class ComplaintCategoryScreen extends StatelessWidget {
                           );
                         }).toList(),
 
-                        SizedBox(
-                          width: 290,
-                          height: 48,
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: black1111),
-                                  controller: value.complaintNameController,
-                                  decoration:  InputDecoration(
-                                    filled: true,
-                                    fillColor: greyF4F5,
-                                    hintText: 'Enter New Category',
-                                    hintStyle: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: grey5D5D),
-                                    border:InputBorder.none
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Consumer<AdminProvider>(
-                                builder: (context45,adminPro,child) {
-                                  return SizedBox(
-                                    height: 48,
-                                    child: FloatingActionButton(
-                                      backgroundColor: clFFFFFF,
-                                      onPressed: () {
-                                        if (value.complaintNameController.text
-                                            .trim()
-                                            .isEmpty) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text_Widget(
-                                                text:
-                                                    "Complaint category cannot be empty!",
-                                                fontSize: 14,
-                                                color: whiteFFFF,
-                                                fontweight: FontWeight.w400,
-                                              ),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                          return;
-                                        }
-
-                                        if (adminPro.editingComplaintId?.isNotEmpty ?? false) {
-
-                                          adminPro.addComplaintCategory(context, false, adminPro.editingComplaintId!, addedBy);
-                                        } else {
-                                          adminPro.addComplaintCategory(context, true, "", addedBy);
-                                        }
-                                        adminPro.clearComplaintCategory();
-
-                                      },
-                                      shape: const CircleBorder(
-
-                                          side: BorderSide(color: blue3F9D)),
-                                      child: (adminPro.editingComplaintId != null &&
-                                          adminPro.editingComplaintId!.isNotEmpty)
-                                          ? const Text_Widget(
-                                              text: "Save",
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w500,
-                                              color: violet3F9D,
-                                            )
-                                          :  const Icon(
-                                      Icons.add,
-                                              size: 30,
-                                              color: blue3F9D,
-                                            ),
-                                    ),
-                                  );
-                                }
-                              ),
-                            ],
-                          ),
-                        ),
+                    //     SizedBox(
+                    //       width: 290,
+                    //       height: 48,
+                    //       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //         children: [
+                    //           Expanded(
+                    //             child: TextField(
+                    //               style: GoogleFonts.poppins(
+                    //               fontSize: 16,
+                    // fontWeight: FontWeight.w500,
+                    // color: black1111),
+                    //               controller: value.complaintNameController,
+                    //               decoration:  InputDecoration(
+                    //                 filled: true,
+                    //                 fillColor: greyF4F5,
+                    //                 hintText: 'Enter New Category',
+                    //                 hintStyle: GoogleFonts.poppins(
+                    //                     fontSize: 12,
+                    //                     fontWeight: FontWeight.w400,
+                    //                     color: grey5D5D),
+                    //                 border:InputBorder.none
+                    //               ),
+                    //             ),
+                    //           ),
+                    //           const SizedBox(width: 8),
+                    //
+                    //           // Consumer<AdminProvider>(
+                    //           //   builder: (context45,adminPro,child) {
+                    //           //     return SizedBox(
+                    //           //       height: 48,
+                    //           //       child: FloatingActionButton(
+                    //           //         backgroundColor: clFFFFFF,
+                    //           //         onPressed: () {
+                    //           //           if (value.complaintNameController.text
+                    //           //               .trim()
+                    //           //               .isEmpty) {
+                    //           //             ScaffoldMessenger.of(context)
+                    //           //                 .showSnackBar(
+                    //           //               const SnackBar(
+                    //           //                 content: Text_Widget(
+                    //           //                   text:
+                    //           //                       "Complaint category cannot be empty!",
+                    //           //                   fontSize: 14,
+                    //           //                   color: whiteFFFF,
+                    //           //                   fontweight: FontWeight.w400,
+                    //           //                 ),
+                    //           //                 backgroundColor: Colors.red,
+                    //           //               ),
+                    //           //             );
+                    //           //             return;
+                    //           //           }
+                    //           //
+                    //           //           if (adminPro.editingComplaintId?.isNotEmpty ?? false) {
+                    //           //
+                    //           //             adminPro.addComplaintCategory(context, false, adminPro.editingComplaintId!, addedBy);
+                    //           //           } else {
+                    //           //             adminPro.addComplaintCategory(context, true, "", addedBy);
+                    //           //           }
+                    //           //           adminPro.clearComplaintCategory();
+                    //           //
+                    //           //         },
+                    //           //         shape: const CircleBorder(
+                    //           //
+                    //           //             side: BorderSide(color: blue3F9D)),
+                    //           //         child: (adminPro.editingComplaintId != null &&
+                    //           //             adminPro.editingComplaintId!.isNotEmpty)
+                    //           //             ? const Text_Widget(
+                    //           //                 text: "Save",
+                    //           //                 fontSize: 14,
+                    //           //                 fontweight: FontWeight.w500,
+                    //           //                 color: violet3F9D,
+                    //           //               )
+                    //           //             :  const Icon(
+                    //           //         Icons.add,
+                    //           //                 size: 30,
+                    //           //                 color: blue3F9D,
+                    //           //               ),
+                    //           //       ),
+                    //           //     );
+                    //           //   }
+                    //           // ),
+                    //         ],
+                    //       ),
+                    //     ),
                       ],
                     );
                   },

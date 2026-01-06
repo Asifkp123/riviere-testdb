@@ -172,43 +172,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          // Row(
-                                          //   crossAxisAlignment: CrossAxisAlignment.start,
-                                          //   children: [
-                                              // // Task Icon
-                                              // Container(
-                                              //   width: 40,
-                                              //   height: 40,
-                                              //   margin: const EdgeInsets.only(right: 12),
-                                              //   decoration: BoxDecoration(
-                                              //     color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
-                                              //     borderRadius: BorderRadius.circular(8),
-                                              //   ),
-                                              //   child: Padding(
-                                              //     padding: const EdgeInsets.all(8.0),
-                                              //     child: ColorFiltered(
-                                              //       colorFilter: ColorFilter.mode(
-                                              //         val.getColorForCallType(task.callType,task),
-                                              //         BlendMode.srcIn,
-                                              //       ),
-                                              //       child: Image.asset(
-                                              //         val.getIconForCallType(task.callType,task),
-                                              //         width: 24,
-                                              //         height: 24,
-                                              //         errorBuilder: (context, error, stackTrace) {
-                                              //           return Icon(
-                                              //             Icons.help_outline,
-                                              //             size: 24,
-                                              //             color: isSelected
-                                              //                 ? Colors.white
-                                              //                 : val.getColorForCallType(task.callType,task),
-                                              //           );
-                                              //         },
-                                              //       ),
-                                              //     ),
-                                              //   ),
-                                              // ),
-                                              // Task Content
                                               Text(
                                                 (task.customerMessage?.isNotEmpty == true)
                                                     ? task.customerMessage!
@@ -329,27 +292,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     ],
                                                   ),
 
-                                                  // Row(
-                                                  //   mainAxisAlignment: MainAxisAlignment
-                                                  //       .spaceEvenly,
-                                                  //   children: [
-                                                  //     const Icon(Icons.person_outline,
-                                                  //         color: black5454, size: 14),
-                                                  //     Text(
-                                                  //       (task.agentName?.isNotEmpty ==
-                                                  //           true)
-                                                  //           ? task.agentName!
-                                                  //           : "Unassigned",
-                                                  //       style: GoogleFonts.poppins(
-                                                  //         color: black5454,
-                                                  //         fontWeight: FontWeight.w400,
-                                                  //         fontSize: 12,
-                                                  //       ),
-                                                  //     ),
-                                                  //     const SizedBox(height: 12),
-                                                  //
-                                                  //   ],
-                                                  // ),
                                                   sizedBoxHT10,
                                                   Row(
                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -371,10 +313,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                       // const SizedBox(width: 80),
 
                                                       // Edit Button
+                                                      task.calledStatus !="Completed"?
                                                       GestureDetector(
                                                         onTap: () {},
                                                         child: taskProvider.buildEditButton(task, context),
-                                                      ),
+                                                      ):SizedBox(),
 
                                                     ],
                                                   ),
@@ -628,12 +571,35 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(
+                                  "Channel :",
+
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  task.selectedChannel ?? "N/A" ,
+
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              SizedBox(width: 10,),
                               Padding(
                                 padding: const EdgeInsets.only(top: 2.0),
                                 child: Image.asset('assets/icons/1Person.png',width: 14,height: 14,
                                   color:const Color(0xff008ED0),
                                 ),
                               ),
+
+
+
                                 const SizedBox(width: 8),
                                 Text(
                                  "Customer Master",
@@ -1298,7 +1264,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('Service Days', _getSafeString(task.customerDeliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -1342,44 +1308,56 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
-            Expanded(
-              child: task.photo != null
-                  ? InkWell(
-                onTap: () {
-                  try {
-                    _showImageViewer(context, task.photo!, task.id);
-                  } catch (e) {
-                    print('Error showing image viewer: $e');
-                  }
-                },
-                child: Container(
-                  decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: Color(0xffDBF3FF)
-                  ),
-                  width: 151,
-                  height: 41,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
-                      const SizedBox(width: 5),
-                      Text(
-                        'View Image',
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xff2C3F9D),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-                  : _buildDetailItem('Image', 'No image'),
+            // Expanded(
+            //   child: task.photo != null
+            //       ? InkWell(
+            //     onTap: () {
+            //       try {
+            //         _showImageViewer(context, task.photo!, task.id);
+            //       } catch (e) {
+            //         print('Error showing image viewer: $e');
+            //       }
+            //     },
+            //     child: Container(
+            //       decoration: const BoxDecoration(
+            //           borderRadius: BorderRadius.all(Radius.circular(8)),
+            //           color: Color(0xffDBF3FF)
+            //       ),
+            //       width: 151,
+            //       height: 41,
+            //       child: Row(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+            //           const SizedBox(width: 5),
+            //           Text(
+            //             'View Image',
+            //             style: GoogleFonts.poppins(
+            //               color: const Color(0xff2C3F9D),
+            //               fontWeight: FontWeight.w500,
+            //               fontSize: 14,
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //     ),
+            //   )
+            //       : _buildDetailItem('Image', 'No image'),
+            // ),
+            // const Expanded(child: SizedBox()),
+            Expanded(child:
+    task.creditCustomer.toLowerCase()=="yes"?
+            _buildDetailItem('Credit Limit', _getSafeString(task.creditLimit)):
+    Expanded(child: SizedBox()),
             ),
-            const Expanded(child: SizedBox()),
-            const Expanded(child:  SizedBox()),
+            task.creditCustomer.toLowerCase()=="yes"?
+            Expanded(child: _buildDetailItem('Payment Term', _getSafeString(task.paymentTerm))):
+            Expanded(child: SizedBox()),
+            task.creditCustomer.toLowerCase()=="yes"?
+            Expanded(child: _buildDetailItem('Payment Mode', _getSafeString(task.paymentMode))):
+            Expanded(child: SizedBox()),
+
+            // const Expanded(child:  SizedBox()),
           ],
         ),
       ],
@@ -2549,7 +2527,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
@@ -2604,7 +2582,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
@@ -2715,7 +2693,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
@@ -2769,7 +2747,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
             Expanded(child: _buildDetailItem('WhatsApp Number', task.customerWhatsapp)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('Required Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
@@ -2896,7 +2874,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
             // Expanded(child: _buildDetailItem('Location', task.location)),
@@ -3368,6 +3346,8 @@ Future<void> handleSearch(
         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
         carePro.getGreetingMessage();
         carePro.getAllProducts(region,customerPrice);
+        carePro.getCoupenProducts(region);
+
         activityLogPro.applyInitalActivityLogs("");
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
@@ -3385,6 +3365,7 @@ Future<void> handleSearch(
             customer: activityLogPro.selectedCustomerID,
             region: activityLogPro.selectedCustomerRegion,
             customers: customers,
+            from: "Customer Care",
           ),
           context,
         );

@@ -23,6 +23,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
@@ -80,8 +81,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           onCategorySelected: (selectedCategory) async {
                             try{
         
-                              final serviceController =
-                              Provider.of<Servicerequestcontrollers>(context, listen: false);
+                              final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
                               final salesManProvider =
                               Provider.of<SalesManProvider>(context, listen: false);
                               final salesExecutiveProvider =
@@ -304,6 +304,44 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     }
                                   });
                                   break;
+                                  case "ENQUIRY":
+                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
+                                  provider.clearAddEnquiryControllers();
+                                  provider.fetchSuppliers();
+                                  provider.fetchPetBottlesAndAccessories(region);
+                                  provider.fetchLocation(provider.homeSelectedRoute,region);
+                                  provider.updateIndex('Residence Customer');
+                                  provider.setSelectedCategory('Residence Customer');
+                                  provider.fetchWaterPriceByRegion();
+                                  // await provider.fetchLocation(provider.selectedRoute,region);
+                                  // await provider.fetchSuppliers();
+                                  final prefs = await SharedPreferences.getInstance();
+                                  String jobRole= prefs.getString('job_role') ?? '';
+                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
+                                    if (customerDetailsModel != null) {
+                                      provider.setCustomerWaterPrice(customerDetailsModel.customerPrice);
+                                      provider.initializeControllers(customerDetailsModel);
+
+                                      callNext(
+                                        EnquiryButtonTabScreen(
+                                              userId: addedById,
+                                              userName: addedbyName,
+                                              userPhone: addedbyPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true, customerId: customerDetailsModel.customerId,
+                                            ),
+                                            context,
+                                          );
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer details not found'))
+                                      );
+                                    }
+                                  });
+                                  break;
                                 case "SHIFT_LOCATION":
                                   var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                   if (customerDetailsModel != null) {
@@ -393,6 +431,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
 
                                     print("passeddoc............."+myTicketModelSm.docId);
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
@@ -426,6 +468,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
 
                                     print("passeddoc............."+myTicketModelSm.docId);
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
@@ -460,7 +506,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     );
                                     print("passeddoc............."+myTicketModelSm.docId);
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-
+                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
+                                    if (focValue > 0) {
+                                      salesmanPro.cancelledFocBottles = focValue;
+                                    }
+                                    print("foc value in pending task...........${salesmanPro.cancelledFocBottles}");
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
                                     salesmanPro.clearInHandControllers();

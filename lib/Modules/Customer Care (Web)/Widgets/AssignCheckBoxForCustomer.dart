@@ -283,17 +283,10 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
 
     //  Only show Route if complaint is Other or Replacement
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route') {
-
       if (provider.chosenComplaint == null ||
           !(provider.chosenComplaint == 'Other' || provider.chosenComplaint == 'Replacement')) {
         return SizedBox.shrink();
       }
-      // Instead of await, call this without waiting
-      provider.fetchRoutesData(context);
-      // Show route selection alert
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        showRouteSelectionAlert(context, provider);
-      });
     }
 
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
@@ -317,6 +310,19 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                   provider.notifyListeners();
 
                   provider.selectRaiseTicketSingleRole(index);
+
+                  // 🔵 Show route selection alert only when Route checkbox is checked
+                  if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route' && 
+                      newValue == true &&
+                      (provider.chosenComplaint == 'Other' || provider.chosenComplaint == 'Replacement')) {
+                    await provider.fetchRoutesData(context);
+                    // Show route selection alert only once when checkbox is checked
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (context.mounted) {
+                        showRouteSelectionAlert(context, provider);
+                      }
+                    });
+                  }
 
                   if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Manager') {
                     await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId);

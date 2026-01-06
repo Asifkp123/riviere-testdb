@@ -87,7 +87,7 @@ class StatsGrid extends StatelessWidget {
                                child: Column(
                                  children: [
                                    Text_Widget(
-                                     text: 'Total Executives',
+                                     text: 'Total Executivess',
                                      fontSize: 14,
                                      fontweight: wt500,
                                      color: black0000,
@@ -218,7 +218,7 @@ class StatsGrid extends StatelessWidget {
                         },
                         child: TotalAmountCardForHeadCashier(
                             title: "Total Sales Amount",
-                            amount: amountFormat(provider.totalSalesAmount),
+                            amount: amountFormat(provider.totalSalesAmount+provider.saleByCouponAmount),
                             amountColor: blue3F9D),
                       ),
                       InkWell(

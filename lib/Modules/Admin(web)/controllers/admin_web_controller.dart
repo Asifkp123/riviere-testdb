@@ -689,6 +689,12 @@ class AdminWebProvider with ChangeNotifier {
           int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
           currentSupplierController.text.trim(),
           int.tryParse(currentAmountController.text.trim()) ?? 0,
+          filteradminEnquiriesList[index].creditCustomer,
+          filteradminEnquiriesList[index].paymentMode,
+          filteradminEnquiriesList[index].paymentTerm,
+          filteradminEnquiriesList[index].creditLimit,
+
+
         );
         notifyListeners();
       }
@@ -713,6 +719,7 @@ class AdminWebProvider with ChangeNotifier {
     DateTime? currentStartDate;
     DateTime? currentEndDate;
   bool isFetchingEnquiries = false;
+  String setRegionId = '';
 
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
       String regionId,
@@ -865,6 +872,11 @@ class AdminWebProvider with ChangeNotifier {
           _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
           map['CURRENT_SUPPLIER'] ?? "",
           _parseInt(map["CURRENT_PRICE"]),
+          _parseString(map["CREDIT_CUSTOMER"]),
+          _parseString(map["PAYMENT_MODE"]),
+          _parseString(map["PAYMENT_TERM"]),
+          _parseString(map["CREDIT_LIMIT"]),
+
         ));
       }
 
@@ -1377,6 +1389,10 @@ class AdminWebProvider with ChangeNotifier {
           currentWeeklyConsumption,
           map['CURRENT_SUPPLIER'] ?? "",
           currentPrice,
+          map['CREDIT_CUSTOMER'] ?? "",
+          map['PAYMENT_MODE'] ?? "",
+          map['PAYMENT_TERM'] ?? "",
+          map['CREDIT_LIMIT'] ?? "",
         ));
       }
 
@@ -1993,6 +2009,26 @@ class AdminWebProvider with ChangeNotifier {
         print("vlaue inddddddddd");
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
+          // Safe conversion for latitude and longitude
+          double latitude = 0.0;
+          double longitude = 0.0;
+          
+          if (data["LATITUDE"] != null) {
+            if (data["LATITUDE"] is num) {
+              latitude = (data["LATITUDE"] as num).toDouble();
+            } else if (data["LATITUDE"] is String) {
+              latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
+            }
+          }
+          
+          if (data["LONGITUDE"] != null) {
+            if (data["LONGITUDE"] is num) {
+              longitude = (data["LONGITUDE"] as num).toDouble();
+            } else if (data["LONGITUDE"] is String) {
+              longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
+            }
+          }
+          
           return BuildingModel(
             data["BUILDING_ID"] ?? "",
             data["BUILDING_NAME"] ?? "",
@@ -2002,8 +2038,8 @@ class AdminWebProvider with ChangeNotifier {
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
-            data["LATITUDE"].toDouble() ?? 0,
-            data["LONGITUDE"].toDouble() ?? 0,
+            latitude,
+            longitude,
             data["SECTION"] ?? "",
           );
         }).toList();
@@ -3054,6 +3090,7 @@ class AdminProviderTwo with ChangeNotifier {
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -3064,6 +3101,8 @@ class AdminProviderTwo with ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
+
+
             {},
           );
 

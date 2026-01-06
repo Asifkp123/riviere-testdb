@@ -3,7 +3,8 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 
 class AuthProviderForCustomerCareManager with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -241,10 +242,78 @@ class AuthProviderForCustomerCareManager with ChangeNotifier {
     }
   }
 
+  ///Customer Care Manager username/password login methods-----
+  TextEditingController usernameController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  bool isPasswordVisible = false;
+
+  togglePasswordVisible(){
+    isPasswordVisible = !isPasswordVisible;
+    notifyListeners();
+  }
+
+  Future<Map<String, String>> loginCustomerCareManager(String name, String password) async {
+    try {
+      print(name);
+
+      CollectionReference users = db.collection('STAFF_DETAILS');
+      QuerySnapshot querySnapshot = await users
+          .where('STAFF_NAME', isEqualTo: name)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care Manager")
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print("Customer Care Manager not found");
+        return {"status": "User Name not found!", "designation": ""};
+      }
+
+      var userDoc = querySnapshot.docs.first;
+      String storedPassword = userDoc['STAFF_PASSWORD'];
+
+      if (password == storedPassword) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('user_name', name);
+        prefs.setString('password', storedPassword);
+        prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"]);
+        prefs.setString('Designation_id', userDoc["STAFF_JOB_ROLE_ID"]);
+        prefs.setString('phone', userDoc["STAFF_PHONE_NUMBER"]);
+        prefs.setString('id', userDoc["STAFF_ID"]);
+
+        if (userDoc["STAFF_JOB_ROLE"] == "Customer Care Manager") {
+          prefs.setString('ID', userDoc.id);
+          prefs.setString('Name', userDoc["STAFF_NAME"]);
+          prefs.setString('Phone', userDoc["STAFF_PHONE_NUMBER"]);
+        }
+        print({"status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]});
+
+        return {
+          "status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]
+        };
+
+      } else {
+        return {"status": "Incorrect password!", "designation": ""};
+      }
+    } catch (e) {
+      return {"status": "Error: ${e.toString()}", "designation": ""};
+    }
+  }
+
+  Future<String> customerCareManagerAuthorization(String name, String password) async {
+    Map<String, String> result = await loginCustomerCareManager(name, password);
+    if(result["status"] == "Login successful!"){
+      return "Login Success";
+    } else {
+      return "Login Failed";
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
     otpController.dispose();
+    usernameController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 }

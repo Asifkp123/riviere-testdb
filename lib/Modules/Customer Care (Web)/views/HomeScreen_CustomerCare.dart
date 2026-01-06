@@ -534,6 +534,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         carePro.fetchActivityRegions();
+                                        carePro.getAllProducts("","");
                                         carePro.fetchAllActivitiesPhoneOrderCount();
 
                                         carePro.selectCategoryListing();
@@ -1312,6 +1313,8 @@ Future<void> handleSearch(
         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
         carePro.getGreetingMessage();
         carePro.getAllProducts(region,customerPrice);
+        // carePro.getCoupenProducts(region);
+
         activityLogPro.applyInitalActivityLogs("");
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
@@ -1329,6 +1332,8 @@ Future<void> handleSearch(
             customer: activityLogPro.selectedCustomerID,
             region: activityLogPro.selectedCustomerRegion,
             customers: customers,
+            from: "Customer Care",
+
           ),
           context,
         );

@@ -35,11 +35,13 @@ Widget dynamicContainerSubApp({
             imagePath,
             scale: scale,
           ),
-          SizedBox(height: 8), // Add some spacing between image and text
+          // SizedBox(height: 8), // Add some spacing between image and text
+          SizedBox(height: 3), // Add some spacing between image and text
           Text(
             text,
             style: GoogleFonts.balooChettan2(
-              fontSize: width/10.96,
+              fontSize: width/13.96,
+              // fontSize: width/10.96,
               color: Color(0xFF3F9DFF),
               fontWeight: FontWeight.w900,
             ),

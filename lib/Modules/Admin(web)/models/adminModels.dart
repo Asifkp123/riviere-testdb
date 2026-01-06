@@ -252,6 +252,7 @@ class ProductCategoriesClass {
 // product get Class
 class ProductClass {
   final String productId;
+  final String docId;
   final String productName;
   final String productCategoryName;
   final String productCategoryId;
@@ -262,8 +263,10 @@ class ProductClass {
   final DateTime addedTime;
   final Map<String, RegionPrice> regionalPrices;
 
+
   ProductClass(
       this.productId,
+      this.docId,
       this.productName,
       this.productCategoryName,
       this.productCategoryId,
@@ -273,6 +276,7 @@ class ProductClass {
       this.productAddedByName,
       this.addedTime,
       this.regionalPrices,
+
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
@@ -292,6 +296,7 @@ class ProductClass {
 
     return ProductClass(
       data["PRODUCT_ID"] ?? "",
+      data["DOC_ID"] ?? "",
       data["PRODUCT_NAME"] ?? "",
       data["PRODUCT_CATEGORY_NAME"] ?? "",
       data["PRODUCT_CATEGORY_ID"] ?? "",
@@ -303,6 +308,7 @@ class ProductClass {
           ? (data["ADDED_TIME"] as Timestamp).toDate()
           : DateTime.now(),
       regionalPrices,
+
     );
   }
 
@@ -827,6 +833,8 @@ class CustomerReportModel {
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
+  final Map<String, dynamic>? products;
+  final Map<String, dynamic>? couponData;
 
 
   CustomerReportModel(
@@ -873,6 +881,8 @@ class CustomerReportModel {
       this.depositCount,
       this.facilityCount,
       this.hotAndCoolDispenserCount,
+      this.products,
+      this.couponData,
       {this.serialNo});
 
 
@@ -925,6 +935,12 @@ class CustomerReportModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
+        map["PRODUCTS"] != null && map["PRODUCTS"] is Map
+            ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
+            : null,
+        map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
+            ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
+            : null,
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -932,7 +948,8 @@ class CustomerReportModel {
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0,
+          null, null
       );
     }
   }

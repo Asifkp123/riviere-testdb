@@ -32,8 +32,6 @@ class ActivityLogs_Widget extends StatelessWidget {
     return Consumer<ActivityLogsProvider>(
       builder: (context, value, child) {
         // Debugging
-        print("Logs length: ${value.ThreeitemfilteractivityLogsList.length}");
-        print("Call types: ${value.ThreeitemfilteractivityLogsList.map((e) => e.callType).toList()}");
 
         // if (value.isLoading) {
         //   return const Center(child: CircularProgressIndicator());
@@ -104,9 +102,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       itemCount: value.ThreeitemfilteractivityLogsList.length,
                       itemBuilder: (context, index) {
                         final log = value.ThreeitemfilteractivityLogsList[index];
-                        print(log.callType+"calltype manager");
-                        print(log.calledStatus+"calltype manager");
-                        print(log.id+" log id");
+
                         switch (log.callType) {
                           case "PHONEORDER":
                             return _buildPhoneOrderCard(context, log, index, height, width);
@@ -144,6 +140,12 @@ class ActivityLogs_Widget extends StatelessWidget {
 
   Widget _buildPhoneOrderCard(BuildContext context, ActivityModel log, int index, double height, double width) {
       print("Phone Order Log: ${log.id}, Status: ${log.phoneOrderDeliveryStatus} payment Status: ${log.phoneOrderTransactionStatus}");
+      print("🟡 Phone Order - productModel.length: ${log.productModel.length}");
+      print("🟡 Phone Order - productModel items:");
+      for (var i = 0; i < log.productModel.length; i++) {
+        var p = log.productModel[i];
+        print("  [$i] ${p.productName} | Qty: ${p.quantity} | Price: ${p.productPrice} | Category: ${p.productCategory}");
+      }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -503,8 +505,13 @@ class ActivityLogs_Widget extends StatelessWidget {
       ),
     );
   }
-  Widget _buildReturnProductCard(BuildContext context, ActivityModel log, int index, double height, double width) {
-      print("ReturnProduct Log: ${log.id}, Status: ${log.returnStatus} ");
+  Widget _buildReturnProductCard(
+      BuildContext context,
+      ActivityModel log,
+      int index,
+      double height,
+      double width,
+      ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -525,6 +532,7 @@ class ActivityLogs_Widget extends StatelessWidget {
         ),
         child: Column(
           children: [
+            /// 🔹 Title + Status
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -538,87 +546,120 @@ class ActivityLogs_Widget extends StatelessWidget {
                   height: height / 35,
                   width: width / 15,
                   decoration: BoxDecoration(
-                    color: log.returnStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
-                    log.returnStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
-                    log.returnStatus.trim().toLowerCase() == "cancelled" ? Color(0XFFFFCBC8):
-                    log.returnStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
-                    log.returnStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
-                    Color(0xffC3ECFF),
+                    color: log.returnStatus.trim().toLowerCase() == "completed"
+                        ? const Color(0XFFB4FFC7)
+                        : log.returnStatus.trim().toLowerCase() == "pending"
+                        ? const Color(0XFFFFC471)
+                        : log.returnStatus.trim().toLowerCase() == "cancelled"
+                        ? const Color(0XFFFFCBC8)
+                        : log.returnStatus.trim().toLowerCase() ==
+                        "delivered"
+                        ? const Color(0XFFB4FFC7)
+                        : log.returnStatus.trim().toLowerCase() ==
+                        "rescheduled"
+                        ? const Color(0xffFFAFDDF3)
+                        : const Color(0xffC3ECFF),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Center(
                     child: Text_Widget(
-                      text:  log.returnStatus,
+                      text: log.returnStatus,
                       fontSize: font10,
-                      color: Colors.black,
                       fontweight: wt600,
+                      color: Colors.black,
                     ),
                   ),
                 ),
               ],
             ),
+
             sizedBoxHT5,
+
+            /// 🔹 Product Return Details
             if (log.productReturnData != null) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  /// LEFT: Products
                   Expanded(
                     child: ListView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
-                        // Display 5 Gallon Bottle if return count exists
-                        if ((log.productReturnData?['fiveGallonBottle']?['return'] ?? 0) > 0)
+                        /// 5 Gallon Bottle
+                        if ((log.productReturnData?['fiveGallonBottle']
+                        ?['return'] ??
+                            0) >
+                            0)
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: '5 Gallon Bottle',
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              Text_Widget(
-                                text: '${log.productReturnData?['fiveGallonBottle']?['return']}',
-                                fontSize: font12,
-                                fontweight: wt500,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-
-                        // Display each returned product in "products" map
-                        ...((log.productReturnData?['products'] as Map<String, dynamic>?) ?? {}).entries.map((entry) {
-                          final productName = entry.key;
-                          final returnCount = entry.value['return'] ?? 0;
-
-                          // Only show products with return count > 0
-                          if (returnCount > 0) {
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: productName,
+                              Expanded(
+                                flex: 3,
+                                child: Text_Widget(
+                                  text: '5 Gallon Bottle',
                                   fontSize: font12,
                                   fontweight: wt400,
                                   color: black1111,
                                 ),
-                                Text_Widget(
-                                  text: '$returnCount',
-                                  fontSize: font12,
-                                  fontweight: wt500,
-                                  color: black1111,
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Center(
+                                  child: Text_Widget(
+                                    text:
+                                    '${log.productReturnData?['fiveGallonBottle']?['return']}',
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                        /// Other Products
+                        ...((log.productReturnData?['products']
+                        as Map<String, dynamic>?) ??
+                            {})
+                            .entries
+                            .map((entry) {
+                          final productName = entry.key;
+                          final returnCount = entry.value['return'] ?? 0;
+
+                          if (returnCount > 0) {
+                            return Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: Text_Widget(
+                                    text: productName,
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 1,
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: '$returnCount',
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ),
                                 ),
                               ],
                             );
                           } else {
-                            return const SizedBox.shrink(); // skip empty returns
+                            return const SizedBox.shrink();
                           }
                         }).toList(),
                       ],
                     ),
                   ),
+
+                  /// RIGHT: Return Date
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -632,10 +673,15 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           sizedBoxWT10,
                           Text_Widget(
-                            text: (log.productReturnData?['returnDate'] != null && log.productReturnData!['returnDate'].toString().isNotEmpty)
-                                ? DateFormat('dd-MM-yyyy').format(DateTime.parse(log.productReturnData?['returnDate']))
+                            text: (log.productReturnData?['returnDate'] != null &&
+                                log.productReturnData!['returnDate']
+                                    .toString()
+                                    .isNotEmpty)
+                                ? DateFormat('dd-MM-yyyy').format(
+                              DateTime.parse(
+                                  log.productReturnData?['returnDate']),
+                            )
                                 : "-",
-                            // log.productReturnData?['returnDate']?.toString() ?? '-',
                             fontSize: font12,
                             fontweight: wt500,
                             color: black1111,
@@ -649,24 +695,27 @@ class ActivityLogs_Widget extends StatelessWidget {
             ],
 
             sizedBoxHT5,
+
+            /// 🔹 Created Date
             Row(
               children: [
                 Text_Widget(
-                  text: outputDateTimeFormat.format(log.createdDateTime),
+                  text:
+                  outputDateTimeFormat.format(log.createdDateTime),
                   fontSize: font10,
                   fontweight: wt400,
                   color: grey5454,
                 ),
               ],
             ),
+
             sizedBoxHT5,
-
-
           ],
         ),
       ),
     );
   }
+
 
   Widget _buildVacationCard(BuildContext context, ActivityModel log, String title, double height, double width, int index,) {
 

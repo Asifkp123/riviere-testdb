@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Customers_on_vacation.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/ExistingCustomerManager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Other_calls.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Pending%20tasks/pending_task_homeScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pending_task_new_structure_for_customer_care_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/location_shifted_screen.dart';
@@ -12,7 +15,17 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/newCustomer
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/split_account_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/tickets_raised_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/categoryContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../../../Customer Care (Web)/utils/SearchCustomerWidget.dart';
+import '../../../../Customer Care (Web)/views/activityLogs/tickets_dashboard/tickets_dashboard.dart';
+import '../../../../Customer Care (Web)/views/widgets/searchCustomerForCustomerCaremanager.dart';
 
 class Ticketoverview extends StatelessWidget {
   const Ticketoverview({super.key});
@@ -21,96 +34,69 @@ class Ticketoverview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 180.0),
-          child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-              decoration: BoxDecoration(
-                  color: const Color(0xFFEBEBEB),
-                  borderRadius: BorderRadius.circular(26)),
-              child: TextFormField(
-                decoration: InputDecoration(
-                    // contentPadding: EdgeInsets.all(16),
-                    hintStyle: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w400),
-                    hintText: 'Mobile Number or Customer ID',
-                    border: InputBorder.none,
-                    suffixIcon: Container(
-                      width: 103,
-                      decoration: BoxDecoration(
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(25)),
-                      padding: const EdgeInsets.symmetric(horizontal: 17),
-                      child: const Row(
-                        children: [
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: 12.5,
-                            fontweight: FontWeight.w500,
-                            color: whiteFFFF,
-                          ),
-                          Icon(
-                            Icons.search,
-                            size: 18,
-                            color: whiteFFFF,
-                          )
-                        ],
-                      ),
-                    )),
-              )),
-        ),
+        Searchcustomerforcustomercaremanager(),
         const SizedBox(
           height: 40,
         ),
         Row(
           children: [
             Expanded(
-              child: InkWell(
-                onTap: () {
-                  callNext(TicketsRaisedScreen(), context);
+              child: Consumer<CustomerCareManagerDashboardProvider>(
+                builder: (context, dashboardProvider, child) {
+                  return InkWell(
+                    onTap: () {
+                      // callNext(TicketsRaisedScreen(), context);
+                      callNext(const TicketsDashboard(initialCallType: 'Tickets Raised'), context);
+                    },
+                    child: CategoryContainer(
+                      completedVisibility: true,
+                      scale: 4,
+                      iconColor: const Color(0xFFED5802),
+                      cancelledVisibility: false,
+                      deleverdVisibility: false,
+                      pendingVisibility: true,
+                      totalVisibility: true,
+                      cancelledCount: 0,
+                      deliveredCount: dashboardProvider.ticketRaised_CompletedCount,
+                      pendingCount: dashboardProvider.ticketRaised_PendingCount,
+                      categoryTitle: 'Total Raised Tickets',
+                      iconBgColor: const Color.fromARGB(26, 219, 128, 0),
+                      iconImg: 'assets/icons/ticket.png',
+                      totalCount: dashboardProvider.ticketRaised_TotalCount,
+                      completedLabel: 'Resolved',
+                    ),
+                  );
                 },
-                child: const CategoryContainer(
-                  completedVisibility: false,
-                  scale: 4,
-                  iconColor: Color(0xFFED5802),
-                  cancelledVisibility: false,
-                  deleverdVisibility: true,
-                  pendingVisibility: true,
-                  totalVisibility: true,
-                  cancelledCount: 0,
-                  deliveredCount: 600,
-                  pendingCount: 200,
-                  categoryTitle: 'Total Raised Tickets',
-                  iconBgColor: Color.fromARGB(26, 219, 128, 0),
-                  iconImg: 'assets/icons/ticket.png',
-                  totalCount: 800,
-                ),
               ),
             ),
             const SizedBox(
               width: 35,
             ),
             Expanded(
-              child: InkWell(
-                onTap: () {
-                  callNext(AgentOverviewScreenTwo(), context);
+              child: Consumer<CustomerCareManagerDashboardProvider>(
+                builder: (context, dashboardProvider, child) {
+                  return InkWell(
+                    onTap: () {
+                      callNext(AgentOverviewScreenTwo(), context);
+                    },
+                    child: CategoryContainer(
+                      completedVisibility: true,
+                      scale: 1.2,
+                      iconColor: blue8ED0,
+                      cancelledVisibility: false,
+                      deleverdVisibility: false,
+                      pendingVisibility: true,
+                      totalVisibility: true,
+                      cancelledCount: 0,
+                      deliveredCount: dashboardProvider.agents_CompletedCount,
+                      pendingCount: dashboardProvider.agents_PendingCount,
+                      categoryTitle: 'Agents',
+                      iconBgColor: const Color.fromARGB(31, 0, 142, 208),
+                      iconImg: 'assets/icons/customers_Icon.png',
+                      totalCount: dashboardProvider.agents_TotalCount,
+                    ),
+                  );
                 },
-                child: const CategoryContainer(
-                  completedVisibility: true,
-                  scale: 1.2,
-                  iconColor: blue8ED0,
-                  cancelledVisibility: false,
-                  deleverdVisibility: false,
-                  pendingVisibility: true,
-                  totalVisibility: true,
-                  cancelledCount: 100,
-                  deliveredCount: 5,
-                  pendingCount: 2,
-                  categoryTitle: 'Agents',
-                  iconBgColor: Color.fromARGB(31, 0, 142, 208),
-                  iconImg: 'assets/icons/customers_Icon.png',
-                  totalCount: 50,
-                ),
               ),
             ),
           ],
@@ -148,157 +134,205 @@ class Ticketoverview extends StatelessWidget {
               // Spacing between columns
               // childAspectRatio: 3 / 2, // Aspect ratio for the grid items
               children: [
-                InkWell(
-                  onTap: () => callNext(
-                      const PhoneOrdersForCustomerCareManager(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 0.8,
-                    iconColor: blue66FF,
-                    cancelledVisibility: true,
-                    deleverdVisibility: true,
-                    pendingVisibility: true,
-                    totalVisibility: true,
-                    cancelledCount: 2,
-                    deliveredCount: 60,
-                    pendingCount: 22,
-                    categoryTitle: 'Phone Orders',
-                    iconBgColor: Color.fromARGB(20, 0, 102, 255),
-                    iconImg: 'assets/icons/order.png',
-                    totalCount: 600,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(
+                          const TicketsDashboard(initialCallType: 'Phoneorder'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        scale: 0.8,
+                        iconColor: blue66FF,
+                        cancelledVisibility: true,
+                        deleverdVisibility: true,
+                        pendingVisibility: true,
+                        totalVisibility: true,
+                        cancelledCount: dashboardProvider.phoneOrders_CancelledCount,
+                        deliveredCount: dashboardProvider.phoneOrders_DeliveredCount,
+                        pendingCount: dashboardProvider.phoneOrders_PendingCount,
+                        categoryTitle: 'Phone Orders',
+                        iconBgColor: const Color.fromARGB(20, 0, 102, 255),
+                        iconImg: 'assets/icons/order.png',
+                        totalCount: dashboardProvider.phoneOrders_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(LocationShiftedScreen(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: true,
-                    scale: 1,
-                    iconColor: Color(0xFF00C6E1),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: true,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 2,
-                    pendingCount: 8,
-                    categoryTitle: 'Location Shifted Customers',
-                    iconBgColor: Color.fromARGB(28, 0, 199, 225),
-                    iconImg: 'assets/icons/shiftCustomer_Icon.png',
-                    totalCount: 10,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Location shifted'), context),
+                      child: CategoryContainer(
+                        completedVisibility: true,
+                        scale: 1,
+                        iconColor: const Color(0xFF00C6E1),
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: true,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: dashboardProvider.locationShifted_CompletedCount,
+                        pendingCount: dashboardProvider.locationShifted_PendingCount,
+                        categoryTitle: 'Location Shifted Customers',
+                        iconBgColor: const Color.fromARGB(28, 0, 199, 225),
+                        iconImg: 'assets/icons/shiftCustomer_Icon.png',
+                        totalCount: dashboardProvider.locationShifted_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(const PendingTaskHomeScreen(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 1,
-                    iconColor: Color(0xFFF49E01),
-                    cancelledVisibility: false,
-                    deleverdVisibility: true,
-                    pendingVisibility: true,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 80,
-                    pendingCount: 22,
-                    categoryTitle: 'Pending Task',
-                    iconBgColor: Color.fromARGB(51, 219, 211, 0),
-                    iconImg: 'assets/icons/pendingTask.png',
-                    totalCount: 102,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return Consumer4<CustomerCareWebMainProvider,MainProvider,PendingTasksProvider,PendingTaskProviderNew>(
+                      builder: (context1,carePro,mainPro,pendingTaskPro,pendingTaskProNew,child) {
+                        return InkWell(
+                          // onTap: () => callNext(const PendingTaskNewStructureForCustomerCareManager(), context),
+                          onTap: () async {
+
+                            pendingTaskPro.isPendingTskFilterActive = false;
+                            carePro.fetchAgentsData("",context);
+
+                            await pendingTaskPro.getPendingTasksHeaderCount();
+                            await pendingTaskPro.fetchAllStatusCounts(); // Fetch all status counts for dashboard
+
+                            // Trigger initial data fetch
+                            await pendingTaskProNew.selectCategory('All', context);
+
+                            // Navigate to dashboard
+                            callNext(const PendingTaskNewStructureForCustomerCareManager(), context);
+
+
+                          },
+                          child: CategoryContainer(
+                            completedVisibility: false,
+                            scale: 1,
+                            iconColor: const Color(0xFFF49E01),
+                            cancelledVisibility: false,
+                            deleverdVisibility: true,
+                            pendingVisibility: true,
+                            totalVisibility: true,
+                            cancelledCount: 0,
+                            deliveredCount: dashboardProvider.pendingTask_CompletedCount,
+                            pendingCount: dashboardProvider.pendingTask_PendingCount,
+                            categoryTitle: 'Pending Task',
+                            iconBgColor: const Color.fromARGB(51, 219, 211, 0),
+                            iconImg: 'assets/icons/pendingTask.png',
+                            totalCount: dashboardProvider.pendingTask_TotalCount,
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(const NewCustomers(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    iconColor: blue3F9D,
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'New Customers',
-                    iconBgColor: Color.fromARGB(22, 44, 63, 157),
-                    iconImg: 'assets/icons/group_add.png',
-                    totalCount: 50,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'New customers'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        iconColor: blue3F9D,
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'New Customers',
+                        iconBgColor: const Color.fromARGB(22, 44, 63, 157),
+                        iconImg: 'assets/icons/group_add.png',
+                        totalCount: dashboardProvider.newCustomers_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(const OtherCalls(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    iconColor: black0000,
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Other Call',
-                    iconBgColor: Color.fromARGB(20, 112, 112, 112),
-                    iconImg: 'assets/icons/more.png',
-                    totalCount: 50,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Other call'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        iconColor: black0000,
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'Other Call',
+                        iconBgColor: const Color.fromARGB(20, 112, 112, 112),
+                        iconImg: 'assets/icons/more.png',
+                        totalCount: dashboardProvider.otherCall_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(const CustomersOnVacation(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 1,
-                    iconColor: Color(0xFFDBD300),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Customer on Vacation',
-                    iconBgColor: Color.fromARGB(40, 219, 212, 0),
-                    iconImg: 'assets/icons/markVacation_Img.png',
-                    totalCount: 20,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () => callNext(const TicketsDashboard(initialCallType: 'Customer on vacation'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        scale: 1,
+                        iconColor: const Color(0xFFDBD300),
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'Customer on Vacation',
+                        iconBgColor: const Color.fromARGB(40, 219, 212, 0),
+                        iconImg: 'assets/icons/markVacation_Img.png',
+                        totalCount: dashboardProvider.vacation_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () =>
-                      callNext( ExistingCustomerManager(cusID: "",region: "", routeId: '',), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    iconColor: Color(0xFFB11F9F),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Existing Customer',
-                    iconBgColor: Color(0xFFF8E9F6),
-                    iconImg: 'assets/icons/person.png',
-                    totalCount: 4,
-                  ),
+                Consumer<CustomerCareManagerDashboardProvider>(
+                  builder: (context, dashboardProvider, child) {
+                    return InkWell(
+                      onTap: () =>
+                          callNext(const TicketsDashboard(initialCallType: 'Existing customer'), context),
+                      child: CategoryContainer(
+                        completedVisibility: false,
+                        iconColor: const Color(0xFFB11F9F),
+                        cancelledVisibility: false,
+                        deleverdVisibility: false,
+                        pendingVisibility: false,
+                        totalVisibility: true,
+                        cancelledCount: 0,
+                        deliveredCount: 0,
+                        pendingCount: 0,
+                        categoryTitle: 'Existing Customer',
+                        iconBgColor: const Color(0xFFF8E9F6),
+                        iconImg: 'assets/icons/person.png',
+                        totalCount: dashboardProvider.existingCustomer_TotalCount,
+                      ),
+                    );
+                  },
                 ),
-                InkWell(
-                  onTap: () => callNext(SplitAccountScreen(), context),
-                  child: const CategoryContainer(
-                    completedVisibility: false,
-                    scale: 1,
-                    iconColor: Color(0xFF200DED),
-                    cancelledVisibility: false,
-                    deleverdVisibility: false,
-                    pendingVisibility: false,
-                    totalVisibility: true,
-                    cancelledCount: 100,
-                    deliveredCount: 100,
-                    pendingCount: 100,
-                    categoryTitle: 'Split Account',
-                    iconBgColor: Color(0xFFEEECFE),
-                    iconImg: 'assets/icons/doubleArrow.png',
-                    totalCount: 2,
-                  ),
-                ),
+                // InkWell(
+                //   onTap: () => callNext(SplitAccountScreen(), context),
+                //   child: const CategoryContainer(
+                //     completedVisibility: false,
+                //     scale: 1,
+                //     iconColor: Color(0xFF200DED),
+                //     cancelledVisibility: false,
+                //     deleverdVisibility: false,
+                //     pendingVisibility: false,
+                //     totalVisibility: true,
+                //     cancelledCount: 100,
+                //     deliveredCount: 100,
+                //     pendingCount: 100,
+                //     categoryTitle: 'Split Account',
+                //     iconBgColor: Color(0xFFEEECFE),
+                //     iconImg: 'assets/icons/doubleArrow.png',
+                //     totalCount: 2,
+                //   ),
+                // ),
               ],
             );
           },

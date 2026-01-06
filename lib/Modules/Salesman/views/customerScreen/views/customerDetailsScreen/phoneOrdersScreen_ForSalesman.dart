@@ -283,6 +283,7 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text_Widget(
                           text: '${productItem.productName}(${productItem.quantity})',
+
                           fontSize: font12h,
                           fontweight: wt400,
                           color: Colors.black,
@@ -308,6 +309,7 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 5),
                       child: Text_Widget(
                         text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+
                         fontSize: font12h,
                         fontweight: wt400,
                         color: Colors.black,

@@ -101,6 +101,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.getGreetingMessage();
           carePro.getAllProducts(region,customerPrice);
+          carePro.getCoupenProducts(region);
           activityLogPro.applyInitalActivityLogs("");
           activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
           activityLogPro.getUserName();
@@ -114,6 +115,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
               customer: activityLogPro.selectedCustomerID,
               region: activityLogPro.selectedCustomerRegion,
               customers: customers,
+              from: "Customer Care",
             ),
             context,
           );

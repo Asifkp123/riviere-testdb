@@ -527,23 +527,15 @@ print("clickedddddd222222");
                                 );
                                 return;
                               }
-print("clickedddddd33333");
 
                               TicketResult result;
-print(requestId);
-print("requestIrequestI");
+
                               if (requestId != null && requestId!.isNotEmpty) {
-                                print(requestId+"dghkdfjgk");
-                                print("CALLING updateServiceRequest with requestId: $requestId and cusID: $cusID");
-                                // Edit flow
+
                                 result = await value34.updateServiceRequest(
                                     context, requestId!, cusID);
-                                print("updateServiceRequest completed with result: ${result.message}");
                               } else {
-                                print("CONDITION FALSE: requestId is null or empty");
-                                print("requestId value: '$requestId'");
-                                print("requestId isNotEmpty: ${requestId?.isNotEmpty}");
-                                print(requestId+"adddddd");
+
                                 // Add flow
                                 result = await value34.submitServiceRequest(context, requestId);
                               }

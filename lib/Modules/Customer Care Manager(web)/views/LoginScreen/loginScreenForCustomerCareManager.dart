@@ -1,238 +1,190 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:pinput/pinput.dart';
 
-class LoginScreenForCustomerCareManager extends StatelessWidget{
+class LoginScreenForCustomerCareManager extends StatelessWidget {
   const LoginScreenForCustomerCareManager({super.key});
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FC),
+      backgroundColor: whiteF4F4,
       body: Center(
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            Expanded(child: Image.asset('assets/rivier_new.png')),
-            _LoginForm(),
+            Image.asset(
+              "assets/riviere.png",
+            ),
+            Consumer<AuthProviderForCustomerCareManager>(
+              builder: (context,log,child) {
+                return Container(
+                  width: width / 2.3,
+                  height: height / 2,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.5),
+                        spreadRadius: 5,
+                        blurRadius: 7,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Padding(
+                          padding: EdgeInsets.only(top: 20),
+                          child: Text_Widget(
+                            text: "Welcome !",
+                            fontSize: font41,
+                            fontweight: wt300,
+                            color: black2129,
+                          )),
+                      Padding(
+                          padding: EdgeInsets.only(bottom: 10),
+                          child: Text_Widget(
+                            text: "Log in with your username and password",
+                            fontSize: font11,
+                            fontweight: wt400,
+                            color: black2129,
+                          )),
+                      sizedBoxHT20,
+                      Container(
+                        width: width / 2.8,
+                        height: height / 13,
+                        decoration: BoxDecoration(
+                          color: greyF4F4,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                          child: TextFormField(
+                            keyboardType: TextInputType.name,
+                            controller: log.usernameController,
+                            decoration: const InputDecoration(
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                ),
+                                labelText: "Username",
+                                labelStyle: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: black454F,
+                                )),
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT20,
+                      Container(
+                        width: width / 2.8,
+                        height: height / 13,
+                        decoration: BoxDecoration(
+                          color: greyF4F4,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                          child: TextFormField(
+                            onFieldSubmitted: (value) async {
+                              Map<String, String> result = await log.loginCustomerCareManager(
+                                log.usernameController.text,
+                                log.passwordController.text,
+                              );
+
+                              if (result["status"] == "Login successful!") {
+                                showGreenSnackbar(context, result["status"]!);
+                                pushAndRemoveUntil(const HomePageForCustomerCareManager(), context);
+                              } else {
+                                print("Login error: ${result}");
+                                showSnackbar(context, result["status"]!);
+                              }
+                            },
+
+                            keyboardType: TextInputType.visiblePassword,
+                            obscureText: !log.isPasswordVisible,
+                            controller: log.passwordController,
+                            decoration: InputDecoration(
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    log.isPasswordVisible
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    log.togglePasswordVisible();
+                                  },
+                                ),
+                                labelText: "Password",
+                                labelStyle: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: black454F,
+                                )),
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT25,
+                      PrimaryButton_Widget(
+                        text: "Log In",
+                        width: width / 2.8,
+                        height: height/18,
+                        onPressed: () async {
+                          Map<String, String> result = await log.loginCustomerCareManager(
+                            log.usernameController.text, 
+                            log.passwordController.text
+                          );
+                          if(result["status"] == "Login successful!"){
+                            showGreenSnackbar(context, result["status"]!);
+                            pushAndRemoveUntil(const HomePageForCustomerCareManager(), context);
+                          }
+                          else{
+                            print("Login error: ${result}");
+                            showSnackbar(context, result["status"]!);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              }
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LoginForm extends StatelessWidget {
-  final TextEditingController _mobileController = TextEditingController();
-  final TextEditingController _otpController = TextEditingController();
-  @override
-  Widget build(BuildContext context) {
-    //_mobileController.text = '';
-    return Consumer<AuthProviderForCustomerCareManager>(
-      builder: (context, authProvider, child) {
-        return Container(
-          height: 550,
-          width: 494,
-          padding: const EdgeInsets.all(50),
-          margin: const EdgeInsets.symmetric(horizontal: 30),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 1),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text_Widget(
-                text: "Welcome !",
-                fontSize: 41,
-                fontweight: FontWeight.w300,
-              ),
-              const SizedBox(height: 5),
-              const Text_Widget(
-                text: "Log in with your mobile number and OTP",
-                fontSize: 11,
-                fontweight: FontWeight.w400,
-              ),
-              const SizedBox(height: 20),
-              Container(
-                decoration: BoxDecoration(
-                    color: Color(0xFFF0F2F5),
-                    borderRadius: BorderRadius.circular(10)),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0, left: 10),
-                      child: _buildLabel("Mobile Number"),
-                    ),
-                    _buildTextField(
-                      onSubmitted: (value) {
-                        authProvider.sendOTP(context);
-                      },
-                      controller: authProvider.mobileController,
-                      hintText: "Enter Your Mobile Number",
-                      maxLength: 13,
-                      keyboardType: TextInputType.phone,
-                      onChanged: (value) {
-                        authProvider.updateMobileNumber(value);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              _buildLabel2("OTP"),
-              if (authProvider.isOtpSent)
-                Text_Widget(
-                  text: "Resend OTP in ${authProvider.formattedTime}",
-                  fontSize: 11,
-                  fontweight: wt400,
-                ),
-              const SizedBox(height: 20),
-              _buildOtpFields(authProvider, context),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: authProvider.canResendOtp
-                    ? () {
-                        authProvider.sendOTP(context);
-                      }
-                    : null,
-                child: Text(
-                  "Resend OTP",
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      fontWeight: wt500,
-                      color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decoration: TextDecoration.underline,
-                      decorationColor:
-                          authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 30),
-              _buildLoginButton(authProvider, context),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildLabel(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text_Widget(
-        text: text,
-        fontSize: 12,
-        fontweight: wt500,
-      ),
-    );
-  }
-
-  Widget _buildLabel2(String text) {
-    return Align(
-      alignment: Alignment.center,
-      child: Text_Widget(
-        text: text,
-        fontSize: 19,
-        fontweight: wt400,
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hintText,
-    required TextInputType keyboardType,
-    required ValueChanged<String> onChanged,
-    required ValueChanged<String> onSubmitted,
-    int? maxLength,
-  }) {
-    return SizedBox(
-      height: 45,
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        maxLength: maxLength,
-        style: const TextStyle(
-            fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black87),
-        decoration: InputDecoration(
-          counterText: "",
-          hintText: hintText,
-          hintStyle: const TextStyle(color: Colors.black45),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none,
-          ),
-        ),
-        onSubmitted: onSubmitted,
-        onChanged: onChanged,
-      ),
-    );
-  }
-
-  Widget _buildOtpFields(
-      AuthProviderForCustomerCareManager authProvider, BuildContext context) {
-    final defaultPinTheme = PinTheme(
-      width: 55,
-      height: 55,
-      textStyle: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F2F5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-    );
-
-    return Pinput(
-      length: 6,
-      defaultPinTheme: defaultPinTheme,
-      focusedPinTheme: defaultPinTheme.copyWith(
-        decoration: defaultPinTheme.decoration?.copyWith(
-          border: Border.all(color: blue8ED0),
-        ),
-      ),
-      controller: authProvider.otpController,
-      onCompleted: (value) {
-        // Handle OTP completion if needed
-        authProvider.updateOTP(value);
-      },
-      onChanged: (value) {
-        authProvider.updateOTP(value);
-      },
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-    );
-  }
-
-  Widget _buildLoginButton(AuthProviderForCustomerCareManager authProvider, BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: () => authProvider.isOtpSent
-            ? authProvider.login(context)
-            : authProvider.sendOTP(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C4BA6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-            style: const TextStyle(fontSize: 18, color: Colors.white)),
       ),
     );
   }

@@ -291,6 +291,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           print(task.id+"asdasdasddddddddddddddd");
                                           // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
                                           carePro.messageSavedBool= false;
+                                          // carePro.getAllProducts(region,customerPrice);
+                                          // carePro.getCoupenProducts(region);
 
                                           await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
                                           salesPro.weeklyAverageConsumption(task.customerId);
@@ -301,6 +303,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               customer:task.customerId,
                                               region: task.customerRegion,
                                               customers:[] ,
+                                              from: "Customer Care",
+
 
                                             ),
                                             context,

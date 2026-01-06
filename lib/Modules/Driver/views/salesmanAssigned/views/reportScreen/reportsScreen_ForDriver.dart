@@ -13,7 +13,7 @@ import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 
 class ReportScreenForDriver extends StatelessWidget {
   String userId;
-   ReportScreenForDriver({super.key,required this.userId});
+    ReportScreenForDriver({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {

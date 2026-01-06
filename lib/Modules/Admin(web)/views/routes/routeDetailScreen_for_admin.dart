@@ -2986,7 +2986,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   children: [
                     _buildRouteNavigation(provider,value),
                     _buildMainContent(context, constraints, provider,
-                        generalValue, width, height),
+                        generalValue, width, height,regionId!),
                   ],
                 ),
               ),
@@ -3048,7 +3048,8 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
       DashboardScreenProviderForBM provider,
       BranchProvider generalValue,
       double width,
-      double height) {
+      double height,
+      String regionId) {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
@@ -3420,7 +3421,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               ),
 
               sizedBoxHT18,
-              _buildGridButtons(provider, constraints,context),
+              _buildGridButtons(provider, constraints,context,regionId),
               sizedBoxHT18,
               Text_Widget(
                 text: 'Sales Executive',  fontSize: 15,fontweight: FontWeight.w600,),
@@ -4503,10 +4504,11 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context,) {
+      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context,String regionId) {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
         context, listen: false);
     AdminWebProvider adwebprovider = Provider.of<AdminWebProvider>(context, listen: false);
+    AdminProvider adprovider = Provider.of<AdminProvider>(context, listen: false);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
@@ -4556,7 +4558,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   // First time call with default pagination (page 0, 10 items per page)
                   // First load
                   await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
-                    regionID,
+                    adminWebpro.setRegionId,
                     bmSalesPro.routeNoSelected,
                     DateTime.now().subtract(Duration(
                         hours: DateTime.now().hour,
@@ -4567,7 +4569,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     pageIndex: 0,
                     isNewQuery: true, // Important: marks this as a new query
                   );
-                  callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,regionName: regionName,), context);
+                  callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionId,regionName: regionName,), context);
 
                 }),
                 _buildGridButton(
@@ -4618,7 +4620,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                 Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
                     builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                       return _buildGridButton(
-                          "${bmSalesPro.totalProductSales} AED",
+                          "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                           "Product Sales Report",
                           "assets/icons/Product Sale.png",
                               () async {

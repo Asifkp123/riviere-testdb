@@ -154,12 +154,10 @@ class orderDetails_customerApp extends StatelessWidget {
             sizedBoxHT15,
 
 
-
-
           ],
         ),
       ),
-      bottomNavigationBar: PaymentDetailsCardWidget(),
+      // bottomNavigationBar: PaymentDetailsCardWidget(),
     );
   }
 }

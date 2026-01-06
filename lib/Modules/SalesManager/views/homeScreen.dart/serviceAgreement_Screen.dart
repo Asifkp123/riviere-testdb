@@ -578,6 +578,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                       children: [
                                         Text_Widget(
                                             text: '${productItem.productName}(${productItem.quantity})',
+
                                             fontSize: font12h,
                                             fontweight: wt400,
                                             color: Colors.black
@@ -608,6 +609,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                     children: [
                                       Text_Widget(
                                           text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+
                                           fontSize: font12h,
                                           fontweight: wt400,
                                           color: Colors.black

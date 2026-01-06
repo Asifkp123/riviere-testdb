@@ -32,12 +32,32 @@ import '../../../../../Salesman/models/CouponListModel.dart';
 import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
-class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
+class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,taskId,customerTaxCategory;
+  bool isFromTask;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
-     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,});
+     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,required this.isFromTask,});
+
+  @override
+  State<SalesDetailsScreen_AddEnquirySE> createState() => _SalesDetailsScreen_AddEnquirySEState();
+}
+
+class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_AddEnquirySE> {
+  @override
+  void initState() {
+    super.initState();
+    // Call async functions after first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.fetchCoupons(widget.regionId);
+      // Only fetch if list is empty to prevent unnecessary calls
+      if (salesmanPro.allCouponsList.isEmpty) {
+        salesmanPro.getAllCoupons();
+      }
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -45,6 +65,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
 
 
     return Scaffold(
@@ -1546,16 +1567,17 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              FutureBuilder(
-                                future: value1.getJobRole(),
-                                builder: (context, snapshot) {
-                                  if (!snapshot.hasData) return SizedBox();
-                                  return Visibility(
-                                    visible: snapshot.data == 'SALESMAN',
-                                    child: buildPaymentCheckbox(context, 'Coupon'),
-                                  );
-                                },
-                              ),
+                              // FutureBuilder(
+                              //   future: value1.getJobRole(),
+                              //   builder: (context, snapshot) {
+                              //     if (!snapshot.hasData) return SizedBox();
+                              //     return Visibility(
+                              //       visible: snapshot.data == 'SALESMAN',
+                              //       child: buildPaymentCheckbox(context, 'Coupon'),
+                              //     );
+                              //   },
+                              // ),
+                              buildPaymentCheckbox(context, 'Coupon'),
                             ],
                           ),
                           if (value1.salesPaymentType.length > 1 || value1.salesPaymentType.contains("Coupon"))
@@ -1670,8 +1692,56 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                /// Existing dynamic text fields
-                                ...value1.salesPaymentType.map((payment) {
+                                /// Coupon count field - show first if Coupon is selected
+                                if (value1.salesPaymentType.contains("Coupon"))
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 10),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14.0),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.1),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: TextFormField(
+                                        controller: value1.salesPaymentControllers["Coupon"],
+                                        decoration: InputDecoration(
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                          hintText: "Enter the number of coupons",
+                                          hintStyle: TextStyle(
+                                            fontSize: font14,
+                                            fontWeight: wt400,
+                                            color: Colors.black54,
+                                          ),
+                                          errorText: value1.errorText3,
+                                          labelStyle: GoogleFonts.poppins(
+                                            textStyle: TextStyle(fontSize: font14, color: black0000),
+                                          ),
+                                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                                          border: const OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                                            borderSide: BorderSide(color: Colors.black12),
+                                          ),
+                                        ),
+                                        onChanged: (value) => value1.checkGrandTotalAmount("Coupon", context),
+                                        keyboardType: TextInputType.number,
+                                        validator: (String? value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter Amount';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                /// Other payment type fields (Cash, Card) - show after Coupon
+                                ...value1.salesPaymentType.where((payment) => payment != "Coupon").map((payment) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 10),
                                     child: DecoratedBox(
@@ -1691,9 +1761,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         controller: value1.salesPaymentControllers[payment],
                                         decoration: InputDecoration(
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                          hintText: payment == "Coupon"
-                                              ? "Enter the number of coupons"
-                                              : "Enter $payment Amount",
+                                          hintText: "Enter $payment Amount",
                                           hintStyle: TextStyle(
                                             fontSize: font14,
                                             fontWeight: wt400,
@@ -1703,7 +1771,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ? value1.errorText1
                                               : payment == "Card"
                                               ? value1.errorText2
-                                              : value1.errorText3,
+                                              : null,
                                           labelStyle: GoogleFonts.poppins(
                                             textStyle: TextStyle(fontSize: font14, color: black0000),
                                           ),
@@ -1799,6 +1867,29 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                                            Consumer<SalesExecutiveProvider>(
+                              builder: (context200,salesExePro,child) {
+                                return Visibility(
+                                  visible: (int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                            ),
                             if (provider.depositQuantity != 0)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1814,36 +1905,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            Consumer<SalesExecutiveProvider>(
-                              builder: (context200,salesExePro,child) {
-                                return Visibility(
-                                  visible: (int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(top: 4.0),
-                                    child: Consumer<SalesManProvider>(
-                                        builder: (context12,salesManPro,child) {
-                                          return Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              // Text_Widget(
-                                              //   text: "Coupon (${salesmanPro.paymentControllers['Coupon']?.text ?? '0'} Item)",
-                                              //   fontSize: font14,
-                                              // ),
-
-                                              Text_Widget(
-                                                // text: "Coupon ${_getCouponTotal(salesmanPro)} AED",
-                                                text: "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
-                                                fontSize: font14,
-                                              ),
-
-                                            ],
-                                          );
-                                        }
-                                    ),
-                                  ),
-                                );
-                              }
-                            ),
                             if (provider.facilityQuantity != 0)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2050,8 +2111,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           return Column(
                             children: [
                               // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                              if ((customerTaxCategory == "EXCLUDING" ||
-                                  (customerTaxCategory.isEmpty || customerTaxCategory == "")) &&
+                              if ((widget.customerTaxCategory == "EXCLUDING" ||
+                                  (widget.customerTaxCategory.isEmpty || widget.customerTaxCategory == "")) &&
                                   provider.taxableTotal > 0) ...[
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2189,9 +2250,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,enquiryId: docId,), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
                                 }else{
-                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route,taskId,null);
+                                  salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,widget.isFromTask,null);
                                 }
                               }
 

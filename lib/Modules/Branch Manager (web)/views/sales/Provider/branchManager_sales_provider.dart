@@ -282,8 +282,10 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
-
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -312,6 +314,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Future<void> fetchCustomersReportsAtPage(
@@ -344,6 +347,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     if (isFetchingPage || customerLastDocument == null) return;
 
     isFetchingPage = true;
+    loaderBool = true;
     notifyListeners();
 
     try {
@@ -366,6 +370,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
 
     isFetchingPage = false;
+    loaderBool = false;
     notifyListeners();
   }
   Query _baseCustomerQuery(String regionID, String from, String routeNo) {
@@ -1014,7 +1019,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     'SHORTAGE_OR_EXCESS': 0,
     'TOTAL SALES AMOUNT': 0.0,
   };
-  Future<void> getDashBoardCount(String routeNo,) async {
+  Future<void>  getDashBoardCount(String routeNo,) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
@@ -1073,9 +1078,28 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
-
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final couponBillsQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1089,15 +1113,106 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {
       print('❌ Error in getDashBoardCount: $e');
     }
   }
+  Future<void>  getDashBoardCountGM(
+      // String routeNo,
+      ) async {
+    try {
+
+      final db = FirebaseFirestore.instance;
+
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final newCustomerFuture = db
+          .collection('CUSTOMERS')
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final couponBillsQuery = db
+          .collection('BILLS')
+          // .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
+
+      final results = await Future.wait([
+        newCustomerFuture,
+        enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
+      ]);
+
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
+print('GM DASHBOARD: $branchRouteHomeDashBordMap');
+      notifyListeners();
+    } catch (e) {
+      print('Error in getDashBoardCount: $e');
+    }
+  }
   Future<void> getDashBoardCountAdmin(String routeNo,String regionID) async {
     try {
+      print('ADMIN REGION ID: $regionID');
+      print('ADMIN ROUTE NO: $routeNo');
       // final prefs = await SharedPreferences.getInstance();
       // final regionID = prefs.getString('regionId') ?? '';
 
@@ -1155,9 +1270,16 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final finalTotalSales = totalSalesAmount - totalLostAmount - totalDepositAmount;
 
       final results = await Future.wait([
         newCustomerFuture,
@@ -1171,7 +1293,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {
@@ -1237,10 +1359,39 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final couponBillsQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
-      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon  - totalLostAmount - totalDepositAmount;
+      print("═══════════════════════════════════════════════");
 
+      print("📊 TOTAL_SALES_AMOUNT (Products): $totalSalesAmount AED");
+      print("📊 COUPON_COUNT: $totalCouponCount");
+      print("📊 COUPON_LEAF_PRICE (Total): $totalCouponPrice AED");
+      print("📊 COUPON_SALE_AMOUNT: $couponSaleAmount AED");
+      print("📊 TOTAL_SALES_WITH_COUPON: $totalSalesWithCoupon AED");
+      print("📊 LOST_AMOUNT: $totalLostAmount AED");
+      print("📊 DEPOSIT_TOTAL: $totalDepositAmount AED");
+      print("✅ FINAL_TOTAL_SALES: $finalTotalSales AED");
+      print("═══════════════════════════════════════════════");
       final results = await Future.wait([
         newCustomerFuture,
         enquiryFuture,
@@ -1253,7 +1404,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
 
       notifyListeners();
     } catch (e) {

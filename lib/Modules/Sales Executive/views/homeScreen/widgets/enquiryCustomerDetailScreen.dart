@@ -129,10 +129,46 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font10,
                                           color: blue3F9D,
                                         ),
-                                      )
+                                      ),
+                                      customerData.customerTaxCategory!.isNotEmpty?
+                                      Container(
+                                        margin: const EdgeInsets.only(left: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 5, horizontal: 8),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(12),
+                                          color: const Color.fromARGB(125, 244, 244, 245),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Image.asset(
+                                              "assets/icons/tax.png",
+                                              scale:33,
+                                              color: blue3F9D,
+                                            ),
+
+                                            const SizedBox(
+                                              width: 2,
+                                            ),
+                                            Text_Widget(
+                                              text: customerData.customerTaxCategory == "EXCLUDING"
+                                                  ? "EXCL VAT"
+                                                  : customerData.customerTaxCategory == "INCLUDING"
+                                                  ? "INC VAT"
+                                                  : "",
+                                              fontSize: font10,
+                                              color: blue3F9D,
+
+                                            ),
+
+                                          ],
+                                        ),
+                                      ):const SizedBox.shrink(),
                                     ],
                                   ),
                                 ),
+
                               ],
                             ),
                             const Spacer(),
@@ -176,7 +212,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                                   region: region,
                                                   regionId: regionId,
                                                   fromWhere: 'EDIT',
-                                                  enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId,
+                                                  enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId, isFromTask: false, customerId: '',
                                                 ),
                                                 context,
                                               );
@@ -476,7 +512,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             color: grey9B9B,
                                             fontSize: font12),
                                         sizedBoxHT5,
-                                        Text_Widget(text: customerData.focBottlesCount.toString(), fontSize: font14),
+                                        Text_Widget(
+                                          text: customerData.approvedFocBottles != 0
+                                              ? customerData.approvedFocBottles.toString()
+                                              : customerData.focBottlesCount.toString(),
+                                          fontSize: font14,
+                                        ),
+
                                       ],
                                     ),
                                   )

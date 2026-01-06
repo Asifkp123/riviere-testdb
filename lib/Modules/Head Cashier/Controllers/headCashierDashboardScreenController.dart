@@ -719,11 +719,14 @@ String regionId="";
       DateTime endDate, )
   async {
     try {
-      final result = await fetchSettlementCountsByRegionAndDate(
+      print("fucntion called1111111111");
+
+    final result = await fetchSettlementCountsByRegionAndDate(
         startDate: startDate,
         endDate: endDate,
 
       );
+      print("fucntion called222222222222");
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
@@ -753,6 +756,7 @@ String regionId="";
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
+      print("Updated completedSettlementCount:2312222222222222222");
 
       print("Updated completedSettlementCount: $_completedSettlementCount");
       print("Updated pendingSettlementCount: $_pendingSettlementCount");
@@ -771,13 +775,17 @@ String regionId="";
     required DateTime endDate,
   })
   async {
+    print("fucntion called");
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
+    print(region);
+    print("region123");
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
 
     try {
+      print("jakakaiaiow");
       final querySnapshot = await db
           .collection("CASHIER_SETTLEMENT")
           .where("REGION", isEqualTo: region)
@@ -815,7 +823,7 @@ String regionId="";
     required DateTime endDate,required String region,
   })
   async {
-
+print("regioniddddddddddddddddd"+region);
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
@@ -830,6 +838,7 @@ String regionId="";
       final uniqueRouteNumbers = <dynamic>{};
 
       for (var doc in querySnapshot.docs) {
+        print("ID...................."+doc.id);
         final data = doc.data();
         final routeField = data['ROUTE_NUMBER'];
         if (routeField != null) {
@@ -842,6 +851,8 @@ String regionId="";
       }
 
       int settlementCount = uniqueRouteNumbers.length;
+      print(settlementCount);
+      print("settlementCount12312");
       int pendingSettlementCount = totalRouteCount - settlementCount;
       return {
         'settlementCount': settlementCount,

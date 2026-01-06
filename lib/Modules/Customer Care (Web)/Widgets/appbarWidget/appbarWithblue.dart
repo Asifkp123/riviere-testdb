@@ -31,7 +31,9 @@ import '../../../../add_customer.dart';
 import 'navigation_row_widget.dart';
 
 class appbarWithblue extends StatelessWidget {
-  const appbarWithblue({super.key});
+  String from;
+
+   appbarWithblue({super.key,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +54,15 @@ class appbarWithblue extends StatelessWidget {
                 image:  AssetImage("assets/waterImageAppBar.png"),
                 fit: BoxFit.fill,
               )),
-          child: Padding(
+          child:
+
+          Padding(
             padding: const EdgeInsets.only(left: 50),
             child: Column(
+
               children: [
+                from == "Customer Care" ?
+
                   const NavigationRowWidget(
                     from: "home",
                   backgroundColor: Colors.transparent,
@@ -66,7 +73,11 @@ class appbarWithblue extends StatelessWidget {
                   selectedPage: "Activities",
                   padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                   brandSpacing: 50,
-                ),
+                )
+
+                :
+                SizedBox(height: height / 20,),
+
 
                 Row(
                   children: [
@@ -92,7 +103,8 @@ class appbarWithblue extends StatelessWidget {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
-                              children: carePro.recentSearches.asMap().entries.map((entry) {
+                              children:
+                              carePro.recentSearches.asMap().entries.map((entry) {
                             int index = entry.key;
                             CustomerSearch customer = entry.value;
 
@@ -172,6 +184,7 @@ class appbarWithblue extends StatelessWidget {
                                         carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
                                         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
                                         carePro.getAllProducts(region,customerPrice);
+                                        carePro.getCoupenProducts(region);
                                         activityLogPro.applyInitalActivityLogs("");
                                         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                         activityLogPro.getUserName();
@@ -187,6 +200,8 @@ class appbarWithblue extends StatelessWidget {
                                                   customer: activityLogPro.selectedCustomerID,
                                                   region: activityLogPro.selectedCustomerRegion,
                                             customers: customers,
+                                            from: "Customer Care",
+
                                           ),
                                           context,
                                         );
@@ -281,7 +296,7 @@ class appbarWithblue extends StatelessWidget {
                 SizedBox(height: 16,)
               ],
             ),
-          ),
+          )
         );
       }
     );

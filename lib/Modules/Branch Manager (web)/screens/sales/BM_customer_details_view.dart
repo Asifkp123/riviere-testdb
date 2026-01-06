@@ -2532,8 +2532,11 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                                           selectedBottleType!,
                                           isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')
                                               ? bottleCount : 0,
+                                          '', // mainSubIssue
                                           complaintDetailsController.text,
+                                          '', // fiveGallonId
                                           additionalData: additionalData,
+
                                         );
 
                                         // Close loading dialog

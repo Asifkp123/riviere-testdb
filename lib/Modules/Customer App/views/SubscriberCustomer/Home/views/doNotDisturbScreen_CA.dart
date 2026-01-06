@@ -10,10 +10,15 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DoNotDisturbScreen extends StatelessWidget {
-  const DoNotDisturbScreen({super.key});
+  final CustomerDetailsModel customerData;
+   DoNotDisturbScreen({super.key,required this.customerData,});
 
   @override
   Widget build(BuildContext context) {
@@ -123,18 +128,69 @@ class DoNotDisturbScreen extends StatelessWidget {
                           SizedBox(
                             child: Column(
                               children: [
-                                Transform.scale(
-                                  scale: 1.3,
-                                  child: Switch(
-                                    value: value1.isDoNotDisturb,
-                                    onChanged: (value) {
-                                      value1.toggleDoNotDisturb(value);
-                                    },
-                                    activeColor: whiteFFFF,
-                                    activeTrackColor: blue3F9D,
-                                    inactiveTrackColor: Colors.grey,
-                                    inactiveThumbColor:whiteFFFF,
-                                  ),
+                                Consumer<ServiceAgreementProviderForSalesMan>(
+                                    builder: (context23,serviceProvider,child) {
+                                    return Transform.scale(
+                                      scale: 1.3,
+                                      child:Switch(
+                                        value: serviceProvider.isDNDEnabled,
+                                        // value: customerData.enableDndStatus!,
+                                        onChanged: (val) async {
+                                          final prefs = await SharedPreferences.getInstance();
+                                          String customerId =  prefs.getString('customerId')??"";
+                                          String customerName =  prefs.getString('customerName')??"";
+
+                                          // If the switch is about to turn ON the DND flag
+                                          if (val) {
+                                            final confirmed = await showDialog<bool>(
+                                              context: context,
+                                              barrierDismissible: false,
+                                              builder: (_) => AlertDialog(
+                                                title:  Text('Enable DND?',style:GoogleFonts.poppins(
+                                                    textStyle: TextStyle(
+                                                        fontSize: font14,
+                                                        fontWeight: wt500,
+                                                        color: Colors.black)),),
+                                                content: Text(
+                                                  'Are you sure you want to enable DND?',style:GoogleFonts.poppins(
+                                                    textStyle: TextStyle(
+                                                        fontSize: font14,
+                                                        fontWeight: wt400,
+                                                        color: Colors.black)),),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () => Navigator.pop(_, false),
+                                                    child:  Text('Cancel',style:GoogleFonts.poppins(
+                                                        textStyle: TextStyle(
+                                                            fontSize: font15,
+                                                            fontWeight: wt400,
+                                                            color: Colors.blue))),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () => Navigator.pop(_, true),
+                                                    child:  Text('Confirm',style:GoogleFonts.poppins(
+                                                        textStyle: TextStyle(
+                                                            fontSize: font15,
+                                                            fontWeight: wt400,
+                                                            color: Colors.red))),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                            if (confirmed != true) return;
+                                          }
+
+                                          SalesManProvider salesManPro= Provider.of<SalesManProvider>(context,listen: false);
+                                          await serviceProvider.toggleDND(val, customerId,customerData,context);
+
+                                          finish(context);
+                                          // finish(context);
+
+                                        },
+                                        activeColor: Colors.red,
+                                      ),
+                                    );
+                                  }
                                 ),
                                 sizedBoxHT16,
                                 Text_Widget(text:

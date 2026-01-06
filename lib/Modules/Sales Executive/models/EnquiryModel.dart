@@ -642,6 +642,11 @@ class AdminEnquiryModel {
   int? previousWeeklyConsumption;
   String? previousSupplier;
   int? previousPrice;
+  String creditCustomer;
+  String creditLimit;
+  String paymentMode;
+  String paymentTerm;
+
 
   AdminEnquiryModel(
       this.serialNumber,
@@ -686,6 +691,10 @@ class AdminEnquiryModel {
       this.previousWeeklyConsumption,
       this.previousSupplier,
       this.previousPrice,
+      this.creditCustomer,
+      this.creditLimit,
+      this.paymentMode,
+      this.paymentTerm,
       );
 
   // Dummy Data Constructor
@@ -732,6 +741,11 @@ class AdminEnquiryModel {
       0,
       "",
       0,
+      "",
+      "",
+      "",
+      ""
+
     );
   }
 
@@ -787,6 +801,10 @@ class AdminEnquiryModel {
      0,
       "",
       0,
+      "",
+      "",
+      "",
+      "",
     );
   }
 
@@ -832,6 +850,11 @@ class AdminEnquiryModel {
       0,
       "",
       0,
+      "",
+      "",
+      "",
+      ""
+
     );
   }
 
@@ -877,6 +900,11 @@ class AdminEnquiryModel {
         0,
       "",
       0,
+      "",
+      "",
+      "",
+      ""
+
     );
   }
 
@@ -922,6 +950,11 @@ class AdminEnquiryModel {
         0,
       "",
       0,
+      "",
+      "",
+      "",
+      ""
+
     );
   }
 
@@ -967,6 +1000,11 @@ class AdminEnquiryModel {
         0,
         "",
       0,
+      "",
+      "",
+      "",
+      ""
+
     );
   }
 
@@ -1015,6 +1053,11 @@ class AdminEnquiryModel {
           _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
         _parseString(map["CURRENT_SUPPLIER"]),
         _parseInt(map["CURRENT_PRICE"]),
+        _parseString(map["CREDIT_CUSTOMER"]),
+        _parseString(map["CREDIT_LIMIT"]),
+        _parseString(map["PAYMENT_MODE"]),
+        _parseString(map["PAYMENT_TERM"]),
+
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1061,6 +1104,10 @@ class AdminEnquiryModel {
           0,
         "",
         0,
+        "",
+        "",
+        "",
+        ""
       );
     }
   }

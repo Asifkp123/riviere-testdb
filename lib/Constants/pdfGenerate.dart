@@ -1585,6 +1585,7 @@ class AgreementPDFGenerator {
     required String roomNumber,
     required String address,
     required String phone,
+    required String staffPhone,
     required String email,
     required String refNo,
     required String date,
@@ -1638,6 +1639,7 @@ class AgreementPDFGenerator {
             floorNumber: floorNumber,
             roomNumber: roomNumber,
             phone: phone,
+            staffPhone: staffPhone,
             refNo: refNo,
             region: region,
             route: route,
@@ -1693,6 +1695,7 @@ class AgreementPDFGenerator {
     required String floorNumber,
     required String roomNumber,
     required String phone,
+    required String staffPhone,
     required String refNo,
     required String region,
     required String route,
@@ -1702,6 +1705,7 @@ class AgreementPDFGenerator {
     required String serviceDay,
     required String agreementID,
   }) {
+
     // Pre-calculate table rows to avoid repeated calculations
     final List<pw.TableRow> tableRows = [
       // Header row
@@ -1856,7 +1860,7 @@ class AgreementPDFGenerator {
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Text('Area Salesman Mob No: $phone', style: pw.TextStyle(font: fontMedium, fontSize: 6.69)),
+              pw.Text('Area Salesman Mob No: $staffPhone', style: pw.TextStyle(font: fontMedium, fontSize: 6.69)),
               pw.Text('Service Day: $serviceDay', style: pw.TextStyle(font: fontMedium, fontSize: 6)),
             ],
           ),
@@ -1884,6 +1888,7 @@ class AgreementPDFGenerator {
     required String roomNumber,
     required String address,
     required String phone,
+    required String staffPhone,
     required String email,
     required String refNo,
     required String date,
@@ -1908,6 +1913,7 @@ class AgreementPDFGenerator {
       floorNumber: floorNumber,
       roomNumber: roomNumber,
       phone: phone,
+      staffPhone: staffPhone,
       refNo: refNo,
       region: region,
       route: route,

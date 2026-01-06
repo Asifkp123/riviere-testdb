@@ -922,6 +922,166 @@ class LostAdjustment extends StatelessWidget {
                                     });
                               }
                           ),
+
+                          /// foc container.............
+                          sizedBoxHT10,
+                          Consumer<SalesManProvider>(
+                            builder: (context, salesmanPro, child) {
+                              if ((int.tryParse(task.focCancelled ?? '0') ?? 0) <= 0) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Column(
+                                children: [
+                                  const Align(
+                                    alignment: Alignment(-0.99, 0),
+                                    child: Text_Widget(
+                                      text: "FOC Bottles",
+                                      fontSize: 16,
+                                      fontweight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  sizedBoxHT10,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.green.withOpacity(0.1),
+                                                    borderRadius: BorderRadius.circular(16),
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      const Padding(
+                                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                                        child: Icon(
+                                                          Icons.card_giftcard,
+                                                          color: Colors.green,
+                                                          size: 14,
+                                                        ),
+                                                      ),
+                                                      Padding(
+                                                        padding: const EdgeInsets.only(
+                                                            top: 3, bottom: 3, left: 5, right: 5),
+                                                        child: Text_Widget(
+                                                          text: "FOC",
+                                                          fontSize: font14,
+                                                          color: Colors.green,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 6),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.red.withOpacity(0.1),
+                                                    borderRadius: BorderRadius.circular(16),
+                                                  ),
+                                                  child: Text_Widget(
+                                                    text: 'Canceled ${task.focCancelled}',
+                                                    fontSize: font12,
+                                                    color: Colors.red,
+                                                    fontweight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT20,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            SizedBox(
+                                              width: width / 3.7,
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/water_bottle.png",
+                                                    scale: 4,
+                                                  ),
+                                                  sizedBoxWT20,
+                                                  Text_Widget(
+                                                    text: 'Cancel',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: width / 3.4,
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  // InkWell(
+                                                  //   onTap: () {
+                                                  //     salesmanPro.decrementCancelFocQuantity();
+                                                  //     salesmanPro.cancelGrandTotal(customerData);
+                                                  //   },
+                                                  //   child: const CircleAvatar(
+                                                  //     radius: 15,
+                                                  //     backgroundColor: blueF3FF,
+                                                  //     child: Icon(
+                                                  //       CupertinoIcons.minus,
+                                                  //       color: blue3F9D,
+                                                  //       size: 18,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
+                                                  Text_Widget(
+                                                    text: task.focCancelled.toString(),
+                                                    fontSize: font22,
+                                                    fontweight: wt500,
+                                                  ),
+                                                  // InkWell(
+                                                  //   onTap: () {
+                                                  //     salesmanPro.incrementCancelFocQuantity(
+                                                  //         customerData.approvedFocBottles);
+                                                  //     salesmanPro.cancelGrandTotal(customerData);
+                                                  //   },
+                                                  //   child: const CircleAvatar(
+                                                  //     radius: 15,
+                                                  //     backgroundColor: blueF3FF,
+                                                  //     child: Icon(
+                                                  //       CupertinoIcons.plus,
+                                                  //       color: blue3F9D,
+                                                  //       size: 18,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT10,
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT10,
+                                ],
+                              );
+                            },
+                          ),
                           sizedBoxHT10,
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -942,6 +1102,40 @@ class LostAdjustment extends StatelessWidget {
                                   ],
                                 ),
                                 sizedBoxHT10,
+                                Consumer<SalesManProvider>(
+                                    builder: (context, salesmanPro, child) {
+                                      return (int.tryParse(task.focCancelled ?? '0') ?? 0) > 0
+                                          ? Padding(
+                                        padding: const EdgeInsets.only(top: 10, bottom: 5),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: Colors.green.withOpacity(0.3)),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.info_outline,
+                                                size: 16,
+                                                color: Colors.red,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Text_Widget(
+                                                  text: 'FOC bottles (${task.focCancelled}) canceled ',
+                                                  fontSize: font11,
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      )
+                                          : const SizedBox.shrink();
+                                    }
+                                ),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
@@ -1178,6 +1372,7 @@ class LostAdjustment extends StatelessWidget {
                               ],
                             ),
                           ),
+                          sizedBoxHT10,
                           Consumer<SalesManProvider>(
                               builder: (context43,salesmanPro,child) {
                                 return TextFormField_Widget(
@@ -1249,6 +1444,7 @@ class LostAdjustment extends StatelessWidget {
                           final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                           final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                           final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+                          print("canceldfoc"+salesmanPro.cancelledFocBottles.toString());
                           final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId,task);
                           await service.handleAgreementForLostAdjustment(
                             context,

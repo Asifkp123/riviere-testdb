@@ -2567,6 +2567,10 @@ class MainProvider with ChangeNotifier {
     }
   }
   String searchesQuery='';
+  void clearRouteFilter() {
+    selectedRouteForFetch = "All";
+    notifyListeners();
+  }
   void searchServiceAgreementsSalesManagerCustomers(String query) {
     searchesQuery = query.toLowerCase().trim();
     print('Search Query: "$searchesQuery"'); // Debug
@@ -2583,6 +2587,22 @@ class MainProvider with ChangeNotifier {
     }
 
     print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
+    notifyListeners();
+  }
+  void searchServiceAgreementsSalesManagerCustomersGM(String query) {
+    searchesQuery = query.toLowerCase().trim();
+    if (searchesQuery.isEmpty) {
+      filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+          .where((customer) {
+        final nameMatch = (customer.customerName ?? '')
+            .toLowerCase()
+            .contains(searchesQuery);
+        return nameMatch;
+      }).toList();
+    }
+
     notifyListeners();
   }
   bool isLoadingService = false;
@@ -2709,6 +2729,214 @@ class MainProvider with ChangeNotifier {
       selectedRoute = null;
     } finally {
       isLoadingService = false;
+      notifyListeners();
+    }
+  }
+
+  /// for gm regionfiltter...........
+  List<Map<String, String>> regions = [];
+  String selectedRegion = "All";
+  String selectedRegionId = "";
+  bool isLoadingRegions = false;
+  DocumentSnapshot? _lastServiceAgreementDoc;
+  bool hasMoreServiceAgreements = true;
+  bool isLoadingMoreServiceAgreements = false;
+  Future<void> fetchRegionsForGM() async {
+    try {
+      isLoadingRegions = true;
+      notifyListeners();
+
+      regions.clear();
+      regions.add({
+        "name": "All",
+        "id": "all"
+      });
+
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection("REGIONS")
+          .orderBy("REGION_NAME")
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        regions.add({
+          "name": data["REGION_NAME"] ?? "",
+          "id": data["REGION_ID"] ?? doc.id,
+        });
+      }
+
+      print("Regions Fetched: ${regions.length}");
+
+    } catch (e) {
+      print("Error fetching regions: $e");
+    } finally {
+      isLoadingRegions = false;
+      notifyListeners();
+    }
+  }
+
+  void selectRegion(String regionName, String regionId) {
+    selectedRegion = regionName;
+    selectedRegionId = regionId;
+    notifyListeners();
+  }
+
+  /// fot gm.........
+  Future fetchServiceAgreementsForGM(
+      String agreementType,
+      DateTime startDate,
+      DateTime endDate,
+      {bool isLoadMore = false})
+  async {
+    print("Agreement Type: $agreementType");
+    print("Selected Region ID: $selectedRegionId");
+    print("Selected Route: $selectedRouteForFetch");
+    print("Current Search Query: '$searchesQuery'");
+    try {
+      if (isLoadMore) {
+        isLoadingMoreServiceAgreements = true;
+      } else {
+        isLoadingService = true;
+        serviceAgreementsBySalesManager.clear();
+        filterserviceAgreementsBySalesManager.clear();
+        _lastServiceAgreementDoc = null;
+        hasMoreServiceAgreements = true;
+      }
+      notifyListeners();
+
+      Query query = FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+
+      if (selectedRegionId.isNotEmpty && selectedRegionId != "all") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionId);
+      }
+      if (selectedRouteForFetch != "All" && selectedRouteForFetch.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteForFetch);
+        print("Applying route filter: $selectedRouteForFetch");
+      }
+      query = query.orderBy('ADDED_BY_DATE', descending: true).limit(3);
+
+      if (isLoadMore && _lastServiceAgreementDoc != null) {
+        query = query.startAfterDocument(_lastServiceAgreementDoc!);
+      }
+
+      final billQuerySnapshot = await query.get();
+
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        _lastServiceAgreementDoc = billQuerySnapshot.docs.last;
+
+        if (billQuerySnapshot.docs.length < 3) {
+          hasMoreServiceAgreements = false;
+        }
+
+        for (var doc in billQuerySnapshot.docs) {
+          final map = doc.data() as Map<String, dynamic>;
+
+          final Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map) {
+            final productsMap = map['PRODUCTS'] as Map<dynamic, dynamic>;
+            for (var entry in productsMap.entries) {
+              final value = entry.value;
+              if (value is Map && value["CATEGORY"] == 'Accessories') {
+                products[entry.key.toString()] = ProductsModel.fromMap(
+                    Map<String, dynamic>.from(value as Map));
+              }
+            }
+          }
+
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+
+          if (map['FIVE_GALLON_BOTTLE'] != null &&
+              map['FIVE_GALLON_BOTTLE'] is Map) {
+            try {
+              fiveGallonBottle =
+                  FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+            } catch (e) {
+              print('Error parsing FIVE_GALLON_BOTTLE: $e');
+            }
+          }
+
+          int safeInt(dynamic value) {
+            if (value == null) return 0;
+            if (value is int) return value;
+            if (value is double) return value.toInt();
+            if (value is String) return int.tryParse(value) ?? 0;
+            return 0;
+          }
+
+          double safeDouble(dynamic value) {
+            if (value == null) return 0.0;
+            if (value is double) return value;
+            if (value is int) return value.toDouble();
+            if (value is String) return double.tryParse(value) ?? 0.0;
+            return 0.0;
+          }
+
+          serviceAgreementsBySalesManager.add(
+              ServiceAgreementModelForSalesmanager(
+                agreementId: map["AGREEMENT_ID"] ?? '',
+                billId: map["BILL_ID"] ?? '',
+                customerId: map["CUSTOMER_ID"] ?? '',
+                customerName: map["CUSTOMER_NAME"] ?? '',
+                customerPhone: map["CUSTOMER_PHONE"] ?? '',
+                agreementType: map["AGREEMENT_TYPE"] ?? '',
+                buildingName: map["BUILDING_NAME"] ?? '',
+                buildingNumber: map["BUILDING_NUMBER"] ?? '',
+                buildingId: map["BUILDING_ID"] ?? '',
+                region: map["REGION"] ?? '',
+                landMark: map["LANDMARK"] ?? "",
+                roomNumber: map["ROOM_NUMBER"] ?? '',
+                route: map["ROUTE_NUMBER"] ?? '',
+                floor: map["FLOOR"] ?? '',
+                addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+                fiveGallonBottle: fiveGallonBottle,
+                products: products,
+                isExpanded: false,
+                totalPrice: safeDouble(map["TOTAL_PRICE"]),
+                serviceDay: map["DELIVERY_DAY"] ?? '',
+                email: map["EMAIL_ID"] ?? '',
+                addedByName: map['ADDED_BY_NAME'] ?? '',
+                addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+                regionId: map["REGION_ID"] ?? '',
+                trn: map['TRN_NUMBER'] ?? '',
+                focBottles: safeInt(map["FOC_BOTTLES"]),
+              ));
+        }
+
+        filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+        if (searchesQuery.isNotEmpty && searchesQuery.trim().isNotEmpty) {
+          filterserviceAgreementsBySalesManager =
+              filterserviceAgreementsBySalesManager.where((customer) {
+                final nameMatch = (customer.customerName ?? '')
+                    .toLowerCase()
+                    .contains(searchesQuery);
+                return nameMatch;
+              }).toList();
+          // print('Search re-applied: "$searchesQuery" → ${filterserviceAgreementsBySalesManager.length} results');
+        } else {
+          // print('No active search - showing all ${filterserviceAgreementsBySalesManager.length} items');
+        }
+
+      } else {
+        hasMoreServiceAgreements = false;
+        print(" No more service agreements found");
+      }
+    } catch (e) {
+      print(" Error fetching: $e");
+    } finally {
+      isLoadingService = false;
+      isLoadingMoreServiceAgreements = false;
       notifyListeners();
     }
   }
@@ -2843,6 +3071,39 @@ class MainProvider with ChangeNotifier {
           .toSet()
           .toList();
     }
+    notifyListeners();
+  }
+  String selectedRouteForFetch = "All";
+  void filterServiceAgreementsRegionGM(String routeNumber) {
+    selectedRouteForFetch = routeNumber;
+    if (routeNumber == "All") {
+      filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+          .where((e) => e.route == routeNumber)
+          .toList();
+    }
+
+    if (searchesQuery.isNotEmpty && searchesQuery.trim().isNotEmpty) {
+      filterserviceAgreementsBySalesManager =
+          filterserviceAgreementsBySalesManager.where((customer) {
+            final nameMatch = (customer.customerName ?? '')
+                .toLowerCase()
+                .contains(searchesQuery);
+            return nameMatch;
+          }).toList();
+      print('Route filter + Search: ${filterserviceAgreementsBySalesManager.length} results');
+    } else {
+      print('Route filter only: ${filterserviceAgreementsBySalesManager.length} results');
+    }
+
+    notifyListeners();
+  }
+  TextEditingController searchCustomerController = TextEditingController();
+  void clearSearch() {
+    searchesQuery = '';
+    searchCustomerController.clear();
+    filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
     notifyListeners();
   }
 

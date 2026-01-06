@@ -158,6 +158,8 @@ class CustomersScreen extends StatelessWidget {
       String userPhone,
       String fromWhere, // 👈 new parameter
       ) {
+    print(fromWhere);
+    print('fromWhere2222222');
     switch (category) {
       case "Customers":
       // // 👇 Hide Customers tab content for BRANCH_MANAGER

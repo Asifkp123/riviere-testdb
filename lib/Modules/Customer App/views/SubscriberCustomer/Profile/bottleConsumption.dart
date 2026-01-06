@@ -10,15 +10,23 @@ import '../../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/containerWidgets/Cancelled_delivered_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
+import '../../../Customer Controller/CustomerApp Controller.dart';
+
 class bottleConsumption extends StatelessWidget {
-  const bottleConsumption({super.key});
+  CustomerDetailsModel customerData;
+  bottleConsumption({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-
       body: SafeArea(
         child: Column(
           children: [
@@ -28,7 +36,7 @@ class bottleConsumption extends StatelessWidget {
                 onPressed: () {
                   back(context);
                 },
-                icon: Icon(
+                icon: const Icon(
                   Icons.arrow_back_ios,
                   size: 18,
                 ),
@@ -42,7 +50,7 @@ class bottleConsumption extends StatelessWidget {
                   fontSize: width / 22.83,
                 ),
               ),
-              backgroundColor:Colors.grey.withOpacity(0.10),
+              backgroundColor: Colors.grey.withOpacity(0.10),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -50,211 +58,244 @@ class bottleConsumption extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     children: [
-                      sizedBoxHT20,
-                      Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16,vertical: 20
-                          ),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(12)),
-                          child:Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Phone Order",
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                        color: black1111,
-                                      ),
-                                      sizedBoxHT3,
-                                      Text_Widget(text: " Five Gallon Bottle   1", fontSize: font12,fontweight: wt400,color: black1111,),
-
-
-                                      sizedBoxHT3,
-                                      Text_Widget(
-                                        text: " 26-12-2024  03:04 PM",
-                                        fontSize: font10,
-                                        fontweight: wt500,
-                                        color: grey9B9B,
-                                      ),
-
-                                    ],
-                                  ),
-                                  Spacer(),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 13,vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: orange9500.withAlpha(25),
-                                          borderRadius: BorderRadius.circular(18),
-                                        ),
-                                        child: Text_Widget(text: "Pending", fontSize: font12,fontweight: wt600,color: orange9500,),
-                                      ),
-
-                                      sizedBoxHT5,
-                                      Text_Widget(text: "6.5 AED", fontSize: font12,fontweight: wt600,color: black1111,),
-                                      sizedBoxHT3,
-                                      Text_Widget(text: "Delivery Time  03:04 PM", fontSize: font10,fontweight: FontWeight.w500,color: grey9B9B,)
-                                    ],
-                                  )
-
-
-                                ],
+                      sizedBoxHT18,
+                      Consumer<CustomerProvider>(
+                        builder: (context, ccMainPro, child) {
+                          if (ccMainPro.consumptionLoader) {
+                            const Center(
+                              child: SizedBox(
+                                width: 50,
+                                height: 50,
+                                child: CircularProgressIndicator(
+                                  color: cl000000,
+                                ),
                               ),
-                              sizedBoxHT20,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Container(
+                            );
+                          } else if (ccMainPro.consumptionList.isEmpty) {
+                            return const Text("No Consumption Found");
+                          }
+
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: ccMainPro.consumptionList.length,
+                            itemBuilder: (context, index) {
+                              var item = ccMainPro.consumptionList[index];
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: InkWell(
+                                  onTap: () {
+                                    // Optional: Navigate to detailed screen
+                                  },
+                                  child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 7
-                                    ),
+                                        horizontal: 16, vertical: 20),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(17),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.08), // Light shadow
-                                          offset: const Offset(0, 2),            // Shadow position (x,y)
-                                          blurRadius: 4,                         // Blur effect
-                                          spreadRadius: 0,                       // Spread effect
-                                        ),
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.04), // Lighter shadow for depth
-                                          offset: const Offset(0, 4),            // Slightly lower shadow
-                                          blurRadius: 8,                         // More blur for depth
-                                          spreadRadius: 2,                       // Slight spread for softer look
-                                        ),
-                                      ],
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Row(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Image.asset("assets/calendar_clock.png",scale: 4,),
-                                        sizedBoxWT5,
-                                        Text_Widget(text: "Reschedule", fontSize: font14,fontweight: wt500,color: blue3F9D,)
+                                        // Header Row
+                                        // Row(
+                                        //   children: [
+                                        //     Column(
+                                        //       crossAxisAlignment: CrossAxisAlignment.start,
+                                        //       children: [
+                                        //         Text_Widget(
+                                        //           text: 'Sl.No ${index + 1}',
+                                        //           fontSize: font14,
+                                        //           fontweight: wt600,
+                                        //         ),
+                                        //         sizedBoxHT3,
+                                        //         Text_Widget(
+                                        //           text: outputDateTimeFormat.format(item.addedDate),
+                                        //           fontSize: font10,
+                                        //           fontweight: wt500,
+                                        //           color: grey9B9B,
+                                        //         ),
+                                        //       ],
+                                        //     ),
+                                        //     Spacer(),
+                                        //   ],
+                                        // ),
+
+                                        // sizedBoxHT5,
+
+                                        // Filled Five Gallon Section
+                                        if (item.filledFiveGallonCount != '0')
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                'Filled Five Gallon Bottle',
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                              Text(
+                                                "${item.filledFiveGallonCount}  |  ${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+
+                                        sizedBoxHT5,
+
+                                        // Products Section
+                                        ...item.productModel.map((product) =>
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  product.productName,
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  product.productPlan ==
+                                                          'Facility'
+                                                      ? '0 AED'
+                                                      : '${(product.quantity * product.productPrice).toStringAsFixed(2)} AED',
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            )),
+
+                                        sizedBoxHT5,
+
+                                        // Coupons Section
+                                        ...item.couponData.map((coupon) => Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  coupon.name,
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  "${coupon.price} AED",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            )),
+                                        sizedBoxHT10,
+                                        Center(
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(21),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.1),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 4,
+                                                  offset: const Offset(0,
+                                                      2), // changes position of shadow
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                                            builder: (ctx, salesmanPro, agreementPro, _) {
+                                          return TextButton.icon(
+                                            onPressed: () {
+                                              if (agreementPro.isGeneratePdf) {
+                                                return;
+                                              }
+                                              agreementPro.isLoadingPdf(true);
+                                              runOnce(
+                                                () {
+                                                  InvoicePdfExport.generateConsumptionInvoiceCA(
+                                                    context: context,
+                                                    customerData: customerData,
+                                                    billId: item.billId,
+                                                    consumption: item,
+                                                  );
+                                                },
+                                              );
+                                            },
+                                            icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
+                                            label: const Text(
+                                              'Download Invoice',
+                                              style: TextStyle(
+                                                  color: Color(0xFF3949AB)),
+                                            ),
+                                          );
+                                        }),
+                                        // sizedBoxHT10,
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Total Amount",
+                                              fontSize: font12,
+                                              fontweight: wt600,
+                                              color: black1111,
+                                            ),
+                                            Text_Widget(
+                                              text: "${item.totalAmount} AED",
+                                              fontSize: font12,
+                                              fontweight: wt600,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT10,
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Text_Widget(
+                                            text: outputDateTimeFormat
+                                                .format(item.addedDate),
+                                            fontSize: font10,
+                                            fontweight: wt500,
+                                            color: grey9B9B,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
-                                  sizedBoxWT8,
-                                  InkWell(
-                                    onTap: (){
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          // return AlertBox_ProcessCompleted();
-                                          return orderCancel_customerApp();
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 7
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(17),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.08), // Light shadow
-                                            offset: const Offset(0, 2),            // Shadow position (x,y)
-                                            blurRadius: 4,                         // Blur effect
-                                            spreadRadius: 0,                       // Spread effect
-                                          ),
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.04), // Lighter shadow for depth
-                                            offset: const Offset(0, 4),            // Slightly lower shadow
-                                            blurRadius: 8,                         // More blur for depth
-                                            spreadRadius: 2,                       // Slight spread for softer look
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.cancel,color: red3B30,size: 20,),
-                                          sizedBoxWT5,
-                                          Text_Widget(text: "Cancel Order", fontSize: font14,fontweight: wt500,color: red3B30,)
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          )
-                      ),
-                      sizedBoxHT18,
-                      ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: 5,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final routeName = 'Five Gallon Bottle ${2+ index}';
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: InkWell(
-                              onTap: () {
-                                // Navigator.push(
-                                //     context,
-                                //     MaterialPageRoute(
-                                //         builder: (context) =>RouteScreenStoreManager(routeName: routeName)));
-                              },
-                              child: Container(
-
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,vertical: 20
                                 ),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: Row(
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: routeName,
-                                          fontSize: font14,
-                                          fontweight: wt600,
-                                        ),
-                                        sizedBoxHT3,
-                                        Text_Widget(
-                                          text: " 26-12-2024  03:04 PM",
-                                          fontSize: font10,
-                                          fontweight: wt500,
-                                          color: grey9B9B,
-                                        ),
-
-                                      ],
-                                    ),
-                                    Spacer(),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        cancelled_Delivered_Widget(status: 'Delivered',),
-                                        sizedBoxHT5,
-                                        Text_Widget(text: "6.5 AED", fontSize: font12,fontweight: wt600,color: black1111,),
-                                        sizedBoxHT3,
-                                        Text_Widget(text: "Delivery Time  03:04 PM", fontSize: font10,fontweight: FontWeight.w500,color: grey9B9B,)
-                                      ],
-                                    )
-
-
-                                  ],
-                                ),
-                              ),
-                            ),
+                              );
+                            },
                           );
                         },
-                      )
+                      ),
                     ],
                   ),
                 ),

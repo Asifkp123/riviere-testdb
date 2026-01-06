@@ -257,7 +257,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                             color: Colors.black12,
                             blurStyle: BlurStyle.outer,
@@ -356,7 +356,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           margin: EdgeInsets.only(right: 10),
                           decoration: BoxDecoration(
                             color: blue3F9D,
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                   color: Colors.black12,
                                   blurStyle: BlurStyle.outer,

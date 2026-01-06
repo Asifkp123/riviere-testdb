@@ -11,7 +11,9 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/admin_web_controller.dart';
 import '../../models/new_enquiry_report_model.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 
 class NewEnquiriesReportScreen extends StatelessWidget {
   NewEnquiriesReportScreen({super.key});
@@ -188,26 +190,81 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             }},
 
                                         ),
-                                        SizedBox(
-                                          width: 180,
-                                          child: CustomAutocompleteReportExample(
-                                              initialValue:adminPro.selectedValueforreport
-                                          ),
+                                        // CustomDropdownButton(
+                                        //   options:adminPro.staffTypes,
+                                        //
+                                        //   initialValue: adminPro.selectedStaffTypeReport,
+                                        //   hintText: "Staff Type",
+                                        //   width: 160,
+                                        //   onSelected: (String? selection) {
+                                        //     if (selection != null) {
+                                        //       adminPro.setSelectedStaffTypeReport(
+                                        //           selection);
+                                        //       adminPro.fetchExecutivesByRegion(adminPro.selectedRegionForCustomerReport,selection);
+                                        //       print('Selected type: $selection');
+                                        //     }},
+                                        //
+                                        // ),
+                                        Consumer<AdminProvider>(
+                                            builder: (context,adminController,_) {
+                                            return SizedBox(
+                                              width: 210,
+                                              height: 50,
+                                              child: CustomDropdownWidget(
+                                                title: '',
+                                                showTitle: false,
+                                                borderColor: grey9B9B,
+                                                borderRadius: 30,
+                                                width: 250,
+                                                label: 'Staff Type',
+                                                textColor: black1B1F,
+                                                fontSize: 13,
+                                                fontWeight: wt400,
+                                                selectedValue:
+                                                adminController.selectedStaffTypeReport,
+                                                onChanged: (val) async {
+                                                  adminController
+                                                      .setSelectedStaffTypeReport(val!);
+                                                  await adminController
+                                                      .fetchExecutivesByRegion(
+                                                      adminController.selectedRegionForCustomerReport, val!);
+                                                },
+                                                items: const [
+                                                  'Sales Executive',
+                                                  'Customer Care',
+                                                  'Salesman',
+                                                ],
+                                                showShadow: true,
+                                              ),
+                                            );
+                                          }
                                         ),
-                                        CustomDropdownButton(
-                                          options:adminPro.staffTypes,
+                                        Consumer<AdminProvider>(
+                                          builder: (context,adminController,_) {
+                                            return SizedBox(
+                                              width: 210,
+                                              height: 50,
+                                              child: CustomDropdownWidget(
+                                                title: '',
+                                                showTitle: false,
+                                                borderColor: grey9B9B,
+                                                borderRadius: 30, width: 250,
+                                                label: 'Staff',
+                                                textColor: black1B1F, fontSize: 13,
+                                                fontWeight: wt400,
+                                                selectedValue: adminController.selectedExecutive,
+                                                onChanged: (val) => adminController.setSelectedExecutive(val),
+                                                items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
 
-                                          initialValue: adminPro.selectedStaffTypeReport,
-                                          hintText: "Staff Type",
-                                          width: 160,
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro.setSelectedStaffTypeReport(
-                                                  selection);
-                                              print('Selected type: $selection');
-                                            }},
-
+                                            );
+                                          }
                                         ),
+                                        // SizedBox(
+                                        //   width: 180,
+                                        //   child: CustomAutocompleteReportExample(
+                                        //       initialValue:adminPro.selectedValueforreport
+                                        //   ),
+                                        // ),
                                       ],
                                     ),
                                   ),
@@ -218,7 +275,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                         onTap: () =>
                                             adminPro.fetchInitialNewEnquiryReport(
                                               staffType: adminPro.selectedStaffTypeReport,
-                                              salesExecutiveQuery: adminPro.selectedValueforreport,
+                                              salesExecutiveQuery: adminPro.selectedExecutive,
                                               fromDate: adminPro.fromEnquiryReportDate,
                                               toDate: adminPro.toEnquiryReportDate,
                                               queryText: adminPro.enquirySearchController.text,
@@ -399,7 +456,7 @@ class PaginationEnquiryWidget extends StatelessWidget {
               pageIndex,
               staffType: provider.selectedStaffTypeReport,
 
-              salesExecutiveQuery: provider.selectedValueforreport,
+              salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,
@@ -415,7 +472,7 @@ class PaginationEnquiryWidget extends StatelessWidget {
               provider.newEnquiryCurrentPageIndex - 1,
               staffType: provider.selectedStaffTypeReport,
 
-              salesExecutiveQuery: provider.selectedValueforreport,
+              salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,
@@ -430,7 +487,7 @@ class PaginationEnquiryWidget extends StatelessWidget {
               provider.newEnquiryCurrentPageIndex + 1,
               staffType: provider.selectedStaffTypeReport,
 
-              salesExecutiveQuery: provider.selectedValueforreport,
+              salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
               queryText: provider.enquirySearchController.text,

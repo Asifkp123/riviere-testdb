@@ -612,7 +612,7 @@ userAuthorizedForSE(phoneNumber, context);
                     salesManProvider.fetchCoupons(staffRegionId,);
       salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
-                    await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
+                    // await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
                        authProviderForSalesMan.fixedOtpChecking();
                        salesManProvider.getAllProducts();

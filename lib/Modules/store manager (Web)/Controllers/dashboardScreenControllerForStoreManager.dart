@@ -530,7 +530,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int totalDepositCount = 0;
   int depositBottles = 0;
   int depositBottlesCount = 0;
-
+  int cancelFocBottle = 0;
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
@@ -554,6 +554,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int lostAgreement = 0;
     totalDepositCount = 0;
      depositBottles = 0;
+    cancelFocBottle = 0;
     print('===== DEBUG VALUES =====');
     print('loaded = $loaded');
     print('empty = $empty');
@@ -659,6 +660,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final data = doc.data();
       final bottles = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       sales += bottles;
+      final cancelFoc = int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
+      cancelFocBottle += cancelFoc;
     }
 
     final agreementSnapshot = await FirebaseFirestore.instance
@@ -976,7 +979,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("28+Cooler") && quantity > 0) {
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
@@ -1342,12 +1345,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
           couponData.forEach((couponKey, couponValue) {
             if (couponValue is Map<String, dynamic>) {
+              String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              productQuantities["Fresh Hot & Cool Dispenser"] =
-                  (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
-              print("COUPON SALE - $couponKey: $quantity added to Fresh Hot & Cool Dispenser");
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
+                productQuantities["Fresh Hot & Cool Dispenser"] =
+                    (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
+                print("COUPON SALE - $name: $quantity added to Fresh Hot & Cool Dispenser");
+              }
             }
           });
         }

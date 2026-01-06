@@ -4023,13 +4023,33 @@ resetFocDate(){
                     );
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+                    int finalQuantity = quantity;
+
+
+                    const String targetProductId = "1747819277742";
+                    if (productId == targetProductId) {
+                      final couponDataFromBill = billData["COUPON_DATA"];
+                      if (couponDataFromBill is Map<String, dynamic>) {
+                        couponDataFromBill.forEach((key, couponInfo) {
+                          if (couponInfo is Map<String, dynamic>) {
+                            final String couponName = couponInfo['NAME']?.toString() ?? '';
+                            if (couponName.contains('J Coupon- 28+Cooler') ||
+                                couponName.contains('U Coupon Cooler - 11')) {
+                              final int couponQuantity = _safeIntConversion(couponInfo['QUANTITY']);
+                              finalQuantity += couponQuantity;
+                              print("Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
+                            }
+                          }
+                        });
+                      }
+                    }
+
                     final existing = accessoriesMap[productId]!;
                     accessoriesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      count: existing.count + finalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
-
-                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                  }  else if (category == 'Others' && othersMap.containsKey(productId)) {
                     final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
                       count: existing.count + quantity,
@@ -4248,7 +4268,6 @@ resetFocDate(){
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
-
       // print("Found ${billSnapshot.docs.length} bills");
 
       if (billSnapshot.docs.isNotEmpty) {
@@ -4258,16 +4277,16 @@ resetFocDate(){
 
           // print("Processing Bill: $billId");
 
-          // Step 4: Process Five Gallon Bottles - FIXED
-          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-          final bottleCount = _safeIntConversion(bottleData);
-          fiveGallonBottleCountForSm += bottleCount;
-
-
           final focBottleData = billData["FOC_BOTTLES"];
           final focBottleCount = _safeIntConversion(focBottleData);
           focBottlesCountForSm += focBottleCount;
-          // print("FOC Bottles in Bill $billId: $focBottleCount");
+          print("FOC Bottles in Bill $billId: $focBottleCount");
+          // Step 4: Process Five Gallon Bottles - FIXED
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += (bottleCount + focBottleCount);
+
+
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
@@ -4283,6 +4302,11 @@ resetFocDate(){
             for (var productName in productData.keys) {
               final productInfo = productData[productName];
               if (productInfo is Map<String, dynamic>) {
+                final agreementType = productInfo['AGREEMENT_TYPE']?.toString() ?? '';
+                if (agreementType == 'LOST') {
+                  print("Skipping LOST item: $productName");
+                  continue;
+                }
                 final quantity = _safeIntConversion(productInfo['QUANTITY']);
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
@@ -4429,7 +4453,8 @@ resetFocDate(){
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     try {
 
       final futures = await Future.wait([
@@ -4457,17 +4482,37 @@ resetFocDate(){
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('DEPOSIT_TOTAL'))
             .get(),
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("PAYMENT_TYPE", arrayContains: "COUPON")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_COUNT'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("PAYMENT_TYPE", arrayContains: "COUPON")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_LEAF_PRICE'))
+            .get(),
       ]);
 
       double totalSalesAmount = futures[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
       double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-
-      // debugPrint("TOTAL_SALES_AMOUNT : $totalSalesAmount");
-      // debugPrint("LOST_AMOUNT        : $totalLostAmount");
-      // debugPrint("DEPOSIT_TOTAL      : $totalDepositAmount");
-      //
-      double finalTotal = totalSalesAmount - totalLostAmount - totalDepositAmount;
+      double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
+      double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      double couponSaleAmount = totalCouponCount * totalCouponPrice;
+      double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      debugPrint("TOTAL_SALES_AMOUNT : $totalSalesAmount");
+      debugPrint("LOST_AMOUNT        : $totalLostAmount");
+      debugPrint("DEPOSIT_TOTAL      : $totalDepositAmount");
+      debugPrint("COUPON_COUNT       : $totalCouponCount");
+      debugPrint("COUPON_LEAF_PRICE  : $totalCouponPrice");
+      debugPrint("COUPON_SALE_AMOUNT : $couponSaleAmount");
+      double finalTotal = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
       //
       // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
       // debugPrint("fetchTotalProductSalesAmount END");
@@ -4633,6 +4678,37 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     } catch (e) {
       // Log the error message
       debugPrint("❌ Error fetching sales manager routes: $e");
+    }
+  }
+  Future<void> fetchSalesManagerRoutesGM() async {
+    try {
+      salesManagerRoutes.clear();
+      // Adding the "All" route first
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, "regionId",
+        ));
+      }
+
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching sales manager routes: $e");
     }
   }
 
@@ -12552,6 +12628,9 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       String section,
       )
   async {
+    print(section);
+    print("section123");
+
     isBuildingLoad = true;
     notifyListeners();
 
@@ -12564,7 +12643,11 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       // print(" Region ID: $regionId");
       // print(" Added By ID: $addedById");
       String today = DateFormat('EEEE').format(startDate);
-
+print(today);
+print(regionId);
+print(section);
+print(routeNumber);
+print("routeNumber1122222");
 
       final results = await Future.wait([
         db.collection("CUSTOMERS")
@@ -12605,6 +12688,8 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("SECTION", isEqualTo: section)
+
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get(),
 

@@ -243,13 +243,16 @@ class RegistrationscreenForCA extends StatelessWidget {
                        Consumer<LoginProvider>(
                               builder: (context1,logPro,_) {
                                 return  logPro.registerLoad
-                                    ?  Center(child: CircularProgressIndicator(color: blue8ED0)) :
+                                    ?  Center(child: CircularProgressIndicator(color: clFFFFFF)) :
                                 PrimaryButton_Widget(
                                     text: 'Register',
                                     fontSize: font16,
                                     height: height/15.6,
                                     width:width,
                                     onPressed: (){
+                                      if(logPro.registerLoad){
+                                        return;
+                                      }
                                       if (formKey.currentState!.validate()) {
                                         logPro.otpController.clear();
                                         logPro.registerCustomer(context);

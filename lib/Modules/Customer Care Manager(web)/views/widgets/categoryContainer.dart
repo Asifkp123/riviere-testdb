@@ -21,6 +21,7 @@ class CategoryContainer extends StatelessWidget {
     this.scale,
     required this.iconColor,
     required this.completedVisibility,
+    this.completedLabel,
   });
 
   final Color iconColor;
@@ -37,6 +38,7 @@ class CategoryContainer extends StatelessWidget {
   final bool cancelledVisibility;
   final bool pendingVisibility;
   final int? cancelledCount;
+  final String? completedLabel; // Optional custom label for completed/resolved
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +128,7 @@ class CategoryContainer extends StatelessWidget {
                             ),
                           if (completedVisibility)
                             buildStatColumn(
-                              'Completed',
+                              completedLabel ?? 'Completed',
                               deliveredCount?.toString() ?? '0',
                               gradient: LinearGradient(
                                 colors: [

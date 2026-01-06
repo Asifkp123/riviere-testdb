@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+
     <!-- Location Permissions -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
@@ -18,7 +20,12 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyDt5IYoohBMbd1acA5cv5Qd7kMQSTSREM4"/>
-<!--            android:value="AIzaSyCfSPzeA-elv13wNzIUqjAYXk0HMOiHSIY"/>-->
+        <!--            android:value="AIzaSyCfSPzeA-elv13wNzIUqjAYXk0HMOiHSIY"/>-->
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Ucrop.CropTheme"/>
+        <!--            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />-->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -42,14 +49,14 @@
             </intent-filter>
 
         </activity>
-<!--        <receiver-->
-<!--            android:name="com.spine.storeoperator.MySMSBroadcastReceiver"-->
-<!--            android:exported="true"-->
-<!--            android:permission="com.google.android.gms.auth.api.phone.permission.SEND">-->
-<!--            <intent-filter>-->
-<!--                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED"/>-->
-<!--            </intent-filter>-->
-<!--        </receiver>-->
+        <!--        <receiver-->
+        <!--            android:name="com.spine.storeoperator.MySMSBroadcastReceiver"-->
+        <!--            android:exported="true"-->
+        <!--            android:permission="com.google.android.gms.auth.api.phone.permission.SEND">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -19,10 +19,11 @@ class SubscriberProvider extends ChangeNotifier {
       : "To Date";
 
   Future<void> selectFromDate(BuildContext context) async {
+    DateTime today = DateTime.now();
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: _selectedFromDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      initialDate: _selectedFromDate ?? today,
+      firstDate: today,
       lastDate: DateTime(2101),
     );
 
@@ -33,10 +34,11 @@ class SubscriberProvider extends ChangeNotifier {
   }
 
   Future<void> selectToDate(BuildContext context) async {
+    DateTime tomorrow = DateTime.now().add(const Duration(days: 1));
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: _selectedToDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      initialDate: _selectedToDate ?? tomorrow,
+      firstDate: tomorrow,
       lastDate: DateTime(2101),
     );
 
@@ -45,6 +47,7 @@ class SubscriberProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   ///for  vacation withdrawal instruction
 

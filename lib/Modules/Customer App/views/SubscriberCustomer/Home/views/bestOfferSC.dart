@@ -567,10 +567,10 @@ class BestOfferSC extends StatelessWidget {
                             onTap: () {
                               if (subValue.buttonText == "Go to Cart") {
                                 // Navigate to CartpageSubscriber
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (context) => CartpageSubscriber()),
-                                );
+                                // Navigator.of(context).push(
+                                //   MaterialPageRoute(
+                                //       builder: (context) => CartpageSubscriber()),
+                                // );
                               } else {
                                 // Show the dialog with the GIF
                                 showDialog(

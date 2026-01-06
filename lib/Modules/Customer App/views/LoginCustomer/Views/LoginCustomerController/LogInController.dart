@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
 import 'package:flutter/material.dart' as MaterialColors;
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../updateScreen.dart';
 import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
@@ -30,6 +32,7 @@ import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 
+
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
   FirebaseAuth auth = FirebaseAuth.instance;
@@ -37,11 +40,63 @@ class LoginProvider extends ChangeNotifier {
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
 LoginProvider(){
+  lockApp();
+  getPackageName();
+  getAppVersion();
   fixedOtpChecking();
-  firbaseOtpHeader();
+  // firbaseOtpHeader();
 }
 
+  void lockApp() {
+    mRootReference.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app version");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
 
+
+
+  String? appVersion;
+  String currentVersion='';
+  String buildNumber="";
+  Future<void> getAppVersion() async {
+    PackageInfo.fromPlatform().then((value) {
+      currentVersion=value.version;
+      buildNumber = value.buildNumber;
+      appVersion=buildNumber;
+      print(appVersion.toString()+"edfesappversion");
+
+      notifyListeners();
+    });
+
+  }
+
+  String? packageName;
+
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("${packageName}  packagenameee");
+
+  }
 
   int number = 25;
 
@@ -191,9 +246,7 @@ LoginProvider(){
         "CUSTOMER_ID": customerId,
         "CUSTOMER_STATUS": "ACTIVE",
         "ADDED_DATE": Timestamp.now(), // Use Firestore's Timestamp
-        "ADDED_DATE_MILLIS": DateTime
-            .now()
-            .millisecondsSinceEpoch,
+        "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
 
         // User info
         "CUSTOMER_NAME": customerName,
@@ -213,7 +266,8 @@ LoginProvider(){
 
         // Additional info
         "REFERRAL_CODE": referralCode,
-        'LOGIN_USER_TYPE':'CUSTOMER'
+        'LOGIN_USER_TYPE':'CUSTOMER',
+        'NEW_REGISTERED':'TRUE'
 
       };
 
@@ -271,140 +325,14 @@ LoginProvider(){
 
   bool get isResending => _isResending;
 
+  bool isFixedNumber(String phone) {
+    return fixedOtpList.contains(phone);
+  }
 
+  String getFixedOtp(String phone) {
+    return fixedOtpMap?[phone]?.toString() ?? "";
+  }
 
-  // Future<bool> getOtpApi(String phone, String loginUserId, String loginUserName, BuildContext context, {bool isResend = false}) async {
-  //   if (isResend) {
-  //     _isResending = true;
-  //     notifyListeners();
-  //   }
-  //
-  //   randomOtp = "";
-  //   currentOtp = randomOtp;
-  //   showLoading = true;
-  //   notifyListeners();
-  //   loginPhone = phone;
-  //
-  //   try {
-  //     // Check if user exists in database
-  //     var querySnapshot = await db.collection('CUSTOMERS')
-  //         .where('CUSTOMER_PHONE', isEqualTo: loginPhone)
-  //         .get();
-  //
-  //     if (querySnapshot.docs.isEmpty) {
-  //       showLoading = false;
-  //       otpLoader = false;
-  //       _isResending = false;
-  //       notifyListeners();
-  //
-  //       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-  //         backgroundColor: MaterialColors.Colors.red,
-  //         content: Center(
-  //           child: Text(
-  //             "No User Found In this Number, Please Register".trim(),
-  //             style: TextStyle(color: MaterialColors.Colors.white),
-  //           ),
-  //         ),
-  //         duration: Duration(milliseconds: 3000),
-  //       ));
-  //
-  //       return false;
-  //     }
-  //
-  //     // Generate random OTP
-  //     final dio = Dio();
-  //     int min = 100000; // 6-digit range
-  //     int max = 999999;
-  //     var randomizer = Random();
-  //     var rNum = min + randomizer.nextInt(max - min);
-  //     String headerName = "";
-  //
-  //     randomOtp = rNum.toString();
-  //     currentOtp = randomOtp; // Store the OTP
-  //
-  //     // Choose API endpoint based on configuration
-  //     if (apiHeaderLock == "ON") {
-  //       headerName = 'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$randomOtp.Spinecodes&contact_numbers=$phone';
-  //     } else {
-  //       headerName = 'http://sapteleservices.com/SMS_API/sendsms.php?username=spinecodes&password=1210212102&mobile=$phone&message=OTP for your mobile number verification is $randomOtp \nSpinecodes&sendername=SPINEO&UC=U&routetype=1 &tid=1707170693815254163';
-  //     }
-  //
-  //     // Send OTP request
-  //     final response = await dio.get(headerName);
-  //
-  //     if (response.statusCode == 200) {
-  //       // Update OTP count in Firestore
-  //       await db.collection("OTP_COUNT").doc("OTP_COUNT").set(
-  //           {"OTP_COUNT": FieldValue.increment(1)},
-  //           SetOptions(merge: true)
-  //       );
-  //
-  //       // Reset UI state
-  //       showLoading = false;
-  //       otpLoader = false;
-  //
-  //       // Start countdown timer for resend
-  //       resetCountdown();
-  //       startCountdown();
-  //
-  //       _isResending = false;
-  //       notifyListeners();
-  //
-  //       // Show success message
-  //       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-  //         backgroundColor: MaterialColors.Colors.green,
-  //         content: Text("OTP sent to phone successfully"),
-  //         duration: Duration(milliseconds: 3000),
-  //       ));
-  //
-  //       // Only navigate to OTP screen if this is not a resend
-  //       if (!isResend) {
-  //         callNextReplacement(
-  //             OtpScreenCA(
-  //               phoneNumber: loginPhone,
-  //               from: '',
-  //               customerId: loginUserId,
-  //               customerName: loginUserName,
-  //               otp: currentOtp,
-  //             ),
-  //             context
-  //         );
-  //       }
-  //
-  //       return true;
-  //     } else {
-  //       showLoading = false;
-  //       otpLoader = false;
-  //       _isResending = false;
-  //       notifyListeners();
-  //
-  //       // Show error message
-  //       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-  //         backgroundColor: MaterialColors.Colors.red,
-  //         content: Text("Failed to send OTP. Please try again."),
-  //         duration: Duration(milliseconds: 3000),
-  //       ));
-  //
-  //       return false;
-  //     }
-  //   } catch (e) {
-  //     // Handle exceptions
-  //     print('Error: $e');
-  //
-  //     showLoading = false;
-  //     otpLoader = false;
-  //     _isResending = false;
-  //     notifyListeners();
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-  //       backgroundColor: MaterialColors.Colors.red,
-  //       content: Text("Failed to send OTP: ${e.toString()}"),
-  //       duration: Duration(milliseconds: 3000),
-  //     ));
-  //
-  //     return false;
-  //   }
-  // }
 
   String hashedOtp="";
 
@@ -424,12 +352,13 @@ LoginProvider(){
     randomOtp = "";
     currentOtp = "";
     showLoading = true;
+    otpController.clear();
+
     notifyListeners();
 
     loginPhone = phone;
 
     try {
-      // Check user exists
       var querySnapshot = await db
           .collection('CUSTOMERS')
           .where('CUSTOMER_PHONE', isEqualTo: loginPhone)
@@ -442,7 +371,7 @@ LoginProvider(){
         notifyListeners();
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             backgroundColor: MaterialColors.Colors.red,
             content: Center(
               child: Text(
@@ -455,6 +384,44 @@ LoginProvider(){
         );
         return false;
       }
+
+
+      if (isFixedNumber(phone)) {
+        randomOtp = getFixedOtp(phone);
+        currentOtp = randomOtp;
+
+        showLoading = false;
+        otpLoader = false;
+        _isResending = false;
+
+        resetCountdown();
+        startCountdown();
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: MaterialColors.Colors.green,
+            content: Text("OTP sent successfully"),
+          ),
+        );
+
+        if (!isResend) {
+          callNextReplacement(
+            OtpScreenCA(
+              phoneNumber: phone,
+              from: '',
+              customerId: loginUserId,
+              customerName: loginUserName,
+              otp: currentOtp,
+            ),
+            context,
+          );
+        }
+
+        return true;
+      }
+      /// ------------------------------------------------
+
 
       Random random = Random();
       int otpNumber = 100000 + random.nextInt(900000);
@@ -693,11 +660,23 @@ LoginProvider(){
       String userId,
       String userName
       ) async {
+    print(pin);
+    print("pin");
 
     otpLoader = true;
     notifyListeners();
 
     try {
+      if (fixedOtpList.contains(loginPhone)) {
+        checkValueForKey(
+          loginPhone,
+          pin,
+          context,
+
+        );
+
+      }
+    else{
       final dio = Dio();
       String phone = loginPhone.trim();
 
@@ -714,16 +693,15 @@ LoginProvider(){
           /// Success login
           userAuthorized(phone, context);
 
-          otpLoader = false;
-          notifyListeners();
-
-          callNext(
-            BottomNavigationBarForLoginCustomer(
-              userId: userId,
-              userName: userName,
-            ),
-            context,
-          );
+          // notifyListeners();
+          //
+          // callNext(
+          //   BottomNavigationBarForLoginCustomer(
+          //     userId: userId,
+          //     userName: userName,
+          //   ),
+          //   context,
+          // );
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -755,16 +733,16 @@ LoginProvider(){
 
         userAuthorized(phone, context);
 
-        otpLoader = false;
-        notifyListeners();
-
-        callNext(
-          BottomNavigationBarForLoginCustomer(
-            userId: userId,
-            userName: userName,
-          ),
-          context,
-        );
+        // otpLoader = false;
+        // notifyListeners();
+        //
+        // callNext(
+        //   BottomNavigationBarForLoginCustomer(
+        //     userId: userId,
+        //     userName: userName,
+        //   ),
+        //   context,
+        // );
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -783,6 +761,7 @@ LoginProvider(){
             content: Text("Invalid OTP. Please check your entered code"),
           ),
         );
+      }
       }
 
     } catch (e) {
@@ -842,65 +821,63 @@ LoginProvider(){
       notifyListeners();
     });
   }
-  void checkValueForKey(
+  Future<void> checkValueForKey(
       String targetKey,
       String pin,
       BuildContext context,
-
-      ) {
-    AdminProvider adminProvider = Provider.of<AdminProvider>(
-      context,
-      listen: false,
-    );
+      ) async {
     otpLoader = true;
     notifyListeners();
-    mRootReference.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
-        map.forEach((key, value) {
-          String keyControllerValue = key.toString();
-          String valueControllerValue = value.toString();
+    try {
+      final event =
+      await mRootReference.child("FIXED_OTP").once();
 
-          if (keyControllerValue == targetKey) {
-            // The targetKey exists in the database
-            // Do something with the corresponding value
-            print("Value for key $targetKey is $valueControllerValue");
-
-            if (valueControllerValue == pin) {
-
-                adminAuthorized(
-               loginPhoneController.text,
-                  context,
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: blueDBF3FF,
-                    content: Text(
-                       "Login Success",
-                    ),
-                    duration: const Duration(milliseconds: 3000),
-                  ),
-                );
-
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  backgroundColor: Colors.red,
-                  content: Text("Invalid OTP. Please check your entered code"),
-                ),
-              );
-              otpLoader = false;
-              // otpverifycontroller.clear();
-              // adminProvider.otpController.clear();
-              // adminProvider.showOtpWidForAdmin = false;
-              adminProvider.notifyListeners();
-              notifyListeners();
-            }
-          }
-        });
+      if (!event.snapshot.exists) {
+        otpLoader = false;
+        notifyListeners();
+        return;
       }
-    });
+
+      final map = Map<String, dynamic>.from(
+          event.snapshot.value as Map);
+
+      if (!map.containsKey(targetKey)) {
+        otpLoader = false;
+        notifyListeners();
+        return;
+      }
+
+      final valueControllerValue = map[targetKey].toString();
+
+      if (valueControllerValue == pin) {
+        otpLoader = false;
+        notifyListeners();
+
+        await userAuthorized(targetKey, context);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.green,
+            content: Text("Login Success"),
+          ),
+        );
+      } else {
+        otpLoader = false;
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Invalid OTP"),
+          ),
+        );
+      }
+    } catch (e) {
+      otpLoader = false;
+      notifyListeners();
+      print("OTP ERROR: $e");
+    }
   }
   void firbaseOtpHeader() {
     print("fvkjfnvjkfv");
@@ -984,13 +961,13 @@ LoginProvider(){
   // }
 
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-    print("userAuthorized called with phone: $phoneNumber");
 
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
     }
 
     try {
+
       var querySnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_PHONE", isEqualTo: phoneNumber)
@@ -998,46 +975,63 @@ LoginProvider(){
 
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
-        await pref.setString("CUSTOMER_PHONE", phoneNumber);
+        pref.clear();
+        pref.setString("CUSTOMER_PHONE", phoneNumber);
 
-        print("Phone saved in SharedPreferences: $phoneNumber");
 
         for (var element in querySnapshot.docs) {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
           Map<String, dynamic> map = element.data();
           String name = map['CUSTOMER_NAME'] ?? '';
           String id = element.id;
+          String custId = map['CUSTOMER_ID'] ?? '';
           String phone = map['CUSTOMER_PHONE'] ?? '';
           String type = map['LOGIN_USER_TYPE'] ?? '';
-
-          print("User details - ID: $id, Name: $name, Phone: $phone, Type: $type");
+          String registerType = map['NEW_REGISTERED'] ?? '';
+          String whatsAppNumber = map['WHATSAPP_NUMBER'] ?? '';
+          String region = map['REGION'] ?? '';
+          String regionId = map['REGION_ID'] ?? '';
+          String dndStatus = map['DND_STATUS'] ?? '';
+          String vacationStatus = map['VACATION_STATUS'] ?? '';
+          String buildingLocation = map['BUILDING_LOCATION'] ?? '';
+          String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
+          String routeNo = map['ROUTE_NUMBER'] ?? '';
+          prefs.setString('customerId', custId);
+          prefs.setString('customerPhone', phoneNumber);
+          prefs.setString('customerName', name);
+          prefs.setString('region', region);
+          prefs.setString('registerType', registerType);
+          prefs.setString('whatsAppNumber', whatsAppNumber);
+          prefs.setString('regionId', regionId);
+          prefs.setString('dndStatus', dndStatus);
+          prefs.setString('vacationStatus', vacationStatus);
+          prefs.setString('buildingLocation', buildingLocation);
+          prefs.setString('routeNo', routeNo);
 
           if (!kIsWeb) {
             final provider = Provider.of<AuthProviderForSE>(context, listen: false);
 
-            // Check the package name if necessary
-            // if (provider.packageName == "com.spine.pest_control") {
-
-            // Save phone in SharedPreferences again (redundant but kept from original code)
             await pref.setString("CUSTOMER_PHONE", phone);
 
-            if (type == "CUSTOMER") {
+            // if (type == "CUSTOMER") {
               CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
+              custPro.photoUrlController.text = imageUrl;
                  custPro.fetchCustDetails(id);
-              // Fetch necessary data for the customer
-              // mainPro.getProductsAll(id);
-              // mainPro.getCategories(id);
-              // mainPro.setLastSaleNumber();
-              // mainPro.getSavedBillList(id);
-
-              // Navigate to the bottom navigation bar for customers
+              await custPro.getCurrentLocationDetails();
+              custPro.fetchBanners();
+              custPro.fetchCoupons();
+              custPro.fetchPetBottlesAndAccessories(region);
+              custPro.fetchWaterPriceByRegion();
+              custPro.fetchAllCartProducts();
+              custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) =>
-                    BottomNavigationBarForSubscriberCustomer(userId: id, userName: name),
+                    BottomNavigationBarForSubscriberCustomer(customerId: custId, registerType: registerType, customerName: name,buildingLocation:buildingLocation,),
                 ),
                     (route) => false,
               );
-            }
+            // }
           }
         }
       } else {
@@ -1069,6 +1063,8 @@ LoginProvider(){
         ),
       );
     }
+    otpLoader = false;
+    notifyListeners();
   }
 
   logOutAlert(BuildContext context) {
@@ -1097,8 +1093,8 @@ LoginProvider(){
                     const Text('No', style: TextStyle(color: Colors.black)),
                     onPressed: () async{
                       Navigator.pop(context);
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.clear();
+                      // final prefs = await SharedPreferences.getInstance();
+                      // await prefs.clear();
                     }),
               ),
               Container(
@@ -1118,8 +1114,8 @@ LoginProvider(){
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       mobileNumberController.clear();
                       otpController.clear();
-                      pushAndRemoveUntil(Getotpscreen(), context);
                       prefs.clear();
+                      pushAndRemoveUntil(Getotpscreen(), context);
 
                       notifyListeners();
                     }),

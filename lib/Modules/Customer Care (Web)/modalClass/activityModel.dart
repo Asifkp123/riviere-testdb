@@ -264,6 +264,10 @@ class ActivityModel {
   String weeklyConsumption;
   String addedCustomerBuildingLocation;
   String addedAdminType;
+  String creditLimit;
+  String paymentTerm;
+  String paymentMode;
+  String creditCustomer;
 
 
 
@@ -380,6 +384,10 @@ class ActivityModel {
   this.weeklyConsumption,
   this.addedCustomerBuildingLocation,
   this.addedAdminType,
+  this.creditLimit,
+  this.paymentTerm,
+  this.paymentMode,
+  this.creditCustomer,
 
 
 
@@ -599,6 +607,29 @@ class ActivityModel {
           }
         }
       });
+    }
+
+    // Handle COUPONS - Add coupons to productModel so they appear in phone order cards
+    if (map["COUPONS"] != null && map["COUPONS"] is Map) {
+      Map<String, dynamic> couponsMap = Map<String, dynamic>.from(map["COUPONS"]);
+      couponsMap.forEach((couponId, couponData) {
+        if (couponData is Map) {
+          // Convert coupon data to SelectedProduct format
+          Map<String, dynamic> couponProductData = {
+            'NAME': couponData['NAME'] ?? '',
+            'CATEGORY': 'Coupon',
+            'PRICE': (couponData['PRICE'] ?? 0).toString(),
+            'QUANTITY': couponData['QUANTITY'] ?? 0,
+            'COUPON_ID': couponData['COUPON_ID'] ?? couponId,
+            'OFFER_PRICE': (couponData['OFFER_PRICE'] ?? couponData['PRICE'] ?? 0).toString(),
+          };
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(couponId, couponProductData),
+          );
+          print("🟢 Added coupon to productModel: ${couponData['NAME']} (ID: $couponId)");
+        }
+      });
+      print("🟢 Total items in productModel after adding coupons: ${selectedProductsForCC.length}");
     }
 
     // Handle DELIVERY_DATE
@@ -826,6 +857,11 @@ class ActivityModel {
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+      map["CREDIT_LIMIT"]?.toString() ??"-",
+      map["PAYMENT_TERM"]?.toString() ??"-",
+      map["PAYMENT_MODE"]?.toString() ??"-",
+      map["CREDIT_CUSTOMER"]?.toString() ??"-",
+
 
 
 

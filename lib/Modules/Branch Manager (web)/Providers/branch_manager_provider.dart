@@ -1157,6 +1157,13 @@ selectedRouteForVacationCustomer(String route){
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
           map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+          map["CREDIT_LIMIT"]?.toString() ??"-",
+          map["PAYMENT_TERM"]?.toString() ??"-",
+          map["PAYMENT_MODE"]?.toString() ??"-",
+          map["CREDIT_CUSTOMER"]?.toString() ??"-",
+
+
+
 
 
 
@@ -1943,6 +1950,7 @@ selectedRouteForVacationCustomer(String route){
 
   void resetAndFetchPendingTaskProvider() {
     print("cliked............");
+
     resetPendingFilters();
     fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
@@ -2569,7 +2577,7 @@ selectedRouteForVacationCustomer(String route){
     selectedsettlementdate = date;
     notifyListeners();
   }
-  void setSettlementFromDate(String date) {
+  Future<void> setSettlementFromDate(String date) async {
     settlementFromDate = date;
     notifyListeners();
   }void setSettlementToDate(String date) {
@@ -5823,6 +5831,7 @@ selectedRouteForVacationCustomer(String route){
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -6632,6 +6641,7 @@ selectedRouteForVacationCustomer(String route){
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
+      print("Updated completedSettlementCount111111");
 
       print("Updated completedSettlementCount: $_completedSettlementCount");
       print("Updated pendingSettlementCount: $_pendingSettlementCount");
@@ -6646,6 +6656,7 @@ selectedRouteForVacationCustomer(String route){
   }
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({required DateTime startDate, required DateTime endDate, required String regionId,})
   async {
+    print("here callled");
 
     if (regionId == null || regionId.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};

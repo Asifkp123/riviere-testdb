@@ -115,30 +115,30 @@ class CustomerScreen extends StatelessWidget {
             );
           } ),
           const SizedBox(width: 15),
-          Consumer2<CustomerCareWebMainProvider,AdminProvider>(
-            builder: (context46,adminPro,v,child) {
-              return PrimaryButton_Widget(
-                height: 50,
-                width: 250,
-                text: 'Add Existing Customer',
-                fontweight: FontWeight.w500,
-                fontSize: 16.5,
-                onPressed: () {
-                  print("d");
-                  v.showAddCustomerScreen();
-
-                  // adminPro.setSelectedIndex(1);
-                  // callNext(
-                  //   const AddNewCustomerScreenAdmin(
-                  //     // adminName: adminName,
-                  //     // adminPhone: adminPhone,
-                  //   ),
-                  //   context,
-                  // );
-                }
-              );
-            }
-          ),
+          // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
+          //   builder: (context46,adminPro,v,child) {
+          //     return PrimaryButton_Widget(
+          //       height: 50,
+          //       width: 250,
+          //       text: 'Add Existing Customer',
+          //       fontweight: FontWeight.w500,
+          //       fontSize: 16.5,
+          //       onPressed: () {
+          //         print("d");
+          //         v.showAddCustomerScreen();
+          //
+          //         // adminPro.setSelectedIndex(1);
+          //         // callNext(
+          //         //   const AddNewCustomerScreenAdmin(
+          //         //     // adminName: adminName,
+          //         //     // adminPhone: adminPhone,
+          //         //   ),
+          //         //   context,
+          //         // );
+          //       }
+          //     );
+          //   }
+          // ),
         ],
       ),
     );

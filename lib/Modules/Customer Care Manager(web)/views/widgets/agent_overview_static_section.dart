@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -23,6 +24,15 @@ class AgentOverviewStaticSection extends StatefulWidget {
 
 class _AgentOverviewStaticSectionState
     extends State<AgentOverviewStaticSection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final homeProvider = Provider.of<HomeScreenProvider>(context, listen: false);
+      homeProvider.fetchCustomerCareStaff();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProvider>(context);
@@ -55,6 +65,10 @@ class _AgentOverviewStaticSectionState
                         ],
                       ),
                       child: TextField(
+                        controller: homeProvider.staffSearchController,
+                        onChanged: (value) {
+                          homeProvider.filterStaffList();
+                        },
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 27, vertical: 12),
@@ -99,13 +113,19 @@ class _AgentOverviewStaticSectionState
                                   'Both'
                                 ],
                                 initialValue: 'Job Roll',
+                                onChanged: (value) {
+                                  homeProvider.updateJobRoleFilter(value);
+                                },
                               )),
                           const SizedBox(width: 16.0),
                           SizedBox(
                               width: 150,
                               child: DropdownButtonExample(
-                                options: ['Location', 'India', 'UAE'],
+                                options: homeProvider.uniqueLocations,
                                 initialValue: 'Location',
+                                onChanged: (value) {
+                                  homeProvider.updateLocationFilter(value);
+                                },
                               )),
                           const SizedBox(width: 16.0),
                           SizedBox(
@@ -115,9 +135,13 @@ class _AgentOverviewStaticSectionState
                                   'Status',
                                   'Active',
                                   'Leave',
-                                  'Vacation'
+                                  'On Vacation',
+                                  'Resigned'
                                 ],
                                 initialValue: 'Status',
+                                onChanged: (value) {
+                                  homeProvider.updateStatusFilter(value);
+                                },
                               )),
                           SizedBox(width: 16.0),
                           SizedBox(
@@ -268,17 +292,23 @@ class _AgentOverviewStaticSectionState
                 const SizedBox(width: 16.0),
                 SizedBox(
                   width: 50,
-                  child: Container(
-                      padding: EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: blue3F9D,
-                      ),
-                      child: Icon(
-                        Icons.replay,
-                        size: 30,
-                        color: whiteFFFF,
-                      )),
+                  child: InkWell(
+                    onTap: () {
+                      homeProvider.clearStaffFilters();
+                      homeProvider.fetchCustomerCareStaff();
+                    },
+                    child: Container(
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: blue3F9D,
+                        ),
+                        child: Icon(
+                          Icons.replay,
+                          size: 30,
+                          color: whiteFFFF,
+                        )),
+                  ),
                 ),
               ],
             ),
@@ -287,399 +317,178 @@ class _AgentOverviewStaticSectionState
         SizedBox(
           height: 30,
         ),
-        Row(
-          children: [
-            Expanded(
-                child: CountCategoryContainer(
-              categoryTitle: 'Total Calls',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: const CountCategoryContainer(
-              categoryTitle: 'Ticket Handled',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: CountCategoryContainer(
-              categoryTitle: 'Total Staffs',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: CountCategoryContainer(
-              categoryTitle: 'Active Staffs',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: CountCategoryContainer(
-              categoryTitle: 'Staffs on Vacation',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: CountCategoryContainer(
-              categoryTitle: 'Staffs on Leave',
-              count: 232,
-            )),
-            sizedBoxWT15,
-            Expanded(
-                child: InkWell(
-              onTap: () {},
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 15),
-                decoration: BoxDecoration(
-                    color: blue3F9D, borderRadius: BorderRadius.circular(27)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset("assets/icons/excelIcon.png"),
-                    sizedBoxWT5,
-                    Text_Widget(
-                      text: 'Download',
-                      fontSize: 15,
-                      fontweight: FontWeight.w500,
-                      color: whiteF4F4,
-                    )
-                  ],
-                ),
-              ),
-            )),
-          ],
+        Consumer<HomeScreenProvider>(
+          builder: (context, homeProvider, _) {
+            int totalCalls = homeProvider.staffList.fold(
+                0, (sum, staff) => sum + staff.ticketHandled);
+            int totalStaffs = homeProvider.staffList.length;
+            int activeStaffs = homeProvider.staffList
+                .where((staff) => staff.status == "Active")
+                .length;
+            int vacationStaffs = homeProvider.staffList
+                .where((staff) => staff.status == "On Vacation")
+                .length;
+            int leaveStaffs = homeProvider.staffList
+                .where((staff) => staff.status == "Leave")
+                .length;
+            int totalResolved = homeProvider.staffList.fold(
+                0, (sum, staff) => sum + staff.resolved);
+
+            return Row(
+              children: [
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Total Calls',
+                  count: totalCalls,
+                )),
+                sizedBoxWT15,
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Ticket Handled',
+                  count: totalResolved,
+                )),
+                sizedBoxWT15,
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Total Staffs',
+                  count: totalStaffs,
+                )),
+                sizedBoxWT15,
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Active Staffs',
+                  count: activeStaffs,
+                )),
+                sizedBoxWT15,
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Staffs on Vacation',
+                  count: vacationStaffs,
+                )),
+                sizedBoxWT15,
+                Expanded(
+                    child: CountCategoryContainer(
+                  categoryTitle: 'Staffs on Leave',
+                  count: leaveStaffs,
+                )),
+              ],
+            );
+          },
         ),
+            sizedBoxWT15,
+
         SizedBox(
           height: 30,
         ),
         Flexible(
           fit: FlexFit.tight,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-            child: Consumer<MainProvider>(
-              builder: (context, val, _) {
-                final headings = [
-                  "SL.No",
-                  "Photo",
-                  "Name",
-                  "      ",
-                  "Employee Id",
-                  "Username",
-                  "Password",
-                  "Mobile Number",
-                  "Whatsapp Number",
-                  "Emirates Id",
-                  "Location",
-                  "Ticket Holded",
-                  "Resolved",
-                  "Pending",
-                  "Telephone Support",
-                  "Whatsapp Support",
-                  "Hours Logged",
-                  "Status",
-                  "Change Roll",
-                  "Edit Profile"
-                ];
+          child: Consumer<HomeScreenProvider>(
+            builder: (context, homeProvider, _) {
+              if (homeProvider.isLoadingStaff) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
 
-                final rowData = [
-                  [
-                    "1",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Active",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "2",
-                    "Profile",
-                    "Salman Faris",
-                    "Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "On Vacation",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "3",
-                    "Profile",
-                    "Salman Faris",
-                    "Call or Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Leave",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "4",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Resigned",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "1",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Active",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "2",
-                    "Profile",
-                    "Salman Faris",
-                    "Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "On Vacation",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "3",
-                    "Profile",
-                    "Salman Faris",
-                    "Call or Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Leave",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "4",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Resigned",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "1",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Active",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "2",
-                    "Profile",
-                    "Salman Faris",
-                    "Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "On Vacation",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "3",
-                    "Profile",
-                    "Salman Faris",
-                    "Call or Whatsapp",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Leave",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
-                  [
-                    "4",
-                    "Profile",
-                    "Salman Faris",
-                    "Call",
-                    "10265",
-                    "SalmanFaris",
-                    "10256",
-                    "+971 2-8765432",
-                    "+971 2-8765432",
-                    "10265",
-                    "Dubai",
-                    "50",
-                    "40",
-                    "10",
-                    "8(Hr)",
-                    "0(Hr)",
-                    "8",
-                    "Resigned",
-                    "Change Roll Data",
-                    "Edit Profile Data"
-                  ],
+              if (homeProvider.filteredStaffList.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'No staff found',
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                );
+              }
+
+              final headings = [
+                "SL.No",
+                "Photo",
+                "Name",
+                "      ",
+                "Employee Id",
+                "Username",
+                "Password",
+                "Mobile Number",
+                "Whatsapp Number",
+                "Emirates Id",
+                "Location",
+                "Ticket Holded",
+                "Resolved",
+                "Pending",
+                "Telephone Support",
+                "Whatsapp Support",
+                "Hours Logged",
+                "Status",
+                "Change Roll",
+                "Edit Profile"
+              ];
+
+              // Convert staff data to row data format
+              final rowData = homeProvider.filteredStaffList.asMap().entries.map((entry) {
+                final index = entry.key;
+                final staff = entry.value;
+                return [
+                  "${index + 1}",
+                  "Profile",
+                  staff.name,
+                  staff.supportType,
+                  staff.employeeId,
+                  staff.username,
+                  staff.password.isNotEmpty ? "****" : "",
+                  staff.mobileNumber,
+                  staff.whatsappNumber,
+                  staff.emiratesId,
+                  staff.location,
+                  "${staff.ticketHandled}",
+                  "${staff.resolved}",
+                  "${staff.pending}",
+                  staff.supportType.contains("Call") ? "8(Hr)" : "0(Hr)",
+                  staff.supportType.contains("Whatsapp") ? "8(Hr)" : "0(Hr)",
+                  staff.hoursLogged,
+                  staff.status,
+                  "Change Roll Data",
+                  "Edit Profile Data"
                 ];
+              }).toList();
 
                 final List<TableRow> dataRows = [];
                 for (int index = 0; index < rowData.length; index++) {
+                  final staff = homeProvider.filteredStaffList[index];
                   dataRows.add(
                     _buildTableRow(
                       context,
                       rowData[index],
                       isHeading: false,
                       isOddRow: index % 2 == 1,
+                      staffImageBytes: staff.imageBytes,
+                      staffDocId: staff.docId,
                     ),
                   );
                 }
 
                 return SingleChildScrollView(
-                  scrollDirection: Axis.vertical,
-                  child: Table(
-                    border: const TableBorder.symmetric(
-                      inside: BorderSide(color: Colors.transparent, width: 1),
+                  scrollDirection: Axis.horizontal,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: Table(
+                      border: const TableBorder.symmetric(
+                        inside: BorderSide(color: Colors.transparent, width: 1),
+                      ),
+                      columnWidths: {
+                        for (int i = 0; i < headings.length; i++)
+                          i: const FixedColumnWidth(150),
+                      },
+                      children: [
+                        _buildTableRow(context, headings, isHeading: true),
+                        ...dataRows, // Data rows
+                      ],
                     ),
-                    columnWidths: {
-                      for (int i = 0; i < headings.length; i++)
-                        i: const FixedColumnWidth(150),
-                    },
-                    children: [
-                      _buildTableRow(context, headings, isHeading: true),
-                      ...dataRows, // Data rows
-                    ],
                   ),
                 );
               },
             ),
           ),
-        ),
+
+
       ],
     );
   }
@@ -690,6 +499,8 @@ TableRow _buildTableRow(
   List<String> cells, {
   required bool isHeading,
   bool isOddRow = false,
+  Uint8List? staffImageBytes,
+  String? staffDocId,
 }) {
   return TableRow(
     decoration: BoxDecoration(
@@ -703,9 +514,19 @@ TableRow _buildTableRow(
               width: 40,
               decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  image: DecorationImage(
-                    image: AssetImage('assets/images/image 36.png'),
-                  )),
+                  color: Colors.grey[200],
+                  image: staffImageBytes != null
+                      ? DecorationImage(
+                          image: MemoryImage(staffImageBytes),
+                          fit: BoxFit.cover,
+                        )
+                      : null),
+              child: staffImageBytes == null
+                  ? Image.asset(
+                      'assets/images/image 36.png',
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             )
           : cell == "Active"
               ? content = Container(

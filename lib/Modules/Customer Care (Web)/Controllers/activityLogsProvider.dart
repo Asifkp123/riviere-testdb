@@ -559,10 +559,7 @@ int selectedCustomerDsrBottles=0;
   }
   Future<void> applyInitalActivityLogsAll() async {
 
-    print("activity logs function called" );
-    print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
-    print("selectedRoute: $selectedRoute");
+
 
     isLoadingFetchactivityLogs = true;
     notifyListeners();
@@ -1506,6 +1503,10 @@ int selectedCustomerDsrBottles=0;
           data["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
           data["ADDED_ADMIN_TYPE"]?.toString() ??"-",
 
+          data["CREDIT_LIMIT"]?.toString() ??"-",
+          data["PAYMENT_TERM"]?.toString() ??"-",
+          data["PAYMENT_MODE"]?.toString() ??"-",
+          data["CREDIT_CUSTOMER"]?.toString() ??"-",
 
 
 
@@ -1565,7 +1566,7 @@ print("docIDdocIDdocID");
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("PHONE_ORDERS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
-
+    addToCustomerOrders(docID,'cancelled',);
     finish(context);
 notifyListeners();
 
@@ -1586,8 +1587,8 @@ notifyListeners();
     phoneOrderMap["VACATION_STATUS"]="CANCELLED";
     phoneOrderMap["CUSTOMER_STATUS"]="ACTIVE";
     // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
-    phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
-    phoneOrderMap["REASON"]=cancellationReasonCt.text;
+    phoneOrderMap["CANCELLATION_REASON"]=vacationCancellationReasonCt.text;
+    phoneOrderMap["REASON"]=vacationCancellationReasonCt.text;
     // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
@@ -1596,7 +1597,8 @@ print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].vacationStatus= "CANCELLED" ;
       db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
-    db.collection("CUSTOMER_CARE_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+    // Delete from CUSTOMER_CARE_LOGS when vacation is cancelled
+    db.collection("CUSTOMER_CARE_LOGS").doc(docID).delete();
     db.collection("CUSTOMERS").doc(customerId).set({"CUSTOMER_STATUS" : "ACTIVE",'VACATION_STATUS': 'NO',},SetOptions(merge: true));
     pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
     finish(context);
@@ -1676,6 +1678,7 @@ notifyListeners();
       db.collection('PHONE_ORDERS').doc(logId).set(map, SetOptions(merge: true));
         ThreeitemfilteractivityLogsList[index].deliveryDate= newDate ;
         ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "Rescheduled" ;
+      addToCustomerOrders(logId,'Rescheduled');
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {
@@ -1683,6 +1686,29 @@ notifyListeners();
     }
     notifyListeners();
   }
+
+  addToCustomerOrders(String key,String from,) async {
+    try {
+      HashMap<String, Object> orderMap = HashMap();
+      final now = Timestamp.fromDate(DateTime.now());
+      if(from == "Rescheduled"){
+        orderMap["RESCHEDULED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "Rescheduled";
+      }
+      else if(from == "cancelled"){
+        orderMap["CANCELLED_DATE"] = now;
+        orderMap["ORDER_STATUS"] = "CANCELLED";
+      }
+
+      await  db.collection("ORDERS").doc(key).set(orderMap, SetOptions(merge: true));
+      notifyListeners();
+    }
+    catch(e){
+      debugPrint("failed to add to orders :$e");
+      notifyListeners();
+    }
+  }
+
 
   Future<void> rescheduleOrderForTableRechedule(String logId, String newDate, String message,BuildContext context,int index,) async {
     try {
@@ -2225,6 +2251,24 @@ notifyListeners();
             }
           }
 
+          // 🔵 ADD COUPONS: Check productModel directly for coupons
+          for (var product in model.productModel) {
+            // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
+            String? category = product.productCategory?.toLowerCase();
+            bool isCoupon = (category == 'coupons' || category == 'coupon') ||
+                            (product.couponId != null && product.couponId!.isNotEmpty);
+            
+            if (isCoupon && product.quantity != null && product.quantity! > 0) {
+              // Only add if not already in the list
+              if (!productNames.contains(product.productName)) {
+                productNames.add(product.productName);
+                print("🟢 Added coupon to table: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+              }
+            }
+          }
+
+          print("🟡 Total products in table: ${productNames.length}");
+          print("🟡 Product names: ${productNames.join(', ')}");
           return productNames.join('\n');
         }
 
@@ -2301,6 +2345,22 @@ notifyListeners();
             }
           }
 
+          // 🔵 ADD COUPON QUANTITIES: Check productModel directly for coupons
+          for (var product in model.productModel) {
+            // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
+            String? category = product.productCategory?.toLowerCase();
+            bool isCoupon = (category == 'coupons' || category == 'coupon') ||
+                            (product.couponId != null && product.couponId!.isNotEmpty);
+            
+            if (isCoupon && product.quantity != null && product.quantity! > 0) {
+              // Find the index in productNames to match the quantity
+              // We'll add quantities in the same order as products
+              quantities.add(product.quantity.toString());
+              print("🟢 Added coupon quantity to table: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+            }
+          }
+
+          print("🟡 Total quantities in table: ${quantities.length}");
           return quantities.join('\n');
         }
 

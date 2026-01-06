@@ -8,8 +8,11 @@ import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../../Login Screen/registrationScreen.dart';
+import '../../../../../../SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../../Payment/PaymentPageGuestApp.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 
 List<String> couponName = ["Coupon", "Coupon"];
@@ -89,9 +92,16 @@ Widget CouponListWidget(BuildContext context) {
                             Consumer<CustomerProvider>(
                                 builder: (context,custPro,_) {
                                 return ElevatedButton(
-                                  onPressed: () {
-                                    custPro.getAllRegions();
-                                    callNext(RegistrationscreenForCA(), context);
+                                  onPressed: () async {
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    String? custId =  prefs.getString("customerId");
+                                    if (custId == null || custId.isEmpty) {
+                                      custPro.getAllRegions();
+                                      callNext(RegistrationscreenForCA(), context);
+                                    }
+                                    else{
+                                      // callNext(PaymentPageSubApp(), context);
+                                    }
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: blue3F9D,

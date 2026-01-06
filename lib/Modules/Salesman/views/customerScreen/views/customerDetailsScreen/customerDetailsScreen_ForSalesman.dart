@@ -335,9 +335,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                              color: grey9B9B,
                              fontSize: font12),
                          sizedBoxHT5,
+                         // Text_Widget(
+                         //     text: customerData.focBottlesCount.toString(),
+                         //     fontSize: font14),
                          Text_Widget(
-                             text: customerData.focBottlesCount.toString(),
-                             fontSize: font14),
+                           text: customerData.approvedFocBottles != 0
+                               ? customerData.approvedFocBottles.toString()
+                               : customerData.focBottlesCount.toString(),
+                           fontSize: font14,
+                         ),
+
                        ],
                      ),
                       sizedBoxHT10,

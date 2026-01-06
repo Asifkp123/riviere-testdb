@@ -11,31 +11,37 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
 import '../PreviousComplaints/PreviousComplaintPage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ServiceRequestForCustomer extends StatelessWidget {
-  String customerId;
-   ServiceRequestForCustomer({super.key,required this.customerId});
+  ServiceRequestForCustomer({
+    super.key, required this.customerData,
+  });
+
+  final CustomerDetailsModel customerData;
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    final serviceProvider = Provider.of<CustomerProvider>(context);
+    final serviceProvider =
+    Provider.of<Servicerequestcontrollers>(context, listen: false);
 
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Scaffold(
-        backgroundColor: whiteFFFF,
-
-        body: SafeArea(
-          child: Column(
-            children: [
-              AppBar(
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: AppBar(
                 scrolledUnderElevation: 0,
                 leading: IconButton(
                   onPressed: () {
@@ -55,15 +61,15 @@ class ServiceRequestForCustomer extends StatelessWidget {
                     fontSize: width / 22.83,
                   ),
                 ),
-                backgroundColor:Colors.grey.withOpacity(0.10),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Column(
-                      children: [
-                        sizedBoxHT20,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+
                         Center(
                           child: Image.asset(
                             "assets/gif/complaintReg.gif",
@@ -71,36 +77,46 @@ class ServiceRequestForCustomer extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT10,
-                        InkWell(
-                          onTap: () {
-                            callNext(PreviousComplaintPage(), context);
-                          },
-                          child: Container(
-                            height: height / 16,
-                            width: width / 2.2,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: whiteFFFF),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: whiteEBEB,
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 1),
+              Consumer<CustomerProvider>(
+                  builder: (context23,custPro,child) {
+                            return InkWell(
+                              onTap: () async {
+                                if(custPro.isServiceRequestLoading){
+                                  return;
+                                }
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                String? custId = prefs.getString("customerId");
+                                custPro.fetchServiceRequestsByCustomer(custId!);
+                                callNext(PreviousComplaintPage(), context);
+                              },
+                              child: Container(
+                                height: height / 16,
+                                width: width / 2.2,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: whiteFFFF),
+                                  boxShadow: [
+                                    const BoxShadow(
+                                      color: whiteEBEB,
+                                      blurRadius: 6,
+                                      spreadRadius: -0.25,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "Previous Complaints",
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
-                                color: blue3F9D,
-                                textAlign: TextAlign.center,
+                                child: const Center(
+                                  child: Text_Widget(
+                                    text: "Previous Complaints",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w600,
+                                    color: blue3F9D,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          }
                         ),
                         sizedBoxHT10,
                         Container(
@@ -111,15 +127,15 @@ class ServiceRequestForCustomer extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: whiteFFFF),
                             boxShadow: [
-                              BoxShadow(
+                              const BoxShadow(
                                 color: whiteEBEB,
                                 blurRadius: 6,
                                 spreadRadius: -0.25,
-                                offset: const Offset(0, 1),
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
-                          child: Center(
+                          child: const Center(
                             child: Text_Widget(
                               text:
                               "Click on Previous History to view previously \nregistered complaints.",
@@ -130,172 +146,263 @@ class ServiceRequestForCustomer extends StatelessWidget {
                             ),
                           ),
                         ),
-                        sizedBoxHT16,
-                        InkWell(
-                          onTap: () {
-                            showBottomSheet(context, 'ServiceRequest', customerId,serviceProvider);
-                          },
-                          child: Container(
-                            height: height / 7,
-                            width: 120,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: whiteFFFF),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: whiteEBEB,
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child:  serviceProvider.isUploading
-                                ? const Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.blue,
-                                strokeWidth: 3,
-                              ),
-                            )
-                                :serviceProvider.serviceRequestPhotoFile != null
-                                ? ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: Image.file(
-                                serviceProvider.serviceRequestPhotoFile!,
-                                fit: BoxFit.cover,
-                                width: 120,
-                                height: height / 7,
-                              ),
-                            )
-                                : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/add_photo_alternate.png",
-                                  scale: 4,
-                                ),
-                                const Text_Widget(
-                                  text: "Upload Photo",
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w400,
-                                  color: black1111,
-                                )
-                              ],
-                            ),
+              sizedBoxHT10,
+              Consumer<Servicerequestcontrollers>(
+                builder: (context, pro, child) {
+                  return InkWell(
+                    onTap: () {
+                      showBottomSheet(
+                        context,
+                        'ServiceRequest',
+                        customerData.customerId,
+                        pro,
+                      );
+                    },
+                    child: Container(
+                      height: height / 7,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: whiteEBEB,
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: Offset(0, 4),
                           ),
+                        ],
+                      ),
+                      child: pro.serviceRequestPhotoFile != null
+                          ? ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.file(
+                          pro.serviceRequestPhotoFile!,
+                          fit: BoxFit.cover,
+                          width: 120,
+                          height: height / 7,
+                          errorBuilder: (_, __, ___) {
+                            return const Center(
+                              child: Text('Error loading image'),
+                            );
+                          },
                         ),
-                        sizedBoxHT35,
-                        CustomTextFormField_Widget(
-                          hintText: 'Overheating',
-                          keyboardType: TextInputType.name,
-                          controller: serviceProvider.complaintTitleController,
+                      )
+                          : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/images/add_photo_alternate.png",
+                            scale: 4,
+                          ),
+                          const Text_Widget(
+                            text: "Upload Photo",
+                            fontSize: 14,
+                            fontweight: FontWeight.w400,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
 
+              sizedBoxHT20,
+
+              /// COMPLAINT TITLE
+              Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Text_Widget(
+                    text: 'Complaint',
+                    fontSize: font11,
+                    color: grey5454,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 2),
+
+              Consumer<Servicerequestcontrollers>(
+                builder: (context, pro, child) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: DropDownButton_Widget(
+                      initialValue: pro.complaintTitleController.text,
+                      label: 'Select Complaint',
+                      items: const ['Overheating', 'Leakage'],
+                      onChanged: (value) {
+                        pro.complaintTitleController.text = value ?? '';
+                        pro.notifyListeners();
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              sizedBoxHT10,
+
+              /// REMARKS
+              Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Text_Widget(
+                    text: 'Brief the Complaint',
+                    fontSize: font13,
+                    color: grey5454,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 2),
+
+              Consumer<Servicerequestcontrollers>(
+                builder: (context, pro, child) {
+                  return Container(
+                    height: height / 15,
+                    width: width / 1.1,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: TextFormField(
+                      controller: pro.complaintDetailsController,
+                      keyboardType: TextInputType.name,
+                      decoration: const InputDecoration(
+                        hintText: 'Remarks',
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide.none,
                         ),
-                        // RadioButton(),
-                        sizedBoxHT20,
-                         CustomTextFormField_Widget(
-                          hintText: 'Brief the Complaint',
-                          keyboardType: TextInputType.name,
-                           controller: serviceProvider.complaintDetailsController,
-                        ),
-                      ],
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Remarks';
+                        }
+                        return null;
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              sizedBoxHT20,
+
+              /// ACTION BUTTONS
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      fontSize: font12,
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        bottomNavigationBar: BottomAppBar(
-          color: whiteFFFF,
-          elevation: 8,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Cancel Button
-                Expanded(
-                  child: RoundedWhiteButton(
-                    width: MediaQuery.of(context).size.width / 2.4,
-                    text: "Cancel",
-                    onPressed: () {
-                      back(context);
+                  const SizedBox(width: 5),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context, pro, child) {
+                      return Expanded(
+                        child: pro.isSubmittingRequest
+                            ? const Center(
+                          child: CircularProgressIndicator(),
+                        )
+                            : PrimaryButton_Widget(
+                          text: 'Submit',
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              if (pro.serviceRequestPhotoFile != null) {
+                                pro.setSubmittingRequest(true);
+
+                                String key = DateTime.now()
+                                    .microsecondsSinceEpoch
+                                    .toString();
+
+                                await pro.addServiceRequestCustomer(
+                                  context,
+                                  customerData.customerId,
+                                  customerData.customerName,
+                                  customerData.customerPhone,
+                                  customerData.classification,
+                                  customerData.route,
+                                  key,
+                                  customerData,
+                                );
+                              } else {
+                                showSnackbar(
+                                  context,
+                                  'Please upload a photo',
+                                );
+                              }
+                            }
+                          },
+                        ),
+                      );
                     },
                   ),
-                ),
-                SizedBox(width: 10), // Add space between buttons
-                // Submit Button
-        Expanded(
-          child: serviceProvider.serviceRequestLoad
-              ? const Center(child: CircularProgressIndicator()) // Show loading indicator when submitting
-              : RoundedBlueButton(
-            width: MediaQuery.of(context).size.width / 2.1,
-            text: "Submit",
-            onPressed: () {
-              serviceProvider.addServiceRequest(context,customerId);
-            },
-          ),)
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
 
-  void showBottomSheet(
-      BuildContext context,
-      String from,
-      String id,
-      CustomerProvider customer,
-      ) {
-    showModalBottomSheet(
-        elevation: 10,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(10.0),
-              topRight: Radius.circular(10.0),
-            )
-        ),
-        context: context,
-        builder: (BuildContext bc) {
-          return SafeArea(
-            child: Wrap(
-              children: <Widget>[
-                ListTile(
-                    leading: const Icon(
-                      Icons.camera_enhance_sharp,
-                    ),
-                    title: const Text(
-                      'Camera',
-                    ),
-                    onTap: () => {
-                      customer.imageFromCamera(from, id, context),
-                      Navigator.pop(context)
-                    }
-                ),
-                ListTile(
-                    leading:  Icon(
-                      Icons.photo,
-                    ),
-                    title: const Text(
-                      'Gallery',
-                    ),
-                    onTap: () => {
-                      customer.imageFromGallery(from, id, context),
-                      Navigator.pop(context),
-                    }
-                ),
-              ],
-            ),
-          );
-        }
-    );
-  }
-
+void showBottomSheet(
+    BuildContext context,
+    String from,
+    String id,
+    Servicerequestcontrollers customer,
+    ) {
+  showModalBottomSheet(
+      elevation: 10,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(10.0),
+            topRight: Radius.circular(10.0),
+          )
+      ),
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                  leading: const Icon(
+                    Icons.camera_enhance_sharp,
+                  ),
+                  title: const Text(
+                    'Camera',
+                  ),
+                  onTap: () => {
+                    customer.imageFromCamera(from, id, context),
+                    Navigator.pop(context)
+                  }
+              ),
+              ListTile(
+                  leading:  const Icon(
+                    Icons.photo,
+                  ),
+                  title: const Text(
+                    'Gallery',
+                  ),
+                  onTap: () => {
+                    customer.imageFromGallery(from, id, context),
+                    Navigator.pop(context),
+                  }
+              ),
+            ],
+          ),
+        );
+      }
+  );
 }
 
 class CustomTextFormField_Widget extends StatelessWidget {

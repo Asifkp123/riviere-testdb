@@ -320,7 +320,7 @@ class AuthProviderForCashier with ChangeNotifier {
 
     return true;
   }
-  Future<void> userAuthorizedForCashier(String? phoneNumber, BuildContext context) async {
+  Future<void>  userAuthorizedForCashier(String? phoneNumber, BuildContext context) async {
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)

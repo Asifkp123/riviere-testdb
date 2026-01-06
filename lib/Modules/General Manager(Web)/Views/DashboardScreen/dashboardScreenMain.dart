@@ -46,7 +46,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/phoneOrderScree
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/splitAccountScreenCRM_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/ticketsRaisedScreenCRM_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/widgets/sideBarForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreenGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/MissingAdjustment/missingAdjustmentTabbar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/productWiseSalesReport.dart';
@@ -86,21 +86,215 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/add
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
+import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
 
-class DashboardScreenForGM extends StatelessWidget {
+class DashboardScreenForGM extends StatefulWidget {
+  const DashboardScreenForGM({super.key});
+
+  @override
+  State<DashboardScreenForGM> createState() => _DashboardScreenForGMState();
+}
+
+class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
+  DashboardScreenProviderForGM? _sidebarProvider;
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sidebarProvider =
+          Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+
+      _sidebarProvider!.addListener(_onSidebarIndexChangedGM);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sidebarProvider?.removeListener(_onSidebarIndexChangedGM);
+    super.dispose();
+  }
+
+  Future<void> _onSidebarIndexChangedGM() async {
+    if (!mounted) return;
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+    final financeProvider =
+    Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    final bmpsalero =
+    Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final adminPro =
+    Provider.of<AdminProvider>(context, listen: false);
+    final custpro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+    int index = sidebarProvider.selectedIndex;
+
+    print("GM INDEX CLICKED : $index");
+
+    switch (index) {
+
+      case 0:
+        bmpsalero.getDashBoardCountGM();
+        print("➡ Dashboard");
+        break;
+
+      case 1:
+        print("➡ Reports");
+        break;
+
+      case 2:
+        print("➡ Normal & Static Screen");
+        break;
+
+      case 3:
+        print("➡ Sales Executive Toggle");
+        break;
+
+      case 4:
+        print("➡ Salesmen Toggle");
+        break;
+
+      case 5:
+        print("➡ Driver Toggle");
+        break;
+
+      case 6:
+        print("➡ Customers Toggle");
+        break;
+
+      case 7:
+        print("➡ New Customer (Pending)");
+        break;
+
+      case 8:
+        print("➡ CRM Dashboard");
+        break;
+
+      case 9:
+        print("➡ Tickets Raised");
+        break;
+
+      case 10:
+        print("➡ Phone Order");
+        break;
+
+      case 11:
+        print("➡ Service Status Tabbar");
+        break;
+
+      case 12:
+        print("➡ Location Shifted");
+        break;
+
+      case 13:
+        print("➡ New Customer CRM");
+        break;
+
+      case 14:
+        print("➡ Customer On Vacation");
+        break;
+
+      case 15:
+        print("➡ Split Account");
+        break;
+
+      case 16:
+        print("➡ Other Calls");
+        break;
+
+      case 17:
+        print("➡ Existing Customers");
+        break;
+
+      case 18:
+        print("➡ Pending Task");
+        break;
+
+      case 19:
+        print("➡ Agent Main");
+        break;
+
+    // ---------- ACCOUNTS ----------
+
+      case 20:
+        print("➡ Accounts Dashboard");
+        break;
+
+      case 21:
+        print("➡ Settlement Report");
+        break;
+
+      case 22:
+        print("➡ Credit Settlement");
+        break;
+
+      case 23:
+        print("➡ Corporate Customer");
+
+        financeProvider.clearCreditCustomerDateFilter(context);
+        break;
+
+    // ---------- STORE ----------
+
+      case 24:
+        print("➡ Store Current Status");
+        break;
+
+      case 25:
+        print("➡ Route Store");
+        break;
+
+      case 26:
+        print("➡ Inventory Report");
+        break;
+
+      case 27:
+        print("➡ Store Operator Screen");
+        break;
+
+    // ---------- REGION ADD ----------
+
+      case 28:
+        print("➡ Add Building Screen");
+        break;
+
+      case 29:
+        print("➡ Add Routes Screen");
+        break;
+
+      case 30:
+        print("➡ Add Region Screen");
+        break;
+
+      default:
+        print("➡ Unknown Index");
+        break;
+    }
+  }
+
+
+
+
   final List<Widget> sections = [
-    const DashboardScreen_GM(),
-    const ReportScreen_GM(),
+    DashboardScreen_GM(),
+    ReportScreen_BM(),
     NormalAndStaticScreenGM(),
-    const SalesExecutiveToggleGm(),
-    const SalesMenToggleGm(),
-    const DriverToggleGm(),
-    const CustomersToggle_GM(),
-    NewCustomerScreen_Gm(), //pending
+    SalesExecutiveToggleGm(),
+    SalesMenToggleGm(),
+    DriverToggleGm(),
+    CustomersToggle_GM(),
+    NewCustomerScreen_Gm(),
     DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
     PhoneOrderScreenCRMGM(),
-    const ServiceStatusTabbarGM(),
+    ServiceStatusTabbarGM(userPhone: "999999"),
     LocationShiftedScreenCRMGM(),
     NewCustomerScreenCRMGM(),
     CustomerOnVacationScreenCRMGM(),
@@ -110,21 +304,16 @@ class DashboardScreenForGM extends StatelessWidget {
     pensingTaskGM(),
     const AgentMainScreen_GM(),
     const DashboardScreenForAccInGM(),
-    HeadCashiersHomeGM(),
     SettlementreportGen(),
     CreditsettlementGen(),
-    CorpcustGeneral(),
+    CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
     StorecurrentstatusGen(),
     const RoutestoreGen(),
     InventoryReportTabGen(),
     StoreOperatorScreenGM(),
-
     AddBuildingScreen(),
     AddRoutesScreen(),
-    AddRegionScreen(addedBy: '',
-        // from: 'NEW',
-        // oldId: '',
-        ),
+    AddRegionScreen(addedBy: ''),
   ];
 
   @override
@@ -133,6 +322,7 @@ class DashboardScreenForGM extends StatelessWidget {
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
+
         case 0:
           if (sidebarProvider.showPhoneOrder == true)
             return PhoneOrderScreenCRMGM();
@@ -140,18 +330,21 @@ class DashboardScreenForGM extends StatelessWidget {
             return TicketsRaisedScreenCRMGM();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
-          if (sidebarProvider.showRouteDetail == true) return RouteScreenGM();
+          if (sidebarProvider.showNewCustomer == true)
+            return NewCustomersGM();
+          if (sidebarProvider.showRouteDetail == true)
+            return RouteScreenGM();
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementForGM();
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentTabbar();
           return sections[0];
+
         case 2:
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
-
+          if (sidebarProvider.showNewCustomer == true)
+            return NewCustomersGM();
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementForGM();
           if (sidebarProvider.showMissingAdjustment == true)
@@ -164,10 +357,10 @@ class DashboardScreenForGM extends StatelessWidget {
             return AddDriverScreen();
           if (sidebarProvider.showAddSalesManScreen == true)
             return AddSalesmanScreenGM();
-
           if (sidebarProvider.showRouteDetailForSales == true)
             return RouteDetailScreenForGM();
           return sections[2];
+
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)
             return SalesExecutiveviewActiveView_GM();
@@ -176,6 +369,7 @@ class DashboardScreenForGM extends StatelessWidget {
           if (sidebarProvider.showSalesExecutiveLeave == true)
             return SalesExecutiveviewLeave_GM();
           return sections[3];
+
         case 4:
           if (sidebarProvider.showSalesmanActive == true)
             return SalesMenActiveView_GM();
@@ -184,6 +378,7 @@ class DashboardScreenForGM extends StatelessWidget {
           if (sidebarProvider.showSalesmanLeave == true)
             return SalesMenLeaveView_GM();
           return sections[4];
+
         case 5:
           if (sidebarProvider.showDriverActive == true)
             return DriverActiveView_GM();
@@ -192,6 +387,7 @@ class DashboardScreenForGM extends StatelessWidget {
           if (sidebarProvider.showDriverLeave == true)
             return DriverLeaveView_GM();
           return sections[5];
+
         case 8:
           if (sidebarProvider.showTotalRaisedTicketsCRM == true)
             return TicketsRaisedScreenCRMGM();
@@ -201,10 +397,12 @@ class DashboardScreenForGM extends StatelessWidget {
             return PhoneOrderScreenCRMGM();
           if (sidebarProvider.showLocationShifted == true)
             return LocationShiftedScreenCRMGM();
-          if (sidebarProvider.showPendingTask == true) return pensingTaskGM();
+          if (sidebarProvider.showPendingTask == true)
+            return pensingTaskGM();
           if (sidebarProvider.showNewCustomerCMR == true)
             return NewCustomerScreenCRMGM();
-          if (sidebarProvider.showOtherCall == true) return othercallGM();
+          if (sidebarProvider.showOtherCall == true)
+            return othercallGM();
           if (sidebarProvider.showCustomerOnvacation == true)
             return CustomerOnVacationScreenCRMGM();
           if (sidebarProvider.showExistingCustomer == true)
@@ -212,10 +410,12 @@ class DashboardScreenForGM extends StatelessWidget {
           if (sidebarProvider.showSplitAccount == true)
             return SplitAccountScreenCRMGM();
           return sections[8];
+
         case 11:
           if (sidebarProvider.showReportScreen == true)
             return ServiceReportScreenCRMGM();
           return sections[11];
+
         case 20:
           if (sidebarProvider.showSalesByCard == true)
             return SalesByCardDetailScreenGM();
@@ -242,44 +442,19 @@ class DashboardScreenForGM extends StatelessWidget {
           if (sidebarProvider.showTotalReceivedDetailScreen == true)
             return TotalRecievedAmountDetailScreenForGM();
           return sections[20];
-        case 21:
-          if (sidebarProvider.showHeadCashierTotalSalesScreen == true)
-            return TotalSalesAmountForHeadCashiers();
-          if (sidebarProvider.showHeadCashierTotalReceivedScreen == true)
-            return TotalRecievedAmountAll();
-          if (sidebarProvider.showSalesByCardHC == true)
-            return SalesByCardDetailScreenHC();
-          if (sidebarProvider.showSalesByCashHC == true)
-            return SalesByCashDetailScreenHC();
-          if (sidebarProvider.showSalesByCreditDetailScreenHC == true)
-            return SalesByCreditDetailScreenHC();
-          if (sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true)
-            return SalesByOnlineDetailScreenHC();
-          if (sidebarProvider.showCompanyAdjustmentDetailScreenHC == true)
-            return CompanyAdjustmentDetailScreenHC();
-          if (sidebarProvider.showPenaltyDetailScreenHC == true)
-            return PenaltyDetailScreenHC();
-          if (sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true)
-            return SalesByOfflineDetailScreenHC();
-          if (sidebarProvider.showCorporateCustomersDetailScreenHC == true)
-            return CorporateCustomerDetailScreenHC();
-          if (sidebarProvider.showMaintenanceChargeDetailScreenHC == true)
-            return MaintenanceChargeDetailScreenHC();
-          if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
-            return CouponBookSaleDetailScreenHC();
-          if (sidebarProvider.showHeadCashierInfoScreen == true)
-            return HeadCashiersInfo();
-          return sections[21];
+
         case 24:
           if (sidebarProvider.showPaymentHistoryScreen == true)
             return const PayhistGen();
           if (sidebarProvider.showCorporateCustomer2DetailScreen == true)
             return Techinnovationgen();
           return sections[24];
+
         case 26:
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return RoutescreenviewGen();
           return sections[26];
+
         default:
           return sections[sidebarProvider.selectedIndex];
       }
@@ -294,9 +469,7 @@ class DashboardScreenForGM extends StatelessWidget {
           children: [
             SidebarForGM(),
             sizedBoxWT10,
-            Expanded(
-              child: getMainContent(),
-            ),
+            Expanded(child: getMainContent()),
           ],
         ),
       ),

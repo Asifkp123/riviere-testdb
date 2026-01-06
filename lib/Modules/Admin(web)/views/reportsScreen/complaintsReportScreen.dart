@@ -155,109 +155,103 @@ class ComplaintsReportScreen extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Expanded(
-                        flex: 14,
+                        flex: 18,
                         child: Row(
                           children: [
-                            Expanded(
-                              flex: 1,
-                              child: Consumer<AdminProvider>(
-                                  builder: (context,adPro,_) {
-                                  return InkWell(
-                                    onTap: () {
-                                      adPro.selectFromDateCustomerReport(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: [
-                                          Text(
-                                            adPro.fromCustomerReportDate != null
-                                                ? DateFormat('dd-MM-yyyy').format(adPro.fromCustomerReportDate!)
-                                                : 'Select Date',
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          const Icon(
-                                            Icons.calendar_month,
-                                            color: grey5454,
-                                            size: 24,
-                                          ),
-                                        ],
-                                      ),
+                            Consumer<AdminProvider>(
+                                builder: (context,adPro,_) {
+                                return InkWell(
+                                  onTap: () {
+                                    adPro.selectFromDateCustomerReport(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                }
-                              ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                      children: [
+                                        Text(
+                                          adPro.fromCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adPro.fromCustomerReportDate!)
+                                              : 'Select Date',
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        const Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                             const SizedBox(width: 16.0),
-                            Expanded(
-                              flex: 1,
-                              child: Consumer<AdminProvider>(
-                                builder: (context,adPro,_) {
-                                  return InkWell(
-                                    onTap: () {
-                                      adPro.selectToDateCustomerReport(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: [
-                                          Text(
-                                            adPro.toCustomerReportDate != null
-                                                ? DateFormat('dd-MM-yyyy').format(adPro.toCustomerReportDate!)
-                                                : 'Select Date',
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          const Icon(
-                                            Icons.calendar_month,
-                                            color: grey5454,
-                                            size: 24,
-                                          ),
-                                        ],
-                                      ),
+                            Consumer<AdminProvider>(
+                              builder: (context,adPro,_) {
+                                return InkWell(
+                                  onTap: () {
+                                    adPro.selectToDateCustomerReport(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                }
-                              ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                      children: [
+                                        Text(
+                                          adPro.toCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adPro.toCustomerReportDate!)
+                                              : 'Select Date',
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        const Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                             const SizedBox(width: 16.0),
                             Expanded(

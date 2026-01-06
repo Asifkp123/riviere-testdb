@@ -788,6 +788,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Others':
               ProductClass accessoryProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -807,6 +808,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Pet Bottles':
               ProductClass petBottleProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -826,6 +828,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Five Gallon Bottle':
               ProductClass fiveGallonProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -843,6 +846,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             case 'Five Gallon Filled Damage Bottle':
               ProductClass damageProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -983,7 +987,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
-
+print("Adding stock transfer for staff type: $staffType");
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
       return;
@@ -1271,7 +1275,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       try {
         await batch.commit();
-
+        if (hasUnloadedItems) {
+          print("Unloaded stock transfer added with ID: $UdocumentId");
+          await linkDamageItemsToTransfer(
+            transferId: transferId,
+            transferTo: staffType,
+            executiveId: staffType == 'Sales Executive' ? (_selectedExecutiveDetails?.staffId ?? '') : null,
+            routeNumber: staffType == 'Route' ? currentRoute : null,
+            regionId: currentStaffDetails?.staffRegionId,
+          );
+          print("Linked damage items to unloaded transfer ID: $UdocumentId");
+        }
         if (staffType == 'Sales Executive') {
           await pendingStatusAddExe(_selectedExecutiveDetails?.staffId ?? '', selectedExecutive);
         } else {
@@ -1303,6 +1317,104 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print(" Route stock transfer unexpected error: $e");
       isLoadingStock = false;
       notifyListeners();
+    }
+  }
+  Future<void> linkDamageItemsToTransfer({
+    required String transferId,
+    required String transferTo,
+    String? executiveId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
+    try {
+      print(" Starting damage link process...");
+      print("TRANSFER_ID: $transferId");
+      print("TRANSFER_TO: $transferTo");
+
+      final now = DateTime.now();
+      final startDate = DateTime(now.year, now.month, now.day);
+      final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      Query damageQuery = FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('UNLOADED', isEqualTo: 'NO');
+
+      if (transferTo == 'Sales Executive') {
+        if (executiveId == null || executiveId.isEmpty) {
+          print("ERROR: Executive ID is required");
+          return;
+        }
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: executiveId);
+        print("Searching damage for Executive: $executiveId");
+
+      }
+      else {
+        if (routeNumber == null || routeNumber.isEmpty) {
+          print(" ERROR: Route number is required");
+          return;
+        }
+        if (regionId == null || regionId.isEmpty) {
+          print(" ERROR: Region ID is required");
+          return;
+        }
+
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: regionId);
+
+        print("Searching damage for Route: $routeNumber, Region: $regionId");
+      }
+
+      final damageSnapshot = await damageQuery.get();
+
+      if (damageSnapshot.docs.isEmpty) {
+        print("No matching damage documents found");
+        return;
+      }
+
+      print(" Found ${damageSnapshot.docs.length} damage document(s)");
+
+      List<QueryDocumentSnapshot> filteredDocs = [];
+
+      if (transferTo == 'Route') {
+        for (final doc in damageSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final routeNumbers = data['ROUTE_NUMBER'] as List<dynamic>?;
+
+          if (routeNumbers != null && routeNumbers.contains(routeNumber)) {
+            filteredDocs.add(doc);
+            print("Matched route number: ${doc.id}");
+          }
+        }
+      } else {
+        filteredDocs = damageSnapshot.docs;
+      }
+
+      if (filteredDocs.isEmpty) {
+        print("No damage documents after route number filtering");
+        return;
+      }
+
+      WriteBatch damageBatch = FirebaseFirestore.instance.batch();
+      int updateCount = 0;
+
+      for (final damageDoc in filteredDocs) {
+        damageBatch.set(
+          damageDoc.reference,
+          {'TRANSFER_ID': transferId},
+          SetOptions(merge: true),
+        );
+        updateCount++;
+        print("Linked damage doc ${damageDoc.id} → TRANSFER_ID: $transferId");
+      }
+
+      if (updateCount > 0) {
+        await damageBatch.commit();
+        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+      }
+
+    } catch (e) {
+      print("Error linking damage items to transfer: $e");
     }
   }
   Future<void> resetSelections() async {
@@ -5128,6 +5240,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int totalDepositCount = 0;
   int depositBottles = 0;
   int depositBottlesCount = 0;
+  int cancelFocBottle = 0;
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
@@ -5154,6 +5267,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int lostAgreement = 0;
     totalDepositCount = 0;
     depositBottles = 0;
+    cancelFocBottle = 0;
     // print('===== DEBUG VALUES =====');
     // print('empty = $empty');
     // print('emptybottle = $emptybottle');
@@ -5236,6 +5350,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final data = doc.data();
       final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
+      final cancelFoc = int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
+      cancelFocBottle += cancelFoc;
     }
 
     final agreementSnapshot = await FirebaseFirestore.instance
@@ -5756,7 +5872,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("28+Cooler") && quantity > 0) {
+              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
 
@@ -6628,6 +6744,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Query query = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("REGION_ID", isEqualTo: regionId);
 
       if (staffType == "Route") {
@@ -6678,6 +6795,60 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
+  // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+  //   try {
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('operatorRegionId');
+  //
+  //     Query query = db.collection("MARK_DAMAGE")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("FROM", isEqualTo: "SALESMAN_REPLACE");
+  //
+  //     if (staffType == "Route") {
+  //       query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+  //     } else if (staffType == "Sales Executive") {
+  //       query = query.where("ADDED_BY", isEqualTo: typeId);
+  //     }
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //
+  //
+  //     int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+  //         0,
+  //             (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+  //     );
+  //
+  //     print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+  //
+  //     for (var item in unloadedList) {
+  //       if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
+  //           item.productName == "Bottle Leak") {
+  //
+  //         int currentValue = int.tryParse(item.controller.text) ?? 0;
+  //
+  //         int newTotal = currentValue + totalBottleLeakCount;
+  //
+  //         item.controller.text = newTotal.toString();
+  //         item.quantity = newTotal;
+  //
+  //         // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+  //         break;
+  //       }
+  //     }
+  //
+  //     notifyListeners();
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error fetching salesman replace damage: $e");
+  //     print("StackTrace: $stackTrace");
+  //   }
+  // }
   Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
@@ -6687,40 +6858,63 @@ class DbProviderForStoreOperator with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
 
-      Query query = db.collection("MARK_DAMAGE")
+      Query salesmanQuery = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
-        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+        salesmanQuery = salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
-        query = query.where("ADDED_BY", isEqualTo: typeId);
+        salesmanQuery = salesmanQuery.where("ADDED_BY", isEqualTo: typeId);
       }
 
-      QuerySnapshot querySnapshot = await query.get();
+      QuerySnapshot salesmanSnapshot = await salesmanQuery.get();
 
+      Query executiveQuery = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
+          .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
-      int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+      if (staffType == "Route") {
+        executiveQuery = executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        executiveQuery = executiveQuery.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot executiveSnapshot = await executiveQuery.get();
+
+      int totalBottleLeakCount = 0;
+
+      totalBottleLeakCount += salesmanSnapshot.docs.fold<int>(
           0,
               (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
       );
 
-      print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+      totalBottleLeakCount += executiveSnapshot.docs.fold<int>(
+          0,
+              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+      );
+
+      print("Salesman Replace count: ${salesmanSnapshot.docs.length}");
+      print("Executive Replace count: ${executiveSnapshot.docs.length}");
+      print("Total Bottle Leak count: $totalBottleLeakCount");
 
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
             item.productName == "Bottle Leak") {
 
           int currentValue = int.tryParse(item.controller.text) ?? 0;
-
           int newTotal = currentValue + totalBottleLeakCount;
 
           item.controller.text = newTotal.toString();
           item.quantity = newTotal;
 
-          // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
           break;
         }
       }
@@ -6732,7 +6926,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
-
 
 
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
@@ -6747,7 +6940,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void onCurrentStockButtonPressed(BuildContext context) async {
     if (staffType.isEmpty) {
-      print("Please select staff type first");
+      print("Please select staff tySpe first");
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
         content: Text("Please select staff type first"),

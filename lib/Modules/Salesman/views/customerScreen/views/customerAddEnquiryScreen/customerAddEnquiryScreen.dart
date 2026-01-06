@@ -89,8 +89,8 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     print('Tapped on ${customerCategoryList[0]}');
-                                    value.clearAddEnquiryControllers();
                                     value.fetchWaterPriceByRegion();
+                                    value.clearAddEnquiryControllers();
                                     value.updateIndex(customerCategoryList[0]);
                                     value.setSelectedCategory(customerCategoryList[0]);
                                   },
@@ -114,6 +114,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                 flex: 2,
                                 child: GestureDetector(
                                   onTap: () {
+                                    value.fetchWaterPriceByRegion();
                                     value.clearAddEnquiryControllers();
                                     value.updateIndex(customerCategoryList[1]);
                                     value.setSelectedCategory(customerCategoryList[1]);
@@ -143,6 +144,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                 flex: 3,
                                 child: GestureDetector(
                                   onTap: () {
+                                    value.fetchWaterPriceByRegion();
                                     value.clearAddEnquiryControllers();
                                     value.updateIndex(customerCategoryList[2]);
                                     value.setSelectedCategory(customerCategoryList[2]);
@@ -167,6 +169,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                 flex: 2,
                                 child: GestureDetector(
                                   onTap: () {
+                                    value.fetchWaterPriceByRegion();
                                     value.clearAddEnquiryControllers();
                                     value.updateIndex(customerCategoryList[3]);
                                     value.setSelectedCategory(customerCategoryList[3]);
@@ -200,12 +203,12 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId,)
+                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId, isFromTask: false, customerId: '',)
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId)
+                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '',)
                         : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId,)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId);
+                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '',)
+                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '',);
                   },
                 ),
         

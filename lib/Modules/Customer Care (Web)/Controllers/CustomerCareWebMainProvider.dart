@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -706,6 +707,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
         'PHONE_ORDER_DELIVERY_DATE': selectedDate,
+        'CALL_TYPE_STATUS': 'PENDING',
 
         // -- Customer details
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
@@ -1145,6 +1147,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isCreditCustomer = false;
   toggleCreditCustomer(bool value) {
     isCreditCustomer = value;
+    // Initialize payment mode and term with default values when credit customer is enabled
+    if (value && selectedPaymentMode == null) {
+      selectedPaymentMode = paymentModeOptions.first;
+    }
+    if (value && selectedPaymentTerm == null) {
+      selectedPaymentTerm = paymentTermOptions.first;
+    }
     notifyListeners();
   }
 
@@ -1172,11 +1181,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedPaymentTerm;
   void setPaymentMode(String mode) {
     selectedPaymentMode = mode;
+    print("✅ Payment Mode set to: $mode");
     notifyListeners();
   }
 
   void setPaymentTerm(String term) {
     selectedPaymentTerm = term;
+    print("✅ Payment Term set to: $term");
     notifyListeners();
   }
 
@@ -1503,8 +1514,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("vlaue inddddddddd");
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
+          // Safe conversion for latitude and longitude
+          double latitude = 0.0;
+          double longitude = 0.0;
+          
+          if (data["LATITUDE"] != null) {
+            if (data["LATITUDE"] is num) {
+              latitude = (data["LATITUDE"] as num).toDouble();
+            } else if (data["LATITUDE"] is String) {
+              latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
+            }
+          }
+          
+          if (data["LONGITUDE"] != null) {
+            if (data["LONGITUDE"] is num) {
+              longitude = (data["LONGITUDE"] as num).toDouble();
+            } else if (data["LONGITUDE"] is String) {
+              longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
+            }
+          }
+          
+          // Use BUILDING_ID field if available, otherwise use document ID
+          String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
+          
           return BuildingModel(
-            data["BUILDING_ID"] ?? "",
+            buildingId,
             data["BUILDING_NAME"] ?? "",
             data["BUILDING_NUMBER"] ?? "",
             data["ROUTE_NUMBER"] ?? "",
@@ -1512,8 +1546,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
-            data["LATITUDE"].toDouble() ?? 0,
-            data["LONGITUDE"].toDouble() ?? 0,
+            latitude,
+            longitude,
             data["SECTION"] ?? "",
           );
         }).toList();
@@ -2147,15 +2181,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
     }
 
-    if (selectedProduct!.productId.isNotEmpty) {
+    if (selectedProduct != null && selectedProduct.productId.isNotEmpty) {
+      // Store productId in local variable to avoid null safety issues
+      final foundProductId = selectedProduct.productId;
+      final foundProductName = selectedProduct.productName.isNotEmpty 
+          ? selectedProduct.productName 
+          : productName;
+      
       // Toggle selection
       bool productExists = selectedProductsForCC
-          .any((item) => item.productID == selectedProduct!.productId);
+          .any((item) => item.productID == foundProductId);
       if (productExists) {
         selectedProductsForCC.removeWhere(
-                (item) => item.productID == selectedProduct!.productId);
+                (item) => item.productID == foundProductId);
         print(
-            'Removed $productName (ID: ${selectedProduct.productId}) from selectedProductsForCC');
+            'Removed $productName (ID: $foundProductId) from selectedProductsForCC');
       } else {
         print(
             "selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
@@ -2165,8 +2205,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final price = priceData.price;
 
         final selected = SelectedProduct(
-          productID: selectedProduct.productId,
-          productName: selectedProduct.productName,
+          productID: foundProductId,
+          productName: foundProductName,
           productCategory: category,
           price: "${price.toStringAsFixed(2)} AED",
           quantity: 1.0,
@@ -2180,12 +2220,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         selectedProductsForCC.add(selected);
         print(
-            'Added $productName (ID: ${selectedProduct.productId}) to selectedProductsForCC');
-        print('Product $productName not found in $category');
+            'Added $productName (ID: $foundProductId) to selectedProductsForCC');
       }
       notifyListeners();
     } else {
-      print('Product $productName not found in $category');
+      print('⚠️ Product $productName (ID: $productId) not found in $category');
     }
   }
 
@@ -2274,30 +2313,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void updateProductPricesForRegion(
-      String newRegion, AdminProvider adminProvider) {
+      String newRegion, AdminProvider adminProvider) async {
     // Update prices for all products in selectedProductsForCC
     for (int i = 0; i < selectedProductsForCC.length; i++) {
       SelectedProduct product = selectedProductsForCC[i];
 
       // Find the original product data based on category
       NewProduct? originalProduct;
+      double? waterPrice;
+      
       switch (product.productCategory.toLowerCase()) {
         case 'five gallon bottle':
-          originalProduct = fiveGallonListNew.firstWhere(
-                (p) => p.productId == product.productID,
-            orElse: () => NewProduct(
-              productId: '',
-              productName: '',
-              productCategoryName: '',
-              productCategoryId: '',
-              productImage: '',
-              productDescription: '',
-              addedBy: '',
-              addedByName: '',
-              addedTime: DateTime.now(),
-              productPrices: {},
-            ),
-          );
+          // Check if this is a Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
+          if (product.productID.isNotEmpty && product.productID.startsWith('FIVE_GALLON_BOTTLE_')) {
+            // Fetch price from FIVE_GALLON_BOTTLE collection
+            try {
+              final fiveGallonDoc = await db
+                  .collection('FIVE_GALLON_BOTTLE')
+                  .doc(newRegion)
+                  .get();
+              
+              if (fiveGallonDoc.exists) {
+                final data = fiveGallonDoc.data();
+                if (data != null) {
+                  final dataMap = data as Map<String, dynamic>;
+                  waterPrice = (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+                  print('🔵 Fetched WATER_PRICE from FIVE_GALLON_BOTTLE collection: $waterPrice AED for region: $newRegion');
+                } else {
+                  print('⚠️ Document data is null for region: $newRegion');
+                }
+              }
+            } catch (e) {
+              print('❌ Error fetching Five Gallon Bottle price from FIVE_GALLON_BOTTLE collection: $e');
+            }
+          } else {
+            // Fallback to fiveGallonListNew for products from PRODUCTS collection
+            originalProduct = fiveGallonListNew.firstWhere(
+                  (p) => p.productId == product.productID,
+              orElse: () => NewProduct(
+                productId: '',
+                productName: '',
+                productCategoryName: '',
+                productCategoryId: '',
+                productImage: '',
+                productDescription: '',
+                addedBy: '',
+                addedByName: '',
+                addedTime: DateTime.now(),
+                productPrices: {},
+              ),
+            );
+          }
           break;
         case 'coupons':
           originalProduct = couponsListNew.firstWhere(
@@ -2352,9 +2418,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
       }
 
-      if (originalProduct != null && originalProduct.productId.isNotEmpty) {
-        // Get price for new region
-        final priceData = originalProduct.productPrices[newRegion] ??
+      // Handle Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
+      if (product.productCategory.toLowerCase() == 'five gallon bottle' && 
+          product.productID.isNotEmpty &&
+          product.productID.startsWith('FIVE_GALLON_BOTTLE_') && 
+          waterPrice != null) {
+        // Update the price in selectedProductsForCC with WATER_PRICE
+        selectedProductsForCC[i] = SelectedProduct(
+          productID: 'FIVE_GALLON_BOTTLE_$newRegion',
+          productName: 'Filled Five Gallon Bottle',
+          productCategory: product.productCategory,
+          price: "${waterPrice.toStringAsFixed(2)} AED",
+          quantity: product.quantity,
+          offerPrice: null,
+          offerPercentage: null,
+        );
+
+        // Also update in selectedProducts if it exists there
+        int selectedIndex = selectedProducts
+            .indexWhere((p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+        if (selectedIndex >= 0) {
+          selectedProducts[selectedIndex] = selectedProductsForCC[i];
+        }
+        
+        print('✅ Updated Five Gallon Bottle price for region $newRegion to $waterPrice AED');
+      } else if (originalProduct != null && originalProduct.productId.isNotEmpty) {
+        // Store in local variable to avoid null safety issues
+        final foundOriginalProduct = originalProduct;
+        
+        // Get price for new region from PRODUCTS collection
+        final priceData = foundOriginalProduct.productPrices[newRegion] ??
             ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
 
         print('Updating ${product.productName} price for region $newRegion');
@@ -2392,99 +2485,150 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print('Updated prices for all products for region: $newRegion');
   }
 
-  void addDefaultFiveGallonBottle(String region, AdminProvider adminProvider) {
+  void addDefaultFiveGallonBottle(String region, AdminProvider adminProvider) async {
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
     product.productCategory.toLowerCase() == 'five gallon bottle');
 
-    if (existingBottleIndex >= 0) {
-      // Bottle exists - update its price based on the new region
-      SelectedProduct existingProduct =
-      selectedProductsForCC[existingBottleIndex];
+    try {
+      // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
+      final fiveGallonDoc = await db
+          .collection('FIVE_GALLON_BOTTLE')
+          .doc(region)
+          .get();
+      
+      if (!fiveGallonDoc.exists) {
+        print('⚠️ No document found in FIVE_GALLON_BOTTLE collection for region: $region');
+        notifyListeners();
+        return;
+      }
+      
+      final data = fiveGallonDoc.data();
+      if (data == null) {
+        print('⚠️ Document data is null for region: $region');
+        notifyListeners();
+        return;
+      }
+      
+      final dataMap = data as Map<String, dynamic>;
+      final waterPrice = (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+      
+      print('🔵 Fetched WATER_PRICE from FIVE_GALLON_BOTTLE collection: $waterPrice AED for region: $region');
 
-      // Find the product data in fiveGallonListNew
-      NewProduct? bottleProduct = fiveGallonListNew.firstWhere(
-            (p) => p.productId == existingProduct.productID,
-        orElse: () => NewProduct(
-          productId: '',
-          productName: '',
-          productCategoryName: '',
-          productCategoryId: '',
-          productImage: '',
-          productDescription: '',
-          addedBy: '',
-          addedByName: '',
-          addedTime: DateTime.now(),
-          productPrices: {},
-        ),
-      );
+      // Fetch the product image from PRODUCTS collection
+      String productImageUrl = '';
+      try {
+        final productsSnapshot = await db
+            .collection('PRODUCTS')
+            .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+            .limit(1)
+            .get();
+        
+        if (productsSnapshot.docs.isNotEmpty) {
+          final productData = productsSnapshot.docs.first.data();
+          productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+          print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+        } else {
+          print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+        }
+      } catch (e) {
+        print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+      }
 
-      if (bottleProduct.productId.isNotEmpty) {
-        // Get the updated price for the new region
-        final priceData = bottleProduct.productPrices[region] ??
-            ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+      if (existingBottleIndex >= 0) {
+        // Bottle exists - update its price based on the new region
+        SelectedProduct existingProduct = selectedProductsForCC[existingBottleIndex];
 
-        final price =
-        priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
-
-        // Update the existing product with new price
+        // Update the existing product with new price from FIVE_GALLON_BOTTLE collection
         selectedProductsForCC[existingBottleIndex] = SelectedProduct(
-          productID: existingProduct.productID,
-          productName: existingProduct.productName,
-          productCategory: existingProduct.productCategory,
-          price: "${price.toStringAsFixed(2)} AED",
+          productID: 'FIVE_GALLON_BOTTLE_$region',
+          productName: 'Filled Five Gallon Bottle',
+          productCategory: 'Five Gallon Bottle',
+          price: "${waterPrice.toStringAsFixed(2)} AED",
           quantity: existingProduct.quantity,
-          offerPrice: priceData.offerPrice > 0
-              ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
-              : null,
-          offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
-              ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
-              : null,
+          offerPrice: null,
+          offerPercentage: null,
         );
 
         // Also update in selectedProducts if it exists there
         int selectedIndex = selectedProducts
-            .indexWhere((p) => p.productID == existingProduct.productID);
+            .indexWhere((p) => p.productCategory.toLowerCase() == 'five gallon bottle');
         if (selectedIndex >= 0) {
-          selectedProducts[selectedIndex] =
-          selectedProductsForCC[existingBottleIndex];
+          selectedProducts[selectedIndex] = selectedProductsForCC[existingBottleIndex];
         }
 
-        print('Updated five gallon bottle price for region: $region');
-      }
-    } else if (fiveGallonListNew.isNotEmpty) {
-      // No bottle in the list yet - add the default bottle
-      NewProduct defaultBottle = fiveGallonListNew.first;
+        print('✅ Updated five gallon bottle price for region: $region to $waterPrice AED');
+      } else {
+        // No bottle in the list yet - add the default bottle
+        print('🔵 Adding default five gallon bottle for region: $region');
 
-      print(
-          'Adding default five gallon bottle: ${defaultBottle.productName} for region: $region');
+        // Create a NewProduct entry for Five Gallon Bottle
+        final fiveGallonProduct = NewProduct(
+          productId: 'FIVE_GALLON_BOTTLE_$region',
+          productName: 'Filled Five Gallon Bottle',
+          productCategoryName: 'Five Gallon Bottle',
+          productCategoryId: '',
+          productImage: productImageUrl,
+          productDescription: '',
+          addedBy: '',
+          addedByName: '',
+          addedTime: DateTime.now(),
+          productPrices: {
+            region: ProductPrice(
+              price: waterPrice,
+              offerPrice: 0.0,
+              offPrice: 0.0,
+            ),
+          },
+        );
+        
+        // Add to fiveGallonListNew if not already present (BEFORE calling addProductForCC)
+        if (!fiveGallonListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+          fiveGallonListNew.add(fiveGallonProduct);
+        }
+        
+        // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+        if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+          accessoriesListNew.add(fiveGallonProduct);
+          print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from addDefaultFiveGallonBottle");
+        }
 
-      // Add it to selected products using existing method
-      addProductForCC(
-          defaultBottle.productId,
-          defaultBottle.productName!,
-          'Five Gallon Bottle', // Ensure case consistency
-          region,
-          adminProvider);
+        // Add it directly to selectedProductsForCC (automatically selected)
+        if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
+          final selectedProduct = SelectedProduct(
+            productID: 'FIVE_GALLON_BOTTLE_$region',
+            productName: 'Filled Five Gallon Bottle',
+            productCategory: 'Five Gallon Bottle',
+            price: "${waterPrice.toStringAsFixed(2)} AED",
+            quantity: 1.0,
+          );
+          // Ensure proQuantity controller is initialized
+          selectedProduct.proQuantity.text = "1";
+          selectedProductsForCC.add(selectedProduct);
+          print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC from addDefaultFiveGallonBottle with price: $waterPrice AED");
+        }
 
-      // Find the newly added product in selectedProductsForCC
-      int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
-      product.productCategory.toLowerCase() == 'five gallon bottle');
+        // Find the newly added product in selectedProductsForCC
+        int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
+        product.productCategory.toLowerCase() == 'five gallon bottle');
 
-      // If found, make sure it's also in selectedProducts for the controller synchronization
-      if (newBottleIndex >= 0) {
-        SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
+        // If found, make sure it's also in selectedProducts for the controller synchronization
+        if (newBottleIndex >= 0) {
+          SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
 
-        // Check if it's already in selectedProducts
-        bool alreadyInSelected = selectedProducts
-            .any((product) => product.productID == addedProduct.productID);
+          // Check if it's already in selectedProducts
+          bool alreadyInSelected = selectedProducts
+              .any((product) => product.productID == addedProduct.productID);
 
-        if (!alreadyInSelected) {
-          // Add to selectedProducts list with the same controller
-          selectedProducts.add(addedProduct);
-          print('Five gallon bottle synchronized with selectedProducts list');
+          if (!alreadyInSelected) {
+            // Add to selectedProducts list with the same controller
+            selectedProducts.add(addedProduct);
+            print('✅ Five gallon bottle synchronized with selectedProducts list');
+          }
         }
       }
+    } catch (e) {
+      print('❌ Error fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection: $e');
     }
 
     notifyListeners();
@@ -3489,8 +3633,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["DESIGNATION"] = designationController.text.trim();
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
-          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
-          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
+          // Set default values if not explicitly selected
+          final paymentMode = selectedPaymentMode ?? paymentModeOptions.first;
+          final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
+          map["PAYMENT_MODE"] = paymentMode;
+          map["PAYMENT_TERM"] = paymentTerm;
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
+          print("   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
       }
       map["CALLED_STATUS"] = "Pending";
@@ -3662,7 +3811,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["NUMBER_OF_BOTTLES"] =
               int.tryParse(customerfocController.text.trim()) ?? 0;
         }
-      } else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3743,7 +3893,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3815,7 +3966,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        print("addd");
         await db
             .collection("CUSTOMERS")
             .doc(id)
@@ -3847,12 +3997,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(id)
             .set(map, SetOptions(merge: true));
         await db
+            .collection("NEW_CUSTOMER")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
             .collection("FOC_REQUESTS")
             .doc(id)
             .set(map, SetOptions(merge: true));
       } else {
         await db
             .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("EXISTING_CUSTOMER")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
@@ -7765,12 +7923,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else if (callType == "PRODUCT RETURN") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        } else if (callType == "PRODUCT RETURN") {
+          query = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       } else if (callType == "TICKET") {
@@ -9662,6 +9820,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+          map["CREDIT_LIMIT"]?.toString() ?? "-",
+          map["PAYMENT_TERM"]?.toString() ?? "-",
+          map["PAYMENT_MODE"]?.toString() ?? "-",
+          map["CREDIT_CUSTOMER"]?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -10212,17 +10374,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "consumption history": {
         "headers": [
           "Sl. No",
+          "Product",
           "Quantity",
-          "Payment Type",
+          "Sale Type",
+          "Amount",
           "Total Amount",
           "Date",
           "Time",
         ],
         "fieldMapping": {
           "Sl. No": "sl",
+          "Product": "product",
           "Quantity": "quantity",
-          "Payment Type": "payment type",
-          "Total Amount": "total amount",
+          "Sale Type": "saleType",
+          "Amount": "amount",
+          "Total Amount": "totalAmount",
           "Date": "date",
           "Time": "time",
         }
@@ -10632,24 +10798,160 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // Populate data rows dynamically
-    for (int i = 0; i < filterConsumptionList.length; i++) {
-      print(filterConsumptionList.length.toString() + "asdadsdwwwwwwww");
-      final rowData = filterConsumptionList[i];
-      final rowIndex = i + 3;
-
-      for (int j = 0; j < headers.length; j++) {
-        String headerName = headers[j];
-        String modelField = fieldMapping[headerName] ?? "";
-
-        // Use reflection to get the value dynamically
-        dynamic value = _getValueByFieldNameForCunsumption(rowData, modelField);
-
-        if (value is num) {
-          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+    if (callType == "consumption history") {
+      // Special handling for consumption history - create multiple rows per consumption record
+      int currentRowIndex = 3;
+      int slNo = 1;
+      
+      for (int i = 0; i < filterConsumptionList.length; i++) {
+        final activity = filterConsumptionList[i];
+        
+        // Collect all products/items for this consumption record
+        List<Map<String, dynamic>> productsList = [];
+        
+        // Handle Five Gallon Bottle - Deposit
+        Map<String, dynamic>? filledFiveGallonDeposit;
+        if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
+          if (activity.fiveGallonBottle!.containsKey('DEPOSIT') && 
+              (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0) > 0) {
+            double depositCount = (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0);
+            double depositPrice = (double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0);
+            double facilityPrice = (double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0);
+            double totalPrice = (depositPrice * depositCount) + (facilityPrice * depositCount);
+            
+            filledFiveGallonDeposit = {
+              'product': 'Five Gallon (Deposit)',
+              'quantity': depositCount.toStringAsFixed(0),
+              'saleType': 'Deposit',
+              'amount': totalPrice.toStringAsFixed(2),
+            };
+            productsList.add(filledFiveGallonDeposit);
+          }
+          
+          // Handle Five Gallon Bottle - Facility
+          if (activity.fiveGallonBottle!.containsKey('FACILITY') && 
+              (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0) > 0) {
+            double facilityCount = (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0);
+            double facilityPrice = (double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0);
+            double totalPrice = facilityPrice * facilityCount;
+            
+            productsList.add({
+              'product': 'Five Gallon (Facility)',
+              'quantity': facilityCount.toStringAsFixed(0),
+              'saleType': 'Facility',
+              'amount': totalPrice.toStringAsFixed(2),
+            });
+          }
         } else {
-          sheet
-              .getRangeByIndex(rowIndex, j + 1)
-              .setText(value?.toString() ?? "");
+          // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
+          if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
+            double count = double.tryParse(activity.filledFiveGallonCount) ?? 0;
+            double price = double.tryParse(activity.customerPrice) ?? 0;
+            double calculatedPrice = price * count;
+            
+            if (calculatedPrice > 0) {
+              productsList.add({
+                'product': 'Five Gallon (Deposit)',
+                'quantity': count.toStringAsFixed(0),
+                'saleType': 'Deposit',
+                'amount': calculatedPrice.toStringAsFixed(2),
+              });
+            } else {
+              productsList.add({
+                'product': 'Five Gallon (Facility)',
+                'quantity': count.toStringAsFixed(0),
+                'saleType': 'Facility',
+                'amount': '0',
+              });
+            }
+          }
+        }
+        
+        // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
+        for (var product in activity.productModel) {
+          bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') || 
+                              product.productCategory.toUpperCase().contains('FIVE GALLON');
+          
+          if (product.quantity > 0 && !isFiveGallon) {
+            String amount = product.productPlan == 'Facility' 
+                ? '0' 
+                : (product.quantity * product.productPrice).toStringAsFixed(2);
+            
+            productsList.add({
+              'product': product.productName,
+              'quantity': product.quantity.toStringAsFixed(0),
+              'saleType': product.productPlan ?? 'Facility',
+              'amount': amount,
+            });
+          }
+        }
+        
+        // Add all coupons from activity.couponData
+        if (activity.couponData != null && activity.couponData.isNotEmpty) {
+          for (var coupon in activity.couponData) {
+            productsList.add({
+              'product': coupon.name,
+              'quantity': coupon.quantity.toString(),
+              'saleType': 'Deposit',
+              'amount': (coupon.quantity * coupon.price).toStringAsFixed(2),
+            });
+          }
+        }
+        
+        // Create one row per product/item
+        for (var productItem in productsList) {
+          for (int j = 0; j < headers.length; j++) {
+            String headerName = headers[j];
+            String modelField = fieldMapping[headerName] ?? "";
+            
+            dynamic value;
+            if (modelField == "sl") {
+              value = slNo;
+            } else if (modelField == "product") {
+              value = productItem['product'] ?? "";
+            } else if (modelField == "quantity") {
+              value = productItem['quantity'] ?? "";
+            } else if (modelField == "saleType") {
+              value = productItem['saleType'] ?? "";
+            } else if (modelField == "amount") {
+              value = productItem['amount'] ?? "";
+            } else {
+              value = _getValueByFieldNameForCunsumption(activity, modelField);
+            }
+            
+            if (value is num) {
+              sheet.getRangeByIndex(currentRowIndex, j + 1).setNumber(value.toDouble());
+            } else {
+              sheet.getRangeByIndex(currentRowIndex, j + 1).setText(value?.toString() ?? "");
+            }
+          }
+          currentRowIndex++;
+        }
+        
+        // Only increment SL.No once per consumption record
+        slNo++;
+      }
+    } else {
+      // Original logic for other call types
+      for (int i = 0; i < filterConsumptionList.length; i++) {
+        print(filterConsumptionList.length.toString() + "asdadsdwwwwwwww");
+        final rowData = filterConsumptionList[i];
+        final rowIndex = i + 3;
+
+        for (int j = 0; j < headers.length; j++) {
+          String headerName = headers[j];
+          String modelField = fieldMapping[headerName] ?? "";
+
+          // Use reflection to get the value dynamically
+          dynamic value = _getValueByFieldNameForCunsumption(rowData, modelField);
+
+          if (value is num) {
+            sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+          } else {
+            sheet
+                .getRangeByIndex(rowIndex, j + 1)
+                .setText(value?.toString() ?? "");
+          }
         }
       }
     }
@@ -10777,6 +11079,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'payment type':
         return model.paymentType;
       case 'total amount':
+      case 'totalAmount':
         return model.totalAmount;
       case 'date':
         return model.date;
@@ -11108,7 +11411,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection('CUSTOMER_CARE_PENDING_TASKS')
           .doc(id)
           .update(updatedData);
-      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+      await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+      await db.collection('TICKETS').doc(id).update(updatedData);
 
       // Fetch selected job role
 
@@ -11534,7 +11838,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
-  // Search agreements with current filters
+  // Search agreements with current filtersx  
   // void searchAgreements() {
   //   fetchData();
   // }
@@ -12157,13 +12461,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Clear compressed image
     compressedImage = null;
+    selectedOtherCallImage = null;
 
+    // Clear job roles
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
     }
+    
+    // Clear other call job roles
+    for (var role in fetchOtherCallJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+
+    // Clear selected agents
+    selectedAgents.clear();
 
     selectedComplaint = "";
-    selectedOtherCallImage = null;
 
     print("Form data cleared");
     notifyListeners();
@@ -12613,40 +12926,88 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ticketData['image'] = Blob(compressedImage!);
       }
 
-      db
+      // Always update OTHERCALL and CUSTOMER_LOGS collections
+      await db
           .collection("OTHERCALL")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-
-      if (designationID == selectedJobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-      }
-      db
+      await db
           .collection("CUSTOMER_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
+
+      // Handle CUSTOMER_CARE_PENDING_TASKS and CUSTOMER_CARE_LOGS based on designation
+      if (isEditing) {
+        // When editing, check if designation changed
+        if (designationID != selectedJobRollID) {
+          // Different designation - move from pending to logs
+          print("🔄 Moving other call from PENDING_TASKS to LOGS (designation changed)");
+          print("   designationID: $designationID, selectedJobRollID: $selectedJobRollID");
+          
+          final pendingDoc = await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(key)
+              .get();
+          
+          if (pendingDoc.exists) {
+            final pendingData = pendingDoc.data() ?? <String, dynamic>{};
+            // Merge ticketData with pendingData, ticketData takes precedence
+            final mergedData = <String, Object?>{...pendingData, ...ticketData};
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(mergedData, SetOptions(merge: true));
+            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).delete();
+            print("✅ Moved other call from PENDING_TASKS to LOGS");
+          } else {
+            // Document not in pending tasks, just update logs
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(ticketData, SetOptions(merge: true));
+            print("✅ Updated other call in LOGS (was not in PENDING_TASKS)");
+          }
+        } else {
+          // Same designation - update both pending tasks and logs
+          print("✅ Updating other call in both PENDING_TASKS and LOGS (same designation)");
+          
+          // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
+          final existingLogsDoc = await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(key)
+              .get();
+          
+          if (existingLogsDoc.exists) {
+            final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
+            // Merge existing data with ticketData, ticketData takes precedence
+            final mergedLogsData = <String, Object?>{...existingData, ...ticketData};
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(mergedLogsData, SetOptions(merge: true));
+          } else {
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+                .set(ticketData, SetOptions(merge: true));
+          }
+          
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        }
+      } else {
+        // New entry - add to appropriate collection based on designation
+        if (designationID == selectedJobRollID) {
+          print("✅ Adding new other call to PENDING_TASKS");
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        } else {
+          print("✅ Adding new other call to LOGS");
+          await db.collection("CUSTOMER_CARE_LOGS").doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        }
+      }
+      
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
-        print("here2222222");
-        print("here2222222");
-
+        print("🔄 Refreshing pending tasks after edit");
         PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
         PendingTaskProviderNew pendingTaskNew =
         Provider.of<PendingTaskProviderNew>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks(
+        await pendingTaskPro.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
       return TicketResult(
@@ -12770,8 +13131,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // }
 
     String key = DateTime.now().microsecondsSinceEpoch.toString();
-    print(pro.selectedCustomerID);
-    print("pro.selectedCustomerID");
+
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
@@ -12784,7 +13144,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Map<String, dynamic> customerData =
       customerDoc.data() as Map<String, dynamic>;
-      print("1111111111111111111");
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -12793,11 +13152,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
 
-      print(forwardedById);
-      print(forwardedByName);
-      print(designationID);
-      print(type);
-      print("typetypetypetypetypetype");
+
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -12865,6 +13220,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ticketData['image'] = Blob(compressedImage!);
       }
 
+
+
+     await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+
+      print("CUSTOMER_CARE_PENDING_TASKS");
+      print(ticketData);
       db
           .collection("SERVICE_REQUEST")
           .doc(key)
@@ -12875,9 +13239,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      print(designationID);
-      print(selectedJobRollID);
-      print("selectedJobRollIDselectedJobRollID");
+
       if (designationID == selectedJobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -13005,19 +13367,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Perform Firestore writes in a batch for efficiency
       final batch = db.batch();
+      
+      // Always update these collections
       batch.set(db.collection("SERVICE_REQUEST").doc(requestId), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_LOGS").doc(requestId), ticketData,
           SetOptions(merge: true));
 
+      print(" ");
+      print(ticketData);
+
       if (prefs.getString('Designation_id') != selectedJobRoll.jobRollID) {
+        // Different designation - move from pending to logs
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(requestId)
             .get();
         if (pendingDoc.exists) {
           final pendingData = pendingDoc.data() ?? <String, dynamic>{};
-          final mergedData = <String, Object?>{...ticketData, ...pendingData};
+          // Merge ticketData with pendingData, ticketData takes precedence
+          final mergedData = <String, Object?>{...pendingData, ...ticketData};
           batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
               mergedData, SetOptions(merge: true));
           batch.delete(
@@ -13027,11 +13396,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               ticketData, SetOptions(merge: true));
         }
       } else {
+        // Same designation - update both pending tasks and logs
+        // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
+        final existingLogsDoc = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(requestId)
+            .get();
+        
+        print("🔍 Checking CUSTOMER_CARE_LOGS document: exists=${existingLogsDoc.exists}");
+        
+        if (existingLogsDoc.exists) {
+          final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
+          print("📋 Existing CUSTOMER_CARE_LOGS data keys: ${existingData.keys.toList()}");
+          // Merge existing data with ticketData, ticketData takes precedence for updates
+          final mergedLogsData = <String, Object?>{...existingData, ...ticketData};
+          print("📝 Merged data keys: ${mergedLogsData.keys.toList()}");
+          print("📝 Merged EDITED_BY_NAME: ${mergedLogsData['EDITED_BY_NAME']}");
+          print("📝 Merged COMPLAINT_BRIEF: ${mergedLogsData['COMPLAINT_BRIEF']}");
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
+              mergedLogsData, SetOptions(merge: true));
+        } else {
+          print("📝 Document doesn't exist in CUSTOMER_CARE_LOGS, creating new");
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
+              ticketData, SetOptions(merge: true));
+        }
+        
         batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId),
             ticketData, SetOptions(merge: true));
       }
 
       await batch.commit();
+      
+      // Debug: Verify what was written to CUSTOMER_CARE_LOGS
+      final verifyDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      if (verifyDoc.exists) {
+        print("✅ CUSTOMER_CARE_LOGS updated successfully:");
+        print(verifyDoc.data());
+      } else {
+        print("⚠️ CUSTOMER_CARE_LOGS document not found after update");
+      }
+      
       print(selectedCategory);
       print("selectedCategory");
       await pendingTasksProvider.fetchInitalPendingTasks(
@@ -16910,91 +17314,247 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> getAllProducts(String? religion, String? customerPrice) async {
+    print("🔵 ========== getAllProducts START ==========");
+    print("🔵 Parameters - religion: '$religion', customerPrice: '$customerPrice'");
+    
     isLoadingProducts = true;
     notifyListeners();
 
     try {
-      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      // Clear all product lists at the start
+      print("🔵 Clearing all product lists...");
       couponsListNew.clear();
       accessoriesListNew.clear();
       petBottlesListNew.clear();
       fiveGallonListNew.clear();
+      couponsListNewForPhoneOrder.clear();
+      couponSelections.clear();
+      allProductNames.clear();
+      print("🔵 All lists cleared. allProductNames.length: ${allProductNames.length}");
 
       // DON'T clear selectedProductsForCC when editing a phone order!
       if (_isEditingPhoneOrder) {
         print(
-            "ðŸŸ¡ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+            "✅ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
       } else {
         selectedProductsForCC.clear(); // Clear to avoid duplicates
-        print(
-            "ðŸŸ¢ getAllProducts - Cleared selectedProductsForCC (new order mode)");
+
       }
 
-      allProductNames.clear();
+      // Fetch products from PRODUCTS collection
+      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+
+      int couponsCount = 0;
+      int accessoriesCount = 0;
+      int petBottlesCount = 0;
+      int fiveGallonCount = 0;
+
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
           doc.data() as Map<String, dynamic>,
           doc.id,
         );
-        print(product.productCategoryName);
+        print("🔵 Product: ${product.productName} | Category: ${product.productCategoryName}");
         print(
             "product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
 
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
+            couponsCount++;
             couponsListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to couponsListNew: ${product.productName}");
             break;
           case 'accessories':
+            accessoriesCount++;
             accessoriesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to accessoriesListNew: ${product.productName}");
             break;
           case 'pet bottles':
+            petBottlesCount++;
             petBottlesListNew.add(product);
             allProductNames.add(ProductSelection(
               productId: product.productId,
               productName: product.productName,
             ));
+            print("🔵 Added to petBottlesListNew: ${product.productName}");
             break;
           case 'five gallon bottle':
-            fiveGallonListNew.add(product);
-            allProductNames.add(ProductSelection(
-              productId: product.productId,
-              productName: product.productName,
-            ));
-
-            selectedProductsForCC.add(SelectedProduct(
-              productID: doc.id,
-              productName: product.productName,
-              productCategory: product.productCategoryName,
-              price: customerPrice!,
-              quantity: 1.0,
-            ));
+            // Skip adding five gallon bottle from PRODUCTS collection
+            // It will be fetched from FIVE_GALLON_BOTTLE collection instead
             break;
+          default:
+            print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
         }
       }
 
-      // âŒ Remove product named "Empty Five Gallon Bottle"
+
+
+      // Remove product named "Empty Five Gallon Bottle"
       selectedProductsForCC.removeWhere(
             (product) =>
         product.productName.trim().toLowerCase() ==
             'empty five gallon bottle',
       );
-      print(couponsListNew.length.toString() + "asdasdfffffff");
+
+      // Fetch coupons from COUPONS collection (filtered by region)
+      if (religion != null && religion.isNotEmpty) {
+        print("🔵 ========== Fetching from COUPONS collection ==========");
+        print("🔵 religion: '$religion'");
+        print("religionreligion");
+
+        final couponSnapshot = await db
+            .collection('COUPONS')
+            .where("REGION", isEqualTo: religion)
+            .get();
+        
+        print("🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
+
+        int couponsFromCouponsCollection = 0;
+        for (var doc in couponSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          print("sdsdasdasdasdasdasdasd");
+          final coupon = CouponModelNew.fromFirestore(data, doc.id);
+
+          couponsListNewForPhoneOrder.add(coupon);
+          couponsFromCouponsCollection++;
+
+          allProductNames.add(ProductSelection(
+            productId: coupon.documentId,
+            productName: coupon.name,
+          ));
+          print("🔵 Added coupon from COUPONS collection: ${coupon.name}");
+        }
+
+        couponsListNewForPhoneOrder.forEach((c) {
+          couponSelections.add(CouponSelection(c));
+        });
+
+
+      } else {
+        print("🔵 ⚠️ Skipping COUPONS collection - religion is null or empty");
+      }
+
+      // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection based on region
+      if (religion != null && religion.isNotEmpty) {
+        print("🔵 ========== Fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection ==========");
+        print("🔵 Region: '$religion'");
+        
+        try {
+          // First, fetch the product image from PRODUCTS collection
+          String productImageUrl = '';
+          try {
+            final productsSnapshot = await db
+                .collection('PRODUCTS')
+                .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+                .limit(1)
+                .get();
+            
+            if (productsSnapshot.docs.isNotEmpty) {
+              final productData = productsSnapshot.docs.first.data();
+              productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+              print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+            } else {
+              print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+            }
+          } catch (e) {
+            print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+          }
+          
+          final fiveGallonDoc = await db
+              .collection('FIVE_GALLON_BOTTLE')
+              .doc(religion)
+              .get();
+          
+          if (fiveGallonDoc.exists) {
+            final data = fiveGallonDoc.data();
+            if (data != null) {
+              final dataMap = data as Map<String, dynamic>;
+              final waterPrice = (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+              final bottlePrice = (dataMap['BOTTLE_PRICE'] as num? ?? 0).toDouble();
+              
+              print("🔵 Water Price: $waterPrice, Bottle Price: $bottlePrice");
+              
+              // Create a NewProduct entry for Five Gallon Bottle
+              final fiveGallonProduct = NewProduct(
+                productId: 'FIVE_GALLON_BOTTLE_${religion}',
+                productName: 'Filled Five Gallon Bottle',
+                productCategoryName: 'Five Gallon Bottle',
+                productCategoryId: '',
+                productImage: productImageUrl,
+                productDescription: '',
+                addedBy: '',
+                addedByName: '',
+                addedTime: DateTime.now(),
+                productPrices: {
+                  religion: ProductPrice(
+                    price: waterPrice,
+                    offerPrice: 0.0,
+                    offPrice: 0.0,
+                  ),
+                },
+              );
+              
+              fiveGallonListNew.add(fiveGallonProduct);
+              fiveGallonCount++;
+              
+              // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+              if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+                accessoriesListNew.add(fiveGallonProduct);
+                accessoriesCount++;
+                print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from FIVE_GALLON_BOTTLE collection");
+              }
+              
+              // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
+              if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
+                final selectedProduct = SelectedProduct(
+                  productID: 'FIVE_GALLON_BOTTLE_${religion}',
+                  productName: 'Filled Five Gallon Bottle',
+                  productCategory: 'Five Gallon Bottle',
+                  price: "${waterPrice.toStringAsFixed(2)} AED",
+                  quantity: 1.0,
+                );
+                // Ensure proQuantity controller is initialized with the quantity value
+                selectedProduct.proQuantity.text = "1";
+                selectedProductsForCC.add(selectedProduct);
+                print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
+              }
+              
+              allProductNames.add(ProductSelection(
+                productId: 'FIVE_GALLON_BOTTLE_${religion}',
+                productName: 'Filled Five Gallon Bottle',
+              ));
+              
+              print("🔵 ✅ Successfully fetched Five Gallon Bottle from FIVE_GALLON_BOTTLE collection");
+            } else {
+              print("🔵 ⚠️ Document data is null for region: $religion");
+            }
+          } else {
+            print("🔵 ⚠️ No document found in FIVE_GALLON_BOTTLE collection for region: $religion");
+          }
+        } catch (e) {
+          print('❌ Error fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection: $e');
+        }
+      } else {
+        print("🔵 ⚠️ Skipping FIVE_GALLON_BOTTLE collection - religion is null or empty");
+      }
+
+
     } catch (e) {
-      print('Error fetching products: $e');
+      print('❌ Error fetching products: $e');
+      print('❌ Stack trace: ${StackTrace.current}');
     } finally {
       isLoadingProducts = false;
       notifyListeners();
     }
   }
-
   // void updateQuantity(int index, double newQuantity) {
   //   if (newQuantity > 0) {
   //     selectedProducts[index].quantity = newQuantity;
@@ -18136,6 +18696,111 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Fetch Other Call data for editing
+  Future<void> fetchOtherCallDataToEdit(String docId) async {
+    try {
+      // Try to fetch from OTHERCALL collection first
+      DocumentSnapshot? doc = await db.collection("OTHERCALL").doc(docId).get();
+      
+      // If not found, try CUSTOMER_CARE_PENDING_TASKS
+      if (!doc.exists) {
+        doc = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      }
+      
+      // If still not found, try CUSTOMER_CARE_LOGS
+      if (!doc.exists) {
+        doc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      }
+
+      if (!doc.exists) {
+        print('Other call document not found: $docId');
+        return;
+      }
+
+      final data = doc.data() as Map<String, dynamic>;
+      
+      // Set customer message
+      messageController.text = data['CUSTOMER_MESSAGE']?.toString() ?? '';
+      
+      // Set remark
+      remarkForCallOtherCT.text = data['remark']?.toString() ?? 
+                                   data['COMPLAINT_BRIEF']?.toString() ?? '';
+      
+      // Set selected job role
+      final role = data['ROLE']?.toString() ?? '';
+      String? selectedRoleName;
+      for (var jobRole in fetchOtherCallJobRolesList) {
+        jobRole.isJobRollSelected = jobRole.jobRollName == role;
+        if (jobRole.isJobRollSelected) {
+          selectedRoleName = jobRole.jobRollName;
+        }
+      }
+      
+      // Load the image if it exists
+      if (data['image'] != null) {
+        try {
+          Blob imageBlob = data['image'] as Blob;
+          selectedOtherCallImage = Uint8List.fromList(imageBlob.bytes);
+          compressedImage = selectedOtherCallImage;
+          print('Other call image loaded successfully');
+        } catch (e) {
+          print('Error loading other call image: $e');
+          selectedOtherCallImage = null;
+          compressedImage = null;
+        }
+      } else {
+        selectedOtherCallImage = null;
+        compressedImage = null;
+        print('No image found for this other call');
+      }
+      
+      // Set assigned agents
+      final List<dynamic> assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
+      final List<dynamic> assignedNames = data['ASSIGNED_STAFF_NAME'] ?? [];
+      
+      // Clear current selection
+      selectedAgents.clear();
+      
+      // Match agents by ID or name from all available agent lists
+      // Note: If lists are empty, agents will be matched when they're loaded via job role selection
+      // Check agentsList (Customer Care agents)
+      for (var agent in agentsList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      // Check salesAgentList (Sales Manager)
+      for (var agent in salesAgentList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      // Check salesExecutiveList (Sales Executive)
+      for (var agent in salesExecutiveList) {
+        if (assignedIds.contains(agent.agentID) || 
+            assignedNames.contains(agent.agentName)) {
+          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+            selectedAgents.add(agent);
+          }
+        }
+      }
+      
+      print('Other call data loaded: message=${messageController.text}, remark=${remarkForCallOtherCT.text}, role=$role');
+      print('Matched ${selectedAgents.length} agents from available lists');
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading other call for edit: $e');
+    }
+  }
+
   // Initialize Other Call data for editing
   void initializeOtherCallData({
     required String customerMessage,
@@ -18728,6 +19393,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
+        billId: (map["BILL_ID"]?.toString()) ?? "",
       );
     }).toList();
   }
@@ -18985,6 +19651,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
@@ -19093,6 +19760,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
       }
@@ -19767,7 +20435,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchedMobileNumbers.clear();
     fetchedWhatsAppNumbers.clear();
     selectedProductsForCC.clear();
-    selectedWhatsAppIndexes.clear();
+    selectedWhatsAppIndexes = {}; // Create new mutable set instead of clearing
 
     salesProvider.existingAccessoriesList.clear();
 
@@ -20488,9 +21156,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
-          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
-          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
-          map["PAYMENT_METHOD"] = selectedPaymentTerm ?? "";
+          // Set default values if not explicitly selected
+          final paymentMode = selectedPaymentMode ?? paymentModeOptions.first;
+          final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
+          map["PAYMENT_MODE"] = paymentMode;
+          map["PAYMENT_TERM"] = paymentTerm;
+          map["PAYMENT_METHOD"] = paymentTerm;
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm (submitData)");
+          print("   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         } else {
           map["CREDIT_LIMIT"] = '';
           map["PAYMENT_MODE"] = "";
@@ -22198,4 +22871,5 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return [];
     }
   }
+
 }

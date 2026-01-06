@@ -40,7 +40,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       loginUserType,
       route,
       from,
-      taskId;
+      taskId,
+      customerId;
+   bool isFromTask;
   AddEnquiryResidence_Screen(
       {super.key,
       required this.formKey,
@@ -54,7 +56,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       required this.loginUserType,
       required this.route,
       required this.from,
-      required this.taskId});
+      required this.taskId,
+      required this.customerId,
+      required this.isFromTask,
+      });
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
@@ -1316,6 +1321,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   userName,
                                                   userId,
                                                   userPhone,
+                                                  isFromTask,
                                                   context); // Continue save
                                             },
                                             child: Text("Yes",
@@ -1340,6 +1346,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                         userName,
                                         userId,
                                         userPhone,
+                                        isFromTask,
                                         context);
                                   }
                                 } else {
@@ -1490,6 +1497,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   key,
                                                   'Save',
                                                   fromWhere,
+                                                  customerId,
+                                                  isFromTask,
                                                 );
                                               }
                                             } else {
@@ -1524,6 +1533,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                     key,
                                                     'Save',
                                                     fromWhere,
+                                                    customerId,
+                                                    isFromTask,
                                                   );
                                                 }
                                               } else {
@@ -1620,6 +1631,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                                 customerTaxCategory:
                                                                     value3
                                                                         .customerVatType,
+                                                                isFromTask: isFromTask,
                                                               ),
                                                               context);
                                                         } else {
@@ -1668,6 +1680,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                                   customerTaxCategory:
                                                                       value3
                                                                           .customerVatType,
+                                                                  isFromTask: isFromTask,
                                                                 ),
                                                                 context);
                                                           } else {
@@ -1719,6 +1732,7 @@ void processSave(
     userName,
     userId,
     userPhone,
+    bool isFromTask,
     BuildContext context) {
   String key;
   String customerId;
@@ -1747,6 +1761,7 @@ void processSave(
           key,
           'Continue',
           fromWhere,
+          isFromTask
         );
         value3.addExistingCustomerProducts(key, customerId, context);
       }
@@ -1770,6 +1785,7 @@ void processSave(
             key,
             'Continue',
             fromWhere,
+              isFromTask
           );
           value3.addExistingCustomerProducts(key, customerId, context);
         }

@@ -2701,6 +2701,11 @@ print("pro.selectedComplaintType");
         map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
         map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
         map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+        map["CREDIT_LIMIT"]?.toString() ??"-",
+        map["PAYMENT_TERM"]?.toString() ??"-",
+        map["PAYMENT_MODE"]?.toString() ??"-",
+        map["CREDIT_CUSTOMER"]?.toString() ??"-",
+
 
 
 
@@ -4002,6 +4007,7 @@ finish(context);
         "CALLED_BY_ID": userID,
         "CALLED_DATE": dateFormatter.format(now),
         "CALLED_TIME": timeFormatter.format(now),
+        "CALL_TYPE_STATUS": "COMPLETED",
       });
 
       task.calledBy = userName;
@@ -4034,6 +4040,7 @@ finish(context);
       await Future.wait([
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("TICKETS").doc(docId).set(ticketData, SetOptions(merge: true)),
 
       ]);
         fetchAllPendingTaskTicketRaisedCount();

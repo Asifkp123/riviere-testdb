@@ -108,7 +108,6 @@ class Getotpscreen extends StatelessWidget {
                             keyboardType: TextInputType.phone,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(10),
                             ],
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -130,11 +129,10 @@ class Getotpscreen extends StatelessWidget {
                               if(value.showLoading){
                                 return;
                               }
-                              value.otpController.clear();
                               value.getOtpApi(value.mobileNumberController.text, '', '', context);
                               // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
                             },
-                              child: RoundedBlueButton(width: width, text: "Get OTP"));
+                              child: RoundedBlueButtonWithLoader(width: width, text: "Get OTP",isLoaderOn: value.showLoading,));
                         }
                       ),
 

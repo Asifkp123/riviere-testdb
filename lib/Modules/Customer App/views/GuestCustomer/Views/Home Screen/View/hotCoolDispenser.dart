@@ -169,7 +169,7 @@ class HotCoolDispenserScreen extends StatelessWidget {
                                                   ),
                                                   SizedBox(width: 10),
                                                   Text(
-                                                    "${custController.quantity}",
+                                                    "${custController.quantityController}",
                                                     style: TextStyle(
                                                       fontSize: 16,
                                                       fontWeight: FontWeight.w500,

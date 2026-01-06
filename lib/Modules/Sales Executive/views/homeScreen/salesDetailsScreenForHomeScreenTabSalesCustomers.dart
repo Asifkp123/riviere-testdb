@@ -21,6 +21,8 @@ import '../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
   final CustomerDetailsModel customerData;
@@ -154,7 +156,43 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                             fontSize: font10,
                                             color: blue3F9D,
                                           ),
-                                        )
+                                        ),
+
+                                        widget.customerData.customerTaxCategory!.isNotEmpty?
+                                        Container(
+                                          margin: const EdgeInsets.only(left: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 5, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: const Color.fromARGB(125, 244, 244, 245),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/tax.png",
+                                                scale:33,
+                                                color: blue3F9D,
+                                              ),
+
+                                              const SizedBox(
+                                                width: 2,
+                                              ),
+                                              Text_Widget(
+                                                text: widget.customerData.customerTaxCategory == "EXCLUDING"
+                                                    ? "EXCL VAT"
+                                                    : widget.customerData.customerTaxCategory == "INCLUDING"
+                                                    ? "INC VAT"
+                                                    : "",
+                                                fontSize: font10,
+                                                color: blue3F9D,
+
+                                              ),
+
+                                            ],
+                                          ),
+                                        ):const SizedBox.shrink(),
                                       ],
                                     ),
                                   ),
@@ -575,9 +613,16 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
+                                      // Text_Widget(
+                                      //     text:widget.customerData.focBottlesCount.toString(),
+                                      //     fontSize: font14),
                                       Text_Widget(
-                                          text:widget.customerData.focBottlesCount.toString(),
-                                          fontSize: font14),
+                                        text: widget.customerData.approvedFocBottles != 0
+                                            ? widget.customerData.approvedFocBottles.toString()
+                                            : widget.customerData.focBottlesCount.toString(),
+                                        fontSize: font14,
+                                      ),
+
                                     ],
                                   ),
                                 sizedBoxHT10,
@@ -781,7 +826,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                             ),
                                           ):
                                           InkWell(
-                                            onTap: () => _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
+                                            onTap: () async {
+                                              final prefs = await SharedPreferences.getInstance();
+                                               String? staffPhone = prefs.getString("phoneNumber");
+                                              _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
+                                              },
                                             child: Container(
                                               height: height / 19,
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -818,7 +867,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           // });
 
                                           return InkWell(
-                                            onTap: () => _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust),
+                                            onTap: () async {
+                                              final prefs = await SharedPreferences.getInstance();
+                                              String? staffPhone = prefs.getString("phoneNumber");
+                                              _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
+                                              },
                                             child: Container(
                                               height: height / 19,
                                               alignment: Alignment.center,
@@ -1341,25 +1394,25 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                 );
                               }
                           ),
-                          if(widget.customerData.approvedFocBottles>0)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
-                                    fontSize: font14,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    "0.0 AED",
-                                    // "${provider.waterPrice*(deposit+facility)} AED",
-                                    fontSize: font14,
-                                  ),
-                                ],
-                              ),
-                            ),
+                          // if(widget.customerData.approvedFocBottles>0)
+                          //   Padding(
+                          //     padding: const EdgeInsets.only(bottom: 4),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //       children: [
+                          //         Text_Widget(
+                          //           text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
+                          //           fontSize: font14,
+                          //         ),
+                          //         Text_Widget(
+                          //           text:
+                          //           "0.0 AED",
+                          //           // "${provider.waterPrice*(deposit+facility)} AED",
+                          //           fontSize: font14,
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),
                           sizedBoxHT3,
                           ListView.builder(
                               shrinkWrap: true,
@@ -1527,6 +1580,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
       String agreementId,
+      String staffPhone,
       )
   async {
     if (provider.isDownloading) {
@@ -1603,6 +1657,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         floorNumber: widget.customerData.floor,
         roomNumber: widget.customerData.roomNumber,
         phone: widget.customerData.customerPhone,
+        staffPhone: staffPhone,
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
@@ -1635,6 +1690,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
       String agreementId,
+      String staffPhone,
       ) async {
     if (provider.viewAgreement) {
       showCustomSnackBar(context);
@@ -1709,6 +1765,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         floorNumber: widget.customerData.floor,
         roomNumber: widget.customerData.roomNumber,
         phone: widget.customerData.customerPhone,
+        staffPhone: staffPhone,
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),

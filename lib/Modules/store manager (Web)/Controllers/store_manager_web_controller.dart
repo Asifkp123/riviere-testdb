@@ -1277,6 +1277,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Others':
               ProductClass accessoryProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1301,6 +1302,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Pet Bottles':
               ProductClass petBottleProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1325,6 +1327,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               ProductClass fiveGallonProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
                   productMap['PRODUCT_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                   productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -1349,6 +1352,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             case "Empty Gallon Damage Bottle":
               ProductClass damageProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
+                productMap["DOC_ID"] ?? "",
                 productMap['PRODUCT_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_NAME'] ?? '',
                 productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -3473,6 +3477,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -6472,6 +6477,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           Map<String, dynamic> productMap = doc.data();
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
+            productMap["DOC_ID"] ?? "",
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -8607,6 +8613,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       try {
         await batch.commit();
+        if (hasUnloadedItems) {
+          await linkDamageItemsToTransfer(
+            transferId: transferId,
+            transferTo: staffType,
+            executiveId: staffType == 'Sales Executive' ? selectedExecutiveId : null,
+            routeNumber: staffType == 'Route' ? currentRoute : null,
+            regionId: currentStaffDetails?.staffRegionId,
+          );
+        }
 
 
         clearSelection();
@@ -8640,7 +8655,101 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  Future<void> linkDamageItemsToTransfer({
+    required String transferId,
+    required String transferTo,
+    String? executiveId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
+    try {
+      print("Starting damage link process...");
+      print("TRANSFER_ID: $transferId");
+      print("TRANSFER_TO: $transferTo");
 
+      final now = DateTime.now();
+      final startDate = DateTime(now.year, now.month, now.day);
+      final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      Query damageQuery = FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('UNLOADED', isEqualTo: 'NO');
+
+      if (transferTo == 'Sales Executive') {
+
+        if (executiveId == null || executiveId.isEmpty) {
+          print("ERROR: Executive ID is required");
+          return;
+        }
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: executiveId);
+        // print("Searching damage for Executive: $executiveId");
+
+      } else {
+
+        if (regionId == null || regionId.isEmpty) {
+          print("ERROR: Region ID is required");
+          return;
+        }
+
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: regionId);
+        // print("Searching damage for Route: $routeNumber, Region: $regionId");
+      }
+
+      final damageSnapshot = await damageQuery.get();
+
+      if (damageSnapshot.docs.isEmpty) {
+        // print("ℹNo matching damage documents found");
+        return;
+      }
+
+      // print(" Found ${damageSnapshot.docs.length} damage document(s)");
+
+      List<QueryDocumentSnapshot> filteredDocs = [];
+
+      if (transferTo == 'Route') {
+        for (final doc in damageSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final routeNumbers = data['ROUTE_NUMBER'] as List<dynamic>?;
+
+          if (routeNumbers != null && routeNumbers.contains(routeNumber)) {
+            filteredDocs.add(doc);
+            // print(" Matched route number: ${doc.id}");
+          }
+        }
+      } else {
+        filteredDocs = damageSnapshot.docs;
+      }
+
+      if (filteredDocs.isEmpty) {
+        print("ℹ️ No damage documents after route number filtering");
+        return;
+      }
+
+
+      WriteBatch damageBatch = FirebaseFirestore.instance.batch();
+      int updateCount = 0;
+
+      for (final damageDoc in filteredDocs) {
+        damageBatch.set(
+          damageDoc.reference,
+          {'TRANSFER_ID': transferId},
+          SetOptions(merge: true),
+        );
+        updateCount++;
+        // print(" Linked damage doc ${damageDoc.id} → TRANSFER_ID: $transferId");
+      }
+
+      if (updateCount > 0) {
+        await damageBatch.commit();
+        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+      }
+
+    } catch (e) {
+      print("Error linking damage items to transfer: $e");
+    }
+  }
   /// incremet and decrement....... Driver
   bool isApprovingDriverStoreManager = false;
   bool isCancellingDriverStoreManager = false;
@@ -12323,6 +12432,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       Query query = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("REGION_ID", isEqualTo: regionId);
 
 
@@ -12374,6 +12484,60 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
+  // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+  //   try {
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('staffRegionId');
+  //
+  //     Query query = db.collection("MARK_DAMAGE")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("FROM", isEqualTo: "SALESMAN_REPLACE");
+  //
+  //     if (staffType == "Route") {
+  //       query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+  //     } else if (staffType == "Sales Executive") {
+  //       query = query.where("ADDED_BY", isEqualTo: typeId);
+  //     }
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //
+  //
+  //     int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+  //         0,
+  //             (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+  //     );
+  //
+  //     print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+  //
+  //     for (var item in unloadedList) {
+  //       if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
+  //           item.productName == "Bottle Leak") {
+  //
+  //         int currentValue = int.tryParse(item.controller.text) ?? 0;
+  //
+  //         int newTotal = currentValue + totalBottleLeakCount;
+  //
+  //         item.controller.text = newTotal.toString();
+  //         item.quantity = newTotal;
+  //
+  //         // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+  //         break;
+  //       }
+  //     }
+  //
+  //     notifyListeners();
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error fetching salesman replace damage: $e");
+  //     print("StackTrace: $stackTrace");
+  //   }
+  // }
   Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
@@ -12382,41 +12546,63 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-
-      Query query = db.collection("MARK_DAMAGE")
+      Query salesmanQuery = db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
-        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+        salesmanQuery = salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
-        query = query.where("ADDED_BY", isEqualTo: typeId);
+        salesmanQuery = salesmanQuery.where("ADDED_BY", isEqualTo: typeId);
       }
 
-      QuerySnapshot querySnapshot = await query.get();
+      QuerySnapshot salesmanSnapshot = await salesmanQuery.get();
 
+      Query executiveQuery = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("UNLOADED", isEqualTo: "NO")
+          .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
-      int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+      if (staffType == "Route") {
+        executiveQuery = executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        executiveQuery = executiveQuery.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot executiveSnapshot = await executiveQuery.get();
+
+      int totalBottleLeakCount = 0;
+
+      totalBottleLeakCount += salesmanSnapshot.docs.fold<int>(
           0,
               (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
       );
 
-      print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+      totalBottleLeakCount += executiveSnapshot.docs.fold<int>(
+          0,
+              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+      );
+
+      print("Salesman Replace count: ${salesmanSnapshot.docs.length}");
+      print("Executive Replace count: ${executiveSnapshot.docs.length}");
+      print("Total Bottle Leak count: $totalBottleLeakCount");
 
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
             item.productName == "Bottle Leak") {
 
           int currentValue = int.tryParse(item.controller.text) ?? 0;
-
           int newTotal = currentValue + totalBottleLeakCount;
 
           item.controller.text = newTotal.toString();
           item.quantity = newTotal;
 
-          // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
           break;
         }
       }

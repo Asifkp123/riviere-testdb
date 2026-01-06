@@ -236,7 +236,7 @@ class SubscribeNowScreen extends StatelessWidget {
                                       ),
                                       SizedBox(width: 8),
                                       Text(
-                                        "${custController.quantity}",
+                                        "${custController.quantityController}",
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500,

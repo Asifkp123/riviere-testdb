@@ -19,6 +19,8 @@ import 'fontSize.dart';
 import 'fontWeights.dart';
 import 'myColors.dart';
 import 'my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
   String phoneNumber,
@@ -33,6 +35,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       route,
       taskId,
       enquiryId;
+   bool isFromTask;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.phoneNumber,
@@ -47,6 +50,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.route,
     required this.taskId,
     required this.enquiryId,
+    required this.isFromTask,
   });
 
   @override
@@ -157,6 +161,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                   showCursor: true,
                   onChanged: (String pin) async {
+                    final timestampMillis =
+                        DateTime.now().microsecondsSinceEpoch;
+                    String billId = timestampMillis.toString();
                     if (pin.length == 6) {
 
                       mainPro.updateTabHome('Enquiries');
@@ -186,6 +193,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           customerId,context
                         );
+                          await provider.addToCustomerOrders(docId, customerId,billId);
                         print("docId: $docId");
                       }
                       else {
@@ -202,6 +210,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           docId,
                           'Continue',
                           fromWhere,
+                          '',
+                          isFromTask,
                         );
                         await provider.addEnquiryFromContinue(
                           docId,
@@ -214,9 +224,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         final customerDetailsModel =
                         await provider.getCustomerDetailsFromEnquiries(docId);
                         if (customerDetailsModel != null) {
-                          final timestampMillis =
-                              DateTime.now().microsecondsSinceEpoch;
-                          String billId = timestampMillis.toString();
+                          // final timestampMillis =
+                          //     DateTime.now().microsecondsSinceEpoch;
+                          // String billId = timestampMillis.toString();
                           String agreementId = "Nw$billId";
 
                           await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,salesmanPro.couponIDController.text,
@@ -348,7 +358,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           agreementPro.notifyAgreementPdf(true);
                           double totalAmount = items.fold(
                               0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-
+                          final prefs = await SharedPreferences.getInstance();
+                          String? staffPhone = prefs.getString("phoneNumber");
                           callNextReplacement(
                             AgreementReceiptScreenSE(
                               customerData: customerDetailsModel,
@@ -362,6 +373,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               route: route,
                               loginUserType: '',
                               docId: billId,
+                              staffPhone: staffPhone!,
                               agreementItems: agreementItems,
                               agreementId: agreementId,
                             ),
@@ -417,7 +429,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           region,
                           regionId,
                           route,taskId,
-                    null
+                      isFromTask,
+                      null
 
                   )
                       : null,
