@@ -2515,6 +2515,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       
       print('🔵 Fetched WATER_PRICE from FIVE_GALLON_BOTTLE collection: $waterPrice AED for region: $region');
 
+      // Fetch the product image from PRODUCTS collection
+      String productImageUrl = '';
+      try {
+        final productsSnapshot = await db
+            .collection('PRODUCTS')
+            .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+            .limit(1)
+            .get();
+        
+        if (productsSnapshot.docs.isNotEmpty) {
+          final productData = productsSnapshot.docs.first.data();
+          productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+          print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+        } else {
+          print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+        }
+      } catch (e) {
+        print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+      }
+
       if (existingBottleIndex >= 0) {
         // Bottle exists - update its price based on the new region
         SelectedProduct existingProduct = selectedProductsForCC[existingBottleIndex];
@@ -2548,7 +2568,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: 'Filled Five Gallon Bottle',
           productCategoryName: 'Five Gallon Bottle',
           productCategoryId: '',
-          productImage: '',
+          productImage: productImageUrl,
           productDescription: '',
           addedBy: '',
           addedByName: '',
@@ -2566,14 +2586,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (!fiveGallonListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
           fiveGallonListNew.add(fiveGallonProduct);
         }
+        
+        // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+        if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+          accessoriesListNew.add(fiveGallonProduct);
+          print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from addDefaultFiveGallonBottle");
+        }
 
-        // Add it to selected products (product must exist in fiveGallonListNew first)
-        addProductForCC(
-            'FIVE_GALLON_BOTTLE_$region',
-            'Filled Five Gallon Bottle',
-            'Five Gallon Bottle',
-            region,
-            adminProvider);
+        // Add it directly to selectedProductsForCC (automatically selected)
+        if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
+          final selectedProduct = SelectedProduct(
+            productID: 'FIVE_GALLON_BOTTLE_$region',
+            productName: 'Filled Five Gallon Bottle',
+            productCategory: 'Five Gallon Bottle',
+            price: "${waterPrice.toStringAsFixed(2)} AED",
+            quantity: 1.0,
+          );
+          // Ensure proQuantity controller is initialized
+          selectedProduct.proQuantity.text = "1";
+          selectedProductsForCC.add(selectedProduct);
+          print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC from addDefaultFiveGallonBottle with price: $waterPrice AED");
+        }
 
         // Find the newly added product in selectedProductsForCC
         int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
@@ -3778,7 +3811,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["NUMBER_OF_BOTTLES"] =
               int.tryParse(customerfocController.text.trim()) ?? 0;
         }
-      } else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3859,7 +3893,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3931,7 +3966,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        print("addd");
         await db
             .collection("CUSTOMERS")
             .doc(id)
@@ -3963,12 +3997,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(id)
             .set(map, SetOptions(merge: true));
         await db
+            .collection("NEW_CUSTOMER")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
             .collection("FOC_REQUESTS")
             .doc(id)
             .set(map, SetOptions(merge: true));
       } else {
         await db
             .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("EXISTING_CUSTOMER")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
@@ -7881,12 +7923,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else if (callType == "PRODUCT RETURN") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        } else if (callType == "PRODUCT RETURN") {
+          query = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       } else if (callType == "TICKET") {
@@ -17406,6 +17448,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("🔵 Region: '$religion'");
         
         try {
+          // First, fetch the product image from PRODUCTS collection
+          String productImageUrl = '';
+          try {
+            final productsSnapshot = await db
+                .collection('PRODUCTS')
+                .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+                .limit(1)
+                .get();
+            
+            if (productsSnapshot.docs.isNotEmpty) {
+              final productData = productsSnapshot.docs.first.data();
+              productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+              print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+            } else {
+              print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+            }
+          } catch (e) {
+            print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+          }
+          
           final fiveGallonDoc = await db
               .collection('FIVE_GALLON_BOTTLE')
               .doc(religion)
@@ -17426,7 +17488,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 productName: 'Filled Five Gallon Bottle',
                 productCategoryName: 'Five Gallon Bottle',
                 productCategoryId: '',
-                productImage: '',
+                productImage: productImageUrl,
                 productDescription: '',
                 addedBy: '',
                 addedByName: '',
@@ -17443,16 +17505,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               fiveGallonListNew.add(fiveGallonProduct);
               fiveGallonCount++;
               
-              // Add to selectedProductsForCC with WATER_PRICE as price
-              if (!_isEditingPhoneOrder) {
-                selectedProductsForCC.add(SelectedProduct(
+              // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+              if (!accessoriesListNew.any((p) => p.productId == fiveGallonProduct.productId)) {
+                accessoriesListNew.add(fiveGallonProduct);
+                accessoriesCount++;
+                print("🔵 Added Filled Five Gallon Bottle to accessoriesListNew from FIVE_GALLON_BOTTLE collection");
+              }
+              
+              // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
+              if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
+                final selectedProduct = SelectedProduct(
                   productID: 'FIVE_GALLON_BOTTLE_${religion}',
                   productName: 'Filled Five Gallon Bottle',
                   productCategory: 'Five Gallon Bottle',
                   price: "${waterPrice.toStringAsFixed(2)} AED",
                   quantity: 1.0,
-                ));
-                print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC with price: $waterPrice AED");
+                );
+                // Ensure proQuantity controller is initialized with the quantity value
+                selectedProduct.proQuantity.text = "1";
+                selectedProductsForCC.add(selectedProduct);
+                print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
               }
               
               allProductNames.add(ProductSelection(

@@ -869,6 +869,58 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
         }
 
+        // Helper function to safely format dates from Timestamp or String
+        String formatDateField(dynamic dateField) {
+          if (dateField == null) return "-";
+          if (dateField is Timestamp) {
+            return DateFormat('dd-MM-yyyy').format(dateField.toDate());
+          } else if (dateField is String) {
+            try {
+              // Try parsing common date formats
+              DateTime parsedDate;
+              if (dateField.contains('-')) {
+                // Handle formats like "05-01-2026" (dd-MM-yyyy)
+                List<String> parts = dateField.split('-');
+                if (parts.length == 3) {
+                  parsedDate = DateTime.parse('${parts[2]}-${parts[1]}-${parts[0]}');
+                } else {
+                  parsedDate = DateTime.parse(dateField);
+                }
+              } else {
+                parsedDate = DateTime.parse(dateField);
+              }
+              return DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              return dateField.toString();
+            }
+          }
+          return "-";
+        }
+
+        // Helper function to safely convert date field to DateTime
+        DateTime? parseDateFieldToDateTime(dynamic dateField) {
+          if (dateField == null) return null;
+          if (dateField is Timestamp) {
+            return dateField.toDate();
+          } else if (dateField is String) {
+            try {
+              if (dateField.contains('-')) {
+                List<String> parts = dateField.split('-');
+                if (parts.length == 3) {
+                  return DateTime.parse('${parts[2]}-${parts[1]}-${parts[0]}');
+                } else {
+                  return DateTime.parse(dateField);
+                }
+              } else {
+                return DateTime.parse(dateField);
+              }
+            } catch (e) {
+              return null;
+            }
+          }
+          return null;
+        }
+
         String subIssue = map["SUB_ISSUE"] ?? "-";
         String subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
         String mainIssue = map["MAIN_ISSUE"] ?? "-";
@@ -925,26 +977,15 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["DELIVARY_DAY"] ?? map["DELIVERY_DAY"] ?? "-",
           map["FLOOR"]?.toString() ?? "-",
           map["ROOM_NUMBER"]?.toString() ?? "-",
-          map["VACATION_FROM"] != null
-              ? DateFormat('dd-MM-yyyy')
-                  .format((map["VACATION_FROM"] as Timestamp).toDate())
-              : "-",
-          map["VACATION_TO"] != null
-              ? DateFormat('dd-MM-yyyy')
-                  .format((map["VACATION_TO"] as Timestamp).toDate())
-              : "-",
-          map["VACATION_TO"] != null
-              ? (map["VACATION_TO"] as Timestamp).toDate()
-              : null,
+          formatDateField(map["VACATION_FROM"]),
+          formatDateField(map["VACATION_TO"]),
+          parseDateFieldToDateTime(map["VACATION_TO"]),
           map["ASSIGNED_TO"] ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
-          map["SHIFTING_DATE"] != null
-              ? DateFormat('dd-MM-yyyy')
-                  .format((map["SHIFTING_DATE"] as Timestamp).toDate())
-              : "-",
+          formatDateField(map["SHIFTING_DATE"]),
           map["SHIFTED_BUILDING_NAME"] ?? "-",
           map["SHIFTED_BUILDING_NUMBER"] ?? "-",
           map["SHIFTED_FLOOR"] ?? "-",
@@ -963,10 +1004,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           "0",
           map["DELIVARY_DATE"] ?? "-",
           customerStatus,
-          map["VACATION_NEXT_DELIVERY_DATE"] != null
-              ? DateFormat('dd-MM-yyyy').format(
-                  (map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate())
-              : "-",
+          formatDateField(map["VACATION_NEXT_DELIVERY_DATE"]),
           imageBytes,
           map["PAYMENT_TYPE"] ?? "-",
           0,
@@ -977,9 +1015,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["NEW_CUSTOMERNAME"] ?? "-",
           [],
           false,
-          map["PHONE_ORDER_DELIVERY_DATE"] != null
-              ? (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString()
-              : "-",
+          parseDateFieldToDateTime(map["PHONE_ORDER_DELIVERY_DATE"])?.toString() ?? "-",
           calledStatus,
           calledBy,
           calledDate,
@@ -1003,10 +1039,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["ADDED_BY_BUILDING_NAME"] ?? "-",
           map["VACATION_STATUS"] ?? "-",
           customerStatus,
-          map["PHONE_ORDER_SCHEDULED_DATE"] != null
-              ? DateFormat('dd-MM-yyyy').format(
-                  (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate())
-              : "-",
+          formatDateField(map["PHONE_ORDER_SCHEDULED_DATE"]),
           map["DSR_BOTTLES"] ?? 0,
           map["ATTENDED_BY_NAME"] ?? "-",
           map["CANCELLED_ORDER_STATUS"] ?? "-",

@@ -1264,7 +1264,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('Service Days', _getSafeString(task.customerDeliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],

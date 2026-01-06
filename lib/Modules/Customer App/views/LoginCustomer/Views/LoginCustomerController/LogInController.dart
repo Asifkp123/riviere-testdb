@@ -1020,10 +1020,10 @@ LoginProvider(){
               await custPro.getCurrentLocationDetails();
               custPro.fetchBanners();
               custPro.fetchCoupons();
-            print("asddfffdsf");
               custPro.fetchPetBottlesAndAccessories(region);
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
+              custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) =>

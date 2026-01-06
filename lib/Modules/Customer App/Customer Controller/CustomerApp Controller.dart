@@ -49,6 +49,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../views/SubscriberCustomer/Profile/markVacationScreen.dart';
+
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
 
@@ -1943,6 +1945,7 @@ class CustomerProvider extends ChangeNotifier {
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(forwardedById.toLowerCase());
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Ticket data
       final ticketData = {
@@ -1980,7 +1983,7 @@ class CustomerProvider extends ChangeNotifier {
         'VACATION_NEXT_DELIVERY_DATE': _nextDeliveryDate != null
             ? Timestamp.fromDate(_nextDeliveryDate!)
             : null,
-
+        'VACATION_ID': key,
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         // 'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
@@ -1989,11 +1992,9 @@ class CustomerProvider extends ChangeNotifier {
         // 'SELECTED_CHANNEL': selectedActionLabel,
       };
 
-      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Add ticket data to collections
 
-      print(key);
       batch.set(db.collection("MARK VACATION").doc(key), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
@@ -2037,6 +2038,75 @@ class CustomerProvider extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> cancelCustomerVacation({
+    required String vacationDocId,
+    required BuildContext context,
+  }) async {
+    markLoading = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String customerId = prefs.getString('customerId') ?? 'Unknown';
+
+      WriteBatch batch = db.batch();
+
+      final Map<String, dynamic> cancelData = {
+        'VACATION_STATUS': 'CANCELLED',
+        'VACATION_CANCELLED_AT': FieldValue.serverTimestamp(),
+      };
+
+      batch.update(
+        db.collection('MARK VACATION').doc(vacationDocId),
+        cancelData,
+      );
+
+      batch.update(
+        db.collection('CUSTOMER_CARE_LOGS').doc(vacationDocId),
+        cancelData,
+      );
+
+      batch.update(
+        db.collection('CUSTOMER_LOGS').doc(vacationDocId),
+        cancelData,
+      );
+
+      batch.update(
+        db
+            .collection('CUSTOMERS')
+            .doc(customerId)
+            .collection('VACATION')
+            .doc(vacationDocId),
+        cancelData,
+      );
+
+      batch.update(
+        db.collection('CUSTOMERS').doc(customerId),
+        {
+          'VACATION_STATUS': 'CANCELLED',
+          'VACATION_FROM': null,
+          'VACATION_TO': null,
+          'VACATION_NEXT_DELIVERY_DATE': null,
+        },
+      );
+
+      await batch.commit();
+
+      // fetchCustomerVacations();
+      markLoading = false;
+      finish(context);
+      callNextReplacement(MarkVacationScreen(docId: '', isEdit: false,),context);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Error cancelling vacation: $e');
+      markLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
 
   List<VacationModel> vacationModelList = [];
   bool customerVacationLoader = false;
@@ -2965,6 +3035,7 @@ class CustomerProvider extends ChangeNotifier {
     // }
 
     isEnquiryLoaderOff();
+    isAnyPendingOrder = true;
     notifyListeners();
   }
 
@@ -3220,6 +3291,7 @@ class CustomerProvider extends ChangeNotifier {
       await handleCareCollections();
 
       clearCustomerMessage();
+      isAnyPendingOrder = true;
       notifyListeners();
       if(fromWhere != 'cart') {
         back(context);
@@ -3338,5 +3410,47 @@ class CustomerProvider extends ChangeNotifier {
     }
     return 0;
   }
+
+  bool isAnyPendingOrder = false;
+
+  Future<bool> hasPendingOrder(String customerId) async {
+    final snapshot = await db
+        .collection("ORDERS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ORDER_STATUS", isEqualTo: "PENDING")
+        .limit(1)
+        .get();
+
+    return snapshot.docs.isNotEmpty;
+  }
+
+  bool isVacationActive = false;
+  String vacationId = "";
+
+  Future<bool> hasVacationActive() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String customerId = prefs.getString('customerId') ?? '';
+
+    if (customerId.isEmpty) return false;
+
+    final doc = await db
+        .collection("CUSTOMERS")
+        .doc(customerId)
+        .get();
+
+    if (!doc.exists) return false;
+
+    final data = doc.data() as Map<String, dynamic>;
+
+    if (data['VACATION_STATUS'] == 'ON_VACATION') {
+      vacationId = data['VACATION_ID'] ?? '';
+      return true;
+    }
+
+    vacationId = '';
+    return false;
+  }
+
+
 
 }

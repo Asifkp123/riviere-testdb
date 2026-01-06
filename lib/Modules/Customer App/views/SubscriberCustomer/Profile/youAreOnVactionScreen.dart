@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/profilescreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
@@ -35,19 +36,33 @@ class YouAreOnVacationScreen extends StatelessWidget {
               ),
             ),
           ),
-          Text_Widget(
+          const Text_Widget(
             text: "You are on vacation.",
             fontSize: 16,
             fontweight: FontWeight.w600,
             color: black1111,
           ),
-          Text_Widget(
+          const Text_Widget(
             text:
                 "You are still on leave. Click the Deactivate \nbutton to cancel the leave.",
             fontSize: 14,
             fontweight: FontWeight.w400,
             color: black1111,
             textAlign: TextAlign.center,
+          ),
+          sizedBoxHT27,
+          Consumer<CustomerProvider>(
+              builder: (context,custPro,_) {
+                return GestureDetector(
+                  onTap: () {
+                    showCommonConfirmationDialog(context: context,);
+                  },
+                  child: RoundedBlueButton(
+                    width: MediaQuery.of(context).size.width / 2.1,
+                    text: "Cancel Vacation",
+                  ),
+                );
+              }
           ),
         ],
       ),
@@ -69,18 +84,22 @@ class YouAreOnVacationScreen extends StatelessWidget {
                   },
                 ),
               ),
-              SizedBox(width: 10), // Add space between buttons
+              const SizedBox(width: 10), // Add space between buttons
               // Submit Button
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    showLocationWithDrawalAlert(context,customerId);
-                  },
-                  child: RoundedBlueButton(
-                    width: MediaQuery.of(context).size.width / 2.1,
-                    text: "I'm Back!",
-                  ),
-                ),
+              Consumer<CustomerProvider>(
+                builder: (context,custPro,_) {
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        showLocationWithDrawalAlert(context,customerId);
+                      },
+                      child: RoundedBlueButton(
+                        width: MediaQuery.of(context).size.width / 2.1,
+                        text: "I'm Back!",
+                      ),
+                    ),
+                  );
+                }
               ),
             ],
           ),
@@ -107,15 +126,15 @@ void showLocationWithDrawalAlert(
     builder: (context) => Padding(
       padding: const EdgeInsets.all(5),
       child: AlertDialog(
-        title: Text_Widget(
+        title: const Text_Widget(
           textAlign: TextAlign.center,
           text: "Vacation Withdrawal Instructions",
           fontSize: 16,
           fontweight: FontWeight.w600,
           color: black1111,
         ),
-        insetPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-        contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
         backgroundColor: whiteFFFF,
         content: Container(
           width: width,
@@ -126,7 +145,7 @@ void showLocationWithDrawalAlert(
               children: [
                 SizedBox(
                   width: width / 0.5,
-                  child: Text_Widget(
+                  child: const Text_Widget(
                     textAlign: TextAlign.center,
                     text:
                         "You have chosen to cancel your vacation plans. If you need water delivery, please select a preferred time or day from the options provided.",
@@ -136,7 +155,7 @@ void showLocationWithDrawalAlert(
                   ),
                 ),
                 sizedBoxHT10,
-                Text_Widget(
+                const Text_Widget(
                   textAlign: TextAlign.center,
                   text: "Choose your choice",
                   fontSize: 16,
@@ -152,15 +171,15 @@ void showLocationWithDrawalAlert(
                       builder: (context, val, child) {
                         return Container(
                           width: width,
-                          margin: EdgeInsets.only(bottom: 10),
-                          padding: EdgeInsets.symmetric(vertical: 5),
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             color: Colors
                                 .white, // Background color of the container
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
-                                color: const Color(
+                                color: Color(
                                     0x1A000000), // Equivalent to #0000000F
                                 offset: Offset(
                                     0, 0), // No horizontal or vertical offset
@@ -185,7 +204,7 @@ void showLocationWithDrawalAlert(
                                       color: black1111,
                                     ),
                                     if (index == 2) // Check if the index is 2
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Monday",
                                         fontSize: 10,
                                         fontweight: FontWeight.w400,
@@ -230,14 +249,14 @@ void showLocationWithDrawalAlert(
                     back(context);
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 15),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     width: width / 2,
                     decoration: BoxDecoration(
                         color:
                             Colors.white, // Background color of the container
                         boxShadow: [
-                          BoxShadow(
-                            color: const Color(
+                          const BoxShadow(
+                            color: Color(
                                 0x1A000000), // Equivalent to #0000000F
                             offset: Offset(
                                 0, 0), // No horizontal or vertical offset
@@ -247,7 +266,7 @@ void showLocationWithDrawalAlert(
                           ),
                         ], // Background color of the container
                         borderRadius: BorderRadius.circular(50)),
-                    child: Row(
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text_Widget(
@@ -270,11 +289,11 @@ void showLocationWithDrawalAlert(
                   },
                   child: Container(
                     width: width / 2,
-                    padding: EdgeInsets.symmetric(vertical: 15),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
                         color: blue2C3F,
                         borderRadius: BorderRadius.circular(50)),
-                    child: Row(
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text_Widget(

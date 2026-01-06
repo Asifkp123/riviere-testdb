@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/service_request_for_customer.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
@@ -43,9 +44,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
   ];
 
   final List<String> gridtitle = [
-    'Mark Vacation',
-    'Shift Location',
-    'Register a Complaint',
+    // 'Mark Vacation',
+    // 'Shift Location',
+    // 'Register a Complaint',
     'DND\nDo not Disturb',
     'Service Request'
   ];
@@ -963,7 +964,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
                           builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
-                            itemCount: 5,
+                            itemCount: 2,//5
                             shrinkWrap: true,
                             physics: NeverScrollableScrollPhysics(),
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -977,21 +978,25 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 String? custId = prefs.getString("customerId");
                                 custPro.clearCustomerMessage();
                                 custPro.clearSelectedImage();
-                                if(index == 0) {
-                                  callNext(MarkVacationScreen(docId: '', isEdit: false,),context);
-                                }
-                               else if(index == 1) {
-                                  callNext(ShiftlocCustomer(),context);
-                                }
-                                else if(index == 2) {
-                                  custPro.getCustomerDetails(custId!).then((
-                                      customerDetailsModel) async {
-                                    callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
-                                    // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
-                                    // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
-                                  });
-                                }
-                                else if(index == 3) {
+                                // if(index == 0) {
+                                //   custPro.isVacationActive = await custPro.hasVacationActive();
+                                //   custPro.isVacationActive?
+                                //   callNext(YouAreOnVacationScreen(customerId: custId!,), context):
+                                //   callNext(MarkVacationScreen(docId: '', isEdit: false,),context);
+                                // }
+                               // else if(index == 1) {
+                               //    callNext(ShiftlocCustomer(),context);
+                               //  }
+                                // else if(index == 2) {
+                                //   custPro.getCustomerDetails(custId!).then((
+                                //       customerDetailsModel) async {
+                                //     callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
+                                //     // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
+                                //     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
+                                //   });
+                                // }
+                                // else if(index == 3) {
+                                 if(index == 0) {
                                   servicePro.fetchDNDStatus(custId!);
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
@@ -1000,7 +1005,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                else if(index == 4) {
+                                else if(index == 1) {
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
@@ -1195,151 +1200,151 @@ class ProfilescreenSubscriber extends StatelessWidget {
                     ],
                   ),
 
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 15),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              "assets/icons/privacy.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT8,
-                            Text_Widget(
-                              text: "Privacy Policy",
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            Spacer(),
-                            Icon(Icons.keyboard_arrow_right),
-                          ],
-                        )),
-                  ),
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 15),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              "assets/icons/information-circle.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Term and Conditions",
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            Spacer(),
-                            Icon(Icons.keyboard_arrow_right),
-                          ],
-                        )),
-                  ),
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 15),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              "assets/icons/contactus.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Contact Us",
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            Spacer(),
-                            Icon(Icons.keyboard_arrow_right),
-                          ],
-                        )),
-                  ),
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 15),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              "assets/icons/aboutus.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "About Us",
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            Spacer(),
-                            Icon(Icons.keyboard_arrow_right),
-                          ],
-                        )),
-                  ),
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 15),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              "assets/icons/return.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Return and Cancellation Policy",
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            Spacer(),
-                            Icon(Icons.keyboard_arrow_right),
-                          ],
-                        )),
-                  ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Container(
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 10, horizontal: 15),
+                  //       margin: const EdgeInsets.symmetric(vertical: 5),
+                  //       width: width,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         color: whiteFFFF,
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/privacy.png",
+                  //             scale: 4,
+                  //           ),
+                  //           sizedBoxWT8,
+                  //           Text_Widget(
+                  //             text: "Privacy Policy",
+                  //             fontSize: 12,
+                  //             fontweight: FontWeight.w400,
+                  //             color: black1111,
+                  //           ),
+                  //           Spacer(),
+                  //           Icon(Icons.keyboard_arrow_right),
+                  //         ],
+                  //       )),
+                  // ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Container(
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 10, horizontal: 15),
+                  //       margin: const EdgeInsets.symmetric(vertical: 5),
+                  //       width: width,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         color: whiteFFFF,
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/information-circle.png",
+                  //             scale: 4,
+                  //           ),
+                  //           sizedBoxWT5,
+                  //           Text_Widget(
+                  //             text: "Term and Conditions",
+                  //             fontSize: 12,
+                  //             fontweight: FontWeight.w400,
+                  //             color: black1111,
+                  //           ),
+                  //           Spacer(),
+                  //           Icon(Icons.keyboard_arrow_right),
+                  //         ],
+                  //       )),
+                  // ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Container(
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 10, horizontal: 15),
+                  //       margin: const EdgeInsets.symmetric(vertical: 5),
+                  //       width: width,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         color: whiteFFFF,
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/contactus.png",
+                  //             scale: 4,
+                  //           ),
+                  //           sizedBoxWT5,
+                  //           Text_Widget(
+                  //             text: "Contact Us",
+                  //             fontSize: 12,
+                  //             fontweight: FontWeight.w400,
+                  //             color: black1111,
+                  //           ),
+                  //           Spacer(),
+                  //           Icon(Icons.keyboard_arrow_right),
+                  //         ],
+                  //       )),
+                  // ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Container(
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 10, horizontal: 15),
+                  //       margin: const EdgeInsets.symmetric(vertical: 5),
+                  //       width: width,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         color: whiteFFFF,
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/aboutus.png",
+                  //             scale: 4,
+                  //           ),
+                  //           sizedBoxWT5,
+                  //           Text_Widget(
+                  //             text: "About Us",
+                  //             fontSize: 12,
+                  //             fontweight: FontWeight.w400,
+                  //             color: black1111,
+                  //           ),
+                  //           Spacer(),
+                  //           Icon(Icons.keyboard_arrow_right),
+                  //         ],
+                  //       )),
+                  // ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Container(
+                  //       padding: const EdgeInsets.symmetric(
+                  //           vertical: 10, horizontal: 15),
+                  //       margin: const EdgeInsets.symmetric(vertical: 5),
+                  //       width: width,
+                  //       decoration: BoxDecoration(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         color: whiteFFFF,
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Image.asset(
+                  //             "assets/icons/return.png",
+                  //             scale: 4,
+                  //           ),
+                  //           sizedBoxWT5,
+                  //           Text_Widget(
+                  //             text: "Return and Cancellation Policy",
+                  //             fontSize: 12,
+                  //             fontweight: FontWeight.w400,
+                  //             color: black1111,
+                  //           ),
+                  //           Spacer(),
+                  //           Icon(Icons.keyboard_arrow_right),
+                  //         ],
+                  //       )),
+                  // ),
                   sizedBoxWT25,
                   if(customerId.isNotEmpty)Consumer<LoginProvider>(
                     builder: (context2,loginPro,_) {

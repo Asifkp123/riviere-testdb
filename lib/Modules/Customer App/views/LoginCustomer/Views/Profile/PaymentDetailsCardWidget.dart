@@ -157,13 +157,13 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                         sizedBoxHT5,
                         _isDropdownVisible?
                         RichText(
-                          text: new TextSpan(
+                          text: TextSpan(
                             text: 'Total:',
                             style: DefaultTextStyle.of(context).style,
                             children: <TextSpan>[
-                              new TextSpan(
+                              TextSpan(
                                   text: '${widget.totalPrice} AED',
-                                  style: new TextStyle(fontWeight: wt500,fontSize: 17)),
+                                  style: TextStyle(fontWeight: wt500,fontSize: 17)),
 
                             ],
                           ),
