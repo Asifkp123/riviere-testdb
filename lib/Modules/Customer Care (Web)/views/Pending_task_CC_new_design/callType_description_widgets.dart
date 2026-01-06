@@ -1264,7 +1264,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Days', _getSafeString(task.customerDeliveryDay))),
+            Expanded(child: _buildDetailItem('Service Days', _getSafeStringFromList(task.deliveryDays))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -2806,11 +2806,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // First Row: Region, Route, Customer Type, Customer Name, Customer ID
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', task.customerRegion)),
-            Expanded(child: _buildDetailItem('Route', task.customerRoute)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
-            Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
-            Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
+            Expanded(child: _buildDetailItem('Region', task.addedByRegion)),
+            Expanded(child: _buildDetailItem('Route', task.addedByRoute)),
+            Expanded(child: _buildDetailItem('Location', task.addedCustomerBuildingLocation)),
+            Expanded(child: _buildDetailItem('Customer Type', task.addedByCustomerType)),
+            Expanded(child: _buildDetailItem('Customer Name', task.addedByCustomerName)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2818,11 +2818,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
-            Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
-            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
-            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Customer ID', task.addedCustomerID)),
+            Expanded(child: _buildDetailItem('Mobile Number', task.addedCustomerMobileNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.addedCustomerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.addedCustomerDsr.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.addedByBuildingName)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2830,8 +2830,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Third Row
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Floor Number', task.addedCustomerFloorNumber)),
+            Expanded(child: _buildDetailItem('Room Number', task.addedCustomerRoomNumber)),
             Expanded(child: SizedBox()),
             Expanded(child: SizedBox()),
             Expanded(child: SizedBox()),
@@ -3020,12 +3020,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   // Helper method to safely get string values
   String _getSafeString(String? value) {
-    if (value == null || value.isEmpty || value.trim() == '-') {
+    if (value == null || value.isEmpty || value.trim() == '-'|| value.trim() == '') {
       return 'N/A';
     }
     return value;
   }
+  String _getSafeStringFromList(List<String>? list) {
+    if (list == null || list.isEmpty) {
+      return 'N/A';
+    }
 
+    final validItems = list
+        .where((e) => e.trim().isNotEmpty && e.trim() != '-')
+        .toList();
+
+    if (validItems.isEmpty) {
+      return 'N/A';
+    }
+
+    return validItems.join(', ');
+  }
   // Build call type specific details
   List<Widget> _buildCallTypeSpecificDetails(ActivityModel task) {
     List<Widget> additionalRows = [];

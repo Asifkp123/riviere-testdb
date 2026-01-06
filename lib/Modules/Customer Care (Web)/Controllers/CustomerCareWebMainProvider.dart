@@ -3753,7 +3753,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
-        print("here111a");
+        print("Completed");
         print(designationID);
         print(selectedJobRoll.jobRollID);
         if (designationID == selectedJobRoll.jobRollID) {
@@ -9731,6 +9731,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           vacationTo,
           map["ASSIGNED_TO"] ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+          List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
@@ -9817,6 +9818,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["ADDED_BY_SERVICE_DAY"]?.toString() ?? "-",
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
