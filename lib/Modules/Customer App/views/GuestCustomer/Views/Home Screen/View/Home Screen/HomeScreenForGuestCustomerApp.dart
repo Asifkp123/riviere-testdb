@@ -39,7 +39,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
   ];
 
   final List<Widget> pages = [
-    CouponPageGuestApp(),
+    CouponPageGuestApp(from: '',),
     FiveGallonBottlePageGuestApp(),
     const AccessoriesPage(),
     const SmallBottleScreen(),

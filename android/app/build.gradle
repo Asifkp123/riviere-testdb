@@ -57,7 +57,7 @@ android {
         multiDexEnabled true
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 23
 //        minSdkVersion flutter.minSdkVersion
         targetSdkVersion 36
         versionCode = flutterVersionCode.toInteger()
@@ -111,11 +111,11 @@ android {
             resValue "string","app_name","STORE MANAGER"
             applicationId "com.spine.storemanager"
         }
-        customercaremanager{
-            dimension "app"
-            resValue "string","app_name","STORE MANAGER"
-            applicationId "com.spine.customercaremanager"
-        }
+//        customercaremanager{
+//            dimension "app"
+//            resValue "string","app_name","STORE MANAGER"
+//            applicationId "com.spine.customercaremanager"
+//        }
         salesmanager{
             dimension "app"
             resValue "string","app_name","SALES MANAGER"

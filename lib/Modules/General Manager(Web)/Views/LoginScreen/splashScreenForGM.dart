@@ -12,6 +12,92 @@ import '../../Controllers/authProviderForGM.dart';
 import 'loginScreenForGM.dart';
 
 
+// class SplashScreenForGM extends StatefulWidget {
+//   const SplashScreenForGM({super.key});
+//
+//   @override
+//   State<SplashScreenForGM> createState() => _SplashScreenState();
+// }
+//
+// class _SplashScreenState extends State<SplashScreenForGM> {
+//   SharedPreferences? prefs;
+//   Timer? _timer;
+//   AuthProviderForGM? _authProvider;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _initializeApp();
+//   }
+//
+//   Future<void> _initializeApp() async {
+//     try {
+//       prefs = await SharedPreferences.getInstance();
+//       if (!mounted) return;
+//       _authProvider = Provider.of<AuthProviderForGM>(context, listen: false);
+//       _startNavigationTimer();
+//     } catch (e) {
+//       print("Error initializing app: $e");
+//       // Handle error appropriately
+//     }
+//   }
+//
+//   void _startNavigationTimer() {
+//     _timer = Timer(const Duration(seconds: 4), () {
+//       if (!mounted) return;
+//
+//       _authProvider?.fixedOtpChecking();
+//
+//       final user = prefs?.getString("phoneNumber");
+//
+//       if (user == null) {
+//         _authProvider?.notifyOtpSendValue(false);
+//         if (mounted) {
+//           callNextReplacement(const LoginScreenForGM(), context);
+//         }
+//       } else {
+//         if (mounted) {
+//           _authProvider?.userAuthorizedForGM(user, context);
+//         }
+//       }
+//     });
+//   }
+//
+//   @override
+//   void dispose() {
+//     _timer?.cancel();
+//     _timer = null;
+//     _authProvider = null;
+//     prefs = null;
+//
+//     super.dispose();
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       backgroundColor: whiteFFFF,
+//       body: Center(
+//         child: Image.asset(
+//           "assets/images/imagesplash.png",
+//           scale: 5,
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+
+
+
+
+
+
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class SplashScreenForGM extends StatefulWidget {
   const SplashScreenForGM({super.key});
 
@@ -20,67 +106,54 @@ class SplashScreenForGM extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreenForGM> {
-  SharedPreferences? prefs;
-  Timer? _timer;
-  AuthProviderForGM? _authProvider;
-
   @override
   void initState() {
     super.initState();
-    _initializeApp();
-  }
-
-  Future<void> _initializeApp() async {
-    try {
-      prefs = await SharedPreferences.getInstance();
-      if (!mounted) return;
-      _authProvider = Provider.of<AuthProviderForGM>(context, listen: false);
-      _startNavigationTimer();
-    } catch (e) {
-      print("Error initializing app: $e");
-      // Handle error appropriately
-    }
-  }
-
-  void _startNavigationTimer() {
-    _timer = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
-
-      _authProvider?.fixedOtpChecking();
-
-      final user = prefs?.getString("phoneNumber");
-
-      if (user == null) {
-        _authProvider?.notifyOtpSendValue(false);
-        if (mounted) {
-          callNextReplacement(const LoginScreenForGM(), context);
-        }
-      } else {
-        if (mounted) {
-          _authProvider?.userAuthorizedForGM(user, context);
-        }
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAuthAndNavigate();
     });
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _timer = null;
-    _authProvider = null;
-    prefs = null;
+  Future<void> _checkAuthAndNavigate() async {
+    if (!mounted) return;
 
-    super.dispose();
+    final authProvider = Provider.of<AuthProviderForGM>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+
+    authProvider.fixedOtpChecking();
+
+    final phoneNumber = prefs.getString("phoneNumber");
+
+    if (phoneNumber == null) {
+      authProvider.notifyOtpSendValue(false);
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreenForGM()),
+        );
+      }
+    } else {
+      if (mounted) {
+        await authProvider.userAuthorizedForGM(phoneNumber, context);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: whiteFFFF,
+      backgroundColor: Colors.white,
       body: Center(
-        child: Image.asset(
-          "assets/images/imagesplash.png",
-          scale: 5,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              "assets/images/imagesplash.png",
+              scale: 5,
+            ),
+            const SizedBox(height: 20),
+            // const CircularProgressIndicator(),
+          ],
         ),
       ),
     );

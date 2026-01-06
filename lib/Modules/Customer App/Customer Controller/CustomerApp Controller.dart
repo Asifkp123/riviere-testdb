@@ -2113,24 +2113,39 @@ class CustomerProvider extends ChangeNotifier {
   Future<void> fetchCustomerVacations() async {
     customerVacationLoader = true;
     notifyListeners();
+
     try {
       final prefs = await SharedPreferences.getInstance();
-      String customerId = prefs.getString('customerId') ?? 'Unknown';
+      String customerId = prefs.getString('customerId') ?? '';
+
+      if (customerId.isEmpty) {
+        customerVacationLoader = false;
+        notifyListeners();
+        return;
+      }
+
+      DateTime now = DateTime.now();
+      DateTime todayOnly = DateTime(now.year, now.month, now.day);
+
       final snapshot = await FirebaseFirestore.instance
           .collection('CUSTOMERS')
           .doc(customerId)
           .collection('VACATION')
+          .where(
+        'VACATION_TO',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(todayOnly),
+      )
+          .orderBy('VACATION_TO') // required because of where condition
           .orderBy('VACATION_FROM', descending: true)
           .get();
 
       vacationModelList = snapshot.docs
           .map((doc) => VacationModel.fromMap(doc.data(), doc.id))
           .toList();
-
-      notifyListeners();
     } catch (e) {
       debugPrint('Error fetching vacations: $e');
     }
+
     customerVacationLoader = false;
     notifyListeners();
   }
@@ -2539,7 +2554,7 @@ class CustomerProvider extends ChangeNotifier {
             toolbarColor: clFFFFFF,
             toolbarWidgetColor: cl000000,
           ),
-          IOSUiSettings(title: 'Crop Image'),
+          // IOSUiSettings(title: 'Crop Image'),
         ],
       );
 
@@ -3442,7 +3457,16 @@ class CustomerProvider extends ChangeNotifier {
 
     final data = doc.data() as Map<String, dynamic>;
 
-    if (data['VACATION_STATUS'] == 'ON_VACATION') {
+    if (data['VACATION_TO'] == null) return false;
+
+    DateTime vacationToDate =
+    (data['VACATION_TO'] as Timestamp).toDate();
+
+    DateTime today = DateTime.now();
+    DateTime todayOnly = DateTime(today.year, today.month, today.day);
+
+    if (vacationToDate.isAfter(todayOnly) ||
+        vacationToDate.isAtSameMomentAs(todayOnly)) {
       vacationId = data['VACATION_ID'] ?? '';
       return true;
     }
