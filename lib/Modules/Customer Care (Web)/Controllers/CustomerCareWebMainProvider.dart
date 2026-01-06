@@ -2515,6 +2515,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       
       print('🔵 Fetched WATER_PRICE from FIVE_GALLON_BOTTLE collection: $waterPrice AED for region: $region');
 
+      // Fetch the product image from PRODUCTS collection
+      String productImageUrl = '';
+      try {
+        final productsSnapshot = await db
+            .collection('PRODUCTS')
+            .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+            .limit(1)
+            .get();
+        
+        if (productsSnapshot.docs.isNotEmpty) {
+          final productData = productsSnapshot.docs.first.data();
+          productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+          print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+        } else {
+          print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+        }
+      } catch (e) {
+        print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+      }
+
       if (existingBottleIndex >= 0) {
         // Bottle exists - update its price based on the new region
         SelectedProduct existingProduct = selectedProductsForCC[existingBottleIndex];
@@ -2548,7 +2568,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: 'Filled Five Gallon Bottle',
           productCategoryName: 'Five Gallon Bottle',
           productCategoryId: '',
-          productImage: '',
+          productImage: productImageUrl,
           productDescription: '',
           addedBy: '',
           addedByName: '',
@@ -17428,6 +17448,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("🔵 Region: '$religion'");
         
         try {
+          // First, fetch the product image from PRODUCTS collection
+          String productImageUrl = '';
+          try {
+            final productsSnapshot = await db
+                .collection('PRODUCTS')
+                .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+                .limit(1)
+                .get();
+            
+            if (productsSnapshot.docs.isNotEmpty) {
+              final productData = productsSnapshot.docs.first.data();
+              productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+              print("🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+            } else {
+              print("🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+            }
+          } catch (e) {
+            print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+          }
+          
           final fiveGallonDoc = await db
               .collection('FIVE_GALLON_BOTTLE')
               .doc(religion)
@@ -17448,7 +17488,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 productName: 'Filled Five Gallon Bottle',
                 productCategoryName: 'Five Gallon Bottle',
                 productCategoryId: '',
-                productImage: '',
+                productImage: productImageUrl,
                 productDescription: '',
                 addedBy: '',
                 addedByName: '',
