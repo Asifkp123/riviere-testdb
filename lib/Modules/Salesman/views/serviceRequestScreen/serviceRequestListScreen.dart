@@ -289,9 +289,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
                                     if (customerDetailsModel != null) {
                                       provider.setFollowupNotRequired(false);
-                                      if(myTicketModelSm.customerCategory=="Watchman"){
+                                      // if(myTicketModelSm.customerCategory=="Watchman"){
                                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                                      }
+                                      // }
                                       provider.fetchCouponRegionWise(region);
                                       provider.fetchPetBottlesAndAccessories(region);
                                       // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);

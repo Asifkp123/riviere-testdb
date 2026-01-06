@@ -66,18 +66,18 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         if(item.enquiryStatus!="SALE"){
                           provider.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
                           provider.fetchPetBottlesAndAccessories(region);
-                          if(item.customerCategory=="Watchman"){
+                          // if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                          }
+                          // }
 
                           print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
                             userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
                         }else{
                           provider.getCustomerWiseBottlePrice(item.customerId,'SALES',);
-                          if(item.customerCategory=="Watchman"){
+                          // if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                          }
+                          // }
                           provider.weeklyAverageConsumption(customerDetailsModel.customerId);
                           provider.isViewAgreement(false);
                           provider.isViewInvoice(false);
