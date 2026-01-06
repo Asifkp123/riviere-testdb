@@ -36,7 +36,7 @@ class AuthProviderForSE with ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   AuthProviderForSE(){
-    lockApp();
+    // lockApp();
     getPackageName();
     getAppVersion();
     otpController = TextEditingController();
@@ -723,7 +723,7 @@ prefs.clear();
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
         List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
-        print(appVersion.toString()+"app version");
+        print(appVersion.toString()+"app versionSSSEEEEEE");
         if (!versions.contains(appVersion)) {
           String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();

@@ -13,13 +13,14 @@ import 'package:provider/provider.dart';
 
 
 class CouponPageGuestApp extends StatelessWidget {
+  String from;
   List<String> downNmae = [
     "item",
     "item",
     "item",
     "item",
   ];
-  CouponPageGuestApp({super.key});
+  CouponPageGuestApp({super.key,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +33,7 @@ class CouponPageGuestApp extends StatelessWidget {
           children: [
             AppBar(
               scrolledUnderElevation: 0,
-              leading: IconButton(
+              leading: from =='home'?SizedBox():IconButton(
                 onPressed: () {
                   back(context);
                 },
