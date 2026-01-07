@@ -2105,6 +2105,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print('Product $productName not found in $category');
   //   }
   // }
+  void ensureFilledFiveGallonSelected({
+    required String region,
+  }) {
+    final alreadyExists = selectedProductsForCC.any(
+          (e) => e.productName == "Filled Five Gallon Bottle",
+    );
+
+    if (alreadyExists) return;
+
+    final product = fiveGallonListNew.firstWhere(
+          (p) => p.productName == "Filled Five Gallon Bottle",
+    );
+
+    final priceData = product.productPrices[region] ??
+        ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
+
+    selectedProductsForCC.add(
+      SelectedProduct(
+        productID: product.productId,
+        productName: product.productName,
+        productCategory: "five gallon bottle",
+        price: "${priceData.price.toStringAsFixed(2)} AED",
+        quantity: 1,
+      ),
+    );
+
+    notifyListeners();
+  }
 
   void addProductForCC(String productId, String productName, String category,
       String region, AdminProvider adminProvider) {
