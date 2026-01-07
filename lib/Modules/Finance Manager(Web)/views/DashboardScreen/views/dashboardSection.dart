@@ -428,8 +428,8 @@ class Dashboardsection extends StatelessWidget {
                 if (value1.isRegionsLoading) {
                   return Center(
                     child: CircularProgressIndicator(
-                      strokeWidth: 3.0,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                      // strokeWidth: 3.0,
+                      // valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
                     ),
                   );
                 }
@@ -521,6 +521,224 @@ class Dashboardsection extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class DashboardsectionGM extends StatelessWidget {
+  const DashboardsectionGM({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dateProvider = Provider.of<DashboardScreenProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context);
+    return Container(
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                InkWell(
+                  // onTap: () async {
+                  //   DateTime? pickedDate = await showDatePicker(
+                  //     context: context,
+                  //     initialDate: dateProvider.selectedDate,
+                  //     firstDate: DateTime(2000),
+                  //     lastDate: DateTime.now(),
+                  //   );
+                  //   if (pickedDate != null) {
+                  //     dateProvider.updateDate(pickedDate);
+                  //     final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+                  //
+                  //     DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+                  //     await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                  //
+                  //   }
+                  // },
+                  onTap: () async {
+                    DateTime? pickedDate = await showDatePicker(
+                      context: context,
+                      initialDate: dateProvider.selectedDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
+
+                    if (pickedDate != null) {
+                      dateProvider.updateDate(pickedDate);
+                      final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+                      final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
+
+                      DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+
+                      if (financeProvider.selectedRegionId == null ||
+                          financeProvider.selectedRegionId == "All") {
+
+                        await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                      } else {
+                        await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
+                          pickedDate,
+                          endOfDay,
+                          financeProvider.selectedRegionId!,
+                        );
+
+                      }
+                    }
+                  },
+
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: Colors.grey, width: 1),
+                      color: Colors.white,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            dateProvider.selectedDate == DateTime.now()
+                                ? "Today"
+                                : "${dateProvider.selectedDate.toLocal()}"
+                                .split(' ')[0],
+                            style: TextStyle(fontSize: 16),
+                          ),
+                          SizedBox(width: 4),
+                          Container(
+                            height: 20,
+                            width: 2,
+                            color: grey,
+                          ),
+                          SizedBox(width: 4),
+                          Icon(
+                            Icons.calendar_month,
+                            size: 18,
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, value1, child) {
+                if (value1.isRegionsLoading) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      // strokeWidth: 3.0,
+                      // valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    ),
+                  );
+                }
+
+                return buildCustomTabBarWithVacationFilter(
+                  tabs: value1.regionsListForFM.isEmpty
+                      ? ['All']
+                      : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                  onTabChanged: (String selectedRegion) async {
+                    String regionId = "All";
+
+                    if (selectedRegion != "All") {
+                      final selectedRegionModel = value1.regionsListForFM.firstWhere(
+                            (region) => region.regionName == selectedRegion,
+                        orElse: () => RegionModelForFc("", "", false),
+                      );
+                      regionId = selectedRegionModel.regionId;
+                    }
+
+                    final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
+                    value.setSelectedRegion(regionId, selectedRegion);
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    if (regionId == "All") {
+                      await value1.fetchAllSalesCountAndAmounts(
+                          firstDate, endDate
+                      );
+                    } else {
+                      await value1.fetchAllSalesCountAndAmountsRegionWise(
+                          firstDate, endDate, regionId
+                      );
+                      double selectedRegionAmount =
+                      await value1.getRegionTotalAmount(selectedRegion, firstDate);
+
+                      value1.totalSaleAmount = selectedRegionAmount;
+                      value1.notifyListeners();
+
+                    }
+                    print("Selected Region: $selectedRegion, ID: $regionId");
+                  },
+                  isVacationActive: false,
+                  onVacationToggle: () {},
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            Consumer<DashboardScreenProvider>(
+                builder: (context2, value23, child) {
+                  return Consumer<FinanaceManagerMainProvider>(
+                    builder: (context, provider, child) {
+                      if (provider.isRegionsLoading) {
+                        return CircularProgressIndicator();
+                      }
+                      return (value.selectedRegionName == null || value.selectedRegionName == 'All') ?
+                      GridView.builder(
+                        shrinkWrap: true,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 5,
+                            mainAxisExtent: 85,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 12),
+                        itemCount: provider.regionsListForFM.length,
+                        itemBuilder: (context, index) {
+                          final region = provider.regionsListForFM[index];
+
+                          return FutureBuilder<double>(
+                            future: provider.getRegionTotalAmount(region.regionName, value23.selectedDate),
+                            builder: (context, snapshot) {
+                              double amount = snapshot.data ?? 0.0;
+                              return AmountCard(
+                                title: region.regionName,
+                                amount: 'AED ${amount.toStringAsFixed(2)}',
+                              );
+                            },
+                          );
+                        },
+                      ) :
+
+                      Container(
+                        child: AmountCard(
+                          title: value.selectedRegionName!,
+                          amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
+                        ),
+                      );
+                    },
+                  );
+                }
+            ),
+            const SizedBox(height: 16),
+            StatsGrid(fromWhere: 'GM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
             const SizedBox(height: 16),
           ],
         ),
