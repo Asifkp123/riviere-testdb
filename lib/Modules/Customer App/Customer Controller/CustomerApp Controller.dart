@@ -2131,10 +2131,7 @@ class CustomerProvider extends ChangeNotifier {
           .collection('CUSTOMERS')
           .doc(customerId)
           .collection('VACATION')
-          .where(
-        'VACATION_TO',
-        isGreaterThanOrEqualTo: Timestamp.fromDate(todayOnly),
-      )
+          .where('VACATION_TO', isLessThan: Timestamp.fromDate(todayOnly),)
           .orderBy('VACATION_TO') // required because of where condition
           .orderBy('VACATION_FROM', descending: true)
           .get();

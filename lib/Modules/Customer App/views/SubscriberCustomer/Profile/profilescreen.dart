@@ -44,7 +44,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
   ];
 
   final List<String> gridtitle = [
-    // 'Mark Vacation',
+    'Mark Vacation',
     // 'Shift Location',
     // 'Register a Complaint',
     'DND\nDo not Disturb',
@@ -964,7 +964,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
                           builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
-                            itemCount: 2,//5
+                            itemCount: 3,//5
                             shrinkWrap: true,
                             physics: NeverScrollableScrollPhysics(),
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -978,12 +978,12 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 String? custId = prefs.getString("customerId");
                                 custPro.clearCustomerMessage();
                                 custPro.clearSelectedImage();
-                                // if(index == 0) {
-                                //   custPro.isVacationActive = await custPro.hasVacationActive();
-                                //   custPro.isVacationActive?
-                                //   callNext(YouAreOnVacationScreen(customerId: custId!,), context):
-                                //   callNext(MarkVacationScreen(docId: '', isEdit: false,),context);
-                                // }
+                                if(index == 0) {
+                                  custPro.isVacationActive = await custPro.hasVacationActive();
+                                  custPro.isVacationActive?
+                                  callNext(YouAreOnVacationScreen(customerId: custId!,), context):
+                                  callNext(MarkVacationScreen(docId: '', isEdit: false,),context);
+                                }
                                // else if(index == 1) {
                                //    callNext(ShiftlocCustomer(),context);
                                //  }
@@ -996,7 +996,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 //   });
                                 // }
                                 // else if(index == 3) {
-                                 if(index == 0) {
+                                 if(index == 1) {
                                   servicePro.fetchDNDStatus(custId!);
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
@@ -1005,7 +1005,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                else if(index == 1) {
+                                else if(index == 2) {
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
