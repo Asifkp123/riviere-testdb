@@ -1797,6 +1797,9 @@ Widget _buildStatusDisplay(ActivityModel task) {
     case 'Tickets Raised':
       status = task.customerStatus;
       break;
+      case 'Register Complaint':
+      status = task.otherCallStatus;
+      break;
     case 'Service Request':
       status = task.customerStatus;
       break;
@@ -2858,7 +2861,7 @@ shape: BoxShape.circle
               else
                 Expanded(child: _buildDetailItem('Image', 'No image')),
               const SizedBox(width: 16),
-              Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+              Expanded(child: _buildDetailItem('Assigned to', activity.assignedStaffName.join(''))),
             ],
           ),
           const SizedBox(height: 16),

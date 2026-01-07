@@ -40,9 +40,9 @@ class LoginProvider extends ChangeNotifier {
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
 LoginProvider(){
-  lockApp();
   getPackageName();
   getAppVersion();
+  lockApp();
   fixedOtpChecking();
   // firbaseOtpHeader();
 }
@@ -51,9 +51,9 @@ LoginProvider(){
     mRootReference.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
+        List<String> versions = map[!Platform.isIOS ? 'CUSTOMER_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
-        print(appVersion.toString()+"app version");
+        print(appVersion.toString()+"app version22222");
         if (!versions.contains(appVersion)) {
           String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();
@@ -81,7 +81,7 @@ LoginProvider(){
       currentVersion=value.version;
       buildNumber = value.buildNumber;
       appVersion=buildNumber;
-      print(appVersion.toString()+"edfesappversion");
+      print(appVersion.toString()+"edfesappversion111111");
 
       notifyListeners();
     });

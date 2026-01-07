@@ -39,7 +39,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
               index: customerValue.subscriberCurrentIndex,
               children: [
                 HomeScreenForSubscriberApp(customerId: customerId, registerType: registerType, customerName: customerName,),
-                CouponPageGuestApp(),
+                CouponPageGuestApp(from: 'home',),
                custPro.cartModelList.isEmpty?addToCartSubApp():CartpageSubscriber(customerId: customerId, registerType: registerType, customerName: customerName,buildingLocation:buildingLocation,),
                 ProfilescreenSubscriber(customerId: customerId,),
               ],

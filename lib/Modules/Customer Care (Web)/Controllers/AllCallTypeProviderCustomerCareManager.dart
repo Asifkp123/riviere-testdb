@@ -628,6 +628,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           null, // vacationTo
           map["ASSIGNED_TO"] ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+          List<String>.from(map["DELIVERY_DAYS"] ?? []),
+
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
@@ -709,6 +711,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["CUSTOMER_PHONE"]?.toString() ?? "-", // addedByCustomerPhone
           map["FLOOR"]?.toString() ?? "-", // addedByFloorNumber
           map["ROOM_NUMBER"]?.toString() ?? "-", // addedByRoomNumber
+          map["DELIVERY_DAY"]?.toString() ?? "-", // addedByRoomNumber
           "-", // weeklyConsumption
           "-", // addedByBuildingLocation
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
@@ -982,6 +985,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           parseDateFieldToDateTime(map["VACATION_TO"]),
           map["ASSIGNED_TO"] ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+          List<String>.from(map["DELIVERY_DAYS"] ?? []),
+
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
@@ -1063,6 +1068,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["ADDED_BY_SERVICE_DAY"]?.toString() ?? "-",
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",

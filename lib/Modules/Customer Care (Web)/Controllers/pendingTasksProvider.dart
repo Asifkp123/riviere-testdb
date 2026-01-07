@@ -2616,6 +2616,7 @@ print("pro.selectedComplaintType");
           vacationTo ?? DateTime.now(),
         map["ASSIGNED_TO"]?.toString() ?? "-",
         List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+        List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
         map["DELIVERY_DAY"]?.toString() ?? "-",
         map["DSR_IN_SHIFT"]?.toString() ?? "-",
@@ -2698,6 +2699,7 @@ print("pro.selectedComplaintType");
         map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
         map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
         map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+        map["ADDED_BY_SERVICE_DAY"]?.toString() ??"-",
         map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
         map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
         map["ADDED_ADMIN_TYPE"]?.toString() ??"-",

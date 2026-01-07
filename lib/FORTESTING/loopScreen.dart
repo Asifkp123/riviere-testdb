@@ -356,7 +356,7 @@ class _LoopScreenState extends State<LoopScreen> {
     final snap = await db
         // .collection("SERVICE_AGREEMENTS")
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "101")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -387,7 +387,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snapshot = await db
         .collection('CUSTOMERS')
-        .where("LOOP_NUMBER", isEqualTo: 81)
+        .where("ROUTE_NUMBER", isEqualTo: "303")
         .get();
 
     WriteBatch batch = db.batch();
@@ -1378,8 +1378,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      // deleteCustomersWhereKottappadi();
-                      updateNameSearchForRoute81();
+                      deleteCustomersWhereKottappadi();
+                      // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
                     child: const Text('Delete loop customer',style: TextStyle(

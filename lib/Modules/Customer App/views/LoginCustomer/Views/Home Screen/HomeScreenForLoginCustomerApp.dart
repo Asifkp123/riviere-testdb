@@ -499,7 +499,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                               width: width / 2.90,
                               scale: 3.20,
                               onTap: () {
-                                callNext(CouponPageGuestApp(), context);
+                                callNext(CouponPageGuestApp(from: '',), context);
                               },
                             ),
                             sizedBoxHT17,

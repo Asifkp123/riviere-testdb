@@ -24,7 +24,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
     return Row(
       children: [
         Container(
-          height: height / 2,
+          // height: height / 2,
           width: width / 2.35,
           decoration: BoxDecoration(
             color: whiteFFFF,
@@ -81,11 +81,11 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                       return _buildEmptyState();
                     }
                   return ListView.builder(
-                    itemCount: ccMainPro.consumption3List.length,
+                    itemCount:1,
                   shrinkWrap: true,
                     itemBuilder: (context32,int index) {
-                      var item=ccMainPro.consumption3List[index];
-
+                      final latestItem = ccMainPro.consumption3List.last;
+                      var item = latestItem;
 
                       return Container(
                         margin: const EdgeInsets.only(left: 10, right: 10,bottom: 12),

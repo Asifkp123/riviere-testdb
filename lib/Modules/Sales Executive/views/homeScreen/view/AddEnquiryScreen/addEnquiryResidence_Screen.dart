@@ -846,9 +846,34 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                               },
                             ),
                           ),
+
+
                         ],
                       ),
-
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context34,value4,child) {
+                            return TextFormField_Widget(
+                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                              keyboardType: TextInputType.number,
+                              controller:value4. enquiryCustomerFOCBottleCt,
+                              showMandatoryIcon: false,
+                              title: "FOC Bottles",
+                              onChanged: (String value){
+                                value4.fetchBottlePriceCalculation(value);
+                              },
+                              validator: (value) {
+                                // if (value == null || value.isEmpty) {
+                                //   return 'Please enter Bottle Count';
+                                // }
+                                // int? bottleCount = int.tryParse(value);
+                                // if (bottleCount == null || bottleCount <= 0) {
+                                //   return 'Please enter a valid number greater than zero';
+                                // }
+                                return null;
+                              },
+                            );
+                          }
+                      ),
                       const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.only(left: 16.0),

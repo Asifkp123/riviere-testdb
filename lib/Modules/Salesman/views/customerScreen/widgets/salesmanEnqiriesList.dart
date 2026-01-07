@@ -234,9 +234,9 @@ class SalesmanEnquiriesList extends StatelessWidget {
           salesExPro.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
           salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
             if (customerDetailsModel != null) {
-              if (item.customerCategory == "Watchman") {
+              // if (item.customerCategor/y == "Watchman") {
                 salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
-              }
+              // }
               callNext(
                 EnquiryCustomerDetailsScreen(
                   customerData: customerDetailsModel,
@@ -261,9 +261,9 @@ class SalesmanEnquiriesList extends StatelessWidget {
           salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
           salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
             if (customerDetailsModel != null) {
-              if (item.customerCategory == "Watchman") {
+              // if (item.customerCategory == "Watchman") {
                 salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
-              }
+              // }
               salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
               salesExPro.isViewInvoice(false);
               salesExPro.isViewAgreement(false);

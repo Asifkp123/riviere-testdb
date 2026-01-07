@@ -237,7 +237,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                           final totalCount = provider.depositQuantity + provider.facilityQuantity - (int.tryParse(provider.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0);
                           final totalWaterPrice = provider.waterPrice * totalCount;
-                   if(totalCount>0){
+                   // if(totalCount>0){
                      items.add({
                        'name': 'Water',
                        'type': 'Sale',
@@ -246,7 +246,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                        // 'rate': customerDetailsModel.currentPrice.toString(),
                        'amount': totalWaterPrice.toString(),
                      });
-                           }
+                           // }
 
                           /// foc bottles
                           if(provider.approvedFocBottles>0){
