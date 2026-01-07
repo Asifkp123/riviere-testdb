@@ -1649,7 +1649,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .collection('SERVICE_REQUEST')
           .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          // .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .get();
 
       _pendingserviceRequests = querySnapshot.docs
