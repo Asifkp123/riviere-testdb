@@ -59,9 +59,9 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
-                            if(item.customerCategory=="Watchman"){
+                            // if(item.customerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                            }
+                            // }
                             provider.fetchCouponRegionWise(region);
                             provider.fetchPetBottlesAndAccessories(region);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
@@ -110,10 +110,10 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
-                            if(item.customerCategory=="Watchman"){
+                            // if(item.customerDetailsModelomerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                            }
-                            // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                            // }customerId
+                            // callNextt(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
