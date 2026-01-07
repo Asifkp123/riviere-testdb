@@ -51,19 +51,19 @@ class YouAreOnVacationScreen extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           sizedBoxHT27,
-          Consumer<CustomerProvider>(
-              builder: (context,custPro,_) {
-                return GestureDetector(
-                  onTap: () {
-                    showCommonConfirmationDialog(context: context,);
-                  },
-                  child: RoundedBlueButton(
-                    width: MediaQuery.of(context).size.width / 2.1,
-                    text: "Cancel Vacation",
-                  ),
-                );
-              }
-          ),
+          // Consumer<CustomerProvider>(
+          //     builder: (context,custPro,_) {
+          //       return GestureDetector(
+          //         onTap: () {
+          //           showCommonConfirmationDialog(context: context,);
+          //         },
+          //         child: RoundedBlueButton(
+          //           width: MediaQuery.of(context).size.width / 2.1,
+          //           text: "Cancel Vacation",
+          //         ),
+          //       );
+          //     }
+          // ),
         ],
       ),
       bottomNavigationBar: BottomAppBar(
@@ -91,7 +91,8 @@ class YouAreOnVacationScreen extends StatelessWidget {
                   return Expanded(
                     child: GestureDetector(
                       onTap: () {
-                        showLocationWithDrawalAlert(context,customerId);
+                        showCommonConfirmationDialog(context: context, from: 'complete',);
+                        // showLocationWithDrawalAlert(context,customerId);
                       },
                       child: RoundedBlueButton(
                         width: MediaQuery.of(context).size.width / 2.1,

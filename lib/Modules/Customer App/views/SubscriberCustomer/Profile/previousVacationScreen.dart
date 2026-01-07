@@ -23,38 +23,6 @@ class PreviousVacationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
-    List<String> fromDate = [
-      "22-11-2024",
-      "22-11-2024",
-      "22-11-2024",
-      "22-11-2024",
-    ];
-    List<String> toDate = [
-      "10-12-2024",
-      "10-12-2024",
-      "10-12-2024",
-      "10-12-2024",
-    ];
-    List<String> currentDate = [
-      "06-07-2024",
-      "06-07-2024",
-      "06-07-2024",
-      "06-07-2024",
-    ];
-    List<String> days = [
-      "19 Days",
-      "19 Days",
-      "19 Days",
-      "19 Days",
-    ];
-    List<String> time = [
-      "04:37 PM",
-      "04:37 PM",
-      "04:37 PM",
-      "04:37 PM",
-    ];
-
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SafeArea(
@@ -178,38 +146,38 @@ class PreviousVacationScreen extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT8,
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          isEditable? Padding(
-                                            padding: const EdgeInsets.only(bottom: 6.0,left: 10),
-                                            child: Consumer<CustomerProvider>(
-                                                builder: (context2,custPro,_) {
-                                                  return InkWell(
-                                                      onTap:(){
-                                                        custPro.fetchSingleVacation(item);
-                                                        callNext(MarkVacationScreen(docId: item.vacationId, isEdit: true,), context);
-                                                      },
-                                                      child: const Icon(Icons.edit_calendar_outlined,color: greyF6F6E,size: 23,));
-                                                }
-                                            ),
-                                          ):const SizedBox(),
-                                          sizedBoxWT30,
-                                          // isEditable?
-                                          // Padding(
-                                          //   padding: const EdgeInsets.only(bottom: 6.0,right: 10),
-                                          //   child: Consumer<CustomerProvider>(
-                                          //       builder: (context1,custPro,_) {
-                                          //         return InkWell(
-                                          //             onTap:(){
-                                          //               showCommonConfirmationDialog(context: context, vacationId: item.vacationId);
-                                          //             },
-                                          //             child: const Icon(Icons.delete_outline,color: greyF6F6E,size: 23,));
-                                          //       }
-                                          //   ),
-                                          // ):const SizedBox(),
-                                        ],
-                                      ),
+                                      // Row(
+                                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      //   children: [
+                                      //     isEditable? Padding(
+                                      //       padding: const EdgeInsets.only(bottom: 6.0,left: 10),
+                                      //       child: Consumer<CustomerProvider>(
+                                      //           builder: (context2,custPro,_) {
+                                      //             return InkWell(
+                                      //                 onTap:(){
+                                      //                   // custPro.fetchSingleVacation(item);
+                                      //                   callNext(MarkVacationScreen(docId: item.vacationId, isEdit: true,), context);
+                                      //                 },
+                                      //                 child: const Icon(Icons.edit_calendar_outlined,color: greyF6F6E,size: 23,));
+                                      //           }
+                                      //       ),
+                                      //     ):const SizedBox(),
+                                      //     sizedBoxWT30,
+                                      //     // isEditable?
+                                      //     // Padding(
+                                      //     //   padding: const EdgeInsets.only(bottom: 6.0,right: 10),
+                                      //     //   child: Consumer<CustomerProvider>(
+                                      //     //       builder: (context1,custPro,_) {
+                                      //     //         return InkWell(
+                                      //     //             onTap:(){
+                                      //     //               showCommonConfirmationDialog(context: context, vacationId: item.vacationId);
+                                      //     //             },
+                                      //     //             child: const Icon(Icons.delete_outline,color: greyF6F6E,size: 23,));
+                                      //     //       }
+                                      //     //   ),
+                                      //     // ):const SizedBox(),
+                                      //   ],
+                                      // ),
 
                                     ],
                                   ),
@@ -228,22 +196,22 @@ class PreviousVacationScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-        child:  Consumer<CustomerProvider>(
-            builder: (context,custPro,_) {
-            return RoundedBlueButton(
-              width: width,
-              text: "Mark Vacation",
-              onPressed: () {
-                custPro.clearCustomerMessage();
-                callNextReplacement(MarkVacationScreen(docId:'', isEdit: false,), context);
-                // callNext(YouAreOnVacationScreen(customerId: customerId,), context);
-              },
-            );
-          }
-        ),
-      ),
+      // bottomNavigationBar: Padding(
+      //   padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+      //   child:  Consumer<CustomerProvider>(
+      //       builder: (context,custPro,_) {
+      //       return RoundedBlueButton(
+      //         width: width,
+      //         text: "Mark Vacation",
+      //         onPressed: () {
+      //           custPro.clearCustomerMessage();
+      //           callNextReplacement(MarkVacationScreen(), context);
+      //           // callNext(YouAreOnVacationScreen(customerId: customerId,), context);
+      //         },
+      //       );
+      //     }
+      //   ),
+      // ),
     );
   }
 }
@@ -251,6 +219,7 @@ class PreviousVacationScreen extends StatelessWidget {
 
 Future<void> showCommonConfirmationDialog({
   required BuildContext context,
+  required String from,
 }) {
   return showDialog(
     context: context,
@@ -265,7 +234,7 @@ Future<void> showCommonConfirmationDialog({
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              const Text("Do you want to cancel this vacation?"),
+               Text("Do you want to $from this vacation?"),
               const SizedBox(height: 19),
               Row(
                 children: [
@@ -277,7 +246,7 @@ Future<void> showCommonConfirmationDialog({
                             if(custPro.markLoading){
                               return;
                             }
-                            custPro.cancelCustomerVacation(vacationDocId: custPro.vacationId, context: context);
+                            custPro.cancelCustomerVacation(vacationDocId: custPro.upComingVacationId, context: context, from: from);
                           },
                           child: Container(
                             height: 35,

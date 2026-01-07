@@ -1823,6 +1823,8 @@ class CustomerProvider extends ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedFromDate = pickedDate;
+      _selectedToDate = null;
+      _nextDeliveryDate = null;
       notifyListeners();
     }
   }
@@ -1874,6 +1876,7 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isEditableVacation = false;
   bool markLoading = false;
 
   Future<bool> markCustomerVacation({
@@ -1881,6 +1884,9 @@ class CustomerProvider extends ChangeNotifier {
     String? docId,
     required BuildContext context,
   }) async {
+    print(upComingVacationId);
+    print(docId);
+    print("docId");
     markLoading = true;
     if (_selectedFromDate == null || _selectedToDate == null) {
       debugPrint('Vacation dates not set');
@@ -1892,20 +1898,16 @@ class CustomerProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('customerId') ?? 'Unknown';
     String forwardedByName = prefs.getString('customerName') ?? 'Unknown';
-    // String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-    // String? type = prefs.getString('Designation');
-    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     try {
-      print(docId);
-      print('docId');
       final int vacationDays =
           _selectedToDate!.difference(_selectedFromDate!).inDays + 1;
 
-      // Create a Firestore batch
       WriteBatch batch = db.batch();
 
-      // Update customer status
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
+      upComingVacationId = key;
+
       final customerRef = db.collection('CUSTOMERS').doc(forwardedById);
 
       batch.update(customerRef, {
@@ -1916,12 +1918,13 @@ class CustomerProvider extends ChangeNotifier {
         'VACATION_NEXT_DELIVERY_DATE': _nextDeliveryDate != null
             ? Timestamp.fromDate(_nextDeliveryDate!)
             : null,
-
+        'VACATION_ID': key,
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         // 'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
-        'VACATION_STATUS': 'ON_VACATION'
+        'VACATION_STATUS': 'ON_VACATION',
+        'VACATION_DAYS': vacationDays,
       });
 
       // Fetch customer data
@@ -1933,7 +1936,6 @@ class CustomerProvider extends ChangeNotifier {
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
 
-      // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
         for (int i = 1; i <= str.length; i++) {
@@ -1945,7 +1947,6 @@ class CustomerProvider extends ChangeNotifier {
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(forwardedById.toLowerCase());
-      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Ticket data
       final ticketData = {
@@ -2018,13 +2019,6 @@ class CustomerProvider extends ChangeNotifier {
 
       // Commit the batch
       await batch.commit();
-      // Fetch updated logs and tasks
-      // pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      fetchCustomerVacations();
-      if (docId != null && docId.isNotEmpty) {
-        print("here2222222");
-      }
-
       clearCustomerMessage();
 
       debugPrint('Vacation marked successfully');
@@ -2041,8 +2035,11 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<bool> cancelCustomerVacation({
     required String vacationDocId,
+    required String from,
     required BuildContext context,
   }) async {
+    print(vacationDocId);
+    print("vacationDocId");
     markLoading = true;
     notifyListeners();
 
@@ -2053,8 +2050,9 @@ class CustomerProvider extends ChangeNotifier {
       WriteBatch batch = db.batch();
 
       final Map<String, dynamic> cancelData = {
-        'VACATION_STATUS': 'CANCELLED',
-        'VACATION_CANCELLED_AT': FieldValue.serverTimestamp(),
+        'VACATION_STATUS': from == "cancel"?'CANCELLED':'COMPLETED',
+        from == "cancel"?'VACATION_CANCELLED_AT':'VACATION_COMPLETED_AT': FieldValue.serverTimestamp(),
+       if(from != "cancel") 'VACATION_TO': Timestamp.fromDate(DateTime.now()),
       };
 
       batch.update(
@@ -2073,8 +2071,7 @@ class CustomerProvider extends ChangeNotifier {
       );
 
       batch.update(
-        db
-            .collection('CUSTOMERS')
+        db.collection('CUSTOMERS')
             .doc(customerId)
             .collection('VACATION')
             .doc(vacationDocId),
@@ -2084,10 +2081,12 @@ class CustomerProvider extends ChangeNotifier {
       batch.update(
         db.collection('CUSTOMERS').doc(customerId),
         {
-          'VACATION_STATUS': 'CANCELLED',
+          'VACATION_STATUS': from == "cancel"?'CANCELLED':'COMPLETED',
           'VACATION_FROM': null,
           'VACATION_TO': null,
           'VACATION_NEXT_DELIVERY_DATE': null,
+          'VACATION_DAYS': 0,
+          'VACATION_UPDATED_AT': DateTime.now(),
         },
       );
 
@@ -2095,8 +2094,9 @@ class CustomerProvider extends ChangeNotifier {
 
       // fetchCustomerVacations();
       markLoading = false;
-      finish(context);
-      callNextReplacement(MarkVacationScreen(docId: '', isEdit: false,),context);
+      clearUpcomingVacation();
+      isEditableVacation = false;
+      callNextReplacement(MarkVacationScreen(),context);
       notifyListeners();
       return true;
     } catch (e) {
@@ -2112,6 +2112,7 @@ class CustomerProvider extends ChangeNotifier {
   bool customerVacationLoader = false;
   Future<void> fetchCustomerVacations() async {
     customerVacationLoader = true;
+    vacationModelList.clear();
     notifyListeners();
 
     try {
@@ -2125,14 +2126,13 @@ class CustomerProvider extends ChangeNotifier {
       }
 
       DateTime now = DateTime.now();
-      DateTime todayOnly = DateTime(now.year, now.month, now.day);
+      DateTime todayOnly = DateTime(now.year, now.month, now.day, now.hour, now.minute, now.second);
 
-      final snapshot = await FirebaseFirestore.instance
-          .collection('CUSTOMERS')
+      final snapshot = await db.collection('CUSTOMERS')
           .doc(customerId)
           .collection('VACATION')
           .where('VACATION_TO', isLessThan: Timestamp.fromDate(todayOnly),)
-          .orderBy('VACATION_TO') // required because of where condition
+          .orderBy('VACATION_TO')
           .orderBy('VACATION_FROM', descending: true)
           .get();
 
@@ -2147,6 +2147,74 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+   String upComingVacationId = '';
+   DateTime? upComingVacationStartDate;
+   DateTime? upComingVacationEndDate;
+   DateTime? upComingVacationNextDeliveryDate;
+   DateTime? upComingVacationAddedDate;
+   int upComingVacationVacationDays = 0;
+   String? upComingVacationRemarks;
+
+  Future<void> fetchUpcomingCustomerVacation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String customerId = prefs.getString('customerId') ?? '';
+
+      if (customerId.isEmpty) return;
+
+      final doc = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .get();
+
+      if (!doc.exists) return;
+
+      final data = doc.data()!;
+      DateTime now = DateTime.now();
+      DateTime todayOnly = DateTime(now.year, now.month, now.day);
+
+      final Timestamp? vacationToTs = data['VACATION_TO'];
+
+      if (vacationToTs != null && vacationToTs.toDate().isAfter(todayOnly)) {
+
+        upComingVacationId = data['VACATION_ID'] ?? '';
+
+        upComingVacationStartDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
+
+        upComingVacationEndDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
+
+        upComingVacationNextDeliveryDate = (data['VACATION_NEXT_DELIVERY_DATE'] as Timestamp?)?.toDate();
+
+        upComingVacationAddedDate = (data['VACATION_UPDATED_AT'] as Timestamp?)?.toDate();
+
+        upComingVacationVacationDays = data['VACATION_DAYS'] ?? 0;
+
+        upComingVacationRemarks = data['VACATION_REMARKS'];
+      } else {
+        clearUpcomingVacation();
+      }
+      isEditableVacation = false;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching upcoming vacation: $e');
+    }
+  }
+
+
+  void clearUpcomingVacation() {
+    upComingVacationId = '';
+    upComingVacationStartDate = null;
+    upComingVacationEndDate = null;
+    upComingVacationNextDeliveryDate = null;
+    upComingVacationAddedDate = null;
+    upComingVacationVacationDays = 0;
+    upComingVacationRemarks = null;
+    notifyListeners();
+  }
+
+
+
+
   bool canEditVacation(DateTime endDate) {
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);
@@ -2155,11 +2223,12 @@ class CustomerProvider extends ChangeNotifier {
     return endDateOnly.isAfter(todayDate);
   }
 
-  void fetchSingleVacation(VacationModel vacation) {
-    _selectedFromDate = vacation.startDate;
-    _selectedToDate = vacation.endDate;
-    _nextDeliveryDate = vacation.nextDeliveryDate;
-    vacationRemarkController.text = vacation.remarks ?? "";
+  void fetchSingleVacation() {
+    isEditableVacation = true;
+    _selectedFromDate = upComingVacationStartDate;
+    _selectedToDate = upComingVacationEndDate;
+    _nextDeliveryDate = upComingVacationNextDeliveryDate;
+    vacationRemarkController.text = upComingVacationRemarks ?? "";
     notifyListeners();
   }
 
@@ -2347,7 +2416,8 @@ class CustomerProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
 
     String? userIdSalesMn = prefs.getString('customerId');
-    String? regionId = '1757318619480000';
+    String? regionId = prefs.getString('regionId');
+    // String? regionId = '1757318619480000';
 
     String? imageUrl = await uploadComplaintImage(complaintId);
 
@@ -2363,7 +2433,7 @@ class CustomerProvider extends ChangeNotifier {
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
-      "ADDED_BY": userId,
+      "ADDED_BY": 'CUSTOMER',
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
       'COMPLAINT_IMAGE': imageUrl,
     };
@@ -3454,16 +3524,25 @@ class CustomerProvider extends ChangeNotifier {
 
     final data = doc.data() as Map<String, dynamic>;
 
-    if (data['VACATION_TO'] == null) return false;
+    if (data['VACATION_FROM'] == null || data['VACATION_TO'] == null) {
+      return false;
+    }
 
-    DateTime vacationToDate =
+    DateTime vacationFrom =
+    (data['VACATION_FROM'] as Timestamp).toDate();
+    DateTime vacationTo =
     (data['VACATION_TO'] as Timestamp).toDate();
 
-    DateTime today = DateTime.now();
-    DateTime todayOnly = DateTime(today.year, today.month, today.day);
+    DateTime now = DateTime.now();
+    DateTime todayOnly = DateTime(now.year, now.month, now.day);
 
-    if (vacationToDate.isAfter(todayOnly) ||
-        vacationToDate.isAtSameMomentAs(todayOnly)) {
+    bool isActive =
+        (vacationFrom.isBefore(todayOnly) ||
+            vacationFrom.isAtSameMomentAs(todayOnly)) &&
+            (vacationTo.isAfter(todayOnly) ||
+                vacationTo.isAtSameMomentAs(todayOnly));
+
+    if (isActive) {
       vacationId = data['VACATION_ID'] ?? '';
       return true;
     }

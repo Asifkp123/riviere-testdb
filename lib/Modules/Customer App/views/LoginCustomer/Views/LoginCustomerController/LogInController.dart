@@ -851,7 +851,7 @@ LoginProvider(){
       final valueControllerValue = map[targetKey].toString();
 
       if (valueControllerValue == pin) {
-        otpLoader = false;
+        // otpLoader = false;
         notifyListeners();
 
         await userAuthorized(targetKey, context);
