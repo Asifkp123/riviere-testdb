@@ -206,9 +206,9 @@ class SalesmanFollowupList extends StatelessWidget {
                     mainPro.toggleDismiss();
                     final details = await provider.getCustomerDetailsFromEnquiries(item.enquiryId);
                     if (details != null) {
-                      if (item.customerCategory == "Watchman") {
+                      // if (item.customerCategory == "Watchman") {
                         provider.fetchFocRequestStatus(details.customerId);
-                      }
+                      // }
                       callNext(
                         EnquiryCustomerDetailsScreen(
                           customerData: details,
@@ -352,9 +352,9 @@ class _FollowUpItem extends StatelessWidget {
         mainPro.toggleDismiss();
         final details = await salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId);
         if (details != null) {
-          if (item.customerCategory == "Watchman") {
+          // if (item.customerCategory == "Watchman") {
             salesExPro.fetchFocRequestStatus(details.customerId);
-          }
+          // }
           callNext(
             EnquiryCustomerDetailsScreen(
               customerData: details,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -94,7 +95,9 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import '../../../Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
+import '../../../Finance Manager(Web)/views/DashboardScreen/Views/dashboardSection.dart';
 import '../../../Finance Manager(Web)/views/credit_settlement.dart';
+import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
 class DashboardScreenForGM extends StatefulWidget {
   const DashboardScreenForGM({super.key});
@@ -133,6 +136,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
 
     int index = sidebarProvider.selectedIndex;
 
@@ -224,6 +228,12 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     // ---------- ACCOUNTS ----------
 
       case 20:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        await financeProvider.fetchAllSalesCountAndAmounts(firstDate,endDate,);
         print("➡ Accounts Dashboard");
         break;
 
@@ -251,7 +261,6 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
       case 23:
         print("➡ Corporate Customer");
-
         financeProvider.clearCreditCustomerDateFilter(context);
         break;
 
@@ -317,7 +326,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     existingcustomersGM(),
     pensingTaskGM(),
     const AgentMainScreen_GM(),
-    const DashboardScreenForAccInGM(),
+    DashboardsectionGM(),
     FinanceSettlementTabGM(),
     CreditSettlementGM(),
     CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),

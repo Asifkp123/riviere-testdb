@@ -179,11 +179,59 @@ bool isFocRequestSuccess=false;
 requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,
     String region,String regionId,String route,String customerId,String enquiryId) async {
 
-  final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
-  if(query.docs.isNotEmpty){
-    db.collection("FOC_REQUESTS").doc(query.docs.first.id)
-        .set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
-  }else{
+  // Check if FOC request exists for this specific enquiry (not just customer)
+  // This ensures each enquiry gets its own FOC request
+  final queryByEnquiry = await db.collection("FOC_REQUESTS")
+      .where("ENQUIRY_ID", isEqualTo: enquiryId)
+      .where("CUSTOMER_ID", isEqualTo: customerId)
+      .get();
+  
+  // Also check by customerId only (for backward compatibility)
+  final queryByCustomer = await db.collection("FOC_REQUESTS")
+      .where("CUSTOMER_ID", isEqualTo: customerId)
+      .get();
+  
+  print(customerId);
+  print("Searching for FOC request with customerId: $customerId, enquiryId: $enquiryId");
+  print("Query by enquiry found: ${queryByEnquiry.docs.length} documents");
+  print("Query by customer found: ${queryByCustomer.docs.length} documents");
+  
+  // Only update if FOC request exists for THIS specific enquiry
+  // For new enquiries, always create a new FOC request (even if customer has old ones)
+  if(queryByEnquiry.docs.isNotEmpty){
+    final docId = queryByEnquiry.docs.first.id;
+    print("Found FOC request by ENQUIRY_ID: $docId");
+    print("Updating existing FOC request for this enquiry");
+    // Update existing FOC request with new enquiry details
+    try {
+      HashMap<String, Object> updateMap = HashMap();
+      updateMap["NUMBER_OF_BOTTLES"] = int.parse(enquiryCustomerFOCBottleCt.text);
+      updateMap["ENQUIRY_ID"] = enquiryId; // Link to current enquiry
+      updateMap["ADDED_DATE"] = DateTime.now(); // Update timestamp
+      updateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+      updateMap["STATUS"] = "PENDING"; // Reset status for new request
+      updateMap["ADDED_BY"] = addedId;
+      updateMap["ADDED_BY_NAME"] = addedName;
+      updateMap["ADDED_BY_PHONE"] = addedPhone;
+      updateMap["REMARKS"] = watchmanFocRemarkCt.text;
+      print("Updating FOC request document: $docId");
+      await db.collection("FOC_REQUESTS").doc(docId)
+          .set(updateMap, SetOptions(merge: true));
+      print("FOC request updated successfully");
+      isFocRequestSuccess=true;
+      notifyListeners();
+    } catch (e) {
+      print("Error updating FOC request: $e");
+      print("Stack trace: ${StackTrace.current}");
+      isFocRequestSuccess=false;
+      notifyListeners();
+      rethrow; // Re-throw to see the error in calling code
+    }
+  } else {
+    // No FOC request for this enquiry - create a new one
+    // Even if customer has old FOC requests, create new one for new enquiry
+    print("No FOC request found for this enquiry - creating new one");
+    print("CustomerId: $customerId, EnquiryId: $enquiryId");
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
     focMap["ADDED_DATE"]=DateTime.now();
@@ -241,7 +289,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     focMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     focMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-    db.collection("FOC_REQUESTS").doc(key).set(focMap);
+    await db.collection("FOC_REQUESTS").doc(key).set(focMap);
     // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
     isFocRequestSuccess=true;
     notifyListeners();
@@ -1652,11 +1700,12 @@ fetchCustomerCategory(){
       customerId = custId;
     }
     String enquiryStatus="";
-
+print(enquiryCustomerFOCBottleCt.text );
+print("enquiryCustomerFOCBottleCt.text ");
     int focBottles=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
     if(focBottles>0){
       print("zzzzzzzzzzzzzzzz");
-      requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId,enquiryId);
+      await requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId,enquiryId);
     }
 if(addedType=="Continue"){
   enquiryStatus="SALE";
@@ -3038,6 +3087,7 @@ if(fromWhere == "NEW"){
       String couponID,String couponName,String couponLeafPrice,String enquiryId,
       BuildContext context) async {
     print("enquiryToBillsFromContinue called");
+    print("enquiryToBillsFromContinue called11111111111");
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -3152,7 +3202,15 @@ if(fromWhere == "NEW"){
       print("hi111");
       print("d233333333333");
 
-      if(salesPaymentType.length > 1){
+      if(salesPaymentType.isEmpty){
+        // Handle empty salesPaymentType - when FOC is approved but no deposits/facilities/products/accessories
+        print("salesPaymentType is empty - defaulting to CASH");
+        String selectedType = "CASH";
+        for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+          salesMap[type] = (type == selectedType) ? saleGrandTotalAmount : 0;
+        }
+        paymentTypeListNew.add(selectedType);
+      } else if(salesPaymentType.length > 1){
         print("h2222222");
 
         for (var paymentType in salesPaymentType) {
@@ -3174,11 +3232,14 @@ if(fromWhere == "NEW"){
             paymentTypeListNew.add(paymentType.toUpperCase());
           }
         }
-      }else{
+      } else if(salesPaymentType.isNotEmpty && salesPaymentType.length == 1){
+        // salesPaymentType.length == 1 - Safe to access first element
         print("333333333");
         print("d66666666666");
 
-        String selectedType = salesPaymentType.first.toUpperCase();
+        // Use index access [0] instead of .first for extra safety (inspired by cashier screen defensive approach)
+        // Since we've verified length == 1, index 0 is safe
+        String selectedType = salesPaymentType[0].toString().toUpperCase();
         
         // Check if COUPON is selected and add coupon fields
         if(selectedType == "COUPON"){
@@ -3204,6 +3265,14 @@ if(fromWhere == "NEW"){
           }
           paymentTypeListNew.add(selectedType);
         }
+      } else {
+        // Fallback: if somehow we reach here (shouldn't happen, but safety net)
+        print("Unexpected state: salesPaymentType has unexpected length - defaulting to CASH");
+        String selectedType = "CASH";
+        for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+          salesMap[type] = (type == selectedType) ? saleGrandTotalAmount : 0;
+        }
+        paymentTypeListNew.add(selectedType);
       }
 
     }
@@ -5278,7 +5347,9 @@ homeListLoaderOn(){
         numberOfFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         approvedFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
+
         print("FOC Status Updated: $focRequestStatus");
+        print("FOC Status Updated: $map");
       } else {
         numberOfFocBottles = 0;
         approvedFocBottles = 0;

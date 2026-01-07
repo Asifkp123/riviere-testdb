@@ -1106,11 +1106,10 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   //       ],
                   //     ),
                   //   ),
-                  if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
                     Consumer<SalesExecutiveProvider>(
                         builder: (context25,saleExPro,child) {
 
-                          bool showFocSection = customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0;
+                          bool showFocSection = saleExPro.numberOfFocBottles > 0;
                           bool showCreditSection = customerData.isCreditCustomer=="YES";
 
                           if (!showFocSection && !showCreditSection) {
@@ -1143,14 +1142,14 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 ),
                                 sizedBoxHT5,
 
-                                if(customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0)
+                                // if(customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0)
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text_Widget(
                                         text: saleExPro.focRequestStatus == "APPROVED"
-                                            ? "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles"
+                                            ? "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottless"
                                             : "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles",
                                         color: black1111,
                                         fontSize: font12,

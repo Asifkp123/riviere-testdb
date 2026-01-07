@@ -12752,6 +12752,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),

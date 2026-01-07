@@ -313,7 +313,8 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                           ],
                         ),
 
-                        if(widget.customerData.classification=="Watchman"&&salesExecutiveProvider.approvedFocBottles>0)
+                        // if(widget.customerData.classification=="Watchman"&&
+                        if( salesExecutiveProvider.approvedFocBottles>0)
                         Padding(
                           padding: const EdgeInsets.only(top: 20),
                           child: Row(
@@ -1489,7 +1490,11 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
 
-                    return widget.customerData.approvedCreditCustomer=="YES"?
+                    return widget.customerData.approvedCreditCustomer=="YES"
+                        ||
+                        value1.approvedFocBottles>0
+
+                    ?
                         const SizedBox.shrink():
                       // value1.currentIndexName != "Corporate Customer"?
                     Container(
@@ -2025,24 +2030,24 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                           );
                         }
                       ),
-                      if (salesExecutiveProvider.approvedFocBottles>0)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'FOC Bottle (${salesExecutiveProvider.approvedFocBottles})',
-                                fontSize: font14,
-                              ),
-                              Text_Widget(
-                                text:
-                                "0.0 AED",
-                                fontSize: font14,
-                              ),
-                            ],
-                          ),
-                        ),
+                      // if (salesExecutiveProvider.approvedFocBottles>0)
+                      //   Padding(
+                      //     padding: const EdgeInsets.only(bottom: 4),
+                      //     child: Row(
+                      //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //       children: [
+                      //         Text_Widget(
+                      //           text: 'FOC Bottle (${salesExecutiveProvider.approvedFocBottles})',
+                      //           fontSize: font14,
+                      //         ),
+                      //         Text_Widget(
+                      //           text:
+                      //           "0.0 AED",
+                      //           fontSize: font14,
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
                       sizedBoxHT5,
                       Consumer<SalesManProvider>(
                           builder: (context33,salesmanPro,child) {
@@ -2222,7 +2227,10 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
 
                         // provider.isContinueEnquiry=false;
                         return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
-                            provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| (provider.depositQuantity!=0||provider.facilityQuantity!=0)?
+                            provider.accessoriesList.where((product) => product.isSelected).isNotEmpty||
+                            (provider.depositQuantity!=0||
+                                provider.facilityQuantity!=0)||
+                            provider.approvedFocBottles > 0?
                         Padding(
                           padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                           child:provider.isContinueEnquiry?
@@ -2246,10 +2254,13 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                                   showSnackbar(context, "Please select accessories sale type");
                                   hasValidationErrors = true;
                                 }
-                                if (provider.salesPaymentType.isEmpty&&widget.customerData.approvedCreditCustomer=="NO") {
-                                 showSnackbar(context, "Please select payment type");
+                                if (provider.salesPaymentType.isEmpty &&
+                                    widget.customerData.approvedCreditCustomer == "NO" &&
+                                    provider.approvedFocBottles <= 0) {
+                                  showSnackbar(context, "Please select payment type");
                                   hasValidationErrors = true;
                                 }
+
                                 if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 showSnackbar(context, "Please select accessories sale type");
                                   hasValidationErrors = true;
