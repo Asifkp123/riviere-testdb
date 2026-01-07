@@ -36,7 +36,7 @@ class AuthProviderForSE with ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   AuthProviderForSE(){
-    // lockApp();
+    lockApp();
     getPackageName();
     getAppVersion();
     otpController = TextEditingController();

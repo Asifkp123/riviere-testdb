@@ -31,7 +31,6 @@ class StatsGrid extends StatelessWidget {
   String selectedRegionId;
   StatsGrid({super.key,required this.fromWhere, required this.selectedDate,required this.selectedRegionId,});
 
-
   @override
   Widget build(BuildContext context) {
     DashboardScreenProvider headProvider = Provider.of<DashboardScreenProvider>(context);
@@ -205,7 +204,16 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
                             callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
-                          }else{
+                          }
+                          else if (fromWhere == "GM") {
+                            if (selectedRegionId == "All") {
+                              provider.fetchTotalProductsFromTotalSalesForHC(firstDate, endDate);
+                            } else {
+                              provider.fetchTotalProductsFromTotalSalesForBM(firstDate, endDate, selectedRegionId);
+                            }
+                            callNext(TotalSalesAmountForCashier(fromWhere: 'GM',), context);
+                          }
+                          else{
                             if (selectedRegionId == "All") {
                               provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
                             }else{

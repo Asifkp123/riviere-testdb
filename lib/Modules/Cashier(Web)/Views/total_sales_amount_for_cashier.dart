@@ -52,7 +52,10 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                                     dashPro.backSale();
                                   }else if(widget.fromWhere=="BM"){
                                     back(context);
-                                  }else if(widget.fromWhere=="sale"){
+                                  }else if(widget.fromWhere=="GM"){
+                                    back(context);
+                                  }
+                                  else if(widget.fromWhere=="sale"){
                                     back(context);
                                   }
                                   else{
