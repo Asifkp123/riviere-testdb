@@ -4276,7 +4276,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     if (isFetchingSalesReport) {
       return;
     }
-    print("staring.............$startDate $endDate ");
+    print("staring.............finanacefetch$startDate $endDate ");
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
@@ -4305,7 +4305,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
        totalCouponBookSaleCount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
-
+print("starting the sectoin....................");
       final results = await Future.wait([
         db
             .collection("BILLS")
@@ -5313,8 +5313,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   }
 
 /// Specific region
-  Future<void> fetchSalesCountAndAmountsByRegion(
-      DateTime startDate, DateTime endDate, String regionId)
+  Future<void> fetchSalesCountAndAmountsByRegion(DateTime startDate, DateTime endDate, String regionId)
   async {
     if (isFetchingSalesReport) {
       return;
