@@ -10409,36 +10409,119 @@ print("11111");
 
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasks = [];
-  Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber,
-      String fromWhere, String userId)
-  async {
-    print("userIdddddd"+userId);
-    print("routenumber"+routeNumber);
-    print("regionIdd"+regionId);
+  // Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber,
+  //     String fromWhere, String userId)
+  // async {
+  //   print("userIdddddd"+userId);
+  //   print("routenumber"+routeNumber);
+  //   print("regionIdd"+regionId);
+  //   ticketPendingTasks.clear();
+  //
+  //   QuerySnapshot<Map<String, dynamic>> querySnapshot;
+  //
+  //   if (fromWhere == "SALESMAN") {
+  //     querySnapshot = await db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE", whereIn: [
+  //           "TICKET",
+  //           "SHIFT_LOCATION",
+  //           "OTHERCALL",
+  //           "PRODUCT RETURN",
+  //         "Replacement",
+  //       "LostAdjustment",
+  //       "CancelAgreement",
+  //       "LostAgreement",
+  //
+  //     ])
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+  //         .where("CALLED_STATUS", isEqualTo: "Pending")
+  //         .get();
+  //   } else {
+  //     querySnapshot = await db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE", whereIn: [
+  //       "TICKET",
+  //       "SHIFT_LOCATION",
+  //       "OTHERCALL",
+  //       "PRODUCT RETURN",
+  //       "Replacement",
+  //       "LostAdjustment",
+  //       "CancelAgreement",
+  //       "LostAgreement",
+  //       "TICKET",
+  //       "NEW CUSTOMER",
+  //       "NEW_CONNECTION",
+  //       "ENQUIRY",
+  //
+  //     ])
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+  //         .where("CALLED_STATUS", isEqualTo: "Pending")
+  //         .get();
+  //   }
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     ticketPendingTasks.clear();
+  //     for (var doc in querySnapshot.docs) {
+  //       ticketPendingTasks.add(
+  //         TicketModelSm.fromMap(doc.data(), doc.id),
+  //       );
+  //     }
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> fetchAssignedPendingTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId,
+      ) async {
     ticketPendingTasks.clear();
 
-    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+    List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
 
     if (fromWhere == "SALESMAN") {
-      querySnapshot = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-          "Replacement",
-        "LostAdjustment",
-        "CancelAgreement",
-        "LostAgreement",
 
-      ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
-          .get();
+      final query1 = db.collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+              "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+
+          ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Pending")
+              .get();
+
+      final query2 = db.collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+              "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+
+          ])
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Pending")
+              .get();
+
+      snapshots = await Future.wait([query1, query2]);
+
     } else {
-      querySnapshot = await db
+
+      final snapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [
         "TICKET",
@@ -10449,28 +10532,31 @@ print("11111");
         "LostAdjustment",
         "CancelAgreement",
         "LostAgreement",
-        "TICKET",
         "NEW CUSTOMER",
         "NEW_CONNECTION",
         "ENQUIRY",
-
       ])
           .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
+
+      snapshots.add(snapshot);
     }
 
-    if (querySnapshot.docs.isNotEmpty) {
-      ticketPendingTasks.clear();
-      for (var doc in querySnapshot.docs) {
-        ticketPendingTasks.add(
-          TicketModelSm.fromMap(doc.data(), doc.id),
-        );
+    final Map<String, TicketModelSm> tempMap = {};
+
+    for (var snap in snapshots) {
+      for (var doc in snap.docs) {
+        tempMap[doc.id] =
+            TicketModelSm.fromMap(doc.data(), doc.id);
       }
-      notifyListeners();
     }
+
+    ticketPendingTasks = tempMap.values.toList();
+    notifyListeners();
   }
+
 
   List<TicketModelSm> completedAssignedTasksList = [];
   // Future<void> fetchCompletedAssignedTasks(
@@ -12053,7 +12139,7 @@ print("11111");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     db
         .collection("CUSTOMER_LOGS")
-        .doc(key)
+        .doc(complaintIdSale)
         .set(ticketData, SetOptions(merge: true));
     db
         .collection("CUSTOMER_COMPLAINTS")
@@ -12088,6 +12174,12 @@ print("11111");
       final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       if (careLogsDoc.exists) {
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'REPLACED_BY_ID': userId,
+          'CALLED_STATUS': "Completed",
+          'CALL_TYPE_STATUS': "COMPLETED",
+        }, SetOptions(merge: true));
+
+        await db.collection('CUSTOMER_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",

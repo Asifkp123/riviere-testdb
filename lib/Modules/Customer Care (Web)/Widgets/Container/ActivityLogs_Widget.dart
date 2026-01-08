@@ -283,7 +283,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: log.deliveryDate,
+                          text: log.phoneOrderDeliveryDate,
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,

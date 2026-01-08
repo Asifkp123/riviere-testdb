@@ -54,102 +54,102 @@ class In_hand_Products extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    Stack(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            gradient: LinearGradient(
-                              colors: [
-                                blue5BCC,
-                                blue9CFE, // blue9CFE
-                                blue5BCC, // blue5BCC
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          height: height/8,
-                          margin: EdgeInsets.symmetric(horizontal: 15),
-                          child: SizedBox(
-                            width: width * 1,
-                            child: Stack(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 5,left: 16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-              
-                                      RichText(
-                                        text: TextSpan(
-                                          text: '32.5',
-                                          style: TextStyle(
-                                            fontSize: 61,
-                                            color: whiteFFFF,
-                                            fontWeight: wt700,
-                                          ),
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text: 'AED ',
-                                              style: TextStyle(
-                                                fontSize: 32,
-                                                color: whiteFFFF,
-                                                fontWeight: wt700,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-              
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 8.0),
-                                        child: Text_Widget(
-                                          text: "Deposit Amount",
-                                          fontSize: font10,
-                                          fontweight: wt400,
-                                          color: whiteFFFF,
-                                        ),
-                                      ),
-                                      sizedBoxHT15,
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                            left: 320,
-                            bottom: 78,
-                            child: Image.asset("assets/Riviere logo arabic.png",scale: 4,)),
-                        Positioned(
-                          left: 320,
-                          bottom: 25,
-                          child: const Stack(
-                            children: [
-                              SizedBox(
-                                width: 70,
-                                child: Icon(
-                                  Icons.circle,
-                                  size: 23,
-                                  color: blue7BD7,
-                                ),
-                              ),
-                              Positioned(
-                                right: 12,
-                                child: Icon(
-                                  Icons.circle,
-                                  size: 23,
-                                  color: blueCEF3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Stack(
+                    //   children: [
+                    //     Container(
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.circular(15),
+                    //         gradient: LinearGradient(
+                    //           colors: [
+                    //             blue5BCC,
+                    //             blue9CFE, // blue9CFE
+                    //             blue5BCC, // blue5BCC
+                    //           ],
+                    //           begin: Alignment.topLeft,
+                    //           end: Alignment.bottomRight,
+                    //         ),
+                    //       ),
+                    //       height: height/8,
+                    //       margin: EdgeInsets.symmetric(horizontal: 15),
+                    //       child: SizedBox(
+                    //         width: width * 1,
+                    //         child: Stack(
+                    //           children: [
+                    //             Padding(
+                    //               padding: const EdgeInsets.only(top: 5,left: 16),
+                    //               child: Column(
+                    //                 crossAxisAlignment: CrossAxisAlignment.start,
+                    //                 mainAxisSize: MainAxisSize.min,
+                    //                 children: [
+                    //
+                    //                   RichText(
+                    //                     text: TextSpan(
+                    //                       text: '32.5',
+                    //                       style: TextStyle(
+                    //                         fontSize: 61,
+                    //                         color: whiteFFFF,
+                    //                         fontWeight: wt700,
+                    //                       ),
+                    //                       children: <TextSpan>[
+                    //                         TextSpan(
+                    //                           text: 'AED ',
+                    //                           style: TextStyle(
+                    //                             fontSize: 32,
+                    //                             color: whiteFFFF,
+                    //                             fontWeight: wt700,
+                    //                           ),
+                    //                         ),
+                    //                       ],
+                    //                     ),
+                    //                   ),
+                    //
+                    //                   Padding(
+                    //                     padding: const EdgeInsets.only(left: 8.0),
+                    //                     child: Text_Widget(
+                    //                       text: "Deposit Amount",
+                    //                       fontSize: font10,
+                    //                       fontweight: wt400,
+                    //                       color: whiteFFFF,
+                    //                     ),
+                    //                   ),
+                    //                   sizedBoxHT15,
+                    //                 ],
+                    //               ),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     Positioned(
+                    //         left: 320,
+                    //         bottom: 78,
+                    //         child: Image.asset("assets/Riviere logo arabic.png",scale: 4,)),
+                    //     Positioned(
+                    //       left: 320,
+                    //       bottom: 25,
+                    //       child: const Stack(
+                    //         children: [
+                    //           SizedBox(
+                    //             width: 70,
+                    //             child: Icon(
+                    //               Icons.circle,
+                    //               size: 23,
+                    //               color: blue7BD7,
+                    //             ),
+                    //           ),
+                    //           Positioned(
+                    //             right: 12,
+                    //             child: Icon(
+                    //               Icons.circle,
+                    //               size: 23,
+                    //               color: blueCEF3,
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     sizedBoxHT15,
                     // ListView.builder(
                     //   physics: NeverScrollableScrollPhysics(),

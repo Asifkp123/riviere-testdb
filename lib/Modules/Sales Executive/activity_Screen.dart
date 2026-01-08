@@ -173,6 +173,8 @@ String getActivityType(String activity) {
       return "Register Complaint";
     case 'PHONEORDER':
       return 'Phone Order';
+      case 'OTHERCALL':
+      return 'Other';
     default:
       return '';
   }
