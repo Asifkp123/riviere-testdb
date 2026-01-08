@@ -359,24 +359,12 @@ class AuthProviderForGM with ChangeNotifier {
       final mainpro = Provider.of<MainProvider>(context, listen: false);
       final financeProvider =
       Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-      bmpsalero.getDashBoardCountGM();
+      // bmpsalero.getDashBoardCountGM();
       financeProvider.fetchRegions();
-      // mainpro.fetchRegionsForGM();
-      // await cashierProvider.clearPreviousSearchTabs(staffId);
-      // switch(packageName){
-      //  case "com.spine.cashier":
 
       notifyListeners();
       print("comiongdashhhhhhhhhhhhhhhhhhhhhhh");
-
       callNextReplacement(DashboardScreenForGM(),context);
-      // break;
-      //   default:
-      //     break;
-      // }
-
-
-
     }else{
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

@@ -257,12 +257,12 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                         ],
                       ),
                        Visibility(
-                         visible: customerData.classification.toUpperCase()=='WATCHMAN',
+                         visible: customerData.approvedFocBottles>0,
                          child: SizedBox(
                           height: 10,
                                                ),
                        ),
-                      Visibility(visible: customerData.classification.toUpperCase()=='WATCHMAN',
+                      Visibility(visible: customerData.approvedFocBottles>0,
                         child: Text_Widget(
                           text:'FOC ${customerData.approvedFocBottles}' ,
                           fontSize: 14,

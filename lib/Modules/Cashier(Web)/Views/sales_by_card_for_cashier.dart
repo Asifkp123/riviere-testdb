@@ -39,7 +39,7 @@ class SalesByCardForCashier extends StatelessWidget {
                                   hcDPro.showSalesByCashScreenHCBck();
                                 }else if(fromWhere=="FINANCE"){
                                   dashPro.backSale();
-                                }else if(fromWhere=="BM"){
+                                }else if(fromWhere=="BM"||fromWhere=="GM"){
                                   back(context);
                                 }else if(fromWhere=="sale"){
                                   back(context);
@@ -140,7 +140,7 @@ class SalesByCardForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" || fromWhere=="sale"?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ||fromWhere=="GM"|| fromWhere=="sale"?
           SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
@@ -269,7 +269,7 @@ class SalesByCardForCashier extends StatelessWidget {
                 ],
               );
             },
-          ): fromWhere=="FINANCE" ||fromWhere=="BM"
+          ): fromWhere=="FINANCE" ||fromWhere=="BM"||fromWhere=="GM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -384,7 +384,7 @@ class SalesByCardForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE" || fromWhere == "BM"
+        fromWhere == "FINANCE" || fromWhere == "BM"||fromWhere=="GM"
             ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {

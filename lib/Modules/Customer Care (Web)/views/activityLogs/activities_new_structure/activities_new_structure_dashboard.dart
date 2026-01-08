@@ -1808,6 +1808,8 @@ Widget _buildStatusDisplay(ActivityModel task) {
       break;
     case 'Location Shifted':
       status = task.shiftedStatus;
+      break;case 'Shift Location':
+      status = task.otherCallStatus;
       break;
     case 'Return Product':
       status = task.returnStatus;

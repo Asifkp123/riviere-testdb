@@ -2987,6 +2987,53 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+  Future<void> fetchCurrentStockStatusGM() async {
+    print("Fetching current stock status...");
+    try {
+      isLoadingCurrent = true;
+      notifyListeners();
+      QuerySnapshot warehouseSnapshot = await db
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          // .where("REGION_ID", isEqualTo: regionID)
+          .get();
+
+      if (warehouseSnapshot.docs.isEmpty) {
+        errorMessage = "Warehouse not found for your region";
+        isLoadingCurrent = false;
+        notifyListeners();
+        return;
+      }
+
+      try {
+        Map<String, dynamic> warehouseData =
+        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+
+        fiveGallonData['filled'] =
+            warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+        fiveGallonData['empty'] =
+            warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+
+        await fetchDamageStockGM();
+        notifyListeners();
+        await _setupProductsSubscriptionGM();
+      } catch (e) {
+        print("Error processing warehouse stock data: $e");
+        errorMessage = "Error processing warehouse stock data: $e";
+        isLoadingCurrent = false;
+        notifyListeners();
+      }
+
+      errorMessage = "";
+      isLoadingCurrent = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up real-time stock listener: $e");
+      errorMessage = "Error setting up stock monitoring: $e";
+      isLoadingCurrent = false;
+      notifyListeners();
+    }
+  }
   Future<void> _setupProductsSubscription(String warehouseId) async {
     QuerySnapshot productsSnapshot = await db
         .collection("STOCKS")
@@ -3029,6 +3076,64 @@ selectedRouteForVacationCustomer(String route){
         "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
     notifyListeners();
   }
+  Future _setupProductsSubscriptionGM() async {
+    petBottlesData.clear();
+    accessoriesData.clear();
+    othersData.clear();
+
+    QuerySnapshot warehousesSnapshot = await db
+        .collection("STOCKS")
+        .where("TYPE", isEqualTo: "WAREHOUSE")
+        .get();
+    List<Future<QuerySnapshot>> productQueries = [];
+
+    for (var warehouseDoc in warehousesSnapshot.docs) {
+      String warehouseId = warehouseDoc.id;
+
+      productQueries.add(
+          db.collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .get()
+      );
+    }
+
+
+    List<QuerySnapshot> allProductsSnapshots = await Future.wait(productQueries);
+    for (int i = 0; i < allProductsSnapshots.length; i++) {
+      String warehouseId = warehousesSnapshot.docs[i].id;
+
+      for (var productDoc in allProductsSnapshots[i].docs) {
+        Map productData = productDoc.data() as Map;
+
+        String productId = productData['PRODUCT_ID'] ?? '';
+        String productName = productData['NAME'] ?? '';
+        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productImage = productData['PRODUCT_IMAGE'] ?? '';
+        int stock = productData['STOCK'] ?? 0;
+
+        Map<String, dynamic> productInfo = {
+          'productId': productId,
+          'productName': productName,
+          'quantity': stock,
+          'category': productCategory,
+          'imageUrl': productImage,
+          'warehouseId': warehouseId,
+        };
+
+        if (productCategory == "Pet Bottles") {
+          petBottlesData[productId] = productInfo;
+        } else if (productCategory == "Accessories") {
+          accessoriesData[productId] = productInfo;
+        } else if (productCategory == "Others") {
+          othersData[productId] = productInfo;
+        }
+      }
+    }
+
+    print("Products Data Updated (GM): Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+    notifyListeners();
+  }
   Future<void> fetchDamageStock() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -3041,6 +3146,45 @@ selectedRouteForVacationCustomer(String route){
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo:regionID)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        final damagedFilledQty =
+        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty =
+        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+      }
+
+      fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+
+      print("Damage Stock Updated: ${fiveGallonData['damaged']}");
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up damage stock listener: $e");
+      fiveGallonData['damaged'] = 0;
+    }
+  }
+  Future<void> fetchDamageStockGM() async {
+    try {
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String regionID = prefs.getString('regionId').toString();
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate =
+      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot damageSnapshot = await db
+          .collection('MARK_DAMAGE')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -5955,6 +6099,32 @@ selectedRouteForVacationCustomer(String route){
 
   /// fetch routes ............
 
+  DocumentSnapshot? _lastRouteDocRoute;
+  bool hasMoreRoutes = true;
+  bool isLoadingMoreRoutes = false;
+  int routesLimit = 3;
+
+  DocumentSnapshot? _lastExecutiveDoc;
+  bool hasMoreExecutives = true;
+  bool isLoadingMoreExecutives = false;
+  int executivesLimit = 3;
+
+  String selectedRegionIdForRouteExec = "all";
+  String selectedRegionNameForRouteExec = "all";
+
+  void selectRegionForRouteExec(String regionName, String regionId) {
+    selectedRegionNameForRouteExec = regionName;
+    selectedRegionIdForRouteExec = regionId;
+    notifyListeners();
+
+    if (selectedRouteTabIndex == 0) {
+      fetchRoutesGM();
+    } else {
+      fetchExecutivesGM();
+    }
+  }
+
+
   int get totalRoutes => routeListBm.length;
   bool isLoadingRoutes = false;
   int get closedRoutesCount {
@@ -5991,6 +6161,67 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching routes: $e');
     }
   }
+  Future<void> fetchRoutesGM({bool isLoadMore = false}) async {
+    try {
+      if (isLoadMore) {
+        isLoadingMoreRoutes = true;
+      } else {
+        isLoadingRoutes = true;
+        routeListBm.clear();
+        filteredRoutes.clear();
+        _lastRouteDocRoute = null;
+        hasMoreRoutes = true;
+      }
+      notifyListeners();
+
+      Query query = db.collection('ROUTES');
+
+      if (selectedRegionIdForRouteExec.isNotEmpty && selectedRegionIdForRouteExec != "all") {
+        query = query
+            .where("REGION_ID", isEqualTo: selectedRegionIdForRouteExec)
+            .orderBy("REGION_ID")
+            .orderBy(FieldPath.documentId)
+            .limit(routesLimit);
+      } else {
+        query = query
+            .orderBy(FieldPath.documentId)
+            .limit(routesLimit);
+      }
+
+      if (isLoadMore && _lastRouteDocRoute != null) {
+        query = query.startAfterDocument(_lastRouteDocRoute!);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastRouteDocRoute = querySnapshot.docs.last;
+
+        if (querySnapshot.docs.length < routesLimit) {
+          hasMoreRoutes = false;
+        }
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          RouteClassBm route = RouteClassBm.fromJson(data);
+          routeListBm.add(route);
+        }
+        filteredRoutes = List.from(routeListBm);
+        print('Total routes fetched: ${routeListBm.length}');
+      } else {
+        hasMoreRoutes = false;
+      }
+
+      isLoadingRoutes = false;
+      isLoadingMoreRoutes = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingRoutes = false;
+      isLoadingMoreRoutes = false;
+      notifyListeners();
+      print('Error fetching routes: $e');
+    }
+  }
   TextEditingController searchControllerRoute = TextEditingController();
   List<RouteClassBm> filteredRoutes = [];
   void filterRoutes(String query) {
@@ -6009,7 +6240,6 @@ selectedRouteForVacationCustomer(String route){
     filteredRoutes = routeListBm;
     notifyListeners();
   }
-
   /// fetch Executiove.....
 
   int get totalExecutives => executiveListBm.length;
@@ -6052,6 +6282,66 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     } catch (e) {
       isLoadingExecutives = false;
+      notifyListeners();
+      print('Error fetching executives: $e');
+    }
+  }
+  Future<void> fetchExecutivesGM({bool isLoadMore = false}) async {
+    try {
+      if (isLoadMore) {
+        isLoadingMoreExecutives = true;
+      } else {
+        isLoadingExecutives = true;
+        executiveListBm.clear();
+        filteredExecutives.clear();
+        _lastExecutiveDoc = null;
+        hasMoreExecutives = true;
+      }
+      notifyListeners();
+
+      Query query = db.collection('STAFF_DETAILS');
+
+      if (selectedRegionIdForRouteExec.isNotEmpty && selectedRegionIdForRouteExec != "all") {
+        query = query
+            .where("STAFF_REGION_ID", isEqualTo: selectedRegionIdForRouteExec)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
+      } else {
+        query = query.where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
+      }
+
+      query = query.orderBy(FieldPath.documentId).limit(executivesLimit);
+
+      if (isLoadMore && _lastExecutiveDoc != null) {
+        query = query.startAfterDocument(_lastExecutiveDoc!);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastExecutiveDoc = querySnapshot.docs.last;
+
+        if (querySnapshot.docs.length < executivesLimit) {
+          hasMoreExecutives = false;
+        }
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          ExecutiveClassBm executive = ExecutiveClassBm.fromJson(data);
+          executiveListBm.add(executive);
+        }
+
+        filteredExecutives = List.from(executiveListBm);
+        print('Total executives fetched: ${executiveListBm.length}');
+      } else {
+        hasMoreExecutives = false;
+      }
+
+      isLoadingExecutives = false;
+      isLoadingMoreExecutives = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingExecutives = false;
+      isLoadingMoreExecutives = false;
       notifyListeners();
       print('Error fetching executives: $e');
     }
