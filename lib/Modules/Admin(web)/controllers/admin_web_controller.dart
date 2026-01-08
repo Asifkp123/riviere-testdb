@@ -313,6 +313,11 @@ class AdminWebProvider with ChangeNotifier {
     selectedRoute = val;
     notifyListeners();
   }
+  String? selectedRegionId;
+  void setSelectedRegion(String? val) {
+    selectedRegionId = val;
+    notifyListeners();
+  }
 
   // List<AdminEnquiryModel> getFilteredEnquiries() {
   //   print('Selected city: $selectedCityRegion'); // Debug print
@@ -377,7 +382,46 @@ class AdminWebProvider with ChangeNotifier {
 
     isFetching = false;
   }
+  void refreshRouteWiseGM(String routeNo, String regionID, String regionName) async {
+    if (isFetching) return;
+    isFetching = true;
 
+    // Clear all filters
+    selectedEnquiryBy = null;
+    selectedExecutive = null;
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    searchController.clear();
+    executiveList.clear();
+
+    // Set region and route
+    selectedCityRegion = regionName;
+    selectedRoute = routeNo;
+
+    notifyListeners();
+
+    // print('REFRESH CALLED:');
+    // print('routeNo: $routeNo');
+    // print('regionID: $regionID');
+    // print('regionName: $regionName');
+    // print('selectedRoute set to: $selectedRoute');
+
+    await fetchSavedEnquiriesForRegionAndRoute(
+      regionID,
+      routeNo,
+      DateTime.now().subtract(Duration(
+        hours: DateTime.now().hour,
+        minutes: DateTime.now().minute,
+        seconds: DateTime.now().second,
+      )),
+      DateTime.now(),
+      isNewQuery: true,
+    );
+
+    print('Refresh completed. selectedRoute: $selectedRoute');
+    isFetching = false;
+    notifyListeners();
+  }
   void setBranchRouteDetails(String regionName,String routeNoSelected){
     selectedCityRegion=regionName;
     selectedRoute=routeNoSelected;
@@ -729,7 +773,8 @@ class AdminWebProvider with ChangeNotifier {
         int pageIndex = 0,
         int pageSize = 10,
         bool isNewQuery = false,
-      }) async {
+      })
+  async {
     if (isFetchingEnquiries) {
       print('⏳ Fetch already in progress, ignoring duplicate call.');
       return;
@@ -1094,7 +1139,8 @@ class AdminWebProvider with ChangeNotifier {
     String? salesExecutive,
     DateTime? fromDate,
     DateTime? toDate,
-  }) async {
+  })
+  async {
     isLoadingEnquiries = true;
     notifyListeners();
 
@@ -1145,6 +1191,72 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  Future<void> fetchInitialEnquiriesAlgoliaGM({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? addedByType,
+    String? statusQuery,
+    String? salesExecutive,
+    DateTime? fromDate,
+    DateTime? toDate,
+  })
+  async {
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveEnquiryFilters(
+        queryText: queryText,
+        routeQuery: routeQuery,
+        regionQuery: regionQuery,
+        addedByType: addedByType,
+        statusQuery: statusQuery,
+        salesExecutive: salesExecutive,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForEnquiries = false;
+        adminenquiriesList.clear();
+        filteradminEnquiriesList.clear();
+        enquiryCurrentPageIndex = 0;
+        enquiryTotalPages = 0;
+        enquiryDocCount = 0;
+        notifyListeners();
+        return;
+      }
+
+      isUsingAlgoliaForEnquiries = true;
+      enquiryCurrentPageIndex = 0;
+
+      final results = await searchAllEnquiriesAlgoliaGM(
+        page: 0,
+        queryText: queryText,
+        routeQuery: routeQuery,
+        regionQuery: regionQuery,
+        addedByType: addedByType,
+        statusQuery: statusQuery,
+        salesExecutive: salesExecutive,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersToEnquiries(results, start: 1);
+      _processFetchedDataForEnquiries(results);
+    } catch (e, st) {
+      print("Error in fetchInitialEnquiriesAlgolia: $e\n$st");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+
+
+
 
   Future<void> fetchEnquiriesAtPageAlgolia(
     int pageIndex, {
@@ -1201,7 +1313,8 @@ class AdminWebProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
-  }) async {
+  })
+  async {
 
     print('$statusQuery $regionQuery  $routeQuery $addedByType');
     try {
@@ -1402,6 +1515,180 @@ class AdminWebProvider with ChangeNotifier {
       return [];
     }
   }
+
+  Future<List<AdminEnquiryModel>> searchAllEnquiriesAlgoliaGM({
+    String? queryText,
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    // print('ALGOLIA SEARCH START');
+    // print('statusQuery: $statusQuery, regionQuery: $regionQuery, routeQuery: $routeQuery, addedByType: $addedByType');
+    // print('queryText: "$queryText"');
+
+    try {
+      final cleanAddedByType = (addedByType == null ||
+          addedByType.isEmpty ||
+          addedByType.toLowerCase() == "null")
+          ? null
+          : addedByType;
+
+      final cleanSalesExecutive = (salesExecutive == null ||
+          salesExecutive.isEmpty ||
+          salesExecutive.toLowerCase() == "null")
+          ? null
+          : salesExecutive;
+
+      final filterableFields = {
+        'ENQUIRY_STATUS':
+        (statusQuery == null || statusQuery == "All") ? null : statusQuery,
+        'REGION':
+        (regionQuery == null || regionQuery == "All") ? null : regionQuery,
+        'ROUTE_NUMBER':
+        (routeQuery == null || routeQuery.isEmpty) ? null : routeQuery,
+        'ADDED_ADMIN_TYPE': cleanAddedByType,
+        'ADDED_BY_NAME': cleanSalesExecutive,
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+          print('Added filter: $key:"$value"');
+        } else {
+          print('Skipped filter: $key (value is null/empty)');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ENQUIRY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      // print('Final filters: $filters');
+      // print('Final query: "${queryText?.trim() ?? ""}"');
+
+      final hasQuery = queryText != null && queryText.trim().isNotEmpty;
+      final hasFilters = filters != null;
+
+      if (!hasQuery && !hasFilters) {
+        print(" No query text AND no filters - skipping search");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'enquiry filters',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: enquiryPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _service.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      enquiryDocCount = result['nbHits'] ?? hits.length;
+      enquiryTotalPages = result['nbPages'] ?? 1;
+      enquiryCurrentPageIndex = result['page'] ?? 0;
+
+      // print('Algolia returned ${hits.length} hits (total: $enquiryDocCount)');
+
+      List<AdminEnquiryModel> tempList = [];
+
+      for (final element in hits) {
+        final map = Map<String, dynamic>.from(element as Map);
+
+        DateTime enquiryDate =
+        (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+            : DateTime.now();
+
+        DateTime followUpDate =
+        (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+            : DateTime.now();
+
+        final int bottleCount = _parseInt(map["REQUIRED_BOTTLES"]);
+        final double customerPrice = _parseDouble(map["CUSTOMER_PRICE"]);
+        final double latitude = _parseDouble(map["LATITUDE"]);
+        final double longitude = _parseDouble(map["LONGITUDE"]);
+        final int currentWeeklyConsumption = _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]);
+        final int currentPrice = _parseInt(map["CURRENT_PRICE"]);
+
+        final dynamic phoneData = map["CUSTOMER_PHONE"];
+        final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+        tempList.add(AdminEnquiryModel(
+          1,
+          map["ENQUIRY_ID"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          bottleCount,
+          bottleCount,
+          customerPrice,
+          enquiryDate,
+          followUpDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          latitude,
+          longitude,
+          map["ADDED_ADMIN_TYPE"] ?? "",
+          map["REGION"] ?? "",
+          map["LAND_MARK"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["REMARKS"] ?? "",
+          map["CUSTOMER_STATUS"] ?? "",
+          currentWeeklyConsumption,
+          map['CURRENT_SUPPLIER'] ?? "",
+          currentPrice,
+          map['CREDIT_CUSTOMER'] ?? "",
+          map['PAYMENT_MODE'] ?? "",
+          map['PAYMENT_TERM'] ?? "",
+          map['CREDIT_LIMIT'] ?? "",
+        ));
+      }
+
+      // print('Converted ${tempList.length} items to AdminEnquiryModel');
+      return tempList;
+    } catch (e, st) {
+      print("Algolia search error: $e\n$st");
+      return [];
+    }
+  }
+
   static int _parseInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;

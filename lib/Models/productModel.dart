@@ -367,7 +367,8 @@ class RouteDataModel {
   String id;
   String routeNo;
   String regionName;
+  String regionId;
 
-  RouteDataModel(this.id, this.routeNo, this.regionName);
+  RouteDataModel(this.id, this.routeNo, this.regionName,this.regionId);
 }
 
