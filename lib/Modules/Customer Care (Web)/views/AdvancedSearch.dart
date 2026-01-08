@@ -276,8 +276,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final landmarkQuery = _customerFormData.landMarkController.text.trim();
     final whatsappNumberQuery =
         _customerFormData.whatsappNumberController.text.trim();
-    final customerCategoryQuery =
-        _customerFormData.customerCategoryController.text.trim();
+    final customerCategoryQuery = _customerFormData.customerCategoryController.text.trim() == "Residence"?
+    "Residence Customer":_customerFormData.customerCategoryController.text.trim();
     final buildingNoQuery = _customerFormData.buildingNoController.text.trim();
     final mainRoadQuery = _customerFormData.mainRoadController.text.trim();
     print(whatsappNumberQuery + "aslsllslslsslslls");

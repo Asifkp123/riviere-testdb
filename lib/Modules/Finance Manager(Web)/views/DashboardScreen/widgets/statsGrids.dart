@@ -238,7 +238,15 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
                             callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
-                          }else{
+                          }  else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+                            }else{
+                              provider.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
+                            }
+                            callNext(TotalReceivedAmountForCashier(fromWhere: 'GM'), context);
+                          }
+                          else{
                             if (selectedRegionId == "All") {
                               provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
                             }else{
@@ -260,6 +268,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
                             callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                          }else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
+                            }else{
+                              provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
+                            }
+                            callNext(SalesByCashForCashier(fromWhere: 'GM'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
@@ -286,6 +301,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
                             callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                          } else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                            }else{
+                              provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
+                            }
+                            callNext(SalesByCardForCashier(fromWhere: 'GM'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
@@ -313,6 +335,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
                             callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+                          }else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                            }else{
+                              provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
+                            }
+                            callNext(CorporateCustomersForCashier(fromWhere: 'GM'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
@@ -340,6 +369,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
                             callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+                          } else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                            }else{
+                              provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
+                            }
+                            callNext(BottleLossForCashier(fromWhere: 'GM'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
@@ -366,6 +402,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
                             callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+                          }  else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                            }else{
+                              provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
+                            }
+                            callNext(shortageExcess(fromWhere: 'GM', dataType: 'Shortage'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
@@ -397,6 +440,19 @@ class StatsGrid extends StatelessWidget {
                           cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,'','FM');
                           cashierProvider.resetDateFiltertext();
                           callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                        } else if(fromWhere=="GM"){
+                          if(selectedRegionId=="All"){
+                            provider.fetchCouponSales(firstDate,endDate);
+                          }else{
+                            provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                          }
+                          DateTime now = headProvider.selectedDate;
+                          DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                          cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+                          cashierProvider.resetDateFiltertext();
+
+                          callNext(CouponSaleForCashier(fromWhere: 'GM'), context);
                         }else{
                           if (selectedRegionId == "All") {
                             provider.fetchCouponSales(firstDate,endDate,);
@@ -430,6 +486,13 @@ class StatsGrid extends StatelessWidget {
                         if(fromWhere=="BM"){
                           provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
                           callNext( SalesByCreditCutomersForCashier(fromWhere: 'FINANCE'), context);
+                        } else if(fromWhere=="GM"){
+                          if(selectedRegionId=="All"){
+                            provider.fetchCustomersCredit(firstDate,endDate);
+                          }else{
+                            provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
+                          }
+                          callNext(SalesByCreditCutomersForCashier(fromWhere: 'GM'), context);
                         }else{
                           if (selectedRegionId == "All") {
                             print("ifasllllllllllllllllllllllll");
@@ -463,6 +526,13 @@ class StatsGrid extends StatelessWidget {
                           print(' DEPOSIT RETURNED BM ');
                           provider.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
                           callNext( DepositReturn(fromWhere: 'BM'), context);
+                        }else if(fromWhere=="GM"){
+                          if(selectedRegionId=="All"){
+                            provider.fetchDepositReturns('',firstDate,endDate);
+                          }else{
+                            provider.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
+                          }
+                          callNext(DepositReturn(fromWhere: 'GM'), context);
                         }else{
                           if (selectedRegionId == "All"){
                             provider.fetchDepositReturns('',firstDate,endDate);
@@ -493,6 +563,13 @@ class StatsGrid extends StatelessWidget {
                           if(fromWhere=="BM"){
                             cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate,);
                             callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                          }else if(fromWhere=="GM"){
+                            if(selectedRegionId=="All"){
+                              cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate);
+                            }else{
+                              cashierProvider.fetchCouponBookSalesForCash(selectedRegionId,'',firstDate,endDate);
+                            }
+                            callNext(CouponBookSaleForCashier(fromWhere: 'GM'), context);
                           }else{
                             if (selectedRegionId == "All") {
                               cashierProvider.fetchCouponBookSalesForFinAll(firstDate,endDate,);

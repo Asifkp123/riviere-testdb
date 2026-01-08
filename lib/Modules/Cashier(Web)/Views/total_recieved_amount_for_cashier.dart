@@ -45,6 +45,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                                   dashPro.backSale();
                                 }else if(fromWhere=="BM") {
                                   back(context);
+                                }else if(fromWhere=="GM") {
+                                  back(context);
                                 }else if(fromWhere=="sale"){
                                   back(context);
                                 }
@@ -142,7 +144,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM"|| fromWhere=="sale" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM"|| fromWhere=="GM"||fromWhere=="sale" ?
               SizedBox():
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
@@ -224,7 +226,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 color: greenCB00,
               );
             },
-          ): fromWhere == "FINANCE" ||fromWhere == "BM"
+          ): fromWhere == "FINANCE" ||fromWhere == "BM"||fromWhere == "GM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Text_Widget(
@@ -293,7 +295,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"||fromWhere=="BM"?
+        fromWhere == "FINANCE"||fromWhere=="BM"||fromWhere=='GM'?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {

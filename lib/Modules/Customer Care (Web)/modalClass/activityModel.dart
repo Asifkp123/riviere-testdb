@@ -679,11 +679,23 @@ class ActivityModel {
         print("Error handling image data: $e");
       }
     }
-    // Handle PHONE_ORDER_DELIVERY_DATE
+// Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
-    if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
-      phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
+    if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+      if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+        phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
+            .format((map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
+      } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_DELIVERY_DATE"]);
+          phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"];
+        }
+      }
     }
+
 
     Map<String, dynamic>? productReturnData;
     if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {
@@ -890,7 +902,10 @@ class ActivityModel {
         ' streetName: $streetName, mainRoad: $mainRoad, fiveGallon: $fiveGallon, minidispenser: $minidispenser, bottleRack: $bottleRack,'
         ' hotcoolDispenser: $hotcoolDispenser, deliveryDate: $deliveryDate, customerStatus: $customerStatus, customerNextDeliveryDate: $customerNextDeliveryDate,'
         ' photo: $photo, paymentType: $paymentType, requiredBottles: $requiredBottles, newRegion: $newRegion, newRoute: $newRoute, newCustomerCategory: $newCustomerCategory, '
-        'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate, calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus, customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute, addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, remarks: $remarks)';
+        'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate,'
+        ' calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus,'
+        ' customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute,'
+        ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, remarks: $remarks)';
   }
 }
 

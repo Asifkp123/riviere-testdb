@@ -291,6 +291,281 @@ class CurrentStatusScreenBm extends StatelessWidget {
     );
   }
 }
+class CurrentStatusScreenGM extends StatelessWidget {
+  final String? from;
+
+  const CurrentStatusScreenGM({
+    super.key,
+    this.from,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final value = Provider.of<DashboardScreenProviderForBM>(context);
+    final providerrrrr = Provider.of<BranchManagerProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    // return providerrrrr.isLoadingCurrent?
+    // Center(
+    //   child: AnimatedTextKit(
+    //     animatedTexts: [
+    //       ScaleAnimatedText(
+    //         "Loading stock inventory....",
+    //         textStyle: TextStyle(
+    //           fontSize: 24.0,
+    //           color: Colors.black,
+    //           decoration: TextDecoration.none,
+    //         ),
+    //       ),
+    //     ],
+    //     pause: const Duration(milliseconds: 500),
+    //     displayFullTextOnTap: true,
+    //     stopPauseOnTap: true,
+    //   ),
+    // )
+    //     :
+    return  Consumer<BranchManagerProvider>(
+        builder:  (context, inventoryProvider, child) {
+
+          int totalBottles = inventoryProvider.fiveGallonData['filled']! +
+              inventoryProvider.fiveGallonData['empty']!;
+          // +
+          // inventoryProvider.fiveGallonData['damaged']!;
+
+          return Scaffold(
+              backgroundColor: whiteFFFF,
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  child: Column(
+                    children: [
+                      from == "route"?
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                         back(context);
+                            },
+                            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Current Status',
+                            fontSize: 16,
+                            fontweight: wt600,
+                            color: black1111,
+                          ),
+                        ],
+                      ):SizedBox(),
+                      sizedBoxHT25,
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: width / 80, vertical: width / 80),
+                        height: height,
+                        width: width,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: greyEBEB),
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                    maxWidth:
+                                    width),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Bottlestatus_Web(
+                                      showDamagedSection: true,
+                                      title: '5 Gallon Bottles - $totalBottles',
+                                      filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
+                                      emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
+                                      damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                height: 15,
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: greyEBEB)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(5),
+                                      child: Text_Widget(
+                                        text: 'Pet Bottles',
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                        fontSize: font14,
+                                      ),
+                                    ),
+                                    inventoryProvider.petBottlesData.isEmpty
+                                        ? const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: Text('No Pet Bottles Available'),
+                                    )
+                                        :
+                                    ListView.builder(
+                                      itemCount: inventoryProvider.petBottlesData.length,
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemBuilder: (BuildContext context, int index) {
+                                        String productId = inventoryProvider.petBottlesData.keys.elementAt(index);
+                                        Map<String, dynamic> petBottleItem = inventoryProvider.petBottlesData[productId]!;
+
+                                        return _buildItemContainer(width, height, petBottleItem,);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                height: 15,
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: greyEBEB)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(5),
+                                      child: Text_Widget(
+                                        text: 'Accessories',
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                        fontSize: font14,
+                                      ),
+                                    ),
+                                    inventoryProvider.accessoriesData.isEmpty
+                                        ? const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: Text('No Accessories Available'),
+                                    )
+                                        :
+                                    ListView.builder(
+                                      itemCount: inventoryProvider.accessoriesData.length,
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemBuilder: (BuildContext context, int index) {
+                                        String productId = inventoryProvider.accessoriesData.keys.elementAt(index);
+                                        Map<String, dynamic> accessoryItem = inventoryProvider.accessoriesData[productId]!;
+                                        return _buildItemContainer(width, height, accessoryItem,);
+                                      },
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          border: Border.all(color: greyEBEB)),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.all(5),
+                                            child: Text_Widget(
+                                              text: 'Others',
+                                              color: black1111,
+                                              fontweight: FontWeight.w600,
+                                              fontSize: font14,
+                                            ),
+                                          ),
+                                          inventoryProvider.othersData.isEmpty
+                                              ? const Padding(
+                                            padding: EdgeInsets.all(10),
+                                            child: Text('No others Available'),
+                                          )
+                                              :
+                                          ListView.builder(
+                                            itemCount: inventoryProvider.othersData.length,
+                                            shrinkWrap: true,
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            itemBuilder: (BuildContext context, int index) {
+                                              String productId = inventoryProvider.othersData.keys.elementAt(index);
+                                              Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
+
+                                              return _buildItemContainer(width, height, petBottleItem,);
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              from == "route"?
+                              Container(
+                                color: Colors.transparent,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Row(
+                                      children: [
+                                        Image.asset("assets/icons/shortege_Icon.png", scale: 2),
+                                        const SizedBox(width: 4),
+                                        Text_Widget(
+                                          text: "Shortage",
+                                          fontSize: 14,
+                                          color: black0000,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Text_Widget(
+                                      text: "Shortage Items ",
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontweight: FontWeight.w500,
+                                    ),
+                                    sizedBoxHT10,
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Wrap(
+                                      spacing: 5,
+                                      runSpacing: 5,
+                                      children: providerrrrr.shortageItems.map((item) {
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            color: const Color.fromARGB(255, 255, 232, 229),
+                                          ),
+                                          child: Text_Widget(
+                                            text: "${item['name']} : ${item['count']}",
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
+                                ),
+                              ):SizedBox(),
+
+                            ],
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ));
+        }
+    );
+  }
+}
 
 class Bottlestatus_Web extends StatelessWidget {
   final String title;

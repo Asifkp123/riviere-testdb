@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
@@ -88,8 +90,10 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/add
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
+import '../../../Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
@@ -108,6 +112,7 @@ class DashboardScreenForGM extends StatefulWidget {
 
 class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
   DashboardScreenProviderForGM? _sidebarProvider;
+  bool _isProcessing = false;
 
   @override
   void initState() {
@@ -129,179 +134,192 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
   Future<void> _onSidebarIndexChangedGM() async {
     if (!mounted) return;
-    final sidebarProvider =
-    Provider.of<DashboardScreenProviderForGM>(context, listen: false);final
-    financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-    final financeProviderM = Provider.of<FinanceManagerProvider>(context, listen: false);
-    final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
-    final adminPro = Provider.of<AdminProvider>(context, listen: false);
-    final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+    if (_isProcessing) {
+      print("⏭Already processing, skipping duplicate listener call");
+      return;
+    }
 
-    int index = sidebarProvider.selectedIndex;
+    _isProcessing = true;
 
-    print("GM INDEX CLICKED : $index");
+    try {
+      final sidebarProvider =
+      Provider.of<DashboardScreenProviderForGM>(context, listen: false);final
+      financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      final financeProviderM = Provider.of<FinanceManagerProvider>(context, listen: false);
+      final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+      BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+      final mainpro = Provider.of<MainProvider>(context, listen: false);
+      int index = sidebarProvider.selectedIndex;
 
-    switch (index) {
+      print("GM INDEX CLICKED : $index");
 
-      case 0:
-        bmpsalero.getDashBoardCountGM();
-        print("➡ Dashboard");
-        break;
+      switch (index) {
+        case 0:
+          print("➡ Dashboard");
+          break;
 
-      case 1:
-        print("➡ Reports");
-        break;
+        case 1:
+          print("➡ Reports");
+          break;
 
-      case 2:
-        print("➡ Normal & Static Screen");
-        break;
+        case 2:
+          print("➡ Normal & Static Screen");
+          break;
 
-      case 3:
-        print("➡ Sales Executive Toggle");
-        break;
+        case 3:
+          print("➡ Sales Executive Toggle");
+          break;
 
-      case 4:
-        print("➡ Salesmen Toggle");
-        break;
+        case 4:
+          print("➡ Salesmen Toggle");
+          break;
 
-      case 5:
-        print("➡ Driver Toggle");
-        break;
+        case 5:
+          print("➡ Driver Toggle");
+          break;
 
-      case 6:
-        print("➡ Customers Toggle");
-        break;
+        case 6:
+          print("➡ Customers Toggle");
+          break;
 
-      case 7:
-        print("➡ New Customer (Pending)");
-        break;
+        case 7:
+          print("➡ New Customer (Pending)");
+          break;
 
-      case 8:
-        print("➡ CRM Dashboard");
-        break;
+        case 8:
+          print("➡ CRM Dashboard");
+          break;
 
-      case 9:
-        print("➡ Tickets Raised");
-        break;
+        case 9:
+          print("➡ Tickets Raised");
+          break;
 
-      case 10:
-        print("➡ Phone Order");
-        break;
+        case 10:
+          print("➡ Phone Order");
+          break;
 
-      case 11:
-        print("➡ Service Status Tabbar");
-        break;
+        case 11:
+          print("➡ Service Status Tabbar");
+          break;
 
-      case 12:
-        print("➡ Location Shifted");
-        break;
+        case 12:
+          print("➡ Location Shifted");
+          break;
 
-      case 13:
-        print("➡ New Customer CRM");
-        break;
+        case 13:
+          print("➡ New Customer CRM");
+          break;
 
-      case 14:
-        print("➡ Customer On Vacation");
-        break;
+        case 14:
+          print("➡ Customer On Vacation");
+          break;
 
-      case 15:
-        print("➡ Split Account");
-        break;
+        case 15:
+          print("➡ Split Account");
+          break;
 
-      case 16:
-        print("➡ Other Calls");
-        break;
+        case 16:
+          print("➡ Other Calls");
+          break;
 
-      case 17:
-        print("➡ Existing Customers");
-        break;
+        case 17:
+          print("➡ Existing Customers");
+          break;
 
-      case 18:
-        print("➡ Pending Task");
-        break;
+        case 18:
+          print("➡ Pending Task");
+          break;
 
-      case 19:
-        print("➡ Agent Main");
-        break;
+        case 19:
+          print("➡ Agent Main");
+          break;
 
-    // ---------- ACCOUNTS ----------
+      // ---------- ACCOUNTS ----------
 
-      case 20:
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-        await financeProvider.fetchAllSalesCountAndAmounts(firstDate,endDate,);
-        print("➡ Accounts Dashboard");
-        break;
+        case 20:
+          print("➡ Accounts Dashboard start,,,,,,,,,,,,,,");
+          financeProvider.resetRegionToAll();
+          financeProviderM.resetTabToAll();
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          await financeProvider.fetchAllSalesCountAndAmounts(firstDate,endDate,);
+          print("➡ Accounts Dashboard end,,,,,,,,,,,,,,");
+          break;
 
-      case 21:
-        financeProvider.getRouteDetails();
-        financeProvider.fetchCashiersByJobRole();
-        financeProvider.fetchJobRoles();
-        financeProvider.resetRegionToAll();
-        financeProvider.refreshSettlement();
-        financeProviderM.resetTabToAll();
-        financeProvider.fetchCashierSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
-        print("➡ Settlement Report");
-        break;
+        case 21:
+          financeProvider.getRouteDetails();
+          financeProvider.fetchCashiersByJobRole();
+          financeProvider.fetchJobRoles();
+          financeProvider.resetRegionToAll();
+          financeProvider.refreshSettlement();
+          financeProviderM.resetTabToAll();
+          financeProvider.fetchCashierSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+          print("➡ Settlement Report");
+          break;
 
-      case 22:
-        financeProvider.getRouteDetails();
-        financeProvider.fetchCashiersByJobRole();
-        financeProvider.fetchJobRoles();
-        financeProvider.resetRegionToAll();
-        financeProviderM.resetTabToAll();
-        financeProvider.refreshSettlement();
-        financeProvider.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
-        print("➡ Credit Settlement");
-        break;
+        case 22:
+          financeProvider.getRouteDetails();
+          financeProvider.fetchCashiersByJobRole();
+          financeProvider.fetchJobRoles();
+          financeProvider.resetRegionToAll();
+          financeProviderM.resetTabToAll();
+          financeProvider.refreshSettlement();
+          financeProvider.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+          print("➡ Credit Settlement");
+          break;
 
-      case 23:
-        print("➡ Corporate Customer");
-        financeProvider.clearCreditCustomerDateFilter(context);
-        break;
+        case 23:
+          print("➡ Corporate Customer");
+          financeProvider.clearCreditCustomerDateFilter(context);
+          break;
 
-    // ---------- STORE ----------
+      // ---------- STORE ----------
 
-      case 24:
-        print("➡ Store Current Status");
-        break;
+        case 24:
+        // branchProvider.fetchCurrentStockStatusGM();
+          print("➡ Store Current Status");
+          break;
 
-      case 25:
-        print("➡ Route Store");
-        break;
+        case 25:
+          mainpro.fetchRegionsForGM();
+          branchProvider.fetchRoutesGM();
+          print("➡ Route Store");
+          break;
 
-      case 26:
-        print("➡ Inventory Report");
-        break;
+        case 26:
+          print("➡ Inventory Report");
+          break;
 
-      case 27:
-        print("➡ Store Operator Screen");
-        break;
+        case 27:
+          print("➡ Store Operator Screen");
+          break;
 
-    // ---------- REGION ADD ----------
+      // ---------- REGION ADD ----------
 
-      case 28:
-        print("➡ Add Building Screen");
-        break;
+        case 28:
+          print("➡ Add Building Screen");
+          break;
 
-      case 29:
-        print("➡ Add Routes Screen");
-        break;
+        case 29:
+          print("➡ Add Routes Screen");
+          break;
 
-      case 30:
-        print("➡ Add Region Screen");
-        break;
+        case 30:
+          print("➡ Add Region Screen");
+          break;
 
-      default:
-        print("➡ Unknown Index");
-        break;
+        default:
+          print("➡ Unknown Index");
+          break;
+      }
+    } finally {
+      _isProcessing = false;
     }
   }
-
 
 
 
@@ -330,8 +348,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     FinanceSettlementTabGM(),
     CreditSettlementGM(),
     CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
-    StorecurrentstatusGen(),
-    const RoutestoreGen(),
+    CurrentStatusScreenGM(),
+    BranchRouteScreenGM(),
     InventoryReportTabGen(),
     StoreOperatorScreenGM(),
     AddBuildingScreen(),

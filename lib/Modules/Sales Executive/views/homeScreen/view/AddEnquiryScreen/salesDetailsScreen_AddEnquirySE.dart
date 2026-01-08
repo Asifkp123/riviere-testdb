@@ -2237,8 +2237,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                             //      context: context,
                             //      message: "Low stock warning!",
                             //      onContinue: () {
-                            //        if (authPro.fixedOtpList.contains("9048521267")){
-                            //          callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                            //        if (authPro.fixedOtpList.contains("8590022047")){
+                            //          callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"8590022047", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
                             //        }else{
                             //          salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                             //        }
@@ -2249,8 +2249,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
 
 
                               if(!hasValidationErrors){
-                                if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
+                                if (authPro.fixedOtpList.contains("8590022047")){
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"8590022047", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
                                 }else{
                                   salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,widget.isFromTask,null);
                                 }

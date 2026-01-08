@@ -2998,7 +2998,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                 ? null : () => salesManProvider.saleRunOnce(() async {
                 ServiceAgreementProviderForSE agreementPro =
                 Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
-                agreementPro.updateIndexforinvoice(1);
+                
+                // Set selectedIndexforinvoice based on whether there's a NEW agreement
+                // If selectedSaleAgreements.isEmpty AND no products selected → set to 1 (Tax Invoice only)
+                // If selectedSaleAgreements.isNotEmpty OR products selected → set to 0 (Service Agreements)
+                bool hasNewAgreement = salesManProvider.selectedSaleAgreements.isNotEmpty || 
+                                       !salesManProvider.itemSelectedOrNot(); // products selected
+                agreementPro.updateIndexforinvoice(hasNewAgreement ? 0 : 1);
 
                 if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
                 final couponController = salesManProvider.paymentControllers["Coupon"];
@@ -3009,10 +3015,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                 }
 
                 if (salesManProvider.itemSelectedOrNot() &&
-                salesManProvider.selectedSaleAgreements.isEmpty) {
-                showSnackbar(context, "Please select a product or agreement");
-                return;
+                    salesManProvider.selectedSaleAgreements.isEmpty &&
+                    widget.customerData.approvedFocBottles <= 0){
+                  print(widget.customerData.approvedFocBottles);
+                  print("widget.customerData.focBottlesCount");
+                  showSnackbar(context, "Please select a product or agreement");
+                  return;
                 }
+
 
                 if (widget.customerData.customerStatus == "VACATION") {
                 showSnackbar(context, "The customer is on vacation");

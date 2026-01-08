@@ -1489,13 +1489,17 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
 
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
+                    // Show payment type if deposit OR facility has data
+                    // Hide payment type only if:
+                    // 1. Credit customer (always hide)
+                    // 2. No deposit AND no facility AND FOC approved (only FOC, nothing else)
+                    final bool hasDepositOrFacility = value1.depositQuantity > 0 || value1.facilityQuantity > 0;
+                    final bool shouldHide = widget.customerData.approvedCreditCustomer == "YES" ||
+                        (!hasDepositOrFacility && value1.approvedFocBottles > 0);
 
-                    return widget.customerData.approvedCreditCustomer=="YES"
-                        ||
-                        value1.approvedFocBottles>0
-
-                    ?
-                        const SizedBox.shrink():
+                    return shouldHide
+                        ? const SizedBox.shrink()
+                        :
                       // value1.currentIndexName != "Corporate Customer"?
                     Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -2079,7 +2083,6 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                                         ],
                                       ),
                                     );
-
                                   }),
                             ):const SizedBox.shrink();
                           }
@@ -2267,8 +2270,8 @@ class _CustomerSalesDetailsScreenState extends State<CustomerSalesDetailsScreen>
                                 }
                                 print("ndcjnjjcinsicnidns : ${widget.docId} ${widget.customerId} ");
                                 if (!hasValidationErrors) {
-                                  if (authPro.fixedOtpList.contains("9048521267")){
-                                    callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: widget.docId, customerId: widget.customerId, fromWhere: 'EnquiryDetails', userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId, enquiryId: widget.docId, isFromTask: false,), context);
+                                  if (authPro.fixedOtpList.contains("8590022047")){
+                                    callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"8590022047", docId: widget.docId, customerId: widget.customerId, fromWhere: 'EnquiryDetails', userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId, enquiryId: widget.docId, isFromTask: false,), context);
                                   }else{
                                     salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,"EnquiryDetails",widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,false,widget.customerData);
                                   }

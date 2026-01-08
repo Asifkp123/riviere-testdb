@@ -56,11 +56,11 @@ class AgreementService {
       })
   async {
 
-    if (authPro.fixedOtpList.contains("9048521267")) {
+    if (authPro.fixedOtpList.contains("8590022047")) {
       callNextReplacement(
         AgreementOtpVerificationSalesManScreen(
           category: category,
-          phoneNumber: "9048521267",
+          phoneNumber: "8590022047",
           customerDetailsModel: customerData,
           fromWhere: fromWhere,
           phoneOrderId: phoneOrderId,
@@ -261,11 +261,11 @@ class AgreementServiceForLostAdjustment {
         required Function callNextReplacement,
       }) async {
 
-    if (authPro.fixedOtpList.contains("9048521267")) {
+    if (authPro.fixedOtpList.contains("8590022047")) {
       callNextReplacement(
         AgreementOtpVerificationSalesManLostAd(
           category: category,
-          phoneNumber: "9048521267",
+          phoneNumber: "8590022047",
           customerDetailsModel: customerData,
           fromWhere: fromWhere,
           phoneOrderId: phoneOrderId,

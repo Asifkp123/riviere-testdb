@@ -777,8 +777,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           phoneOrderData, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
-      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
-          phoneOrderData, SetOptions(merge: true));
+      // Note: CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS handled conditionally in handleCareCollections()
       print(phoneOrderData);
       print("phoneOrderData");
 
@@ -799,21 +798,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
-            // await careLogsDoc.set(pendingData, SetOptions(merge: true));
-            // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
             await carePendingDoc.delete();
           } else {
-            // final logsDoc = await careLogsDoc.get();
-            // final logsData = logsDoc.data() ?? {};
-            // await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-            // await careLogsDoc.delete();
+            // Same role (Customer Care) - update PENDING_TASKS
+            print("Updating CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
+            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
           }
         } else {
+          // New entry - add to appropriate collection based on role
           if (designationID == selectedJobRoll.jobRollID) {
             print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
             await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
           } else {
+            print("Adding to CUSTOMER_CARE_LOGS: $phoneOrderId");
             await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
           }
         }
@@ -4901,12 +4899,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       landmarkQuery: landmarkQuery,
       serviceDayQuery: serviceDayQuery,
       locationNameQuery: locationNameQuery,
-      customerCategoryQuery: customerCategoryQuery,
+      customerCategoryQuery: customerCategoryQuery?.toLowerCase(),
       customerIdQuery: customerIdQuery,
       mainRoadQuery: mainRoadQuery,
       buildingNoQuery: buildingNoQuery,
     );
-
     // Filter out empty fields
     final nonEmptyFields = fieldQueries.entries
         .where((entry) => entry.value != null && entry.value!.isNotEmpty)
@@ -9901,7 +9898,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Message": "customerMessage",
         }
       },
-      "cunsumption history": {
+      " cunsumption history": {
         "headers": [
           "Sl. No",
           "Region",
@@ -12917,6 +12914,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_DATE': DateTime.now(),
 
         // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
         if (!isEditing)
@@ -12929,6 +12928,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 

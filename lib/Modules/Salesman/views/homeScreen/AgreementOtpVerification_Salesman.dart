@@ -168,7 +168,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                             userData["phoneNumber"] ?? "",
                             userData["job_role"] ?? "");
                       } else {
-                        if (authProvider.fixedOtpList.contains("9048521267")) {
+                        if (authProvider.fixedOtpList.contains("8590022047")) {
                           // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                           print("entered to fixed otp : ");
                           String agreementText =
@@ -527,7 +527,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                             userData["phoneNumber"] ?? "",
                             userData["job_role"] ?? "");
                       } else {
-                        if (authProvider.fixedOtpList.contains("9048521267")) {
+                        if (authProvider.fixedOtpList.contains("8590022047")) {
                           // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                           print("entered to fixed otp : ");
                           String agreementText =
