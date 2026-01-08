@@ -1264,7 +1264,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleRegion(String regionName, String regionIdddd) {
     _regionName = regionName;
-    _regionId = regionId;
+    _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
 
     // ✅ Do not clear route data unless user actually changes region
@@ -3631,7 +3631,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
-
+      map['ASSIGNED_EXECUTIVE_STAFF_ID'] =selectedAgents.isNotEmpty
+    ? selectedAgents.map((a) => a.agentID).toList()
+        : selectedExecutive.map((a) => a.agentID).toList();
       // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
