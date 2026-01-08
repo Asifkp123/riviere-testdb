@@ -16,10 +16,33 @@ import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,userJobRole,taskId,customerId;
+  String userId,
+      userName,
+      userPhone,
+      region,
+      regionId,
+      fromWhere,
+      enquiryId,
+      userJobRole,
+      taskId,
+      customerId;
   bool isFromTask;
-  EnquiryButtonTabScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.userJobRole,required this.taskId,required this.customerId,required this.isFromTask,});
+  String logId;
+  EnquiryButtonTabScreen({
+    super.key,
+    required this.userId,
+    required this.userName,
+    required this.userPhone,
+    required this.region,
+    required this.regionId,
+    required this.fromWhere,
+    required this.enquiryId,
+    required this.userJobRole,
+    required this.taskId,
+    required this.customerId,
+    required this.isFromTask,
+    required this.logId,
+  });
 
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
@@ -35,21 +58,21 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     'assets/icons/shop.png',
   ];
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesExecutiveProvider salesExecutiveProvider =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
     return PopScope(
-       canPop: true,
-        onPopInvoked: (bool didPop) async {
-          salesExecutiveProvider.clearAddEnquiryControllers();
-        },
+      canPop: true,
+      onPopInvoked: (bool didPop) async {
+        salesExecutiveProvider.clearAddEnquiryControllers();
+      },
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: fromWhere=='EDIT'?'Edit Enquiry':'Add Enquiry',
+          title: fromWhere == 'EDIT' ? 'Edit Enquiry' : 'Add Enquiry',
           backgroundColor: whiteFFFF,
           onBackPressed: () {
             Navigator.pop(context);
@@ -64,72 +87,88 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  userJobRole=="Salesman"?const SizedBox.shrink():
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: 'Select Route',
-                        fontSize: font13,
-                        color: grey5454,
-                      ),
-                      const SizedBox(height: 7),
-                      Container(
-                        height: 32,
-                        color: whiteF7F7,
-                        child: Consumer<SalesExecutiveProvider>(
-                            builder: (context56, value, child) {
-                              return value.newRoutesListForSE.isNotEmpty?
-                              ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemCount: value.newRoutesListForSE.length,
-                                shrinkWrap: true,
-                                scrollDirection: Axis.horizontal,
-                                itemBuilder: (BuildContext context12, int index) {
-                                  var item=value.newRoutesListForSE[index];
-                                  return GestureDetector(
-                                    onTap: () {
-                                      value.selectRouteFromAddEnquiry(index);
-                                      value.fetchLocation(item,region);
-                                    },
-                                    child: Container(
-                                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 15, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            offset: Offset(0, 0),
-                                            color: grey0D0D,
-                                            blurRadius: 1,
-                                            spreadRadius: 1,
-                                          ),
-                                        ],
-                                        borderRadius: BorderRadius.circular(16),
-                                        color: value.selectedRoute==item
-                                            ? blue8ED0
-                                            : Colors
-                                            .white, // Change color based on selection
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          value.newRoutesListForSE[index],
-                                          style: TextStyle(
-                                              color: value.selectedRoute==item ? whiteFFFF : black0000,
-                                              fontSize: 14),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ):const SizedBox.shrink();
-                            }),
-                      ),
-          
-                    ],
-                  ),
-          
+                  userJobRole == "Salesman"
+                      ? const SizedBox.shrink()
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: 'Select Route',
+                              fontSize: font13,
+                              color: grey5454,
+                            ),
+                            const SizedBox(height: 7),
+                            Container(
+                              height: 32,
+                              color: whiteF7F7,
+                              child: Consumer<SalesExecutiveProvider>(
+                                  builder: (context56, value, child) {
+                                return value.newRoutesListForSE.isNotEmpty
+                                    ? ListView.builder(
+                                        padding: EdgeInsets.zero,
+                                        itemCount:
+                                            value.newRoutesListForSE.length,
+                                        shrinkWrap: true,
+                                        scrollDirection: Axis.horizontal,
+                                        itemBuilder: (BuildContext context12,
+                                            int index) {
+                                          var item =
+                                              value.newRoutesListForSE[index];
+                                          return GestureDetector(
+                                            onTap: () {
+                                              value.selectRouteFromAddEnquiry(
+                                                  index);
+                                              value.fetchLocation(item, region);
+                                            },
+                                            child: Container(
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 6),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 15,
+                                                      vertical: 5),
+                                              decoration: BoxDecoration(
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    offset: Offset(0, 0),
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
+                                                color: value.selectedRoute ==
+                                                        item
+                                                    ? blue8ED0
+                                                    : Colors
+                                                        .white, // Change color based on selection
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  value.newRoutesListForSE[
+                                                      index],
+                                                  style: TextStyle(
+                                                      color:
+                                                          value.selectedRoute ==
+                                                                  item
+                                                              ? whiteFFFF
+                                                              : black0000,
+                                                      fontSize: 14),
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      )
+                                    : const SizedBox.shrink();
+                              }),
+                            ),
+                          ],
+                        ),
+
                   const SizedBox(
                     height: 15,
                   ),
@@ -145,15 +184,13 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         ' *',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                                color:  red04700,
+                                color: red04700,
                                 fontSize: font13,
                                 fontWeight: wt400)),
                       )
                     ],
                   ),
-          
-          
-          
+
                   Container(
                     padding: const EdgeInsets.only(),
                     child: Consumer<SalesExecutiveProvider>(
@@ -166,21 +203,29 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.updateIndex(customerCategoryList[0]);
-                                      value.setSelectedCategory(customerCategoryList[0]);
+                                      value
+                                          .updateIndex(customerCategoryList[0]);
+                                      value.setSelectedCategory(
+                                          customerCategoryList[0]);
                                     },
                                     child: ButtonContainer(
-                                      IconColor: value.selectedCustomerCategory==customerCategoryList[0]
-                                          ? whiteFFFF
-                                          : grey5454,
-                                      TextColor: value.selectedCustomerCategory==customerCategoryList[0]
-                                          ? whiteFFFF
-                                          : grey5454,
+                                      IconColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[0]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      TextColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[0]
+                                              ? whiteFFFF
+                                              : grey5454,
                                       IconImage: demoImage[0],
                                       buttonName: customerCategoryList[0],
-                                      backgroundColor: value.selectedCustomerCategory==customerCategoryList[0]
-                                          ? blue8ED0
-                                          : whiteFFFF,
+                                      backgroundColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[0]
+                                              ? blue8ED0
+                                              : whiteFFFF,
                                     ),
                                   ),
                                 ),
@@ -189,21 +234,29 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.updateIndex(customerCategoryList[1]);
-                                      value.setSelectedCategory(customerCategoryList[1]);
+                                      value
+                                          .updateIndex(customerCategoryList[1]);
+                                      value.setSelectedCategory(
+                                          customerCategoryList[1]);
                                     },
                                     child: ButtonContainer(
-                                      IconColor: value.selectedCustomerCategory==customerCategoryList[1]
-                                          ? whiteFFFF
-                                          : grey5454,
-                                      TextColor: value.selectedCustomerCategory==customerCategoryList[1]
-                                          ? whiteFFFF
-                                          : grey5454,
+                                      IconColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[1]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      TextColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[1]
+                                              ? whiteFFFF
+                                              : grey5454,
                                       IconImage: demoImage[1],
                                       buttonName: customerCategoryList[1],
-                                      backgroundColor:value.selectedCustomerCategory==customerCategoryList[1]
-                                          ? blue8ED0
-                                          : whiteFFFF,
+                                      backgroundColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[1]
+                                              ? blue8ED0
+                                              : whiteFFFF,
                                     ),
                                   ),
                                 ),
@@ -217,23 +270,32 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.isCreditCustomer=false;
-                                      print("credit customer is ${value.isCreditCustomer}");
-                                      value.updateIndex(customerCategoryList[2]);
-                                      value.setSelectedCategory(customerCategoryList[2]);
+                                      value.isCreditCustomer = false;
+                                      print(
+                                          "credit customer is ${value.isCreditCustomer}");
+                                      value
+                                          .updateIndex(customerCategoryList[2]);
+                                      value.setSelectedCategory(
+                                          customerCategoryList[2]);
                                     },
                                     child: ButtonContainer(
-                                      IconColor: value.selectedCustomerCategory==customerCategoryList[2]
-                                          ? whiteFFFF
-                                          : grey5454,
-                                      TextColor: value.selectedCustomerCategory==customerCategoryList[2]
-                                          ? whiteFFFF
-                                          : grey5454,
+                                      IconColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[2]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      TextColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[2]
+                                              ? whiteFFFF
+                                              : grey5454,
                                       IconImage: demoImage[2],
                                       buttonName: customerCategoryList[2],
-                                      backgroundColor: value.selectedCustomerCategory==customerCategoryList[2]
-                                          ? blue8ED0
-                                          : whiteFFFF,
+                                      backgroundColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[2]
+                                              ? blue8ED0
+                                              : whiteFFFF,
                                     ),
                                   ),
                                 ),
@@ -242,21 +304,29 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.updateIndex(customerCategoryList[3]);
-                                      value.setSelectedCategory(customerCategoryList[3]);
+                                      value
+                                          .updateIndex(customerCategoryList[3]);
+                                      value.setSelectedCategory(
+                                          customerCategoryList[3]);
                                     },
                                     child: ButtonContainer(
-                                      IconColor: value.selectedCustomerCategory==customerCategoryList[3]
-                                          ? whiteFFFF
-                                          : grey5454,
-                                      TextColor: value.selectedCustomerCategory==customerCategoryList[3]
-                                          ? whiteFFFF
-                                          : grey5454,
+                                      IconColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[3]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      TextColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[3]
+                                              ? whiteFFFF
+                                              : grey5454,
                                       IconImage: demoImage[3],
                                       buttonName: customerCategoryList[3],
-                                      backgroundColor:value.selectedCustomerCategory==customerCategoryList[3]
-                                          ? blue8ED0
-                                          : whiteFFFF,
+                                      backgroundColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[3]
+                                              ? blue8ED0
+                                              : whiteFFFF,
                                     ),
                                   ),
                                 ),
@@ -272,14 +342,77 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   Consumer<SalesExecutiveProvider>(
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
-                          ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE', route: value.selectedRoute,from:fromWhere, taskId: taskId,isFromTask: isFromTask, customerId: customerId,)
+                          ? AddEnquiryResidence_Screen(
+                        logId: logId,
+
+                              formKey: formKey,
+                              userId: userId,
+                              userName: userName,
+                              userPhone: userPhone,
+                              region: region,
+                              regionId: regionId,
+                              fromWhere: fromWhere,
+                              enquiryId: enquiryId,
+                              loginUserType: 'SALES_EXECUTIVE',
+                              route: value.selectedRoute,
+                              from: fromWhere,
+                              taskId: taskId,
+                              isFromTask: isFromTask,
+                              customerId: customerId,
+                            )
                           : value.currentIndexName == "Watchman"
-                          ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
-                        route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask, customerId: customerId,)
-                          : value.currentIndexName == "Corporate Customer"
-                          ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask, customerId: customerId,)
-                          : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,loginUserType: 'SALES_EXECUTIVE',
-                        route: value.selectedRoute,from:fromWhere, taskId: taskId, isFromTask: isFromTask, customerId: customerId,);
+                              ? AddEnquiryWatchman_Screen(
+                        logId: logId,
+                                  formKey: formKey,
+                                  userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  region: region,
+                                  regionId: regionId,
+                                  fromWhere: fromWhere,
+                                  enquiryId: enquiryId,
+                                  loginUserType: 'SALES_EXECUTIVE',
+                                  route: value.selectedRoute,
+                                  from: fromWhere,
+                                  taskId: taskId,
+                                  isFromTask: isFromTask,
+                                  customerId: customerId,
+                                )
+                              : value.currentIndexName == "Corporate Customer"
+                                  ? AddEnquiryCorporate_Screen(
+                        logId: logId,
+                                      formKey: formKey,
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      region: region,
+                                      regionId: regionId,
+                                      fromWhere: fromWhere,
+                                      enquiryId: enquiryId,
+                                      loginUserType: 'SALES_EXECUTIVE',
+                                      route: value.selectedRoute,
+                                      from: fromWhere,
+                                      taskId: taskId,
+                                      isFromTask: isFromTask,
+                                      customerId: customerId,
+                                    )
+                                  : AddEnquiryShop_Screen(
+                        logId: logId,
+                                      formKey: formKey,
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      region: region,
+                                      regionId: regionId,
+                                      fromWhere: fromWhere,
+                                      enquiryId: enquiryId,
+                                      loginUserType: 'SALES_EXECUTIVE',
+                                      route: value.selectedRoute,
+                                      from: fromWhere,
+                                      taskId: taskId,
+                                      isFromTask: isFromTask,
+                                      customerId: customerId,
+                                    );
                     },
                   ),
                 ],

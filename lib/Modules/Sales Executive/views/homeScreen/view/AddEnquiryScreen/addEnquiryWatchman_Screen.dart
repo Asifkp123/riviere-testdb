@@ -32,13 +32,13 @@ import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId,customerId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route,from,taskId,logId,customerId;
   bool isFromTask;
 
   final GlobalKey<FormState> formKey;
    AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
      required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,
-     required this.route,required this.from,required this.taskId,required this.customerId,required this.isFromTask,});
+     required this.route,required this.from,required this.taskId,required this.customerId,required this.isFromTask,required this.logId,});
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1395,6 +1395,8 @@ const SizedBox(height: 10,),
                                               'Save',
                                               fromWhere,
                                             customerId,
+                                            logId,
+
                                             isFromTask,
                                           );}
                                       } else{
@@ -1423,7 +1425,9 @@ const SizedBox(height: 10,),
                                                 'Save',
                                                 fromWhere,
                                                 customerId,
-                                                isFromTask,
+                                              logId,
+
+                                              isFromTask,
                                             );
                                           }
                                         } else{
