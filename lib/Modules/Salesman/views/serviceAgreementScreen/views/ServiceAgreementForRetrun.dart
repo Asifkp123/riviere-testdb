@@ -898,8 +898,8 @@ class ServiceAgreementForReturnProduct extends StatelessWidget {
                                 ? null :()=>runOnce(() async {
                               if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
                                   salesmanPro.getSelectedReturnAgreementItems().any((e) => e.salesCount!=0)){
-                                if (authPro.fixedOtpList.contains("9048521267")){
-                                  callNextReplacement(AgreementOtpVerificationSalesManScreen(category:'RETURN', phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: 'RETURN_PRODUCT', phoneOrderId: taskId, fromShiftLocation: '',), context);
+                                if (authPro.fixedOtpList.contains("8590022047")){
+                                  callNextReplacement(AgreementOtpVerificationSalesManScreen(category:'RETURN', phoneNumber:"8590022047", customerDetailsModel: customerData,fromWhere: 'RETURN_PRODUCT', phoneOrderId: taskId, fromShiftLocation: '',), context);
                                 }else{
                                   salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,'RETURN_PRODUCT',taskId,'');
                                 }

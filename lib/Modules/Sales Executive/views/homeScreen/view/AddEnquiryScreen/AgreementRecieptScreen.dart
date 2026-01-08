@@ -84,13 +84,33 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
   @override
   void initState() {
     super.initState();
-    // Fetch bill details when screen loads
-    if (widget.docId.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // Set selectedIndex and isAccessoryGenerated based on whether there's a NEW agreement
+    // If agreementItems.isEmpty → set to 1 (Tax Invoice only) and isAccessoryGenerated = false
+    // If agreementItems.isNotEmpty → set to 0 (Service Agreement) and isAccessoryGenerated = true
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      ServiceAgreementProviderForSE provider = Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+      bool hasNewAgreement = widget.agreementItems.isNotEmpty;
+      
+      // 🔍 DEBUG PRINTS
+      print("🔍 DEBUG AgreementRecieptScreen initState:");
+      print("   agreementItems.length: ${widget.agreementItems.length}");
+      print("   agreementItems: ${widget.agreementItems}");
+      print("   hasNewAgreement: $hasNewAgreement");
+      print("   Current selectedIndex: ${provider.selectedIndex}");
+      print("   Current isAccessoryGenerated: ${provider.isAccessoryGenerated}");
+      
+      provider.updateIndex(hasNewAgreement ? 0 : 1);
+      provider.notifyAgreementPdf(hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
+      
+      print("   After update - selectedIndex: ${provider.selectedIndex}");
+      print("   After update - isAccessoryGenerated: ${provider.isAccessoryGenerated}");
+      
+      // Fetch bill details when screen loads
+      if (widget.docId.isNotEmpty) {
         SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
         await salesmanPro.fetchBillDetailsForEx(widget.docId,widget.route);
-      });
-    }
+      }
+    });
   }
 
   @override
@@ -104,18 +124,40 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
     print( widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""?"true":"false");
     print(widget.customerData.creditCustomerStatus);
     print("widget.customerData.creditCustomerStatus");
+    
+    // 🔍 DEBUG PRINTS
+    print("🔍 DEBUG AgreementRecieptScreen build:");
+    print("   selectedIndex: ${provider.selectedIndex}");
+    print("   isAccessoryGenerated: ${provider.isAccessoryGenerated}");
+    print("   agreementItems.length: ${widget.agreementItems.length}");
+    
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(
-          showBackButton: false,
-          title:provider.selectedIndex == 1?
-          "Tax Invoice":'Service Agreement',
-          backgroundColor: whiteFFFF,
-          fontSize: 15,
-          fontWeight: wt500,
-        ),
+      child: Consumer<ServiceAgreementProviderForSE>(
+        builder: (context, provider, child) {
+          // 🔍 DEBUG PRINTS
+          print("🔍 DEBUG AgreementRecieptScreen build - AppBar Title:");
+          print("   selectedIndex: ${provider.selectedIndex}");
+          print("   isAccessoryGenerated: ${provider.isAccessoryGenerated}");
+          print("   agreementItems.length: ${widget.agreementItems.length}");
+          
+          // Determine title based on selectedIndex and isAccessoryGenerated
+          // Show Tax Invoice if selectedIndex == 1 OR if no agreement (isAccessoryGenerated == false)
+          final String appBarTitle = (provider.selectedIndex == 1 || !provider.isAccessoryGenerated) 
+              ? "Tax Invoice" 
+              : 'Service Agreement';
+          
+          print("   Calculated title: $appBarTitle");
+          
+          return Scaffold(
+            backgroundColor: whiteF7F7,
+            appBar: Appbar_Widget(
+              showBackButton: false,
+              title: appBarTitle,
+              backgroundColor: whiteFFFF,
+              fontSize: 15,
+              fontWeight: wt500,
+            ),
         body: Padding(
           padding: const EdgeInsets.all(15.0),
           child: SingleChildScrollView(
@@ -3076,9 +3118,12 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     }
                 ),
               ),
-            ],
+
+             ],
           ),
         ),
+          );
+        },
       ),
     );
   }
