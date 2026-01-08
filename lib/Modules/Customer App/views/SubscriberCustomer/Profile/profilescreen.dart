@@ -980,13 +980,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 custPro.clearSelectedImage();
                                 if(index == 0) {
                                   custPro.isVacationActive = await custPro.hasVacationActive();
-                                  print(custPro.isVacationActive);
-                                  print("isVacationActive");
+                                  custPro.fetchUpcomingCustomerVacation();
                                   if(custPro.isVacationActive){
                                   callNext(YouAreOnVacationScreen(customerId: custId!,), context);
                                   }
                                   else {
-                                    custPro.fetchUpcomingCustomerVacation();
                                     callNext(MarkVacationScreen(), context);
                                   }
                                 }
