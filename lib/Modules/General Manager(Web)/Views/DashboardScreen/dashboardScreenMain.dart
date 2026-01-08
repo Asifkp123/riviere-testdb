@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
@@ -166,6 +167,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 2:
+          bmpsalero.fetchRouteGM();
           print("➡ Normal & Static Screen");
           break;
 
@@ -326,7 +328,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
   final List<Widget> sections = [
     DashboardScreen_GM(),
     ReportScreen_BM(),
-    NormalAndStaticScreenGM(),
+    NormalAndStaticGM(),
     SalesExecutiveToggleGm(),
     SalesMenToggleGm(),
     DriverToggleGm(),

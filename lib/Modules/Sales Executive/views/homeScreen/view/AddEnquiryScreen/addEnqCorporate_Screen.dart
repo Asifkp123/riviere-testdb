@@ -41,7 +41,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       route,
       from,
       customerId,
-      taskId;
+      taskId,
+      logId;
     bool isFromTask;
   final GlobalKey<FormState> formKey;
   AddEnquiryCorporate_Screen(
@@ -59,6 +60,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       required this.from,
       required this.customerId,
       required this.taskId,
+      required this.logId,
       required this.isFromTask,
       });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
@@ -1721,6 +1723,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   'Save',
                                                   fromWhere,
                                                   customerId,
+                                                  logId,
                                                   isFromTask
                                               );
                                             } else {
@@ -1767,6 +1770,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     'Save',
                                                     fromWhere,
                                                   customerId,
+                                                  logId,
+
                                                   isFromTask,
                                                 );
                                               } else {
@@ -1866,6 +1871,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 'Save',
                                                 fromWhere,
                                               customerId,
+                                              logId,
+
                                               isFromTask,
                                             );
                                           }
@@ -1899,6 +1906,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   'Save',
                                                   fromWhere,
                                                 customerId,
+                                                logId,
+
                                                 isFromTask,
                                               );
                                             }

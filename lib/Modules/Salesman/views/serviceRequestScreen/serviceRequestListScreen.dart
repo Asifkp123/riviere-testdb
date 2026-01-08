@@ -146,7 +146,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
             SliverToBoxAdapter(
               child: Consumer<Servicerequestcontrollers>(
                 builder: (context48, controller, child) {
-                  return getContentForSelectedCategory(controller.selectedCategory,context);
+                  return getContentForSelectedCategory(controller.selectedCategory,addedById,addedbyName,addedbyPhone,context);
                 },
               ),
             ),
@@ -156,7 +156,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category,BuildContext context) {
+  Widget getContentForSelectedCategory(String category,userId,userName,userPhone,BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context, listen: false);
@@ -288,7 +288,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           return InkWell(
                             onTap: () async {
                               switch(myTicketModelSm.callType){
-                                case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                // case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                case "NEW CUSTOMER":
                                   SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
                                   MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
                                   provider.clearPickUpControllers();
@@ -310,6 +311,25 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       );
                                     }
                                   });
+                                  break;
+                                  case "NEW_CONNECTION":
+                                    SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+
+                                    provider.clearCalenderController();
+                                    provider.setHomeRouteForEnquiryRoute();
+                                    provider.clearAddEnquiryControllers();
+                                    provider.fetchCouponRegionWise(region);
+                                    provider.fetchSuppliers();
+
+                                    // provider.fetchPetBottlesAndAccessories(region);
+                                    provider.fetchPetBottlesAndAccessories(region);
+                                    provider.fetchLocation(provider.homeSelectedRoute,region);
+                                    // provider.updateIndex('Residence Customer');
+                                    // provider.setSelectedCategory('Residence Customer');
+                                    provider.fetchWaterPriceByRegion();
+                                    provider.fetchEditEnquiryData(myTicketModelSm.docId);
+                                    callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,logId: myTicketModelSm.docId,
+                                      regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive', taskId: taskId, isFromTask: true, customerId: '',), context);
                                   break;
                                   case "ENQUIRY":
                                   SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -338,7 +358,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true, customerId: customerDetailsModel.customerId,
+                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true, customerId: customerDetailsModel.customerId, logId: '',
                                             ),
                                             context,
                                           );

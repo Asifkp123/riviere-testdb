@@ -317,8 +317,42 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     loaderBool = false;
     notifyListeners();
   }
+  Future<void> getBranchAllNewCustomersGM(String from, String routeNo,String regionID) async {
+    customerPages.clear();
+    customerLastDocument = null;
+    customerCurrentPageIndex = 0;
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    isFetchingPage = true;
+    loaderBool = true;
+    notifyListeners();
+
+    try {
+      Query query = _baseCustomerQuery(regionID, from, routeNo);
+
+      final countSnap = await query.count().get();
+      customerDocCount = countSnap.count ?? 0;
+      final snap = await query
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(limit)
+          .get();
+
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+        await _processCustomers(snap.docs);
+      }
+    } catch (e) {
+      debugPrint("Initial fetch error: $e");
+    }
+
+    isFetchingPage = false;
+    loaderBool = false;
+    notifyListeners();
+  }
   Future<void> fetchCustomersReportsAtPage(
-      int pageIndex, String from, String routeNo) async {
+      int pageIndex, String from, String routeNo)
+  async {
 
     if (pageIndex < 0 ||
         pageIndex >= (customerDocCount / limit).ceil()) return;
@@ -343,6 +377,32 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
     notifyListeners();
   }
+  Future<void> fetchCustomersReportsAtPageGM(int pageIndex, String from, String routeNo,String regionId)
+  async {
+
+    if (pageIndex < 0 ||
+        pageIndex >= (customerDocCount / limit).ceil()) return;
+
+    customerCurrentPageIndex = pageIndex;
+
+    // ✅ Already fetched → just show
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+      notifyListeners();
+      return;
+    }
+
+    // 🚀 Fetch required pages sequentially
+    for (int i = customerPages.length; i <= pageIndex; i++) {
+      await _fetchNextPageGM(from, routeNo,regionId);
+    }
+
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+    }
+
+    notifyListeners();
+  }
   Future<void> _fetchNextPage(String from, String routeNo) async {
     if (isFetchingPage || customerLastDocument == null) return;
 
@@ -353,6 +413,34 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
+
+      Query query = _baseCustomerQuery(regionID, from, routeNo)
+          .orderBy('ADDED_DATE', descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(limit);
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+      }
+    } catch (e) {
+      debugPrint("🔥 Page fetch error: $e");
+    }
+
+    isFetchingPage = false;
+    loaderBool = false;
+    notifyListeners();
+  }
+  Future<void> _fetchNextPageGM(String from, String routeNo,String regionID) async {
+    if (isFetchingPage || customerLastDocument == null) return;
+
+    isFetchingPage = true;
+    loaderBool = true;
+    notifyListeners();
+
+    try {
 
       Query query = _baseCustomerQuery(regionID, from, routeNo)
           .orderBy('ADDED_DATE', descending: true)
@@ -797,6 +885,20 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+  clearFilterNewCustomersGM(String from){
+    filterSelectedCategory=null;
+    selectedAddedType.value=null;
+    selectedActivityRoutee=null;
+    selectedActivityRoute.value=null;
+    _selectedToDate=null;
+    _selectedFromDate=null;
+    if(from=='ROUTE'){
+      getBranchAllNewCustomersGM(from,routeNoSelected,regionIdpassed);
+    }else{
+      getBranchAllNewCustomers('','');
+    }
+    notifyListeners();
+  }
 
   String? selectedActivityRoutee;
   String? selectedCategory;
@@ -980,7 +1082,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       for (var doc in querySnapshot.docs) {
         String routeNo = doc.data()["ROUTE_NO"];
         String regionName = doc.data()["REGION_NAME"];
-        branchRoutesList.add(RouteDataModel(doc.id, routeNo, regionName));
+        branchRoutesList.add(RouteDataModel(doc.id, routeNo, regionName,regionID));
       }
       filterBranchRoutesList=branchRoutesList;
       regionLoader=false;
@@ -993,6 +1095,69 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
   }
 
+
+  DocumentSnapshot? _lastRouteDocGM;
+  bool hasMoreRoutesGM = true;
+  bool isLoadingMoreRoutesGM = false;
+  int routesLimitGM = 8;
+  List<RouteDataModel> allBranchRoutesList = [];
+  Future<void> fetchRouteGM({bool isLoadMore = false}) async {
+    try {
+      if (isLoadMore) {
+        isLoadingMoreRoutesGM = true;
+      } else {
+        regionLoader = true;
+        branchRoutesList.clear();
+        filterBranchRoutesList.clear();
+        allBranchRoutesList.clear();
+        _lastRouteDocGM = null;
+        hasMoreRoutesGM = true;
+      }
+      notifyListeners();
+
+      Query query = db.collection("ROUTES");
+
+      query = query.limit(routesLimitGM);
+
+      if (isLoadMore && _lastRouteDocGM != null) {
+        query = query.startAfterDocument(_lastRouteDocGM!);
+      }
+
+      final querySnapshot = await query.get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastRouteDocGM = querySnapshot.docs.last;
+
+        if (querySnapshot.docs.length < routesLimitGM) {
+          hasMoreRoutesGM = false;
+        }
+
+        for (var doc in querySnapshot.docs) {
+          String routeNo = doc["ROUTE_NO"]?.toString() ?? '';
+          String regionName = doc["REGION_NAME"]?.toString() ?? '';
+          String regionID = doc["REGION_ID"]?.toString() ?? '';
+          RouteDataModel route = RouteDataModel(doc.id, routeNo, regionName, regionID);
+          branchRoutesList.add(route);
+          allBranchRoutesList.add(route);
+        }
+
+        filterBranchRoutesList = branchRoutesList;
+        print('Total routes fetched: ${branchRoutesList.length}');
+      } else {
+        hasMoreRoutesGM = false;
+      }
+
+      regionLoader = false;
+      isLoadingMoreRoutesGM = false;
+      notifyListeners();
+    } catch (e) {
+      regionLoader = false;
+      isLoadingMoreRoutesGM = false;
+      notifyListeners();
+      print('Error fetching routes: $e');
+    }
+  }
+  String searchQueryGM = "";
   void searchBranchRoutes(String query) {
     if (query.isEmpty) {
       filterBranchRoutesList = List.from(branchRoutesList);
@@ -1005,10 +1170,48 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+  Future<void> searchBranchRoutesGM(String query) async {
+    searchQueryGM = query;
+    if (query.isEmpty) {
+      filterBranchRoutesList = List.from(branchRoutesList);
+      notifyListeners();
+      return;
+    }
+
+    try {
+      Query searchQuery = db.collection("ROUTES");
+
+      final querySnapshot = await searchQuery.get();
+
+      List<RouteDataModel> searchResults = [];
+
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc["ROUTE_NO"]?.toString() ?? '';
+        String regionName = doc["REGION_NAME"]?.toString() ?? '';
+        String regionID = doc["REGION_ID"]?.toString() ?? '';
+
+        if (routeNo.toLowerCase().contains(query.toLowerCase()) ||
+            doc.id.toLowerCase().contains(query.toLowerCase())) {
+          searchResults.add(RouteDataModel(doc.id, routeNo, regionName, regionID));
+        }
+      }
+
+      filterBranchRoutesList = searchResults;
+      print('Search results: ${filterBranchRoutesList.length}');
+      notifyListeners();
+    } catch (e) {
+      print('Error searching routes: $e');
+      notifyListeners();
+    }
+  }
 
   String routeNoSelected='';
   void setBranchRoute(String routeNo){
     routeNoSelected=routeNo;
+    notifyListeners();
+  }  String regionIdpassed='';
+  void setBranchRegion(String region){
+    regionIdpassed=region;
     notifyListeners();
   }
 
@@ -1028,6 +1231,101 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         print('⚠️ regionId not found in SharedPreferences');
         return;
       }
+
+      final db = FirebaseFirestore.instance;
+
+      // ✅ Define today's start and end time
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      // ✅ Query for NEW CUSTOMERS
+      final newCustomerFuture = db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      // ✅ Query for ENQUIRIES created today with status SAVED
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
+
+      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final couponBillsQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
+        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
+      ]);
+      final totalSalesAmount = billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
+
+      final results = await Future.wait([
+        newCustomerFuture,
+        enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
+      ]);
+
+      // ✅ Assign to your dashboard map
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error in getDashBoardCount: $e');
+    }
+  }
+  Future<void>  getDashBoardCountGMRoute(String routeNo,String regionID) async {
+    try {
+
 
       final db = FirebaseFirestore.instance;
 

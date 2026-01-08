@@ -1663,7 +1663,7 @@ fetchCustomerCategory(){
     return hasChanged;
   }
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,String custId,bool isFromTask,)
+      String userPhone,String docId,String addedType,String fromWhere,String custId,String logId,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
@@ -2010,7 +2010,22 @@ if(addedType=="Continue"){
 
     }
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
-
+    if(isFromTask ==true){
+      print("sdfghnwedf");
+      print(logId);
+      final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(logId).get();
+      if (queryCc.exists) {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(logId)
+            .set(
+          {
+            "CALLED_STATUS": "Requested",
+          },
+          SetOptions(merge: true),
+        );
+      }
+    }
     addEnquiryToPendingTasks(enquiryId,enquiryMap);
     EnquiryModel newEnquiry = EnquiryModel(
         enquiryId,
@@ -2070,6 +2085,9 @@ if(fromWhere == "NEW"){
         ),
       );
       if(fromWhere == "EDIT"){
+        finish(context);
+      }
+      if(isFromTask&&logId.isNotEmpty){
         finish(context);
       }
       finish(context);
@@ -17028,6 +17046,153 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     }
 
     pendingPhoneOrdersLoading = false;
+    notifyListeners();
+  }
+  ///fetch edit data
+  Future<void> fetchEditEnquiryData(String enquiryId) async {
+    try {
+      isEnquiryLoading = true;
+      notifyListeners();
+
+      final doc = await FirebaseFirestore.instance
+          .collection('CUSTOMER_CARE_LOGS')  // Usually enquiries are here until converted
+          .doc(enquiryId)
+          .get();
+
+      if (!doc.exists) {
+        debugPrint("Enquiry document not found: $enquiryId");
+        return;
+      }
+
+      final data = doc.data()!;
+      _assignEditDataToControllers(data);
+
+      // If already converted to customer, you might want to fetch from CUSTOMERS too
+      // Optional secondary fetch if needed
+
+    } catch (e) {
+      debugPrint('Edit fetch failed: $e');
+    } finally {
+      isEnquiryLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+
+  void _assignEditDataToControllers(Map<String, dynamic> data) {
+    // === Company / Customer Name ===
+    enquiryCustomerNameCt.text = data['COMPANY_NAME'] ?? data['CUSTOMER_NAME'] ?? '';
+
+    // === Credit & Existing Customer Flags ===
+    isCreditCustomer = (data['CREDIT_CUSTOMER'] == 'YES' || data['CREDIT_CUSTOMER'] == true);
+    isExistingCustomer = (data['EXISTING_CUSTOMER'] == 'YES' || data['EXISTING_CUSTOMER'] == true);
+
+    // === Primary & Alternate Phone Numbers ===
+    final List<String> phoneNumbers = List<String>.from(data['CUSTOMER_PHONE_NUMBERS'] ?? []);
+    customerPhoneControllers.clear();
+    if (phoneNumbers.isNotEmpty) {
+      customerPhoneControllers.add(TextEditingController(text: phoneNumbers[0]));
+      for (int i = 1; i < phoneNumbers.length; i++) {
+        customerPhoneControllers.add(TextEditingController(text: phoneNumbers[i]));
+      }
+    } else {
+      customerPhoneControllers.add(TextEditingController()); // At least one
+    }
+
+    // === WhatsApp Number ===
+    final String whatsapp = data['CUSTOMER_WHATSAP'] ?? '';
+    enquiryCustomerWhatsappCt.text = whatsapp;
+    // Determine if "Same as Primary" should be checked
+    isSameAsMobile = (whatsapp.isNotEmpty && phoneNumbers.isNotEmpty && whatsapp == phoneNumbers[0]);
+
+    // === Email ===
+    enquiryCustomerEmailCt.text = data['EMAIL_ID'] ?? data['EMAIL'] ?? '';
+
+    // === Authority (Contact Person) ===
+    enquiryCustomerAuthorityNameCt.text = data['AUTHORITY_NAME'] ?? '';
+    enquiryCustomerDesignationCt.text = data['DESIGNATION'] ?? '';
+    enquiryCustomerStaffPhoneCt.text = data['AUTHORITY_NUMBER'] ?? data['STAFF_PHONE'] ?? '';
+
+    // === TR Number ===
+    enquiryTrnNumberController.text = data['TRN_NUMBER'] ?? data['TR_NUMBER'] ?? '';
+
+    // === Location & Building ===
+    enquiryCustomerLocationCt.text = data['LOCATION'] ?? '';
+    selectedRoute = data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '';
+
+    enquiryCustomerBuildingNameCt.text = data['BUILDING_NAME'] ?? '';
+    enquiryCustomerBuildingNumberCt.text = (data['BUILDING_NUMBER']?.toString() ?? '');
+    enquiryCustomerFloorCt.text = data['FLOOR'] ?? '';
+    enquiryCustomerRoomNumberCt.text = data['ROOM_NUMBER'] ?? '';
+
+    // === Delivery Day ===
+    enquiryCustomerDeliveryDayCt.text = data['DELIVERY_DAY'] ?? '';
+
+
+    // === Building Location (Map) ===
+    enquiryCustomerBuildingLocationCt.text = data['BUILDING_LOCATION'] ?? data['ADDRESS'] ?? '';
+    enquiryCustomerStreetCt.text = data['STREET_NAME'] ?? '';
+    enquiryCustomerMainRoadCt.text = data['MAIN_ROAD'] ?? '';
+    enquiryCustomerLandmarkCt.text = data['LAND_MARK'] ?? data['LANDMARK'] ?? '';
+    selectedCustomerCategory=data["CUSTOMER_CATEGORY"]??'';
+    selectedCustomerCategory=data["CUSTOMER_CATEGORY"]??'';
+    // === Credit Customer Fields ===
+    if (isCreditCustomer) {
+      enquiryCustomerCreditLimitCt.text = (data['CREDIT_LIMIT']?.toString() ?? '');
+      paymentMode = data['PAYMENT_MODE'] ?? 'Cash'; // default fallback
+      paymentTerm = data['PAYMENT_TERM'] ?? 'Immediate'; // default fallback
+    }
+
+     // VAT Type (Including/Excluding) ===
+    // customerVatType = (data['VAT_TYPE'] == 'EXCLUDING') ? 'EXCLUDING' : 'INCLUDING';
+
+    // === Required Bottles & Price (for New Enquiry) ===
+    enquiryCustomerRequiredBottleCt.text = (data['REQUIRED_BOTTLES']?.toString() ?? '');
+    enquiryCustomerFOCBottleCt.text = (data['FOC_BOTTLES']?.toString() ?? '0');
+
+    // === Follow Up Date ===
+    final followUpTimestamp = data['FOLLOW_UP_DATE'];
+    if (followUpTimestamp != null) {
+      final date = (followUpTimestamp is Timestamp)
+          ? followUpTimestamp.toDate()
+          : DateTime.parse(followUpTimestamp.toString());
+      enquiryCustomerFollowUpDateCt.text = DateFormat('dd-MM-yyyy').format(date);
+    }
+
+    // === Do Not Disturb ===
+    enquiryDndStatus = data['DND_STATUS'] == true || data['DND_STATUS'] == 'YES';
+
+    // === Remarks ===
+    enquiryCustomerRemarkCt.text = data['REMARKS'] ?? '';
+
+    // === Current Supplier Info ===
+    enquiryCustomerCurrentSupplierCt.text = data['CURRENT_SUPPLIER'] ?? '';
+    enquiryCustomerCurrentPrizeCt.text = (data['CURRENT_PRICE']?.toString() ?? '');
+    enquiryCustomerCurrentWeeklyConsumptionCt.text = (data['WEEKLY_CONSUMPTION']?.toString() ?? '');
+
+    // === Existing Customer Specific Fields (if applicable) ===
+    if (isExistingCustomer) {
+      existingDepositCt.text = (data['DEPOSIT']?.toString() ?? '');
+      existingFacilityCt.text = (data['FACILITY']?.toString() ?? '');
+
+      // // Accessories list (if stored as list of maps)
+      // final List<dynamic>? accessories = data['ACCESSORIES'];
+      // if (accessories != null) {
+      //   existingAccessoriesList.clear();
+      //   for (var acc in accessories) {
+      //     existingAccessoriesList.add(ExistingAccessory(
+      //       productName: acc['NAME'] ?? '',
+      //       productSaleQuantity: TextEditingController(text: acc['SALE']?.toString() ?? ''),
+      //       productFacilityQuantity: TextEditingController(text: acc['FACILITY']?.toString() ?? ''),
+      //     ));
+      //   }
+      // }
+    }
+
+    // Trigger price validation check if needed
+    fetchBottlePriceCalculation(enquiryCustomerRequiredBottleCt.text);
+
     notifyListeners();
   }
 
