@@ -45,7 +45,10 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
   void initState() {
     super.initState();
     print("📱 initState - isEdit=${widget.isEdit}");
-    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CustomerCareWebMainProvider>()
+          .ensureFilledFiveGallonSelected(region: widget.region);
+    });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
       Future.delayed(const Duration(milliseconds: 100), () {

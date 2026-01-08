@@ -404,6 +404,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .get();
 
 
+      QuerySnapshot snapshot6 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other",
+        "LostAdjustment",
+      ])
+          .where("ADDED_BY", isEqualTo: "CUSTOMER")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -413,6 +432,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot3.docs,
         ...snapshot4.docs,
         ...snapshot5.docs,
+        ...snapshot6.docs,
       ];
 
       for (var doc in allDocs) {
@@ -534,9 +554,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', isEqualTo: 'Replacement')
-          .where("ADDED_BY", whereIn: ["Salesman", "Driver"])
+          .where("ADDED_BY", whereIn: ["Salesman", "Driver","CUSTOMER"])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("APPROVED_STATUS", isEqualTo: "APPROVED")
+          // .where("APPROVED_STATUS", isEqualTo: "APPROVED")
+          .where("CALL_TYPE_STATUS", isEqualTo: "APPROVED")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
@@ -642,13 +663,32 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      QuerySnapshot snapshot4 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other"
+      ])
+          .where("ADDED_BY", isEqualTo: "CUSTOMER")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
         ...snapshot2.docs,
-        ...snapshot3.docs
+        ...snapshot3.docs,
+        ...snapshot4.docs,
       ];
 
       for (var doc in allDocs) {
@@ -1846,7 +1886,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       .orderBy("CREATED_AT", descending: true)
           .get();
 
-      final results = await Future.wait([q1, q2, q3, q4]);
+      final q5 = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other",
+        "LostAdjustment",
+      ])
+          .where("ADDED_BY", isEqualTo: "CUSTOMER")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
+      final results = await Future.wait([q1, q2, q3, q4, q5]);
 
       // final mergedTaskCount =
       //     results[0].docs.length +
@@ -1859,6 +1918,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...results[1].docs,
         ...results[2].docs,
         ...results[3].docs,
+        ...results[4].docs,
       ];
 
       Map<String, dynamic> uniqueMap = {};

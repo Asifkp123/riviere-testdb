@@ -809,8 +809,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 builder: (context2,sPro,child) {
                                   return InkWell(
                                     onTap: () async{
-                                      print("cdmejfbrhgv $addedById");
-                                      print("ddddddddddddddd ${sPro.taskCount}");
                                       value. setRouteForAssignedToMeCategory("Pending");
                                       sPro.fetchCustomerTask(addedById);
 

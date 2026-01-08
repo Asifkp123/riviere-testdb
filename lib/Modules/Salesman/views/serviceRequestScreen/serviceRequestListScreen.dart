@@ -90,12 +90,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               controller.setCategory(selectedCategory);
         
                               if (selectedCategory == "Pending") {
+                                print("edrftttttttttttttttttttttttttttttttt");
+                                print(addedRoute);
+
                                 await serviceController.fetchPendingServiceRequests(
                                   addedRoute,
                                   regionId,
                                 );
         
                                 if (fromWhere == "SE") {
+                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
+
                                   await salesExecutiveProvider.fetchDeliveriesCount(
                                     regionId,
                                     'PENDING',
@@ -103,6 +108,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 }
                               }
                               else if (selectedCategory == "Completed") {
+                                print("sdfffffffffffffffffffffffff");
+
                                 await serviceController.fetchApprovedServiceRequests(
                                   addedRoute,
                                   regionId,

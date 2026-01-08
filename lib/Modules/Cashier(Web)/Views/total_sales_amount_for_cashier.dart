@@ -234,7 +234,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                 color: blue3F9D,
               );
             },
-          ): widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"
+          ): widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"||widget.fromWhere == "GM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
@@ -301,7 +301,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     return Column(
       children: [
         _buildTableHeader(),
-        widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"?
+        widget.fromWhere == "FINANCE"||widget.fromWhere == "BM"||widget.fromWhere == "GM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {

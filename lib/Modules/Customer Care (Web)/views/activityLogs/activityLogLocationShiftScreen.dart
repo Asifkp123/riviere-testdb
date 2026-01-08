@@ -778,12 +778,12 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                       width: width / 18,
                                                       height: height / 26,
                                                       decoration: BoxDecoration(
-                                                        color: activity.shiftedStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
+                                                        color: activity.otherCallStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
                                                         borderRadius: BorderRadius.circular(12),
                                                       ),
                                                       child: Center(
                                                         child: Text_Widget(
-                                                          text: activity.shiftedStatus,
+                                                          text: activity.otherCallStatus,
                                                           fontSize: width / 135,
                                                           color: Colors.black,
                                                           fontweight: FontWeight.w500,
