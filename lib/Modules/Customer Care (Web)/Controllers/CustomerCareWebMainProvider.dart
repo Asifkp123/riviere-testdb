@@ -1264,7 +1264,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleRegion(String regionName, String regionIdddd) {
     _regionName = regionName;
-    _regionId = regionId;
+    _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
 
     // ✅ Do not clear route data unless user actually changes region
@@ -2105,6 +2105,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print('Product $productName not found in $category');
   //   }
   // }
+  void ensureFilledFiveGallonSelected({
+    required String region,
+  }) {
+    final alreadyExists = selectedProductsForCC.any(
+          (e) => e.productName == "Filled Five Gallon Bottle",
+    );
+
+    if (alreadyExists) return;
+
+    final product = fiveGallonListNew.firstWhere(
+          (p) => p.productName == "Filled Five Gallon Bottle",
+    );
+
+    final priceData = product.productPrices[region] ??
+        ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
+
+    selectedProductsForCC.add(
+      SelectedProduct(
+        productID: product.productId,
+        productName: product.productName,
+        productCategory: "five gallon bottle",
+        price: "${priceData.price.toStringAsFixed(2)} AED",
+        quantity: 1,
+      ),
+    );
+
+    notifyListeners();
+  }
 
   void addProductForCC(String productId, String productName, String category,
       String region, AdminProvider adminProvider) {
@@ -3603,7 +3631,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
-
+      map['ASSIGNED_EXECUTIVE_STAFF_ID'] =selectedAgents.isNotEmpty
+    ? selectedAgents.map((a) => a.agentID).toList()
+        : selectedExecutive.map((a) => a.agentID).toList();
       // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
@@ -12724,6 +12754,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
