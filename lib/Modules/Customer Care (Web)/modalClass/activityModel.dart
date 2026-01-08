@@ -679,11 +679,23 @@ class ActivityModel {
         print("Error handling image data: $e");
       }
     }
-    // Handle PHONE_ORDER_DELIVERY_DATE
+// Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
-    if (map["PHONE_ORDER_DELIVERY_DATE"] != null && map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
-      phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
+    if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+      if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+        phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
+            .format((map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
+      } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_DELIVERY_DATE"]);
+          phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"];
+        }
+      }
     }
+
 
     Map<String, dynamic>? productReturnData;
     if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {

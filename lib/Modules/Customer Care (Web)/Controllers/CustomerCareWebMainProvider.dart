@@ -777,8 +777,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           phoneOrderData, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
-      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
-          phoneOrderData, SetOptions(merge: true));
+      // Note: CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS handled conditionally in handleCareCollections()
       print(phoneOrderData);
       print("phoneOrderData");
 
@@ -799,21 +798,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
-            // await careLogsDoc.set(pendingData, SetOptions(merge: true));
-            // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
             await carePendingDoc.delete();
           } else {
-            // final logsDoc = await careLogsDoc.get();
-            // final logsData = logsDoc.data() ?? {};
-            // await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-            // await careLogsDoc.delete();
+            // Same role (Customer Care) - update PENDING_TASKS
+            print("Updating CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
+            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
           }
         } else {
+          // New entry - add to appropriate collection based on role
           if (designationID == selectedJobRoll.jobRollID) {
             print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
             await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
           } else {
+            print("Adding to CUSTOMER_CARE_LOGS: $phoneOrderId");
             await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
           }
         }
@@ -9901,7 +9899,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Customer Message": "customerMessage",
         }
       },
-      "cunsumption history": {
+      " cunsumption history": {
         "headers": [
           "Sl. No",
           "Region",
