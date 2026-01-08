@@ -45,7 +45,7 @@ class CouponSaleForCashier extends StatelessWidget {
                                     back(context);
                                   }else if(fromWhere=="FINANCE"){
                                     dashPro.backSale();
-                                  }else if(fromWhere=="BM"){
+                                  }else if(fromWhere=="BM"||fromWhere=="GM"){
                                     back(context);
                                   }else if(fromWhere=="sale"){
                                     back(context);
@@ -457,7 +457,7 @@ class CouponSaleForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM"||fromWhere=="GM" ?
           SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
@@ -588,7 +588,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 ],
               );
             },
-          ):fromWhere == "FINANCE"||fromWhere == "BM"
+          ):fromWhere == "FINANCE"||fromWhere == "BM"||fromWhere=="GM"
               ? Consumer<CashierProvider>(
             builder: (context21, cashierPro, child) {
               print("count......."+cashierPro.totalSalesCouponCount.toString());

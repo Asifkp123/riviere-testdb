@@ -42,6 +42,8 @@ class CorporateCustomersForCashier extends StatelessWidget {
                                   dashPro.backSale();
                                 }else if(fromWhere=="BM"){
                                   back(context);
+                                }else if(fromWhere=="GM"){
+                                  back(context);
                                 }
                                 else{
                                   hcDPro.showBackHeadCashierInfo();
@@ -138,7 +140,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ||fromWhere=="GM"?
           const SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
@@ -267,7 +269,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
                 ],
               );
             },
-          ): fromWhere=="FINANCE"||fromWhere=="BM"
+          ): fromWhere=="FINANCE"||fromWhere=="BM"||fromWhere=="GM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -375,7 +377,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
         Expanded(
           child:  Consumer(
             builder: (context, provider, _) {
-              final dataList = (fromWhere == "FINANCE" || fromWhere == "BM")
+              final dataList = (fromWhere == "FINANCE" || fromWhere == "BM"||fromWhere=="GM")
                   ? context.watch<FinanaceManagerMainProvider>().customersByPaymentTypeList
                   : context.watch<CashierProvider>().customersByPaymentTypeList;
 
