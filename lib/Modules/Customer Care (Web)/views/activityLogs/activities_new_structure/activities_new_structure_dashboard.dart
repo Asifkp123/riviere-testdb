@@ -1787,6 +1787,7 @@ Widget _buildStatusDisplay(ActivityModel task) {
   Image? image;
   String status = "";
   print("Activity Type11111: ${getActivityType(task.callType)}");
+  print("Activity Type11111: ${task.callType}");
   print("Activity Type: ${task.phoneOrderDeliveryStatus}");
   switch (getActivityType(task.callType)) {
 
@@ -1818,7 +1819,7 @@ Widget _buildStatusDisplay(ActivityModel task) {
       status = task.customerStatus;
       break;
     case 'Other':
-      status = task.customerStatus;
+      status = task.otherCallStatus;
       break;
     case 'On Vacation':
       status = task.vacationStatus;

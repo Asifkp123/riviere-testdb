@@ -4901,12 +4901,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       landmarkQuery: landmarkQuery,
       serviceDayQuery: serviceDayQuery,
       locationNameQuery: locationNameQuery,
-      customerCategoryQuery: customerCategoryQuery,
+      customerCategoryQuery: customerCategoryQuery?.toLowerCase(),
       customerIdQuery: customerIdQuery,
       mainRoadQuery: mainRoadQuery,
       buildingNoQuery: buildingNoQuery,
     );
-
     // Filter out empty fields
     final nonEmptyFields = fieldQueries.entries
         .where((entry) => entry.value != null && entry.value!.isNotEmpty)
@@ -12917,6 +12916,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_DATE': DateTime.now(),
 
         // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
         if (!isEditing)
@@ -12929,6 +12930,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
