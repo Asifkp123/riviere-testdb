@@ -41,7 +41,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       route,
       from,
       taskId,
-      customerId;
+      customerId,
+      logId;
    bool isFromTask;
   AddEnquiryResidence_Screen(
       {super.key,
@@ -58,6 +59,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       required this.from,
       required this.taskId,
       required this.customerId,
+      required this.logId,
       required this.isFromTask,
       });
   bool isSameAsMobile = false;
@@ -1523,6 +1525,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   'Save',
                                                   fromWhere,
                                                   customerId,
+                                                  logId,
+
                                                   isFromTask,
                                                 );
                                               }
@@ -1559,6 +1563,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                     'Save',
                                                     fromWhere,
                                                     customerId,
+                                                    logId,
+
                                                     isFromTask,
                                                   );
                                                 }
