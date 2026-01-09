@@ -19415,6 +19415,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("FIVE_GALLON_BOTTLE map found: $fiveGallonBottleMap");
       }
 
+      // Extract FOC_BOTTLES
+      int focBottles = 0;
+      if (map["FOC_BOTTLES"] != null) {
+        focBottles = (map["FOC_BOTTLES"] is int) 
+            ? map["FOC_BOTTLES"] as int
+            : (int.tryParse(map["FOC_BOTTLES"].toString()) ?? 0);
+      }
+
       return ConsumptionModel(
         dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
         paymentType: paymentType,
@@ -19429,6 +19437,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
+        focBottles: focBottles, // Extract FOC_BOTTLES
         billId: (map["BILL_ID"]?.toString()) ?? "",
       );
     }).toList();
@@ -19674,6 +19683,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract FOC_BOTTLES
+          int focBottles = 0;
+          if (map["FOC_BOTTLES"] != null) {
+            focBottles = (map["FOC_BOTTLES"] is int) 
+                ? map["FOC_BOTTLES"] as int
+                : (int.tryParse(map["FOC_BOTTLES"].toString()) ?? 0);
+          }
+
           consumptionList.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19687,6 +19704,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
@@ -19783,6 +19801,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract FOC_BOTTLES
+          int focBottles = 0;
+          if (map["FOC_BOTTLES"] != null) {
+            focBottles = (map["FOC_BOTTLES"] is int) 
+                ? map["FOC_BOTTLES"] as int
+                : (int.tryParse(map["FOC_BOTTLES"].toString()) ?? 0);
+          }
+
           consumption3List.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19796,6 +19822,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
+            focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
           ));
         }
