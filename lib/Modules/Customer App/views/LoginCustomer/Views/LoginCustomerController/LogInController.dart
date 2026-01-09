@@ -1020,7 +1020,7 @@ LoginProvider(){
               await custPro.getCurrentLocationDetails();
               custPro.fetchBanners();
               custPro.fetchCoupons();
-              custPro.fetchPetBottlesAndAccessories(region);
+              custPro.fetchPetBottlesAndAccessories();
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);

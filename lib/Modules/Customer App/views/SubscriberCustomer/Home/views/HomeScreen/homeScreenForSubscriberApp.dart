@@ -1632,7 +1632,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         return;
                                       }
                                       custPro.fetchCartProducts();
-                                      custPro.fetchFiveGallon(region!);
+                                      custPro.fetchFiveGallon();
                                       callNext(FiveGallonBottlePageGuestApp(), context);
                                       // callNext(FiveGallonBottlePageSubApp(), context);
                                     },
@@ -1660,7 +1660,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                       return;
                                     }
                                     custPro.fetchCartProducts();
-                                    custPro.fetchAccessories(region!);
+                                    custPro.fetchAccessories();
                                     callNext(AccessoriesPage(), context);
                                   },
                                 );
@@ -1682,7 +1682,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                       return;
                                     }
                                     custPro.fetchCartProducts();
-                                    custPro.fetchPetBottles(region!);
+                                    custPro.fetchPetBottles();
                                     callNext(SmallBottleScreen(), context);
                                     // callNext(SmallBottleScreenSubscribedCA(), context);
                                   },
@@ -1992,25 +1992,25 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     ),
                     CustomerSupportContainerSubApp(),
 
-                    // //last List....
-                    // SizedBox(
-                    //   height: height / 23.87,
-                    // ),
-                    // Consumer<CustomerProvider>(
-                    //     builder: (context1,custPro,_) {
-                    //       return custPro.productPetBottlesAndAccessoriesLoader?const Center(child: SizedBox(
-                    //           width: 35,
-                    //           height: 35,
-                    //           child: CircularProgressIndicator())):
-                    //       custPro.productPetBottlesAndAccessoriesList.isEmpty?const Center(child: Padding(
-                    //         padding: EdgeInsets.only(top: 10.0),
-                    //         child: Text("No Coupons Available"),
-                    //       )):
-                    //       LastList();
-                    //     }
-                    // ),
+                    //last List....
+                    SizedBox(
+                      height: height / 23.87,
+                    ),
+                    Consumer<CustomerProvider>(
+                        builder: (context1,custPro,_) {
+                          return custPro.productPetBottlesAndAccessoriesLoader?const Center(child: SizedBox(
+                              width: 35,
+                              height: 35,
+                              child: CircularProgressIndicator())):
+                          custPro.productPetBottlesAndAccessoriesList.isEmpty?const Center(child: Padding(
+                            padding: EdgeInsets.only(top: 10.0),
+                            child: Text("No Products Available"),
+                          )):
+                          LastList();
+                        }
+                    ),
 
-                    //Phone Order Devaider
+                    // Phone Order Devaider
                     if(customerId.isNotEmpty && registerType == 'FALSE')SizedBox(
                       height: height / 23.87,
                     ),

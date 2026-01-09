@@ -245,7 +245,7 @@ class CouponPageGuestApp extends StatelessWidget {
                         );
                       }
                     ),
-                    // CouponListWidget(context),
+                    CouponListWidget(context),
                   ],
                 ),
               ),

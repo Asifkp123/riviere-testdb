@@ -140,7 +140,7 @@ class LocationScreenCa extends StatelessWidget {
                              await custPro.getCurrentLocationDetails();
                              custPro.fetchBanners();
                              custPro.fetchCoupons();
-                             custPro.fetchPetBottlesAndAccessories("Al Barsha");
+                             custPro.fetchPetBottlesAndAccessories();
                               callNext(BottomNavigationBarForSubscriberCustomer(customerId: '', registerType: '', customerName: '', buildingLocation: '',), context);
                             },
                             child: Row(

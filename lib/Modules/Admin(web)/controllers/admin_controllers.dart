@@ -10553,6 +10553,7 @@ print("waterPrice124");
       "SUB_ISSUE": selectedComplaintsStr != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
+      "CALL_TYPE_STATUS": "PENDING",
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
