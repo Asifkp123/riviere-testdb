@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class CustomerComplaintModelForCA {
   final String complaintId;
   final String complaintType;
-  final String status;
+  final String callTypeStatus;
   final String customerName;
   final String complaintDetails;
   final DateTime addedDate;
@@ -12,7 +12,7 @@ class CustomerComplaintModelForCA {
   CustomerComplaintModelForCA({
     required this.complaintId,
     required this.complaintType,
-    required this.status,
+    required this.callTypeStatus,
     required this.customerName,
     required this.complaintDetails,
     required this.addedDate,
@@ -23,7 +23,7 @@ class CustomerComplaintModelForCA {
     return CustomerComplaintModelForCA(
       complaintId: map['COMPLAINT_ID'] ?? '',
       complaintType: map['COMPLAINT_TYPES'] ?? '',
-      status: map['STATUS'] ?? '',
+      callTypeStatus: map['CALL_TYPE_STATUS'] ?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
       complaintDetails: map['COMPLAINT_DETAILS'] ?? '',
       addedDate: _parseDate(map['ADDED_DATE']),
