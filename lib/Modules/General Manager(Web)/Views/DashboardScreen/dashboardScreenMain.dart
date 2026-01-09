@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_routes.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/finance_settlement_report.dart';
@@ -93,9 +95,11 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../Branch Manager (web)/Branch Controller/branchProvider.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import '../../../Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../../Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -152,6 +156,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
       final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
       BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+      BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
       int index = sidebarProvider.selectedIndex;
 
@@ -172,14 +177,31 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 3:
+          bmpsalero.searchQueryNew = '';
+          bmpsalero.searchController.clear();
+          branchController.updateSelectedSalesIndex(0);
+          bmpsalero.getSalesExcecutiveCountGM();
+          bmpsalero.getRegionWiseExcecutivesGM('ACTIVE');
           print("➡ Sales Executive Toggle");
           break;
 
         case 4:
+          bmpsalero.salesManSearchQuery = '';
+          bmpsalero.salesManSearchController.clear();
+          bmpsalero.getSalesManCountGM();
+          branchController.updateSelectedSalesmenBmIndex(0);
+          bmpsalero.fetchBranchWiseSalesManGM('ACTIVE');
           print("➡ Salesmen Toggle");
           break;
 
         case 5:
+          branchProvider.driverSearchQuery = '';
+          branchProvider.driverSearchController.clear();
+          bmpsalero.fetchRoutesByRegionGM();
+          branchProvider.getDriverCountGM();
+          // bmpsalero.getBranchAllNewCustomers('','');
+          branchController.updateSelectedDriverBmIndex(0);
+          branchProvider.getDriversForGM(statusType: "ACTIVE");
           print("➡ Driver Toggle");
           break;
 
@@ -329,9 +351,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     DashboardScreen_GM(),
     ReportScreen_BM(),
     NormalAndStaticGM(),
-    SalesExecutiveToggleGm(),
-    SalesMenToggleGm(),
-    DriverToggleGm(),
+    SalesExecutiveToggleGM(),
+    SalesMenToggleGM(),
+    DriverToggleGM(),
     CustomersToggle_GM(),
     NewCustomerScreen_Gm(),
     DashboardScreen_CRMGM(),

@@ -356,7 +356,7 @@ class _LoopScreenState extends State<LoopScreen> {
     final snap = await db
         // .collection("SERVICE_AGREEMENTS")
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .where("ROUTE_NUMBER", isEqualTo: "303")
         .get();
 
     WriteBatch batch = db.batch();
@@ -381,6 +381,105 @@ class _LoopScreenState extends State<LoopScreen> {
     }
 
     print("✅ Deleted $totalDeleted customers safely.");
+  }
+  Future<void> deleteCustomersWhereKottappadiSerive() async {
+    print("clicked");
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("SERVICE_AGREEMENTS")
+        // .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "303")
+        .get();
+
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      batch.delete(doc.reference);
+      operationCount++;
+      totalDeleted++;
+
+      if (operationCount == 400) { // 👈 keep margin (NOT 500)
+        await batch.commit();       // ✅ commit one by one
+        batch = db.batch();
+        operationCount = 0;
+        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
+      }
+    }
+
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print("✅ Deleted $totalDeleted customers service safely.");
+  }
+  Future<void> deleteCustomersWhereKottappadiSerive101() async {
+    print("clicked");
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("SERVICE_AGREEMENTS")
+        // .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .get();
+
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      batch.delete(doc.reference);
+      operationCount++;
+      totalDeleted++;
+
+      if (operationCount == 400) { // 👈 keep margin (NOT 500)
+        await batch.commit();       // ✅ commit one by one
+        batch = db.batch();
+        operationCount = 0;
+        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
+      }
+    }
+
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print("✅ Deleted $totalDeleted customers service safely.");
+  }
+  Future<void> deleteCustomersWhereKottappadiSerive101Ser() async {
+    print("clicked");
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        // .collection("SERVICE_AGREEMENTS")
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .get();
+
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      batch.delete(doc.reference);
+      operationCount++;
+      totalDeleted++;
+
+      if (operationCount == 400) { // 👈 keep margin (NOT 500)
+        await batch.commit();       // ✅ commit one by one
+        batch = db.batch();
+        operationCount = 0;
+        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
+      }
+    }
+
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print("✅ Deleted $totalDeleted customers service safely.");
   }
   Future<void> updateNameSearchForRoute81() async {
     final db = FirebaseFirestore.instance;
@@ -1266,7 +1365,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("1749710106477");
+                      // clearStockById("1749710106477");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1277,6 +1376,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteCustomersWhereKottappadi();
+                      // deleteCustomersWhereKottappadiSerive();
+                      deleteCustomersWhereKottappadiSerive101Ser();
+                      deleteCustomersWhereKottappadiSerive101();
                       // deleteFiveGallonProducts();
                       // copyFiveGallonToStocks();
                       // addDocIdToAllProducts(context);

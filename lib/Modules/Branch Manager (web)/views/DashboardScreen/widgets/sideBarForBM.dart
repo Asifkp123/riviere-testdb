@@ -514,7 +514,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                            text: '${value.bmDetails.name}',
+                            text: '${value.bmDetails?.name}',
                             fontSize: font14,
                             color: blue3F9D,
                             fontweight: wt600,

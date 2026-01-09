@@ -29,7 +29,8 @@ import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
 class DriverViewActive extends StatelessWidget {
-  DriverViewActive({super.key});
+  String? from;
+  DriverViewActive({super.key,this.from});
 
   int selectedIndex = 1;
 
@@ -67,6 +68,8 @@ class DriverViewActive extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
+                            from=="GM"?
+                                back(context):
                             provider.backToPreviousScreen();
                           },
                           child: Padding(
@@ -87,6 +90,8 @@ class DriverViewActive extends StatelessWidget {
                                     ),
                                   ),
                                   onPressed: () {
+                                    from=="GM"?
+                                    back(context):
                                     provider.backToPreviousScreen();
                                   },
                                 )),

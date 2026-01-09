@@ -106,6 +106,7 @@ class DriverToggle extends StatelessWidget {
                                       ),
                                     ),
                                     child: TextField(
+
                                       decoration: InputDecoration(
                                         prefixIcon: const Icon(Icons.search,
                                             color: grey9B9B, size: 20),
@@ -172,6 +173,7 @@ class DriverToggle extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+        // branchProvider.driverSearchController.clear();
         branchController.updateSelectedDriverBmIndex(index);
         switch(index){
           case 0:
@@ -179,6 +181,223 @@ class DriverToggle extends StatelessWidget {
             break;
           case 1:
             branchProvider.getDriversForBm(regionId, statusType: "On Vacation");
+            break;
+
+          default:
+            break;
+        }
+      },
+      child: Container(
+        height: 37,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              text,
+              style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.black,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14),
+            ),
+            if (count != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? Colors.white.withOpacity(0.2)
+                      : Colors.grey[300],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  count.toString(),
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+class DriverToggleGM extends StatelessWidget {
+  DriverToggleGM({super.key,});
+
+  int selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+              child: Container(
+                width: width,
+                height: height,
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                height: 55,
+                                decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: CupertinoColors.inactiveGray
+                                            .withOpacity(0.34))),
+                                child: Consumer<BranchManagerProvider>(
+                                  builder: (context23,bmPro,child) {
+                                    return Center(
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              0,
+                                              'Active',count: bmPro.activeDriversCount,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              1,
+                                              'Vacation',
+                                              count: bmPro.vacationDriversCount,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Consumer<BranchManagerProvider>(
+                                  builder: (context23,bmPro,child) {
+                                  return Container(
+                                    height: height / 15,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: const Color(0xFF9B9B9B).withOpacity(0.20),
+                                      ),
+                                    ),
+                                    child: TextField(
+                                      controller: bmPro.driverSearchController,
+                                      decoration: InputDecoration(
+                                        prefixIcon: const Icon(Icons.search,
+                                            color: grey9B9B, size: 20),
+                                        hintText: "Search Name, EMP ID",
+                                        hintStyle: const TextStyle(
+                                            color: grey9B9B, fontSize: 14),
+                                        contentPadding: const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 16),
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(30),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                      ),
+                                      onChanged: (value){
+                                        bmPro.searchDriverGM(value,context);
+                                      },
+                                    ),
+                                  );
+                                }
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Text(
+                          "Driver",
+                          style: GoogleFonts.poppins(
+                            fontSize: font14,
+                            fontWeight: wt500,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Consumer<BranchProvider>(
+                          builder: (context, gmValue, _) {
+                            final selectedIndex = gmValue.selectedDriverBmIndex;
+                            if (selectedIndex == 0) {
+                              return DriverBuildActiveGridGM(context);
+                            } else if (selectedIndex == 1) {
+                              return DriverVacationGrid(context);
+                            } else if (selectedIndex == 2) {
+                              return DriverBuildLeaveGrid(context);
+                            }
+                            return const SizedBox();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildToggleButton(BuildContext context, int index, String text,{int? count}) {
+    final branchController = Provider.of<BranchProvider>(context);
+    final isSelected = branchController.selectedDriverBmIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+        branchProvider.driverSearchController.clear();
+        branchController.updateSelectedDriverBmIndex(index);
+        switch(index){
+          case 0:
+            branchProvider.getDriversForGM(statusType: "ACTIVE");
+            break;
+          case 1:
+            branchProvider.getDriversForGM( statusType: "On Vacation");
             break;
 
           default:

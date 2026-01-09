@@ -298,7 +298,8 @@ class AuthProviderForBM with ChangeNotifier {
 
   }
 
- late BranchManagerDetails bmDetails;
+ // late BranchManagerDetails bmDetails;
+  BranchManagerDetails? bmDetails;
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
     BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
     BranchManagerSalesProvider bmSale = Provider.of<BranchManagerSalesProvider>(context, listen: false);

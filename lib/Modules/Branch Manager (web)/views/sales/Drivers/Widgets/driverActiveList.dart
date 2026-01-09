@@ -2,10 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
 
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../Branch Controller/branchProvider.dart';
 import '../../../../Providers/branch_manager_provider.dart';
 
 Widget DriverBuildActiveGrid(BuildContext context) {
@@ -226,3 +229,263 @@ Widget DriverBuildActiveGrid(BuildContext context) {
     }
   );
 }
+Widget DriverBuildActiveGridGM(BuildContext context) {
+  final provider = Provider.of<DashboardScreenProviderForBM>(context);
+
+  return Consumer2<BranchManagerProvider,BranchProvider>(
+    builder: (context32, bmPro, bm,child) {
+
+      if (bmPro.isLoadingDrivers) {
+        return const Center(
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: CircularProgressIndicator(color: blue4E9E),
+          ),
+        );
+      }
+
+      if (bmPro.filterDriversListForBm.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+              'No Data Found',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        children: [
+
+          GridView.builder(
+            itemCount: bmPro.filterDriversListForBm.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 1,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 177,
+            ),
+            itemBuilder: (context, index) {
+              var item = bmPro.filterDriversListForBm[index];
+
+              return Consumer<DriverProvider>(
+                builder: (context12, driverPro, child) {
+                  return InkWell(
+                    onTap: () {
+                      bmPro.setSelectedDriverDetails(item);
+                      callNext(DriverViewActive(from: "GM",), context);
+                      // provider.showDriverActiveDetailScreen(
+                      //   item.staffRegionId,
+                      //   item.staffRoute.first,
+                      //   item.staffRouteId.first,
+                      //   item.staffId,
+                      // );
+                      driverPro.fetchDriverStatus(
+                          item.staffRouteId.first ?? '');
+                      driverPro.getDamageDataForSalesManager(
+                          item.staffRouteId.first ?? '');
+                    },
+
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 15),
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  height: 85,
+                                  width: 85,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    image: DecorationImage(
+                                      image: item.settingsimage != null
+                                          ? item.settingsimage!
+                                          : const AssetImage(
+                                          "assets/images/personimg.png")
+                                      as ImageProvider,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.staffName,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "EMP ID ",
+                                              style:
+                                              GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: Colors.grey[700],
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text:
+                                              item.staffEmployeeId,
+                                              style:
+                                              GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: Colors.blue,
+                                                fontWeight:
+                                                FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        item.staffPhoneNumber,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        item.staffEmiratesId,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Container(
+                                  padding:
+                                  const EdgeInsets.symmetric(
+                                      horizontal: 15, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.lightBlue[100],
+                                    borderRadius:
+                                    const BorderRadius.only(
+                                      topRight:
+                                      Radius.circular(26),
+                                      bottomRight:
+                                      Radius.circular(26),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Text(
+                                        "In charge Route",
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color:
+                                          Colors.blueGrey,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Container(
+                                        padding:
+                                        const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                          BorderRadius.circular(
+                                              18),
+                                        ),
+                                        child: Text(
+                                          item.staffRoute.isNotEmpty
+                                              ? item.staffRoute.first
+                                              : '',
+                                          style: const TextStyle(
+                                              fontSize: 12),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+
+
+          if (bmPro.hasMoreDrivers &&
+              bmPro.driverSearchQuery.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: bmPro.isLoadingMoreDrivers
+                  ? const CircularProgressIndicator(
+                color: blue4E9E,
+              )
+                  : ElevatedButton(
+                onPressed: () {
+                  bmPro.getDriversForGM(
+                    statusType:
+                    bm.selectedDriverBmIndex == 0
+                        ? "ACTIVE"
+                        : "On Vacation",
+                    isLoadMore: true,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue4E9E,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                    BorderRadius.circular(22),
+                  ),
+                ),
+                child: const Text(
+                  'Load More Drivers',
+                  style:
+                  TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
