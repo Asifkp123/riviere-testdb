@@ -2010,10 +2010,15 @@ if(addedType=="Continue"){
 
     }
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
-    if(isFromTask ==true){
+    if (isFromTask && logId.isNotEmpty) {
       print("sdfghnwedf");
       print(logId);
-      final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(logId).get();
+
+      final queryCc = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(logId)
+          .get();
+
       if (queryCc.exists) {
         await db
             .collection("CUSTOMER_CARE_LOGS")
@@ -2026,6 +2031,7 @@ if(addedType=="Continue"){
         );
       }
     }
+
     addEnquiryToPendingTasks(enquiryId,enquiryMap);
     EnquiryModel newEnquiry = EnquiryModel(
         enquiryId,
@@ -2087,7 +2093,7 @@ if(fromWhere == "NEW"){
       if(fromWhere == "EDIT"){
         finish(context);
       }
-      if(isFromTask&&logId.isNotEmpty){
+      if(isFromTask ==true&&(logId.isNotEmpty||logId!='')){
         finish(context);
       }
       finish(context);
