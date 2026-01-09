@@ -293,9 +293,12 @@ class PreviousCustomerComplaintPage extends StatelessWidget {
                             physics: NeverScrollableScrollPhysics(),
                             itemCount: custPro.customerComplaintsList.length,
                             itemBuilder: (context, index) {
+
                               // Check for serviced status at index 1
                               var item = custPro.customerComplaintsList[index];
-                              bool isServiced = item.status == "SERVICED";
+                              print(item.callTypeStatus);
+                              print("dfdfdfdfdfdsf");
+                              bool isServiced = item.callTypeStatus.toLowerCase() == "completed";
 
                               return Container(
                                 margin: EdgeInsets.only(bottom: 12),
@@ -370,7 +373,7 @@ class PreviousCustomerComplaintPage extends StatelessWidget {
                                                   mainAxisSize: MainAxisSize.min,
                                                   children: [
                                                     Text(
-                                                      item.status,
+                                                      item.callTypeStatus,
                                                       style: GoogleFonts.poppins(
                                                         color: isServiced
                                                             ? Colors.green

@@ -3415,14 +3415,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
+      String complaintId = "Complaint$docId";
       final complaintsDoc =
-          await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+          await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
           'BOTTLE_COUNT': newBottleCount,
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
           'CALL_TYPE_STATUS': "APPROVED",
+          'STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
 
@@ -3470,7 +3472,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<void> addRejectRemark(
       String docId, String remark, BuildContext context) async {
     try {
-      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).delete();
+      String complaintId = "Complaint$docId";
+      await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).delete();
       await db.collection('CUSTOMER_CARE_LOGS').doc(docId).delete();
 
       int index =
@@ -3504,10 +3507,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
+      String complaintId = "Complaint$docId";
       final complaintsDoc =
-          await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+          await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
           'CALL_TYPE_STATUS': "APPROVED",
@@ -3540,6 +3544,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       List<String> docIdsToUpdate = taskItem.agreementsIdArray ?? [docId];
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
+      String complaintId = "Complaint$docId";
       Map<String, dynamic> updateData = {
         'APPROVED_BY_ID': userId,
         'APPROVED_STATUS': "APPROVED",
@@ -3547,7 +3552,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       };
 
       for (String id in docIdsToUpdate) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(id).set(updateData, SetOptions(merge: true));
+        String complaintId = "Complaint$id";
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set(updateData, SetOptions(merge: true));
         await db.collection('CUSTOMER_CARE_LOGS').doc(id).set(updateData, SetOptions(merge: true));
       }
 
@@ -3565,12 +3571,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
       DateTime completedTime = DateTime.now();
-      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+      String complaintId = "Complaint$docId";
+      await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
         'COMPLETED_REMARK': remark,
         'COMPLETED_BY_ID': userId,
         'COMPLETED_BY_NAME': userName,
         'COMPLETED_BY_DATE': completedTime,
         'CALL_TYPE_STATUS': "COMPLETED",
+        'STATUS': "COMPLETED",
       }, SetOptions(merge: true));
 
       await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({

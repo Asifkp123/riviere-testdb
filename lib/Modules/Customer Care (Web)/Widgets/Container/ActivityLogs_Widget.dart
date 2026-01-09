@@ -1041,9 +1041,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                                           ? "PENDING"
                                           : log.calledStatus
                                       : title == "Ticket Raised"
-                                          ? log.calledStatus == "-"
+                                          ? log.otherCallStatus == "-"
                                               ? "PENDING"
-                                              : log.calledStatus
+                                              : log.otherCallStatus
                                           : title == "Product Return"
                                               ? log.returnStatus
                                               : log.customerStatus == "Resolved"
