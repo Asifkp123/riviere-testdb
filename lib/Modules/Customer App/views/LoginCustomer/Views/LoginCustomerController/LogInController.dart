@@ -1067,6 +1067,12 @@ LoginProvider(){
     notifyListeners();
   }
 
+  void clearLogin(){
+    mobileNumberController.clear();
+    otpController.clear();
+    notifyListeners();
+  }
+
   logOutAlert(BuildContext context) {
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,
@@ -1112,8 +1118,7 @@ LoginProvider(){
                     ),
                     onPressed: () async {
                       SharedPreferences prefs = await SharedPreferences.getInstance();
-                      mobileNumberController.clear();
-                      otpController.clear();
+                      clearLogin();
                       prefs.clear();
                       pushAndRemoveUntil(Getotpscreen(), context);
 
