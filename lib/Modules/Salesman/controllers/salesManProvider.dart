@@ -12164,10 +12164,10 @@ print("11111");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
-
-      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      String complaintId = "Complaint$docId";
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
