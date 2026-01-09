@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
+  String callType;
   String phoneNumber,
       docId,
       customerId,
@@ -38,6 +39,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
    bool isFromTask;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
+    required this.callType,
     required this.phoneNumber,
     required this.docId,
     required this.customerId,
@@ -201,6 +203,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         List<String> phoneNumbers = provider.customerPhoneControllers.map((controller) => controller.text.trim()).toList();
                         provider.addEnquiry(
                           context,
+                          callType,
                           route,
                           region,
                           regionId,

@@ -247,7 +247,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                   regionId: regionId,
                   fromWhere:fromLogin=='BRANCH_MANAGER' ? fromLogin: 'ENQUIRY',
                   fromTasks: '',
-                  taskId: '',
+                  taskId: '', callType: '',
                 ),
                 context,
               );

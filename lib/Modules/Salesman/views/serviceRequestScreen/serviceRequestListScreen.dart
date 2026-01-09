@@ -34,7 +34,6 @@ import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
 import '../lostAdjustment/lostAdjustment.dart';
 import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
-
 class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String addedById;
   final String addedbyName;
@@ -79,65 +78,69 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           categories: const ["Pending", "Completed"],
                           selectedCategory: controller.selectedCategory,
                           onCategorySelected: (selectedCategory) async {
-                            try{
-        
-                              final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                            try {
+                              final serviceController =
+                                  Provider.of<Servicerequestcontrollers>(
+                                      context,
+                                      listen: false);
                               final salesManProvider =
-                              Provider.of<SalesManProvider>(context, listen: false);
+                                  Provider.of<SalesManProvider>(context,
+                                      listen: false);
                               final salesExecutiveProvider =
-                              Provider.of<SalesExecutiveProvider>(context, listen: false);
-        
+                                  Provider.of<SalesExecutiveProvider>(context,
+                                      listen: false);
+
                               controller.setCategory(selectedCategory);
-        
+
                               if (selectedCategory == "Pending") {
                                 print("edrftttttttttttttttttttttttttttttttt");
                                 print(addedRoute);
 
-                                await serviceController.fetchPendingServiceRequests(
+                                await serviceController
+                                    .fetchPendingServiceRequests(
                                   addedRoute,
                                   regionId,
                                 );
-        
+
                                 if (fromWhere == "SE") {
                                   print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
 
-                                  await salesExecutiveProvider.fetchDeliveriesCount(
+                                  await salesExecutiveProvider
+                                      .fetchDeliveriesCount(
                                     regionId,
                                     'PENDING',
                                   );
                                 }
-                              }
-                              else if (selectedCategory == "Completed") {
+                              } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
 
-                                await serviceController.fetchApprovedServiceRequests(
+                                await serviceController
+                                    .fetchApprovedServiceRequests(
                                   addedRoute,
                                   regionId,
                                 );
-        
-                                await salesManProvider.fetchCompletedAssignedTasks(
+
+                                await salesManProvider
+                                    .fetchCompletedAssignedTasks(
                                   regionId,
                                   addedRoute,
                                   fromWhere,
                                   addedById,
                                 );
-        
+
                                 if (fromWhere == "SE") {
-                                  await salesExecutiveProvider.fetchDeliveriesCount(
+                                  await salesExecutiveProvider
+                                      .fetchDeliveriesCount(
                                     regionId,
                                     'COMPLETED',
                                   );
                                 }
                               }
-                            }catch(e){
-        
-                            }
-        
+                            } catch (e) {}
                           },
                         );
                       },
                     ),
-        
                     sizedBoxHT10,
                   ],
                 ),
@@ -146,7 +149,12 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
             SliverToBoxAdapter(
               child: Consumer<Servicerequestcontrollers>(
                 builder: (context48, controller, child) {
-                  return getContentForSelectedCategory(controller.selectedCategory,addedById,addedbyName,addedbyPhone,context);
+                  return getContentForSelectedCategory(
+                      controller.selectedCategory,
+                      addedById,
+                      addedbyName,
+                      addedbyPhone,
+                      context);
                 },
               ),
             ),
@@ -156,43 +164,53 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category,userId,userName,userPhone,BuildContext context) {
+  Widget getContentForSelectedCategory(
+      String category, userId, userName, userPhone, BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
-    SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context, listen: false);
-    SalesManagerHomeScreenProvider provider= Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+    SalesExecutiveProvider salesExe =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    SalesManProvider salesmanPro =
+        Provider.of<SalesManProvider>(context, listen: false);
+    SalesManagerHomeScreenProvider provider =
+        Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     switch (category) {
       case "Pending":
         return Consumer<Servicerequestcontrollers>(
-          builder: (context34,servicePro,child) {
-            // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
-            //   return const Center(child: Padding(
-            //     padding: EdgeInsets.only(top: 20),
-            //     child: Text("No Pending Requests"),
-            //   ));
-            // }
-            return Column(
-              children: [
-                if(fromWhere=="SE")
+            builder: (context34, servicePro, child) {
+          // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
+          //   return const Center(child: Padding(
+          //     padding: EdgeInsets.only(top: 20),
+          //     child: Text("No Pending Requests"),
+          //   ));
+          // }
+          return Column(
+            children: [
+              if (fromWhere == "SE")
                 InkWell(
                   onTap: () async {
                     final prefs = await SharedPreferences.getInstance();
-                    List<String> routeList = prefs.getStringList('routeString')??[];
-                    salesExe.fetchCancelledDeliveries(regionId,routeList,"PENDING");
+                    List<String> routeList =
+                        prefs.getStringList('routeString') ?? [];
+                    salesExe.fetchCancelledDeliveries(
+                        regionId, routeList, "PENDING");
                     callNext(const CancelledDeliveriesScreen(), context);
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 10),
-                    padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
                     width: width,
                     decoration: BoxDecoration(
                       color: clFFFFFF,
                       borderRadius: BorderRadius.circular(15),
                     ),
-
                     child: Row(
                       children: [
-                        const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
+                        const Icon(
+                          Icons.cancel_outlined,
+                          color: red3B30,
+                          size: 30,
+                        ),
                         sizedBoxWT8,
                         Expanded(
                           child: Column(
@@ -200,409 +218,594 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
-                                 "${salesExe.cancelledDeliveriesCount}",
+                                "${salesExe.cancelledDeliveriesCount}",
                                 style: GoogleFonts.inter(
                                   fontSize: 18,
-                                  color:red3B30,
+                                  color: red3B30,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
-                                 "Cancelled deliveries ",
+                                "Cancelled deliveries ",
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
-                                  color:black5454,
+                                  color: black5454,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
-
+                        const Icon(
+                          Icons.chevron_right,
+                          color: Colors.black,
+                          size: 25,
+                        ),
                       ],
                     ),
                   ),
                 ),
 
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Pendingservicerequestlist(
-                    addedByName: addedbyName,
-                    addedByPhone: addedbyPhone,
-                    addedById: addedById,
-                    addedRoute: addedRoute, region: region, regionId: regionId,
-                  ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Pendingservicerequestlist(
+                  addedByName: addedbyName,
+                  addedByPhone: addedbyPhone,
+                  addedById: addedById,
+                  addedRoute: addedRoute,
+                  region: region,
+                  regionId: regionId,
                 ),
+              ),
 
-                sizedBoxHT10,
-                // Consumer<Servicerequestcontrollers>(
-                //   builder: (context3,servicePro,child,) {
-                //     return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
-                //       Padding(
-                //         padding: const EdgeInsets.only(top: 15),
-                //         child: ListView.builder(
-                //         shrinkWrap: true,
-                //         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                //         itemCount:servicePro.returnProductTaskList.length,
-                //         physics: const NeverScrollableScrollPhysics(),
-                //         itemBuilder: (BuildContext context52,int index) {
-                //           var item =servicePro.returnProductTaskList[index];
-                //           return ReturnProductTaskCard(
-                //             returnTask: item,
-                //           );
-                //         }
-                //                             ),
-                //       );
-                //   }
-                // ),
+              sizedBoxHT10,
+              // Consumer<Servicerequestcontrollers>(
+              //   builder: (context3,servicePro,child,) {
+              //     return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
+              //       Padding(
+              //         padding: const EdgeInsets.only(top: 15),
+              //         child: ListView.builder(
+              //         shrinkWrap: true,
+              //         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+              //         itemCount:servicePro.returnProductTaskList.length,
+              //         physics: const NeverScrollableScrollPhysics(),
+              //         itemBuilder: (BuildContext context52,int index) {
+              //           var item =servicePro.returnProductTaskList[index];
+              //           return ReturnProductTaskCard(
+              //             returnTask: item,
+              //           );
+              //         }
+              //                             ),
+              //       );
+              //   }
+              // ),
 
-                Consumer<SalesManProvider>(
-                    builder: (context3,sPro,child,) {
+              Consumer<SalesManProvider>(builder: (
+                context3,
+                sPro,
+                child,
+              ) {
+                final hasLostCases = sPro.ticketPendingTasks.any((t) =>
+                    t.callType == "LostAdjustment" ||
+                    t.callType == "LostAgreement");
 
-                      final hasLostCases = sPro.ticketPendingTasks.any((t) =>
-                      t.callType == "LostAdjustment" || t.callType == "LostAgreement");
+                final ticketsToShow = hasLostCases
+                    ? sPro.ticketPendingTasks
+                        .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                          if (item.callType == "LostAdjustment" ||
+                              item.callType == "LostAgreement") {
+                            String uniqueKey =
+                                "${item.customerId}_${item.callType}";
+                            map[uniqueKey] = item;
+                          } else {
+                            map[item.docId] = item;
+                          }
+                          return map;
+                        })
+                        .values
+                        .toList()
+                    : sPro.ticketPendingTasks;
 
-                      final ticketsToShow = hasLostCases
-                          ? sPro.ticketPendingTasks.fold<Map<String, TicketModelSm>>({}, (map, item) {
-                        if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
-                          String uniqueKey = "${item.customerId}_${item.callType}";
-                          map[uniqueKey] = item;
-                        } else {
-                          map[item.docId] = item;
-                        }
-                        return map;
-                      }).values.toList()
-                          : sPro.ticketPendingTasks;
-
-                    return sPro.ticketPendingTasks.isNotEmpty?
-                      Padding(
+                return sPro.ticketPendingTasks.isNotEmpty
+                    ? Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.only(
+                                left: 10, right: 10, bottom: 15),
                             itemCount: ticketsToShow.length,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (BuildContext context52,int index) {
-                            var myTicketModelSm = ticketsToShow[index];
-                          return InkWell(
-                            onTap: () async {
-                              switch(myTicketModelSm.callType){
-                                // case "NEW_CONNECTION"||"NEW CUSTOMER":
-                                case "NEW CUSTOMER":
-                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
-                                  provider.clearPickUpControllers();
-                                  mainPro.toggleDismiss();
-                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
-                                    if (customerDetailsModel != null) {
-                                      provider.setFollowupNotRequired(false);
-                                      // if(myTicketModelSm.customerCategory=="Watchman"){
-                                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                                      // }
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemBuilder: (BuildContext context52, int index) {
+                              var myTicketModelSm = ticketsToShow[index];
+                              return InkWell(
+                                onTap: () async {
+                                  switch (myTicketModelSm.callType) {
+                                    // case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                    case "NEW CUSTOMER":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      MainProvider mainPro =
+                                          Provider.of<MainProvider>(context,
+                                              listen: false);
+                                      provider.clearPickUpControllers();
+                                      mainPro.toggleDismiss();
+                                      provider
+                                          .getCustomerDetailsFromEnquiries(
+                                              myTicketModelSm.docId)
+                                          .then((customerDetailsModel) {
+                                        if (customerDetailsModel != null) {
+                                          provider
+                                              .setFollowupNotRequired(false);
+                                          // if(myTicketModelSm.customerCategory=="Watchman"){
+                                          provider.fetchFocRequestStatus(
+                                              customerDetailsModel.customerId);
+                                          // }
+                                          provider
+                                              .fetchCouponRegionWise(region);
+                                          provider
+                                              .fetchPetBottlesAndAccessories(
+                                                  region);
+                                          // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                                          callNext(
+                                              EnquiryCustomerDetailsScreen(
+                                                callType:myTicketModelSm.callType,
+                                                customerData:
+                                                    customerDetailsModel,
+                                                userId: addedById,
+                                                userName: addedbyName,
+                                                userPhone: addedbyPhone,
+                                                region: region,
+                                                regionId: regionId,
+                                                fromWhere: 'UPDATE',
+                                                fromTasks: 'YES',
+                                                taskId: taskId,
+                                              ),
+                                              context);
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      });
+                                      break;
+                                    case "NEW_CONNECTION":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+
+                                      provider.clearCalenderController();
+                                      provider.setHomeRouteForEnquiryRoute();
+                                      provider.clearAddEnquiryControllers();
                                       provider.fetchCouponRegionWise(region);
-                                      provider.fetchPetBottlesAndAccessories(region);
-                                      // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                                      callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: addedById,
-                                        userName: addedbyName, userPhone: addedbyPhone, region: region, regionId: regionId, fromWhere: 'UPDATE', fromTasks: 'YES', taskId: taskId,), context);
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Customer details not found'))
-                                      );
-                                    }
-                                  });
-                                  break;
-                                  case "NEW_CONNECTION":
-                                    SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                      provider.fetchSuppliers();
 
-                                    provider.clearCalenderController();
-                                    provider.setHomeRouteForEnquiryRoute();
-                                    provider.clearAddEnquiryControllers();
-                                    provider.fetchCouponRegionWise(region);
-                                    provider.fetchSuppliers();
-
-                                    // provider.fetchPetBottlesAndAccessories(region);
-                                    provider.fetchPetBottlesAndAccessories(region);
-                                    provider.fetchLocation(provider.homeSelectedRoute,region);
-                                    // provider.updateIndex('Residence Customer');
-                                    // provider.setSelectedCategory('Residence Customer');
-                                    provider.fetchWaterPriceByRegion();
-                                    provider.fetchEditEnquiryData(myTicketModelSm.docId);
-                                    callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,logId: myTicketModelSm.docId,
-                                      regionId: regionId, fromWhere: 'NEW', enquiryId: '', userJobRole: 'Sales Executive', taskId: taskId, isFromTask: true, customerId: '',), context);
-                                  break;
-                                  case "ENQUIRY":
-                                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                                  MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
-                                  provider.clearAddEnquiryControllers();
-                                  provider.fetchSuppliers();
-                                  provider.fetchPetBottlesAndAccessories(region);
-                                  provider.fetchLocation(provider.homeSelectedRoute,region);
-                                  provider.updateIndex('Residence Customer');
-                                  provider.setSelectedCategory('Residence Customer');
-                                  provider.fetchWaterPriceByRegion();
-                                  // await provider.fetchLocation(provider.selectedRoute,region);
-                                  // await provider.fetchSuppliers();
-                                  final prefs = await SharedPreferences.getInstance();
-                                  String jobRole= prefs.getString('job_role') ?? '';
-                                  provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
-                                    if (customerDetailsModel != null) {
-                                      provider.setCustomerWaterPrice(customerDetailsModel.customerPrice);
-                                      provider.initializeControllers(customerDetailsModel);
-
+                                      // provider.fetchPetBottlesAndAccessories(region);
+                                      provider.fetchPetBottlesAndAccessories(
+                                          region);
+                                      provider.fetchLocation(
+                                          provider.homeSelectedRoute, region);
+                                      // provider.updateIndex('Residence Customer');
+                                      // provider.setSelectedCategory('Residence Customer');
+                                      provider.fetchWaterPriceByRegion();
+                                      provider.fetchEditEnquiryData(
+                                          myTicketModelSm.docId);
                                       callNext(
-                                        EnquiryButtonTabScreen(
+                                          EnquiryButtonTabScreen(
+                                            userId: userId,
+                                            userName: userName,
+                                            userPhone: userPhone,
+                                            region: region,
+                                            logId: myTicketModelSm.docId,
+                                            regionId: regionId,
+                                            fromWhere: 'NEW',
+                                            enquiryId: '',
+                                            userJobRole: 'Sales Executive',
+                                            taskId: taskId,
+                                            isFromTask: true,
+                                            customerId: '', callType:'NEW_CONNECTION',
+                                          ),
+                                          context);
+                                      break;
+                                    case "ENQUIRY":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      MainProvider mainPro =
+                                          Provider.of<MainProvider>(context,
+                                              listen: false);
+                                      provider.clearAddEnquiryControllers();
+                                      provider.fetchSuppliers();
+                                      provider.fetchPetBottlesAndAccessories(
+                                          region);
+                                      provider.fetchLocation(
+                                          provider.homeSelectedRoute, region);
+                                      provider
+                                          .updateIndex('Residence Customer');
+                                      provider.setSelectedCategory(
+                                          'Residence Customer');
+                                      provider.fetchWaterPriceByRegion();
+                                      // await provider.fetchLocation(provider.selectedRoute,region);
+                                      // await provider.fetchSuppliers();
+                                      final prefs =
+                                          await SharedPreferences.getInstance();
+                                      String jobRole =
+                                          prefs.getString('job_role') ?? '';
+                                      provider
+                                          .getCustomerDetailsFromEnquiries(
+                                              myTicketModelSm.docId)
+                                          .then((customerDetailsModel) {
+                                        if (customerDetailsModel != null) {
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel
+                                                  .customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType:myTicketModelSm.callType,
                                               userId: addedById,
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerDetailsModel.enquiryId, userJobRole: jobRole, taskId: taskId, isFromTask: true, customerId: customerDetailsModel.customerId, logId: '',
+                                              enquiryId: customerDetailsModel
+                                                  .enquiryId,
+                                              userJobRole: jobRole,
+                                              taskId: taskId,
+                                              isFromTask: true,
+                                              customerId: customerDetailsModel
+                                                  .customerId,
+                                              logId: 'ENQUIRY',
                                             ),
                                             context,
                                           );
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Customer details not found'))
-                                      );
-                                    }
-                                  });
-                                  break;
-                                case "SHIFT_LOCATION":
-                                  var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                  if (customerDetailsModel != null) {
-                                    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                                    salesmanPro.toggleDismiss();
-                                    salesmanPro.clearSaleDetailsControllers();
-                                    salesmanPro.clearExtraAgreementControllers();
-                                    salesmanPro.clearReturnControllers();
-                                    salesmanPro.clearLostControllers();
-                                    salesmanPro.clearCancelAgreement();
-                                    salesmanPro.notifyAgreementPdf(false);
-                                    salesExPro.clearQrControllers();
-                                    salesExPro.clearCouponQRVariables();
-                                    salesmanPro.showOtherProducts(customerDetailsModel);
-                                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                                    salesmanPro.notifySalesShowCount(customerDetailsModel);
-                                    callNext(
-                                      SalesDetailsScreen(
-                                        customerData: customerDetailsModel,
-                                        addedByPhone: addedbyPhone,
-                                        addedById: addedById,
-                                        addedByName: addedbyName, fromWhere: 'SALES', phoneOrderId: myTicketModelSm.docId, userDesignation: '', fromShiftLocation: 'YES',
-                                      ),
-                                      context,
-                                    );
-                                  }
-                                  break;
-                                case "PRODUCT RETURN":
-                                  salesmanPro.clearReturnControllers();
-                                  salesmanPro.clearSaleDetailsControllers();
-                                  var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                  if (customerDetailsModel != null) {
-                                    print("customer id ........... ${customerDetailsModel.customerId}");
-                                    salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
-                                    salesmanPro.setReturnAccessoriesList(customerDetailsModel);
-                                    salesmanPro.notifyAgreementPdf(false);
-                                    callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
-                                      addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
-                                  }
-                                  break;
-
-                                // case "Replacement":
-                                //   provider.weeklyAverageConsumption(myTicketModelSm.customerId);
-                                //   provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
-                                //   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
-                                //   break;
-                                case "Replacement":
-                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
-                                    provider.weeklyAverageConsumption(myTicketModelSm.customerId);
-                                    provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
-                                    callNext(
-                                      SalesDetailsContainer_Widget_forReplacement(
-                                        customerData: myTicketModelSm,
-                                      ),
-                                      context,
-                                    );
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text(
-                                        "Replacement will be available only after Sales Manager approval.",
-                                      ),
-                                      )
-                                    );
-                                  }
-                                  break;
-
-                                // case "LostAdjustment":
-                                //   final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                //
-                                //   final dataToUse = updatedCustomerData;
-                                //   salesmanPro.clearLostControllers();
-                                //   salesmanPro.setLostAccessoriesList(dataToUse!);
-                                //   salesmanPro.setCancelledFiveGallon(dataToUse);
-                                //   salesmanPro.setCancelAgreementItems(dataToUse);
-                                //   salesmanPro.cancelGrandTotal(dataToUse);
-                                //
-                                //   callNext(LostAdjustment(customerData: dataToUse), context);
-                                //   break;
-                                case "LostAdjustment":
-                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
-                                    showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (_) => Center(
-                                        child: Image.asset('assets/loading.gif', scale: 5),
-                                      ),
-                                    );
-
-                                    print("passeddoc............."+myTicketModelSm.docId);
-                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
-                                    if (focValue > 0) {
-                                      salesmanPro.cancelledFocBottles = focValue;
-                                    }
-                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                    final dataToUse = updatedCustomerData;
-                                    salesmanPro.clearLostControllers();
-                                    // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
-                                    salesmanPro.setLostAccessoriesList(dataToUse!);
-                                    salesmanPro.setCancelledFiveGallon(dataToUse);
-                                    salesmanPro.setCancelAgreementItems(dataToUse);
-                                    await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
-                                    Navigator.of(context).pop();
-
-                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          "Lost Adjustment will be available only after Sales Manager approval.",
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  break;
-
-                                  case "LostAgreement":
-                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
-                                    showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (_) => Center(
-                                        child: Image.asset('assets/loading.gif', scale: 5),
-                                      ),
-                                    );
-
-                                    print("passeddoc............."+myTicketModelSm.docId);
-                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
-                                    if (focValue > 0) {
-                                      salesmanPro.cancelledFocBottles = focValue;
-                                    }
-                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                    final dataToUse = updatedCustomerData;
-                                    salesmanPro.clearLostControllers();
-                                    // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
-                                    salesmanPro.setLostAccessoriesList(dataToUse!);
-                                    salesmanPro.setCancelledFiveGallon(dataToUse);
-                                    salesmanPro.setCancelAgreementItems(dataToUse);
-                                    await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
-                                    Navigator.of(context).pop();
-
-                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          "Lost Adjustment will be available only after Sales Manager approval.",
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  break;
-
-
-                                case "CancelAgreement":
-                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
-                                    showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (_) => Center(
-                                        child: Image.asset('assets/loading.gif', scale: 5),
-                                      ),
-                                    );
-                                    print("passeddoc............."+myTicketModelSm.docId);
-                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                    final focValue = int.tryParse(myTicketModelSm.focCancelled.toString()) ?? 0;
-                                    if (focValue > 0) {
-                                      salesmanPro.cancelledFocBottles = focValue;
-                                    }
-                                    print("foc value in pending task...........${salesmanPro.cancelledFocBottles}");
-                                    final dataToUse = updatedCustomerData;
-                                    salesmanPro.clearLostControllers();
-                                    salesmanPro.clearInHandControllers();
-                                    salesmanPro.setLostAccessoriesList(dataToUse!);
-                                    salesmanPro.setCancelledFiveGallon(dataToUse);
-                                    salesmanPro.setCancelAgreementItems(dataToUse);
-                                    salesmanPro.cancelGrandTotal(dataToUse);
-                                    Navigator.of(context).pop();
-                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          "Cancel will be available only after Sales Manager approval.",
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  break;
-
-                                default:
-                                  salesmanPro.otherCallRemarkCt.clear();
-                                  showOtherCallCompletedDialog(context,myTicketModelSm.docId);
-                                  break;
-
-                              }
-                            },
-                            child: TicketCard(
-                              ticket: myTicketModelSm,
-                              width: MediaQuery.of(context).size.width,
-                            ),
-                          );
-                        }
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      });
+                                      break;
+                                    case "SHIFT_LOCATION":
+                                      var customerDetailsModel =
+                                          await salesmanPro.getCustomerDetails(
+                                              myTicketModelSm.customerId);
+                                      if (customerDetailsModel != null) {
+                                        SalesExecutiveProvider salesExPro =
+                                            Provider.of<SalesExecutiveProvider>(
+                                                context,
+                                                listen: false);
+                                        salesmanPro.toggleDismiss();
+                                        salesmanPro
+                                            .clearSaleDetailsControllers();
+                                        salesmanPro
+                                            .clearExtraAgreementControllers();
+                                        salesmanPro.clearReturnControllers();
+                                        salesmanPro.clearLostControllers();
+                                        salesmanPro.clearCancelAgreement();
+                                        salesmanPro.notifyAgreementPdf(false);
+                                        salesExPro.clearQrControllers();
+                                        salesExPro.clearCouponQRVariables();
+                                        salesmanPro.showOtherProducts(
+                                            customerDetailsModel);
+                                        salesmanPro.salesDetailsGrandTotalSum(
+                                            customerDetailsModel);
+                                        salesmanPro.notifySalesShowCount(
+                                            customerDetailsModel);
+                                        callNext(
+                                          SalesDetailsScreen(
+                                            customerData: customerDetailsModel,
+                                            addedByPhone: addedbyPhone,
+                                            addedById: addedById,
+                                            addedByName: addedbyName,
+                                            fromWhere: 'SALES',
+                                            phoneOrderId: myTicketModelSm.docId,
+                                            userDesignation: '',
+                                            fromShiftLocation: 'YES',
+                                          ),
+                                          context,
+                                        );
+                                      }
+                                      break;
+                                    case "PRODUCT RETURN":
+                                      salesmanPro.clearReturnControllers();
+                                      salesmanPro.clearSaleDetailsControllers();
+                                      var customerDetailsModel =
+                                          await salesmanPro.getCustomerDetails(
+                                              myTicketModelSm.customerId);
+                                      if (customerDetailsModel != null) {
+                                        print(
+                                            "customer id ........... ${customerDetailsModel.customerId}");
+                                        salesmanPro.fetchReturnProducts(
+                                            myTicketModelSm.docId);
+                                        salesmanPro.setReturnAccessoriesList(
+                                            customerDetailsModel);
+                                        salesmanPro.notifyAgreementPdf(false);
+                                        callNext(
+                                            ServiceAgreementForReturnProduct(
+                                              addedById: addedById,
+                                              addedByName: addedbyName,
+                                              addedByPhone: addedbyPhone,
+                                              customerData:
+                                                  customerDetailsModel,
+                                              taskId: myTicketModelSm.docId,
                                             ),
-                      ):const SizedBox.shrink();
-                  }
-                ),
+                                            context);
+                                      }
+                                      break;
 
-              ],
-            );
-          }
-        );
+                                    // case "Replacement":
+                                    //   provider.weeklyAverageConsumption(myTicketModelSm.customerId);
+                                    //   provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
+                                    //   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
+                                    //   break;
+                                    case "Replacement":
+                                      if (myTicketModelSm.callTypeStatus ==
+                                          "APPROVED") {
+                                        provider.weeklyAverageConsumption(
+                                            myTicketModelSm.customerId);
+                                        provider.setInitialCount(myTicketModelSm
+                                            .bottleCount!
+                                            .toInt());
+                                        callNext(
+                                          SalesDetailsContainer_Widget_forReplacement(
+                                            customerData: myTicketModelSm,
+                                          ),
+                                          context,
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(const SnackBar(
+                                          content: Text(
+                                            "Replacement will be available only after Sales Manager approval.",
+                                          ),
+                                        ));
+                                      }
+                                      break;
+
+                                    // case "LostAdjustment":
+                                    //   final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                    //
+                                    //   final dataToUse = updatedCustomerData;
+                                    //   salesmanPro.clearLostControllers();
+                                    //   salesmanPro.setLostAccessoriesList(dataToUse!);
+                                    //   salesmanPro.setCancelledFiveGallon(dataToUse);
+                                    //   salesmanPro.setCancelAgreementItems(dataToUse);
+                                    //   salesmanPro.cancelGrandTotal(dataToUse);
+                                    //
+                                    //   callNext(LostAdjustment(customerData: dataToUse), context);
+                                    //   break;
+                                    case "LostAdjustment":
+                                      if (myTicketModelSm.callTypeStatus ==
+                                          "APPROVED") {
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (_) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif',
+                                                scale: 5),
+                                          ),
+                                        );
+
+                                        print("passeddoc............." +
+                                            myTicketModelSm.docId);
+                                        final focValue = int.tryParse(
+                                                myTicketModelSm.focCancelled
+                                                    .toString()) ??
+                                            0;
+                                        if (focValue > 0) {
+                                          salesmanPro.cancelledFocBottles =
+                                              focValue;
+                                        }
+                                        final updatedCustomerData =
+                                            await salesmanPro
+                                                .getCustomerDetails(
+                                                    myTicketModelSm.customerId);
+                                        final dataToUse = updatedCustomerData;
+                                        salesmanPro.clearLostControllers();
+                                        // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
+                                        salesmanPro
+                                            .setLostAccessoriesList(dataToUse!);
+                                        salesmanPro
+                                            .setCancelledFiveGallon(dataToUse);
+                                        salesmanPro
+                                            .setCancelAgreementItems(dataToUse);
+                                        await salesmanPro.fetchCancelLostData(
+                                            myTicketModelSm.agreementId,
+                                            dataToUse);
+                                        Navigator.of(context).pop();
+
+                                        callNext(
+                                            LostAdjustment(
+                                              customerData: dataToUse,
+                                              task: myTicketModelSm,
+                                            ),
+                                            context);
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Lost Adjustment will be available only after Sales Manager approval.",
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      break;
+
+                                    case "LostAgreement":
+                                      if (myTicketModelSm.callTypeStatus ==
+                                          "APPROVED") {
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (_) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif',
+                                                scale: 5),
+                                          ),
+                                        );
+
+                                        print("passeddoc............." +
+                                            myTicketModelSm.docId);
+                                        final focValue = int.tryParse(
+                                                myTicketModelSm.focCancelled
+                                                    .toString()) ??
+                                            0;
+                                        if (focValue > 0) {
+                                          salesmanPro.cancelledFocBottles =
+                                              focValue;
+                                        }
+                                        final updatedCustomerData =
+                                            await salesmanPro
+                                                .getCustomerDetails(
+                                                    myTicketModelSm.customerId);
+                                        final dataToUse = updatedCustomerData;
+                                        salesmanPro.clearLostControllers();
+                                        // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
+                                        salesmanPro
+                                            .setLostAccessoriesList(dataToUse!);
+                                        salesmanPro
+                                            .setCancelledFiveGallon(dataToUse);
+                                        salesmanPro
+                                            .setCancelAgreementItems(dataToUse);
+                                        await salesmanPro.fetchCancelLostData(
+                                            myTicketModelSm.agreementId,
+                                            dataToUse);
+                                        Navigator.of(context).pop();
+
+                                        callNext(
+                                            LostAdjustment(
+                                              customerData: dataToUse,
+                                              task: myTicketModelSm,
+                                            ),
+                                            context);
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Lost Adjustment will be available only after Sales Manager approval.",
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      break;
+
+                                    case "CancelAgreement":
+                                      if (myTicketModelSm.callTypeStatus ==
+                                          "APPROVED") {
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (_) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif',
+                                                scale: 5),
+                                          ),
+                                        );
+                                        print("passeddoc............." +
+                                            myTicketModelSm.docId);
+                                        final updatedCustomerData =
+                                            await salesmanPro
+                                                .getCustomerDetails(
+                                                    myTicketModelSm.customerId);
+                                        final focValue = int.tryParse(
+                                                myTicketModelSm.focCancelled
+                                                    .toString()) ??
+                                            0;
+                                        if (focValue > 0) {
+                                          salesmanPro.cancelledFocBottles =
+                                              focValue;
+                                        }
+                                        print(
+                                            "foc value in pending task...........${salesmanPro.cancelledFocBottles}");
+                                        final dataToUse = updatedCustomerData;
+                                        salesmanPro.clearLostControllers();
+                                        salesmanPro.clearInHandControllers();
+                                        salesmanPro
+                                            .setLostAccessoriesList(dataToUse!);
+                                        salesmanPro
+                                            .setCancelledFiveGallon(dataToUse);
+                                        salesmanPro
+                                            .setCancelAgreementItems(dataToUse);
+                                        salesmanPro.cancelGrandTotal(dataToUse);
+                                        Navigator.of(context).pop();
+                                        callNext(
+                                            LostAdjustment(
+                                              customerData: dataToUse,
+                                              task: myTicketModelSm,
+                                            ),
+                                            context);
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Cancel will be available only after Sales Manager approval.",
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      break;
+
+                                    default:
+                                      salesmanPro.otherCallRemarkCt.clear();
+                                      showOtherCallCompletedDialog(
+                                          context, myTicketModelSm.docId);
+                                      break;
+                                  }
+                                },
+                                child: TicketCard(
+                                  ticket: myTicketModelSm,
+                                  width: MediaQuery.of(context).size.width,
+                                ),
+                              );
+                            }),
+                      )
+                    : const SizedBox.shrink();
+              }),
+            ],
+          );
+        });
       case "Completed":
         return Column(
           children: [
-            if(fromWhere=="SE")
+            if (fromWhere == "SE")
               InkWell(
                 onTap: () async {
                   final prefs = await SharedPreferences.getInstance();
-                  List<String> routeList = prefs.getStringList('routeString')??[];
-                  salesExe.fetchCancelledDeliveries(regionId,routeList,"COMPLETED");
+                  List<String> routeList =
+                      prefs.getStringList('routeString') ?? [];
+                  salesExe.fetchCancelledDeliveries(
+                      regionId, routeList, "COMPLETED");
                   callNext(const CancelledDeliveriesScreen(), context);
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 10),
-                  padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
                   width: width,
                   decoration: BoxDecoration(
                     color: clFFFFFF,
                     borderRadius: BorderRadius.circular(15),
                   ),
-
                   child: Row(
                     children: [
-                      const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
+                      const Icon(
+                        Icons.cancel_outlined,
+                        color: red3B30,
+                        size: 30,
+                      ),
                       sizedBoxWT8,
                       Expanded(
                         child: Column(
@@ -613,7 +816,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               "${salesExe.cancelledDeliveriesCount}",
                               style: GoogleFonts.inter(
                                 fontSize: 18,
-                                color:red3B30,
+                                color: red3B30,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -621,15 +824,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               "Cancelled deliveries ",
                               style: GoogleFonts.inter(
                                 fontSize: 14,
-                                color:black5454,
+                                color: black5454,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
-
+                      const Icon(
+                        Icons.chevron_right,
+                        color: Colors.black,
+                        size: 25,
+                      ),
                     ],
                   ),
                 ),
@@ -638,64 +844,82 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               addedByName: addedbyName,
               addedByPhone: addedbyPhone,
               addedById: addedById,
-              addedRoute: addedRoute, regionId: regionId,
+              addedRoute: addedRoute,
+              regionId: regionId,
             ),
-            Consumer<SalesManProvider>(
-                builder: (context3,sPro,child,) {
-                  final hasLostCases = sPro.completedAssignedTasksList.any((t) =>
-                  t.callType == "LostAdjustment" || t.callType == "LostAgreement");
+            Consumer<SalesManProvider>(builder: (
+              context3,
+              sPro,
+              child,
+            ) {
+              final hasLostCases = sPro.completedAssignedTasksList.any((t) =>
+                  t.callType == "LostAdjustment" ||
+                  t.callType == "LostAgreement");
 
-                  final tasksToShow = hasLostCases
-                      ? sPro.completedAssignedTasksList.fold<Map<String, TicketModelSm>>({}, (map, item) {
-                    if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
-                      String uniqueKey = "${item.customerId}_${item.callType}";
-                      map[uniqueKey] = item;
-                    } else {
-                      map[item.docId] = item;
-                    }
-                    return map;
-                  }).values.toList()
-                      : sPro.completedAssignedTasksList;
-
-                  return tasksToShow.isNotEmpty
-                      ? Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: ListView.builder(
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                        itemCount: tasksToShow.length,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (BuildContext context52,int index) {
-                          var myTicketModelSm = tasksToShow[index];
-                          return InkWell(
-                            onTap: () async {
-                              switch(myTicketModelSm.callType){
-                                case "NEW_CONNECTION"||"NEW CUSTOMER":
-                                  break;
-                                case "SHIFT_LOCATION":
-                                  break;
-                                case "PRODUCT RETURN":
-                                  DateTime day = DateTime.now();
-                                  String formattedDate = DateFormat('dd-MM-yyyy').format(day);
-                                  salesmanPro.updateHomeDate(formattedDate,day);
-                                  await salesmanPro.fetchCompletedReturnProductDetails(context, myTicketModelSm.docId,myTicketModelSm.customerId, addedbyPhone, addedById, addedbyName,'PENDING_TASK');
-                                  break;
-                                default:
-
-                                  break;
-
-                              }
-                            },
-                            child: TicketCard(
-                              ticket: myTicketModelSm,
-                              width: MediaQuery.of(context).size.width,
-                            ),
-                          );
+              final tasksToShow = hasLostCases
+                  ? sPro.completedAssignedTasksList
+                      .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                        if (item.callType == "LostAdjustment" ||
+                            item.callType == "LostAgreement") {
+                          String uniqueKey =
+                              "${item.customerId}_${item.callType}";
+                          map[uniqueKey] = item;
+                        } else {
+                          map[item.docId] = item;
                         }
-                    ),
-                  ):const SizedBox.shrink();
-                }
-            ),
+                        return map;
+                      })
+                      .values
+                      .toList()
+                  : sPro.completedAssignedTasksList;
+
+              return tasksToShow.isNotEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: ListView.builder(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.only(
+                              left: 10, right: 10, bottom: 15),
+                          itemCount: tasksToShow.length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (BuildContext context52, int index) {
+                            var myTicketModelSm = tasksToShow[index];
+                            return InkWell(
+                              onTap: () async {
+                                switch (myTicketModelSm.callType) {
+                                  case "NEW_CONNECTION" || "NEW CUSTOMER":
+                                    break;
+                                  case "SHIFT_LOCATION":
+                                    break;
+                                  case "PRODUCT RETURN":
+                                    DateTime day = DateTime.now();
+                                    String formattedDate =
+                                        DateFormat('dd-MM-yyyy').format(day);
+                                    salesmanPro.updateHomeDate(
+                                        formattedDate, day);
+                                    await salesmanPro
+                                        .fetchCompletedReturnProductDetails(
+                                            context,
+                                            myTicketModelSm.docId,
+                                            myTicketModelSm.customerId,
+                                            addedbyPhone,
+                                            addedById,
+                                            addedbyName,
+                                            'PENDING_TASK');
+                                    break;
+                                  default:
+                                    break;
+                                }
+                              },
+                              child: TicketCard(
+                                ticket: myTicketModelSm,
+                                width: MediaQuery.of(context).size.width,
+                              ),
+                            );
+                          }),
+                    )
+                  : const SizedBox.shrink();
+            }),
           ],
         );
       default:
@@ -703,11 +927,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     }
   }
 }
-
-
-
-
-
 
 class ReturnProductTaskCard extends StatelessWidget {
   ReturnProductTaskModel? returnTask;
@@ -746,32 +965,35 @@ class ReturnProductTaskCard extends StatelessWidget {
                   children: [
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerData.customerCategory == "Residence Customer"
+                        child: customerData.customerCategory ==
+                                "Residence Customer"
                             ? const Icon(
-                          CupertinoIcons.person,
-                          color: Colors
-                              .blue, // Replace with your blue3F9D color
-                          size: 13,
-                        )
-                            : customerData.customerCategory == "Corporate Customer"
-                            ? Image.asset(
-                          "assets/icons/corporate.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : customerData.customerCategory == "Shop"
-                            ? Image.asset(
-                          "assets/icons/shop.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : Image.asset(
-                          "assets/icons/watchman.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )),
+                                CupertinoIcons.person,
+                                color: Colors
+                                    .blue, // Replace with your blue3F9D color
+                                size: 13,
+                              )
+                            : customerData.customerCategory ==
+                                    "Corporate Customer"
+                                ? Image.asset(
+                                    "assets/icons/corporate.png",
+                                    scale: 2.5,
+                                    color: blue3F9D,
+                                  )
+                                : customerData.customerCategory == "Shop"
+                                    ? Image.asset(
+                                        "assets/icons/shop.png",
+                                        scale: 2.5,
+                                        color: blue3F9D,
+                                      )
+                                    : Image.asset(
+                                        "assets/icons/watchman.png",
+                                        scale: 2.5,
+                                        color: blue3F9D,
+                                      )),
                     Padding(
-                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      padding:
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: customerData.customerCategory,
                         fontSize: font11,
@@ -822,7 +1044,7 @@ class ReturnProductTaskCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width/1.5,
+                      width: width / 1.5,
                       child: Text_Widget(
                         text: customerData.buildingName,
                         fontSize: font14,
@@ -866,12 +1088,13 @@ class ReturnProductTaskCard extends StatelessWidget {
                                 fontweight: wt500,
                               ),
                               Builder(builder: (_) {
-                                final displayText = customerData.roomNo.isNotEmpty
-                                    ? customerData.roomNo.toString()
-                                    : customerData.floor.toString();
+                                final displayText =
+                                    customerData.roomNo.isNotEmpty
+                                        ? customerData.roomNo.toString()
+                                        : customerData.floor.toString();
                                 final shortText = displayText.substring(
                                     0, displayText.length.clamp(0, 6));
-                                return  Text_Widget(
+                                return Text_Widget(
                                   text: shortText,
                                   fontSize: 20,
                                   fontweight: wt700,
@@ -925,7 +1148,7 @@ class ReturnProductTaskCard extends StatelessWidget {
                               sizedBoxWT5,
                               Text_Widget(
                                 // text:  customerData.dsrBottles.toString(),
-                                text:  '5',
+                                text: '5',
                                 fontSize: font16,
                                 color: whiteFFFF,
                                 fontweight: wt600,
@@ -966,8 +1189,8 @@ class ReturnProductTaskCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           color: const Color.fromARGB(125, 244, 244, 245),
                         ),
-                        padding:
-                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 7, horizontal: 13),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -983,7 +1206,8 @@ class ReturnProductTaskCard extends StatelessWidget {
                               children: [
                                 Flexible(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: customerData.customerPhone,
@@ -1002,8 +1226,6 @@ class ReturnProductTaskCard extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-
-
                               ],
                             ),
                           ],
@@ -1043,31 +1265,31 @@ class ReturnProductTaskCard extends StatelessWidget {
                             ),
                             customerData.floor.isNotEmpty
                                 ? Container(
-                              margin: const EdgeInsets.only(left: 10),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 5, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color:
-                                const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              child: Row(
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/stacks.png",
-                                    scale: 4,
-                                  ),
-                                  const SizedBox(
-                                    width: 2,
-                                  ),
-                                  Text_Widget(
-                                    text: customerData.floor.toString(),
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                            )
+                                    margin: const EdgeInsets.only(left: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 5, horizontal: 8),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: const Color.fromARGB(
+                                          125, 244, 244, 245),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Image.asset(
+                                          "assets/icons/stacks.png",
+                                          scale: 4,
+                                        ),
+                                        const SizedBox(
+                                          width: 2,
+                                        ),
+                                        Text_Widget(
+                                          text: customerData.floor.toString(),
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  )
                                 : const SizedBox.shrink(),
                             const SizedBox(
                               width: 10,
@@ -1113,8 +1335,6 @@ class ReturnProductTaskCard extends StatelessWidget {
 
   // Helper method to format date
 }
-
-
 
 // class ReturnProductTaskCard extends StatelessWidget {
 //   ReturnProductTaskModel? returnTask;
@@ -1418,10 +1638,10 @@ class TicketCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-
-          buildCallTypeWidget(ticket,width),
-
-          const SizedBox(height: 8,),
+          buildCallTypeWidget(ticket, width),
+          const SizedBox(
+            height: 8,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1440,7 +1660,8 @@ class TicketCard extends StatelessWidget {
                       size: 13,
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      padding:
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: ticket.customerCategory,
                         fontSize: font11,
@@ -1465,7 +1686,7 @@ class TicketCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width*.74,
+                      width: width * .74,
                       child: Text_Widget(
                         text: ticket.buildingName,
                         fontSize: font14,
@@ -1475,7 +1696,6 @@ class TicketCard extends StatelessWidget {
                   )
                 ],
               ),
-
             ],
           ),
           Padding(
@@ -1514,7 +1734,7 @@ class TicketCard extends StatelessWidget {
                                     : ticket.floor.toString();
                                 final shortText = displayText.substring(
                                     0, displayText.length.clamp(0, 6));
-                                return  Text_Widget(
+                                return Text_Widget(
                                   text: shortText,
                                   fontSize: 20,
                                   fontweight: wt700,
@@ -1567,7 +1787,7 @@ class TicketCard extends StatelessWidget {
                               ),
                               sizedBoxWT5,
                               Text_Widget(
-                                text:ticket.dsrBottles.toString(),
+                                text: ticket.dsrBottles.toString(),
                                 fontSize: font16,
                                 color: whiteFFFF,
                                 fontweight: wt600,
@@ -1608,8 +1828,8 @@ class TicketCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           color: const Color.fromARGB(125, 244, 244, 245),
                         ),
-                        padding:
-                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 7, horizontal: 13),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1625,7 +1845,8 @@ class TicketCard extends StatelessWidget {
                               children: [
                                 Flexible(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: ticket.customerPhone,
@@ -1646,7 +1867,7 @@ class TicketCard extends StatelessWidget {
                                 ),
                                 Text_Widget(
                                   text:
-                                  "${ticket.customerPrice.toStringAsFixed(1)} AED",
+                                      "${ticket.customerPrice.toStringAsFixed(1)} AED",
                                   fontSize: 13.5,
                                   fontweight: wt600,
                                   color: blue3F9D,
@@ -1690,31 +1911,31 @@ class TicketCard extends StatelessWidget {
                             ),
                             ticket.floor.isNotEmpty
                                 ? Container(
-                              margin: const EdgeInsets.only(left: 10),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 5, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color:
-                                const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              child: Row(
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/stacks.png",
-                                    scale: 4,
-                                  ),
-                                  const SizedBox(
-                                    width: 2,
-                                  ),
-                                  Text_Widget(
-                                    text: ticket.floor.toString(),
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                            )
+                                    margin: const EdgeInsets.only(left: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 5, horizontal: 8),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: const Color.fromARGB(
+                                          125, 244, 244, 245),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Image.asset(
+                                          "assets/icons/stacks.png",
+                                          scale: 4,
+                                        ),
+                                        const SizedBox(
+                                          width: 2,
+                                        ),
+                                        Text_Widget(
+                                          text: ticket.floor.toString(),
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  )
                                 : const SizedBox.shrink(),
                             const SizedBox(
                               width: 10,
@@ -1758,7 +1979,7 @@ class TicketCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text_Widget(
-                text:outputDateTimeFormat.format(ticket.createdAt.toDate()),
+                text: outputDateTimeFormat.format(ticket.createdAt.toDate()),
                 fontSize: 13,
                 color: grey8585,
                 fontweight: wt500,
@@ -1904,7 +2125,6 @@ class TicketCard extends StatelessWidget {
                   size: 30,
                   color: Colors.red,
                 ),
-
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
@@ -1921,7 +2141,7 @@ class TicketCard extends StatelessWidget {
                 SizedBox(width: width * .085),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.bottleType??'',
+                    text: ticket.bottleType ?? '',
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,
@@ -1942,7 +2162,6 @@ class TicketCard extends StatelessWidget {
                   size: 30,
                   color: Colors.red,
                 ),
-
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
@@ -1970,7 +2189,7 @@ class TicketCard extends StatelessWidget {
           ],
         );
 
-        case "LostAgreement":
+      case "LostAgreement":
         return Column(
           children: [
             Row(
@@ -1980,7 +2199,6 @@ class TicketCard extends StatelessWidget {
                   size: 30,
                   color: Colors.red,
                 ),
-
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
@@ -2008,7 +2226,7 @@ class TicketCard extends StatelessWidget {
           ],
         );
 
-        case "CancelAgreement":
+      case "CancelAgreement":
         return Column(
           children: [
             Row(
@@ -2018,7 +2236,6 @@ class TicketCard extends StatelessWidget {
                   size: 30,
                   color: Colors.red,
                 ),
-
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text_Widget(
@@ -2045,7 +2262,6 @@ class TicketCard extends StatelessWidget {
             ),
           ],
         );
-
 
       default:
         return Column(
@@ -2111,9 +2327,9 @@ class TicketCard extends StatelessWidget {
       ],
     );
   }
-
 }
-void showOtherCallCompletedDialog(BuildContext context,String taskId) {
+
+void showOtherCallCompletedDialog(BuildContext context, String taskId) {
   showDialog(
     context: context,
     builder: (BuildContext dialogContext) {
@@ -2132,47 +2348,49 @@ void showOtherCallCompletedDialog(BuildContext context,String taskId) {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Date Picker Section
-                 const Text_Widget(text:'Task has been completed and submitted successfully.', fontSize: 14),
+              const Text_Widget(
+                  text: 'Task has been completed and submitted successfully.',
+                  fontSize: 14),
 
               const SizedBox(height: 17),
 
               // Remark Text Field Section
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {
-                    return TextFormField(
-                      controller: salesmanPro.otherCallRemarkCt,
-                      keyboardType: TextInputType.multiline,
-                      minLines: 2,
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                        fillColor: whiteFFFF,
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: blue3F9D),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        hintText: 'Enter remarks...',
-                        hintStyle: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
-                      ),
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      maxLines: 4,
-                    );
-                  }
-              ),
+                return TextFormField(
+                  controller: salesmanPro.otherCallRemarkCt,
+                  keyboardType: TextInputType.multiline,
+                  minLines: 2,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
+                    fillColor: whiteFFFF,
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(color: blue3F9D),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    hintText: 'Enter remarks...',
+                    hintStyle: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  maxLines: 4,
+                );
+              }),
             ],
           ),
         ),
@@ -2200,34 +2418,32 @@ void showOtherCallCompletedDialog(BuildContext context,String taskId) {
             ),
           ),
           // Save Button
-          Consumer<SalesManProvider>(
-              builder: (context, salesmanPro, child) {
-                return Container(
-                  height: 40,
-                  width: 100,
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    border: Border.all(color: blue3F9D),
-                    borderRadius: BorderRadius.circular(
-                      10,
-                    ),
+          Consumer<SalesManProvider>(builder: (context, salesmanPro, child) {
+            return Container(
+              height: 40,
+              width: 100,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                border: Border.all(color: blue3F9D),
+                borderRadius: BorderRadius.circular(
+                  10,
+                ),
+              ),
+              child: TextButton(
+                onPressed: () {
+                  salesmanPro.addOtherCallCompletedStatus(taskId);
+                  finish(context);
+                },
+                child: Text(
+                  'Submit',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
                   ),
-                  child: TextButton(
-                    onPressed: () {
-                      salesmanPro.addOtherCallCompletedStatus(taskId);
-                      finish(context);
-                    },
-                    child: Text(
-                      'Submit',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                );
-              }
-          ),
+                ),
+              ),
+            );
+          }),
         ],
       );
     },
