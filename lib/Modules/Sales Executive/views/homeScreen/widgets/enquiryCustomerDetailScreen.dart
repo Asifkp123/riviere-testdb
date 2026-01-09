@@ -28,11 +28,11 @@ import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 
 class EnquiryCustomerDetailsScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,fromTasks,taskId;
+  String callType,userId,userName,userPhone,region,regionId,fromWhere,fromTasks,taskId;
   final CustomerDetailsModel customerData;
     EnquiryCustomerDetailsScreen({
      super.key,
-     required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,
+     required this.callType,  required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,
       required this.fromWhere,required this.fromTasks,required this.taskId,
     required this.customerData
   });
@@ -206,6 +206,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
         
                                               callNext(
                                                 EnquiryButtonTabScreen(
+                                                  callType: callType ,
                                                   userId: userId,
                                                   userName: userName,
                                                   userPhone: userPhone,

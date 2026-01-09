@@ -33,10 +33,10 @@ import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesm
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatefulWidget {
-  String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
+  String callType,userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,taskId,customerTaxCategory;
   bool isFromTask;
-   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.callType,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
      required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,required this.isFromTask,});
 
@@ -2250,7 +2250,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
 
                               if(!hasValidationErrors){
                                 if (authPro.fixedOtpList.contains("8590022047")){
-                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"8590022047", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask), context);
+                                  callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"8590022047", docId: widget.docId, customerId: widget.customerId, fromWhere: widget.fromWhere, userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone, region: widget.region, regionId: widget.regionId, route: widget.route, taskId: widget.taskId,enquiryId: widget.docId,isFromTask: widget.isFromTask, callType: widget.callType,), context);
                                 }else{
                                   salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',widget.docId,widget.customerId,widget.fromWhere,widget.userId,widget.userName,widget.userPhone,widget.region,widget.regionId,widget.route,widget.taskId,widget.isFromTask,null);
                                 }

@@ -1662,7 +1662,7 @@ fetchCustomerCategory(){
     notifyListeners();
     return hasChanged;
   }
-  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
+  addEnquiry(BuildContext context,String callType,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,String custId,String logId,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
@@ -1672,7 +1672,8 @@ fetchCustomerCategory(){
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
-    String customerId="";
+    String newCode = docId.replaceFirst("EN", "");
+    String customerId="CT$newCode";
     // final userData = await getUserData();
 
     final prefs = await SharedPreferences.getInstance();
@@ -1696,7 +1697,11 @@ fetchCustomerCategory(){
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
     }
-    if(isFromTask){
+    if(isFromTask&&logId=="ENQUIRY"){
+      print(callType);
+      print(logId);
+      print(custId);
+      print("erftghy");
       customerId = custId;
     }
     String enquiryStatus="";

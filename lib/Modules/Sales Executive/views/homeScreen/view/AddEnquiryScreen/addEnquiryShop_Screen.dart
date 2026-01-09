@@ -33,6 +33,7 @@ import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
+  String callType;
   String userId,
       userName,
       userPhone,
@@ -51,6 +52,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
   AddEnquiryShop_Screen(
       {super.key,
       required this.formKey,
+      required this.callType,
       required this.userId,
       required this.userName,
       required this.userPhone,
@@ -1551,6 +1553,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                               if (value3.isEnquiryLoading) {
                                                 value3.addEnquiry(
                                                     context,
+                                                    callType,
+
                                                     value3.selectedRoute,
                                                     region,
                                                     regionId,
@@ -1587,6 +1591,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                 if (value3.isEnquiryLoading) {
                                                   value3.addEnquiry(
                                                       context,
+                                                      callType,
+
                                                       value3.selectedRoute,
                                                       region,
                                                       regionId,
@@ -1696,6 +1702,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                             .clearCouponQRVariables();
                                                         callNext(
                                                             SalesDetailsScreen_AddEnquirySE(
+                                                                callType: callType ,
                                                                 docId: key,
                                                                 userId: userId,
                                                                 userName:
@@ -1758,6 +1765,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                               .clearCouponQRVariables();
                                                           callNext(
                                                               SalesDetailsScreen_AddEnquirySE(
+                                                                callType: callType ,
                                                                 docId: key,
                                                                 userId: userId,
                                                                 userName:

@@ -8083,7 +8083,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         } else {
@@ -8100,7 +8100,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         }
