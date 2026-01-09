@@ -13176,6 +13176,8 @@ print("waterPrice124");
   List<dynamic> Salesman = [];
 
   Future<void> fetchStaffData(String regionId, String routeNo) async {
+    print("routeteeeeeeeeeeeeee"+routeNo);
+    print("regoinssssssssssss"+regionId);
     drivers = await getStaffNamesByRole(regionId, "Driver", routeNo);
     SalesExecutive =
         await getStaffNamesByRole(regionId, "Sales Executive", routeNo);

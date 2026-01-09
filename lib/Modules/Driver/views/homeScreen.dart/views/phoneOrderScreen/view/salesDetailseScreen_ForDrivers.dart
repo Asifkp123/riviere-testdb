@@ -305,7 +305,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text_Widget(
-                          text: "Service Agreementss",
+                          text: "Service Agreement",
                           fontSize: font12,
                           fontweight: wt400,
                           color: whiteFFFF,
