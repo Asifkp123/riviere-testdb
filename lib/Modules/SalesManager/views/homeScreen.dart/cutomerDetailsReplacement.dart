@@ -1129,6 +1129,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                             height: 34,
                                             text: 'Cancel',
                                             onPressed: () {
+                                              print(customerData.id);
+                                              print("dbfhdsbfhdfh");
                                               Navigator.of(dialogContext).pop();
                                             },
                                           ),

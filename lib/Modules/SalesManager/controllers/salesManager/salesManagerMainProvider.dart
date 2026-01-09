@@ -4262,7 +4262,6 @@ resetFocDate(){
       final billSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -4339,13 +4338,33 @@ resetFocDate(){
                     );
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+                    int finalQuantity = quantity;
+
+
+                    const String targetProductId = "1747819277742";
+                    if (productId == targetProductId) {
+                      final couponDataFromBill = billData["COUPON_DATA"];
+                      if (couponDataFromBill is Map<String, dynamic>) {
+                        couponDataFromBill.forEach((key, couponInfo) {
+                          if (couponInfo is Map<String, dynamic>) {
+                            final String couponName = couponInfo['NAME']?.toString() ?? '';
+                            if (couponName.contains('J Coupon- 28+Cooler') ||
+                                couponName.contains('U Coupon Cooler - 11')) {
+                              final int couponQuantity = _safeIntConversion(couponInfo['QUANTITY']);
+                              finalQuantity += couponQuantity;
+                              print("Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
+                            }
+                          }
+                        });
+                      }
+                    }
+
                     final existing = accessoriesMap[productId]!;
                     accessoriesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      count: existing.count + finalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
-
-                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                  }  else if (category == 'Others' && othersMap.containsKey(productId)) {
                     final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
                       count: existing.count + quantity,
@@ -7840,6 +7859,65 @@ bool isDeliveryLoading = false;
       floorsByBuilding.clear();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionId = prefs.getString('regionId') ?? '';
+
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .get();
+
+      Map<String, CustomerModel> uniqueBuildingsMap = {};
+
+      for (var doc in customersSnapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+
+          String buildingId = customer.buildingId ?? '';
+
+          if (!uniqueBuildingsMap.containsKey(buildingId)) {
+            uniqueBuildingsMap[buildingId] = customer;
+
+            if (!floorsByBuilding.containsKey(buildingId)) {
+              floorsByBuilding[buildingId] = [];
+            }
+          }
+
+
+          floorsByBuilding[buildingId]!.add(customer);
+        } catch (e) {
+
+        }
+      }
+      buildingNames = uniqueBuildingsMap.values.toList();
+      print("Total Buildings Found: ${buildingNames.length}");
+      for (var building in buildingNames) {
+        print("Building ID: ${building.buildingId}, Building Name: ${building.buildingName}");
+      }
+
+      // for prograss bar count
+      // buildingsCount = buildingNames.length;
+
+      notifyListeners();
+    } catch (e) {
+      print('errorr Building .......... : $e');
+      notifyListeners();
+    }
+  }
+  Future<void> getBuildingsAndFloorsByRouteGM(String routeNumber,String deliveryDay,String regionId) async {
+    print("cliked ");
+    try {
+
+      buildingNames.clear();
+      floorsByBuilding.clear();
 
       if (regionId.isEmpty) {
         print('Region ID is empty');

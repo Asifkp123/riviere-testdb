@@ -3581,6 +3581,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': "COMPLETED",
       }, SetOptions(merge: true));
 
+      await db.collection('CUSTOMER_LOGS').doc(docId).set({
+        'COMPLETED_REMARK': remark,
+        'COMPLETED_BY_ID': userId,
+        'COMPLETED_BY_NAME': userName,
+        'COMPLETED_BY_DATE': completedTime,
+        'CALL_TYPE_STATUS': "COMPLETED",
+      }, SetOptions(merge: true));
+
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
       ScaffoldMessenger.of(context).showSnackBar(

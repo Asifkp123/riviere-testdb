@@ -12139,7 +12139,7 @@ print("11111");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     db
         .collection("CUSTOMER_LOGS")
-        .doc(key)
+        .doc(complaintIdSale)
         .set(ticketData, SetOptions(merge: true));
     db
         .collection("CUSTOMER_COMPLAINTS")
@@ -12174,6 +12174,12 @@ print("11111");
       final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       if (careLogsDoc.exists) {
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'REPLACED_BY_ID': userId,
+          'CALLED_STATUS': "Completed",
+          'CALL_TYPE_STATUS': "COMPLETED",
+        }, SetOptions(merge: true));
+
+        await db.collection('CUSTOMER_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
