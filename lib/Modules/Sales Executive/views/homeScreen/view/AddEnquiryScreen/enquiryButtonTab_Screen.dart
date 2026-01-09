@@ -16,6 +16,7 @@ import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
+  String callType;
   String userId,
       userName,
       userPhone,
@@ -30,6 +31,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   String logId;
   EnquiryButtonTabScreen({
     super.key,
+    required this.callType,
     required this.userId,
     required this.userName,
     required this.userPhone,
@@ -358,7 +360,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               from: fromWhere,
                               taskId: taskId,
                               isFromTask: isFromTask,
-                              customerId: customerId,
+                              customerId: customerId, callType: '',
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
@@ -376,7 +378,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   from: fromWhere,
                                   taskId: taskId,
                                   isFromTask: isFromTask,
-                                  customerId: customerId,
+                                  customerId: customerId, callType: '',
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
@@ -394,7 +396,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       from: fromWhere,
                                       taskId: taskId,
                                       isFromTask: isFromTask,
-                                      customerId: customerId,
+                                      customerId: customerId, callType: callType,
                                     )
                                   : AddEnquiryShop_Screen(
                         logId: logId,
@@ -412,6 +414,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       taskId: taskId,
                                       isFromTask: isFromTask,
                                       customerId: customerId,
+                        callType: callType,
                                     );
                     },
                   ),

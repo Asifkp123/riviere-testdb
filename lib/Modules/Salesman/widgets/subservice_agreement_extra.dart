@@ -15,6 +15,7 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../controllers/salesmanHomeScreenController.dart';
 import '../controllers/serviceAgreementController.dart';
+import '../controllers/salesManProvider.dart';
 import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
 
 class SubserviceAgreementExtra extends StatelessWidget {
@@ -179,10 +180,20 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer2<MainProvider, SalesManProvider>(
+                                builder: (context, mainValue, salesManPro, child) {
                               return InkWell(
-                                onTap: value.decrementDeposit,
+                                onTap: () async {
+                                  if (mainValue.depositQuantity > 0) {
+                                    mainValue.decrementDeposit();
+                                    // Sync to SalesManProvider
+                                    salesManPro.extraFiveGallonDepositQty = mainValue.depositQuantity;
+                                    // Calculate price using MainProvider's depositPrice
+                                    salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * mainValue.depositPrice;
+                                    // Recalculate grand total
+                                    salesManPro.extraGrandTotal();
+                                  }
+                                },
                                 child: CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -202,10 +213,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 fontweight: wt500,
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer2<MainProvider, SalesManProvider>(
+                                builder: (context, mainValue, salesManPro, child) {
                               return InkWell(
-                                onTap: value.incrementDeposit,
+                                onTap: () async {
+                                  mainValue.incrementDeposit();
+                                  // Sync to SalesManProvider
+                                  salesManPro.extraFiveGallonDepositQty = mainValue.depositQuantity;
+                                  // Calculate price using MainProvider's depositPrice
+                                  salesManPro.extraFiveGallonTotalPrice = mainValue.depositQuantity * mainValue.depositPrice;
+                                  // Recalculate grand total
+                                  salesManPro.extraGrandTotal();
+                                },
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -249,12 +268,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
-                              print("dj soubin sahir" +
-                                  value.facilityQuantity.toString());
+                            Consumer2<MainProvider, SalesManProvider>(
+                                builder: (context, mainValue, salesManPro, child) {
                               return InkWell(
-                                onTap: value.decrementFacility,
+                                onTap: () {
+                                  if (mainValue.facilityQuantity > 0) {
+                                    mainValue.decrementFacility();
+                                    // Sync to SalesManProvider
+                                    salesManPro.extraFiveGallonFacilityQty = mainValue.facilityQuantity;
+                                    // Recalculate grand total
+                                    salesManPro.extraGrandTotal();
+                                  }
+                                },
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -274,10 +299,16 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 fontweight: wt500,
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer2<MainProvider, SalesManProvider>(
+                                builder: (context, mainValue, salesManPro, child) {
                               return InkWell(
-                                onTap: value.incrementFacility,
+                                onTap: () {
+                                  mainValue.incrementFacility();
+                                  // Sync to SalesManProvider
+                                  salesManPro.extraFiveGallonFacilityQty = mainValue.facilityQuantity;
+                                  // Recalculate grand total
+                                  salesManPro.extraGrandTotal();
+                                },
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -1211,8 +1242,9 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         fontSize: font14,
                       ),
                       Consumer<MainProvider>(builder: (context, value, child) {
+                        final depositTotal = (value.depositQuantity * value.depositPrice);
                         return Text_Widget(
-                          text: '26.50 AED',
+                          text: '${depositTotal.toStringAsFixed(2)} AED',
                           fontSize: font14,
                         );
                       }),
@@ -1227,8 +1259,9 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         fontSize: font14,
                       ),
                       Consumer<MainProvider>(builder: (context, value, child) {
+                        final facilityTotal = (value.facilityQuantity * value.facilityPrice);
                         return Text_Widget(
-                          text: '6.50 AED',
+                          text: '${facilityTotal.toStringAsFixed(2)} AED',
                           fontSize: font14,
                         );
                       }),
@@ -1272,16 +1305,34 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         fontSize: font14,
                         fontweight: wt600,
                       ),
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        final productId =
-                            'hot_cool_dispenser'; // Replace with dynamic productId
-                        final totalSalePrice =
-                            value.getTotalSalePrice(productId);
-                        final totalFacilityPrice =
-                            value.getTotalFacilityPrice(productId);
-                        final total = totalSalePrice + totalFacilityPrice;
+                      Consumer2<MainProvider, SalesManProvider>(builder: (context, mainValue, salesManPro, child) {
+                        // Five Gallon totals (deposit + facility)
+                        final fiveGallonTotal = (mainValue.depositQuantity * mainValue.depositPrice) + 
+                                               (mainValue.facilityQuantity * mainValue.facilityPrice);
+                        
+                        // All accessory products totals - only include products with count > 0
+                        final List<String> productIds = [
+                          'hot_cool_dispenser',
+                          'bottle_rak',
+                          'mini_water_dispenser',
+                          'manual_pump',
+                          'tissue'
+                        ];
+                        
+                        double accessoriesTotal = 0.0;
+                        for (String productId in productIds) {
+                          // Only add if product has a count > 0
+                          if (mainValue.getCount(productId) > 0) {
+                            accessoriesTotal += mainValue.getTotalSalePrice(productId) + 
+                                               mainValue.getTotalFacilityPrice(productId);
+                          }
+                        }
+                        
+                        // Grand total
+                        final grandTotal = fiveGallonTotal + accessoriesTotal;
+                        
                         return Text_Widget(
-                          text: '383.00 AED',
+                          text: '${grandTotal.toStringAsFixed(2)} AED',
                           fontSize: font16,
                           fontweight: wt600,
                         );

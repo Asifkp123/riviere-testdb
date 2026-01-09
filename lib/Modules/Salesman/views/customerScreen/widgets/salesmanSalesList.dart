@@ -246,7 +246,7 @@ class SalesmanSalesList extends StatelessWidget {
               regionId: regionId,
               fromWhere: 'ENQUIRY',
               fromTasks: '',
-              taskId: '',
+              taskId: '', callType: '',
             ),
             context,
           );

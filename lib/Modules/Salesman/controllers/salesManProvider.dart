@@ -7259,6 +7259,7 @@ print("here reached");
 
     extraFiveGallonDepositQty++;
     calculateFiveGallonTotalPrice(customerData);
+    extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal
     notifyListeners();
   }
 
@@ -7266,6 +7267,7 @@ print("here reached");
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
       calculateFiveGallonTotalPrice(customerData);
+      extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal
       notifyListeners();
     } else {
       showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
@@ -7310,6 +7312,7 @@ print("here reached");
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {
     extraFiveGallonTotalPrice =
         extraFiveGallonDepositQty * customerData.fiveGallonBottle.depositPrice;
+    extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal when price changes
     notifyListeners();
   }
 
@@ -8080,7 +8083,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         } else {
@@ -8097,7 +8100,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         }
@@ -11995,6 +11998,7 @@ print("11111");
       "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
+      "CALL_TYPE_STATUS": "PENDING",
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
@@ -12161,10 +12165,10 @@ print("11111");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
-
-      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      String complaintId = "Complaint$docId";
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",

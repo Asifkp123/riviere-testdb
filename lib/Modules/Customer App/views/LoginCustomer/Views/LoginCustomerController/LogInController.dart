@@ -1020,7 +1020,7 @@ LoginProvider(){
               await custPro.getCurrentLocationDetails();
               custPro.fetchBanners();
               custPro.fetchCoupons();
-              custPro.fetchPetBottlesAndAccessories(region);
+              custPro.fetchPetBottlesAndAccessories();
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
@@ -1064,6 +1064,12 @@ LoginProvider(){
       );
     }
     otpLoader = false;
+    notifyListeners();
+  }
+
+  void clearLogin(){
+    mobileNumberController.clear();
+    otpController.clear();
     notifyListeners();
   }
 
@@ -1112,8 +1118,7 @@ LoginProvider(){
                     ),
                     onPressed: () async {
                       SharedPreferences prefs = await SharedPreferences.getInstance();
-                      mobileNumberController.clear();
-                      otpController.clear();
+                      clearLogin();
                       prefs.clear();
                       pushAndRemoveUntil(Getotpscreen(), context);
 

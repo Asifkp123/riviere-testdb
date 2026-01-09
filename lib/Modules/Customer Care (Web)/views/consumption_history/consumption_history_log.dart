@@ -437,7 +437,6 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   // Separate filled five gallon by Deposit and Facility
                                                   Map<String, dynamic> filledFiveGallonDeposit = {};
                                                   Map<String, dynamic> filledFiveGallonFacility = {};
-                                                  Map<String, dynamic> waterProduct = {};
 
                                                   // EXACTLY LIKE SERVICE AGREEMENT: Check fiveGallonBottle map first
                                                   if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
@@ -450,7 +449,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         'name': 'Five Gallon (Deposit)',
                                                         'quantity': activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0",
                                                         'price': ((double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) *
-                                                                 (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)),
+                                                                 (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0))
+                                                        +
+                                                            ((double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0) *
+                                                                (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0))
+
+                                                        ,
                                                         'saleType': 'Deposit',
                                                       };
                                                     }
@@ -461,21 +465,11 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                       filledFiveGallonFacility = {
                                                         'name': 'Five Gallon (Facility)',
                                                         'quantity': activity.fiveGallonBottle!['FACILITY']?.toString() ?? "0",
-                                                        'price': 0, // Facility has no amount
+                                                        'price': ((double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0) *
+                                                            (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0)),
+
+
                                                         'saleType': 'Facility',
-                                                      };
-                                                    }
-                                                    
-                                                    // Add Water row if TOTAL_COUNT exists and > 0
-                                                    if (activity.fiveGallonBottle!.containsKey('TOTAL_COUNT') && 
-                                                        (double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0) {
-                                                      double totalCount = double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
-                                                      double customerPrice = double.tryParse(activity.customerPrice) ?? 0;
-                                                      waterProduct = {
-                                                        'name': 'Water',
-                                                        'quantity': totalCount.toStringAsFixed(0),
-                                                        'price': (customerPrice * totalCount).toStringAsFixed(0),
-                                                        'saleType': 'Sale',
                                                       };
                                                     }
                                                   } else {
@@ -535,11 +529,23 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     }
                                                   }
 
-                                                  // Calculate row height based on number of products and coupons - including both deposit and facility and water
+                                                  // Add FOC Bottles if exists
+                                                  Map<String, dynamic> focBottlesProduct = {};
+                                                  if (activity.focBottles != null && activity.focBottles > 0) {
+                                                    focBottlesProduct = {
+                                                      'name': 'FOC Bottles',
+                                                      'quantity': activity.focBottles.toString(),
+                                                      'price': '0', // FOC is free
+                                                      'saleType': 'FOC',
+                                                    };
+                                                    print("FOC Bottles found: ${activity.focBottles}, product map: $focBottlesProduct");
+                                                  }
+
+                                                  // Calculate row height based on number of products and coupons - including both deposit and facility and FOC
                                                   int totalProductCount = productsList.length + 
                                                                           (filledFiveGallonDeposit.isNotEmpty ? 1 : 0) +
                                                                           (filledFiveGallonFacility.isNotEmpty ? 1 : 0) +
-                                                                          (waterProduct.isNotEmpty ? 1 : 0);
+                                                                          (focBottlesProduct.isNotEmpty ? 1 : 0);
                                                   double rowHeight = totalProductCount > 0 ? (totalProductCount * (height / 25)) : (height / 15);
 
                                                   // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
@@ -563,9 +569,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || waterProduct.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || focBottlesProduct.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
                                                             children: [
                                                               // Filled Five Gallon Deposit - FIRST
                                                               if(filledFiveGallonDeposit.isNotEmpty)
@@ -587,12 +594,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ),
-                                                              // Water - THIRD
-                                                              if(waterProduct.isNotEmpty)
+                                                              // FOC Bottles - THIRD
+                                                              if(focBottlesProduct.isNotEmpty)
                                                                 Padding(
                                                                   padding: EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    waterProduct['name'].toString(),
+                                                                    focBottlesProduct['name']?.toString() ?? 'FOC Bottles',
                                                                     style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
@@ -627,9 +634,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || waterProduct.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || focBottlesProduct.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
                                                             children: [
                                                               // Filled Five Gallon Deposit Quantity
                                                               if(filledFiveGallonDeposit.isNotEmpty)
@@ -651,12 +659,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ),
-                                                              // Water Quantity
-                                                              if(waterProduct.isNotEmpty)
+                                                              // FOC Bottles Quantity
+                                                              if(focBottlesProduct.isNotEmpty)
                                                                 Padding(
                                                                   padding: EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    waterProduct['quantity'].toString(),
+                                                                    focBottlesProduct['quantity']?.toString() ?? '0',
                                                                     style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
@@ -687,9 +695,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || waterProduct.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || focBottlesProduct.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
                                                             children: [
                                                               // Filled Five Gallon Deposit Sale Type
                                                               if(filledFiveGallonDeposit.isNotEmpty)
@@ -711,12 +720,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ),
-                                                              // Water Sale Type
-                                                              if(waterProduct.isNotEmpty)
+                                                              // FOC Bottles Sale Type
+                                                              if(focBottlesProduct.isNotEmpty)
                                                                 Padding(
                                                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    waterProduct['saleType'].toString(),
+                                                                    focBottlesProduct['saleType']?.toString() ?? 'FOC',
                                                                     style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
@@ -747,9 +756,10 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || waterProduct.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || focBottlesProduct.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
                                                             children: [
                                                               // Filled Five Gallon Deposit Price
                                                               if(filledFiveGallonDeposit.isNotEmpty)
@@ -779,12 +789,12 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ),
-                                                              // Water Price
-                                                              if(waterProduct.isNotEmpty)
+                                                              // FOC Bottles Price
+                                                              if(focBottlesProduct.isNotEmpty)
                                                                 Padding(
                                                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    waterProduct['price'].toString(),
+                                                                    focBottlesProduct['price']?.toString() ?? '0',
                                                                     style: GoogleFonts.poppins(
                                                                       color: Colors.black,
                                                                       fontWeight: FontWeight.w500,

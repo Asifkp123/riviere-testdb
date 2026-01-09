@@ -30,6 +30,7 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
+  String                                                     callType;
   String userId,
       userName,
       userPhone,
@@ -46,6 +47,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
    bool isFromTask;
   AddEnquiryResidence_Screen(
       {super.key,
+      required this.callType,
       required this.formKey,
       required this.userId,
       required this.userName,
@@ -1515,6 +1517,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                               if (value3.isEnquiryLoading) {
                                                 value3.addEnquiry(
                                                   context,
+                                                  callType,
                                                   value3.selectedRoute,
                                                   region,
                                                   regionId,
@@ -1553,6 +1556,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                 if (value3.isEnquiryLoading) {
                                                   value3.addEnquiry(
                                                     context,
+                                                    callType,
                                                     value3.selectedRoute,
                                                     region,
                                                     regionId,
@@ -1645,6 +1649,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
 
                                                           callNext(
                                                               SalesDetailsScreen_AddEnquirySE(
+                                                                callType: callType ,
                                                                 docId: key,
                                                                 userId: userId,
                                                                 userName: userName,
@@ -1694,6 +1699,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                                 .clearCouponQRVariables();
                                                             callNext(
                                                                 SalesDetailsScreen_AddEnquirySE(
+                                                                  callType: callType ,
                                                                   docId: key,
                                                                   userId: userId,
                                                                   userName: userName,

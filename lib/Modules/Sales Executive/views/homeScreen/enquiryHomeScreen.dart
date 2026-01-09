@@ -72,7 +72,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
 
                           print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
-                            userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
+                            userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '', callType: '',), context);
                         }else{
                           provider.getCustomerWiseBottlePrice(item.customerId,'SALES',);
                           // if(item.customerCategory=="Watchman"){

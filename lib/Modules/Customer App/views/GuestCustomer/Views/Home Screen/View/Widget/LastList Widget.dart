@@ -6,8 +6,12 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
+import '../Accessories/Accessories Page.dart';
 import '../hotCoolDispenser.dart';
 import '../riviere1.5LtrBittleScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../smallBottle/smallBottleScreen.dart';
 
 // Lists for different price details
 
@@ -57,8 +61,24 @@ Widget LastList() {
               itemBuilder: (context, index) {
                 var item = custPro.productPetBottlesAndAccessoriesList[index];
                 return InkWell(
-                  onTap: () {
-                    // callNext(page[index], context);
+                  onTap: () async {
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    String? region = prefs.getString("region");
+                    custPro.fetchCartProducts();
+                    if(item.productCategory == "Pet Bottles"){
+                    if(custPro.productPetBottlesLoader){
+                      return;
+                    }
+                    custPro.fetchPetBottles();
+                    callNext(SmallBottleScreen(), context);
+                  }
+                  else{
+                    if(custPro.productAccessoriesLoader){
+                      return;
+                    }
+                    custPro.fetchAccessories();
+                    callNext(AccessoriesPage(), context);
+                  }
                   },
                   child: Container(
                     width: width * 0.5,
