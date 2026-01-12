@@ -1872,7 +1872,7 @@ if(addedType=="Continue"){
       default:
         break;
     }
-
+print("wsedrftghj");
     if(addedType=="Continue"){
       print("entered to from continue .. ");
       recentlyAdded="YES";
