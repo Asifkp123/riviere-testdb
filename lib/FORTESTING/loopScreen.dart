@@ -1405,7 +1405,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
                       // testPro.addProductsToStocksSubcollection();
-                      onTestRegionButtonClick();
+                      onAlFujairaRegionButtonClick();
                       // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
@@ -2325,6 +2325,12 @@ async {
       "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
       "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
     },
+    "Fujairah": {
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
+    },
   };
 
   List<Map<String, dynamic>> coupons = [
@@ -2532,6 +2538,12 @@ void onAlTestRegionButtonClick() {
   addCouponsToDbLatest(
       regionName: "Al Test Region",
       regionId: "1764238712236000"
+  );
+}
+void onAlFujairaRegionButtonClick() {
+  addCouponsToDbLatest(
+      regionName: "Fujairah",
+      regionId: "1767778309532000"
   );
 }
 

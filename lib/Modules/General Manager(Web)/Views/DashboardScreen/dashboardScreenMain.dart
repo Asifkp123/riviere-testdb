@@ -180,6 +180,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           bmpsalero.searchQueryNew = '';
           bmpsalero.searchController.clear();
           branchController.updateSelectedSalesIndex(0);
+          mainpro.fetchRegionsForGM();
           bmpsalero.getSalesExcecutiveCountGM();
           bmpsalero.getRegionWiseExcecutivesGM('ACTIVE');
           print("➡ Sales Executive Toggle");
