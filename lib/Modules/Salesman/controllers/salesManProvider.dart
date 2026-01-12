@@ -328,7 +328,47 @@ class SalesManProvider extends ChangeNotifier {
       print("Error fetching products: $error");
     }
   }
+  String? fiveGallonProductId;
 
+  /// Fetch Five Gallon Product ID...........
+  Future<String?> getFiveGallonProductId() async {
+    // Check if already fetched
+    if (fiveGallonProductId != null && fiveGallonProductId!.isNotEmpty) {
+      print('Using existing Product ID: $fiveGallonProductId');
+      return fiveGallonProductId;
+    }
+
+    try {
+      print(' Fetching Five Gallon Product ID from database...');
+
+      var productData = await db
+          .collection("PRODUCTS")
+          .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+          .limit(1)
+          .get();
+
+      if (productData.docs.isNotEmpty) {
+        final productId = productData.docs.first.data()['PRODUCT_ID'] ?? '';
+
+        if (productId.isEmpty) {
+          print(' Product ID is empty');
+          return null;
+        }
+        fiveGallonProductId = productId;
+        notifyListeners();
+
+        print(' Product ID fetched: $productId');
+        return productId;
+      }
+
+      print('⚠ Product not found in database');
+      return null;
+
+    } catch (e) {
+      print('Error: $e');
+      return null;
+    }
+  }
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();
 

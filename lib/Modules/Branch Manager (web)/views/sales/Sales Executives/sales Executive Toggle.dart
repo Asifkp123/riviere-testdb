@@ -8,6 +8,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../Branch Controller/branchProvider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
@@ -236,13 +237,97 @@ class SalesExecutiveToggleGM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
-        context, listen: false);
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
+            const SizedBox(height: 20),
+            Consumer<MainProvider>(
+              builder: (context, regionProvider, child) {
+                if (regionProvider.isLoadingRegions) {
+                  return Container(
+                    height: 50,
+                    margin: EdgeInsets.symmetric(horizontal: 30),
+                    alignment: Alignment.center,
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (regionProvider.regions.isEmpty) {
+                  return Text("no region");
+                }
+
+                return Consumer<BranchManagerSalesProvider>(
+                    builder: (context, bmSalesProvider, child) {
+                    return Container(
+                      height: 50,
+                      margin: EdgeInsets.symmetric(horizontal: 17),
+                      width: double.infinity,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Wrap(
+                          spacing: 10.0,
+                          runSpacing: 8.0,
+                          alignment: WrapAlignment.start,
+                          children: regionProvider.regions.map((region) {
+                            final isSelected = bmSalesProvider.selectedRegionNameForExecutive == region["name"];
+
+                            return InkWell(
+                              onTap: () async {
+                                final branchController = Provider.of<BranchProvider>(context, listen: false);
+                                String currentStatus = branchController.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+
+                                bmSalesProvider.selectRegionForExecutive(
+                                    region["name"]!,
+                                    region["id"]!,
+                                    currentStatus
+                                );
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? blue3F9D : whiteFFFF,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      region["name"]!,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: isSelected ? whiteFFFF : grey5454,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8),
+                                    child: Image.asset(
+                                      "assets/images/location.png",
+                                      color: isSelected ? blue3F9D : black1111,
+                                      height: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    );
+                  }
+                );
+              },
+            ),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
               child: Container(
