@@ -93,8 +93,10 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                       salesmanPro.clearProducts();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      await salesmanPro.getFiveGallonProductId();
                       salesmanPro.getCustomerCoupons(widget.items.region);
                       if(widget.from!='salesman'&&widget.from!='driver')  {
+                        print(widget.from);
                         callNext(
                           SalesDetailsScreen(
                             customerData: customerDetailsModel,
@@ -304,9 +306,11 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.fetchPetBottlesAndTissue();
+                    await salesmanPro.getFiveGallonProductId();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
                     if(prefs.getString('job_role')!='Sales Manager'){
+                      print('**********in driver pending **********');
                       callNext(
                         SalesDetailsScreen(
                           customerData: customerDetailsModel,
@@ -507,13 +511,12 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesExecutivePro.clearCouponQRVariables();
                   salesExecutivePro.clearQrControllers();
                   salesmanPro.fetchPetBottlesAndTissue();
+                  await salesmanPro.getFiveGallonProductId();
                   await salesmanPro.fetchPhoneOrderProducts(
                       customerData.phoneOrderId);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
-
-
                   callNext(SalesDetailsScreen(
                     customerData: customerDetailsModel,
                     addedByPhone: addedByPhone,
@@ -988,8 +991,10 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.fetchPetBottlesAndTissue();
+                      await salesmanPro.getFiveGallonProductId();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      print('**********in admin pending **********');
                       if(from!='salesman'&&from!='driver')  {
                         callNext(
                           SalesDetailsScreen(

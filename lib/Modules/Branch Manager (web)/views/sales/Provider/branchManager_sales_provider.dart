@@ -1,9 +1,12 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Models/productModel.dart';
+import '../../../Branch Controller/branchProvider.dart';
+import '../../../Providers/branch_manager_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
@@ -1201,7 +1204,16 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   bool hasMoreExecutives = true;
   bool isLoadingMoreExecutives = false;
   int executivesLimit = 3;
-  Future<void> getRegionWiseExcecutivesGM(String status, {bool isLoadMore = false}) async {
+  String selectedRegionIdForExecutive = "all";
+  String selectedRegionNameForExecutive = "all";
+
+  void selectRegionForExecutive(String regionName, String regionId, String currentStatus) {
+    selectedRegionNameForExecutive = regionName;
+    selectedRegionIdForExecutive = regionId;
+    notifyListeners();
+    getRegionWiseExcecutivesGM(currentStatus);
+  }
+  Future getRegionWiseExcecutivesGM(String status, {bool isLoadMore = false}) async {
     try {
       if (isLoadMore) {
         isLoadingMoreExecutives = true;
@@ -1213,12 +1225,22 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         excecutiveLoader = true;
       }
       notifyListeners();
-      Query query = db
-          .collection('STAFF_DETAILS')
-      // .where('STAFF_REGION_ID', isEqualTo: regionID)
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STATUS', isEqualTo: status)
-          .limit(executivesLimit);
+
+      Query query = db.collection('STAFF_DETAILS');
+      if (selectedRegionIdForExecutive.isNotEmpty &&
+          selectedRegionIdForExecutive != "all") {
+        query = query
+            .where('STAFF_REGION_ID', isEqualTo: selectedRegionIdForExecutive)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .where('STATUS', isEqualTo: status)
+            .orderBy('STAFF_REGION_ID')
+            .limit(executivesLimit);
+      } else {
+        query = query
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .where('STATUS', isEqualTo: status)
+            .limit(executivesLimit);
+      }
 
       if (isLoadMore && _lastExecutiveDoc != null) {
         query = query.startAfterDocument(_lastExecutiveDoc!);
@@ -1234,9 +1256,9 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         }
 
         for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
+          Map data = doc.data() as Map;
           String routeNo = '';
+
           if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
             routeNo = (data['STAFF_ROUTE'] as List).join(', ');
           }
@@ -1253,7 +1275,6 @@ class BranchManagerSalesProvider extends ChangeNotifier{
               data['STAFF_REGION'] ?? '',
               data['STAFF_JOB_ROLE'] ?? '',
               base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
-
             ),
           );
         }
@@ -1266,6 +1287,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       excecutiveLoader = false;
       isLoadingMoreExecutives = false;
       notifyListeners();
+
     } catch (e) {
       excecutiveLoader = false;
       isLoadingMoreExecutives = false;

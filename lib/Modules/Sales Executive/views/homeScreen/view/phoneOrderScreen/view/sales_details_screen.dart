@@ -585,21 +585,25 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     children: [
                                       InkWell(
                                         onTap: () async {
+                                          final productId = salesManPro.fiveGallonProductId;
+                                          if (productId == null || productId.isEmpty) {
+                                            showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                            return;
+                                          }
+
                                           final stockId = await salesManPro.getUnifiedRouteId(context);
                                           if (stockId == null) return;
-
                                           salesManPro.decrementSale(
                                             widget.customerData.dsrBottles,
                                             widget.customerData.approvedFocBottles,
                                             salesManPro.selectedSaleAgreements,
                                             stockId, // unified stockId
-                                            salesManPro.fiveGallonList.first.productId,widget.customerData,
+                                            productId,widget.customerData,
                                             context,
                                           );
 
                                           // salesManPro.salesDetailsGrandTotalSum(customerData);
-                                        }
-                                        ,
+                                        },
                                         borderRadius: BorderRadius.circular(15),
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -622,15 +626,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           textAlign: TextAlign.center,
                                           keyboardType: TextInputType.number,
                                           onChanged: (value) async {
+                                            final productId = salesManPro.fiveGallonProductId;
+                                            if (productId == null || productId.isEmpty) {
+                                              showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                              return;
+                                            }
                                             final stockId = await salesManPro.getUnifiedRouteId(context);
                                             if (stockId == null) return; // 🚫 Prevents null/empty crash
-
                                             final int combinedCount = int.tryParse(value) ?? 0;
 
                                             // 🔹 Fetch stock count from Firestore
                                             final int stockCount = await salesManPro.getStockCount(
                                               stockId,
-                                              salesManPro.fiveGallonList.first.productId,
+                                                productId,
                                             );
 
                                             // 🔹 Calculate max return possible
@@ -654,7 +662,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 widget.customerData.approvedFocBottles,
                                                 salesManPro.selectedSaleAgreements,
                                                 stockId,
-                                                salesManPro.fiveGallonList.first.productId,widget.customerData,
+                                                productId,widget.customerData,
                                                 context,
                                               );
                                               // Ensure the combined controller is synced after setReturnCount
@@ -775,6 +783,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 print("worked");
 
                                 try {
+                                  final productId = salesManPro.fiveGallonProductId;
+                                  if (productId == null || productId.isEmpty) {
+                                    showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                    return;
+                                  }
                                 final stockId = await salesManPro.getUnifiedRouteId(context);
                                 if (stockId == null) {
                                   salesManPro.isIncrementSaleLoading = false;
@@ -790,7 +803,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 // 🔹 Fetch stock count from Firestore
                                 final int stockCount = await salesManPro.getStockCount(
                                 stockId,
-                                salesManPro.fiveGallonList.first.productId,
+                                  productId,
                                 );
 
                                 // 🔹 Calculate max return possible (DSR + FOC in parallel)
@@ -840,7 +853,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 widget.customerData.dsrBottles,
                                 widget.customerData.approvedFocBottles,
                                 stockId,
-                                salesManPro.fiveGallonList.first.productId,
+                                  productId,
                                 salesManPro.selectedSaleAgreements,
                                 widget.customerData,
                                 context,
