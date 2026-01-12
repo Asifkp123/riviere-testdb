@@ -31,7 +31,8 @@ import 'Widgets/BuildingContainerSalesMenBM.dart';
 import 'branch_buildings_with_floorCard.dart';
 
 class SalesMenviewActive extends StatelessWidget {
-   SalesMenviewActive({super.key});
+   String? from;
+   SalesMenviewActive({super.key,this.from});
 
   List<String> listImages = [
     "assets/icons/personBlack.png",
@@ -99,6 +100,8 @@ class SalesMenviewActive extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
+                            from == "GM"?
+                                back(context):
                             provider.backToPreviousScreen();
                           },
                           child: Padding(
@@ -119,6 +122,8 @@ class SalesMenviewActive extends StatelessWidget {
                                     ),
                                   ),
                                   onPressed: () {
+                                    from == "GM"?
+                                    back(context):
                                     provider.backToPreviousScreen();
                                   },
                                 )),
@@ -684,11 +689,37 @@ class SalesMenviewActive extends StatelessWidget {
                               ),
 
                               sizedBoxHT18,
-                              Consumer<AuthProviderForBM>(
-                                builder: (context,pro,child) {
-                                  return BranchBuildingsWithFloorCard(addedById: pro.bmDetails.id.toString(),addedByName:pro.bmDetails.name.toString() ,
-                                    addedByPhone: pro.bmDetails.phoneNumber.toString(),);
-                                }
+                              // Consumer<AuthProviderForBM>(
+                              //   builder: (context,pro,child) {
+                              //     return BranchBuildingsWithFloorCard(addedById: pro.bmDetails.id.toString(),addedByName:pro.bmDetails.name.toString() ,
+                              //       addedByPhone: pro.bmDetails.phoneNumber.toString(),);
+                              //   }
+                              // ),
+                              Consumer2<AuthProviderForBM, BranchManagerSalesProvider>(
+                                  builder: (context, authPro, salesValue, child) {
+                                    String addedById;
+                                    String addedByName;
+                                    String addedByPhone;
+
+
+                                    if (from == "GM") {
+                                      addedById = salesValue.salesmanDetails.staffId;
+                                      addedByName = salesValue.salesmanDetails.staffName;
+                                      addedByPhone = salesValue.salesmanDetails.staffPhone;
+                                    }
+
+                                    else {
+                                      addedById = authPro.bmDetails?.id.toString() ?? "";
+                                      addedByName = authPro.bmDetails?.name.toString() ?? "";
+                                      addedByPhone = authPro.bmDetails?.phoneNumber.toString() ?? "";
+                                    }
+
+                                    return BranchBuildingsWithFloorCard(
+                                      addedById: addedById,
+                                      addedByName: addedByName,
+                                      addedByPhone: addedByPhone,
+                                    );
+                                  }
                               ),
                               // BuildingContainersSalesMen_BM(context),
                             ],

@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Branch Controller/branchProvider.dart';
 import '../../Provider/branchManager_sales_provider.dart';
 
 Widget SalesMenBuildActiveGrid(BuildContext context) {
@@ -209,3 +212,247 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
     }
   );
 }
+Widget SalesMenBuildActiveGridgm(BuildContext context) {
+  final provider = Provider.of<DashboardScreenProviderForBM>(context);
+  SalesManProvider salesManProvider =
+  Provider.of<SalesManProvider>(context, listen: false);
+
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+
+  return Consumer<BranchManagerSalesProvider>(
+    builder: (context, value, child) {
+      if (value.loaderBool) {
+        return const Center(
+          child: SizedBox(
+            height: 40,
+            width: 40,
+            child: CircularProgressIndicator(color: Colors.blue),
+          ),
+        );
+      }
+
+      return Column(
+        children: [
+          ListView.builder(
+            itemCount: value.filterBranchWiseSalesManList.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              var salesman = value.filterBranchWiseSalesManList[index];
+
+              return InkWell(
+                onTap: () async {
+                  print("regiondiddddddddddddddddd"+salesman.regionId);
+                  final managerProvider =
+                  Provider.of<SalesManagerMainProvider>(
+                      context, listen: false);
+
+                  value.setSalesManDetails(salesman);
+                  salesManProvider.clearFilterDates();
+
+                  final now = DateTime.now();
+                  final firstDate =
+                  DateTime(now.year, now.month, now.day);
+                  final endDate = firstDate.add(
+                    const Duration(hours: 23, minutes: 59, seconds: 59),
+                  );
+
+                  // SharedPreferences prefs =
+                  // await SharedPreferences.getInstance();
+                  // String regionID =
+                  // prefs.getString('regionId').toString();
+
+                  salesManProvider.fetchSaleBuildings(
+                    'pending',
+                    firstDate,
+                    endDate,
+                    value.salesmanDetails.routeIds.first,
+                    value.salesmanDetails.routeNumber.first,
+                    salesman.regionId,
+                    value.salesmanDetails.section ?? '',
+                  );
+
+                  // provider.showSalesmanActiveDetailScreen();
+                  callNext(SalesMenviewActive(from: "GM",), context);
+                },
+
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 15),
+                    child: Column(
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 85,
+                              width: 85,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                image: DecorationImage(
+                                  image: salesman.salesManPhoto ??
+                                      const AssetImage(
+                                        "assets/images/personimg.png",
+                                      ) as ImageProvider,
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    salesman.staffName,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  RichText(
+                                    text: TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: "EMP ID ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 10,
+                                            color: Colors.grey[700],
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: salesman.empID,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12,
+                                            color: Colors.blue,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    salesman.staffPhone,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    "EID ${salesman.emaratesID}",
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 15, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.lightBlue[100],
+                                borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(26),
+                                  bottomRight: Radius.circular(26),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Text(
+                                    "In charge Route",
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.blueGrey,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Container(
+                                    padding:
+                                    const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.circular(18),
+                                    ),
+                                    child: Text(
+                                      salesman.routeNumber.join(', '),
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+
+          if (value.hasMoreSalesmen &&
+              value.salesManSearchQuery.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: value.isLoadingMoreSalesmen
+                  ? const CircularProgressIndicator(color: Colors.blue)
+                  : ElevatedButton(
+                onPressed: () {
+                  final branchController =
+                  Provider.of<BranchManagerSalesProvider>(context, listen: false);
+                  final BM =
+                  Provider.of<BranchProvider>(context, listen: false);
+
+                  String status =
+                  BM.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+
+                  value.fetchBranchWiseSalesManGM(
+                    status,
+                    isLoadMore: true,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                ),
+                child: const Text(
+                  'Load More Salesmen',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+

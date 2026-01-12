@@ -32,7 +32,11 @@ import 'bm_sales_report_screen.dart';
 import 'bm_view_customer_screen.dart';
 
 class SalesExecutiveviewActive extends StatefulWidget {
-  const SalesExecutiveviewActive({super.key});
+  final String? from;
+  const SalesExecutiveviewActive({
+    super.key,
+     this.from,
+  });
 
   @override
   State<SalesExecutiveviewActive> createState() =>
@@ -66,6 +70,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchProvider>(builder: (context8888, branchValue, child) {
+      print("from value is ${widget.from}");
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -91,8 +96,12 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                       children: [
                         InkWell(
                           onTap: () {
-                            provider.backToPreviousScreen();
+                            print("from value is ${widget.from}");
+                            widget.from == "GM"
+                                ?back(context)
+                                : provider.backToPreviousScreen();
                           },
+
                           child: Padding(
                             padding: const EdgeInsets.all(3.0),
                             child: Container(
@@ -111,7 +120,10 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                     ),
                                   ),
                                   onPressed: () {
-                                    provider.backToPreviousScreen();
+                                    print("from value is ${widget.from}");
+                                    widget.from == "GM"
+                                        ?back(context)
+                                        : provider.backToPreviousScreen();
                                   },
                                 )),
                           ),
