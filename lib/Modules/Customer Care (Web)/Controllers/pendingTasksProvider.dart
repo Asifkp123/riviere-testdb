@@ -3986,7 +3986,7 @@ finish(context);
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
     if (taskIndex == -1) return;
     final task = pendingTaskList[taskIndex];
-
+    Map<String, dynamic> customerComplaint = {};
     Map<String, dynamic> ticketData = {
       "CALLED_STATUS": newStatus,
     };
@@ -4003,13 +4003,21 @@ finish(context);
       task.calledBy = "";
       task.calledStatus = newStatus;
 
-    } else if (newStatus == "Completed") {
+    }
+    else if (newStatus == "Completed") {
       ticketData.addAll({
         "CALLED_BY": userName,
         "CALLED_BY_ID": userID,
         "CALLED_DATE": dateFormatter.format(now),
         "CALLED_TIME": timeFormatter.format(now),
         "CALL_TYPE_STATUS": "COMPLETED",
+      });
+      customerComplaint.addAll({
+        "COMPLETED_BY_DATE": DateTime.now(),
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
+        "CALL_TYPE_STATUS": "COMPLETED",
+        "STATUS": "COMPLETED",
       });
 
       task.calledBy = userName;
@@ -4029,6 +4037,14 @@ finish(context);
         "ATTENDED_TIME": null,
       });
 
+      customerComplaint.addAll({
+        "COMPLETED_BY_DATE": null,
+        "COMPLETED_BY_NAME": '',
+        "COMPLETED_BY_ID": '',
+        "CALL_TYPE_STATUS": "PENDING",
+        "STATUS": "PENDING",
+      });
+
       task.calledBy = "";
       task.attentingBy = "";
       task.calledDate = "";
@@ -4037,9 +4053,10 @@ finish(context);
     }
 
     notifyListeners();
-
+    String complaintId ='Complaint$docId';
     try {
       await Future.wait([
+        db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(customerComplaint, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("TICKETS").doc(docId).set(ticketData, SetOptions(merge: true)),

@@ -420,7 +420,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     const Text_Widget(
-                                                      text: "Bottle Prise",
+                                                      text: "Bottle Price",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
                                                       color: grey5454,

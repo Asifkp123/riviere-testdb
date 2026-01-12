@@ -29,161 +29,163 @@ class StockTransferScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                height: 45,
-                child: Row(
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child:  Consumer2<MainProvider,SalesExecutiveProvider>(
-                          builder: (context588,value,salesExPro,child) {
-                          return SearchBar_Widget(
-                            length: width / 1.58,
-                            label: "Search ",
-                            onChanged: (item){
-                              salesExPro.searchStockList(item,value.currentStockTransferTab);
-                            },
-                          );
-                        }
-                      ),
-                    ),
-                    sizedBoxWT8,
-                    Expanded(
-                      flex: 1,
-                      child: InkWell(
-                        onTap: () {
-                          callNext(TransferForSalesExecutives(addedByPhone:
-                          addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                        },
-                        child: PrimaryButtonWithIcon_Widget(
-                          onPressed: () {},
-                          fontSize: 12,
-                          text: 'Transfer',
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  height: 45,
+                  child: Row(
+                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child:  Consumer2<MainProvider,SalesExecutiveProvider>(
+                            builder: (context588,value,salesExPro,child) {
+                            return SearchBar_Widget(
+                              length: width / 1.58,
+                              label: "Search ",
+                              onChanged: (item){
+                                salesExPro.searchStockList(item,value.currentStockTransferTab);
+                              },
+                            );
+                          }
                         ),
                       ),
-                    ),
-                  ],
+                      sizedBoxWT8,
+                      Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: () {
+                            callNext(TransferForSalesExecutives(addedByPhone:
+                            addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                          },
+                          child: PrimaryButtonWithIcon_Widget(
+                            onPressed: () {},
+                            fontSize: 12,
+                            text: 'Transfer',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Consumer<MainProvider>(builder: (context588, value, child) {
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
-                child: Row(
-                  children: [
-                    Column(
-                      children: [
-                        InkWell(
-                          child: Text_Widget(
-                            text: 'Pending',
-                            fontSize: value.currentStockTransferTab == 'Pending'
-                                ? font22
-                                : font14,
-                            fontweight: wt500,
+              Consumer<MainProvider>(builder: (context588, value, child) {
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
+                  child: Row(
+                    children: [
+                      Column(
+                        children: [
+                          InkWell(
+                            child: Text_Widget(
+                              text: 'Pending',
+                              fontSize: value.currentStockTransferTab == 'Pending'
+                                  ? font22
+                                  : font14,
+                              fontweight: wt500,
+                            ),
+                            onTap: () {
+                              value.updateStockTransferTab('Pending');
+                            },
                           ),
-                          onTap: () {
-                            value.updateStockTransferTab('Pending');
-                          },
-                        ),
-                        if (value.currentStockTransferTab == 'Pending')
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            height: 3,
-                            width: 90,
-                            color: blue8ED0,
+                          if (value.currentStockTransferTab == 'Pending')
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              height: 3,
+                              width: 90,
+                              color: blue8ED0,
+                            ),
+                        ],
+                      ),
+                      sizedBoxWT20,
+                      Column(
+                        children: [
+                          Consumer<SalesExecutiveProvider>(
+                            builder: (context21,salesExPro,child) {
+                              return InkWell(
+                                child: Text_Widget(
+                                    text: 'Approved',
+                                    fontweight: wt500,
+                                    fontSize:
+                                        value.currentStockTransferTab == 'Approved'
+                                            ? font22
+                                            : font14),
+                                onTap: () {
+                                  DateTime day=DateTime.now();
+                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                  salesExPro.setStockTransferDate(day);
+                                  salesExPro.fetchApproveStockTransfer(addedById,firstDate,endDate);
+                                  value.updateStockTransferTab('Approved');
+                                },
+                              );
+                            }
                           ),
-                      ],
-                    ),
-                    sizedBoxWT20,
-                    Column(
-                      children: [
-                        Consumer<SalesExecutiveProvider>(
-                          builder: (context21,salesExPro,child) {
-                            return InkWell(
-                              child: Text_Widget(
-                                  text: 'Approved',
+                          if (value.currentStockTransferTab == 'Approved')
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              height: 3,
+                              width: 110,
+                              color: blue8ED0,
+                            ),
+                        ],
+                      ),
+                      sizedBoxWT20,
+                      Column(
+                        children: [
+                          Consumer<SalesExecutiveProvider>(
+                            builder: (context,salesExPro,chiild) {
+                              return InkWell(
+                                child: Text_Widget(
+                                  text: 'Rejected',
+                                  fontSize: value.currentStockTransferTab == 'Rejected'
+                                      ? font22
+                                      : font14,
                                   fontweight: wt500,
-                                  fontSize:
-                                      value.currentStockTransferTab == 'Approved'
-                                          ? font22
-                                          : font14),
-                              onTap: () {
-                                DateTime day=DateTime.now();
-                                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                salesExPro.setStockTransferDate(day);
-                                salesExPro.fetchApproveStockTransfer(addedById,firstDate,endDate);
-                                value.updateStockTransferTab('Approved');
-                              },
-                            );
-                          }
-                        ),
-                        if (value.currentStockTransferTab == 'Approved')
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            height: 3,
-                            width: 110,
-                            color: blue8ED0,
+                                ),
+                                onTap: () {
+                                  DateTime day=DateTime.now();
+                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                  salesExPro.setStockTransferDate(day);
+                                  salesExPro.fetchRejectedStockTransfer(addedById,firstDate,endDate);
+                                  value.updateStockTransferTab('Rejected');
+        
+                                  // OPTIONAL: if you want to fetch rejected list
+                                  // Provider.of<SalesExecutiveProvider>(context, listen: false)
+                                  //     .fetchRejectedStockTransfer(addedById);
+                                },
+                              );
+                            }
                           ),
-                      ],
-                    ),
-                    sizedBoxWT20,
-                    Column(
-                      children: [
-                        Consumer<SalesExecutiveProvider>(
-                          builder: (context,salesExPro,chiild) {
-                            return InkWell(
-                              child: Text_Widget(
-                                text: 'Rejected',
-                                fontSize: value.currentStockTransferTab == 'Rejected'
-                                    ? font22
-                                    : font14,
-                                fontweight: wt500,
-                              ),
-                              onTap: () {
-                                DateTime day=DateTime.now();
-                                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                salesExPro.setStockTransferDate(day);
-                                salesExPro.fetchRejectedStockTransfer(addedById,firstDate,endDate);
-                                value.updateStockTransferTab('Rejected');
-
-                                // OPTIONAL: if you want to fetch rejected list
-                                // Provider.of<SalesExecutiveProvider>(context, listen: false)
-                                //     .fetchRejectedStockTransfer(addedById);
-                              },
-                            );
-                          }
-                        ),
-                        if (value.currentStockTransferTab == 'Rejected')
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            height: 3,
-                            width: 90,
-                            color: blue8ED0,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }),
-            sizedBoxHT20,
-            Consumer<MainProvider>(builder: (context56, value, child) {
-              return value.currentStockTransferTab == 'Pending'
-                  ? StockTransferPending_Screen(regionId:regionId,region:region,):
-              value.currentStockTransferTab == 'Approved'?
-                  StockTransferApproved_Screen(regionId:regionId,userId:addedById,):
-              RejectedStock(regionId:regionId,userId:addedById,);
-            }),
-          ],
+                          if (value.currentStockTransferTab == 'Rejected')
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              height: 3,
+                              width: 90,
+                              color: blue8ED0,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              sizedBoxHT20,
+              Consumer<MainProvider>(builder: (context56, value, child) {
+                return value.currentStockTransferTab == 'Pending'
+                    ? StockTransferPending_Screen(regionId:regionId,region:region,):
+                value.currentStockTransferTab == 'Approved'?
+                    StockTransferApproved_Screen(regionId:regionId,userId:addedById,):
+                RejectedStock(regionId:regionId,userId:addedById,);
+              }),
+            ],
+          ),
         ),
       ),
     );
