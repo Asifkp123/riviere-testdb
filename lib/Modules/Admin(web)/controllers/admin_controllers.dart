@@ -14095,10 +14095,11 @@ print("waterPrice124");
 
         // Fetch related enquiry data using CUSTOMER_ID
         Map<String, dynamic>? enquiryData;
-        if (focData['CUSTOMER_ID'] != null) {
+        final customerId = focData['CUSTOMER_ID'];
+        if (customerId != null && customerId.toString().trim().isNotEmpty) {
           final enquiryDoc = await FirebaseFirestore.instance
               .collection("ENQUIRIES")
-              .doc(focData['CUSTOMER_ID'])
+              .doc(customerId.toString())
               .get();
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
@@ -14155,10 +14156,11 @@ print("waterPrice124");
 
         // Fetch related enquiry data using CUSTOMER_ID
         Map<String, dynamic>? enquiryData;
-        if (focData['CUSTOMER_ID'] != null) {
+        final customerId = focData['CUSTOMER_ID'];
+        if (customerId != null && customerId.toString().trim().isNotEmpty) {
           final enquiryDoc = await FirebaseFirestore.instance
               .collection("ENQUIRIES")
-              .doc(focData['CUSTOMER_ID'])
+              .doc(customerId.toString())
               .get();
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;

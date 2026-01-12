@@ -173,6 +173,7 @@ class ServiceAgreementModel {
   final int extraDeposit;
   final int extraFacility;
   final String totalAmountOFFiveGallonFacility;
+  final int focBottles;
 
   String get derivedSaleType {
     if (fiveGallonBottle == null && products == null) return "";
@@ -221,10 +222,12 @@ class ServiceAgreementModel {
     required this.streetName,
     int? extraDeposit,
     int? extraFacility,
+    int? focBottles,
   })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
         extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
         totalAmountOFFiveGallonFacility =
-        _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle);
+        _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle),
+        focBottles = focBottles ?? 0;
 
   /// ✅ Factory to build from a plain map
   factory ServiceAgreementModel.fromMap(Map<String, dynamic> map, int index) {
@@ -293,6 +296,9 @@ class ServiceAgreementModel {
       serviceDay: map['DELIVERY_DAY']?.toString() ?? '',
       streetName: map['STREET']?.toString() ??map['STREET_NAME']?.toString() ?? '',
       addedByType: map["ADDED_ADMIN_TYPE"]??'',
+      focBottles: map['FOC_BOTTLES'] is int
+          ? map['FOC_BOTTLES']
+          : int.tryParse(map['FOC_BOTTLES']?.toString() ?? '0') ?? 0,
 
     );
   }
