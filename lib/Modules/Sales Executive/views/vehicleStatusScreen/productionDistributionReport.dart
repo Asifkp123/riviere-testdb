@@ -595,28 +595,30 @@ class ProductionDistributionReport extends StatelessWidget {
 
   Widget _buildDataTable(List<String> columns,) {
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Consumer<SalesExecutiveProvider>(
-        builder: (context21,salesExPro,child) {
-          return salesExPro.filterDistributionReportList.isNotEmpty?
-            DataTable(
-            dividerThickness: 0,
-            border: TableBorder.all(color: whiteF7F7),
-            columns: buildDataColumns(columns),
-            rows: buildDataRows(salesExPro.filterDistributionReportList,salesExPro.selectedProductStatus,salesExPro.selectedProduct!),
-            headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
-            dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
-          ) :Padding(
-            padding: const EdgeInsets.only(top: 50),
-            child: Text_Widget(
-              text: "No Data found",
-              fontSize: font14,
-              fontweight: wt500,
-              color: Colors.black,
-            ),
-          );
-        }
+    return SafeArea(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Consumer<SalesExecutiveProvider>(
+          builder: (context21,salesExPro,child) {
+            return salesExPro.filterDistributionReportList.isNotEmpty?
+              DataTable(
+              dividerThickness: 0,
+              border: TableBorder.all(color: whiteF7F7),
+              columns: buildDataColumns(columns),
+              rows: buildDataRows(salesExPro.filterDistributionReportList,salesExPro.selectedProductStatus,salesExPro.selectedProduct!),
+              headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
+              dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+            ) :Padding(
+              padding: const EdgeInsets.only(top: 50),
+              child: Text_Widget(
+                text: "No Data found",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+              ),
+            );
+          }
+        ),
       ),
     );
   }

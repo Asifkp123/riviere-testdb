@@ -2851,275 +2851,277 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
             ),
           ),
         ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Consumer<SalesExecutiveProvider>(
-                    builder: (context12, provider, child) {
-                      return Consumer<ServiceAgreementProviderForSE>(
-                          builder: (context15, seProvider, child) {
-
-                            return provider.isDownloading
-                                ? Container(
-                              height: 30,
-                              alignment: Alignment.center,
-                              child: const Padding(
-                                padding: EdgeInsets.only(right: 15),
-                                child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: blue0DED,
-                                    )),
-                              ),
-                            )
-                                : SecondaryButton_Widget(
-                              fontSize: 13,
-                              // text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
-                              text:"Share",
-                              onPressed: () async {
-                                if (provider.isDownloading) {
-                                  showCustomSnackBar(context);
-                                  return; // Exit if already processing
-                                }
-                                provider.downloadLoaderOn();
-                                // Show Delivery Note if customer is an approved credit customer (from bill data)
-                                // Use route_docId format to match how bill data is stored
-                                final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-                                final String billId = "${widget.customerData.route}_${widget.docId}";
-                                final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
-
-                                final font       = await PdfGoogleFonts.interRegular();
-                                final fontBold   = await PdfGoogleFonts.interBold();
-                                final fontMedium = await PdfGoogleFonts.interMedium();
-                                final logoImage  = (await rootBundle.load('assets/images/Logo.png')).buffer.asUint8List();
-                                final backImage  = (await rootBundle.load('assets/invoice_backside.png')).buffer.asUint8List();
-                                //   final bool isInvoice = seProvider.selectedIndex == 0;
-                                //   final pdfBytes = await (isInvoice
-                                //     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
-                                //     customerName: widget.customerData.customerName,
-                                //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                //     buildingName: widget.customerData.buildingName,
-                                //     buildingNumber: widget.customerData.buildingNumber,
-                                //     floorNumber: widget.customerData.floor,
-                                //     roomNumber: widget.customerData.roomNumber,
-                                //     phone: widget.customerData.customerPhone,
-                                //     email: widget.customerData.email,
-                                //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                //     serviceDay: widget.customerData.serviceDay,
-                                //     salesExecutive: widget.customerData.serviceDay,
-                                //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                //     items: widget.agreementItems,
-                                //     totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                //     route: widget.customerData.route,
-                                //     billid: widget.docId,
-                                //     region: widget.customerData.region, context: context,
-                                //   )
-                                //       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
-                                //     customerName: widget.customerData.customerName,
-                                //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                //     buildingName: widget.customerData.buildingName,
-                                //     buildingNumber: widget.customerData.buildingNumber,
-                                //     floorNumber: widget.customerData.floor,
-                                //     roomNumber: widget.customerData.roomNumber,
-                                //     phone: widget.customerData.customerPhone,
-                                //     email: widget.customerData.email,
-                                //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                //     serviceDay: widget.customerData.serviceDay,
-                                //     salesExecutive: widget.customerData.serviceDay,
-                                //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                //     items: widget.items,
-                                //     totalAmount: widget.totalAmount,
-                                //     route: widget.customerData.route,
-                                //     billid: widget.docId,
-                                //     region: widget.customerData.region, context: context,
-                                //   ));
-                                //   var random = Random();
-                                //   int randomNumber = random.nextInt(99);
-                                //   String filename = isInvoice
-                                // ? 'agreement_$randomNumber.pdf'
-                                //       :'invoice_$randomNumber.pdf';
-                                //
-                                // await Printing.sharePdf(bytes: pdfBytes, filename: filename);
-
-                                if(seProvider.isAccessoryGenerated){
-                                  print("22222222222");
-                                  final pdf = pw.Document();
-                                  pdf.addPage(
-                                    pw.Page(
-                                      pageFormat: PdfPageFormat.a4,
-                                      build: (_) => InvoicePDFGenerator.buildPage(
-                                        font: font,
-                                        fontBold: fontBold,
-                                        fontMedium: fontMedium,
-                                        logoImage: logoImage,
-                                        customerName: widget.customerData.customerName,
-                                        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                        buildingName: widget.customerData.buildingName,
-                                        buildingNumber: widget.customerData.buildingNumber,
-                                        floorNumber: widget.customerData.floor,
-                                        roomNumber: widget.customerData.roomNumber,
-                                        phone: widget.customerData.customerPhone,
-                                        email: widget.customerData.email,
-                                        refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                        serviceDay: widget.customerData.serviceDay,
-                                        salesExecutive: widget.customerData.serviceDay,
-                                        paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                        items: widget.items,
-                                        totalAmount: widget.totalAmount,
-                                        route: widget.customerData.route,
-                                        billid: widget.docId,
-                                        region: widget.customerData.region,
-                                        showDeliveryNote: showDeliveryNote,
-                                        poNumber: widget.customerData.poNumber,
-                                        trnNumber: widget.customerData.trnNumber,
-                                        taxCategory: widget.customerData.customerTaxCategory ?? "EXCLUDING",
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context12, provider, child) {
+                        return Consumer<ServiceAgreementProviderForSE>(
+                            builder: (context15, seProvider, child) {
+          
+                              return provider.isDownloading
+                                  ? Container(
+                                height: 30,
+                                alignment: Alignment.center,
+                                child: const Padding(
+                                  padding: EdgeInsets.only(right: 15),
+                                  child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        color: blue0DED,
+                                      )),
+                                ),
+                              )
+                                  : SecondaryButton_Widget(
+                                fontSize: 13,
+                                // text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
+                                text:"Share",
+                                onPressed: () async {
+                                  if (provider.isDownloading) {
+                                    showCustomSnackBar(context);
+                                    return; // Exit if already processing
+                                  }
+                                  provider.downloadLoaderOn();
+                                  // Show Delivery Note if customer is an approved credit customer (from bill data)
+                                  // Use route_docId format to match how bill data is stored
+                                  final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                  final String billId = "${widget.customerData.route}_${widget.docId}";
+                                  final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
+          
+                                  final font       = await PdfGoogleFonts.interRegular();
+                                  final fontBold   = await PdfGoogleFonts.interBold();
+                                  final fontMedium = await PdfGoogleFonts.interMedium();
+                                  final logoImage  = (await rootBundle.load('assets/images/Logo.png')).buffer.asUint8List();
+                                  final backImage  = (await rootBundle.load('assets/invoice_backside.png')).buffer.asUint8List();
+                                  //   final bool isInvoice = seProvider.selectedIndex == 0;
+                                  //   final pdfBytes = await (isInvoice
+                                  //     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
+                                  //     customerName: widget.customerData.customerName,
+                                  //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                  //     buildingName: widget.customerData.buildingName,
+                                  //     buildingNumber: widget.customerData.buildingNumber,
+                                  //     floorNumber: widget.customerData.floor,
+                                  //     roomNumber: widget.customerData.roomNumber,
+                                  //     phone: widget.customerData.customerPhone,
+                                  //     email: widget.customerData.email,
+                                  //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                  //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                  //     serviceDay: widget.customerData.serviceDay,
+                                  //     salesExecutive: widget.customerData.serviceDay,
+                                  //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                  //     items: widget.agreementItems,
+                                  //     totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                  //     route: widget.customerData.route,
+                                  //     billid: widget.docId,
+                                  //     region: widget.customerData.region, context: context,
+                                  //   )
+                                  //       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
+                                  //     customerName: widget.customerData.customerName,
+                                  //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                  //     buildingName: widget.customerData.buildingName,
+                                  //     buildingNumber: widget.customerData.buildingNumber,
+                                  //     floorNumber: widget.customerData.floor,
+                                  //     roomNumber: widget.customerData.roomNumber,
+                                  //     phone: widget.customerData.customerPhone,
+                                  //     email: widget.customerData.email,
+                                  //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                  //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                  //     serviceDay: widget.customerData.serviceDay,
+                                  //     salesExecutive: widget.customerData.serviceDay,
+                                  //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                  //     items: widget.items,
+                                  //     totalAmount: widget.totalAmount,
+                                  //     route: widget.customerData.route,
+                                  //     billid: widget.docId,
+                                  //     region: widget.customerData.region, context: context,
+                                  //   ));
+                                  //   var random = Random();
+                                  //   int randomNumber = random.nextInt(99);
+                                  //   String filename = isInvoice
+                                  // ? 'agreement_$randomNumber.pdf'
+                                  //       :'invoice_$randomNumber.pdf';
+                                  //
+                                  // await Printing.sharePdf(bytes: pdfBytes, filename: filename);
+          
+                                  if(seProvider.isAccessoryGenerated){
+                                    print("22222222222");
+                                    final pdf = pw.Document();
+                                    pdf.addPage(
+                                      pw.Page(
+                                        pageFormat: PdfPageFormat.a4,
+                                        build: (_) => InvoicePDFGenerator.buildPage(
+                                          font: font,
+                                          fontBold: fontBold,
+                                          fontMedium: fontMedium,
+                                          logoImage: logoImage,
+                                          customerName: widget.customerData.customerName,
+                                          address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                          buildingName: widget.customerData.buildingName,
+                                          buildingNumber: widget.customerData.buildingNumber,
+                                          floorNumber: widget.customerData.floor,
+                                          roomNumber: widget.customerData.roomNumber,
+                                          phone: widget.customerData.customerPhone,
+                                          email: widget.customerData.email,
+                                          refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                          date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                          serviceDay: widget.customerData.serviceDay,
+                                          salesExecutive: widget.customerData.serviceDay,
+                                          paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                          items: widget.items,
+                                          totalAmount: widget.totalAmount,
+                                          route: widget.customerData.route,
+                                          billid: widget.docId,
+                                          region: widget.customerData.region,
+                                          showDeliveryNote: showDeliveryNote,
+                                          poNumber: widget.customerData.poNumber,
+                                          trnNumber: widget.customerData.trnNumber,
+                                          taxCategory: widget.customerData.customerTaxCategory ?? "EXCLUDING",
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                  pdf.addPage(
-                                    pw.Page(
-                                      pageFormat: PdfPageFormat.a4,
-                                      build: (_) => AgreementPDFGenerator.buildPage(
-                                        font: font,
-                                        fontBold: fontBold,
-                                        fontMedium: fontMedium,
-                                        logoImage: logoImage,
-                                        customerName: widget.customerData.customerName,
-                                        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                        buildingName: widget.customerData.buildingName,
-                                        buildingNumber: widget.customerData.buildingNumber,
-                                        floorNumber: widget.customerData.floor,
-                                        roomNumber: widget.customerData.roomNumber,
-                                        phone: widget.customerData.customerPhone,
-                                        staffPhone: widget.staffPhone,
-                                        email: widget.customerData.email,
-                                        refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                        date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                        serviceDay: widget.customerData.serviceDay,
-                                        salesExecutive: widget.customerData.serviceDay,
-                                        paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                        items: widget.agreementItems,
-                                        totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                        route: widget.customerData.route,
-                                        billid: widget.docId,
-                                        region: widget.customerData.region,
-                                        agreementID: widget.agreementId,
-                                        context: context,
+                                    );
+                                    pdf.addPage(
+                                      pw.Page(
+                                        pageFormat: PdfPageFormat.a4,
+                                        build: (_) => AgreementPDFGenerator.buildPage(
+                                          font: font,
+                                          fontBold: fontBold,
+                                          fontMedium: fontMedium,
+                                          logoImage: logoImage,
+                                          customerName: widget.customerData.customerName,
+                                          address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                          buildingName: widget.customerData.buildingName,
+                                          buildingNumber: widget.customerData.buildingNumber,
+                                          floorNumber: widget.customerData.floor,
+                                          roomNumber: widget.customerData.roomNumber,
+                                          phone: widget.customerData.customerPhone,
+                                          staffPhone: widget.staffPhone,
+                                          email: widget.customerData.email,
+                                          refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                          date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                          serviceDay: widget.customerData.serviceDay,
+                                          salesExecutive: widget.customerData.serviceDay,
+                                          paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                          items: widget.agreementItems,
+                                          totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                          route: widget.customerData.route,
+                                          billid: widget.docId,
+                                          region: widget.customerData.region,
+                                          agreementID: widget.agreementId,
+                                          context: context,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                  pdf.addPage(
-                                    pw.Page(
-                                      pageFormat: PdfPageFormat.a4,
-                                      build: (pw.Context context) {
-                                        return pw.Container(
-                                          width: double.infinity,
-                                          padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-                                          decoration: pw.BoxDecoration(
-                                            image: pw.DecorationImage(
-                                              image: pw.MemoryImage(backImage),
-                                              fit: pw.BoxFit.cover,
+                                    );
+                                    pdf.addPage(
+                                      pw.Page(
+                                        pageFormat: PdfPageFormat.a4,
+                                        build: (pw.Context context) {
+                                          return pw.Container(
+                                            width: double.infinity,
+                                            padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                                            decoration: pw.BoxDecoration(
+                                              image: pw.DecorationImage(
+                                                image: pw.MemoryImage(backImage),
+                                                fit: pw.BoxFit.cover,
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  );
-
-                                  final mergedBytes = await pdf.save();
-                                  final fileName = 'agreement_invoice_${Random().nextInt(99)}.pdf';
-                                  await Printing.sharePdf(bytes: mergedBytes, filename: fileName);
-                                  provider.downloadLoaderOff();
-                                }
-                                else{
-                                  final pdfBytes = await   InvoicePDFGenerator.generateInvoicePDF(  // Static call
-                                    customerName: widget.customerData.customerName,
-                                    address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                    buildingName: widget.customerData.buildingName,
-                                    buildingNumber: widget.customerData.buildingNumber,
-                                    floorNumber: widget.customerData.floor,
-                                    roomNumber: widget.customerData.roomNumber,
-                                    phone: widget.customerData.customerPhone,
-                                    email: widget.customerData.email,
-                                    refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                    date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                    serviceDay: widget.customerData.serviceDay,
-                                    salesExecutive: widget.customerData.serviceDay,
-                                    paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                    items: widget.items,
-                                    totalAmount: widget.totalAmount,
-                                    route: widget.customerData.route,
-                                    billid: widget.docId,
-                                    region: widget.customerData.region, context: context,
-                                    model: widget.customerData,
-
-                                  );
-                                  var random = Random();
-                                  int randomNumber = random.nextInt(99);
-                                  String filename = 'invoice_$randomNumber.pdf';
-                                  await Printing.sharePdf(bytes: pdfBytes, filename: filename);
-                                }
-
-
-
-
-                              },
-                            );
-                          }
-                      );
-                    }),
-              ),
-              sizedBoxWT10,
-              Expanded(
-                child: Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                    builder: (context34,salesmanPro,salesExPro,child) {
-                      return PrimaryButton_Widget(
-                        text: "Home",
-                        onPressed: () async {
-                          final userData = await salesmanPro.getUserData();
-                          if (userData["job_role"] == "Sales Executive") {
-                            DateTime day = DateTime.now();
-                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
-                            pushAndRemoveUntil(
-                                BottomNavigation(
-                                  userId: widget.userId,
-                                  userName: widget.userName,
-                                  userPhone: widget.userPhone,
-                                  region: widget.region,
-                                  regionId: widget.regionId,
-                                ),
-                                context);
-                          } else {
-                            DateTime day = DateTime.now();
-                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
-                            pushAndRemoveUntil(
-                                NavBarScreenForSaleMan(
-                                  userId: widget.userId,
-                                  userName: widget.userName,
-                                  userPhone: widget.userPhone,
-                                  region: widget.region,
-                                  regionId: widget.regionId,
-                                  route: widget.route, userDesignation: 'Salesman', routeId: userData["routeId"]??"",
-                                ),
-                                context);
-                          }
-                        },
-                      );
-                    }
+                                          );
+                                        },
+                                      ),
+                                    );
+          
+                                    final mergedBytes = await pdf.save();
+                                    final fileName = 'agreement_invoice_${Random().nextInt(99)}.pdf';
+                                    await Printing.sharePdf(bytes: mergedBytes, filename: fileName);
+                                    provider.downloadLoaderOff();
+                                  }
+                                  else{
+                                    final pdfBytes = await   InvoicePDFGenerator.generateInvoicePDF(  // Static call
+                                      customerName: widget.customerData.customerName,
+                                      address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                      buildingName: widget.customerData.buildingName,
+                                      buildingNumber: widget.customerData.buildingNumber,
+                                      floorNumber: widget.customerData.floor,
+                                      roomNumber: widget.customerData.roomNumber,
+                                      phone: widget.customerData.customerPhone,
+                                      email: widget.customerData.email,
+                                      refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                      date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                      serviceDay: widget.customerData.serviceDay,
+                                      salesExecutive: widget.customerData.serviceDay,
+                                      paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                      items: widget.items,
+                                      totalAmount: widget.totalAmount,
+                                      route: widget.customerData.route,
+                                      billid: widget.docId,
+                                      region: widget.customerData.region, context: context,
+                                      model: widget.customerData,
+          
+                                    );
+                                    var random = Random();
+                                    int randomNumber = random.nextInt(99);
+                                    String filename = 'invoice_$randomNumber.pdf';
+                                    await Printing.sharePdf(bytes: pdfBytes, filename: filename);
+                                  }
+          
+          
+          
+          
+                                },
+                              );
+                            }
+                        );
+                      }),
                 ),
-              ),
-
-             ],
+                sizedBoxWT10,
+                Expanded(
+                  child: Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                      builder: (context34,salesmanPro,salesExPro,child) {
+                        return PrimaryButton_Widget(
+                          text: "Home",
+                          onPressed: () async {
+                            final userData = await salesmanPro.getUserData();
+                            if (userData["job_role"] == "Sales Executive") {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
+                              pushAndRemoveUntil(
+                                  BottomNavigation(
+                                    userId: widget.userId,
+                                    userName: widget.userName,
+                                    userPhone: widget.userPhone,
+                                    region: widget.region,
+                                    regionId: widget.regionId,
+                                  ),
+                                  context);
+                            } else {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesExPro.fetchEnquiries(widget.userId,"SAVED",widget.regionId,salesExPro.selectedRoute,firstDate,endDate);
+                              pushAndRemoveUntil(
+                                  NavBarScreenForSaleMan(
+                                    userId: widget.userId,
+                                    userName: widget.userName,
+                                    userPhone: widget.userPhone,
+                                    region: widget.region,
+                                    regionId: widget.regionId,
+                                    route: widget.route, userDesignation: 'Salesman', routeId: userData["routeId"]??"",
+                                  ),
+                                  context);
+                            }
+                          },
+                        );
+                      }
+                  ),
+                ),
+          
+               ],
+            ),
           ),
         ),
           );

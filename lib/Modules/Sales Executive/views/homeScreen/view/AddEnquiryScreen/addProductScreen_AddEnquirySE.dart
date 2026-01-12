@@ -64,259 +64,263 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         //   ):const SizedBox.shrink();
         // }),
 
-        bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-            builder: (context12, provider, child) {
-              return provider.petBottleList.any((product) => product.isSelected) ||
-                  provider.accessoriesList.any((product) => product.isSelected)
-                  ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-                child: PrimaryButton_Widget(
-                  width: double.maxFinite,
-                  text: "Continue",
-                  onPressed: () {
-                    Navigator.pop(context);
-                    provider.salesPaymentType.clear();
-                    provider.calculateOrderTotal(context);
-                    bool hasQRProducts = provider.checkForQRRequiredProducts(provider.accessoriesList);
-                    if (hasQRProducts) {
-                      provider.startQRScanningProcess(provider.accessoriesList);
-                      Future.delayed(Duration(milliseconds: 100), () {
-                        provider.showQRDialog(context,provider.accessoriesList).then((_) {
-                        });
-                      });
-                    } else {
-                    }
-                  },
-                ),
-              )
-                  : const SizedBox();
-            }
-        ),
-        body: Consumer<SalesExecutiveProvider>(
-            builder: (context15, saleValue, child) {
-          return Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: whiteF7F7,
-              borderRadius: BorderRadius.circular(20.0),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Pet Bottles Section
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text_Widget(
-                        text: 'Pet Bottles',
-                        fontSize: font12,
-                        color: grey5454,
-                      ),
-                    ),
-                  ),
-
-            Consumer<SalesExecutiveProvider>(
-              builder: (context3, provider, child) {
-                return ListView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: provider.petBottleList.length,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context59, int index) {
-                    var item = provider.petBottleList[index];
-                    return InkWell(
-                      onTap: () async {
-                        // final prefs = await SharedPreferences.getInstance();
-                        // final staffRouteId = prefs.getStringList('routeId');
-                        final selectedId = await PrefsHelper.getSelectedId();
-print("selectedI1111d");
-                        // final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
-                        final int stockCount = await provider.getStockCount(selectedId, item.productId);
-
-                        if (stockCount <= 0) {
-                          print("444444444");
-
-                          showWarningSnackBar(context, '⚠️ No stock available for this item');
-                          return;
-                        }
-
-                        if (item.isSelected) {
-                          provider.unselectPetBottles(item.productName);
-                        } else {
-                          provider.selectPetBottles(item.productName);
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: item.isSelected ? blueF3FF : whiteFFFF,
-                          border: item.isSelected
-                              ? Border.all(color: blue3F9D, width: 1)
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: Image.network(item.productImage),
-                            ),
-                            Text_Widget(
-                              text: item.productName,
-                              fontSize: font12,
-                            ),
-                            const Spacer(),
-
-                            /// 👇 REPLACED PRICE TEXT WITH TEXTFORMFIELD
-                            SizedBox(
-                              width: 70,
-                              height: 35,
-                              child: TextFormField(
-                                controller: item.priceController,
-                                keyboardType: TextInputType.number,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: font12),
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  hintText: 'Price',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: BorderSide(color: blue3F9D, width: 1),
-                                  ),
-                                ),
-                                onChanged: (value) {
-                                  provider.updatePetBottlePrice(item.productId, value);
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            const Text("AED", style: TextStyle(fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-
-                  // Accessories Section
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text_Widget(
-                        text: 'Accessories',
-                        fontSize: font12,
-                        color: grey5454,
-                      ),
-                    ),
-                  ),
-                  Consumer<SalesExecutiveProvider>(
-                      builder: (context38,provider,child) {
-                      return ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: provider.accessoriesList.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context12, int index) {
-                            var item =provider.accessoriesList[index];
-                            return InkWell(
-                              onTap: () async {
-                                print(item.productId+' FJNFR ');
-                                final prefs = await SharedPreferences.getInstance();
-                                // final staffRouteId = prefs.getStringList('routeId');
-                                final selectedId = await PrefsHelper.getSelectedId();
-print(selectedId);
-print("selectedId");
-                                final int stockCount = await provider.getStockCount(selectedId, item.productId);
-
-                                if (stockCount <= 0) {
-                                  print("333333");
-
-                                  showWarningSnackBar(context, '⚠️ No stock available for this item');
-                                  return;
-                                }
-                                if(item.isSelected){
-                                  provider.unselectAccessories(item.productName,provider.accessoriesList);
-                                }else{
-                                  provider.selectAccessories(item.productName,provider.accessoriesList);
-                                }
-                              },
-                              child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color:  provider.accessoriesList[index].isSelected ? blueF3FF : whiteFFFF,
-                                    border: provider.accessoriesList[index].isSelected
-                                        ? Border.all(color: blue3F9D, width: 1)
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                          height: height / 19,
-                                          width: width / 8,
-                                          margin: EdgeInsets.only(right: 10),
-                                          padding: EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
-                                          ),
-                                          child: Image.network( provider.accessoriesList[index].productImage)),
-                                      Text_Widget(
-                                        text:  provider.accessoriesList[index].productName,
-                                        fontSize: font12,
-                                      ),
-                                      Spacer(),
-                                      Text_Widget(
-                                        text: '${ provider.accessoriesList[index].price} AED',
-                                        fontSize: font12,
-                                      )
-                                    ],
-                                  )),
-                            );
+        bottomNavigationBar: SafeArea(
+          child: Consumer<SalesExecutiveProvider>(
+              builder: (context12, provider, child) {
+                return provider.petBottleList.any((product) => product.isSelected) ||
+                    provider.accessoriesList.any((product) => product.isSelected)
+                    ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                  child: PrimaryButton_Widget(
+                    width: double.maxFinite,
+                    text: "Continue",
+                    onPressed: () {
+                      Navigator.pop(context);
+                      provider.salesPaymentType.clear();
+                      provider.calculateOrderTotal(context);
+                      bool hasQRProducts = provider.checkForQRRequiredProducts(provider.accessoriesList);
+                      if (hasQRProducts) {
+                        provider.startQRScanningProcess(provider.accessoriesList);
+                        Future.delayed(Duration(milliseconds: 100), () {
+                          provider.showQRDialog(context,provider.accessoriesList).then((_) {
                           });
-                    }
+                        });
+                      } else {
+                      }
+                    },
                   ),
-
-                  const SizedBox(
-                    height: 35,
-                  )
-                ],
+                )
+                    : const SizedBox();
+              }
+          ),
+        ),
+        body: SafeArea(
+          child: Consumer<SalesExecutiveProvider>(
+              builder: (context15, saleValue, child) {
+            return Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: whiteF7F7,
+                borderRadius: BorderRadius.circular(20.0),
               ),
-            ),
-          );
-        }),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    // Pet Bottles Section
+                    Padding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Pet Bottles',
+                          fontSize: font12,
+                          color: grey5454,
+                        ),
+                      ),
+                    ),
+          
+              Consumer<SalesExecutiveProvider>(
+                builder: (context3, provider, child) {
+                  return ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: provider.petBottleList.length,
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context59, int index) {
+                      var item = provider.petBottleList[index];
+                      return InkWell(
+                        onTap: () async {
+                          // final prefs = await SharedPreferences.getInstance();
+                          // final staffRouteId = prefs.getStringList('routeId');
+                          final selectedId = await PrefsHelper.getSelectedId();
+          print("selectedI1111d");
+                          // final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+                          final int stockCount = await provider.getStockCount(selectedId, item.productId);
+          
+                          if (stockCount <= 0) {
+                            print("444444444");
+          
+                            showWarningSnackBar(context, '⚠️ No stock available for this item');
+                            return;
+                          }
+          
+                          if (item.isSelected) {
+                            provider.unselectPetBottles(item.productName);
+                          } else {
+                            provider.selectPetBottles(item.productName);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: item.isSelected ? blueF3FF : whiteFFFF,
+                            border: item.isSelected
+                                ? Border.all(color: blue3F9D, width: 1)
+                                : null,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                height: height / 19,
+                                width: width / 8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: Image.network(item.productImage),
+                              ),
+                              Text_Widget(
+                                text: item.productName,
+                                fontSize: font12,
+                              ),
+                              const Spacer(),
+          
+                              /// 👇 REPLACED PRICE TEXT WITH TEXTFORMFIELD
+                              SizedBox(
+                                width: 70,
+                                height: 35,
+                                child: TextFormField(
+                                  controller: item.priceController,
+                                  keyboardType: TextInputType.number,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: font12),
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText: 'Price',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: blue3F9D, width: 1),
+                                    ),
+                                  ),
+                                  onChanged: (value) {
+                                    provider.updatePetBottlePrice(item.productId, value);
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              const Text("AED", style: TextStyle(fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+          
+                    // Accessories Section
+                    Padding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Accessories',
+                          fontSize: font12,
+                          color: grey5454,
+                        ),
+                      ),
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context38,provider,child) {
+                        return ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: provider.accessoriesList.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context12, int index) {
+                              var item =provider.accessoriesList[index];
+                              return InkWell(
+                                onTap: () async {
+                                  print(item.productId+' FJNFR ');
+                                  final prefs = await SharedPreferences.getInstance();
+                                  // final staffRouteId = prefs.getStringList('routeId');
+                                  final selectedId = await PrefsHelper.getSelectedId();
+          print(selectedId);
+          print("selectedId");
+                                  final int stockCount = await provider.getStockCount(selectedId, item.productId);
+          
+                                  if (stockCount <= 0) {
+                                    print("333333");
+          
+                                    showWarningSnackBar(context, '⚠️ No stock available for this item');
+                                    return;
+                                  }
+                                  if(item.isSelected){
+                                    provider.unselectAccessories(item.productName,provider.accessoriesList);
+                                  }else{
+                                    provider.selectAccessories(item.productName,provider.accessoriesList);
+                                  }
+                                },
+                                child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                                    width: width / 1.1,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color:  provider.accessoriesList[index].isSelected ? blueF3FF : whiteFFFF,
+                                      border: provider.accessoriesList[index].isSelected
+                                          ? Border.all(color: blue3F9D, width: 1)
+                                          : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                            height: height / 19,
+                                            width: width / 8,
+                                            margin: EdgeInsets.only(right: 10),
+                                            padding: EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
+                                            child: Image.network( provider.accessoriesList[index].productImage)),
+                                        Text_Widget(
+                                          text:  provider.accessoriesList[index].productName,
+                                          fontSize: font12,
+                                        ),
+                                        Spacer(),
+                                        Text_Widget(
+                                          text: '${ provider.accessoriesList[index].price} AED',
+                                          fontSize: font12,
+                                        )
+                                      ],
+                                    )),
+                              );
+                            });
+                      }
+                    ),
+          
+                    const SizedBox(
+                      height: 35,
+                    )
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
       ),
     );
   }

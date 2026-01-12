@@ -66,535 +66,539 @@ class TransferForSalesExecutives extends StatelessWidget {
               height: height / 12.7,
             ),
             backgroundColor: whiteF7F7,
-            body: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: Column(children: [
-                  sizedBoxHT5,
+            body: SafeArea(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Column(children: [
+                    sizedBoxHT5,
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => value.selectStaffType('Route'),
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: value.staffType == 'Route'
-                                  ? Color(0xFF008ED0)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                'Route',
-                                style: TextStyle(
-                                  color: value.staffType == 'Route'
-                                      ? Colors.white
-                                      : Color(0xFF111111),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => value.selectStaffType('Sales Executive'),
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: value.staffType == 'Sales Executive'
-                                  ? Color(0xFF008ED0)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                'Sales Executive',
-                                style: TextStyle(
-                                  color: value.staffType == 'Sales Executive'
-                                      ? Colors.white
-                                      : Color(0xFF111111),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                   sizedBoxHT10,
-                  value.staffType == 'Route'?
-                  RouteSelectionWidget(width: width,):
-                  SalesExecutiveDropdown(),
-                  // staff selection...........
-                  sizedBoxHT20,
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        InkWell(
-                          child: Icon(
-                            CupertinoIcons.arrow_up_circle_fill,
-                            color: Colors.green,
-                          ),
-                          onTap: () {
-                            // value. getAllProducts();
-                          },
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: 'Loading',
-                          fontSize: font22,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT15,
-                    BottleInputWidget(
-                      controller: value.loadingFiveGallonBottleController,
-                      backgroundColor: greenFFBA,
-                      bottleImagePath: 'assets/bottleFilled_Img.png',
-                      quantityBoxColor: greenFFD9,
-                      bottleText: value.fiveGallonList.isNotEmpty
-                          ? value.fiveGallonList.first.productName
-                          : 'loading.....',
-                      packageImagePath:
-                      'assets/icons/package-received.png',
-                      bottleType: "FILLED",
-                    ),
-
-                    sizedBoxHT10,
-                  BottleInputWidget(
-                    controller: value.loadedEmptyFiveGallonBottleController,
-                    backgroundColor: greenFFBA,
-                    bottleImagePath: 'assets/bottleEmpty_Img.png',
-                    quantityBoxColor: greenFFD9,
-                    bottleText: value.emptyFiveGallonList.isNotEmpty
-                        ? value.emptyFiveGallonList.first.productName
-                        : 'Loading...',
-                    packageImagePath: 'assets/icons/package-received.png',
-                    bottleType: "EMPTY",
-                    // productId: '',
-                  ),
-                    sizedBoxHT20,
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(23),
-                    ),
-                      child: InkWell(
-                        onTap: value.toggleDropdown,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Other Products",
-                                fontSize: font20,
-                                fontweight: wt400,
-                                color: black1111,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => value.selectStaffType('Route'),
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: value.staffType == 'Route'
+                                    ? Color(0xFF008ED0)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                              InkWell(
-                                onTap: value.toggleDropdown,
-                                child: CircleAvatar(
-                                  backgroundColor: whiteFFFF,
-                                  radius: 15,
-                                  child: Center(
-                                    child: Icon(
-                                      value.isDropdownVisible
-                                          ? Icons.keyboard_arrow_up
-                                          : Icons.keyboard_arrow_down,
-                                      color: black1111,
-                                      weight: 2,
-                                    ),
+                              child: Center(
+                                child: Text(
+                                  'Route',
+                                  style: TextStyle(
+                                    color: value.staffType == 'Route'
+                                        ? Colors.white
+                                        : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => value.selectStaffType('Sales Executive'),
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: value.staffType == 'Sales Executive'
+                                    ? Color(0xFF008ED0)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Sales Executive',
+                                  style: TextStyle(
+                                    color: value.staffType == 'Sales Executive'
+                                        ? Colors.white
+                                        : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    if (value.isDropdownVisible)
-                      Column(
+                     sizedBoxHT10,
+                    value.staffType == 'Route'?
+                    RouteSelectionWidget(width: width,):
+                    SalesExecutiveDropdown(),
+                    // staff selection...........
+                    sizedBoxHT20,
+                      Row(
                         children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: "Pet Bottles",
-                              fontSize: font16,
-                              fontweight: wt400,
-                              color: black1111,
+                          InkWell(
+                            child: Icon(
+                              CupertinoIcons.arrow_up_circle_fill,
+                              color: Colors.green,
                             ),
-                          ),
-                          sizedBoxHT10,
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: petBottlesLoadingList.length,
-                            itemBuilder: (context, index) {
-                              List<LoadedClass> petBottlesLoadingList = value
-                                  .loadingList
-                                  .where((item) =>
-                              item.productCategory == "Pet Bottles")
-                                  .toList();
-                              final item = petBottlesLoadingList[index];
-
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: ProductsWidget(
-                                  controller: item.controller,
-                                  iconData: Icons.arrow_upward_outlined,
-                                  productColor: greenFFBA,
-                                  backgroundColor: Colors.white,
-                                  quantityBoxColor: whiteF7F7,
-                                  bottleText: item.productName,
-                                  packageImagePath:
-                                  'assets/icons/package-received.png',
-                                  productId: item.productId,
-                                  // productId: item.productId,
-                                ),
-                              );
+                            onTap: () {
+                              // value. getAllProducts();
                             },
                           ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: "Accessories",
-                              fontSize: font16,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                          ),
-                          sizedBoxHT10,
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: accessoriesLoadingList.length,
-                            itemBuilder: (context, index) {
-                              final item = accessoriesLoadingList[index];
-
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: ProductsWidget(
-                                  controller: item.controller,
-                                  iconData: Icons.arrow_upward_outlined,
-                                  productColor: greenFFBA,
-                                  backgroundColor: Colors.white,
-                                  quantityBoxColor: whiteF7F7,
-                                  bottleText: item.productName,
-                                  packageImagePath:
-                                  'assets/icons/package-received.png',
-                                  productId: item.productId,
-                                  // productId: item.productId,
-                                ),
-                              );
-                            },
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Loading',
+                            fontSize: font22,
+                            fontweight: wt500,
+                            color: black1111,
                           ),
                         ],
                       ),
-                    SizedBox(
-                      height: 25,
+                      sizedBoxHT15,
+                      BottleInputWidget(
+                        controller: value.loadingFiveGallonBottleController,
+                        backgroundColor: greenFFBA,
+                        bottleImagePath: 'assets/bottleFilled_Img.png',
+                        quantityBoxColor: greenFFD9,
+                        bottleText: value.fiveGallonList.isNotEmpty
+                            ? value.fiveGallonList.first.productName
+                            : 'loading.....',
+                        packageImagePath:
+                        'assets/icons/package-received.png',
+                        bottleType: "FILLED",
+                      ),
+
+                      sizedBoxHT10,
+                    BottleInputWidget(
+                      controller: value.loadedEmptyFiveGallonBottleController,
+                      backgroundColor: greenFFBA,
+                      bottleImagePath: 'assets/bottleEmpty_Img.png',
+                      quantityBoxColor: greenFFD9,
+                      bottleText: value.emptyFiveGallonList.isNotEmpty
+                          ? value.emptyFiveGallonList.first.productName
+                          : 'Loading...',
+                      packageImagePath: 'assets/icons/package-received.png',
+                      bottleType: "EMPTY",
+                      // productId: '',
                     ),
-                    sizedBoxHT40
-                  ],
+                      sizedBoxHT20,
+                    Container(
+                      padding: EdgeInsets.symmetric(vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(23),
+                      ),
+                        child: InkWell(
+                          onTap: value.toggleDropdown,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Other Products",
+                                  fontSize: font20,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                                InkWell(
+                                  onTap: value.toggleDropdown,
+                                  child: CircleAvatar(
+                                    backgroundColor: whiteFFFF,
+                                    radius: 15,
+                                    child: Center(
+                                      child: Icon(
+                                        value.isDropdownVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: black1111,
+                                        weight: 2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (value.isDropdownVisible)
+                        Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: "Pet Bottles",
+                                fontSize: font16,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: petBottlesLoadingList.length,
+                              itemBuilder: (context, index) {
+                                List<LoadedClass> petBottlesLoadingList = value
+                                    .loadingList
+                                    .where((item) =>
+                                item.productCategory == "Pet Bottles")
+                                    .toList();
+                                final item = petBottlesLoadingList[index];
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: ProductsWidget(
+                                    controller: item.controller,
+                                    iconData: Icons.arrow_upward_outlined,
+                                    productColor: greenFFBA,
+                                    backgroundColor: Colors.white,
+                                    quantityBoxColor: whiteF7F7,
+                                    bottleText: item.productName,
+                                    packageImagePath:
+                                    'assets/icons/package-received.png',
+                                    productId: item.productId,
+                                    // productId: item.productId,
+                                  ),
+                                );
+                              },
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: "Accessories",
+                                fontSize: font16,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: accessoriesLoadingList.length,
+                              itemBuilder: (context, index) {
+                                final item = accessoriesLoadingList[index];
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: ProductsWidget(
+                                    controller: item.controller,
+                                    iconData: Icons.arrow_upward_outlined,
+                                    productColor: greenFFBA,
+                                    backgroundColor: Colors.white,
+                                    quantityBoxColor: whiteF7F7,
+                                    bottleText: item.productName,
+                                    packageImagePath:
+                                    'assets/icons/package-received.png',
+                                    productId: item.productId,
+                                    // productId: item.productId,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      SizedBox(
+                        height: 25,
+                      ),
+                      sizedBoxHT40
+                    ],
+                  ),
                 ),
               ),
             ),
 
             bottomNavigationBar: (value.selectedRoute != '' || value.selectedExecutiveForSt.isNotEmpty)
                 ? value.isValidating
-                ? Center(child: Image.asset('assets/loading.gif', scale:5))
-                : Padding(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: PrimaryButton_Widget(
-                text: 'Continue',
-                onPressed: () async{
-                  bool isStockValid = await value.validateAllStocksBeforeContinue(context);
-                  if (!isStockValid) {
-                    return;
-                  }
-                  final staffTypeSelected = value.staffType.isNotEmpty && (value.staffType == 'Route' || value.staffType == 'Sales Executive');
-                  if (!staffTypeSelected) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Please select Route or Sales Executive"),
-                        duration: Duration(seconds: 3),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-
-
-                  final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                  if ((provider.routeController == null || provider.routeController!.text.isEmpty) &&
-                      provider.selectedExecutiveForSt.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Please select a route and a sales executive"),
-                        duration: Duration(seconds: 3),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-
-                  if (value.staffType == 'Route') {
-                    if (provider.routeController == null || provider.routeController!.text.isEmpty) {
+                ? SafeArea(child: Center(child: Image.asset('assets/loading.gif', scale:5)))
+                : SafeArea(
+                  child: Padding(
+                                padding:
+                                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                child: PrimaryButton_Widget(
+                  text: 'Continue',
+                  onPressed: () async{
+                    bool isStockValid = await value.validateAllStocksBeforeContinue(context);
+                    if (!isStockValid) {
+                      return;
+                    }
+                    final staffTypeSelected = value.staffType.isNotEmpty && (value.staffType == 'Route' || value.staffType == 'Sales Executive');
+                    if (!staffTypeSelected) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text("Please select dropdown values"),
+                          content: Text("Please select Route or Sales Executive"),
                           duration: Duration(seconds: 3),
-                          backgroundColor: whiteF7F7,
+                          backgroundColor: Colors.red,
                         ),
                       );
                       return;
                     }
-                    value.selectedRoute = provider.routeController!.text;
-                  }
-
-                  // Sales Executive selection validation
-                  if (value.staffType == 'Sales Executive') {
-                    if (provider.selectedExecutiveForSt.isEmpty) {
+                  
+                  
+                    final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    if ((provider.routeController == null || provider.routeController!.text.isEmpty) &&
+                        provider.selectedExecutiveForSt.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text("Please select dropdown values"),
+                          content: Text("Please select a route and a sales executive"),
                           duration: Duration(seconds: 3),
-                          backgroundColor: whiteF7F7,
+                          backgroundColor: Colors.red,
                         ),
                       );
                       return;
                     }
-                  }
-
-
-                  bool hasAtLeastOneCount = false;
-
-                  if ((int.tryParse(
-                      value.loadingFiveGallonBottleController.text) ??
-                      0) >
-                      0) {
-                    hasAtLeastOneCount = true;
-                  }
-
-                  if ((int.tryParse(value
-                      .loadedEmptyFiveGallonBottleController.text) ??
-                      0) >
-                      0) {
-                    hasAtLeastOneCount = true;
-                  }
-
-                  if ((int.tryParse(value
-                      .unloadedFiveGallonBottleController.text) ??
-                      0) >
-                      0) {
-                    hasAtLeastOneCount = true;
-                  }
-
-                  if ((int.tryParse(value
-                      .unloadedEmptyFiveGallonBottleController
-                      .text) ??
-                      0) >
-                      0) {
-                    hasAtLeastOneCount = true;
-                  }
-
-                  for (var item in value.loadingList) {
-                    if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                  
+                    if (value.staffType == 'Route') {
+                      if (provider.routeController == null || provider.routeController!.text.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Please select dropdown values"),
+                            duration: Duration(seconds: 3),
+                            backgroundColor: whiteF7F7,
+                          ),
+                        );
+                        return;
+                      }
+                      value.selectedRoute = provider.routeController!.text;
+                    }
+                  
+                    // Sales Executive selection validation
+                    if (value.staffType == 'Sales Executive') {
+                      if (provider.selectedExecutiveForSt.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Please select dropdown values"),
+                            duration: Duration(seconds: 3),
+                            backgroundColor: whiteF7F7,
+                          ),
+                        );
+                        return;
+                      }
+                    }
+                  
+                  
+                    bool hasAtLeastOneCount = false;
+                  
+                    if ((int.tryParse(
+                        value.loadingFiveGallonBottleController.text) ??
+                        0) >
+                        0) {
                       hasAtLeastOneCount = true;
-                      break;
                     }
-                  }
-
-                  if (!hasAtLeastOneCount) {
-                    for (var item in value.unloadedList) {
+                  
+                    if ((int.tryParse(value
+                        .loadedEmptyFiveGallonBottleController.text) ??
+                        0) >
+                        0) {
+                      hasAtLeastOneCount = true;
+                    }
+                  
+                    if ((int.tryParse(value
+                        .unloadedFiveGallonBottleController.text) ??
+                        0) >
+                        0) {
+                      hasAtLeastOneCount = true;
+                    }
+                  
+                    if ((int.tryParse(value
+                        .unloadedEmptyFiveGallonBottleController
+                        .text) ??
+                        0) >
+                        0) {
+                      hasAtLeastOneCount = true;
+                    }
+                  
+                    for (var item in value.loadingList) {
                       if ((int.tryParse(item.controller.text) ?? 0) > 0) {
                         hasAtLeastOneCount = true;
                         break;
                       }
                     }
-                  }
-
-                  if (hasAtLeastOneCount) {
-                    List<Map<String, dynamic>> loadedPetBottleData = value
-                        .loadingList
-                        .where((item) =>
-                    item.productCategory == "Pet Bottles" &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity':
-                      int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Pet Bottles',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-
-                    List<Map<String, dynamic>> loadedAccessoriesData = value.loadingList.where((item) =>
-                    (item.productCategory == "Accessories" || item.productCategory == "Others") &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity':
-                      int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Accessories',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-
-                    List<Map<String, dynamic>> unloadedPetBottleData = value
-                        .unloadedList
-                        .where((item) =>
-                    item.productCategory == "Pet Bottles" &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity':
-                      int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Pet Bottles',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-
-                    List<Map<String, dynamic>> unloadedAccessoriesData = value
-                        .unloadedList
-                        .where((item) =>
-                    (item.productCategory == "Accessories" || item.productCategory == "Others") &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity':
-                      int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Accessories',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-                    List<Map<String, dynamic>> loadedOthersData = value.loadingList
-                        .where((item) =>
-                    item.productCategory == "Others" &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Others',
-                      'productId': item.productId ?? '',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-
-                    List<Map<String, dynamic>> unloadedOthersData = value.unloadedList
-                        .where((item) =>
-                    item.productCategory == "Others" &&
-                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                        .map((item) => {
-                      'productName': item.productName,
-                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Others',
-                      'productId': item.productId ?? '',
-                      'productImage': item.productImage,
-                    })
-                        .toList();
-
-                    Map<String, dynamic> otherProducts =
-                    provider.stockTransferData?.otherProducts != null
-                        ? Map<String, dynamic>.from(provider
-                        .stockTransferData!
-                        .otherProducts as Map<String, dynamic>)
-                        : {};
-
-
-                    otherProducts['LOADED'] = [
-                      ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
-                          .where((product) =>
-                      product is Map &&
-                          product['productCategory']?.toString() !=
-                              'Pet Bottles' &&
-                          product['productCategory']?.toString() !=
-                              'Accessories')
-                          .toList(),
-                      ...loadedPetBottleData,
-                      ...loadedAccessoriesData,
-                      ...loadedOthersData,
-                    ];
-
-
-                    otherProducts['UNLOADED'] = [
-                      ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
-                          .where((product) =>
-                      product is Map &&
-                          product['productCategory']?.toString() !=
-                              'Pet Bottles' &&
-                          product['productCategory']?.toString() !=
-                              'Accessories')
-                          .toList(),
-                      ...unloadedPetBottleData,
-                      ...unloadedAccessoriesData,
-                      ...unloadedOthersData,
-                    ];
-
-
-                    provider.updateStockTransferData(StockTransferClass(
-                      fiveGallonBottle: int.tryParse(
-                          value.loadingFiveGallonBottleController.text) ??
-                          0,
-                      emptyFiveGallonBottle: int.tryParse(value
-                          .loadedEmptyFiveGallonBottleController.text) ??
-                          0,
-                      unloadedFiveGallonBottle: int.tryParse(value
-                          .unloadedFiveGallonBottleController.text) ??
-                          0,
-                      unloadedEmptyFiveGallonBottle: int.tryParse(value
-                          .unloadedEmptyFiveGallonBottleController
-                          .text) ??
-                          0,
-                      otherProducts: otherProducts,
-                    ));
-                    provider.calculateAndUpdateRemainingStock();
-
-                    Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => TransferpreviewScreen(
-                                addedByName: addedByName,
-                                addedById: addedById,
-                                addedByPhone: addedByPhone)));
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Please enter at least one Stock"),
-                        duration: Duration(seconds: 3),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
-                },
-                height: height / 18,
-                width: 365,
-              ),
-            )
+                  
+                    if (!hasAtLeastOneCount) {
+                      for (var item in value.unloadedList) {
+                        if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                          hasAtLeastOneCount = true;
+                          break;
+                        }
+                      }
+                    }
+                  
+                    if (hasAtLeastOneCount) {
+                      List<Map<String, dynamic>> loadedPetBottleData = value
+                          .loadingList
+                          .where((item) =>
+                      item.productCategory == "Pet Bottles" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity':
+                        int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                  
+                      List<Map<String, dynamic>> loadedAccessoriesData = value.loadingList.where((item) =>
+                      (item.productCategory == "Accessories" || item.productCategory == "Others") &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity':
+                        int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Accessories',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                  
+                      List<Map<String, dynamic>> unloadedPetBottleData = value
+                          .unloadedList
+                          .where((item) =>
+                      item.productCategory == "Pet Bottles" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity':
+                        int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                  
+                      List<Map<String, dynamic>> unloadedAccessoriesData = value
+                          .unloadedList
+                          .where((item) =>
+                      (item.productCategory == "Accessories" || item.productCategory == "Others") &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity':
+                        int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Accessories',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                      List<Map<String, dynamic>> loadedOthersData = value.loadingList
+                          .where((item) =>
+                      item.productCategory == "Others" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity': int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Others',
+                        'productId': item.productId ?? '',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                  
+                      List<Map<String, dynamic>> unloadedOthersData = value.unloadedList
+                          .where((item) =>
+                      item.productCategory == "Others" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity': int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Others',
+                        'productId': item.productId ?? '',
+                        'productImage': item.productImage,
+                      })
+                          .toList();
+                  
+                      Map<String, dynamic> otherProducts =
+                      provider.stockTransferData?.otherProducts != null
+                          ? Map<String, dynamic>.from(provider
+                          .stockTransferData!
+                          .otherProducts as Map<String, dynamic>)
+                          : {};
+                  
+                  
+                      otherProducts['LOADED'] = [
+                        ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
+                            .where((product) =>
+                        product is Map &&
+                            product['productCategory']?.toString() !=
+                                'Pet Bottles' &&
+                            product['productCategory']?.toString() !=
+                                'Accessories')
+                            .toList(),
+                        ...loadedPetBottleData,
+                        ...loadedAccessoriesData,
+                        ...loadedOthersData,
+                      ];
+                  
+                  
+                      otherProducts['UNLOADED'] = [
+                        ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
+                            .where((product) =>
+                        product is Map &&
+                            product['productCategory']?.toString() !=
+                                'Pet Bottles' &&
+                            product['productCategory']?.toString() !=
+                                'Accessories')
+                            .toList(),
+                        ...unloadedPetBottleData,
+                        ...unloadedAccessoriesData,
+                        ...unloadedOthersData,
+                      ];
+                  
+                  
+                      provider.updateStockTransferData(StockTransferClass(
+                        fiveGallonBottle: int.tryParse(
+                            value.loadingFiveGallonBottleController.text) ??
+                            0,
+                        emptyFiveGallonBottle: int.tryParse(value
+                            .loadedEmptyFiveGallonBottleController.text) ??
+                            0,
+                        unloadedFiveGallonBottle: int.tryParse(value
+                            .unloadedFiveGallonBottleController.text) ??
+                            0,
+                        unloadedEmptyFiveGallonBottle: int.tryParse(value
+                            .unloadedEmptyFiveGallonBottleController
+                            .text) ??
+                            0,
+                        otherProducts: otherProducts,
+                      ));
+                      provider.calculateAndUpdateRemainingStock();
+                  
+                      Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => TransferpreviewScreen(
+                                  addedByName: addedByName,
+                                  addedById: addedById,
+                                  addedByPhone: addedByPhone)));
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("Please enter at least one Stock"),
+                          duration: Duration(seconds: 3),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  },
+                  height: height / 18,
+                  width: 365,
+                                ),
+                              ),
+                )
                 : null,
 
           );
