@@ -217,28 +217,30 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
-          fontSize: 16,
-          width: double.infinity,
-          height: 50,
-          onPressed: authProvider.isLoading
-              ? null
-              : () {
-                  authProvider.verifyOtp(context, widget.phone);
-                },
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : null,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+          child: PrimaryButton_Widget_AddProduct(
+            text: "Verify",
+            fontSize: 16,
+            width: double.infinity,
+            height: 50,
+            onPressed: authProvider.isLoading
+                ? null
+                : () {
+                    authProvider.verifyOtp(context, widget.phone);
+                  },
+            child: authProvider.isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : null,
+          ),
         ),
       ),
     );

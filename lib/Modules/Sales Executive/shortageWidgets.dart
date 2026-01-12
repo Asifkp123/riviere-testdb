@@ -33,84 +33,86 @@ class markExess extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
-                      },
-                      child:  Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                              ?Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Shortage",
-                            style: TextStyle(
-                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
+                        },
+                        child:  Container(
+                          padding: EdgeInsets.symmetric(vertical: 11),
+                          decoration: BoxDecoration(
+                            color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                                ?Color(0xff008ED0)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Shortage",
+                              style: TextStyle(
+                                color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                   SizedBox(width: 10),
-                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
-                        Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
-
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                              ? Color(0xff008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Excess",
-                            style: TextStyle(
-                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
+                     SizedBox(width: 10),
+                     Expanded(
+                      child: InkWell(
+                        onTap: () {
+        
+                          Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
+                          Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
+        
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 11),
+                          decoration: BoxDecoration(
+                            color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                                ? Color(0xff008ED0)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Excess",
+                              style: TextStyle(
+                                color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-              child: shortageOrExcess(
-                onSubmit: () {},
-
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                child: shortageOrExcess(
+                  onSubmit: () {},
+        
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

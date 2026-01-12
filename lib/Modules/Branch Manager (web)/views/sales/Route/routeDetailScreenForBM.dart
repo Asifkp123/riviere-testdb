@@ -2842,7 +2842,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               endDate,
                             );
                             // provider.showSalesExecutiveActiveDetailScreen();
-                            callNext(SalesExecutiveviewActive(from: '',), context);
+                            callNext(SalesExecutiveviewActive(from: 'GM',), context);
                             bmSalesProvider.setBMSelectedExcecutiveData(selectedExecutive);
                           },
                         child: Container(
@@ -3120,7 +3120,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                             bmSalesProvider.salesmanDetails.section ?? '',
                           );
                           print(' 5555555555555555555555555     ');
-                          callNext(SalesMenviewActive(), context);
+                          callNext(SalesMenviewActive(from:"GM"), context);
                           // provider.showSalesmanActiveDetailScreen();
                         },
                           child: Container(
@@ -3453,7 +3453,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
 
                             // ✅ Now you can use the full model
                             bmPro.setSelectedDriverDetails(item);
-                            callNext(DriverViewActive(), context);
+                            callNext(DriverViewActive(from:"GM"), context);
                             // provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
 
                             driverPro.fetchDriverStatus(
