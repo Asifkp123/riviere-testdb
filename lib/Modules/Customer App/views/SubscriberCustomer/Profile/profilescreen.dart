@@ -69,12 +69,12 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'Customer Support',
   ];
   late final List<Widget> headPages = [
-    MyOrderSubscriber(),
-    MyOrderSubscriber(),
+    const MyOrderSubscriber(),
+    const MyOrderSubscriber(),
     // bottleConsumption(),
     serviceAgreementSub(customerId: customerId,),
     In_hand_Products(customerId: customerId,),
-    CustomerSupportSub()
+    const CustomerSupportSub()
   ];
   final List<String> headitem = [
     'Tap to see your orders',
@@ -88,14 +88,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> gridPage = [
       MarkVacationScreen(),
-      ShiftlocCustomer(),
-      ShiftlocCustomer(),
+      const ShiftlocCustomer(),
+      const ShiftlocCustomer(),
       // ComplaintRegistrationScreen(customerData: ,),
       // DoNotDisturbScreen(),
       // ServiceRequestForCustomer(),
       // ServiceRequestForCustomer(),
-      ShiftlocCustomer(),
-      ShiftlocCustomer(),
+      const ShiftlocCustomer(),
+      const ShiftlocCustomer(),
     ];
 
     var height = MediaQuery.of(context).size.height;
@@ -104,7 +104,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteFFFF,
         appBar: AppBar(
-          title: Text_Widget(
+          title: const Text_Widget(
               text: "Profile", fontSize: 18, fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
@@ -123,10 +123,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       Stack(
                         children: [
                           Container(
-                            padding: EdgeInsets.only(top: 70),
+                            padding: const EdgeInsets.only(top: 70),
                             child: Container(
                               width: width,
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 15, vertical: 15),
                               decoration: BoxDecoration(
                                 color:
@@ -182,7 +182,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 35,
                                   ),
                                   Row(
@@ -237,17 +237,17 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         child: val.isExpandedsub
                                             ? Container(
                                                 width: width / 3.5,
-                                                padding: EdgeInsets.symmetric(
+                                                padding: const EdgeInsets.symmetric(
                                                     horizontal: 15, vertical: 10),
                                                 decoration: BoxDecoration(
                                                     borderRadius:
                                                         BorderRadius.circular(21),
                                                     border: Border.all(
                                                         color: blue2C3F)),
-                                                child: Row(
+                                                child: const Row(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
-                                                  children: const [
+                                                  children: [
                                                     Text_Widget(
                                                       text: "Show More",
                                                       fontSize: 12,
@@ -257,18 +257,18 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   ],
                                                 ),
                                               )
-                                            : SizedBox(),
+                                            : const SizedBox(),
                                       )
                                     ],
                                   ),
                                   val.isExpandedsub == true
-                                      ? SizedBox()
+                                      ? const SizedBox()
                                       : Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
                                             sizedBoxHT10,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: "Building Name",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
@@ -290,7 +290,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Region",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -309,7 +309,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Route",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -328,7 +328,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Floor",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -347,7 +347,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Room Number",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -373,7 +373,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Service Day",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -392,7 +392,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Next Service date",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -407,7 +407,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                                SizedBox()
+                                                const SizedBox()
                                               ],
                                             ),
                                             sizedBoxHT15,
@@ -419,8 +419,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
-                                                      text: "Bottle Prize",
+                                                    const Text_Widget(
+                                                      text: "Bottle Prise",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
                                                       color: grey5454,
@@ -438,7 +438,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    Text_Widget(
+                                                    const Text_Widget(
                                                       text: "Customer ID",
                                                       fontSize: 12,
                                                       fontweight: FontWeight.w400,
@@ -453,11 +453,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                                SizedBox()
+                                                const SizedBox()
                                               ],
                                             ),
                                             sizedBoxHT15,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: "WhatsApp Number",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
@@ -471,7 +471,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               color: black1111,
                                             ),
                                             sizedBoxHT15,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: "Location",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
@@ -485,7 +485,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               color: black1111,
                                             ),
                                             sizedBoxHT15,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: "Street Name ",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
@@ -499,7 +499,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               color: black1111,
                                             ),
                                             sizedBoxHT15,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: "Main Road",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
@@ -520,7 +520,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   width: width / 3.5,
-                                                  padding: EdgeInsets.symmetric(
+                                                  padding: const EdgeInsets.symmetric(
                                                       horizontal: 15,
                                                       vertical: 10),
                                                   decoration: BoxDecoration(
@@ -529,10 +529,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                               21),
                                                       border: Border.all(
                                                           color: blue2C3F)),
-                                                  child: Row(
+                                                  child: const Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment.center,
-                                                    children: const [
+                                                    children: [
                                                       Text_Widget(
                                                         text: "Show Less",
                                                         fontSize: 12,
@@ -588,7 +588,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     child: Container(
                                       height: 142,
                                       width: 142,
-                                      decoration: BoxDecoration(
+                                      decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: whiteFFFF,
                                       ),
@@ -600,7 +600,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             shape: BoxShape.circle,
                                             image: DecorationImage(
                                               image: custPro.photoUrlController.text.isEmpty
-                                                  ? AssetImage("assets/images/profimggg.png")
+                                                  ? const AssetImage("assets/images/profimggg.png")
                                                   : NetworkImage(custPro.photoUrlController.text) as ImageProvider,
                                               fit: BoxFit.cover,
                                             ),
@@ -966,8 +966,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                           return GridView.builder(
                             itemCount: 4,//5
                             shrinkWrap: true,
-                            physics: NeverScrollableScrollPhysics(),
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
                                 mainAxisExtent: 50,
                                 mainAxisSpacing: 10,
@@ -1021,7 +1021,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               },
                               child: Container(
                                 width: width / 2,
-                                padding: EdgeInsets.only(
+                                padding: const EdgeInsets.only(
                                   left: 10,
                                 ),
                                 decoration: BoxDecoration(
@@ -1044,7 +1044,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       gridimg[index],
                                       scale: 4,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 4,
                                     ),
                                     Text_Widget(
@@ -1136,8 +1136,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                 ),
                                               ],
                                             ),
-                                            Spacer(),
-                                            Icon(Icons.keyboard_arrow_right)
+                                            const Spacer(),
+                                            const Icon(Icons.keyboard_arrow_right)
                                           ],
                                         )),
                                   );
@@ -1156,7 +1156,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                           child: Image.asset("assets/icons/person.png", color: black1111),
                         ),
                       ),
-                      Text_Widget(
+                      const Text_Widget(
                         text: "Guest",
                         fontSize: 16,
                         fontweight: FontWeight.w600,
@@ -1180,11 +1180,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
                             ],
                           ),
                           child: ListTile(
-                            title: Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
+                            title: const Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
                             subtitle: Row(
                               children: [
                                 Image.asset("assets/images/customer_support.png", scale: 4),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Tap to any kind of customer support",
                                   fontSize: 11,
                                   fontweight: FontWeight.w300,
@@ -1194,9 +1194,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
                             ),
                             trailing: InkWell(
                                 onTap: () {
-                                  callNext(CustomerSupportGuestModule(), context);
+                                  callNext(const CustomerSupportGuestModule(), context);
                                 },
-                                child: Icon(Icons.arrow_forward_ios,size: 18,)),
+                                child: const Icon(Icons.arrow_forward_ios,size: 18,)),
                           ),
                         ),
                       ),
@@ -1358,7 +1358,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         },
                         child: Center(
                           child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               width: width / 2.5,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
@@ -1377,7 +1377,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Log Out",
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -1403,8 +1403,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         ),
                         RichText(
                           textAlign: TextAlign.center,
-                          text: TextSpan(
-                            children: const [
+                          text: const TextSpan(
+                            children: [
                               TextSpan(
                                 text: "Don't Waste Your Time\n",
                                 style: TextStyle(
@@ -1424,7 +1424,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                             ],
                           ),
                         ),
-                        SizedBox(height: 7,),
+                        const SizedBox(height: 7,),
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Consumer<CustomerProvider>(
@@ -1457,7 +1457,7 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
 
   showModalBottomSheet(
     context: parentContext,
-    shape: RoundedRectangleBorder(
+    shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
     ),
     builder: (sheetContext) {   // <- sheetContext is bottom sheet
@@ -1465,8 +1465,8 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: Icon(Icons.camera_alt),
-            title: Text("Camera"),
+            leading: const Icon(Icons.camera_alt),
+            title: const Text("Camera"),
             onTap: () async {
               Navigator.pop(sheetContext); // ONLY close sheet
 
@@ -1478,8 +1478,8 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
             },
           ),
           ListTile(
-            leading: Icon(Icons.photo),
-            title: Text("Gallery"),
+            leading: const Icon(Icons.photo),
+            title: const Text("Gallery"),
             onTap: () async {
               Navigator.pop(sheetContext);
 
@@ -1491,8 +1491,8 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
             },
           ),
           ListTile(
-            leading: Icon(Icons.delete, color: Colors.red),
-            title: Text("Remove Image", style: TextStyle(color: Colors.red)),
+            leading: const Icon(Icons.delete, color: Colors.red),
+            title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
             onTap: () async {
               Navigator.pop(sheetContext);
 

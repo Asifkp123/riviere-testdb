@@ -28,6 +28,7 @@ import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Salesman/models/CouponListModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
@@ -632,20 +633,37 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   List<CouponDetailsModel> couponsDataList = [];
+  List<CouponDetailsModel> specialCouponsList = [];
+
+   List<String> specialCouponNames = [
+    "J Coupon- 28+Cooler (AED 425)",
+    "J Coupon- 28+Cooler (AED 375)",
+    "U Coupon Cooler - 11",
+  ];
+
+
   bool couponListLoader = false;
+
   fetchCoupons() async {
     couponsDataList.clear();
+    specialCouponsList.clear();
+
     couponListLoader = true;
     notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString("regionId");
+
     final query = await db
         .collection("COUPONS")
-        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .where("REGION_ID", isEqualTo: regionId)
         .get();
+
     if (query.docs.isNotEmpty) {
-      couponsDataList.clear();
       for (var element in query.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        couponsDataList.add(CouponDetailsModel(
+        final map = element.data();
+
+        final coupon = CouponDetailsModel(
           map["COUPON_ID"] ?? "",
           map["COUPON_IMAGE"] ?? "",
           map["NAME"] ?? "",
@@ -658,11 +676,18 @@ class CustomerProvider extends ChangeNotifier {
           map["COUPON_OFFER_PRICE"] ?? 0,
           map["BOTTLE_COUNT"] ?? 0,
           map["LEAF_COUNT"] ?? 0,
-        ));
+        );
+
+        couponsDataList.add(coupon);
+
+        if (specialCouponNames.contains(coupon.couponName)) {
+          specialCouponsList.add(coupon);
+        }
       }
-      couponListLoader = false;
-      notifyListeners();
     }
+
+    couponListLoader = false;
+    notifyListeners();
   }
 
   List<CouponDetailsModel> similarProductCouponsList = [];
@@ -672,9 +697,11 @@ class CustomerProvider extends ChangeNotifier {
     similarProductCouponsList.clear();
     similarCouponLoader = true;
     notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString("regionId");
     final query = await db
         .collection("COUPONS")
-        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .where("REGION_ID", isEqualTo: regionId)
         .where("COUPON_ID", isNotEqualTo: couponId)
         .get();
     if (query.docs.isNotEmpty) {
@@ -705,13 +732,15 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productPetBottlesAndAccessoriesLoader = false;
 
-  Future<void> fetchPetBottlesAndAccessories(String region) async {
-    debugPrint("Fetching products for region: $region");
+  Future<void> fetchPetBottlesAndAccessories() async {
 
     try {
       productPetBottlesAndAccessoriesList.clear();
       productPetBottlesAndAccessoriesLoader = true;
       notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
@@ -750,7 +779,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             price,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -769,13 +798,14 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productAccessoriesLoader = false;
 
-  Future<void> fetchAccessories(String region) async {
-    debugPrint("Fetching accessories for region: $region");
+  Future<void> fetchAccessories() async {
 
     try {
       productAccessoriesList.clear();
       productAccessoriesLoader = true;
       notifyListeners();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -815,7 +845,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             price,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -834,14 +864,16 @@ class CustomerProvider extends ChangeNotifier {
 
   bool similarAccessoriesLoader = false;
 
-  Future<void> fetchSimilarAccessories(String region, productId) async {
-    debugPrint("Fetching accessories for region: $region");
+  Future<void> fetchSimilarAccessories(productId) async {
 
     try {
       _quantityController = 1;
       similarAccessoriesList.clear();
       similarAccessoriesLoader = true;
       notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -882,7 +914,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             price,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -901,13 +933,15 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productPetBottlesLoader = false;
 
-  Future<void> fetchPetBottles(String region) async {
-    debugPrint("Fetching petBottles for region: $region");
+  Future<void> fetchPetBottles() async {
 
     try {
       productPetBottlesList.clear();
       productPetBottlesLoader = true;
       notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -946,7 +980,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             price,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -964,14 +998,16 @@ class CustomerProvider extends ChangeNotifier {
 
   bool similarPetBottlesLoader = false;
 
-  Future<void> fetchSimilarPetBottles(String region, productId) async {
-    debugPrint("Fetching petBottles for region: $region");
+  Future<void> fetchSimilarPetBottles(productId) async {
 
     try {
       _quantityController = 1;
       similarPetBottlesList.clear();
       similarPetBottlesLoader = true;
       notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -1012,7 +1048,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             price,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -1495,6 +1531,26 @@ class CustomerProvider extends ChangeNotifier {
 
   bool inHandProductIsLoading = true;
   Map<String, dynamic> inHandProductData = {};
+  double get totalDepositAmount {
+    double total = 0;
+
+    if (inHandProductData.isEmpty) return 0;
+
+    if (inHandProductData.containsKey('fiveGallonBottle')) {
+      final fiveGallon = inHandProductData['fiveGallonBottle'];
+      total += (fiveGallon['total'] ?? 0).toDouble();
+    }
+
+    if (inHandProductData.containsKey('products')) {
+      inHandProductData['products'].forEach((key, product) {
+        if (product.containsKey('deposit')) {
+          total += (product['deposit'] ?? 0).toDouble();
+        }
+      });
+    }
+
+    return total;
+  }
 
   Future<void> loadInHandProductData(String customerId) async {
     print("Loading in-hand products for customerId: $customerId");
@@ -2236,7 +2292,7 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productFiveGallonLoader = false;
 
-  Future<void> fetchFiveGallon(String region) async {
+  Future<void> fetchFiveGallon() async {
 
     try {
       productFiveGallonList.clear();
@@ -2244,6 +2300,9 @@ class CustomerProvider extends ChangeNotifier {
       notifyListeners();
 
       double waterPrice = 0;
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
 
       final DocumentSnapshot waterPriceDoc = await db
           .collection("FIVE_GALLON_BOTTLE")
@@ -2281,7 +2340,7 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_CATEGORY_NAME"] ?? "",
             offerPrice,
             offerPercentage,
-            region,
+            region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
           ),
@@ -2827,6 +2886,17 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Map<String, bool> enquiryLoadingMap = {};
+
+  bool isCouponLoading(String couponId) {
+    return enquiryLoadingMap[couponId] ?? false;
+  }
+
+  void _setCouponLoading(String couponId, bool value) {
+    enquiryLoadingMap[couponId] = value;
+    notifyListeners();
+  }
+
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
 
@@ -2867,6 +2937,7 @@ class CustomerProvider extends ChangeNotifier {
     required String productImage,
   }) async {
     isEnquiryLoaderOn();
+    _setCouponLoading(productId, true);
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> orderMap = HashMap();
     DateTime now = DateTime.now();
@@ -3118,6 +3189,7 @@ class CustomerProvider extends ChangeNotifier {
     // }
 
     isEnquiryLoaderOff();
+    _setCouponLoading(productId, false);
     isAnyPendingOrder = true;
     notifyListeners();
   }
@@ -3152,6 +3224,7 @@ class CustomerProvider extends ChangeNotifier {
     required String fromWhere,
   }) async {
     isEnquiryLoaderOn();
+    _setCouponLoading(productId, true);
     addCustomerPhoneOrderLoading = true;
     notifyListeners();
     try {
@@ -3376,12 +3449,11 @@ class CustomerProvider extends ChangeNotifier {
       clearCustomerMessage();
       isAnyPendingOrder = true;
       notifyListeners();
-      if(fromWhere != 'cart') {
+      if(fromWhere != 'cart' && fromWhere !='specific') {
         back(context);
       }
       if(fromWhere == 'cart')
       {
-        print("hbdhbdhbhsbhsf");
         clearCartByCustomerId();
       }
       if (context.mounted) {
@@ -3396,6 +3468,7 @@ class CustomerProvider extends ChangeNotifier {
             SnackBar(content: Text('Failed to save phone order: $e')));
       }
     } finally {
+      _setCouponLoading(productId, false);
       isEnquiryLoaderOff();
       addCustomerPhoneOrderLoading = false;
       notifyListeners();

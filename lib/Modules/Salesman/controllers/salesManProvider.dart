@@ -8083,7 +8083,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         } else {
@@ -8100,7 +8100,7 @@ print("11111");
                 regionId: regionId,
                 route: route,
                 taskId: taskId, enquiryId: '',
-                isFromTask: isFromTask,
+                isFromTask: isFromTask, callType: '',
               ),
               context);
         }
@@ -11998,6 +11998,7 @@ print("11111");
       "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
+      "CALL_TYPE_STATUS": "PENDING",
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),

@@ -714,6 +714,9 @@ class BestOfferScreen extends StatelessWidget {
                           builder: (context1, custPro, _) {
                         return InkWell(
                             onTap: () async {
+                              if(custPro.isEnquiryLoading){
+                                return;
+                              }
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
@@ -1223,7 +1226,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                                 String? custId = prefs.getString("customerId");
                                                                 String? registerType = prefs.getString("registerType");
                                                                 String? region = prefs.getString("region");
-                                                                custPro.fetchSimilarAccessories(region!, item.productId);
+                                                                custPro.fetchSimilarAccessories(item.productId);
                                                                 callNextReplacement(BestOfferScreenForAccessories(accessoryData: item,), context);
                                                                 // if (custId ==
                                                                 //         null ||
@@ -1438,6 +1441,9 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
+                              if(custPro.isEnquiryLoading){
+                                return;
+                              }
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
@@ -1947,7 +1953,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                                 if(custPro.similarPetBottlesLoader){
                                                                   return;
                                                                 }
-                                                                custPro.fetchSimilarPetBottles(region!, item.productId);
+                                                                custPro.fetchSimilarPetBottles(item.productId);
                                                                 callNextReplacement(BestOfferScreenForPetBottles(petBottleData: item,), context);
                                                                 // if (custId ==
                                                                 //         null ||
@@ -2127,6 +2133,9 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
+                              if(custPro.isEnquiryLoading){
+                                return;
+                              }
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
@@ -2852,8 +2861,10 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
-                              SharedPreferences prefs =
-                                  await SharedPreferences.getInstance();
+                              if(custPro.isEnquiryLoading){
+                                return;
+                              }
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
                               String? registerType =  prefs.getString("registerType");
 

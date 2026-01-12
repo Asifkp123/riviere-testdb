@@ -386,7 +386,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           return sections[2];
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)
-            return SalesExecutiveviewActive();
+            return SalesExecutiveviewActive(from: '',);
           if (sidebarProvider.showSalesExecutiveVacation == true)
             return SalesExecutiveviewVacation();
           if (sidebarProvider.showSalesExecutiveLeave == true)

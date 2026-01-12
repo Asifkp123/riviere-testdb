@@ -203,12 +203,12 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId, isFromTask: false, customerId: '', logId: '',)
+                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '',)
+                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
                         : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '',)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '',);
+                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
+                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',);
                   },
                 ),
         

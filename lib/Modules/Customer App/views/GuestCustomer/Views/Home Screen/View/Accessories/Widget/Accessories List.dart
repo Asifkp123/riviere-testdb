@@ -47,8 +47,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                         SharedPreferences prefs =
                             await SharedPreferences.getInstance();
                         String? region = prefs.getString("region");
-                        custPro.fetchSimilarAccessories(
-                            region!, accessory.productId);
+                        custPro.fetchSimilarAccessories(accessory.productId);
                         callNext(
                             BestOfferScreenForAccessories(
                               accessoryData: accessory,

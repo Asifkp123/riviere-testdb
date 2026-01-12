@@ -87,7 +87,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                   if(custPro.similarPetBottlesLoader){
                     return;
                   }
-                  custPro.fetchSimilarPetBottles(region!, petBottle.productId);
+                  custPro.fetchSimilarPetBottles(petBottle.productId);
                   callNext(BestOfferScreenForPetBottles(petBottleData: petBottle,), context);
                 },
                 child: Container(
@@ -250,6 +250,9 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                     width: double.infinity,
                                     child: OutlinedButton(
                                       onPressed: () async {
+                                        if(custPro.isEnquiryLoading){
+                                          return;
+                                        }
                                         SharedPreferences prefs = await SharedPreferences.getInstance();
                                         String? custId =  prefs.getString("customerId");
                                         String? registerType =  prefs.getString("registerType");

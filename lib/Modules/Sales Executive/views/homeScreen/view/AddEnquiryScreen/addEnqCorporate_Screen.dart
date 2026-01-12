@@ -30,6 +30,7 @@ import '../../../../controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 class AddEnquiryCorporate_Screen extends StatelessWidget {
+  String callType;
   String userId,
       userName,
       userPhone,
@@ -49,6 +50,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       {super.key,
       required this.formKey,
       required this.userId,
+      required this.callType,
       required this.userName,
       required this.userPhone,
       required this.region,
@@ -1713,6 +1715,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             if (value3.isCreditCustomer) {
                                               value3.addEnquiry(
                                                   context,
+                                                  callType,
                                                   value3.selectedRoute,
                                                   region,
                                                   regionId,
@@ -1760,6 +1763,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                               if (value3.isCreditCustomer) {
                                                 value3.addEnquiry(
                                                     context,
+                                                    callType,
                                                     value3.selectedRoute,
                                                     region,
                                                     regionId,
@@ -1861,7 +1865,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                           if (value3.isEnquiryLoading) {
                                             value3.addEnquiry(
                                                 context,
-                                                value3.selectedRoute,
+                                              callType,
+
+                                              value3.selectedRoute,
                                                 region,
                                                 regionId,
                                                 userName,
@@ -1896,7 +1902,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             if (value3.isEnquiryLoading) {
                                               value3.addEnquiry(
                                                   context,
-                                                  value3.selectedRoute,
+                                                callType,
+
+                                                value3.selectedRoute,
                                                   region,
                                                   regionId,
                                                   userName,
@@ -1997,7 +2005,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     fromAddedEnquiry: '',
                                                     taskId: taskId,
                                                     isFromTask: isFromTask,
-                                                    customerTaxCategory:value3.customerVatType ,
+                                                    customerTaxCategory:value3.customerVatType, callType: callType ,
                                                   ),
                                                   context);
                                             } else {
@@ -2025,6 +2033,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 value3.clearCouponQRVariables();
                                                 callNext(
                                                     SalesDetailsScreen_AddEnquirySE(
+                                                      callType: callType ,
                                                       docId: key,
                                                       userId: userId,
                                                       userName: userName,

@@ -66,7 +66,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                             provider.fetchPetBottlesAndAccessories(region);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,
-                              fromWhere: 'UPDATE', fromTasks: '', taskId: '',), context);
+                              fromWhere: 'UPDATE', fromTasks: '', taskId: '', callType: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
@@ -114,7 +114,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                             // }customerId
                             // callNextt(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '',), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '', callType: '',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))

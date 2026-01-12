@@ -219,7 +219,7 @@ class SalesmanFollowupList extends StatelessWidget {
                           regionId: regionId,
                           fromWhere: fromWhere == 'BRANCH_MANAGER'?fromWhere:"EDIT",
                           fromTasks: '',
-                          taskId: '',
+                          taskId: '', callType: '',
                         ),
                         context,
                       );
@@ -365,7 +365,7 @@ class _FollowUpItem extends StatelessWidget {
               regionId: regionId,
               fromWhere:  fromWhere == 'BRANCH_MANAGER'?fromWhere:'UPDATE',
               fromTasks: '',
-              taskId: '',
+              taskId: '', callType: '',
             ),
             context,
           );

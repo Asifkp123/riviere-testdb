@@ -1662,7 +1662,7 @@ fetchCustomerCategory(){
     notifyListeners();
     return hasChanged;
   }
-  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
+  addEnquiry(BuildContext context,String callType,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,String custId,String logId,bool isFromTask,)
   async {
     print("Adding enquiry from $fromWhere with docId $docId");
@@ -1672,7 +1672,8 @@ fetchCustomerCategory(){
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
-    String customerId="";
+    String newCode = docId.replaceFirst("EN", "");
+    String customerId="CT$newCode";
     // final userData = await getUserData();
 
     final prefs = await SharedPreferences.getInstance();
@@ -1696,7 +1697,11 @@ fetchCustomerCategory(){
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
     }
-    if(isFromTask){
+    if(isFromTask&&logId=="ENQUIRY"){
+      print(callType);
+      print(logId);
+      print(custId);
+      print("erftghy");
       customerId = custId;
     }
     String enquiryStatus="";
@@ -1871,12 +1876,26 @@ if(addedType=="Continue"){
     if(addedType=="Continue"){
       print("entered to from continue .. ");
       recentlyAdded="YES";
+      print("🟢 [2] recentlyAdded set");
+
       customerMap["ENQUIRY_ID"]=enquiryId;
+      print("🟢 [3] ENQUIRY_ID set => $enquiryId");
+
       customerMap["ENQUIRY_DATE"]=now;
+      print("🟢 [4] ENQUIRY_DATE set => $now");
+
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
+      print("🟢 [5] CUSTOMER_STATUS set");
+
       customerMap["CUSTOMER_ID"]=customerId;
+      print("🟢 [6] CUSTOMER_ID set => '$customerId'");
+
       customerMap["ADDED_DATE"]=DateTime.now();
+      print("🟢 [7] ADDED_DATE set");
+
       customerMap["ADDED_BY_ID"]=loginUserId!;
+      print("🟢 [8] ADDED_BY_ID => $loginUserId");
+
       customerMap["ADDED_BY_NAME"]=loginUserName!;
       customerMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
       customerMap["ADDED_ADMIN_TYPE"]=loginJobRole;
@@ -1910,6 +1929,8 @@ if(addedType=="Continue"){
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
       customerMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
+      print("🟢 [18] CUSTOMER_PHONE_NUMBERS set");
+
       customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
       customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
       customerMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
@@ -1936,12 +1957,19 @@ if(addedType=="Continue"){
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["NEW_REGISTERED"]= "FALSE";
       customerMap["RECENTLY_ADDED"]="YES";
+      print("🟢 [28] REGION => $region ($regionId)");
+
+
       customerMap['SEARCHABLE_FIELD']= [
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
         customerId.toLowerCase(),
       ];
+      print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
+
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+      print("✅ [57] FIRESTORE SAVE SUCCESS");
+
       print('customerId is snackbar  $customerId');
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }else{
@@ -2966,6 +2994,7 @@ if(fromWhere == "NEW"){
             ? fiveGallonList.first.productId
             : '',
       };
+    print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee "+loginRegionId!);
 
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
@@ -2985,8 +3014,9 @@ if(fromWhere == "NEW"){
         //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         // }
 
-      }
-      for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
+      }    print("rhfffffffffff "+loginRegionId!);
+
+    for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
           'PRODUCT_ID': accessories.productId,
           'NAME': accessories.productName,
@@ -3006,7 +3036,8 @@ if(fromWhere == "NEW"){
         //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
         // }
 
-      }
+      }    print("likuyjthgrfsdfghjkjhgf "+loginRegionId!);
+
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
@@ -3020,7 +3051,8 @@ if(fromWhere == "NEW"){
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
       };
-    }
+    }    print("trewdfrgthyjujhtgfedfghjj "+loginRegionId!);
+
     double couponsTotal = salesmanPro.getSelectedCouponItems().map((item) =>item.couponPrice ).fold(0.0, (total, price) => total+price);
       enquiryMap["COUPON_PURCHASED"]=salesmanPro.getSelectedCouponItems().isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;
@@ -3030,14 +3062,14 @@ if(fromWhere == "NEW"){
       enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
       enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
 
-
+    print("trewdfrgthyjujhtgfedfghjj "+customerId!);
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
-
+    print("wertyuiuytreweth "+loginRegionId!);
     salesmanPro.categorySelection("Enquiries");
-
+    print("sssssssssssssssssssssfeegegggg "+loginRegionId!);
     notifyListeners();
   }
   addExistingCustomerProducts(String key,String customerId,BuildContext context) async {
