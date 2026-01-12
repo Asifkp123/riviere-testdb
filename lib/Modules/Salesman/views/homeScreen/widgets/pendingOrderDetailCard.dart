@@ -44,6 +44,48 @@ class PendingOrderDetailCard extends StatefulWidget {
 }
 
 class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
+  void showCustomLoader(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                ),
+                SizedBox(height: 15),
+                Text(
+                  'Please wait...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void hideCustomLoader(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -52,86 +94,124 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
-          onTap: () => runOnce(()async {
+            onTap: () => runOnce(() async {
 
-            if (salesmanPro.customerDetailsLoading) {
-              showCustomSnackBar(context);
-              return;
-            }
-            salesmanPro.customerDetailsLoader(true);
-            salesmanPro.toggleDismiss();
+          if (salesmanPro.customerDetailsLoading) {
+            showCustomLoader(context);
+            return;
+          }
+          final BuildContext savedContext = context;
 
-            try {
-              switch (salesmanHomePro.selectedStatusCategory) {
-                case "Pending":
-                  final prefs = await SharedPreferences.getInstance();
-                  final region = prefs.getString('regionId');
+          salesmanPro.customerDetailsLoader(true);
+          showCustomLoader(context);
 
-                  if (region != null && region.isNotEmpty) {
-                    salesmanPro.fetchCoupons(region);
-                  }
+          salesmanPro.toggleDismiss();
 
-                  salesmanPro.toggleDismiss();
-                  salesmanPro.clearProducts();
-                  salesmanPro.clearSaleDetailsControllers();
-                  salesmanPro.clearExtraAgreementControllers();
-                  salesmanPro.clearReturnControllers();
-                  salesmanPro.clearLostControllers();
-                  salesmanPro.clearCancelAgreement();
-                  salesmanPro.notifyAgreementPdf(false);
-                  var customerDetailsModel = await salesmanPro.getCustomerDetails(widget.items.customerId);
-                  print(customerDetailsModel?.approvedFocBottles.toString());
-                  print(' KFJ FNRJKFRF ');
-                  if (customerDetailsModel != null) {
-                    bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
-                    if (isDeliveryToday) {
-                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
-                      salesExecutivePro.clearQrControllers();
-                      salesExecutivePro.clearCouponQRVariables();
-                      salesmanPro.showOtherProducts(customerDetailsModel);
-                      salesmanPro.fetchPetBottlesAndTissue();
-                      salesmanPro.clearProducts();
-                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                      salesmanPro.notifySalesShowCount(customerDetailsModel);
-                      await salesmanPro.getFiveGallonProductId();
-                      salesmanPro.getCustomerCoupons(widget.items.region);
-                      if(widget.from!='salesman'&&widget.from!='driver')  {
-                        print(widget.from);
-                        callNext(
-                          SalesDetailsScreen(
-                            customerData: customerDetailsModel,
-                            addedByPhone: widget.addedByPhone,
-                            addedById: widget.addedById,
-                            addedByName: widget.addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',
-                          ),
-                          context,
-                        );
-                      }
-                    } else {
-                      showSnackbar(context, "Sales not allowed today");
-                      print("✘ Sale not allowed today");
+          try {
+            switch (salesmanHomePro.selectedStatusCategory) {
+
+              case "Pending":
+                final prefs = await SharedPreferences.getInstance();
+                final region = prefs.getString('regionId');
+
+                if (region != null && region.isNotEmpty) {
+                  salesmanPro.fetchCoupons(region);
+                }
+
+                salesmanPro.toggleDismiss();
+                salesmanPro.clearProducts();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.notifyAgreementPdf(false);
+
+                var customerDetailsModel =
+                await salesmanPro.getCustomerDetails(widget.items.customerId);
+
+                if (customerDetailsModel != null) {
+                  bool isDeliveryToday =
+                  salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
+
+                  if (isDeliveryToday) {
+                    salesExecutivePro.clearQrControllers();
+                    salesExecutivePro.clearCouponQRVariables();
+
+                    salesmanPro.showOtherProducts(customerDetailsModel);
+                    salesmanPro.fetchPetBottlesAndTissue();
+                    salesmanPro.clearProducts();
+                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                    salesmanPro.notifySalesShowCount(customerDetailsModel);
+
+                    await salesmanPro.getFiveGallonProductId();
+                    salesmanPro.getCustomerCoupons(widget.items.region);
+
+                    if (widget.from != 'salesman' && widget.from != 'driver') {
+                      hideCustomLoader(context);
+                      await Future.delayed(Duration(milliseconds: 200));
+
+                      callNext(
+                        SalesDetailsScreen(
+                          customerData: customerDetailsModel,
+                          addedByPhone: widget.addedByPhone,
+                          addedById: widget.addedById,
+                          addedByName: widget.addedByName,
+                          fromWhere: 'SALES',
+                          phoneOrderId: '',
+                          userDesignation: '',
+                          fromShiftLocation: '',
+                        ),
+                        savedContext,
+                      );
                     }
+                  } else {
+                    hideCustomLoader(context);
+                    await Future.delayed(Duration(milliseconds: 200));
+                    showSnackbar(savedContext, "Sales not allowed today");
+                  }
+                } else {
+                  hideCustomLoader(context);
+                  await Future.delayed(Duration(milliseconds: 200));
+                  ScaffoldMessenger.of(savedContext).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
+                }
+                break;
 
-                  }
-                  else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Customer details not found')),
-                    );
-                  }
-                  break;
-                case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, widget.items.customerId, widget.addedByPhone, widget.addedById, widget.addedByName,'SALE',"");
-                  break;
-                case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, widget.items.customerId, widget.addedByPhone, widget.addedById, widget.addedByName,widget.userJobRole,"");
-                  break;
-                default:
-                  break;
-              }
-            } finally {
-              salesmanPro.customerDetailsLoader(false); // Ensure loader resets
+              case "Completed":
+                hideCustomLoader(context);
+                await Future.delayed(Duration(milliseconds: 200));
+                await salesmanPro.fetchSalesCompletedDetails(
+                  savedContext,
+                  widget.items.customerId,
+                  widget.addedByPhone,
+                  widget.addedById,
+                  widget.addedByName,
+                  'SALE',
+                  "",
+                );
+                break;
+
+              case "Cancelled":
+                hideCustomLoader(context);
+                await Future.delayed(Duration(milliseconds: 200));
+                await salesmanPro.fetchCustomerAndCancelledDetails(
+                  savedContext,
+                  widget.items.customerId,
+                  widget.addedByPhone,
+                  widget.addedById,
+                  widget.addedByName,
+                  widget.userJobRole,
+                  "",
+                );
+                break;
             }
-          }),
+          } finally {
+            salesmanPro.customerDetailsLoader(false);
+
+          }}),
+
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
