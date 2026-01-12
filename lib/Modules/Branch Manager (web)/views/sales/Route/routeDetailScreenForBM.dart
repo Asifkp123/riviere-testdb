@@ -15,6 +15,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Produc
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -2839,7 +2841,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               firstDate,
                               endDate,
                             );
-                            provider.showSalesExecutiveActiveDetailScreen();
+                            // provider.showSalesExecutiveActiveDetailScreen();
+                            callNext(SalesExecutiveviewActive(from: 'GM',), context);
                             bmSalesProvider.setBMSelectedExcecutiveData(selectedExecutive);
                           },
                         child: Container(
@@ -3117,7 +3120,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                             bmSalesProvider.salesmanDetails.section ?? '',
                           );
                           print(' 5555555555555555555555555     ');
-                          provider.showSalesmanActiveDetailScreen();
+                          callNext(SalesMenviewActive(from:"GM"), context);
+                          // provider.showSalesmanActiveDetailScreen();
                         },
                           child: Container(
                             padding: const EdgeInsets.all(8),
@@ -3449,7 +3453,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
 
                             // ✅ Now you can use the full model
                             bmPro.setSelectedDriverDetails(item);
-                            provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
+                            callNext(DriverViewActive(from:"GM"), context);
+                            // provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
 
                             driverPro.fetchDriverStatus(
                               item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '',
