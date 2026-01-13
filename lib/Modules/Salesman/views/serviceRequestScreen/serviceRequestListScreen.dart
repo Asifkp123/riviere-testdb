@@ -371,46 +371,46 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         }
                                       });
                                       break;
-                                    case "NEW_CONNECTION":
-                                      SalesExecutiveProvider provider =
-                                          Provider.of<SalesExecutiveProvider>(
-                                              context,
-                                              listen: false);
-
-                                      provider.clearCalenderController();
-                                      provider.setHomeRouteForEnquiryRoute();
-                                      provider.clearAddEnquiryControllers();
-                                      provider.fetchCouponRegionWise(region);
-                                      provider.fetchSuppliers();
-
-                                      // provider.fetchPetBottlesAndAccessories(region);
-                                      provider.fetchPetBottlesAndAccessories(
-                                          region);
-                                      provider.fetchLocation(
-                                          provider.homeSelectedRoute, region);
-                                      // provider.updateIndex('Residence Customer');
-                                      // provider.setSelectedCategory('Residence Customer');
-                                      provider.fetchWaterPriceByRegion();
-                                      provider.fetchEditEnquiryData(
-                                          myTicketModelSm.docId);
-                                      callNext(
-                                          EnquiryButtonTabScreen(
-
-                                            userId: userId,
-                                            userName: userName,
-                                            userPhone: userPhone,
-                                            region: region,
-                                            logId: myTicketModelSm.docId,
-                                            regionId: regionId,
-                                            fromWhere: 'NEW',
-                                            enquiryId: '',
-                                            userJobRole: 'Sales Executive',
-                                            taskId: taskId,
-                                            isFromTask: true,
-                                            customerId: '', callType:'NEW_CONNECTION',
-                                          ),
-                                          context);
-                                      break;
+                                    // case "NEW_CONNECTION":
+                                    //   SalesExecutiveProvider provider =
+                                    //       Provider.of<SalesExecutiveProvider>(
+                                    //           context,
+                                    //           listen: false);
+                                    //
+                                    //   provider.clearCalenderController();
+                                    //   provider.setHomeRouteForEnquiryRoute();
+                                    //   provider.clearAddEnquiryControllers();
+                                    //   provider.fetchCouponRegionWise(region);
+                                    //   provider.fetchSuppliers();
+                                    //
+                                    //   // provider.fetchPetBottlesAndAccessories(region);
+                                    //   provider.fetchPetBottlesAndAccessories(
+                                    //       region);
+                                    //   provider.fetchLocation(
+                                    //       provider.homeSelectedRoute, region);
+                                    //   // provider.updateIndex('Residence Customer');
+                                    //   // provider.setSelectedCategory('Residence Customer');
+                                    //   provider.fetchWaterPriceByRegion();
+                                    //   provider.fetchEditEnquiryData(
+                                    //       myTicketModelSm.docId);
+                                    //
+                                    //   callNext(
+                                    //       EnquiryButtonTabScreen(
+                                    //         userId: userId,
+                                    //         userName: userName,
+                                    //         userPhone: userPhone,
+                                    //         region: region,
+                                    //         logId: myTicketModelSm.docId,
+                                    //         regionId: regionId,
+                                    //         fromWhere: 'NEW',
+                                    //         enquiryId: '',
+                                    //         userJobRole: 'Sales Executive',
+                                    //         taskId: taskId,
+                                    //         isFromTask: true,
+                                    //         customerId: '', callType:'NEW_CONNECTION',
+                                    //       ),
+                                    //       context);
+                                    //   break;
                                     case "ENQUIRY":
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(
@@ -464,6 +464,70 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               customerId: customerDetailsModel
                                                   .customerId,
                                               logId: 'ENQUIRY',
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      });
+                                      break;    case "NEW_CONNECTION":
+                                    SalesExecutiveProvider provider =
+                                    Provider.of<SalesExecutiveProvider>(
+                                        context,
+                                        listen: false);
+
+                                    provider.clearCalenderController();
+                                    provider.setHomeRouteForEnquiryRoute();
+                                    provider.clearAddEnquiryControllers();
+                                    provider.fetchCouponRegionWise(region);
+                                    provider.fetchSuppliers();
+
+                                    // provider.fetchPetBottlesAndAccessories(region);
+                                    provider.fetchPetBottlesAndAccessories(
+                                        region);
+                                    provider.fetchLocation(
+                                        provider.homeSelectedRoute, region);
+                                    // provider.updateIndex('Residence Customer');
+                                    // provider.setSelectedCategory('Residence Customer');
+                                    provider.fetchWaterPriceByRegion();
+                                    provider.fetchEditEnquiryData(
+                                        myTicketModelSm.docId);
+                                      final prefs =
+                                          await SharedPreferences.getInstance();
+                                      String jobRole =
+                                          prefs.getString('job_role') ?? '';
+                                      provider
+                                          .getCustomerDetailsFromCustomers(
+                                              myTicketModelSm.docId)
+                                          .then((customerDetailsModel) {
+                                        if (customerDetailsModel != null) {
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel
+                                                  .customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType:myTicketModelSm.callType,
+                                              userId: userId,
+                                              userName: userName,
+                                              userPhone: userPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerDetailsModel
+                                                  .customerId,
+                                              userJobRole: 'Sales Executive',
+                                              taskId: taskId,
+                                              isFromTask: true,
+                                              customerId: customerDetailsModel
+                                                  .customerId,
+                                              logId: myTicketModelSm.docId,
                                             ),
                                             context,
                                           );
