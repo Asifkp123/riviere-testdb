@@ -44,6 +44,116 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
   }
 
   // Reusable search logic
+  // Future<void> handleSearch(
+  //     BuildContext context,
+  //     String searchText,
+  //     CustomerCareWebMainProvider carePro,
+  //     ActivityLogsProvider activityLogPro,
+  //     CustomerDetailsProvider customerPro,
+  //     SalesExecutiveProvider salesProvider,
+  //     ) async {
+  //   print("handleSearch called with input: $searchText");
+  //   if (searchText.isNotEmpty) {
+  //     print("Starting search process");
+  //     carePro.tempCustomerMessageController.clear();
+  //     carePro.messageSavedBool= false;
+  //
+  //     carePro.messageController.clear();
+  //     carePro.notifyListeners();
+  //
+  //     try {
+  //
+  //       var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+  //
+  //       print("ddddddddddddddddddd ${carePro.recentSearches.length}");
+  //       print(customers);
+  //       // print("Customers fetched: $customers");
+  //       if (customers != null && customers.isNotEmpty) {
+  //         String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+  //
+  //         String? region = customers.first['REGION']?.toString() ?? '-';
+  //         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+  //         salesProvider.weeklyAverageConsumption(cusID);
+  //         String? routeID = (customers.first['ROUTE_ID'] != null &&
+  //             customers.first['ROUTE_ID'].toString().isNotEmpty)
+  //             ? customers.first['ROUTE_ID'].toString()
+  //             : customers.first['ROUTE_NUMBER']?.toString() ?? '-';          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+  //         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+  //         int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
+  //         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+  //
+  //         print(dstBottles);
+  //
+  //       await  carePro.setCustomerID(
+  //         customerStatus,
+  //           cusID,
+  //           context,
+  //           (region.isNotEmpty ? region : '-'),
+  //           (routeID.isNotEmpty ? routeID : '-'),
+  //           (routNumber.isNotEmpty ?routNumber  : '-'),
+  //           (customerPrice.isNotEmpty ?customerPrice : '-'),
+  //           (dstBottles != null ?dstBottles ?? 0 : 0),
+  //         );
+  //
+  //         print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+  //         // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+  //         carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+  //         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
+  //         carePro.getGreetingMessage();
+  //         carePro.getAllProducts(region,customerPrice);
+  //         carePro.getCoupenProducts(region);
+  //         activityLogPro.applyInitalActivityLogs("");
+  //         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+  //         activityLogPro.getUserName();
+  //         salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+  //
+  //         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+  //         print("Navigating to ExistingCustomer_Details");
+  //         print(activityLogPro.selectedCustomerRegion);
+  //         callNext(
+  //           ExistingCustomer_Details(
+  //             customer: activityLogPro.selectedCustomerID,
+  //             region: activityLogPro.selectedCustomerRegion,
+  //             customers: customers,
+  //             from: "Customer Care",
+  //           ),
+  //           context,
+  //         );
+  //       } else {
+  //         print("No customers found or fetch failed");
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           const SnackBar(
+  //             backgroundColor: Colors.red,
+  //             content: Text('No customers found for the provided data.'),
+  //             duration: Duration(seconds: 3),
+  //           ),
+  //         );
+  //       }
+  //     } catch (error) {
+  //       print("Error in handleSearch: $error");
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           backgroundColor: Colors.red,
+  //           content: Text('Error: $error'),
+  //           duration: const Duration(seconds: 3),
+  //         ),
+  //       );
+  //     }
+  //   } else {
+  //     print("Search input is empty");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         backgroundColor: Colors.red,
+  //         content: Text('Please enter a valid phone number or customer ID.'),
+  //         duration: Duration(seconds: 3),
+  //       ),
+  //     );
+  //   }
+  //   // Focus will be handled naturally by the user interaction
+  // }
+
+
+
   Future<void> handleSearch(
       BuildContext context,
       String searchText,
@@ -57,65 +167,68 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       print("Starting search process");
       carePro.tempCustomerMessageController.clear();
       carePro.messageSavedBool= false;
-
       carePro.messageController.clear();
       carePro.notifyListeners();
 
       try {
-
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
-        salesProvider.weeklyAverageConsumption(customers!.first['CUSTOMER_ID'].toString());
-
-        print("ddddddddddddddddddd ${carePro.recentSearches.length}");
         print(customers);
-        // print("Customers fetched: $customers");
+        print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
           String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
-
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           String? routeID = (customers.first['ROUTE_ID'] != null &&
               customers.first['ROUTE_ID'].toString().isNotEmpty)
               ? customers.first['ROUTE_ID'].toString()
-              : customers.first['ROUTE_NUMBER']?.toString() ?? '-';          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+              : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-          int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
+
+
+          // String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
+          int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
 
-          print(dstBottles);
-
-        await  carePro.setCustomerID(
-          customerStatus,
+          await carePro.setCustomerID(
+            customerStatus,
             cusID,
             context,
-            (region.isNotEmpty ? region : '-'),
-            (routeID.isNotEmpty ? routeID : '-'),
-            (routNumber.isNotEmpty ?routNumber  : '-'),
-            (customerPrice.isNotEmpty ?customerPrice : '-'),
-            (dstBottles != null ?dstBottles ?? 0 : 0),
+            region.isNotEmpty ? region : '-', // Simplified ternary
+            routeID.isNotEmpty ? routeID : '-', // Simplified ternary
+            routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
+            customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
+            (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+          print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
           // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.getGreetingMessage();
           carePro.getAllProducts(region,customerPrice);
-          carePro.getCoupenProducts(region);
+          // carePro.getCoupenProducts(region);
+
           activityLogPro.applyInitalActivityLogs("");
           activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
           activityLogPro.getUserName();
           salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+          salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
           await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
           print("Navigating to ExistingCustomer_Details");
           print(activityLogPro.selectedCustomerRegion);
+
+
+
           callNext(
             ExistingCustomer_Details(
               customer: activityLogPro.selectedCustomerID,
               region: activityLogPro.selectedCustomerRegion,
               customers: customers,
               from: "Customer Care",
+
             ),
             context,
           );
@@ -149,9 +262,9 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
         ),
       );
     }
-    // Focus will be handled naturally by the user interaction
-  }
+    // Re-request focus after search
 
+  }
   @override
   Widget build(BuildContext context) {
     // Replace with your actual width and height calculations
