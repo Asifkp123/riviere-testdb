@@ -881,12 +881,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                   color: black1111,
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 30),
-                  child: Text_Widget(
-                    text: "By ${log.agentName}",
-                    fontSize: font12,
-                    fontweight: wt500,
-                    color: grey5454,
+                  padding: const EdgeInsets.only(right: 0),
+                  child: SizedBox(
+                    width: width/14,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text_Widget(
+                        text: "By ${log.agentName}",
+                        fontSize: font11,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1082,12 +1088,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 30),
-                  child: Text_Widget(
-                    text: "By ${log.agentName}",
-                    fontSize: font12,
-                    fontweight: wt500,
-                    color: grey5454,
+                  padding: const EdgeInsets.only(right: 0),
+                  child:  SizedBox(
+                    width: width/14,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text_Widget(
+                        text: "By ${log.agentName}",
+                        fontSize: font11,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ),
                   ),
                 ),
               ],
