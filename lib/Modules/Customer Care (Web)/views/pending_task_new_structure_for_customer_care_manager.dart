@@ -1650,7 +1650,9 @@ class TasksListPanel extends StatelessWidget {
                                                     Flexible(
                                                       child: Text(
                                                         task.selectedChannel.isNotEmpty
-                                                            ? task.selectedChannel
+                                                            ? task.selectedChannel.trim() =="WhatsApp"?
+                                                        "Wati":task.selectedChannel
+
                                                             : "Call",
                                                         // overflow: TextOverflow.ellipsis,
                                                         style: GoogleFonts.poppins(

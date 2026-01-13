@@ -60,37 +60,6 @@ class CashierSettlementReport extends StatelessWidget {
                 decoration: const BoxDecoration(color: whiteFFFF),
                 child: Row(
                   children: [
-                    // Consumer<CashierSettlementProvider>(
-                    //   builder: (context,value,child) {
-                    //     return Container(
-                    //       height: 60,
-                    //       width: width / 7.8,
-                    //       decoration: BoxDecoration(
-                    //           color: blueF3FF,
-                    //           borderRadius: BorderRadius.circular(4)),
-                    //       child: Column(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         crossAxisAlignment: CrossAxisAlignment.center,
-                    //         children: [
-                    //           Text_Widget(
-                    //             text: " Settled Total (AED)",
-                    //             fontSize: 10,
-                    //             fontweight: wt400,
-                    //             color: grey5454,
-                    //           ),
-                    //           sizedBoxHT8,
-                    //           Text_Widget(
-                    //             text: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
-                    //             fontSize: 14,
-                    //             fontweight: wt700,
-                    //             color: blue3F9D,
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     );
-                    //   }
-                    // ),
-                    // SizedBox(width: width/160,),
                     Consumer<CashierSettlementProvider>(
                       builder: (context,value,child) {
                         return Container(

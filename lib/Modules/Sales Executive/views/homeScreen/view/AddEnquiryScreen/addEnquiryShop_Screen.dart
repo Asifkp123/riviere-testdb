@@ -1656,6 +1656,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                           "Please enter Building Name or Number");
                                                       return;
                                                     }
+                                                    await salesmanPro.getFiveGallonProductId();
+
                                                     value3.continueEnquiryOff();
                                                     salesmanPro
                                                         .notifySubmitButton(

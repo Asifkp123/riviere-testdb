@@ -208,8 +208,11 @@ class ActivityTaskListItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
-                    style: GoogleFonts.poppins(
+                    task.selectedChannel.isNotEmpty
+                        ? task.selectedChannel.trim() =="WhatsApp"?
+                    "Wati":task.selectedChannel
+
+                        : "Call",                    style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w400,
                       fontSize: 13,

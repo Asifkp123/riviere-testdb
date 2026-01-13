@@ -1529,7 +1529,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   fromWhere,
                                                   customerId,
                                                   logId,
-
                                                   isFromTask,
                                                 );
                                               }
@@ -1568,7 +1567,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                     fromWhere,
                                                     customerId,
                                                     logId,
-
                                                     isFromTask,
                                                   );
                                                 }
@@ -1620,6 +1618,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                       salesmanPro
                                                           .notifySubmitButton(false);
                                                       salesmanPro.dismissCouponToggle();
+                                                      await salesmanPro.getFiveGallonProductId();
                                                       if (loginUserType == "SALESMAN") {
                                                         if (value3
                                                             .selectedCustomerCategory

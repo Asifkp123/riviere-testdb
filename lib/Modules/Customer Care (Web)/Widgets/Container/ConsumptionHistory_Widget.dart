@@ -17,6 +17,42 @@ import '../../views/consumption_history/customer_consumtionHistory.dart';
 class ConsumptionHistory_Widget extends StatelessWidget {
   const ConsumptionHistory_Widget({super.key});
 
+  // Helper function to check if FOC is the only item (no other items present)
+  bool _shouldShowZeroForFOC(ConsumptionModel item) {
+    // If no FOC bottles, don't show 0
+    if (item.focBottles == null || item.focBottles <= 0) {
+      return false;
+    }
+    
+    // Check if there are any other items besides FOC
+    bool hasDeposit = item.fiveGallonBottle != null && 
+                      item.fiveGallonBottle!.isNotEmpty &&
+                      item.fiveGallonBottle!.containsKey('DEPOSIT') && 
+                      (double.tryParse(item.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0) > 0;
+    
+    bool hasFacility = item.fiveGallonBottle != null && 
+                       item.fiveGallonBottle!.isNotEmpty &&
+                       item.fiveGallonBottle!.containsKey('FACILITY') && 
+                       (double.tryParse(item.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0) > 0;
+    
+    bool hasWater = item.fiveGallonBottle != null && 
+                    item.fiveGallonBottle!.isNotEmpty &&
+                    item.fiveGallonBottle!.containsKey('TOTAL_COUNT') && 
+                    (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0;
+    
+    bool hasFilledFiveGallon = (item.fiveGallonBottle == null || item.fiveGallonBottle!.isEmpty) && 
+                                item.filledFiveGallonCount != '0' && 
+                                item.filledFiveGallonCount.isNotEmpty;
+    
+    bool hasOtherProducts = item.productModel.isNotEmpty;
+    bool hasCoupons = item.couponData.isNotEmpty;
+    
+    bool hasOtherItems = hasDeposit || hasFacility || hasWater || hasFilledFiveGallon || hasOtherProducts || hasCoupons;
+    
+    // Show 0 only if FOC exists AND no other items
+    return !hasOtherItems;
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -107,14 +143,194 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                         child: Column(
 
                           children: [
-                            if(item.filledFiveGallonCount != '0')
+                            // Display Five Gallon (Deposit) if exists
+                            if(item.fiveGallonBottle != null && item.fiveGallonBottle!.isNotEmpty)
+                              if(item.fiveGallonBottle!.containsKey('DEPOSIT') && 
+                                 (double.tryParse(item.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0) > 0)
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: width/4,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                        child: Text(
+                                          'Five Gallon (Deposit)',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 120,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: width/12,
+                                      child: Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              item.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0",
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          sizedBoxWT10,
+                                          Container(
+                                            height: 15,
+                                            width: 1,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text(
+                                            "${((double.tryParse(item.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) * (double.tryParse(item.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)).toStringAsFixed(0)} AED",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            // Display Five Gallon (Facility) if exists
+                            if(item.fiveGallonBottle != null && item.fiveGallonBottle!.isNotEmpty)
+                              if(item.fiveGallonBottle!.containsKey('FACILITY') && 
+                                 (double.tryParse(item.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0) > 0)
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: width/4,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                        child: Text(
+                                          'Five Gallon (Facility)',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 120,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: width/12,
+                                      child: Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              item.fiveGallonBottle!['FACILITY']?.toString() ?? "0",
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          sizedBoxWT10,
+                                          Container(
+                                            height: 15,
+                                            width: 1,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text(
+                                            "0 AED",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            // Display Water if TOTAL_COUNT exists
+                            if(item.fiveGallonBottle != null && item.fiveGallonBottle!.isNotEmpty)
+                              if(item.fiveGallonBottle!.containsKey('TOTAL_COUNT') && 
+                                 (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0)
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: width/4,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                        child: Text(
+                                          'Water',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 120,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: width/12,
+                                      child: Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0).toStringAsFixed(0),
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          sizedBoxWT10,
+                                          Container(
+                                            height: 15,
+                                            width: 1,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text(
+                                            "${((double.tryParse(item.customerPrice) ?? 0) * (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0)).toStringAsFixed(0)} AED",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            // Fallback: Display Filled Five Gallon Bottle if fiveGallonBottle map doesn't exist
+                            if((item.fiveGallonBottle == null || item.fiveGallonBottle!.isEmpty) && item.filledFiveGallonCount != '0')
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
                                     width: width/4,
-                                    // color: Colors.yellow,
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(vertical: 3),
                                       child: Text(
@@ -130,7 +346,6 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                   ),
                                   Container(
                                     width: width/12,
-                                    // color: Colors.blue,
                                     child: Row(
                                       children: [
                                         Padding(
@@ -154,6 +369,64 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                         sizedBoxWT10,
                                         Text(
                                           "${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 110,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            // Display FOC Bottles if exists
+                            if(item.focBottles != null && item.focBottles > 0)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: width/4,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 3),
+                                      child: Text(
+                                        'FOC Bottles',
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width / 120,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: width/12,
+                                    child: Row(
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 3),
+                                          child: Text(
+                                            item.focBottles.toString(),
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Container(
+                                          height: 15,
+                                          width: 1,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT10,
+                                        Text(
+                                          "0 AED",
                                           style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
@@ -317,7 +590,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                       color: grey5454,
                                     ),
                                     Text_Widget(
-                                      text: "${item.totalAmount}AED",
+                                      text: "${_shouldShowZeroForFOC(item) ? '0' : item.totalAmount}AED",
                                       fontSize: font14,
                                       fontweight: wt500,
                                       color: black1111,

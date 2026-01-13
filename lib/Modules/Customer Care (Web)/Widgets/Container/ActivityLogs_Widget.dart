@@ -881,12 +881,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                   color: black1111,
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 30),
-                  child: Text_Widget(
-                    text: "By ${log.agentName}",
-                    fontSize: font12,
-                    fontweight: wt500,
-                    color: grey5454,
+                  padding: const EdgeInsets.only(right: 0),
+                  child: SizedBox(
+                    width: width/14,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text_Widget(
+                        text: "By ${log.agentName}",
+                        fontSize: font11,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1002,7 +1008,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   width: width / 15,
                   decoration: BoxDecoration(
                     // color: greenC759.withAlpha(15),
-                    color: log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
+                    color: (title == "Ticket Raised" ? log.otherCallStatus.trim().toLowerCase():log.phoneOrderDeliveryStatus.trim().toLowerCase()) ==
                             "completed"
                         ? Color(0XFFB4FFC7)
                         : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
@@ -1082,12 +1088,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 30),
-                  child: Text_Widget(
-                    text: "By ${log.agentName}",
-                    fontSize: font12,
-                    fontweight: wt500,
-                    color: grey5454,
+                  padding: const EdgeInsets.only(right: 0),
+                  child:  SizedBox(
+                    width: width/14,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text_Widget(
+                        text: "By ${log.agentName}",
+                        fontSize: font11,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ),
                   ),
                 ),
               ],

@@ -188,6 +188,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         }
                         if (fromWhere == "EnquiryDetails") {
                           print("entered to if condition");
+                          print(docId);
+                          print(customerId);
                           await provider.addNewCustomerFromEnquiriesList(
                             docId,
                             customerId,
