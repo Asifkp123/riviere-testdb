@@ -3074,29 +3074,18 @@ selectedRouteForVacationCustomer(String route){
     }).toList();
     notifyListeners();
   }
-  Future<void> searchDriverGM(String query,BuildContext context) async {
+  Future<void> searchDriverGM(String query, BuildContext context) async {
     try {
       driverSearchQuery = query;
-      isLoadingDrivers = true;
-
-      // Clear lists FIRST
-      driversListForBm.clear();
-      filterDriversListForBm.clear();
-      _lastDriverDoc = null;
-      hasMoreDrivers = false;
-      notifyListeners();
 
       if (query.isEmpty) {
-        final branchProvider = Provider.of<BranchProvider>(context, listen: false);
-        final selectedIndex = branchProvider.selectedDriverBmIndex;
-
-        if (selectedIndex == 0) {
-          await getDriversForGM(statusType: "ACTIVE");
-        } else if (selectedIndex == 1) {
-          await getDriversForGM(statusType: "On Vacation");
-        }
+        filterDriversListForBm = List.from(driversListForBm);
+        notifyListeners();
         return;
       }
+
+      isLoadingDrivers = true;
+      notifyListeners();
 
       Query searchQuery = db
           .collection('STAFF_DETAILS')
@@ -3107,15 +3096,9 @@ selectedRouteForVacationCustomer(String route){
 
       QuerySnapshot snapshot = await searchQuery.get();
 
-      // Use a Set to track unique IDs
-      Set<String> addedIds = {};
+      List<StaffDetailsClass> searchResults = [];
 
       for (var element in snapshot.docs) {
-        // Skip if already added
-        if (addedIds.contains(element.id)) continue;
-
-        addedIds.add(element.id);
-
         final map = element.data() as Map<String, dynamic>;
 
         List<String> routes = [];
@@ -3145,7 +3128,7 @@ selectedRouteForVacationCustomer(String route){
               .format((map['VACATION_TO'] as Timestamp).toDate());
         }
 
-        driversListForBm.add(
+        searchResults.add(
           StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -3176,8 +3159,7 @@ selectedRouteForVacationCustomer(String route){
           ),
         );
       }
-
-      filterDriversListForBm = List.from(driversListForBm);
+      filterDriversListForBm = searchResults;
 
       isLoadingDrivers = false;
       notifyListeners();
@@ -7304,6 +7286,54 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+  Future<void> fetchStockStatusForSalesExecutiveGM(String salesExecutiveId,String regionID) async {
+    print("Fetching  stock ...");
+    try {
+      isLoadingCurrent = true;
+      notifyListeners();
+      QuerySnapshot warehouseSnapshot = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: salesExecutiveId)
+          .where("REGION_ID", isEqualTo: regionID)
+          .get();
+
+      if (warehouseSnapshot.docs.isEmpty) {
+        errorMessage = "Warehouse not found for your region";
+        isLoadingCurrent = false;
+        notifyListeners();
+        return;
+      }
+
+      try {
+        String routeId = warehouseSnapshot.docs.first.id;
+        Map<String, dynamic> warehouseData =
+        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+
+        fiveGallonData['filled'] =
+            warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+        fiveGallonData['empty'] =
+            warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+
+        await fetchDamageStockForSalesExecutiveGM(routeId,regionID);
+        notifyListeners();
+        await _setupProductsSubscriptionForSalesExecutive(routeId);
+      } catch (e) {
+        print("Error processing warehouse stock data: $e");
+        errorMessage = "Error processing warehouse stock data: $e";
+        isLoadingCurrent = false;
+        notifyListeners();
+      }
+
+      errorMessage = "";
+      isLoadingCurrent = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up real-time stock listener: $e");
+      errorMessage = "Error setting up stock monitoring: $e";
+      isLoadingCurrent = false;
+      notifyListeners();
+    }
+  }
   Future<void> _setupProductsSubscriptionForSalesExecutive(String routeId) async {
     QuerySnapshot productsSnapshot = await db
         .collection("STOCKS")
@@ -7351,6 +7381,39 @@ selectedRouteForVacationCustomer(String route){
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId').toString();
 
+
+      QuerySnapshot damageSnapshot = await db
+          .collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo:regionID)
+          .where('ADDED_BY', isEqualTo:salesExecutiveId)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        final damagedFilledQty =
+        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty =
+        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+      }
+
+      fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+
+      print("Damage Stock Updated: ${fiveGallonData['damaged']}");
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up damage stock: $e");
+      fiveGallonData['damaged'] = 0;
+    }
+  }
+  Future<void> fetchDamageStockForSalesExecutiveGM(String salesExecutiveId,String regionID) async {
+    try {
 
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')

@@ -72,29 +72,29 @@ class AuthProviderForSalesManager with ChangeNotifier {
     print("${packageName}  packagenameee");
 
   }
-  void lockApp() {
-    mRoot.child("0").onValue.listen((event) {
-      if (event.snapshot.value != null) {
-        Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
-        print(versions);
-        print(appVersion.toString()+"app version");
-        if (!versions.contains(appVersion)) {
-          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
-          String button = map['BUTTON'].toString();
-          String text = map['TEXT'].toString();
-          runApp(MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Update(
-              ADDRESS: ADDRESS,
-              button: button,
-              text: text,
-            ),
-          ));
-        }
-      }
-    });
-  }
+  // void lockApp() {
+  //   mRoot.child("0").onValue.listen((event) {
+  //     if (event.snapshot.value != null) {
+  //       Map<dynamic, dynamic> map = event.snapshot.value as Map;
+  //       List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
+  //       print(versions);
+  //       print(appVersion.toString()+"app version");
+  //       if (!versions.contains(appVersion)) {
+  //         String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+  //         String button = map['BUTTON'].toString();
+  //         String text = map['TEXT'].toString();
+  //         runApp(MaterialApp(
+  //           debugShowCheckedModeBanner: false,
+  //           home: Update(
+  //             ADDRESS: ADDRESS,
+  //             button: button,
+  //             text: text,
+  //           ),
+  //         ));
+  //       }
+  //     }
+  //   });
+  // }
   String? appVersion;
   String currentVersion='';
   String buildNumber="";

@@ -1,34 +1,50 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:io';
-import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-
-
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/callback_alert_provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
-import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Service%20Technician/Providers/serviceTechnicianProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../../Providers/storeManagerProvider.dart';
+import '../../../add_customer.dart';
 import '../../../updateScreen.dart';
 import '../../Admin(web)/controllers/pagination_provider.dart';
+import '../../Admin(web)/controllers/reports_provider.dart';
+import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../Customer Care (Web)/Controllers/pagination_screen_controller.dart';
+import '../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
+import '../../SalesManager/controllers/SalesManagerReportController.dart';
+import '../../SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../Salesman/controllers/customerStatusScreenController.dart';
+import '../../Salesman/controllers/saleReportScreenController.dart';
 import '../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../loginScreen.dart';
-import 'package:geolocator/geolocator.dart';
 
 class AuthProviderForSE with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -717,7 +733,7 @@ prefs.clear();
     );
   }
 
-  void lockApp() {
+  void lockAppExecutive() {
     mRoot.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
@@ -740,6 +756,260 @@ prefs.clear();
       }
     });
   }
+  void lockAppServiceTech() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'SERVICE_TECHNICIAN_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  void lockAppSalesMan() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'SALES_MAN_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  void lockAppOperator() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'STORE_OPERATOR_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  void lockAppSalesManager() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'SALES_MANAGER_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  void lockAppDriver() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'DRIVER_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  // void lockAppOperator() {
+  //   mRoot.child("0").onValue.listen((event) {
+  //     if (event.snapshot.value != null) {
+  //       Map<dynamic, dynamic> map = event.snapshot.value as Map;
+  //       List<String> versions = map[!Platform.isIOS ? 'STORE_OPERATOR_VERSION' : 'STORE_OPERATOR_VERSION_iOS']
+  //           .toString()
+  //           .split(',');
+  //
+  //       print(versions);
+  //       print(appVersion.toString() + " app version STORE OPERATOR");
+  //
+  //       if (!versions.contains(appVersion)) {
+  //         String ADDRESS = map[!Platform.isIOS ? 'ADDRESS' : 'ADDRESS_iOS'].toString();
+  //         String button = map['BUTTON'].toString();
+  //         String text = map['TEXT'].toString();
+  //
+  //
+  //         runApp(
+  //           MultiProvider(
+  //             providers: [
+  //               ChangeNotifierProvider(create: (context) => PaginationProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ReportsProvider(),),
+  //               ChangeNotifierProvider(create: (context) => MainProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesExecutiveProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesmenHomescreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSalesMan(),),
+  //               ChangeNotifierProvider(create: (context) => SaleReportScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => PaginationScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CustomerStatusScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CustomerDetailsProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesExecutiveHomeScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesmanProvider_SalesManager(),),
+  //               ChangeNotifierProvider(create: (context) => SalesExecutiveScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => RouteProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceTechProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesManagerHomeScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DriverProviderForSalesManager(),),
+  //               ChangeNotifierProvider(create: (context) => NotificationScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => FinanceManagerProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DashboardScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CashierProvider(),),
+  //               ChangeNotifierProvider(create: (context) => LoginScreenProviderFM(),),
+  //               ChangeNotifierProvider(create: (context) => HeadCashierDashboardScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => HeadCashierProvider(),),
+  //               ChangeNotifierProvider(create: (context) => StoreManagerWebProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DashboardScreenProviderForStoreManager(),),
+  //               ChangeNotifierProvider(create: (context) => InventoryScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => AdminProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DashboardScreenProviderForAdmin(),),
+  //               ChangeNotifierProvider(create: (context) => AdminWebProvider(),),
+  //               ChangeNotifierProvider(create: (context) => AdminProviderTwo(),),
+  //               ChangeNotifierProvider(create: (context) => HomeScreenProviderForCC(),),
+  //               ChangeNotifierProvider(create: (context) => HomeScreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => BranchProvider(),),
+  //               ChangeNotifierProvider(create: (context) => InventoryProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSalesMan(),),
+  //               ChangeNotifierProvider(create: (context) => DashboardScreenProviderForBM(),),
+  //               ChangeNotifierProvider(create: (context) => SideBarProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CRMProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CustomerProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SubscriberProvider(),), ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementSEProvider(),),
+  //               ChangeNotifierProvider(create: (context) => GeneralProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DashboardScreenProviderForGM(),),
+  //               ChangeNotifierProvider(create: (context) => LoginProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesProviderGM(),),
+  //               ChangeNotifierProvider(create: (context) => SideBarProviderForGM(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementProviderGM(),),
+  //               ChangeNotifierProvider(create: (context) => CreatephoneorderscreenProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DriverProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SaleReportScreenProviderForDriver(),),
+  //               ChangeNotifierProvider(create: (context) => StoreOperator_provider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSE(),),
+  //               ChangeNotifierProvider(create: (context) => PendingTaskProviderNew(),),
+  //               // ChangeNotifierProvider(
+  //               //   create: (context) => DatabaseFunctionProvider(),
+  //               // ),
+  //               ChangeNotifierProvider(create: (context) => SalesManagerReportProvider(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForAdmin(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForSE(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForSalesMan(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForDriver(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForServiceTechnician(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForStoreOperator(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForSalesManager(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForBM(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForFM(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForGM(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForHC(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForStoreManager(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForCashier(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForCustomerCare(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForCustomerCareManager(),),
+  //               ChangeNotifierProvider(create: (context) => CustomerCareManagerDashboardProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CustomerCareWebMainProvider(),),
+  //               //copy of customer care web main provider
+  //               ChangeNotifierProvider(create: (context) => CustomerCareWebProvider(),),
+  //               ChangeNotifierProvider(create: (context) => SalesManagerMainProvider(),),
+  //               ChangeNotifierProvider(create: (context) => PaginationProviderTest(),),
+  //               ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()), update: (context, salesExecutiveProvider, previous) => previous!..update(salesExecutiveProvider),),
+  //               ChangeNotifierProvider(create: (_) => MobileNumberProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DbProviderForStoreOperator(),),
+  //               ChangeNotifierProvider(create: (context) => ActivityLogsProvider(),),
+  //               ChangeNotifierProvider(create: (context) => DBProviderForStoreManager(),),
+  //               ChangeNotifierProvider(create: (context) => PendingTasksProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceAgreementProvider(),),
+  //               ChangeNotifierProvider(create: (context) => HeadCashierMainProvider(),),
+  //               ChangeNotifierProvider(create: (context) => CashierSettlementProvider(),),
+  //               ChangeNotifierProvider(create: (context) => AuthProviderForServiceTechnician(),),
+  //               ChangeNotifierProvider(create: (context) => MapProvider(),),
+  //               ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
+  //               ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
+  //               ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
+  //               ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
+  //               ChangeNotifierProvider(create: (context) => ForTestProvider()),
+  //               ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
+  //               ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
+  //               ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
+  //               // Add ALL your providers here
+  //             ],
+  //             child: MaterialApp(
+  //               debugShowCheckedModeBanner: false,
+  //               home: UpdateNewLock(
+  //                 ADDRESS: ADDRESS,
+  //                 button: button,
+  //                 text: text,
+  //                 userType: 'STORE_OPERATOR',
+  //                 currentVersion: appVersion!,
+  //               ),
+  //             ),
+  //           ),
+  //         );
+  //       }
+  //     }
+  //   });
+  // }
 
 
 

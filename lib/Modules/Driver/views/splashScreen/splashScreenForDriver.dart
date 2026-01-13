@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
+import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../loginScreen/loginScreenForDriver.dart';
 import '../navBarScreen_Driver/navBarScreen_Driver.dart'; // Import NavBarScreen
 
@@ -43,6 +44,9 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       AuthProviderForSalesMan authProviderForSalesMan =
       Provider.of<AuthProviderForSalesMan>(context, listen: false);
 
+      AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+      authProviderForSE.lockAppDriver();
+      authProviderForSE.getAppVersion();
       authProviderForSalesMan.fixedOtpChecking();
       authProvider.fixedOtpChecking();
 

@@ -33,9 +33,17 @@ import 'bm_view_customer_screen.dart';
 
 class SalesExecutiveviewActive extends StatefulWidget {
   final String? from;
+  final String? regionId;
+  final String? staffId;
+  final String? routeId;
+  final String? jobrole;
   const SalesExecutiveviewActive({
     super.key,
      this.from,
+     this.regionId,
+     this.staffId,
+     this.routeId,
+     this.jobrole,
   });
 
   @override
@@ -447,13 +455,32 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                           salesmanPro.updatePhoneOrderDate(now);
                                                           await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(salesPro.bmSalesExcecutiveData.regionID,'Sales Executive',
                                                               salesPro.bmSalesExcecutiveData.routeNo, "PENDING",firstDate,endDate,salesPro.bmSalesExcecutiveData.id);
-                                                          callNext(PhoneOrderScreen(
-                                                            addedByName: salesPro.bmSalesExcecutiveData.name,
-                                                            addedById: salesPro.bmSalesExcecutiveData.id,
-                                                            addedByPhone: salesPro.bmSalesExcecutiveData.phoneNumber,
-                                                            userRouteNumber: salesPro.bmSalesExcecutiveData.routeNo,
-                                                            fromWhere: 'BRANCH_MANAGER', userDesignation: 'Sales Executive',
-                                                          ), context);
+                                                          if(widget.from =="GM"){
+                                                            // print("➡ staffId       : ${widget.staffId ?? ''}");
+                                                            // print("➡ regionId      : ${widget.regionId ?? ''}");
+                                                            // print("➡ routeNumber   : ${widget.routeId ?? ''}");
+                                                            // print("➡ jobRole       : ${widget.jobrole ?? ''}");
+                                                            callNext(PhoneOrderScreenGM(
+                                                              addedByName: salesPro.bmSalesExcecutiveData.name,
+                                                              addedById: salesPro.bmSalesExcecutiveData.id,
+                                                              addedByPhone: salesPro.bmSalesExcecutiveData.phoneNumber,
+                                                              userRouteNumber: salesPro.bmSalesExcecutiveData.routeNo,
+                                                              fromWhere: 'GM', userDesignation: 'Sales Executive',
+                                                              staffId: widget.staffId??'',
+                                                              regionId: widget.regionId??'',
+                                                              routeNumber: widget.routeId??'',
+                                                              jobRole: widget.jobrole??'',
+                                                            ), context);
+                                                          }else{
+                                                            callNext(PhoneOrderScreen(
+                                                              addedByName: salesPro.bmSalesExcecutiveData.name,
+                                                              addedById: salesPro.bmSalesExcecutiveData.id,
+                                                              addedByPhone: salesPro.bmSalesExcecutiveData.phoneNumber,
+                                                              userRouteNumber: salesPro.bmSalesExcecutiveData.routeNo,
+                                                              fromWhere: 'BRANCH_MANAGER', userDesignation: 'Sales Executive',
+                                                            ), context);
+                                                          }
+
                                                         }),
 
                                                     buildColumn(
@@ -462,10 +489,28 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                         double.infinity,
                                                         context,
                                                             () async {
-                                                          await branchManagerPro.fetchStockStatusForSalesExecutive(salesPro.bmSalesExcecutiveData.id);
-                                                          // dashBoardPro.showSalesExecutiveCurrentStatusScreen();
-                                                          callNext(CurrentStatusScreenBm(from: "route",), context);
-                                                        }),
+                                                          if (widget.from == "GM") {
+                                                            print("➡ staffId stock     : ${widget.staffId ?? ''}");
+                                                            print("➡ regionId stock     : ${widget.regionId ?? ''}");
+                                                             branchManagerPro.fetchStockStatusForSalesExecutiveGM(
+                                                              widget.staffId ?? '',
+                                                              widget.regionId ?? '',
+                                                            );
+                                                            callNext(
+                                                              CurrentStatusScreenBm(from: "route"),
+                                                              context,
+                                                            );
+                                                          } else {
+                                                            await branchManagerPro.fetchStockStatusForSalesExecutive(salesPro.bmSalesExcecutiveData.id);
+
+                                                            callNext(
+                                                              CurrentStatusScreenBm(from: "route"),
+                                                              context,
+                                                            );
+                                                          }
+                                                        }
+
+                                                    ),
                                                   ],
                                                 );
                                               }

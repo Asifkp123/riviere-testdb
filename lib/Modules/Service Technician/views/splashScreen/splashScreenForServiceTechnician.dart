@@ -36,7 +36,7 @@ class _SplashScreenForServiceTechnicianState
       // Check OTP setup
       authProvider.fixedOtpChecking();
       AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
-      authProviderForSE.lockApp();
+      authProviderForSE.lockAppServiceTech();
       authProviderForSE.getAppVersion();
 
       // Delay for splash duration
