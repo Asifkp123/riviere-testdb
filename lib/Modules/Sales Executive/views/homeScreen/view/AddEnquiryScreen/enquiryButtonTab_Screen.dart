@@ -345,8 +345,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
                           ? AddEnquiryResidence_Screen(
-                        logId: logId,
-
+                              logId: logId,
                               formKey: formKey,
                               userId: userId,
                               userName: userName,
@@ -360,11 +359,12 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               from: fromWhere,
                               taskId: taskId,
                               isFromTask: isFromTask,
-                              customerId: customerId, callType: '',
+                              customerId: customerId,
+                              callType: callType,
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
-                        logId: logId,
+                                  logId: logId,
                                   formKey: formKey,
                                   userId: userId,
                                   userName: userName,
@@ -378,28 +378,12 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   from: fromWhere,
                                   taskId: taskId,
                                   isFromTask: isFromTask,
-                                  customerId: customerId, callType: '',
+                                  customerId: customerId,
+                                  callType: callType,
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
-                        logId: logId,
-                                      formKey: formKey,
-                                      userId: userId,
-                                      userName: userName,
-                                      userPhone: userPhone,
-                                      region: region,
-                                      regionId: regionId,
-                                      fromWhere: fromWhere,
-                                      enquiryId: enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
-                                      route: value.selectedRoute,
-                                      from: fromWhere,
-                                      taskId: taskId,
-                                      isFromTask: isFromTask,
-                                      customerId: customerId, callType: callType,
-                                    )
-                                  : AddEnquiryShop_Screen(
-                        logId: logId,
+                                      logId: logId,
                                       formKey: formKey,
                                       userId: userId,
                                       userName: userName,
@@ -414,7 +398,25 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       taskId: taskId,
                                       isFromTask: isFromTask,
                                       customerId: customerId,
-                        callType: callType,
+                                      callType: callType,
+                                    )
+                                  : AddEnquiryShop_Screen(
+                                      logId: logId,
+                                      formKey: formKey,
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      region: region,
+                                      regionId: regionId,
+                                      fromWhere: fromWhere,
+                                      enquiryId: enquiryId,
+                                      loginUserType: 'SALES_EXECUTIVE',
+                                      route: value.selectedRoute,
+                                      from: fromWhere,
+                                      taskId: taskId,
+                                      isFromTask: isFromTask,
+                                      customerId: customerId,
+                                      callType: callType,
                                     );
                     },
                   ),

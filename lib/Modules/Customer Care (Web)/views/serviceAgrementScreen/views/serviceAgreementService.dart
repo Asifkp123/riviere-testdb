@@ -513,10 +513,29 @@ class ServiceAgreementServiceAgreementPDF {
       });
     }
 
+    // Check if there are other items BEFORE adding FOC (to determine if FOC is the only item)
+    bool hasOtherItems = tableData.isNotEmpty;
+
+    // Add FOC Bottles if exists (after other items)
+    if (agreement.focBottles != null && agreement.focBottles > 0) {
+      tableData.add([
+        'FOC Bottles',
+        'FOC',
+        '0',
+        agreement.focBottles.toString(),
+        '0.00',
+      ]);
+    }
+
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
       return sum + val;
     });
+
+    // If FOC is the only item (no other items before FOC was added), set total to 0
+    if (agreement.focBottles != null && agreement.focBottles > 0 && !hasOtherItems) {
+      totalAmountCalc = 0.0;
+    }
 
     // // Total Row
     // tableData.add([

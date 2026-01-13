@@ -355,8 +355,9 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         // .collection("SERVICE_AGREEMENTS")
-        .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "303")
+        .collection("STAFF_DETAILS")
+        .where("ROUTE_NUMBER", isEqualTo: "953")
+        .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
         .get();
 
     WriteBatch batch = db.batch();

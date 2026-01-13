@@ -1872,7 +1872,7 @@ if(addedType=="Continue"){
       default:
         break;
     }
-
+print("wsedrftghj");
     if(addedType=="Continue"){
       print("entered to from continue .. ");
       recentlyAdded="YES";
@@ -2121,7 +2121,7 @@ if(fromWhere == "NEW"){
       if(fromWhere == "EDIT"){
         finish(context);
       }
-      if(isFromTask ==true&&(logId.isNotEmpty||logId!='')){
+      if(isFromTask ==true&&(logId.isNotEmpty||logId!=''&&fromWhere != "EDIT")){
         finish(context);
       }
       finish(context);

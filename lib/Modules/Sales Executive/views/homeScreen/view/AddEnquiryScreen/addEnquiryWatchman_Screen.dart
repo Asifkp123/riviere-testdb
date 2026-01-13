@@ -1613,6 +1613,8 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                     salesmanPro
                                                         .notifySubmitButton(
                                                             false);
+                                                    await salesmanPro.getFiveGallonProductId();
+
                                                     salesmanPro
                                                         .dismissCouponToggle();
                                                     value3

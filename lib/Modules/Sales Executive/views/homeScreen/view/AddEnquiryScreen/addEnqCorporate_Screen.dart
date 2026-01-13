@@ -1964,6 +1964,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
                                           value3.clearSalesDetailsControllers(
                                               context);
+                                          await salesmanPro.getFiveGallonProductId();
+
                                           salesmanPro.notifySubmitButton(false);
                                           salesmanPro.dismissCouponToggle();
                                           if (loginUserType == "SALESMAN") {

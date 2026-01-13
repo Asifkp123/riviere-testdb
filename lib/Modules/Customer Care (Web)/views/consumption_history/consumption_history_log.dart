@@ -18,6 +18,29 @@ class ConsumptionHistoryLog extends StatelessWidget {
   final String customerId;
   const ConsumptionHistoryLog({super.key, required this.customerId});
 
+  // Helper function to check if FOC is the only item (no other items present)
+  static bool _shouldShowZeroForFOC(
+    ConsumptionModel activity,
+    Map<String, dynamic> filledFiveGallonDeposit,
+    Map<String, dynamic> filledFiveGallonFacility,
+    Map<String, dynamic> waterProduct,
+    List<Map<String, dynamic>> productsList,
+  ) {
+    // If no FOC bottles, don't show 0
+    if (activity.focBottles == null || activity.focBottles <= 0) {
+      return false;
+    }
+    
+    // Check if there are any other items besides FOC
+    bool hasOtherItems = filledFiveGallonDeposit.isNotEmpty ||
+                        filledFiveGallonFacility.isNotEmpty ||
+                        waterProduct.isNotEmpty ||
+                        productsList.isNotEmpty;
+    
+    // Show 0 only if FOC exists AND no other items
+    return !hasOtherItems;
+  }
+
   @override
   Widget build(BuildContext context) {
     print(customerId);
@@ -859,7 +882,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                                 return Padding(
                                                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    item['price'].toString(),
+                                                                    item['price']?.toString() ?? '0',
                                                                     style: GoogleFonts.poppins(
                                                                       color: Colors.black,
                                                                       fontWeight: FontWeight.w500,
@@ -881,14 +904,21 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
+                                                      /// Total Amount Column - Show 0 if FOC bottles ONLY (no other items), otherwise show GRAND_TOTAL
                                                       TableCell(
                                                         child: Container(
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: Text(activity.totalAmount.toString(), style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                          child: Text(
+                                                            _shouldShowZeroForFOC(activity, filledFiveGallonDeposit, filledFiveGallonFacility, waterProduct, productsList) 
+                                                                ? "0" 
+                                                                : activity.totalAmount.toString(),
+                                                            style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)
+                                                          ),
                                                         ),
                                                       ),
+
                                                       TableCell(
                                                         child: Container(
                                                           alignment: Alignment.centerLeft,

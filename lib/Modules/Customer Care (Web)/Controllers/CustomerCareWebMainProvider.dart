@@ -6385,38 +6385,86 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
+      // CustomerModel2 customer = CustomerModel2(
+      //   customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+      //   customerName: data['CUSTOMER_NAME'] ?? '-',
+      //   bachelorStatus: data['BACHELOR'] ?? '-',
+      //   customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
+      //   customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
+      //       data['CUSTOMER_WHATSAP']?.toString() ??
+      //       "",
+      //   customerEmail: data['EMAIL'] ?? '-',
+      //   customerLatitude: data['LATITUDE'] ?? 0,
+      //   customerLongitude: data['LONGITUDE'] ?? 0,
+      //   customerStreet: data['STREET_NAME'] ?? '-',
+      //   customerMainRoad: data['MAIN_ROAD'] ?? '-',
+      //   customerLandmark: data['LANDMARK'] ?? '-',
+      //   customerBuildingName: data['BUILDING_NAME'] ?? '-',
+      //   customerBuildingNumber: (data['BUILDING_NUMBER']?.toString() ?? '-'),
+      //   // Convert to String
+      //   customerRegion: data['REGION'] ?? '-',
+      //   customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
+      //   customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+      //   customerFloor: (data['FLOOR']?.toString() ?? '-'),
+      //   // Convert to String
+      //   customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
+      //   customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+      //   customerCurrentWeeklyConsumption:
+      //   data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
+      //   customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
+      //   customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
+      //   customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
+      //   customerDndStatus: data['DND_STATUS'] ?? '-',
+      //   customerFollowupDate:
+      //   (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      //   customerId: data['CUSTOMER_ID'],
+      //   customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
+      //   addedById: data['ADDED_BY_ID']?.toString() ?? '-',
+      //   addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
+      //   addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
+      //   addedByDate:
+      //   (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      //   addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
+      //   addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+      //   customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
+      // );
       CustomerModel2 customer = CustomerModel2(
         customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
         customerName: data['CUSTOMER_NAME'] ?? '-',
         bachelorStatus: data['BACHELOR'] ?? '-',
         customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
+
         customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
-            data['CUSTOMER_WHATSAP']?.toString() ??
-            "",
+            data['CUSTOMER_WHATSAP']?.toString() ?? "",
+
         customerEmail: data['EMAIL'] ?? '-',
-        customerLatitude: data['LATITUDE'] ?? 0,
-        customerLongitude: data['LONGITUDE'] ?? 0,
+
+        // 🔥 FIXED numeric conversions
+        customerLatitude: toDouble(data['LATITUDE']),
+        customerLongitude: toDouble(data['LONGITUDE']),
+        customerRequiredBottleCount: toNum(data['REQUIRED_BOTTLES']),
+        customerBottlePrice: toNum(data['BOTTLE_PRICE']),
+        addedByDateMillis: toNum(data['ADDED_BY_DATE_MILLIS']),
+
         customerStreet: data['STREET_NAME'] ?? '-',
         customerMainRoad: data['MAIN_ROAD'] ?? '-',
         customerLandmark: data['LANDMARK'] ?? '-',
         customerBuildingName: data['BUILDING_NAME'] ?? '-',
-        customerBuildingNumber: (data['BUILDING_NUMBER']?.toString() ?? '-'),
-        // Convert to String
+        customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
         customerRegion: data['REGION'] ?? '-',
         customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
         customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-        customerFloor: (data['FLOOR']?.toString() ?? '-'),
-        // Convert to String
+        customerFloor: data['FLOOR']?.toString() ?? '-',
         customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
         customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
         customerCurrentWeeklyConsumption:
         data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
-        customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
-        customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
         customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
         customerDndStatus: data['DND_STATUS'] ?? '-',
+
         customerFollowupDate:
         (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+
         customerId: data['CUSTOMER_ID'],
         customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
         addedById: data['ADDED_BY_ID']?.toString() ?? '-',
@@ -6425,7 +6473,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         addedByDate:
         (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
         addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
-        addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
         customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
       );
 
@@ -6488,7 +6535,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     //   return null; // Return null on error
     // }
   }
+  num toNum(dynamic v) {
+    if (v == null) return 0;
+    if (v is num) return v;
+    if (v is String) return num.tryParse(v) ?? 0;
+    return 0;
+  }
 
+  double toDouble(dynamic v) {
+    if (v == null) return 0.0;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v) ?? 0.0;
+    return 0.0;
+  }
   int _selectedIndexForNewStructure = 0;
 
   // Selected action index for Call/WhatsApp/Mail/App/Other
@@ -7066,7 +7126,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ?.toString()
         .trim() ??
         '';
-
+print(status);
+print("status");
     if (status.isEmpty) {
       return "UNKNOWN";
     }
