@@ -152,7 +152,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                   // Get the actual pending tasks from the PendingTasksProvider
                                   final task = pendingTasksProvider.pendingTaskList[index];
                                   final isSelected = index == val.selectedTaskIndex;
-
+print( task.selectedChannel);
+print(" task.selectedChannel");
                                   return InkWell(
                                     onTap: () {
                                       val.selectTask(index);
@@ -237,7 +238,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                             Flexible(
                                                               child: Text(
                                                                 task.selectedChannel.isNotEmpty
-                                                                    ? task.selectedChannel
+                                                                    ? task.selectedChannel.trim() =="WhatsApp"?
+                                                                "Wati":task.selectedChannel
+
                                                                     : "Call",
                                                                 // overflow: TextOverflow.ellipsis,
                                                                 style: GoogleFonts.poppins(
