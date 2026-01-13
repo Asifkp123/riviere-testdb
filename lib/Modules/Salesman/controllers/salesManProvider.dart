@@ -3236,6 +3236,12 @@ print("here reached");
 
     // 🔹 Order Basic Info
     phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ADDED_BY_NAME"] = addedByName;
+    phoneMap["DATE"] = DateTime.now();
+    phoneMap["TIME"] =
+    "${DateTime.now().hour.toString().padLeft(2, '0')}:"
+        "${DateTime.now().minute.toString().padLeft(2, '0')}:"
+        "${DateTime.now().second.toString().padLeft(2, '0')}.${DateTime.now().microsecond}";
     phoneMap["ADDED_DATE"] = DateTime.now();
     phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
 
@@ -3259,6 +3265,7 @@ print("here reached");
     phoneMap["remark"] = phoneOrderRemarkCt.text;
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+    phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
     phoneMap["ORDER_BY_DATE_MILLI"] =
         phoneOrderSelectDatetime!.millisecondsSinceEpoch;
@@ -4705,6 +4712,7 @@ print("here reached");
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PAYMENT_TYPE": selectedPaymentTypes.isEmpty ? "CASH" : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
         await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
           "PHONE_ORDER_STATUS": "COMPLETED",
@@ -4716,6 +4724,7 @@ print("here reached");
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PAYMENT_TYPE": selectedPaymentTypes.isEmpty ? "CASH" : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
         await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
@@ -4728,6 +4737,7 @@ print("here reached");
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PAYMENT_TYPE": selectedPaymentTypes.isEmpty ? "CASH" : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
         // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
@@ -10186,6 +10196,8 @@ print("11111");
         "PHONE_ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
         "PHONE_ORDER_RESCHEDULED_DATE":
+            outputDateFormat.format(rescheduleSelectDatetime!),
+        "DELIVERY_DATE":
             outputDateFormat.format(rescheduleSelectDatetime!),
         "RESCHEDULED_DATE_MILLI":
             rescheduleSelectDatetime!.millisecondsSinceEpoch,

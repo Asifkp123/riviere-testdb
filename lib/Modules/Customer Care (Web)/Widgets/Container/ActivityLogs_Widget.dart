@@ -1002,7 +1002,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   width: width / 15,
                   decoration: BoxDecoration(
                     // color: greenC759.withAlpha(15),
-                    color: log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
+                    color: (title == "Ticket Raised" ? log.otherCallStatus.trim().toLowerCase():log.phoneOrderDeliveryStatus.trim().toLowerCase()) ==
                             "completed"
                         ? Color(0XFFB4FFC7)
                         : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==

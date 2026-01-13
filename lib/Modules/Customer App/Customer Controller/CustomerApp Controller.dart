@@ -3422,29 +3422,29 @@ class CustomerProvider extends ChangeNotifier {
       batch.set(db.collection('ORDERS').doc(phoneOrderId), orderMap, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
-      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
-          phoneOrderData, SetOptions(merge: true));
+      // batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
+      //     phoneOrderData, SetOptions(merge: true));
       print(phoneOrderData);
       print("phoneOrderData");
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
-      Future<void> handleCareCollections() async {
-        final carePendingDoc =
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-        final careLogsDoc =
-            db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+      // Future<void> handleCareCollections() async {
+        // final carePendingDoc =
+        //     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
+        // final careLogsDoc =
+        //     db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
 
         // if (designationID == selectedJobRoll.jobRollID) {
         //   print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
         //   await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
         // } else {
-        await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+        // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
         // }
-      }
+      // }
 
       // -- Commit batch writes
       await batch.commit();
-      await handleCareCollections();
+      // await handleCareCollections();
 
       clearCustomerMessage();
       isAnyPendingOrder = true;
