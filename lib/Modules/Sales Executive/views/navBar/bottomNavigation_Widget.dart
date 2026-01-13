@@ -318,186 +318,188 @@ class BottomNavigation extends StatelessWidget {
                     : pages[mainProvider.selectedIndex];
               },
             ),
-            bottomNavigationBar: Container(
-              width: 410,
-              height: 80,
-              decoration: BoxDecoration(
-                color: blue3F9D,
-                boxShadow: [
-                  BoxShadow(
-                    color: black0000.withOpacity(0.2),
-                    spreadRadius: 1,
-                    blurRadius: 10,
-                    offset: Offset(0, 0.75),
-                  ),
-                ],
-              ),
-              child: Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
-                builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
-                  return BottomNavigationBar(
-                    currentIndex: mainPro.selectedIndex,
-                    onTap: (index)=>runOnce(() {
-                      mainPro.onItemTapped(index);
-                      switch(index){
-                        case 0:
-                          mainPro.updateTabHome('Enquiries');
-                          saleExPro.clearCalenderController();
-                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.homeSelectedRoute);
-                          provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
-                          DateTime day = DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.newRoutesListForSE[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
-
-                          break;
-                          case 1:
-                            saleExHomePro.fetchCreditAmount('','');
-                            saleExHomePro.fetchTotalPaidCreditAmount('','');
-                            saleExHomePro.notifyDateCt();
-                            saleExHomePro.toggleDashBoardContainerVisibility(false);
-                            mainPro.updateString("Dashboard");
+            bottomNavigationBar: SafeArea(
+              child: Container(
+                width: 410,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: blue3F9D,
+                  boxShadow: [
+                    BoxShadow(
+                      color: black0000.withOpacity(0.2),
+                      spreadRadius: 1,
+                      blurRadius: 10,
+                      offset: Offset(0, 0.75),
+                    ),
+                  ],
+                ),
+                child: Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                  builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
+                    return BottomNavigationBar(
+                      currentIndex: mainPro.selectedIndex,
+                      onTap: (index)=>runOnce(() {
+                        mainPro.onItemTapped(index);
+                        switch(index){
+                          case 0:
+                            mainPro.updateTabHome('Enquiries');
+                            saleExPro.clearCalenderController();
+                            saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.homeSelectedRoute);
+                            provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.newRoutesListForSE[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+              
+                            break;
+                            case 1:
+                              saleExHomePro.fetchCreditAmount('','');
+                              saleExHomePro.fetchTotalPaidCreditAmount('','');
+                              saleExHomePro.notifyDateCt();
+                              saleExHomePro.toggleDashBoardContainerVisibility(false);
+                              mainPro.updateString("Dashboard");
+                              DateTime day=DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              saleExPro.checkAccountStatus(userId,firstDate,endDate);
+                              saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
+                              salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
+                              saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
+                              saleExPro. getExcessShortageDataForSalesReport();
+                            break;
+                            case 2:
+                              saleExPro.clearCustomerSearch();
+                              saleExPro.selectRouteHome(0);
+                              mainPro.currentCustomersScreenTabItem = 'Customers';
+                              saleExPro.searchAllCustomersList.clear();
+                              // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                          case 3:
+                            mainPro.updateStockTransferTab('Pending');
+                            saleExPro.checkTodayClosingData();
+                            saleExPro.checkTodayDamageData();
+                            saleExPro.fetchStockTransfer();
+                            break;
+                            case 4:
+                            saleExPro.getDamageExe();
+                            saleExPro. getExcessShortageDataForSalesReport();
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            saleExPro.checkAccountStatus(userId,firstDate,endDate);
                             saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
-                            salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
-                            saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
-                            saleExPro. getExcessShortageDataForSalesReport();
-                          break;
-                          case 2:
-                            saleExPro.clearCustomerSearch();
-                            saleExPro.selectRouteHome(0);
-                            mainPro.currentCustomersScreenTabItem = 'Customers';
-                            saleExPro.searchAllCustomersList.clear();
-                            // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
-                        case 3:
-                          mainPro.updateStockTransferTab('Pending');
-                          saleExPro.checkTodayClosingData();
-                          saleExPro.checkTodayDamageData();
-                          saleExPro.fetchStockTransfer();
-                          break;
-                          case 4:
-                          saleExPro.getDamageExe();
-                          saleExPro. getExcessShortageDataForSalesReport();
-                          DateTime day=DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
-                          saleExPro.fetchVehicleStatus(userId);
-                          saleExPro.fetchUnderExecutives();
-                          saleExPro.checkTodayDamageData();
-                          break;
-                        default:
-                          break;
-                      }
-                    }),
-                    backgroundColor: blue3F9D,
-                    selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-                    unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-                    unselectedItemColor: whiteFFFF,
-                    selectedItemColor: whiteFFFF,
-                    showUnselectedLabels: true,
-                    type: BottomNavigationBarType.fixed,
-                    items: <BottomNavigationBarItem>[
-                      BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                            saleExPro.fetchVehicleStatus(userId);
+                            saleExPro.fetchUnderExecutives();
+                            saleExPro.checkTodayDamageData();
+                            break;
+                          default:
+                            break;
+                        }
+                      }),
+                      backgroundColor: blue3F9D,
+                      selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                      unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                      unselectedItemColor: whiteFFFF,
+                      selectedItemColor: whiteFFFF,
+                      showUnselectedLabels: true,
+                      type: BottomNavigationBarType.fixed,
+                      items: <BottomNavigationBarItem>[
+                        BottomNavigationBarItem(
+                          icon: Container(
+                            height: 29,
+                            width: 29,
+                            decoration: BoxDecoration(
+                                color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
+                                borderRadius: BorderRadius.circular(9)),
+                            child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                          ),
+                          label: 'Home',
                         ),
-                        label: 'Home',
-                      ),
-                      BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                        BottomNavigationBarItem(
+                          icon: Container(
+                            height: 29,
+                            width: 29,
+                            decoration: BoxDecoration(
+                                color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
+                                borderRadius: BorderRadius.circular(9)),
+                            child: Image.asset(
+                                scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                          ),
+                          label: 'Sales Report',
                         ),
-                        label: 'Sales Report',
-                      ),
-                      BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child:
-                              Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                        BottomNavigationBarItem(
+                          icon: Container(
+                            height: 29,
+                            width: 29,
+                            decoration: BoxDecoration(
+                                color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                                borderRadius: BorderRadius.circular(9)),
+                            child:
+                                Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                          ),
+                          label: 'Customers',
                         ),
-                        label: 'Customers',
-                      ),
-                      BottomNavigationBarItem(
-                      icon:Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  height: 29,
-                                  width: 29,
-                                  decoration: BoxDecoration(
-                                    color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
-                                    borderRadius: BorderRadius.circular(9),
+                        BottomNavigationBarItem(
+                        icon:Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    height: 29,
+                                    width: 29,
+                                    decoration: BoxDecoration(
+                                      color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Image.asset(
+                                      'assets/icons/stockTransfer_Icon.png',
+                                      scale: 2.5,
+                                    ),
                                   ),
-                                  child: Image.asset(
-                                    'assets/icons/stockTransfer_Icon.png',
-                                    scale: 2.5,
-                                  ),
-                                ),
-                                if (provider.stockTransferList.length > 0)
-                                  Positioned(
-                                    right: -2,
-                                    top: -4,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 17,
-                                        minHeight: 17,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          provider.stockTransferList.length.toString(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
+                                  if (provider.stockTransferList.length > 0)
+                                    Positioned(
+                                      right: -2,
+                                      top: -4,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 17,
+                                          minHeight: 17,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            provider.stockTransferList.length.toString(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                            textAlign: TextAlign.center,
                                           ),
-                                          textAlign: TextAlign.center,
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                          ),
+                          label: 'Stock Transfer',
                         ),
-                        label: 'Stock Transfer',
-                      ),
-
-                      BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+              
+                        BottomNavigationBarItem(
+                          icon: Container(
+                            height: 29,
+                            width: 29,
+                            decoration: BoxDecoration(
+                                color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
+                                borderRadius: BorderRadius.circular(9)),
+                            child: Image.asset(
+                                scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                          ),
+                          label: 'Current Status',
                         ),
-                        label: 'Current Status',
-                      ),
-                    ],
-                  );
-                }
+                      ],
+                    );
+                  }
+                ),
               ),
             ),
           ),

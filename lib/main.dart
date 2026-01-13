@@ -581,7 +581,7 @@ class MyApp extends StatelessWidget {
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
-            //  home:  ResponsiveListDetailApp(),
+            //  home:  ResponsiveX`ListDetailApp(),
             //  home:  const PendingTasksDashboard(),
             //  home: const HomePageForCustomerCareManager(),
             //  home: AdvancedSearch(),

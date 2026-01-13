@@ -12694,6 +12694,31 @@ print("status");
     }
   }
 
+  Future<String?> uploadCompressedImage({
+    required Uint8List imageBytes,
+    required String folder,
+    required String docId,
+  }) async {
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('$folder/$docId.jpg');
+
+      UploadTask uploadTask = storageRef.putData(
+        imageBytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+
+      TaskSnapshot snapshot = await uploadTask;
+      String downloadUrl = await snapshot.ref.getDownloadURL();
+
+      return downloadUrl;
+    } catch (e) {
+      print("Image upload failed: $e");
+      return null;
+    }
+  }
+
   TextEditingController customerMessageForTicketsController =
   TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
@@ -12840,16 +12865,43 @@ print("status");
         'SELECTED_CHANNEL': selectedActionLabel,
       };
 
+      String? uploadedImageUrl;
+
+      if (compressedImage != null) {
+        uploadedImageUrl = await uploadCompressedImage(
+          imageBytes: compressedImage!,
+          folder: "COMPLAINT_IMAGES",
+          docId: key,
+        );
+      }
+      String complaintId = 'Complaint${key}';
+      Map<String, dynamic> complaintData = {
+        "COMPLAINT_ID": complaintId,
+        "COMPLAINT_TYPES": _mainComplaint,
+        "MAIN_ISSUE": _mainComplaint,
+        "SUB_ISSUE": _subComplaint,
+        "COMPLAINT_DETAILS": complaintBrief ?? '',
+        "STATUS": "PENDING",
+        "CALL_TYPE_STATUS": "PENDING",
+        "CUSTOMER_ID": pro.selectedCustomerID,
+        "CUSTOMER_NAME": customerData['CUSTOMER_NAME'] ?? '',
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": 'CUSTOMER',
+      };
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
+        ticketData['COMPLAINT_IMAGE'] = uploadedImageUrl;
       }
 
       db
           .collection("TICKETS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-
+    db
+        .collection("CUSTOMER_COMPLAINTS")
+        .doc(complaintId)
+        .set(complaintData, SetOptions(merge: true));
       if (designationID == selectedJobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")

@@ -242,54 +242,56 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
-        child: Row(
-          children: [
-          category=="Extra"?SizedBox.shrink():  Expanded(
-              child: Consumer<SalesManProvider>(
-                  builder: (context43, salesmanPro, child) {
-                return SecondaryButton_Widget(
-                  text: "Skip",
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+          child: Row(
+            children: [
+            category=="Extra"?SizedBox.shrink():  Expanded(
+                child: Consumer<SalesManProvider>(
+                    builder: (context43, salesmanPro, child) {
+                  return SecondaryButton_Widget(
+                    text: "Skip",
+                    fontSize: 16,
+                    width: width / 1.15,
+                    height: height / 17,
+                    onPressed: () {
+                      String agreementText =
+                          getAgreementTextForCategory(category);
+                      _showCustomBottomSheetAndNavigate(context, agreementText);
+                      salesmanPro.skipButtonFunction(
+                          context,
+                          category,
+                          phoneNumber,
+                          customerDetailsModel,
+                          fromWhere,
+                          phoneOrderId,
+                        fromShiftLocation ,"task.callType",);
+        
+                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                      // String agreementText = getAgreementTextForCategory(category);
+                      // _showCustomBottomSheetAndNavigate(context, agreementText);
+                    },
+                  );
+                }),
+              ),
+              category=="Extra"?SizedBox.shrink(): SizedBox(
+                width: 20,
+              ),
+              Expanded(
+                child: PrimaryButton_Widget(
+                  text: "Verify",
                   fontSize: 16,
                   width: width / 1.15,
                   height: height / 17,
                   onPressed: () {
-                    String agreementText =
-                        getAgreementTextForCategory(category);
-                    _showCustomBottomSheetAndNavigate(context, agreementText);
-                    salesmanPro.skipButtonFunction(
-                        context,
-                        category,
-                        phoneNumber,
-                        customerDetailsModel,
-                        fromWhere,
-                        phoneOrderId,
-                      fromShiftLocation ,"task.callType",);
-
-                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     // String agreementText = getAgreementTextForCategory(category);
                     // _showCustomBottomSheetAndNavigate(context, agreementText);
                   },
-                );
-              }),
-            ),
-            category=="Extra"?SizedBox.shrink(): SizedBox(
-              width: 20,
-            ),
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: "Verify",
-                fontSize: 16,
-                width: width / 1.15,
-                height: height / 17,
-                onPressed: () {
-                  // String agreementText = getAgreementTextForCategory(category);
-                  // _showCustomBottomSheetAndNavigate(context, agreementText);
-                },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -307,44 +309,46 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
       ),
       isDismissible: true,
       builder: (BuildContext bottomSheetContext) {
-        return WillPopScope(
-          onWillPop: () async => false,
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    ClipOval(
-                      child: Image.asset(
-                        gifImage,
-                        width: 56,
-                        height: 56,
-                        fit: BoxFit.cover,
+        return SafeArea(
+          child: WillPopScope(
+            onWillPop: () async => false,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      ClipOval(
+                        child: Image.asset(
+                          gifImage,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 20),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: 'Agreement Updated!',
-                          fontSize: 13,
-                          fontweight: wt500,
-                          color: black0000,
-                        ),
-                        Text_Widget(
-                          text: agreementText,
-                          fontSize: 11,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 20),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: 'Agreement Updated!',
+                            fontSize: 13,
+                            fontweight: wt500,
+                            color: black0000,
+                          ),
+                          Text_Widget(
+                            text: agreementText,
+                            fontSize: 11,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
