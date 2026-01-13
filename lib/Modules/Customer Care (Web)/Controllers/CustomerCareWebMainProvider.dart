@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -6797,40 +6797,72 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
       // .get();
 
-      final isPhone = RegExp(r'^\d{5,15}$').hasMatch(phoneNumber);
-      var query;
-
-      if (isPhone) {
-        query = db
-            .collection("CUSTOMERS")
-            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber);
-      } else {
-        query = db
-            .collection("CUSTOMERS")
-            .where("CUSTOMER_ID", isEqualTo: phoneNumber);
-      }
-
-      var querySnapshot = await query.get();
-
+      // Phone numbers are typically 5-12 digits, longer numbers are treated as customer IDs
+      final isPhone = RegExp(r'^\d{5,12}$').hasMatch(phoneNumber);
+      
       customerDataForNewStructireHome = [];
       Set<String> existingDocIds = {};
+      var querySnapshot;
 
-      if (querySnapshot.docs.isNotEmpty) {
-        customerDataForNewStructireHome = querySnapshot.docs
-            .map((doc) {
-          var data = doc.data() as Map<String, dynamic>;
-          if (data.containsKey('CUSTOMER_PHONE') &&
-              data.containsKey('CUSTOMER_NAME')) {
-            existingDocIds.add(doc.id);
-            return data;
-          }
-          return null;
-        })
-            .whereType<Map<String, dynamic>>()
-            .toList();
-      } else {
+      // First, try searching by phone number if it matches phone pattern
+      if (isPhone) {
+        print("h342322323 - Searching by phone number");
+        
+        querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+            .get();
+
+        print("here11111111");
+        if (querySnapshot.docs.isNotEmpty) {
+          print("here2222222s - Found results by phone");
+
+          customerDataForNewStructireHome = querySnapshot.docs
+              .map((doc) {
+            var data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('CUSTOMER_PHONE') &&
+                data.containsKey('CUSTOMER_NAME')) {
+              existingDocIds.add(doc.id);
+              return data;
+            }
+            return null;
+          })
+              .whereType<Map<String, dynamic>>()
+              .toList();
+        }
+      }
+
+      // If no results from phone search (or not a phone pattern), try customer ID search
+      if (customerDataForNewStructireHome.isEmpty) {
+        print("hii1111 - Searching by customer ID");
+        
+        querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("CUSTOMER_ID", isEqualTo: phoneNumber)
+            .get();
+
+        print("here11111111");
+        if (querySnapshot.docs.isNotEmpty) {
+          print("here2222222s - Found results by customer ID");
+
+          customerDataForNewStructireHome = querySnapshot.docs
+              .map((doc) {
+            var data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('CUSTOMER_PHONE') &&
+                data.containsKey('CUSTOMER_NAME')) {
+              existingDocIds.add(doc.id);
+              return data;
+            }
+            return null;
+          })
+              .whereType<Map<String, dynamic>>()
+              .toList();
+        }
+      }
+
+      // If still no results, show advanced search
+      if (customerDataForNewStructireHome.isEmpty) {
         loadMoreCount = 10;
-
         callNext(const AdvancedSearch(), context);
       }
 
