@@ -403,6 +403,79 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
+  // Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+  //   List<Map<String, dynamic>> productList = [];
+  //   if (row['products'] != null && row['products'] is List) {
+  //     productList = List<Map<String, dynamic>>.from(row['products']);
+  //   }
+  //
+  //   if (productList.isEmpty) {
+  //     productList.add({'productName': '', 'price': 0.0, 'qty': 0});
+  //   }
+  //
+  //   final flexMap = {
+  //     'SL No.': 0.7,
+  //     'Customer Name': 2.0,
+  //     'Mobile number': 1.6,
+  //     'Customer Id': 1.5,
+  //     'Product': 2.8,
+  //     'Price': 1.0,
+  //     'Qty': 0.9,
+  //     'Cash': 1.1,
+  //     'Card': 1.1,
+  //     'Total': 1.2,
+  //     'Time': 1.2,
+  //   };
+  //
+  //   return Column(
+  //     children: List.generate(productList.length, (i) {
+  //       final product = productList[i];
+  //
+  //       return Container(
+  //         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+  //         decoration: const BoxDecoration(
+  //           border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
+  //         ),
+  //         child: Row(
+  //           children: [
+  //             _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
+  //             _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
+  //                 flexMap['Customer Name']!,
+  //                 alignLeft: true),
+  //             _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
+  //                 flexMap['Mobile number']!),
+  //             _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
+  //                 flexMap['Customer Id']!),
+  //             _buildCell(product['productName'] ?? '', flexMap['Product']!,
+  //                 alignLeft: true),
+  //             _buildCell((product['price'] ?? 0).toStringAsFixed(2),
+  //                 flexMap['Price']!),
+  //             _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+  //             _buildCell(
+  //                 i == 0
+  //                     ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
+  //                     : '',
+  //                 flexMap['Cash']!),
+  //             _buildCell(
+  //                 i == 0
+  //                     ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
+  //                     : '',
+  //                 flexMap['Card']!),
+  //             _buildCell(
+  //                 i == 0
+  //                     ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+  //                     : '',
+  //                 flexMap['Total']!),
+  //             _buildCell(
+  //                 i == 0 ? outputTimeFormat.format(row['time']) : '',
+  //                 flexMap['Time']!),
+  //           ],
+  //         ),
+  //       );
+  //     }),
+  //   );
+  // }
+// old code
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
@@ -438,34 +511,43 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
+              _buildCell(i == 0 ? '${index + 1}' : '', flexMap['SL No.']!),
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                  flexMap['Customer Name']!,
-                  alignLeft: true),
+                  flexMap['Customer Name']!, alignLeft: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
                   flexMap['Mobile number']!),
               _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
                   flexMap['Customer Id']!),
-              _buildCell(product['productName'] ?? '', flexMap['Product']!,
-                  alignLeft: true),
+
+              _buildCell(product['productName']?.toString() ?? '',
+                  flexMap['Product']!, alignLeft: true),
+
               _buildCell((product['price'] ?? 0).toStringAsFixed(2),
                   flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+
+              // 🔹 CASH from function
               _buildCell(
                   i == 0
-                      ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
+                      ? '${(row['cash'] ?? 0.0).toStringAsFixed(2)} AED'
                       : '',
                   flexMap['Cash']!),
+
+              // 🔹 CARD from function
               _buildCell(
                   i == 0
-                      ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
+                      ? '${(row['card'] ?? 0.0).toStringAsFixed(2)} AED'
                       : '',
                   flexMap['Card']!),
+
+              // 🔹 TOTAL = cash + card + lostPayable
               _buildCell(
                   i == 0
-                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+                      ? '${(row['total'] ?? 0.0).toStringAsFixed(2)} AED'
                       : '',
                   flexMap['Total']!),
+
+              // 🔹 TIME formatting
               _buildCell(
                   i == 0 ? outputTimeFormat.format(row['time']) : '',
                   flexMap['Time']!),
