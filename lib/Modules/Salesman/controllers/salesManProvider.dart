@@ -3270,6 +3270,7 @@ print("here reached");
     phoneMap["REGION"] = customerData.region;
     phoneMap["REGION_ID"] = customerData.regionId;
     phoneMap["ROUTE_NUMBER"] = customerData.route;
+    phoneMap["ROUTE"] = customerData.route;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
     phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
 

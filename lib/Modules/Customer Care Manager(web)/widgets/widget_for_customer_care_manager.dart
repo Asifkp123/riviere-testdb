@@ -355,7 +355,6 @@ Widget buildComplaintTypeDropdownField(
     ),
   );
 }
-
 Widget buildDropdownFieldService({
   required String label,
   required List<String> items,
@@ -366,6 +365,9 @@ Widget buildDropdownFieldService({
   required double fontSize,
   required double iconSize,
 }) {
+  // ✅ remove duplicate values
+  final List<String> uniqueItems = items.toSet().toList();
+
   return Container(
     width: width,
     height: height,
@@ -378,6 +380,11 @@ Widget buildDropdownFieldService({
     child: ValueListenableBuilder<String?>(
       valueListenable: selectedValueNotifier,
       builder: (context, selectedValue, child) {
+
+        // ✅ prevent invalid dropdown value crash
+        final String? safeValue =
+        uniqueItems.contains(selectedValue) ? selectedValue : null;
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: DropdownButton<String>(
@@ -389,12 +396,12 @@ Widget buildDropdownFieldService({
                 fontWeight: FontWeight.w400,
               ),
             ),
-            value: selectedValue,
+            value: safeValue,
             isExpanded: true,
             underline: const SizedBox(),
             icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
-            onChanged: items.isNotEmpty ? onChanged : null,
-            items: items.map((String item) {
+            onChanged: uniqueItems.isNotEmpty ? onChanged : null,
+            items: uniqueItems.map((String item) {
               return DropdownMenuItem<String>(
                 value: item,
                 child: Text(
@@ -413,3 +420,61 @@ Widget buildDropdownFieldService({
     ),
   );
 }
+
+// Widget buildDropdownFieldService({
+//   required String label,
+//   required List<String> items,
+//   required ValueNotifier<String?> selectedValueNotifier,
+//   required Function(String?) onChanged,
+//   required double width,
+//   required double height,
+//   required double fontSize,
+//   required double iconSize,
+// }) {
+//   return Container(
+//     width: width,
+//     height: height,
+//     decoration: BoxDecoration(
+//       borderRadius: BorderRadius.circular(30),
+//       color: Colors.white,
+//       border: Border.all(color: const Color(0xFF9B9B9B)),
+//     ),
+//     alignment: Alignment.center,
+//     child: ValueListenableBuilder<String?>(
+//       valueListenable: selectedValueNotifier,
+//       builder: (context, selectedValue, child) {
+//         return Padding(
+//           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+//           child: DropdownButton<String>(
+//             hint: Text(
+//               label,
+//               style: TextStyle(
+//                 fontSize: fontSize,
+//                 color: const Color(0xFF9B9B9B),
+//                 fontWeight: FontWeight.w400,
+//               ),
+//             ),
+//             value: selectedValue,
+//             isExpanded: true,
+//             underline: const SizedBox(),
+//             icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+//             onChanged: items.isNotEmpty ? onChanged : null,
+//             items: items.map((String item) {
+//               return DropdownMenuItem<String>(
+//                 value: item,
+//                 child: Text(
+//                   item,
+//                   style: TextStyle(
+//                     fontSize: fontSize,
+//                     color: Colors.black,
+//                     fontWeight: FontWeight.w400,
+//                   ),
+//                 ),
+//               );
+//             }).toList(),
+//           ),
+//         );
+//       },
+//     ),
+//   );
+// }
