@@ -3233,7 +3233,18 @@ print("here reached");
       orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
       orderMap["ORDER_STATUS"] = 'PENDING';
     }
+    // -- Prefixes for search
+    Set<String> prefixes = {};
+    void addPrefixes(String str) {
+      for (int i = 1; i <= str.length; i++) {
+        prefixes.add(str.substring(0, i));
+      }
+    }
 
+    addPrefixes(
+        (customerData.customerPhone.toLowerCase()));
+    addPrefixes(customerData.customerName.toString());
+    addPrefixes(customerData.customerId.toLowerCase());
     // 🔹 Order Basic Info
     phoneMap["PHONE_ORDER_ID"] = key;
     phoneMap["ADDED_BY_NAME"] = addedByName;
@@ -3260,6 +3271,7 @@ print("here reached");
     phoneMap["REGION_ID"] = customerData.regionId;
     phoneMap["ROUTE_NUMBER"] = customerData.route;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
+    phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
 
     // 🔹 Delivery / Order Info
     phoneMap["remark"] = phoneOrderRemarkCt.text;
