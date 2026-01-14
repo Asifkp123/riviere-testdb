@@ -722,6 +722,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '-',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
