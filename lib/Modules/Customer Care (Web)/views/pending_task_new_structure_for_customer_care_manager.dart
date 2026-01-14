@@ -959,65 +959,65 @@ class TopHeader extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    const SizedBox(width: 10),
+                                    // const SizedBox(width: 10),
 
                                     // Agent Filter
-                                    Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
-                                      builder: (context, pendingProvider, careProvider, child) {
-                                        final selectedValueNotifier = ValueNotifier<String>(
-                                          pendingProvider.selectedAgentFilter ?? 'Agent',
-                                        );
+                                    // Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
+                                    //   builder: (context, pendingProvider, careProvider, child) {
+                                    //     final selectedValueNotifier = ValueNotifier<String>(
+                                    //       pendingProvider.selectedAgentFilter ?? 'Agent',
+                                    //     );
+                                    //
+                                    //     // Create dynamic items list from fetched agents
+                                    //     final List<String> agentItems = ['Agent'] +
+                                    //         careProvider.agentsList.map((agent) => agent.agentName).toList();
+                                    //
+                                    //     return buildDropdownFieldService(
+                                    //       label: 'Agent',
+                                    //       items: agentItems,
+                                    //       selectedValueNotifier: selectedValueNotifier,
+                                    //       onChanged: (String? value) {
+                                    //         selectedValueNotifier.value = value!;
+                                    //         pendingProvider.setAgentFilter(value == 'Agent' ? null : value);
+                                    //       },
+                                    //       width: 140,
+                                    //       height: 40,
+                                    //       fontSize: baseFontSize,
+                                    //       iconSize: 20,
+                                    //     );
+                                    //   },
+                                    // ),
 
-                                        // Create dynamic items list from fetched agents
-                                        final List<String> agentItems = ['Agent'] +
-                                            careProvider.agentsList.map((agent) => agent.agentName).toList();
-
-                                        return buildDropdownFieldService(
-                                          label: 'Agent',
-                                          items: agentItems,
-                                          selectedValueNotifier: selectedValueNotifier,
-                                          onChanged: (String? value) {
-                                            selectedValueNotifier.value = value!;
-                                            pendingProvider.setAgentFilter(value == 'Agent' ? null : value);
-                                          },
-                                          width: 140,
-                                          height: 40,
-                                          fontSize: baseFontSize,
-                                          iconSize: 20,
-                                        );
-                                      },
-                                    ),
 
 
-
-                                    Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
-                                        builder: (context,care2,val4,mProvider,provider,child) {
-                                          print( mProvider.selectedCategory );
-                                          print(" mProvider.selectedCategory 11111111111");
-                                          return
-                                            // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
-                                            // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-                                            provider.selectedCategory == "Phone Orders" ?
-                                            Row(
-                                              children: [
-                                                const SizedBox(width: 10),
-                                                buildProductDropdownField(
-                                                  'Products',
-                                                  val4.allProductNames, // List of categories
-                                                  val4.selectedProductName, // ValueNotifier for selected category
-                                                      (value) {
-                                                    // val4.selectedProductName.value = value; // Update selected category
-                                                    val4.selectedProductName.value = value; // Update selected category
-                                                  },
-                                                  110, // Width
-                                                  40, // Height
-                                                  baseFontSize, // Font size
-                                                  16, // Icon size
-                                                ),
-                                              ],
-                                            ):const SizedBox();
-                                        }
-                                    )
+                                    // Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+                                    //     builder: (context,care2,val4,mProvider,provider,child) {
+                                    //       print( mProvider.selectedCategory );
+                                    //       print(" mProvider.selectedCategory 11111111111");
+                                    //       return
+                                    //         // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
+                                    //         // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
+                                    //         provider.selectedCategory == "Phone Orders" ?
+                                    //         Row(
+                                    //           children: [
+                                    //             const SizedBox(width: 10),
+                                    //             buildProductDropdownField(
+                                    //               'Products',
+                                    //               val4.allProductNames, // List of categories
+                                    //               val4.selectedProductName, // ValueNotifier for selected category
+                                    //                   (value) {
+                                    //                 // val4.selectedProductName.value = value; // Update selected category
+                                    //                 val4.selectedProductName.value = value; // Update selected category
+                                    //               },
+                                    //               110, // Width
+                                    //               40, // Height
+                                    //               baseFontSize, // Font size
+                                    //               16, // Icon size
+                                    //             ),
+                                    //           ],
+                                    //         ):const SizedBox();
+                                    //     }
+                                    // )
 
                                   ],
                                 ),

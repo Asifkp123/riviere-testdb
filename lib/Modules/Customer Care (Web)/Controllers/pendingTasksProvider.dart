@@ -1121,8 +1121,8 @@ else if( type=="Rescheduled Orders"){
       else   if( callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+            // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
 
 
       }
@@ -1216,54 +1216,110 @@ else if( type=="Rescheduled Orders"){
 
       final snapshot = await firstPageQuery.get();
 
-      if (snapshot.docs.isNotEmpty) {
-        print("Fetched ${snapshot.docs.length} documents with initial filters");
+      final List<QueryDocumentSnapshot> rawDocs = snapshot.docs;
 
-        // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
-        List<QueryDocumentSnapshot> userAssignedDocs = [];
-        print("dfgmmmmmmmmmmmmmmmm $userID");
-        if (callType == "CALL_BACK") {
-          // userAssignedDocs = snapshot.docs
-          //     .where((doc) =>
-          // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") && (doc["SPECIFIED_ASSIGNED_ID"] as List).contains(userID)
-          // ).toList();
-          // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
-          //     doc["SPECIFIED_ASSIGNED_ID"] == userID)
-          //     .toList();
-
-          userAssignedDocs = snapshot.docs.where((doc) {
-            final data = doc.data();
-
-            // Case 1: Key doesn't exist
-            if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
-
-            // Case 2: Key exists and contains userID
-            final ids = data["SPECIFIED_ASSIGNED_ID"];
-            return ids is List && ids.contains(userID);
-          }).toList();
-
-          print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
-          pendingTaskPages = [userAssignedDocs];
-          pendingTaskCurrentPageIndex = 0;
-          pendingTaskLastDocument = userAssignedDocs.last;
-          processFetchedActivities(userAssignedDocs);
-        }
-        else{
-          // Continue with normal flow
-          pendingTaskPages = [snapshot.docs];
-          pendingTaskCurrentPageIndex = 0;
-          pendingTaskLastDocument = snapshot.docs.last;
-          processFetchedActivities(snapshot.docs);
-        }
-
-
-      } else {
+      if (rawDocs.isEmpty) {
         print("No documents found.");
         pendingTaskPages.clear();
         pendingTaskList.clear();
         filterpendingTaskList.clear();
         pendingTaskCurrentPageIndex = -1;
+        return;
       }
+
+      print("Fetched ${rawDocs.length} documents with initial filters");
+
+// 🔒 PHONEORDER ONLY
+      if (callType == "PHONEORDER") {
+        final filteredDocs = rawDocs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final status = data["PHONE_ORDER_STATUS"];
+          return status != "CANCELLED" && status != "Rescheduled";
+        }).toList();
+
+        if (filteredDocs.isEmpty) return;
+
+        pendingTaskPages = [filteredDocs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = filteredDocs.last;
+        processFetchedActivities(filteredDocs);
+        return;
+      }
+
+// 🔒 CALL_BACK ONLY
+      if (callType == "CALL_BACK") {
+        final assignedDocs = rawDocs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+
+          final ids = data["SPECIFIED_ASSIGNED_ID"];
+          return ids is List && ids.contains(userID);
+        }).toList();
+
+        if (assignedDocs.isEmpty) return;
+
+        pendingTaskPages = [assignedDocs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = assignedDocs.last;
+        processFetchedActivities(assignedDocs);
+        return;
+      }
+
+// 🔒 ALL OTHER CALL TYPES (INCLUDING PRODUCT RETURN)
+      pendingTaskPages = [rawDocs];
+      pendingTaskCurrentPageIndex = 0;
+      pendingTaskLastDocument = rawDocs.last;
+      processFetchedActivities(rawDocs);
+
+
+      // if (snapshot.docs.isNotEmpty) {
+      //   print("Fetched ${snapshot.docs.length} documents with initial filters");
+      //
+      //   // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
+      //   List<QueryDocumentSnapshot> userAssignedDocs = [];
+      //   print("dfgmmmmmmmmmmmmmmmm $userID");
+      //   if (callType == "CALL_BACK") {
+      //     // userAssignedDocs = snapshot.docs
+      //     //     .where((doc) =>
+      //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") && (doc["SPECIFIED_ASSIGNED_ID"] as List).contains(userID)
+      //     // ).toList();
+      //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
+      //     //     doc["SPECIFIED_ASSIGNED_ID"] == userID)
+      //     //     .toList();
+      //
+      //     userAssignedDocs = snapshot.docs.where((doc) {
+      //       final data = doc.data();
+      //
+      //       // Case 1: Key doesn't exist
+      //       if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+      //
+      //       // Case 2: Key exists and contains userID
+      //       final ids = data["SPECIFIED_ASSIGNED_ID"];
+      //       return ids is List && ids.contains(userID);
+      //     }).toList();
+      //
+      //     print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
+      //     pendingTaskPages = [userAssignedDocs];
+      //     pendingTaskCurrentPageIndex = 0;
+      //     pendingTaskLastDocument = userAssignedDocs.last;
+      //     processFetchedActivities(userAssignedDocs);
+      //   }
+      //   else{
+      //     // Continue with normal flow
+      //     pendingTaskPages = [snapshot.docs];
+      //     pendingTaskCurrentPageIndex = 0;
+      //     pendingTaskLastDocument = snapshot.docs.last;
+      //     processFetchedActivities(snapshot.docs);
+      //   }
+      //
+      //
+      // } else {
+      //   print("No documents found.");
+      //   pendingTaskPages.clear();
+      //   pendingTaskList.clear();
+      //   filterpendingTaskList.clear();
+      //   pendingTaskCurrentPageIndex = -1;
+      // }
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
     } finally {
