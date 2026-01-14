@@ -843,8 +843,11 @@ class TicketsTopHeader extends StatelessWidget {
                     ),
                      onPressed: () {
                        if (carePro.selectedCategory == 'Tickets Raised') {
+                           print("aqwertyuio");
+
                          carePro.applyInitialTicketsFilter();
                        } else {
+                         print("sfg000");
                          String callType = _getCallTypeCode(carePro.selectedCategory);
                          carePro.applyInitialActivitiesFilterFromCustomerLogs(callType);
                        }
