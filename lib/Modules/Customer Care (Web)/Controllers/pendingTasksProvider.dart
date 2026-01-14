@@ -93,7 +93,7 @@ class PendingTasksProvider with ChangeNotifier {
   int pendingTaskPageSize=10 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
-  int pendingTaskCurrentPageIndex=1;
+  int pendingTaskCurrentPageIndex=0;
   bool isLoadingFetchpendingTask=false;
   int pendingTaskDocCount=0;
   List<ActivityModel>pendingTaskList=[];
@@ -1341,16 +1341,63 @@ else if( type=="Rescheduled Orders"){
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
       print(userID+"FDDFDFFDFFF");
-      
+
       var baseQuery;
       // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
       if (callType == "ALL") {
         baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
-      } else {
+      }
+      else {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: callType);
       }
+
+      // if( callType == "Cancelled") {
+      //   print("reeree11reeree11000000000000000");
+      //
+      //   print("Cancelled call type selected");
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_LOGS")
+      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+      //   where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
+      //   where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+      //       .orderBy("RESCHEDULED_BY_DESIGNATION")
+      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      //
+      // }
+      // else if(callType == "Rescheduled") {
+      //   print("reeree11reeree11");
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_LOGS")
+      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+      //   where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled")
+      //       .where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+      //       .orderBy("RESCHEDULED_BY_DESIGNATION")
+      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      // }
+      // else   if( callType == "PHONEORDER") {
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      //   // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
+      //
+      //
+      // }
+      // else   if( callType == "ALL" || callType =="All") {
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      // }
+      //
+      // else{
+      //
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+      //       .where("CALL_TYPE", isEqualTo: callType);
+      //
+      // }
 
       // if (callType == "CALL_BACK") {
       //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
