@@ -177,24 +177,18 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       print("Salesman fetch error: $e");
     }
   }
-
   Future<void> searchBranchSalesManGM(String query) async {
     try {
       salesManSearchQuery = query;
-      loaderBool = true;
-
-      branchWiseSalesManList.clear();
-      filterBranchWiseSalesManList.clear();
-      _lastSalesmanDoc = null;
-      hasMoreSalesmen = false;
-
-      notifyListeners();
 
       if (query.isEmpty) {
-        loaderBool = false;
+        filterBranchWiseSalesManList = List.from(branchWiseSalesManList);
         notifyListeners();
         return;
       }
+
+      loaderBool = true;
+      notifyListeners();
 
       Query searchQuery = db
           .collection('STAFF_DETAILS')
@@ -204,11 +198,12 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .endAt([query + '\uf8ff']);
 
       final snapshot = await searchQuery.get();
+      List<BranchSalesManModel> searchResults = [];
 
       for (var doc in snapshot.docs) {
         final map = doc.data() as Map<String, dynamic>;
 
-        branchWiseSalesManList.add(
+        searchResults.add(
           BranchSalesManModel(
             doc.id,
             map["STAFF_ID"] ?? "",
@@ -228,9 +223,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           ),
         );
       }
-
-      filterBranchWiseSalesManList =
-          List.from(branchWiseSalesManList);
+      filterBranchWiseSalesManList = searchResults;
 
       loaderBool = false;
       notifyListeners();
@@ -1157,7 +1150,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
-          // .where('STAFF_REGION_ID', isEqualTo: regionID)
+          .where('STAFF_REGION_ID', isEqualTo: regionID)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .where('STATUS', isEqualTo: status) // ✅ Only active executives
           .get();
@@ -1211,6 +1204,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     selectedRegionNameForExecutive = regionName;
     selectedRegionIdForExecutive = regionId;
     notifyListeners();
+    getSalesExcecutiveCountGM();
     getRegionWiseExcecutivesGM(currentStatus);
   }
   Future getRegionWiseExcecutivesGM(String status, {bool isLoadMore = false}) async {
@@ -1275,8 +1269,11 @@ class BranchManagerSalesProvider extends ChangeNotifier{
               data['STAFF_REGION'] ?? '',
               data['STAFF_JOB_ROLE'] ?? '',
               base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
-            ),
+            )
+              ..userId = data['STAFF_ID'] ?? ''
+              ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),
           );
+
         }
 
         filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
@@ -1333,34 +1330,43 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     print(salesExecutiveCountBranchWiseMap); // For debugging
   }
   Future<void> getSalesExcecutiveCountGM() async {
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String regionID = prefs.getString('regionId') ?? '';
+    try {
+      Query baseQuery = db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
+      if (selectedRegionIdForExecutive.isNotEmpty &&
+          selectedRegionIdForExecutive != "all") {
+        baseQuery = baseQuery.where(
+          'STAFF_REGION_ID',
+          isEqualTo: selectedRegionIdForExecutive,
+        );
+      }
 
-    // Active Salesmen count
-    final activeQuery = await db
-        .collection('STAFF_DETAILS')
-        // .where('STAFF_REGION_ID', isEqualTo: regionID)
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where("STATUS", isEqualTo: 'ACTIVE')
-        .count()
-        .get();
-    salesExecutiveCountBranchWiseMap['ACTIVE'] = activeQuery.count??0;
+      final activeQuery = await baseQuery
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .count()
+          .get();
 
-    // Vacation Salesmen count
-    final vacationQuery = await db
-        .collection('STAFF_DETAILS')
-        // .where('STAFF_REGION_ID', isEqualTo: regionID)
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where("STATUS", isEqualTo: 'VACATION')
-        .count()
-        .get();
-    salesExecutiveCountBranchWiseMap['VACATION'] = vacationQuery.count??0;
+      salesExecutiveCountBranchWiseMap['ACTIVE'] =
+          activeQuery.count ?? 0;
 
-    notifyListeners();
+      final vacationQuery = await baseQuery
+          .where('STATUS', isEqualTo: 'VACATION')
+          .count()
+          .get();
 
-    print(salesExecutiveCountBranchWiseMap); // For debugging
+      salesExecutiveCountBranchWiseMap['VACATION'] =
+          vacationQuery.count ?? 0;
+
+      notifyListeners();
+
+      print(" Region Wise Count : $salesExecutiveCountBranchWiseMap");
+    } catch (e) {
+      print("Error in getSalesExcecutiveCountGM : $e");
+    }
   }
+
 
   void searchBranchWiseExecutives(String query) {
     if (query.isEmpty) {
@@ -1387,40 +1393,45 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   Future<void> searchBranchWiseExecutivesGM(String query) async {
     try {
       searchQueryNew = query;
-      excecutiveLoader = true;
-      branchWiseExcecutivesList.clear();
-      filterBranchWiseExcecutivesList.clear();
-      _lastExecutiveDoc = null;
-      hasMoreExecutives = false;
-      notifyListeners();
 
       if (query.isEmpty) {
-        filterBranchWiseExcecutivesList =
-            List.from(branchWiseExcecutivesList);
-        excecutiveLoader = false;
+        filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
         notifyListeners();
         return;
       }
 
+      excecutiveLoader = true;
+      notifyListeners();
+
       Query searchQuery = db
           .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      if (selectedRegionIdForExecutive.isNotEmpty &&
+          selectedRegionIdForExecutive != "all") {
+        searchQuery = searchQuery.where(
+          'STAFF_REGION_ID',
+          isEqualTo: selectedRegionIdForExecutive,
+        );
+      }
+
+      searchQuery = searchQuery
           .orderBy('STAFF_NAME')
           .startAt([query])
           .endAt([query + '\uf8ff']);
 
       QuerySnapshot snapshot = await searchQuery.get();
+      List<BranchWiseExcecutiveModel> searchResults = [];
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         String routeNo = '';
-        if (data['STAFF_ROUTE'] != null &&
-            data['STAFF_ROUTE'].isNotEmpty) {
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
           routeNo = (data['STAFF_ROUTE'] as List).join(', ');
         }
 
-        branchWiseExcecutivesList.add(
+        searchResults.add(
           BranchWiseExcecutiveModel(
             doc.id,
             data['STAFF_NAME'] ?? '',
@@ -1436,8 +1447,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         );
       }
 
-      filterBranchWiseExcecutivesList =
-          List.from(branchWiseExcecutivesList);
+      filterBranchWiseExcecutivesList = searchResults;
 
       excecutiveLoader = false;
       notifyListeners();

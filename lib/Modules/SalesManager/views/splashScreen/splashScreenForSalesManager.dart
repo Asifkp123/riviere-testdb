@@ -29,7 +29,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
     localDB();
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     AuthProviderForSalesManager authProviderForSM=Provider.of<AuthProviderForSalesManager>(context,listen: false);
-    authProviderForSE.lockApp();
+    authProviderForSE.lockAppSalesManager();
     authProviderForSE.getAppVersion();
     authProviderForSM.fixedOtpChecking();
     // 🔹 Delay for 3 seconds then navigate

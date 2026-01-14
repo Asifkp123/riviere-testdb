@@ -30,7 +30,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
     localDB();
 
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
-    authProviderForSE.lockApp();
+    authProviderForSE.lockAppExecutive();
     authProviderForSE.getAppVersion();
     authProviderForSE.fixedOtpChecking();
     Timer(const Duration(seconds: 2), ()  {

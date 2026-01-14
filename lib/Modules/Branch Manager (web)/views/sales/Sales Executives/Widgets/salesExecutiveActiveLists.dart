@@ -406,7 +406,7 @@ Widget salesExecutiveBuildActiveGridGM(BuildContext context) {
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                   salesExecutiveProvider.fetchEnquiries(items.id, "SAVED", items.regionID, items.routeNo, firstDate, endDate);
                   // provider.showSalesExecutiveActiveDetailScreen();
-                  callNext(SalesExecutiveviewActive(from: "GM",), context);
+                  callNext(SalesExecutiveviewActive(from: "GM",regionId: items.regionID,routeId: items.routeList.first,staffId: items.userId,jobrole: items.jobRole,), context);
                   value.setBMSelectedExcecutiveData(items);
                 },
                 child: Container(

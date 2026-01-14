@@ -997,7 +997,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         .where((e) => e.productCategory == "Accessories")
                                         .toSet()
                                         .toList()[index];
-                                    return items.quantityController!=0?
+                                    return items.quantity!=0?
                                     Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: Row(

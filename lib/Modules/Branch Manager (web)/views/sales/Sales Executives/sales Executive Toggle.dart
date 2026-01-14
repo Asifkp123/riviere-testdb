@@ -232,7 +232,6 @@ class SalesExecutiveToggle extends StatelessWidget {
 }
 class SalesExecutiveToggleGM extends StatelessWidget {
   const SalesExecutiveToggleGM({super.key});
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -407,10 +406,14 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                                 ),
                                 child: TextField(
                                   controller: bmSalesProvider.searchController,
-                                  onChanged: (text){
-
-
-                                    bmSalesProvider.searchBranchWiseExecutivesGM(text);
+                                  onChanged: (text) {
+                                    if (text.isEmpty) {
+                                      final branchController = Provider.of<BranchProvider>(context, listen: false);
+                                      String currentStatus = branchController.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+                                      bmSalesProvider.getRegionWiseExcecutivesGM(currentStatus);
+                                    } else {
+                                      bmSalesProvider.searchBranchWiseExecutivesGM(text);
+                                    }
                                   },
                                   decoration: InputDecoration(
                                     prefixIcon: Icon(Icons.search,
