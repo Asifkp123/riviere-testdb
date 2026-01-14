@@ -519,7 +519,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userPhone: userPhone,
                                               region: region,
                                               regionId: regionId,
-                                              fromWhere: 'EDIT',
+                                              fromWhere: 'NEW_CONNECTION',
                                               enquiryId: customerDetailsModel
                                                   .customerId,
                                               userJobRole: 'Sales Executive',

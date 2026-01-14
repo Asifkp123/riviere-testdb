@@ -12,6 +12,11 @@ class BranchWiseExcecutiveModel {
   String regionID;
   String regionName;
   String jobRole;
+
+
+  List<String> routeList = [];
+  String userId = '';
+
   MemoryImage? salesManPhoto;
 
   BranchWiseExcecutiveModel(
@@ -23,8 +28,7 @@ class BranchWiseExcecutiveModel {
       this.emiratesID,
       this.regionID,
       this.regionName,
-      this.jobRole,
-      {
+      this.jobRole, {
         String? base64Image,
       }) {
     if (base64Image != null && base64Image.isNotEmpty) {
@@ -32,10 +36,11 @@ class BranchWiseExcecutiveModel {
         final Uint8List bytes = base64Decode(base64Image);
         salesManPhoto = MemoryImage(bytes);
       } catch (_) {
-        salesManPhoto = null; // fallback if decoding fails
+        salesManPhoto = null;
       }
     } else {
       salesManPhoto = null;
     }
   }
 }
+

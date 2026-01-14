@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navB
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Sales Executive/controller/authProviderForSE.dart';
+
 // class SplashScreenForStoreOperator extends StatefulWidget {
 //   @override
 //   _SplashScreenForStoreOperatorState createState() =>
@@ -110,7 +112,9 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
   Future<void> checkLoginState() async {
     AuthProviderForStoreOperator authProviderForStoreOperator =
     Provider.of<AuthProviderForStoreOperator>(context, listen: false);
-
+    AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+    authProviderForSE.getAppVersion();
+    authProviderForSE.lockAppOperator();
     authProviderForStoreOperator.fixedOtpChecking();
 
     bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
