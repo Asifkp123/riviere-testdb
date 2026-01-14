@@ -780,7 +780,7 @@ class TicketsTopHeader extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               // Complaint Type Dropdown for Tickets
-                              buildComplaintTypeDropdownField(
+                              carePro.selectedCategory == 'Tickets Raised'? buildComplaintTypeDropdownField(
                                 'Complaint',
                                 carePro.complaintTypes,
                                 carePro.selectedComplaintType,
@@ -791,7 +791,7 @@ class TicketsTopHeader extends StatelessWidget {
                                 40,
                                 screenWidth / 125,
                                 16,
-                              ),
+                              ):SizedBox(),
                               const SizedBox(width: 10),
                               // Channel Filter
                               buildDropdownFieldService(
@@ -808,22 +808,22 @@ class TicketsTopHeader extends StatelessWidget {
                                 fontSize: screenWidth / 125,
                                 iconSize: 16,
                               ),
-                              const SizedBox(width: 10),
-                              // Agent Filter
-                              buildDropdownFieldService(
-                                label: 'Agent',
-                                items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
-                                selectedValueNotifier: ValueNotifier<String>(
-                                  carePro.selectedAgentFilter ?? 'Agent',
-                                ),
-                                onChanged: (String? value) {
-                                  carePro.setAgentFilter(value == 'Agent' ? null : value);
-                                },
-                                width: 140,
-                                height: 40,
-                                fontSize: screenWidth / 125,
-                                iconSize: 16,
-                              ),
+                              // const SizedBox(width: 10),
+                              // // Agent Filter
+                              // buildDropdownFieldService(
+                              //   label: 'Agent',
+                              //   items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
+                              //   selectedValueNotifier: ValueNotifier<String>(
+                              //     carePro.selectedAgentFilter ?? 'Agent',
+                              //   ),
+                              //   onChanged: (String? value) {
+                              //     carePro.setAgentFilter(value == 'Agent' ? null : value);
+                              //   },
+                              //   width: 140,
+                              //   height: 40,
+                              //   fontSize: screenWidth / 125,
+                              //   iconSize: 16,
+                              // ),
                             ],
                           ),
                         ],
@@ -843,8 +843,11 @@ class TicketsTopHeader extends StatelessWidget {
                     ),
                      onPressed: () {
                        if (carePro.selectedCategory == 'Tickets Raised') {
+                           print("aqwertyuio");
+
                          carePro.applyInitialTicketsFilter();
                        } else {
+                         print("sfg000");
                          String callType = _getCallTypeCode(carePro.selectedCategory);
                          carePro.applyInitialActivitiesFilterFromCustomerLogs(callType);
                        }

@@ -85,8 +85,9 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
                     ? null
                     : () {
                   print("Navigating to previous page: ${currentPage - 1}");
-                  val.fetchActivityAtPage(
-                      - 1, callType);
+                  // val.fetchActivityAtPage(
+                  //     - 1, callType);
+                  val.fetchActivityAtPage(currentPage - 1, callType);
                 },
                 child: Icon(
                   Icons.arrow_back_ios_rounded,
