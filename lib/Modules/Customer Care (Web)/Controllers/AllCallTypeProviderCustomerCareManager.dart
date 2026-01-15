@@ -1102,7 +1102,223 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       print("Error fetching phone order count: $e");
     }
   }
-
+  // Future<void> fetchNextPhoneOrderActivity(String callType) async {
+  //   if (pendingTaskCurrentPageIndex + 1 >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+  //     print("No more pages to fetch. Total pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
+  //     return;
+  //   }
+  //
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String userID = prefs.getString('id') ?? 'Unknown';
+  //     print(userID+"FDDFDFFDFFF");
+  //
+  //     var baseQuery;
+  //     // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
+  //     if (callType == "ALL") {
+  //       baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
+  //     }
+  //     else {
+  //       baseQuery = db
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .where("CALL_TYPE", isEqualTo: callType);
+  //     }
+  //
+  //     // if( callType == "Cancelled") {
+  //     //   print("reeree11reeree11000000000000000");
+  //     //
+  //     //   print("Cancelled call type selected");
+  //     //   baseQuery = db
+  //     //       .collection("CUSTOMER_CARE_LOGS")
+  //     //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+  //     //   where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
+  //     //   where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+  //     //       .orderBy("RESCHEDULED_BY_DESIGNATION")
+  //     //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+  //     //
+  //     // }
+  //     // else if(callType == "Rescheduled") {
+  //     //   print("reeree11reeree11");
+  //     //   baseQuery = db
+  //     //       .collection("CUSTOMER_CARE_LOGS")
+  //     //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+  //     //   where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled")
+  //     //       .where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
+  //     //       .orderBy("RESCHEDULED_BY_DESIGNATION")
+  //     //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+  //     // }
+  //     // else   if( callType == "PHONEORDER") {
+  //     //   baseQuery = db
+  //     //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //     //       .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+  //     //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+  //     //   // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
+  //     //
+  //     //
+  //     // }
+  //     // else   if( callType == "ALL" || callType =="All") {
+  //     //   baseQuery = db
+  //     //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //     //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+  //     // }
+  //     //
+  //     // else{
+  //     //
+  //     //   baseQuery = db
+  //     //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //     //       .where("CALL_TYPE", isEqualTo: callType);
+  //     //
+  //     // }
+  //
+  //     // if (callType == "CALL_BACK") {
+  //     //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+  //     // }
+  //
+  //     if (pendingSearchController.text.isNotEmpty) {
+  //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+  //     }
+  //     if (fromDate != null) {
+  //       baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+  //     }
+  //     if (toDate != null) {
+  //       DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+  //       baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+  //     }
+  //     if (selectedPendingTaskRegion.value != null &&
+  //         selectedPendingTaskRegion.value != "Select Region") {
+  //       baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+  //     }
+  //     if (selectedPendingTaskRoute.value != null &&
+  //         selectedPendingTaskRoute.value != "Select Route") {
+  //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+  //     }
+  //
+  //     var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+  //
+  //     if (pendingTaskLastDocument != null) {
+  //       print("Fetching after document: ${pendingTaskLastDocument!.id}");
+  //       query = query.startAfterDocument(pendingTaskLastDocument!);
+  //     } else {
+  //       print("Fetching first page");
+  //     }
+  //
+  //     final snapshot = await query.get();
+  //     print("Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
+  //         "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
+  //
+  //     // if (snapshot.docs.isNotEmpty) {
+  //     //   print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}: ${snapshot.docs.map((doc) => doc.id).toList()}");
+  //     //   pendingTaskPages.add(snapshot.docs);
+  //     //   pendingTaskLastDocument = snapshot.docs.last;
+  //     //   print("Updated last document: ${pendingTaskLastDocument!.id}");
+  //     // }
+  //     if (snapshot.docs.isNotEmpty) {
+  //       print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
+  //
+  //       List<QueryDocumentSnapshot> filteredDocs;
+  //
+  //       if (callType == "CALL_BACK") {
+  //         filteredDocs = snapshot.docs.where((doc) {
+  //           final data = doc.data();
+  //           // Case 1: Key is missing
+  //           if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+  //
+  //           // Case 2: Key exists and contains userID
+  //           final ids = data["SPECIFIED_ASSIGNED_ID"];
+  //           return ids is List && ids.contains(userID);
+  //         }).toList();
+  //       } else {
+  //         filteredDocs = snapshot.docs;
+  //       }
+  //
+  //       if (filteredDocs.isNotEmpty) {
+  //         pendingTaskPages.add(filteredDocs);
+  //         pendingTaskLastDocument = snapshot.docs.last; // pagination continues from raw list
+  //         print("Filtered and added ${filteredDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
+  //       } else {
+  //         print("No matching CALL_BACK docs found in fetched batch.");
+  //       }
+  //     }
+  //
+  //     else {
+  //       print("No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching next pending task page: $e");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
+  // Future<void> fetchPhoneOrderActivityAtPage(int pageIndex, String callType) async {
+  //   print("Requested pageIndex: $pageIndex");
+  //   print("Current page count: ${pendingTaskPages.length}");
+  //   final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+  //
+  //   // Validate page index
+  //   if (pageIndex < 0 || pageIndex >= totalPages) {
+  //     print("Invalid page index: $pageIndex, total pages: $totalPages");
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //     throw Exception("Invalid page index: $pageIndex. Total pages: $totalPages");
+  //   }
+  //
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Use cached page if available and not empty
+  //     if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
+  //       print("Using cached page. Setting current index to $pageIndex");
+  //       pendingTaskCurrentPageIndex = pageIndex;
+  //       processFetchedActivities(pendingTaskPages[pageIndex]);
+  //       isLoadingFetchpendingTask = false;
+  //       notifyListeners();
+  //       return;
+  //     } else if (pageIndex < pendingTaskPages.length) {
+  //       // Clear only the requested page if it’s empty or invalid
+  //       print("Clearing invalid or empty page at index $pageIndex");
+  //       pendingTaskPages[pageIndex] = [];
+  //     }
+  //
+  //     // Reset pagination only if fetching from the start
+  //     if (pageIndex == 0) {
+  //       print("Resetting for fetch from start");
+  //       pendingTaskPages.clear();
+  //       pendingTaskLastDocument = null;
+  //     }
+  //
+  //     // Fetch missing pages up to the requested index
+  //     for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
+  //       await fetchNextActivity(callType);
+  //       if (pendingTaskPages.length <= i || pendingTaskPages[i].isEmpty) {
+  //         print("Failed to fetch page $i or page is empty");
+  //         break;
+  //       }
+  //     }
+  //
+  //     // Check if the requested page is available
+  //     if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
+  //       print("After fetching, setting current index to $pageIndex");
+  //       pendingTaskCurrentPageIndex = pageIndex;
+  //       processFetchedActivities(pendingTaskPages[pageIndex]);
+  //     } else {
+  //       print("Page $pageIndex not available or empty. Current page count: ${pendingTaskPages.length}");
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //     }
+  //   } catch (e) {
+  //     print("Error in fetchActivityAtPage: $e");
+  //     pendingTaskList.clear();
+  //     filterpendingTaskList.clear();
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchAllActivitiesLocationShiftedCount() async {
     try {
       final collection = db.collection("CUSTOMER_LOGS");

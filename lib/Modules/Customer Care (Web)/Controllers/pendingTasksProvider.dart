@@ -5880,11 +5880,11 @@ print("serviceRequest_AttendingCount");
     html.Url.revokeObjectUrl(url);
   }
   Future<void> exportPhoneOrderActivitiesToExcel(
-      List<ActivityModel> activityList) async {
+      List<ActivityModel> activityList,String sheetName) async {
 
     final xlsio.Workbook workbook = xlsio.Workbook();
     final xlsio.Worksheet sheet = workbook.worksheets[0];
-    sheet.name = "PHONE ORDER";
+    sheet.name = sheetName;
 
     /// Headers
     final headers = [
@@ -5901,8 +5901,8 @@ print("serviceRequest_AttendingCount");
       'Building Name',
       'Floor Number',
       'Room Number',
-      'Products',
-      'Quantity',
+      // 'Products',
+      // 'Quantity',
       'Payment Type',
       'Urgent Order',
       'Date of Order',
@@ -5940,9 +5940,9 @@ print("serviceRequest_AttendingCount");
         activity.customerBuildingName ?? '-',
         activity.customerFloorNo ?? '-',
         activity.customerRoomNo ?? '-',
-        activity.productModel?.join(', ') ?? '-',
+        // activity.productModel?.join(', ') ?? '-',
         // activity.qua?.toString() ?? '-',
-        '-',
+        // '-',
         activity.paymentType ?? '-',
         activity.urgentOrder ?? '-',
         activity.date ?? '-',
@@ -5974,7 +5974,7 @@ print("serviceRequest_AttendingCount");
 
     final url = web_file.Url.createObjectUrlFromBlob(blob);
     web_file.AnchorElement(href: url)
-      ..setAttribute("download", "Phone_Order_Activities_Report.xlsx")
+      ..setAttribute("download", "${sheetName}_Report.xlsx")
       ..click();
 
     web_file.Url.revokeObjectUrl(url);

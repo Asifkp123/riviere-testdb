@@ -988,6 +988,8 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       print("Downloading...");
+                      provider.selectedCategory == 'Phoneorder'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"PHONE ORDER"):
+                      provider.selectedCategory == 'Location shifted'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"SHIFT LOCATION"):
 
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
