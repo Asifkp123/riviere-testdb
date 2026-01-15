@@ -720,7 +720,10 @@ class CashierHomeScreen extends StatelessWidget {
                             const SizedBox(width: 15,),
                             Consumer<CashierProvider>(
                                 builder: (context58, cashierPro,child){
-                                return Container(
+                                return
+                                  fromWhere!="SALES_EXECUTIVE"?
+
+                                  Container(
                                   height: 45,width: 100,
                                   decoration:  BoxDecoration(
                                       color:cashierPro.isRouteReportSelected?blue8ED0:Colors.white,
@@ -765,7 +768,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                );
+                                ):const SizedBox.shrink();
                               }
                             ),
                             const SizedBox(width: 15,),

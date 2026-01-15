@@ -1180,7 +1180,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         onTap: () async {
                                                           final prefs = await SharedPreferences.getInstance();
                                                           final staffRouteId = prefs.getStringList('routeId');
-                                                          salesmanPro.decrementProduct(context,item,staffRouteId!);
+                                                          await salesmanPro.decrementProduct(context,item,staffRouteId!);
                                                           salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                         },
                                                         child: const CircleAvatar(
@@ -1205,7 +1205,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                             onTap: () async {
                                                               final prefs = await SharedPreferences.getInstance();
                                                               final staffRouteId = prefs.getStringList('routeId');
-                                                              salesmanPro.incrementProduct(context,item,staffRouteId!);
+                                                              await salesmanPro.incrementProduct(context,item,staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                             },
                                                         child: const CircleAvatar(

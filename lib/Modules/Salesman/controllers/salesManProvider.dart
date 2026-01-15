@@ -2078,6 +2078,7 @@ class SalesManProvider extends ChangeNotifier {
   //   salesDetailsGrandTotalSum(customerData);
   // }
   bool isIncrementSaleLoading = false;
+  bool isUpdatingProduct = false;
 
   Future<void> incrementSale(
       int activeDsr,
@@ -4620,6 +4621,12 @@ print("here reached");
   }
 
   Future<void> incrementProduct(BuildContext context, ProductModel item, List<String> stockId) async {
+    // 🔒 Prevent multiple simultaneous calls
+    if (isUpdatingProduct) return;
+    
+    isUpdatingProduct = true;
+    notifyListeners();
+    
     try {
       final availableStock = await getStockCount(stockId[0], item.productId);
       if (item.salesCount < availableStock) {
@@ -4635,10 +4642,20 @@ print("here reached");
       }
     } catch (e) {
       print('Error incrementing product: $e');
+    } finally {
+      // 🔓 Always clear flag
+      isUpdatingProduct = false;
+      notifyListeners();
     }
   }
 
   Future<void> decrementProduct(BuildContext context, ProductModel item, List<String> stockId) async {
+    // 🔒 Prevent multiple simultaneous calls
+    if (isUpdatingProduct) return;
+    
+    isUpdatingProduct = true;
+    notifyListeners();
+    
     try {
       final availableStock = await getStockCount(stockId[0], item.productId);
 
@@ -4678,6 +4695,10 @@ print("here reached");
       notifyListeners();
     } catch (e) {
       print('Error decrementing product: $e');
+    } finally {
+      // 🔓 Always clear flag
+      isUpdatingProduct = false;
+      notifyListeners();
     }
   }
 
