@@ -1383,6 +1383,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     fromDate = null;
     toDate = null;
     selectedWeek = "Select Week";
+    ticketRaised_PendingCount = 0;
+    ticketRaised_ResolvedCount = 0;
     selectedActivityMonth = "Select Month";
     selectedActivityRegionn = null;
     selectedActivityRoutee = null;
