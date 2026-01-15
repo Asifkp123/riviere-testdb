@@ -4892,7 +4892,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Future<void> fetchCustomersByRoute(
-      String routeId, String fromWhere, String regionId) async {
+      String routeId, String fromWhere, String regionId)
+  async {
     customersByPaymentTypeList.clear();
     print("sddddddddddddddddd");
     print(routeId);
@@ -5767,6 +5768,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           "cash": 0.0,
           "card": 0.0,
           "lostPayable": 0.0,
+
           "time": time,
         };
 
