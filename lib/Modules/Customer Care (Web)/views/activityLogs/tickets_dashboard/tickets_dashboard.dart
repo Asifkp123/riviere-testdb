@@ -266,6 +266,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       onTap: () {
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Tickets Raised');
+                        provider. resetActivityFilters();
                         loadCategoryData(provider, 'Tickets Raised');
                         provider.changeThisPageValue('listing');
                       },
@@ -276,6 +277,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Phoneorder',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Phoneorder');
                         loadCategoryData(provider, 'Phoneorder');
@@ -288,6 +291,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Location shifted',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Location shifted');
                         loadCategoryData(provider, 'Location shifted');
@@ -300,6 +305,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'New customers',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('New customers');
                         loadCategoryData(provider, 'New customers');
@@ -312,6 +319,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Other call',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Other call');
                         loadCategoryData(provider, 'Other call');
@@ -324,6 +333,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Customer on vacation',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Customer on vacation');
                         loadCategoryData(provider, 'Customer on vacation');
@@ -336,6 +347,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Existing customer',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Existing customer');
                         loadCategoryData(provider, 'Existing customer');
@@ -876,7 +889,7 @@ class TicketsTopHeader extends StatelessWidget {
                       shape: const CircleBorder(),
                     ),
                      onPressed: () {
-                       carePro.clearActivityController();
+                       carePro.resetActivityFilters();
                        loadCategoryData(carePro, carePro.selectedCategory);
                      },
                     child: Container(
@@ -1674,7 +1687,7 @@ class TicketsDescription extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            status,
+            status=="ON_VACATION"?"Vacation":status,
             style: GoogleFonts.poppins(
               color: textColor,
               fontSize: 12,
