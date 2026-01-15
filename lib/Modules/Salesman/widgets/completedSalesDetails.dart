@@ -42,7 +42,49 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
 
 class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScreen> {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
+  void showCustomLoader(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                ),
+                SizedBox(height: 15),
+                Text(
+                  'Please wait...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    decoration: TextDecoration.none,
+                  ),
 
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void hideCustomLoader(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
   // Helper method to get credit customer status from bill data
   String getCreditCustomerStatus(SalesManProvider salesmanPro, String billId) {
     // Only return bill data after it's loaded (don't use customer data while loading)
@@ -1625,75 +1667,161 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                     ],
                   ),
                   child: ElevatedButton(
-                    onPressed: () async {
-                      salesmanPro.toggleDismiss();
-                      salesmanPro.clearExtraAgreementControllers();
-                      salesmanPro.clearReturnControllers();
-                      salesmanPro.clearLostControllers();
-                      salesmanPro.clearCancelAgreement();
-                      salesmanPro.clearSaleDetailsControllers();
-                      salesmanPro.notifyAgreementPdf(false);
+                    // onPressed: () async {
+                    //   salesmanPro.toggleDismiss();
+                    //   salesmanPro.clearExtraAgreementControllers();
+                    //   salesmanPro.clearReturnControllers();
+                    //   salesmanPro.clearLostControllers();
+                    //   salesmanPro.clearCancelAgreement();
+                    //   salesmanPro.clearSaleDetailsControllers();
+                    //   salesmanPro.notifyAgreementPdf(false);
+                    //
+                    //   var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
+                    //
+                    //   if (fetchedCustomerDetails != null) {
+                    //     final prefs = await SharedPreferences.getInstance();
+                    //     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+                    //
+                    //     final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                    //       staffRouteId.first,
+                    //       fetchedCustomerDetails.customerId,
+                    //     );
+                    //
+                    //     int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                    //     balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+                    //
+                    //
+                    //     final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
+                    //       staffRouteId.first,
+                    //       fetchedCustomerDetails.customerId,
+                    //     );
+                    //
+                    //     int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
+                    //
+                    //
+                    //     balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+                    //
+                    //     final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                    //       dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
+                    //     );
+                    //
+                    //
+                    //     salesExecutivePro.clearQrControllers();
+                    //     salesExecutivePro.checkStockAvailable(staffRouteId.first);
+                    //     salesmanPro.dismissSaleBool();
+                    //     salesmanPro.showOtherProducts(updatedCustomerDetails);
+                    //     salesmanPro.fetchPetBottlesAndTissue();
+                    //     salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
+                    //     salesmanPro.notifySalesShowCount(updatedCustomerDetails);
+                    //     salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
+                    //
+                    //     if (widget.from != 'salesman' && widget.from != 'driver') {
+                    //       callNext(
+                    //         SalesDetailsScreen(
+                    //           customerData: updatedCustomerDetails, // Pass the updated model here
+                    //           addedByPhone: widget.addedByPhone,
+                    //           addedById: widget.addedById,
+                    //           addedByName: widget.addedByName,
+                    //           fromWhere: 'SALES',
+                    //           phoneOrderId: '',
+                    //           userDesignation: '',
+                    //           fromShiftLocation: 'No',
+                    //         ),
+                    //         context,
+                    //       );
+                    //     }
+                    //   } else {
+                    //     ScaffoldMessenger.of(context).showSnackBar(
+                    //       const SnackBar(content: Text('Customer details not found')),
+                    //     );
+                    //   }
+                    // },
+                    onPressed: () => runOnce(() async {
+                      if (salesmanPro.customerDetailsLoading) {
+                        showCustomLoader(context);
+                        return;
+                      }
 
-                      var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
+                      final BuildContext savedContext = context;
 
-                      if (fetchedCustomerDetails != null) {
-                        final prefs = await SharedPreferences.getInstance();
-                        List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+                      salesmanPro.customerDetailsLoader(true);
+                      showCustomLoader(context);
 
-                        final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                          staffRouteId.first,
-                          fetchedCustomerDetails.customerId,
-                        );
+                      try {
+                        salesmanPro.toggleDismiss();
+                        salesmanPro.clearExtraAgreementControllers();
+                        salesmanPro.clearReturnControllers();
+                        salesmanPro.clearLostControllers();
+                        salesmanPro.clearCancelAgreement();
+                        salesmanPro.clearSaleDetailsControllers();
+                        salesmanPro.notifyAgreementPdf(false);
 
-                        int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
-                        balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+                        var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
 
+                        if (fetchedCustomerDetails != null) {
+                          final prefs = await SharedPreferences.getInstance();
+                          List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
 
-                        final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
-                          staffRouteId.first,
-                          fetchedCustomerDetails.customerId,
-                        );
+                          final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                            staffRouteId.first,
+                            fetchedCustomerDetails.customerId,
+                          );
 
-                        int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
+                          int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                          balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
 
+                          final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
+                            staffRouteId.first,
+                            fetchedCustomerDetails.customerId,
+                          );
 
-                        balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+                          int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
+                          balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
 
-                        final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
-                          dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
-                        );
+                          final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                            dsrBottles: balanceDsr,
+                            approvedFocBottles: balanceFoc,
+                          );
 
+                          salesExecutivePro.clearQrControllers();
+                          salesExecutivePro.checkStockAvailable(staffRouteId.first);
+                          salesmanPro.dismissSaleBool();
+                          salesmanPro.showOtherProducts(updatedCustomerDetails);
+                          salesmanPro.fetchPetBottlesAndTissue();
+                          salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
+                          salesmanPro.notifySalesShowCount(updatedCustomerDetails);
+                          salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
+                          await salesmanPro.getFiveGallonProductId();
+                          hideCustomLoader(context);
+                          await Future.delayed(Duration(milliseconds: 200));
 
-                        salesExecutivePro.clearQrControllers();
-                        salesExecutivePro.checkStockAvailable(staffRouteId.first);
-                        salesmanPro.dismissSaleBool();
-                        salesmanPro.showOtherProducts(updatedCustomerDetails);
-                        salesmanPro.fetchPetBottlesAndTissue();
-                        salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
-                        salesmanPro.notifySalesShowCount(updatedCustomerDetails);
-                        salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
+                          if (widget.from != 'salesman' && widget.from != 'driver') {
+                            callNext(
+                              SalesDetailsScreen(
+                                customerData: updatedCustomerDetails,
+                                addedByPhone: widget.addedByPhone,
+                                addedById: widget.addedById,
+                                addedByName: widget.addedByName,
+                                fromWhere: 'SALES',
+                                phoneOrderId: '',
+                                userDesignation: '',
+                                fromShiftLocation: 'No',
+                              ),
+                              savedContext,
+                            );
+                          }
+                        } else {
+                          hideCustomLoader(context);
+                          await Future.delayed(Duration(milliseconds: 200));
 
-                        if (widget.from != 'salesman' && widget.from != 'driver') {
-                          callNext(
-                            SalesDetailsScreen(
-                              customerData: updatedCustomerDetails, // Pass the updated model here
-                              addedByPhone: widget.addedByPhone,
-                              addedById: widget.addedById,
-                              addedByName: widget.addedByName,
-                              fromWhere: 'SALES',
-                              phoneOrderId: '',
-                              userDesignation: '',
-                              fromShiftLocation: 'No',
-                            ),
-                            context,
+                          ScaffoldMessenger.of(savedContext).showSnackBar(
+                            const SnackBar(content: Text('Customer details not found')),
                           );
                         }
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Customer details not found')),
-                        );
+                      } finally {
+                        salesmanPro.customerDetailsLoader(false);
                       }
-                    },
+                    }),
                     style: ElevatedButton.styleFrom(
                       side: const BorderSide(color: violet3F9D),
                       backgroundColor: Colors.white,
