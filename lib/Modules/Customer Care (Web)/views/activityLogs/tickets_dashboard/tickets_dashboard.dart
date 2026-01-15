@@ -991,6 +991,7 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                       print("Downloading...");
                       provider.selectedCategory == 'Phoneorder'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"PHONE ORDER"):
                       provider.selectedCategory == 'Location shifted'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"SHIFT LOCATION"):
+                      provider.selectedCategory == 'Customer on vacation'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"MARK VACATION"):
 
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
@@ -1140,6 +1141,8 @@ String getCallTypeFromCategory(String category) {
 
     case 'Location shifted':
       return 'SHIFT_LOCATION';
+      case 'Customer on vacation':
+      return "MARK VACATION";
 
 
 
