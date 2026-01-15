@@ -1156,6 +1156,8 @@ String getCallTypeFromCategory(String category) {
       return 'SHIFT_LOCATION';
       case 'Customer on vacation':
       return "MARK VACATION";
+      case 'Other call':
+      return "OTHERCALL";
 
 
 
@@ -1633,7 +1635,8 @@ class TicketsDescription extends StatelessWidget {
     IconData? icon;
     Image? image;
     String status = task.customerStatus;
-
+print(status);
+print("statusasweeeeeee");
     switch (status.toUpperCase()) {
       case 'PENDING':
         backgroundColor = const Color(0xffFFF5CC);
@@ -1687,7 +1690,7 @@ class TicketsDescription extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            status=="ON_VACATION"?"Vacation":status,
+           status,
             style: GoogleFonts.poppins(
               color: textColor,
               fontSize: 12,
