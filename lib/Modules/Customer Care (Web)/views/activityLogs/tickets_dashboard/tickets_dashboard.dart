@@ -25,6 +25,7 @@ import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
 import '../../HomeScreen_CustomerCare.dart';
+import '../../PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
 import '../shared_widgets/activity_shared_widgets.dart' show ActivityTaskListItem;
 
 // Main Tickets Dashboard
@@ -988,6 +989,10 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       print("Downloading...");
+                      provider.selectedCategory == 'Phoneorder'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"PHONE ORDER"):
+                      provider.selectedCategory == 'Location shifted'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"SHIFT LOCATION"):
+                      provider.selectedCategory == 'Customer on vacation'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"MARK VACATION"):
+
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
                     child: Container(
@@ -1121,12 +1126,28 @@ class TicketsListPanel extends StatelessWidget {
             // Pagination
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: PaginationWidget(callType: provider.selectedCategory),
+              child: PaginationForPhoneOrderActivityWidget(callType: getCallTypeFromCategory(provider.selectedCategory)),
             ),
           ],
         );
       },
     );
+  }
+}
+String getCallTypeFromCategory(String category) {
+  switch (category) {
+    case 'Phoneorder':
+      return 'PHONEORDER';
+
+    case 'Location shifted':
+      return 'SHIFT_LOCATION';
+      case 'Customer on vacation':
+      return "MARK VACATION";
+
+
+
+    default:
+      return '';
   }
 }
 
