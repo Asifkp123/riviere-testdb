@@ -390,9 +390,9 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
-            // home:SplashScreenForFinanceManager(),
+            home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
@@ -416,7 +416,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
-            home:SplashScreenForCustomerCareManager(),
+            // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
 
           );
