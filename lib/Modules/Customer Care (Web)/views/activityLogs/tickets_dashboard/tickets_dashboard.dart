@@ -988,6 +988,7 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       print("Downloading...");
+
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
                     child: Container(
