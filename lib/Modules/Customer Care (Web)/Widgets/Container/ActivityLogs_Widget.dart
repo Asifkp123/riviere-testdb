@@ -441,8 +441,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                           : SizedBox(),
                       sizedBoxHT15,
                       log.phoneOrderDeliveryStatus != "COMPLETED"
-                          ? log.addedAdminType != "Customer Care"
-                              ? Padding(
+                          ?
+                      // log.addedAdminType != "Customer Care" ?
+                      Padding(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 10),
                                   child: Row(
@@ -537,7 +538,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                     ],
                                   ),
                                 )
-                              : const SizedBox()
+                              // : const SizedBox()
                           : const SizedBox(),
                     ],
                   )
