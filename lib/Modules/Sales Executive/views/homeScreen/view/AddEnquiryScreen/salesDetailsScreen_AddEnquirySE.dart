@@ -133,7 +133,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                     onTap: () async {
                                       final prefs = await SharedPreferences.getInstance();
                                       final staffRouteId = prefs.getStringList('routeId');
-                                      provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                      await   provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -189,7 +189,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                       final selectedId = await PrefsHelper.getSelectedId();
 
                                       // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
-                                      provider.increaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                      await   provider.increaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
 
                                       provider.calculateOrderTotal(context);
                                     },
@@ -241,7 +241,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         // final staffRouteId = prefs.getStringList('routeId');
                                         final selectedId = await PrefsHelper.getSelectedId();
 
-                                        provider.decreaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                        await    provider.decreaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -295,7 +295,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         // final staffRouteId = prefs.getStringList('routeId');
                                         final selectedId = await PrefsHelper.getSelectedId();
 
-                                        provider.increaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                        await           provider.increaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
                                         // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -659,8 +659,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                     Consumer<SalesExecutiveProvider>(
                                                         builder: (context56, value, child) {
                                                           return InkWell(
-                                                            onTap: (){
-                                                              value.decrementPetBottleSale(context,item.productName,item.productId);
+                                                            onTap: () async {
+                                                              await  value.decrementPetBottleSale(context,item.productName,item.productId);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
@@ -682,8 +682,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                     Consumer<SalesExecutiveProvider>(
                                                         builder: (context12, value, child) {
                                                           return InkWell(
-                                                            onTap: (){
-                                                              value.incrementPetBottleSale(context,item.productName,item.productId);
+                                                            onTap: () async{
+                                                           await   value.incrementPetBottleSale(context,item.productName,item.productId);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
@@ -870,8 +870,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                     Consumer<SalesExecutiveProvider>(
                                                         builder: (context56, value, child) {
                                                           return InkWell(
-                                                            onTap: (){
-                                                              value.decrementAccessoriesSale(context,item.productName);
+                                                            onTap: () async{
+                                                       await       value.decrementAccessoriesSale(context,item.productName);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
@@ -896,7 +896,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                           return InkWell(
                                                             onTap: () async {
                                                               print("yasar naseeee ");
-                                                              value.incrementAccessoriesSale(context,item.productName);
+                                                              await   value.incrementAccessoriesSale(context,item.productName);
                                                               await Future.delayed(const Duration(milliseconds: 80));
                                                               if (value.isShowingQRDialog && context.mounted) {
                                                                 // Show QR dialog immediately after increment

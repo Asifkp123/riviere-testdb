@@ -157,8 +157,8 @@ class _CustomerSalesDetailsScreenState
                                       // final staffRouteId = prefs.getStringList('routeId');
                                       final selectedId =
                                           await PrefsHelper.getSelectedId();
-        
-                                      provider.decreaseDepositQuantity(
+
+                                      await     provider.decreaseDepositQuantity(
                                           context,
                                           selectedId,
                                           provider
@@ -228,7 +228,7 @@ class _CustomerSalesDetailsScreenState
                                           await PrefsHelper.getSelectedId();
         
                                       print("useerid" + widget.userId);
-                                      provider.increaseDepositQuantity(
+                                      await       provider.increaseDepositQuantity(
                                           context,
                                           selectedId,
                                           provider
@@ -284,8 +284,8 @@ class _CustomerSalesDetailsScreenState
                                     // final staffRouteId = prefs.getStringList('routeId');
                                     final selectedId =
                                         await PrefsHelper.getSelectedId();
-        
-                                    provider.decreaseFacilityQuantity(
+
+                                    await provider.decreaseFacilityQuantity(
                                         context,
                                         selectedId,
                                         provider.fiveGallonList.first.productId);
@@ -346,8 +346,8 @@ class _CustomerSalesDetailsScreenState
                                     // final staffRouteId = prefs.getStringList('routeId');
                                     final selectedId =
                                         await PrefsHelper.getSelectedId();
-        
-                                    provider.increaseFacilityQuantity(
+
+                                    await     provider.increaseFacilityQuantity(
                                         context,
                                         selectedId,
                                         provider.fiveGallonList.first.productId);
@@ -729,12 +729,8 @@ class _CustomerSalesDetailsScreenState
                                                     builder: (context56, value,
                                                         child) {
                                                   return InkWell(
-                                                    onTap: () {
-                                                      value
-                                                          .decrementPetBottleSale(
-                                                              context,
-                                                              item.productName,
-                                                              item.productId);
+                                                    onTap: () async {
+                                                  await    value.decrementPetBottleSale(context, item.productName, item.productId);
                                                       value.calculateOrderTotal(
                                                           context);
                                                     },
@@ -759,14 +755,9 @@ class _CustomerSalesDetailsScreenState
                                                     builder: (context12, value,
                                                         child) {
                                                   return InkWell(
-                                                    onTap: () {
-                                                      value
-                                                          .incrementPetBottleSale(
-                                                              context,
-                                                              item.productName,
-                                                              item.productId);
-                                                      value.calculateOrderTotal(
-                                                          context);
+                                                    onTap: () async {
+                                                   await   value.incrementPetBottleSale(context, item.productName, item.productId);
+                                                      value.calculateOrderTotal(context);
                                                     },
                                                     child: const CircleAvatar(
                                                       radius: 15,
@@ -981,8 +972,8 @@ class _CustomerSalesDetailsScreenState
                                                     builder: (context56, value,
                                                         child) {
                                                   return InkWell(
-                                                    onTap: () {
-                                                      value
+                                                    onTap: () async{
+                                                      await    value
                                                           .decrementAccessoriesSale(
                                                               context,
                                                               item.productName);
@@ -1010,8 +1001,8 @@ class _CustomerSalesDetailsScreenState
                                                     builder:
                                                         (context5, value, child) {
                                                   return InkWell(
-                                                    onTap: () {
-                                                      value
+                                                    onTap: () async{
+                                                      await   value
                                                           .incrementAccessoriesSale(
                                                               context,
                                                               item.productName);
@@ -1051,8 +1042,8 @@ class _CustomerSalesDetailsScreenState
                                                 value: 'Sale',
                                                 activeColor: blue3F9D,
                                                 groupValue: item.plans,
-                                                onChanged: (String? value) {
-                                                  value1
+                                                onChanged: (String? value) async{
+                                                  await value1
                                                       .setAccessoriesPaymentPlans(
                                                           item.productName,
                                                           value!);
@@ -1072,8 +1063,8 @@ class _CustomerSalesDetailsScreenState
                                                 value: 'Facility',
                                                 activeColor: blue3F9D,
                                                 groupValue: item.plans,
-                                                onChanged: (String? value) {
-                                                  value1
+                                                onChanged: (String? value) async{
+                                                  await      value1
                                                       .setAccessoriesPaymentPlans(
                                                           item.productName,
                                                           value!);
