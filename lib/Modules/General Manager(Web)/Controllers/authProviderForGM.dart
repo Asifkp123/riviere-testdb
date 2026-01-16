@@ -9,11 +9,13 @@ import 'package:riviere/Constants/my_functions.dart';
 
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/LoginScreen/loginScreenForGM.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Providers/MainProvider.dart';
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 
@@ -330,6 +332,7 @@ class AuthProviderForGM with ChangeNotifier {
 
     return true;
   }
+  BranchManagerDetails? gmDetails;
   Future<void> userAuthorizedForGM(String? phoneNumber, BuildContext context) async {
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -356,6 +359,7 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      gmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
@@ -381,6 +385,72 @@ class AuthProviderForGM with ChangeNotifier {
       );
     }
 
+  }
+  logOutAlert(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () async{
+                      Navigator.pop(context);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.clear();
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.deepPurple),
+                  color: Colors.deepPurple,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      mobileController.clear();
+                      otpController.clear();
+                      pushAndRemoveUntil(LoginScreenForGM(), context);
+                      prefs.clear();
+
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
   }
   bool isOtpSentGM=false;
 
