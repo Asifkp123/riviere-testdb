@@ -95,9 +95,71 @@ class DashboardScreen_GM extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                ///filter button
-                                _buildRegionFilterButtons(
-                                    constraints, generalValue),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Consumer2<BranchManagerProvider,MainProvider>(
+                                    builder: (context, bmSalesProvider, mainpro,child) {
+                                      return Container(
+                                        height: 50,
+                                        margin: EdgeInsets.only(bottom: 15),
+                                        width: double.infinity,
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          physics: const AlwaysScrollableScrollPhysics(),
+                                          child: Wrap(
+                                            spacing: 10.0,
+                                            runSpacing: 8.0,
+                                            alignment: WrapAlignment.start,
+                                            children: mainpro.regions.map((region) {
+                                              final isSelected = bmSalesProvider.selectedRegionNameForSalesAndStock == region["name"];
+
+                                              return InkWell(
+                                                onTap: () {
+                                                  bmSalesProvider.selectRegionForSalesAndStock(
+                                                    region["name"]!,
+                                                    region["id"]!,
+                                                  );
+                                                },
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected ? blue3F9D : whiteFFFF,
+                                                        borderRadius: BorderRadius.circular(14),
+                                                        border: Border.all(
+                                                          color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                                          width: 1.5,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        region["name"]!,
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 14,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: isSelected ? whiteFFFF : grey5454,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Padding(
+                                                      padding: const EdgeInsets.only(left: 8),
+                                                      child: Image.asset(
+                                                        "assets/images/location.png",
+                                                        color: isSelected ? blue3F9D : black1111,
+                                                        height: 14,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                                 sizedBoxHT20,
 
                               Padding(

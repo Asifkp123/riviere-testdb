@@ -2504,7 +2504,8 @@ class SalesManProvider extends ChangeNotifier {
       String routeID,
       String productID,CustomerDetailsModel customerData,
       BuildContext context,
-      ) async {
+      )
+  async {
     numberOfCoupons = 0;
 
     final List<AgreementType> agreements = agreementInput is AgreementType
@@ -2578,36 +2579,36 @@ class SalesManProvider extends ChangeNotifier {
     }
     salesDetailsGrandTotalSum(customerData);
     // 🔹 Firestore stock adjustment logic
-    try {
-      if (dsrSaleCount > prevSaleCount) {
-        // Increased sale count → reduce Firestore stock
-        int diff = dsrSaleCount - prevSaleCount;
-        if (stockCount >= diff) {
-          await FirebaseFirestore.instance
-              .collection('STOCKS')
-              .doc(routeID)
-              .collection('PRODUCTS')
-              .doc(productID)
-              .update({'STOCK': FieldValue.increment(-diff)});
-          print('🟠 Reduced stock by $diff (sale increment)');
-        } else {
-          showWarningSnackBar(context, '⚠️ Only $stockCount in stock');
-        }
-      } else if (dsrSaleCount < prevSaleCount) {
-        // Decreased sale count → add back to Firestore stock
-        int diff = prevSaleCount - dsrSaleCount;
-        await FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(routeID)
-            .collection('PRODUCTS')
-            .doc(productID)
-            .update({'STOCK': FieldValue.increment(diff)});
-        print('🟢 Increased stock by $diff (sale reduced)');
-      }
-    } catch (e) {
-      print('⚠️ Stock update failed: $e');
-      showWarningSnackBar(context, '⚠️ Stock update failed');
-    }
+    // try {
+    //   if (dsrSaleCount > prevSaleCount) {
+    //     // Increased sale count → reduce Firestore stock
+    //     int diff = dsrSaleCount - prevSaleCount;
+    //     if (stockCount >= diff) {
+    //       await FirebaseFirestore.instance
+    //           .collection('STOCKS')
+    //           .doc(routeID)
+    //           .collection('PRODUCTS')
+    //           .doc(productID)
+    //           .update({'STOCK': FieldValue.increment(-diff)});
+    //       print('🟠 Reduced stock by $diff (sale increment)');
+    //     } else {
+    //       showWarningSnackBar(context, '⚠️ Only $stockCount in stock');
+    //     }
+    //   } else if (dsrSaleCount < prevSaleCount) {
+    //     // Decreased sale count → add back to Firestore stock
+    //     int diff = prevSaleCount - dsrSaleCount;
+    //     await FirebaseFirestore.instance
+    //         .collection('STOCKS')
+    //         .doc(routeID)
+    //         .collection('PRODUCTS')
+    //         .doc(productID)
+    //         .update({'STOCK': FieldValue.increment(diff)});
+    //     print('🟢 Increased stock by $diff (sale reduced)');
+    //   }
+    // } catch (e) {
+    //   print('⚠️ Stock update failed: $e');
+    //   showWarningSnackBar(context, '⚠️ Stock update failed');
+    // }
 
     // 🔹 Update UI and notify listeners
     returnDsrCt.text = dsrReturnCount.toString();
