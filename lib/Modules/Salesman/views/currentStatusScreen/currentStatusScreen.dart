@@ -347,10 +347,10 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child:Image.network(petBottle.productImage)
-                                      // Image.asset('assets/petBottles/petBottle.png',scale: 3,
-                                      //   // scale: scales[index]
-                                      // ),
+                                      // child:Image.network(petBottle.productImage)
+                                      child:Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                        // scale: scales[index]
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
