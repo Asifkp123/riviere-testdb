@@ -332,7 +332,6 @@ class SalesManProvider extends ChangeNotifier {
 
   /// Fetch Five Gallon Product ID...........
   Future<String?> getFiveGallonProductId() async {
-    // Check if already fetched
     if (fiveGallonProductId != null && fiveGallonProductId!.isNotEmpty) {
       print('Using existing Product ID: $fiveGallonProductId');
       return fiveGallonProductId;
