@@ -99,6 +99,7 @@ import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Branch Manager (web)/Branch Controller/branchProvider.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
+import '../../../Branch Manager (web)/views/Store/Store Operators/Store Operators.dart';
 import '../../../Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
@@ -336,6 +337,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 27:
+          branchProvider.fetchStoreOperatorsGM();
           print("➡ Store Operator Screen");
           break;
 
@@ -392,7 +394,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     CurrentStatusScreenGM(),
     BranchRouteScreenGM(),
     InventoryReportTabGen(),
-    StoreOperatorScreenGM(),
+    StoreOperatorsScreenBranch(),
     AddBuildingScreen(),
     AddRoutesScreen(),
     AddRegionScreen(addedBy: ''),
