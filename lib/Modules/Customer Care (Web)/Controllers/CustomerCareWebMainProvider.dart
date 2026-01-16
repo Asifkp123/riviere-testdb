@@ -3609,6 +3609,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
       map["ROUTE_NUMBER"] = _selectedRoutes ?? "";
+      map["ROUTE"] = _selectedRoutes ?? "";
       map["LOCATION"] = _selectedLocations ?? "";
       map["LOCATION_LOWERCASE"] = _selectedLocations?.toLowerCase() ?? "";
       map["STREET_NAME"] = streetNameController.text.trim();

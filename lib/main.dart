@@ -388,7 +388,7 @@ class MyApp extends StatelessWidget {
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
-            home:SplashScreenForSalesMan(),
+            // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
@@ -415,8 +415,8 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
-            // home:SplashScreenForCustomerCareManager(),
-            // home:SplashScreenForServi ceTechnician(),
+            home:SplashScreenForCustomerCareManager(),
+            // home:SplashScreenForServiceTechnician(),
 
           );
         });
