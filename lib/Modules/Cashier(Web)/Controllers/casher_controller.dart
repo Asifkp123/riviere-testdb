@@ -5730,7 +5730,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeId)
-            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+            .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN','DRIVER'])
 
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5741,7 +5741,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
         .where("ROUTE_NUMBER", isEqualTo: routeId)
-        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+        .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN','DRIVER'])
 
         .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
