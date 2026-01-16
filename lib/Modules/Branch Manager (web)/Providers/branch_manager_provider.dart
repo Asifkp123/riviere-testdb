@@ -3241,48 +3241,49 @@ selectedRouteForVacationCustomer(String route){
     try {
       isLoadingCurrent = true;
       notifyListeners();
+
       QuerySnapshot warehouseSnapshot = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
-          // .where("REGION_ID", isEqualTo: regionID)
           .get();
 
       if (warehouseSnapshot.docs.isEmpty) {
-        errorMessage = "Warehouse not found for your region";
+        errorMessage = "Warehouse not found";
         isLoadingCurrent = false;
         notifyListeners();
         return;
       }
 
-      try {
-        Map<String, dynamic> warehouseData =
-        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+      int totalFilledFiveGallon = 0;
+      int totalEmptyFiveGallon = 0;
 
-        fiveGallonData['filled'] =
-            warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-        fiveGallonData['empty'] =
-            warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+      for (var doc in warehouseSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
 
-        await fetchDamageStockGM();
-        notifyListeners();
-        await _setupProductsSubscriptionGM();
-      } catch (e) {
-        print("Error processing warehouse stock data: $e");
-        errorMessage = "Error processing warehouse stock data: $e";
-        isLoadingCurrent = false;
-        notifyListeners();
+        totalFilledFiveGallon +=
+        (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+
+        totalEmptyFiveGallon +=
+        (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
       }
+
+      fiveGallonData['filled'] = totalFilledFiveGallon;
+      fiveGallonData['empty'] = totalEmptyFiveGallon;
+
+      await fetchDamageStockGM();
+      await _setupProductsSubscriptionGM();
 
       errorMessage = "";
       isLoadingCurrent = false;
       notifyListeners();
     } catch (e) {
-      print("Error setting up real-time stock listener: $e");
+      print("Error setting up stock monitoring: $e");
       errorMessage = "Error setting up stock monitoring: $e";
       isLoadingCurrent = false;
       notifyListeners();
     }
   }
+
   Future<void> _setupProductsSubscription(String warehouseId) async {
     QuerySnapshot productsSnapshot = await db
         .collection("STOCKS")
@@ -3325,7 +3326,7 @@ selectedRouteForVacationCustomer(String route){
         "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
     notifyListeners();
   }
-  Future _setupProductsSubscriptionGM() async {
+  Future<void> _setupProductsSubscriptionGM() async {
     petBottlesData.clear();
     accessoriesData.clear();
     othersData.clear();
@@ -3334,55 +3335,76 @@ selectedRouteForVacationCustomer(String route){
         .collection("STOCKS")
         .where("TYPE", isEqualTo: "WAREHOUSE")
         .get();
+
+    if (warehousesSnapshot.docs.isEmpty) {
+      notifyListeners();
+      return;
+    }
+
     List<Future<QuerySnapshot>> productQueries = [];
 
     for (var warehouseDoc in warehousesSnapshot.docs) {
-      String warehouseId = warehouseDoc.id;
-
       productQueries.add(
-          db.collection("STOCKS")
-              .doc(warehouseId)
-              .collection("PRODUCTS")
-              .get()
+        db
+            .collection("STOCKS")
+            .doc(warehouseDoc.id)
+            .collection("PRODUCTS")
+            .get(),
       );
     }
 
+    List<QuerySnapshot> allProductsSnapshots =
+    await Future.wait(productQueries);
 
-    List<QuerySnapshot> allProductsSnapshots = await Future.wait(productQueries);
     for (int i = 0; i < allProductsSnapshots.length; i++) {
       String warehouseId = warehousesSnapshot.docs[i].id;
 
       for (var productDoc in allProductsSnapshots[i].docs) {
-        Map productData = productDoc.data() as Map;
+        final productData = productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
         String productName = productData['NAME'] ?? '';
-        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productCategory =
+            productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
-        int stock = productData['STOCK'] ?? 0;
+        int stock = (productData['STOCK'] ?? 0) as int;
 
-        Map<String, dynamic> productInfo = {
-          'productId': productId,
-          'productName': productName,
-          'quantity': stock,
-          'category': productCategory,
-          'imageUrl': productImage,
-          'warehouseId': warehouseId,
-        };
+        if (productId.isEmpty) continue;
+
+        Map<String, dynamic> targetMap;
 
         if (productCategory == "Pet Bottles") {
-          petBottlesData[productId] = productInfo;
+          targetMap = petBottlesData;
         } else if (productCategory == "Accessories") {
-          accessoriesData[productId] = productInfo;
+          targetMap = accessoriesData;
         } else if (productCategory == "Others") {
-          othersData[productId] = productInfo;
+          targetMap = othersData;
+        } else {
+          continue;
+        }
+
+        if (targetMap.containsKey(productId)) {
+          // 🔥 ADD stock from another warehouse
+          targetMap[productId]['quantity'] += stock;
+        } else {
+          targetMap[productId] = {
+            'productId': productId,
+            'productName': productName,
+            'quantity': stock,
+            'category': productCategory,
+            'imageUrl': productImage,
+            'warehouseId': warehouseId,
+          };
         }
       }
     }
 
-    print("Products Data Updated (GM): Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+    print(
+        "GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
+
     notifyListeners();
   }
+
   Future<void> fetchDamageStock() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -7573,6 +7595,110 @@ selectedRouteForVacationCustomer(String route){
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
+  Future<void> fetchMissingProductsGmHome(DateTime? startDate, DateTime? endDate, String selectedRoute, String status) async {
+    // print("routeId.........."+routeId);
+    isLoadingMissing = true;
+    notifyListeners();
+    totalMissingRequestsCount = 0;
+    totalCompanyAdjustedCount = 0;
+    try {
+      missingProductsList.clear();
+      var querySnapshot;
+
+      if (startDate != null && endDate != null) {
+        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
+            .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+            .where("TYPE", isEqualTo: "Shortage");
+
+        countQuery = countQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        final results = await Future.wait([
+          countQuery.count().get(),
+          db.collection('SHORTAGE_OR_EXCESS')
+              .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+              .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
+              .count().get(),
+        ]);
+        totalMissingRequestsCount = results[0].count ?? 0;
+        totalCompanyAdjustedCount = results[1].count ?? 0;
+      }
+      notifyListeners();
+
+      Query query = db.collection('SHORTAGE_OR_EXCESS')
+          .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (startDate != null && endDate != null) {
+        query = query
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      querySnapshot = await query.get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
+
+        if (selectedRoute != "All" && selectedRoute.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(selectedRoute)) {
+            continue;
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["PRICE"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        var model = MissingAndExcessModel(
+          doc.id,
+          routeNumber,
+          data["ORDER_STATUS"] ?? "",
+          data["TYPE"] ?? "",
+          data["APPROVAL_STATUS"] ?? "",
+          productList,
+          addedDate,
+        );
+        missingProductsList.add(model);
+        setInitialQuantities(model);
+      }
+      isLoadingMissing = false;
+      notifyListeners();
+    } catch (e, stacktrace) {
+      isLoadingMissing = false;
+      notifyListeners();
+      debugPrint('Error in fetchMissingAndExcess: $e');
+    }
+  }
   Future<void> fetchMissingProductsRegion(DateTime? startDate, DateTime? endDate, String regionId, String selectedRoute, String status) async {
     print("regionId.........."+regionId);
     isLoadingMissing = true;
@@ -7759,6 +7885,85 @@ selectedRouteForVacationCustomer(String route){
       print("Error fetching excess products: $e");
     }
   }
+  Future<void> fetchExcessProductsGmHome(DateTime startDate, DateTime endDate,String routeNumber) async {
+    try {
+      // print('Fetching excess counts for Route ID: $routeId');
+      isLoadingExcess = true;
+      notifyListeners();
+      excessProductsList.clear();
+
+      var querySnapshot;
+
+      querySnapshot = await db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String docRouteNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            docRouteNumber = routeList.first.toString();
+          }
+        }
+
+        if (routeNumber != "All" && routeNumber.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(routeNumber)) {
+            continue;
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        excessProductsList.add(
+          MissingAndExcessModel(
+            doc.id,
+            docRouteNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            data["APPROVAL_STATUS"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+
+      isLoadingExcess = false;
+      notifyListeners();
+
+    } catch (e) {
+      isLoadingExcess = false;
+      notifyListeners();
+      print("Error fetching excess products: $e");
+    }
+  }
+
   Future<void> fetchExcessProductsRegion(DateTime startDate, DateTime endDate, String regionId, String routeNumber) async {
     try {
       print('Fetching excess counts for Route ID: $regionId');
@@ -7886,6 +8091,54 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
+  Future<void> fetchMissingCountsGM(DateTime? startDate, DateTime? endDate,String routeNumber) async {
+
+    try {
+      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+
+          .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+
+          .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+
+          .where("APPROVAL_STATUS", isEqualTo: "REJECT")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (routeNumber != "All" && routeNumber.isNotEmpty) {
+        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      if (startDate != null && endDate != null) {
+        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final results = await Future.wait([
+        pendingQuery.count().get(),
+        approvedQuery.count().get(),
+        rejectQuery.count().get()
+      ]);
+
+      totalPendingCount = results[0].count ?? 0;
+      totalApprovedCount = results[1].count ?? 0;
+      totalRejectCount = results[2].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching counts: $e");
+    }
+  }
   Future<void> fetchMissingCountsRegion(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
 
     try {
@@ -7901,6 +8154,51 @@ selectedRouteForVacationCustomer(String route){
 
       var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "REJECT")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (routeNumber != "All" && routeNumber.isNotEmpty) {
+        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      if (startDate != null && endDate != null) {
+        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final results = await Future.wait([
+        pendingQuery.count().get(),
+        approvedQuery.count().get(),
+        rejectQuery.count().get()
+      ]);
+
+      totalPendingCount = results[0].count ?? 0;
+      totalApprovedCount = results[1].count ?? 0;
+      totalRejectCount = results[2].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching counts: $e");
+    }
+  }
+  Future<void> fetchMissingCountsRegionGmHome(DateTime? startDate, DateTime? endDate, String routeNumber) async {
+
+    try {
+      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 
@@ -7957,6 +8255,35 @@ selectedRouteForVacationCustomer(String route){
           // Add the route to the list
           salesManagerRoutes.add(RoutesForSalesManagerModel(
             routeId, routeName, regionName, regionId,
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      notifyListeners();
+    }
+  }
+  Future<void> fetchRoutesForMissingGmHome() async {
+    salesManagerRoutes.clear();
+    try {
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          // .where('REGION_ID', isEqualTo: regionId)
+          .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
+
+
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, "regionId",
           ));
         }
         notifyListeners();
@@ -8132,6 +8459,66 @@ selectedRouteForVacationCustomer(String route){
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+      ]);
+
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+      totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
+      totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
+      depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
+
+      double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+       finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint(" Error in fetchManagerSalesReport: $e");
+    }
+  }
+  Future<void> fetchManagerSalesReportGM(DateTime startDate, DateTime endDate) async {
+    try {
+
+       totalSalesAmount = 0;
+       totalSalesByCashAmount = 0;
+       totalSalesByCardAmount = 0;
+       depositReturnedAmount = 0;
+       finalReceivedAmount = 0;
+
+      final results = await Future.wait([
+
+        db
+            .collection("BILLS")
+            // .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            // .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
+
+
+        db
+            .collection("BILLS")
+            // .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CARD'))
+            .get(),
+
+        db
+            .collection("SERVICE_AGREEMENTS")
+            // .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)

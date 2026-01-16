@@ -1592,7 +1592,8 @@ class NewCustomerScreenGM extends StatelessWidget {
 }
 class NewCustomerScreenGMHome extends StatelessWidget {
   String from;
-  NewCustomerScreenGMHome({super.key,required this.from});
+  String? fromBack;
+  NewCustomerScreenGMHome({super.key,required this.from,this.fromBack});
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -1829,6 +1830,43 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      fromBack=='gm'?
+                      Container(
+                        width: double.infinity,
+                        height: 55,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                Navigator.pop(context); // just back
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 20,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              "New Customer",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ): SizedBox(),
+
                       sizedBoxHT10,
                       Consumer<MainProvider>(
                         builder: (context, regionProvider, child) {
