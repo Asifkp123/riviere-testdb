@@ -415,7 +415,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
-            home:SplashScreenForCustomerCareManager(),
+            // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServi ceTechnician(),
 
           );
