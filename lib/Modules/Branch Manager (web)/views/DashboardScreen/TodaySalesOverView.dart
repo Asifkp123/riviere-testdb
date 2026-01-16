@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/controllers/Route_Controllers.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -19,6 +20,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../SalesManager/views/homeScreen.dart/home_screen.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
+import '../../Providers/branch_manager_provider.dart';
 
 
 
@@ -776,6 +778,72 @@ class SalesOverviewGM extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            sizedBoxHT10,
+            Consumer2<SalesManagerHomeScreenProvider,MainProvider>(
+              builder: (context, bmSalesProvider, mainpro,child) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Container(
+                    height: 50,
+                    margin: EdgeInsets.only(bottom: 15),
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Wrap(
+                        spacing: 10.0,
+                        runSpacing: 8.0,
+                        alignment: WrapAlignment.start,
+                        children: mainpro.regions.map((region) {
+                          final isSelected = bmSalesProvider.selectedRegionNameForSalesOverview == region["name"];
+
+                          return InkWell(
+                            onTap: () {
+                              bmSalesProvider.selectRegionForSalesOverview(
+                                region["name"]!,
+                                region["id"]!,
+                              );
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? blue3F9D : whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    region["name"]!,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: isSelected ? whiteFFFF : grey5454,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Image.asset(
+                                    "assets/images/location.png",
+                                    color: isSelected ? blue3F9D : black1111,
+                                    height: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Container(

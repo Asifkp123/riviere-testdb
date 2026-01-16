@@ -367,6 +367,7 @@ class AuthProviderForGM with ChangeNotifier {
       bmProvider.fetchManagerSalesReportGM(firstDate,endDate);
       bmProvider.fetchCurrentStockStatusGM();
       financeProvider.fetchRegions();
+      mainpro.fetchRegionsForGM();
 
       notifyListeners();
       print("comiongdashhhhhhhhhhhhhhhhhhhhhhh");

@@ -3242,10 +3242,15 @@ selectedRouteForVacationCustomer(String route){
       isLoadingCurrent = true;
       notifyListeners();
 
-      QuerySnapshot warehouseSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "WAREHOUSE")
-          .get();
+      Query warehouseQuery = db.collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE");
+
+      if (selectedRegionIdForSalesAndStock.isNotEmpty &&
+          selectedRegionIdForSalesAndStock != "all") {
+        warehouseQuery = warehouseQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+      }
+
+      QuerySnapshot warehouseSnapshot = await warehouseQuery.get();
 
       if (warehouseSnapshot.docs.isEmpty) {
         errorMessage = "Warehouse not found";
@@ -3259,12 +3264,8 @@ selectedRouteForVacationCustomer(String route){
 
       for (var doc in warehouseSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        totalFilledFiveGallon +=
-        (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
-
-        totalEmptyFiveGallon +=
-        (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+        totalFilledFiveGallon += (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+        totalEmptyFiveGallon += (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
       }
 
       fiveGallonData['filled'] = totalFilledFiveGallon;
@@ -3331,10 +3332,15 @@ selectedRouteForVacationCustomer(String route){
     accessoriesData.clear();
     othersData.clear();
 
-    QuerySnapshot warehousesSnapshot = await db
-        .collection("STOCKS")
-        .where("TYPE", isEqualTo: "WAREHOUSE")
-        .get();
+    Query warehouseQuery = db.collection("STOCKS")
+        .where("TYPE", isEqualTo: "WAREHOUSE");
+
+    if (selectedRegionIdForSalesAndStock.isNotEmpty &&
+        selectedRegionIdForSalesAndStock != "all") {
+      warehouseQuery = warehouseQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+    }
+
+    QuerySnapshot warehousesSnapshot = await warehouseQuery.get();
 
     if (warehousesSnapshot.docs.isEmpty) {
       notifyListeners();
@@ -3345,16 +3351,11 @@ selectedRouteForVacationCustomer(String route){
 
     for (var warehouseDoc in warehousesSnapshot.docs) {
       productQueries.add(
-        db
-            .collection("STOCKS")
-            .doc(warehouseDoc.id)
-            .collection("PRODUCTS")
-            .get(),
+        db.collection("STOCKS").doc(warehouseDoc.id).collection("PRODUCTS").get(),
       );
     }
 
-    List<QuerySnapshot> allProductsSnapshots =
-    await Future.wait(productQueries);
+    List<QuerySnapshot> allProductsSnapshots = await Future.wait(productQueries);
 
     for (int i = 0; i < allProductsSnapshots.length; i++) {
       String warehouseId = warehousesSnapshot.docs[i].id;
@@ -3364,8 +3365,7 @@ selectedRouteForVacationCustomer(String route){
 
         String productId = productData['PRODUCT_ID'] ?? '';
         String productName = productData['NAME'] ?? '';
-        String productCategory =
-            productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = (productData['STOCK'] ?? 0) as int;
 
@@ -3384,7 +3384,6 @@ selectedRouteForVacationCustomer(String route){
         }
 
         if (targetMap.containsKey(productId)) {
-          // 🔥 ADD stock from another warehouse
           targetMap[productId]['quantity'] += stock;
         } else {
           targetMap[productId] = {
@@ -3399,9 +3398,7 @@ selectedRouteForVacationCustomer(String route){
       }
     }
 
-    print(
-        "GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
-
+    print("GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
     notifyListeners();
   }
 
@@ -3447,31 +3444,29 @@ selectedRouteForVacationCustomer(String route){
   }
   Future<void> fetchDamageStockGM() async {
     try {
-      // SharedPreferences prefs = await SharedPreferences.getInstance();
-      // String regionID = prefs.getString('regionId').toString();
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot damageSnapshot = await db
-          .collection('MARK_DAMAGE')
+      Query damageQuery = db.collection('MARK_DAMAGE')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+      if (selectedRegionIdForSalesAndStock.isNotEmpty &&
+          selectedRegionIdForSalesAndStock != "all") {
+        damageQuery = damageQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+      }
+
+      QuerySnapshot damageSnapshot = await damageQuery.get();
 
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
 
       for (final damageDoc in damageSnapshot.docs) {
         final damageData = damageDoc.data() as Map<String, dynamic>;
-
-        final damagedFilledQty =
-        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
-
-        final damagedEmptyQty =
-        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -8480,51 +8475,52 @@ selectedRouteForVacationCustomer(String route){
       debugPrint(" Error in fetchManagerSalesReport: $e");
     }
   }
+
+
+
+  String selectedRegionNameForSalesAndStock = "All";
+  String selectedRegionIdForSalesAndStock = "all";
+  void selectRegionForSalesAndStock(String regionName, String regionId) {
+    selectedRegionNameForSalesAndStock = regionName;
+    selectedRegionIdForSalesAndStock = regionId;
+    notifyListeners();
+
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    fetchManagerSalesReportGM(firstDate, endDate);
+    fetchCurrentStockStatusGM();
+  }
   Future<void> fetchManagerSalesReportGM(DateTime startDate, DateTime endDate) async {
     try {
+      totalSalesAmount = 0;
+      totalSalesByCashAmount = 0;
+      totalSalesByCardAmount = 0;
+      depositReturnedAmount = 0;
+      finalReceivedAmount = 0;
 
-       totalSalesAmount = 0;
-       totalSalesByCashAmount = 0;
-       totalSalesByCardAmount = 0;
-       depositReturnedAmount = 0;
-       finalReceivedAmount = 0;
+      Query billQuery = db.collection("BILLS")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      Query agreementQuery = db.collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+
+      if (selectedRegionIdForSalesAndStock.isNotEmpty &&
+          selectedRegionIdForSalesAndStock != "all") {
+        billQuery = billQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+        agreementQuery = agreementQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+      }
 
       final results = await Future.wait([
-
-        db
-            .collection("BILLS")
-            // .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-            .get(),
-
-        db
-            .collection("BILLS")
-            // .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('CASH'))
-            .get(),
-
-
-        db
-            .collection("BILLS")
-            // .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('CARD'))
-            .get(),
-
-        db
-            .collection("SERVICE_AGREEMENTS")
-            // .where("REGION_ID", isEqualTo: regionId)
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('RETURN_AMOUNT'))
-            .get(),
+        billQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
+        billQuery.aggregate(sum('CASH')).get(),
+        billQuery.aggregate(sum('CARD')).get(),
+        agreementQuery.aggregate(sum('RETURN_AMOUNT')).get(),
       ]);
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
@@ -8533,11 +8529,11 @@ selectedRouteForVacationCustomer(String route){
       depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
 
       double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
-       finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
+      finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
       notifyListeners();
     } catch (e) {
-      debugPrint(" Error in fetchManagerSalesReport: $e");
+      debugPrint("Error in fetchManagerSalesReport: $e");
     }
   }
 

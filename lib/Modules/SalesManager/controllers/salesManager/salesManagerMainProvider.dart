@@ -4310,19 +4310,14 @@ resetFocDate(){
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true);
 
-      // ✅ CRITICAL FIX - Case insensitive check
       if (selectedRegionIdForGMProduct.isNotEmpty &&
           selectedRegionIdForGMProduct.toLowerCase() != "all") {
 
-        print("🔍 Filtering by Region: $selectedRegionIdForGMProduct");
         billQuery = billQuery.where('REGION_ID', isEqualTo: selectedRegionIdForGMProduct);
 
-      } else {
-        print("📊 Fetching ALL regions");
       }
 
       final billSnapshot = await billQuery.get();
-      print("📋 Bills found: ${billSnapshot.docs.length}");
 
       if (billSnapshot.docs.isNotEmpty) {
         for (var bill in billSnapshot.docs) {
