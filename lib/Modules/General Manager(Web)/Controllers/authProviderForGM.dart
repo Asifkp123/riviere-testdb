@@ -12,6 +12,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/das
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Providers/MainProvider.dart';
+import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
@@ -356,10 +357,15 @@ class AuthProviderForGM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      final bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
-      final financeProvider =
-      Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       // bmpsalero.getDashBoardCountGM();
+      bmProvider.fetchManagerSalesReportGM(firstDate,endDate);
+      bmProvider.fetchCurrentStockStatusGM();
       financeProvider.fetchRegions();
 
       notifyListeners();

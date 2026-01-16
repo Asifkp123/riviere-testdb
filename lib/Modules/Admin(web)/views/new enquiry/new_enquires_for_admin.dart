@@ -21,7 +21,8 @@ import '../../widgets/filter_buttons_for_admin.dart';
 import 'dart:math' as math;
 
 class NewEnquiresForAdmin extends StatelessWidget {
-  NewEnquiresForAdmin({super.key});
+  String? from;
+  NewEnquiresForAdmin({super.key,this.from});
 
   List<String> enquiryBy = [
     'Sales Executive',
@@ -68,6 +69,34 @@ class NewEnquiresForAdmin extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
+                    from == "gm"?
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                Navigator.pop(context); // back action
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 20,
+                                color: black1111,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text_Widget(
+                              text: 'New Enquiry',
+                              fontSize: 22,
+                              fontweight: wt500,
+                              color: black1111,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ):
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
