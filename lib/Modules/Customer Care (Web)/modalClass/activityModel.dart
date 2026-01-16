@@ -759,12 +759,22 @@ class ActivityModel {
     print(idValue);
     print(addedByRoute);
 
+    print(map["COMPLAINT_BRIEF"]);
+    print(map["SUB_ISSUE"]);
+    print("sderftgyhujiolp;");
+    final complaintBrief = map["COMPLAINT_BRIEF"]?.toString();
 
+    final complaintText =
+    (complaintBrief != null && complaintBrief.isNotEmpty)
+        ? complaintBrief
+        : map["SUB_ISSUE"]?.toString() ?? "";
+    print(complaintText);
+    print("qawsedrftyhujik");
     return ActivityModel(
       sl,
       idValue,
       map["CALL_TYPE"]?.toString() ?? "-",
-      map["COMPLAINT_BRIEF"]?.toString() ?? "-",
+      "complaintText",
       createdAt,
       map["CUSTOMER_ID"]?.toString() ?? "-",
       map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
