@@ -1636,7 +1636,9 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             data['STAFF_REGION'] ?? '',
             data['STAFF_JOB_ROLE'] ?? '',
             base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
-          ),
+          )
+            ..userId = data['STAFF_ID'] ?? ''
+            ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),
         );
       }
 

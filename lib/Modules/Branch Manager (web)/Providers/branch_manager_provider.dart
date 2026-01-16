@@ -6342,6 +6342,78 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+  Future<void> fetchStoreOperatorsGM() async {
+    try {
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String? staffRegionId = prefs.getString('regionId');
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
+          // .where('STAFF_REGION_ID', isEqualTo: staffRegionId)
+          .get();
+
+      storeOperators = querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy')
+                .format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+
+        return StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          doc.id,
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+          data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+          data['STAFF_LATITUDE']?.toString() ?? '',
+          data['STAFF_LONGITUDE']?.toString() ?? '',
+          List<String>.from(data['STAFF_ROUTE'] ?? []),
+          List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
+          data['ACTIVE_CUSTOMER']?.toString() ?? '',
+          data['VACATION_STATUS'] ?? '',
+          addedDate,
+          vacationFrom,
+          vacationTo,
+          isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
+        );
+      }).toList();
+      filteredOperators = List.from(storeOperators);
+    } catch (e) {
+      print('Error getting store operators: $e');
+      storeOperators = [];
+    } finally {
+      notifyListeners();
+    }
+  }
   TextEditingController searchControllerBm = TextEditingController();
   void filterStoreOperators(String query) {
     if (query.isEmpty) {
