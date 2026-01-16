@@ -106,7 +106,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   ),
                                 );
                               } else {
-                                return SizedBox.shrink();
+                                return const SizedBox.shrink();
                               }
                             },
                           ),
@@ -150,7 +150,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 5,
                       ),
                       Padding(
@@ -237,12 +237,12 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.list_alt,
                                       color: whiteFFFF,
                                       size: 20,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 5,
                                     ),
                                     Text(
@@ -318,7 +318,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           return
 
                             value.isFetchingSalesReport?
-                            Center(child: SizedBox(
+                            const Center(child: SizedBox(
                                 width: 80,height: 90,
                                 child: Center(child: CircularProgressIndicator(
                                   color: Colors.blue,
@@ -696,7 +696,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           ),
                                           // Second shadow
                                           BoxShadow(
-                                            offset: Offset(0,
+                                            offset: const Offset(0,
                                                 8), // X offset: var(--sds-size-depth-0), Y offset: var(--sds-size-depth-400)
                                             blurRadius:
                                             8, // Blur radius: var(--sds-size-depth-400)
