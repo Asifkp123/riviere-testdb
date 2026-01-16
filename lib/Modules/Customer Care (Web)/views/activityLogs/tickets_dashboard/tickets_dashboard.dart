@@ -25,6 +25,7 @@ import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
 import '../../HomeScreen_CustomerCare.dart';
+import '../../PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
 import '../shared_widgets/activity_shared_widgets.dart' show ActivityTaskListItem;
 
 // Main Tickets Dashboard
@@ -265,6 +266,7 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       onTap: () {
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Tickets Raised');
+                        provider. resetActivityFilters();
                         loadCategoryData(provider, 'Tickets Raised');
                         provider.changeThisPageValue('listing');
                       },
@@ -275,6 +277,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Phoneorder',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Phoneorder');
                         loadCategoryData(provider, 'Phoneorder');
@@ -287,6 +291,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Location shifted',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Location shifted');
                         loadCategoryData(provider, 'Location shifted');
@@ -299,6 +305,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'New customers',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('New customers');
                         loadCategoryData(provider, 'New customers');
@@ -311,6 +319,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Other call',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Other call');
                         loadCategoryData(provider, 'Other call');
@@ -323,6 +333,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Customer on vacation',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Customer on vacation');
                         loadCategoryData(provider, 'Customer on vacation');
@@ -335,6 +347,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                       count: 0, // Add count if available
                       isSelected: provider.selectedCategory == 'Existing customer',
                       onTap: () {
+                        provider. resetActivityFilters();
+
                         provider.selectedActivityIndex = -1; // Reset selected index
                         provider.selectCategory('Existing customer');
                         loadCategoryData(provider, 'Existing customer');
@@ -875,7 +889,7 @@ class TicketsTopHeader extends StatelessWidget {
                       shape: const CircleBorder(),
                     ),
                      onPressed: () {
-                       carePro.clearActivityController();
+                       carePro.resetActivityFilters();
                        loadCategoryData(carePro, carePro.selectedCategory);
                      },
                     child: Container(
@@ -988,6 +1002,10 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       print("Downloading...");
+                      provider.selectedCategory == 'Phoneorder'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"PHONE ORDER"):
+                      provider.selectedCategory == 'Location shifted'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"SHIFT LOCATION"):
+                      provider.selectedCategory == 'Customer on vacation'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"MARK VACATION"):
+
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
                     child: Container(
@@ -1121,12 +1139,30 @@ class TicketsListPanel extends StatelessWidget {
             // Pagination
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: PaginationWidget(callType: provider.selectedCategory),
+              child: PaginationForPhoneOrderActivityWidget(callType: getCallTypeFromCategory(provider.selectedCategory)),
             ),
           ],
         );
       },
     );
+  }
+}
+String getCallTypeFromCategory(String category) {
+  switch (category) {
+    case 'Phoneorder':
+      return 'PHONEORDER';
+
+    case 'Location shifted':
+      return 'SHIFT_LOCATION';
+      case 'Customer on vacation':
+      return "MARK VACATION";
+      case 'Other call':
+      return "OTHERCALL";
+
+
+
+    default:
+      return '';
   }
 }
 
@@ -1599,7 +1635,8 @@ class TicketsDescription extends StatelessWidget {
     IconData? icon;
     Image? image;
     String status = task.customerStatus;
-
+print(status);
+print("statusasweeeeeee");
     switch (status.toUpperCase()) {
       case 'PENDING':
         backgroundColor = const Color(0xffFFF5CC);
@@ -1653,7 +1690,7 @@ class TicketsDescription extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            status,
+           status,
             style: GoogleFonts.poppins(
               color: textColor,
               fontSize: 12,

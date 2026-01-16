@@ -9452,7 +9452,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
@@ -9461,7 +9463,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9471,7 +9475,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CARD", isGreaterThan: 0)
@@ -9482,7 +9488,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9493,7 +9501,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9504,7 +9514,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
         // .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9513,7 +9525,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CASH", isGreaterThan: 0)
@@ -9524,7 +9538,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("PAYMENT_TYPE", arrayContains: "CREDIT")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9534,7 +9550,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CREDIT", isGreaterThan: 0)
@@ -9545,7 +9563,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9554,7 +9574,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        // .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9564,7 +9586,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
@@ -9577,7 +9601,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9587,7 +9613,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9598,7 +9626,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9609,7 +9639,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9620,7 +9652,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
@@ -9631,7 +9665,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('VAT_AMOUNT'))
@@ -9640,7 +9676,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9651,7 +9689,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
@@ -9663,7 +9703,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9673,7 +9715,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        // .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9688,7 +9732,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
+      .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
           .where("PAYMENT_TYPE", arrayContains: "COUPON")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9709,7 +9755,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", arrayContains: routeID)
+      .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9731,7 +9779,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", arrayContains: routeID)
+      .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
           .where("TYPE", isEqualTo: "Excess")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -9783,8 +9833,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
           .collection("SERVICE_AGREEMENTS")
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("REGION_ID", isEqualTo: regionId)
+      .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
@@ -9824,8 +9876,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       final couponBookCountSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ROUTE_NUMBER", isEqualTo: routeID).
+        where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
+        .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9835,7 +9889,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       final couponBookAmountSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeID)
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
+        .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -9847,7 +9903,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where("STATUS", isEqualTo: "COMPLETED")
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+
+        .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
