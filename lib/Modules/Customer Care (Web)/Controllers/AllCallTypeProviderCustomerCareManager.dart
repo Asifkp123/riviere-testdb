@@ -1102,6 +1102,123 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       print("Error fetching phone order count: $e");
     }
   }
+  Future<void> fetchNextPhoneOrderActivity(String callType) async {
+    final totalPages = (activityDocCount / activityPageSize).ceil();
+
+    if (activityCurrentPageIndex + 1 >= totalPages) {
+      print("No more pages to fetch");
+      return;
+    }
+
+    if (activityLastDocument == null) return;
+
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = _buildBaseActivityQuery(callType);
+
+      final querySnapshot = await baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(activityLastDocument!)
+          .limit(activityPageSize)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        activityPages.add(querySnapshot.docs);
+        activityLastDocument = querySnapshot.docs.last;
+        activityCurrentPageIndex++;
+        processFetchedActivitiesFromCustomerLogs(
+            querySnapshot.docs, callType);
+      }
+    } catch (e) {
+      print("Pagination error: $e");
+    } finally {
+      isLoadingFetchActivity = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPhoneOrderActivityAtPage(
+      int pageIndex,
+      String callType,
+      ) async {
+    final totalPages = (activityDocCount / activityPageSize).ceil();
+
+    if (pageIndex < 0 || pageIndex >= totalPages) return;
+
+    /// Cached page
+    if (pageIndex < activityPages.length) {
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivitiesFromCustomerLogs(
+          activityPages[pageIndex], callType);
+      notifyListeners();
+      return;
+    }
+
+    /// Fetch until required page
+    while (activityPages.length <= pageIndex) {
+      await fetchNextPhoneOrderActivity(callType);
+    }
+  }
+  Query _buildBaseActivityQuery(String callType) {
+    Query baseQuery = db.collection("CUSTOMER_LOGS");
+
+    if (callType.isNotEmpty && callType != "Pending") {
+      if (callType == "MARK VACATION") {
+        baseQuery = baseQuery
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else {
+        baseQuery = baseQuery.where("CALL_TYPE", isEqualTo: callType);
+      }
+    }
+
+    if (activitySearchNewController.text.isNotEmpty) {
+      baseQuery = baseQuery.where(
+        "SEARCHABLE_FIELD",
+        arrayContainsAny: [activitySearchNewController.text.toLowerCase()],
+      );
+    }
+
+    if (fromDate != null) {
+      baseQuery =
+          baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+    }
+
+    if (toDate != null) {
+      final endOfDay =
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      baseQuery =
+          baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+    }
+
+    if (selectedActivityRegionn != null &&
+        selectedActivityRegionn != "Select Region") {
+      baseQuery =
+          baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+    }
+
+    if (selectedChannelFilter != null &&
+        selectedChannelFilter != "Channel") {
+      baseQuery = baseQuery.where(
+          "SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+    }
+
+    if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
+      baseQuery =
+          baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+    }
+
+    if (selectedActivityRoute.value != null &&
+        selectedActivityRoute.value != "Select Route") {
+      baseQuery =
+          baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+    }
+
+    return baseQuery;
+  }
+
 
   Future<void> fetchAllActivitiesLocationShiftedCount() async {
     try {
@@ -1266,6 +1383,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     fromDate = null;
     toDate = null;
     selectedWeek = "Select Week";
+    ticketRaised_PendingCount = 0;
+    ticketRaised_ResolvedCount = 0;
     selectedActivityMonth = "Select Month";
     selectedActivityRegionn = null;
     selectedActivityRoutee = null;

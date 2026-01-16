@@ -6,9 +6,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
+// import 'package:universal_html/html.dart' as web_file show Url;
+import 'package:universal_html/html.dart';
 
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -16,8 +17,11 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
+import 'dart:typed_data';
 
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as web_file;
 class PendingTasksProvider with ChangeNotifier {
 
   TextEditingController pendingSearchController=TextEditingController();
@@ -3730,12 +3734,12 @@ print("pro.selectedComplaintType");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob([bytes]);
-    final url =   html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${callType}_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url =   html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
     CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -5355,6 +5359,8 @@ print("serviceRequest_AttendingCount");
     // Convert display names to internal call types
     if(type=="Phone Orders"){
       type="PHONEORDER";
+    }else if(type=="Phoneorder"){
+      type="PHONEORDER";
     }
     else if( type=="Tickets Raised"){
       type="TICKET";
@@ -5865,13 +5871,113 @@ print("serviceRequest_AttendingCount");
     // Save and download the Excel file
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
+    //
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.pendingTasksProvider(href: url)
+    //   ..setAttribute('download', '${type}_Activities_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
+  Future<void> exportPhoneOrderActivitiesToExcel(
+      List<ActivityModel> activityList,String sheetName) async {
 
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${type}_Activities_Report.xlsx')
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
+    sheet.name = sheetName;
+
+    /// Headers
+    final headers = [
+      'Sl',
+      'Region',
+      'Route',
+      'Agent Name',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Mobile Number',
+      'Service Day',
+      'DSR Bottles',
+      'Building Name',
+      'Floor Number',
+      'Room Number',
+      // 'Products',
+      // 'Quantity',
+      'Payment Type',
+      'Urgent Order',
+      'Date of Order',
+      'Time of Order',
+      'Customer Message',
+      'Assigned To',
+      'Date of Delivery',
+      'Delivery Status',
+    ];
+
+    /// Header row
+    sheet.importList(headers, 1, 1, false);
+    sheet.getRangeByIndex(1, 1, 1, headers.length).cellStyle
+      ..bold = true
+      ..hAlign = xlsio.HAlignType.center;
+
+    int rowIndex = 1;
+    int sl = 0;
+
+    for (final activity in activityList) {
+      rowIndex++;
+      sl++;
+
+      final row = [
+        sl,
+        activity.customerRegion ?? '-',
+        activity.customerRoute ?? '-',
+        activity.agentName ?? '-',
+        activity.customerCategory ?? '-',
+        activity.customerName ?? '-',
+        activity.customerId ?? '-',
+        activity.customerPhoneNumber ?? '-',
+        activity.deliveryDay ?? '-',
+        activity.dsrBottles ?? 0,
+        activity.customerBuildingName ?? '-',
+        activity.customerFloorNo ?? '-',
+        activity.customerRoomNo ?? '-',
+        // activity.productModel?.join(', ') ?? '-',
+        // activity.qua?.toString() ?? '-',
+        // '-',
+        activity.paymentType ?? '-',
+        activity.urgentOrder ?? '-',
+        activity.date ?? '-',
+        activity.time ?? '-',
+        activity.customerMessage ?? '-',
+        activity.assignedTo ?? '-',
+        activity.phoneOrderDeliveryDate ?? '-',
+        activity.phoneOrderDeliveryStatus ?? '-',
+      ];
+
+      sheet.importList(row, rowIndex, 1, false);
+    }
+
+    /// Column width
+    for (int col = 1; col <= headers.length; col++) {
+      sheet.getRangeByIndex(1, col).columnWidth = 28;
+    }
+
+    sheet.getRangeByIndex(1, 1, rowIndex, headers.length).autoFitColumns();
+
+    /// Save file
+    final bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = web_file.Blob(
+      [bytes],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+
+    final url = web_file.Url.createObjectUrlFromBlob(blob);
+    web_file.AnchorElement(href: url)
+      ..setAttribute("download", "${sheetName}_Report.xlsx")
       ..click();
-    html.Url.revokeObjectUrl(url);
+
+    web_file.Url.revokeObjectUrl(url);
   }
 
 }

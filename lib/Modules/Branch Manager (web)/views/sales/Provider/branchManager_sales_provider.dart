@@ -528,6 +528,54 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     loaderBool = false;
     notifyListeners();
   }
+  String selectedRegionNameForCustomer = "All Regions";
+  String selectedRegionIdForCustomer = "all";
+  void selectRegionForCustomer(String regionName, String regionId) {
+    selectedRegionNameForCustomer = regionName;
+    selectedRegionIdForCustomer = regionId;
+    selectedActivityRoute.value = null;
+    selectedActivityRoutee = null;
+
+    notifyListeners();
+
+
+    fetchRoutesByRegionGMHome(regionId: regionId);
+
+    getBranchAllNewCustomersGMHome('HOME', '');
+  }
+  Future<void> getBranchAllNewCustomersGMHome(String from, String routeNo,) async {
+    customerPages.clear();
+    customerLastDocument = null;
+    customerCurrentPageIndex = 0;
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    isFetchingPage = true;
+    loaderBool = true;
+    notifyListeners();
+
+    try {
+      Query query = _baseCustomerQueryGMHome(from, routeNo);
+
+      final countSnap = await query.count().get();
+      customerDocCount = countSnap.count ?? 0;
+      final snap = await query
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(limit)
+          .get();
+
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+        await _processCustomers(snap.docs);
+      }
+    } catch (e) {
+      debugPrint("Initial fetch error: $e");
+    }
+
+    isFetchingPage = false;
+    loaderBool = false;
+    notifyListeners();
+  }
   Future<void> fetchCustomersReportsAtPage(
       int pageIndex, String from, String routeNo)
   async {
@@ -581,6 +629,32 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
     notifyListeners();
   }
+  Future<void> fetchCustomersReportsAtPageGMHome(int pageIndex, String from, String routeNo)
+  async {
+
+    if (pageIndex < 0 ||
+        pageIndex >= (customerDocCount / limit).ceil()) return;
+
+    customerCurrentPageIndex = pageIndex;
+
+    // ✅ Already fetched → just show
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+      notifyListeners();
+      return;
+    }
+
+    // 🚀 Fetch required pages sequentially
+    for (int i = customerPages.length; i <= pageIndex; i++) {
+      await _fetchNextPageGMHome(from, routeNo);
+    }
+
+    if (pageIndex < customerPages.length) {
+      await _processCustomers(customerPages[pageIndex]);
+    }
+
+    notifyListeners();
+  }
   Future<void> _fetchNextPage(String from, String routeNo) async {
     if (isFetchingPage || customerLastDocument == null) return;
 
@@ -621,6 +695,34 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
 
       Query query = _baseCustomerQuery(regionID, from, routeNo)
+          .orderBy('ADDED_DATE', descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(limit);
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        customerPages.add(snap.docs);
+        customerLastDocument = snap.docs.last;
+      }
+    } catch (e) {
+      debugPrint("🔥 Page fetch error: $e");
+    }
+
+    isFetchingPage = false;
+    loaderBool = false;
+    notifyListeners();
+  }
+  Future<void> _fetchNextPageGMHome(String from, String routeNo) async {
+    if (isFetchingPage || customerLastDocument == null) return;
+
+    isFetchingPage = true;
+    loaderBool = true;
+    notifyListeners();
+
+    try {
+
+      Query query = _baseCustomerQueryGMHome(from, routeNo)
           .orderBy('ADDED_DATE', descending: true)
           .startAfterDocument(customerLastDocument!)
           .limit(limit);
@@ -693,6 +795,55 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           isGreaterThanOrEqualTo: Timestamp.fromDate(start))
           .where('ADDED_DATE',
           isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    return query;
+  }
+  Query _baseCustomerQueryGMHome(String from, String routeNo) {
+    Query query = db
+        .collection('CUSTOMERS')
+        .where('RECENTLY_ADDED', isEqualTo: 'YES');
+
+    if (selectedRegionIdForCustomer.isNotEmpty &&
+        selectedRegionIdForCustomer != "all") {
+      query = query.where('REGION_ID', isEqualTo: selectedRegionIdForCustomer);
+    }
+
+    if (from == 'ROUTE') {
+      query = query.where('ROUTE_NUMBER', isEqualTo: routeNo);
+    } else if (selectedActivityRoutee != null &&
+        selectedActivityRoutee!.isNotEmpty) {
+      query = query.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+    }
+
+    if (filterSelectedCategory != null &&
+        filterSelectedCategory!.isNotEmpty) {
+      query = query.where('ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+    }
+
+    if (_selectedFromDate != null && _selectedToDate == null) {
+      DateTime start = DateTime(
+          _selectedFromDate!.year,
+          _selectedFromDate!.month,
+          _selectedFromDate!.day);
+      DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    if (_selectedFromDate != null && _selectedToDate != null) {
+      DateTime start = DateTime(
+          _selectedFromDate!.year,
+          _selectedFromDate!.month,
+          _selectedFromDate!.day);
+      DateTime end = DateTime(
+          _selectedToDate!.year,
+          _selectedToDate!.month,
+          _selectedToDate!.day, 23, 59, 59, 999);
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
     }
 
     return query;
@@ -1077,6 +1228,24 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+  clearFilterNewCustomersGMHome(String from){
+    filterSelectedCategory=null;
+    selectedAddedType.value=null;
+    selectedActivityRoutee=null;
+    selectedActivityRoute.value=null;
+    _selectedToDate=null;
+    _selectedFromDate=null;
+    selectedRegionNameForCustomer = "All Regions";
+    selectedRegionIdForCustomer = "all";
+    if(from=='ROUTE'){
+      fetchRoutesByRegionGMHome(regionId: routeNoSelected);
+      getBranchAllNewCustomersGMHome(from,routeNoSelected,);
+    }else{
+      fetchRoutesByRegionGMHome();
+      getBranchAllNewCustomersGMHome('','');
+    }
+    notifyListeners();
+  }
 
   String? selectedActivityRoutee;
   String? selectedCategory;
@@ -1133,6 +1302,29 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       notifyListeners(); // Update the UI
     } catch (e) {
       // print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  Future<void> fetchRoutesByRegionGMHome({String? regionId}) async {
+    try {
+      Query query = db.collection("ROUTES");
+
+      if (regionId != null && regionId.isNotEmpty && regionId != "all") {
+        query = query.where("REGION_ID", isEqualTo: regionId);
+      }
+
+      final querySnapshot = await query.get();
+
+      routeList.clear();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        routeList.add(routeNo);
+      }
+    } catch (e) {
+      debugPrint("fetchRoutesByRegionGMHome error: $e");
     }
   }
 
@@ -1207,6 +1399,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     getSalesExcecutiveCountGM();
     getRegionWiseExcecutivesGM(currentStatus);
   }
+
   Future getRegionWiseExcecutivesGM(String status, {bool isLoadMore = false}) async {
     try {
       if (isLoadMore) {

@@ -2017,6 +2017,7 @@ class CustomerProvider extends ChangeNotifier {
         'REGION': customerData['REGION'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',

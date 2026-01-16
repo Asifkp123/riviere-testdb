@@ -4,6 +4,7 @@ import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
@@ -95,11 +96,13 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Branch Manager (web)/Branch Controller/branchProvider.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ReportScreenBM.dart';
 import '../../../Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
+import '../../../Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -157,6 +160,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
       HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
       BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
       BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
+      CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
       int index = sidebarProvider.selectedIndex;
 
@@ -164,6 +169,11 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
       switch (index) {
         case 0:
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          branchProvider.fetchManagerSalesReportGM(firstDate,endDate);
+          branchProvider.fetchCurrentStockStatusGM();
           print("➡ Dashboard");
           break;
 
@@ -207,10 +217,16 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 6:
+          provider2.updateCustomerTab('Active Customers');
+          provider.refreshBmViewCustomersGM('ACTIVE');
           print("➡ Customers Toggle");
           break;
 
         case 7:
+          mainpro.fetchRegionsForGM();
+          bmpsalero.fetchRoutesByRegionGMHome();
+          bmpsalero.getBranchAllNewCustomersGMHome('','');
+          branchController.updateSelectedDriverBmIndex(0);
           print("➡ New Customer (Pending)");
           break;
 
@@ -305,7 +321,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
       // ---------- STORE ----------
 
         case 24:
-        // branchProvider.fetchCurrentStockStatusGM();
+        branchProvider.fetchCurrentStockStatusGM();
           print("➡ Store Current Status");
           break;
 
@@ -355,8 +371,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     SalesExecutiveToggleGM(),
     SalesMenToggleGM(),
     DriverToggleGM(),
-    CustomersToggle_GM(),
-    NewCustomerScreen_Gm(),
+    CustomersScreenGM(),
+    NewCustomerScreenGMHome(from: 'HOME',),
     DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
     PhoneOrderScreenCRMGM(),

@@ -12309,6 +12309,7 @@ print("status");
         'REGION': customerData['REGION'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',
@@ -14844,6 +14845,74 @@ print("status");
       notifyListeners();
     }
   }
+  Future<void> fetchInitialCustomersBranchWiseGM() async {
+    _isLoading = true;
+    notifyListeners();
+
+    String? selectedStatus;
+
+    switch (_selectedStatusForFilterActiveCustomer) {
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'INACTIVE':
+        selectedStatus = 'INACTIVE';
+
+      case 'VACATION':
+        selectedStatus = 'VACATION';
+        break;
+    }
+    print(_selectedStatusForFilterActiveCustomer);
+    print(selectedStatus);
+    print('selectedStatus');
+
+    try {
+      // ðŸ”¹ Get counts first
+
+      await _fetchFilteredCountsBranchWiseGM();
+      print(' WKFMLKRMFLKERMF ' + selectedStatus.toString());
+      // ðŸ”¹ Base query (for branch)
+      firestore.Query baseQuery = db
+          .collection('CUSTOMERS')
+          // .where("REGION_ID", isEqualTo: regionID)
+          .where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
+      print(' FKMRELKFNERLNF ');
+
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      if (query.isNotEmpty) {
+        print("dfsdfgdfghdfghfdghf $_searchQuery");
+        baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+        isActiveCustomerFilterBool = true;
+      }
+
+      firestore.Query dataQuery = baseQuery
+          .orderBy("ADDED_DATE", descending: true)
+          .limit(customerPageSize);
+      final snapshot = await dataQuery.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        print(' LKFLKERFR ');
+
+        customerPages = [snapshot.docs];
+        customerCurrentPageIndex = 0;
+        customerLastDocument = snapshot.docs.last;
+        print(' LKFRKLFNRENFER ');
+
+        await _processCustomers(snapshot.docs, customerCurrentPageIndex);
+      } else {
+        _allCustomers.clear();
+        customerList.clear();
+      }
+
+      final countSnap = await baseQuery.count().get();
+      customerDocCount = countSnap.count ?? 0;
+    } catch (e) {
+      print("Error fetching initial customers: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> _fetchFilteredCountsBranchWise() async {
     print(' IFJRIFRFN ');
@@ -14861,6 +14930,54 @@ print("status");
       // Remove any existing status condition from baseQuery
       firestore.Query countBaseQuery =
       db.collection('CUSTOMERS').where("REGION_ID", isEqualTo: regionID);
+
+      int activeCount = 0;
+      int inactiveCount = 0;
+      int vacationCount = 0;
+
+      final activeQuery = await countBaseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .count()
+          .get();
+      activeCount = activeQuery.count ?? 0;
+
+      final inactiveQuery = await countBaseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
+          .count()
+          .get();
+      inactiveCount = inactiveQuery.count ?? 0;
+
+      final vacationQuery = await countBaseQuery
+          .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+          .count()
+          .get();
+      vacationCount = vacationQuery.count ?? 0;
+
+      counts = {
+        'ACTIVE': activeCount,
+        'INACTIVE': inactiveCount,
+        'VACATION': vacationCount,
+      };
+
+      print("Filtered counts Branch Wise : $counts");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching filtered counts: $e");
+    }
+  }
+  Future<void> _fetchFilteredCountsBranchWiseGM() async {
+    try {
+      // Reset counts
+      counts = {
+        'ACTIVE': 0,
+        'INACTIVE': 0,
+        'VACATION': 0,
+        'DEACTIVATED': 0,
+      };
+
+      // Remove any existing status condition from baseQuery
+      firestore.Query countBaseQuery = db.collection('CUSTOMERS');
 
       int activeCount = 0;
       int inactiveCount = 0;
@@ -14998,7 +15115,8 @@ print("status");
   }
 
   Future<void> fetchCustomersAtPageBranchWise(
-      int pageIndex, BuildContext context, String from) async {
+      int pageIndex, BuildContext context, String from)
+  async {
     if (pageIndex < 0 ||
         pageIndex >= (customerDocCount / customerPageSize).ceil()) return;
 
@@ -15034,9 +15152,47 @@ print("status");
       notifyListeners();
     }
   }
+  Future<void> fetchCustomersAtPageBranchWiseGM(int pageIndex, BuildContext context, String from)
+  async {
+    if (pageIndex < 0 ||
+        pageIndex >= (customerDocCount / customerPageSize).ceil()) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    if (pageIndex < customerPages.length) {
+      // ðŸ”¹ Already cached
+      customerCurrentPageIndex = pageIndex;
+      await _processCustomers(customerPages[pageIndex], pageIndex);
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      // ðŸ”¹ Load missing pages until target page is reached
+      for (int i = customerPages.length; i <= pageIndex; i++) {
+        await fetchNextCustomersBranchWiseGM(context, from);
+      }
+
+      if (pageIndex < customerPages.length) {
+        customerCurrentPageIndex = pageIndex;
+        await _processCustomers(customerPages[pageIndex], pageIndex);
+      }
+
+      // ðŸ”¹ Refresh filtered counts
+      await _fetchFilteredCountsBranchWiseGM();
+    } catch (e) {
+      print("âŒ Customer pagination error: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> fetchNextCustomersBranchWise(
-      BuildContext context, String from) async {
+      BuildContext context, String from)
+  async {
     print(
         "âž¡ï¸ fetchNextCustomersBranchWise called | lastDocument = $customerLastDocument");
 
@@ -15099,9 +15255,70 @@ print("status");
       notifyListeners();
     }
   }
+  Future<void> fetchNextCustomersBranchWiseGM(BuildContext context, String from)
+  async {
+    print(
+        "fetchNextCustomersgmwiseeeeeeeeeeeWise called | lastDocument = $customerLastDocument");
+
+    if (customerLastDocument == null && customerPages.isNotEmpty) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    // ðŸ”¹ Determine selected status
+    String? selectedStatus;
+    switch (_selectedStatusForFilterActiveCustomer) {
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'INACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
+
+    try {
+      firestore.Query baseQuery;
+
+      if (from == 'BRANCH_MANAGER') {
+        print('ðŸ“ Branch Manager Mode');
+        baseQuery = db.collection('CUSTOMERS');
+      } else {
+        baseQuery = db.collection('CUSTOMERS');
+      }
+
+      // ðŸ”¹ Pagination query
+      firestore.Query queryPaginated = baseQuery
+           // .where('STATUS', isEqualTo: selectedStatus)
+          .orderBy("ADDED_DATE", descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(customerPageSize);
+
+      final snapshot = await queryPaginated.get();
+
+      print(
+          "ðŸ“„ Next page snapshot.docs.isNotEmpty = ${snapshot.docs.isNotEmpty}");
+
+      if (snapshot.docs.isNotEmpty) {
+        customerPages.add(snapshot.docs);
+        customerLastDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      print("âŒ Error fetching next customers page: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> fetchCustomersAtPage(
-      int pageIndex, BuildContext context, String from) async {
+      int pageIndex, BuildContext context, String from)
+  async {
     print(
         "bnnbnbnn pageIndex= $pageIndex, customerDocCount= $customerDocCount, customerPageSize= $customerPageSize customerPages.length= ${customerPages.length}");
 
@@ -15686,6 +15903,18 @@ print("status");
     _selectedCustomerRoute = '';
     setSelectedStatus(from);
     await fetchInitialCustomersBranchWise();
+  }
+  Future<void> refreshBmViewCustomersGM(String from) async {
+    customerPages.clear();
+    customerCurrentPageIndex = 0;
+    customerLastDocument = null;
+    customerDocCount = 0;
+    _searchQuery = '';
+    searchCustomerCtrl.clear();
+    _selectedCustomerRegion = '';
+    _selectedCustomerRoute = '';
+    setSelectedStatus(from);
+    await fetchInitialCustomersBranchWiseGM();
   }
 
   ///*******************************************///

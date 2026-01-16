@@ -410,7 +410,7 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
         ),
         const SizedBox(width: 6),
         Text(
-          status,
+          status=="ON_VACATION"?"Vacation":status,
           style: GoogleFonts.poppins(
             color: textColor,
             fontSize: 12,

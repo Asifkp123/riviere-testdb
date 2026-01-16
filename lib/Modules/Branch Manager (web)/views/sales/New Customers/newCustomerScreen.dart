@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:flutter/cupertino.dart';
@@ -9,6 +10,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
@@ -1561,6 +1563,699 @@ class NewCustomerScreenGM extends StatelessWidget {
                                             ? null
                                             : () => va.fetchCustomersReportsAtPageGM(
                                             va.customerCurrentPageIndex + 1,from,va.routeNoSelected,va.regionIdpassed),
+                                        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                        child: Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          color: cl000000,
+                                          size: width / 142.51,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(width: width / 10),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+class NewCustomerScreenGMHome extends StatelessWidget {
+  String from;
+  String? fromBack;
+  NewCustomerScreenGMHome({super.key,required this.from,this.fromBack});
+  List<String> generateRoutes() {
+    return List.generate(
+      55,
+      (index) => 'Route-${101 + index}',
+    );
+  }
+
+  List<String> allColumns = [
+    'SL',
+    'Route',
+    'Customer',
+    'Joined Date',
+    'Sales Executive',
+    'Initial Bottles',
+    'DSR Bottles',
+    'This Week',
+    'Last Week',
+    '2nd Last week'
+  ];
+  List<List<String>> allRows = [
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    [
+      '109',
+      'Faris KP',
+      '08/12/2024/',
+      'Muhammed RC',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+  ];
+
+  Widget _buildDataTable(
+      List<String> columns, List<NewCustomerModel> customerList, BuildContext context) {
+    final double tableWidth = MediaQuery.of(context).size.width - 32;
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: tableWidth),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                dataTextStyle: const TextStyle(fontSize: 14),
+                horizontalMargin: 12,
+                columnSpacing: 20,
+                dividerThickness: 0.5,
+                headingRowColor: MaterialStateProperty.all(blue8ED0),
+              ),
+            ),
+            child: DataTable(
+              border: TableBorder.all(
+                color: Colors.white,
+                width: 1.5,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
+              columns: [
+                ...columns.map((column) {
+                  Widget label = Text(
+                    column,
+                    style: const TextStyle(
+                      color: whiteFFFF,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
+
+                  if ([
+                    'Joined Date',
+                    'Initial Bottles',
+                    'DSR Bottles',
+                    'This Week',
+                    'Last Week',
+                    '2nd Last week'
+                  ].contains(column)) {
+                    label = Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        label,
+                        sizedBoxWT10,
+                        Image.asset(
+                          'assets/icons/sortIcon.png',
+                          height: 16,
+                          width: 16,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return DataColumn(label: label);
+                }),
+              ],
+              rows: List.generate(
+                customerList.length,
+                    (index) {
+                  final customer = customerList[index];
+                  final List<String> rowData = [
+                    customer.slNo.toString(),
+                    customer.rountNo,
+                    customer.name,
+                    _formatDate(customer.joinDate),
+                    customer.addedExcecutive,
+                    customer.intialBottles.toString(),
+                    customer.dsrBottles.toString(),
+                    customer.thisWeek,
+                    customer.lastWeek,
+                    customer.secondLastWeek,
+                  ];
+
+                  return DataRow(
+                    color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : whiteF5F5,
+                    ),
+                    cells: [
+                      ...rowData.asMap().entries.map((entry) {
+                        final cell = entry.value;
+                        final columnIndex = entry.key;
+                        return DataCell(
+                          Text(
+                            cell,
+                            textAlign: _isAlignedRight(columnIndex, columns)
+                                ? TextAlign.end
+                                : TextAlign.start,
+                            style: const TextStyle(
+                              color: black2129,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  bool _isAlignedRight(int columnIndex, List<String> columns) {
+    // Define the columns to align to the right
+    final alignedColumns = [
+      'Initial Bottles',
+      'DSR Bottles',
+      'This Week',
+      'Last Week',
+      '2nd Last week'
+    ];
+    if (columnIndex < columns.length) {
+      return alignedColumns.contains(columns[columnIndex]);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: SingleChildScrollView(
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(12),
+                topRight: Radius.circular(12),
+              ),
+            ),
+            child: Consumer<BranchManagerSalesProvider>(
+              builder: (context1, salesPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      fromBack=='gm'?
+                      Container(
+                        width: double.infinity,
+                        height: 55,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                Navigator.pop(context); // just back
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 20,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              "New Customer",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ): SizedBox(),
+
+                      sizedBoxHT10,
+                      Consumer<MainProvider>(
+                        builder: (context, regionProvider, child) {
+                          if (regionProvider.isLoadingRegions) {
+                            return Container(
+                              height: 50,
+                              alignment: Alignment.center,
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+
+                          if (regionProvider.regions.isEmpty) {
+                            return const SizedBox();
+                          }
+
+                          return Consumer<BranchManagerSalesProvider>(
+                            builder: (context, bmSalesProvider, child) {
+                              return Container(
+                                height: 50,
+                                margin: EdgeInsets.only(bottom: 15),
+                                width: double.infinity,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  child: Wrap(
+                                    spacing: 10.0,
+                                    runSpacing: 8.0,
+                                    alignment: WrapAlignment.start,
+                                    children: regionProvider.regions.map((region) {
+                                      final isSelected = bmSalesProvider.selectedRegionNameForCustomer == region["name"];
+
+                                      return InkWell(
+                                        onTap: () {
+                                          bmSalesProvider.selectRegionForCustomer(
+                                            region["name"]!,
+                                            region["id"]!,
+                                          );
+                                        },
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                              decoration: BoxDecoration(
+                                                color: isSelected ? blue3F9D : whiteFFFF,
+                                                borderRadius: BorderRadius.circular(14),
+                                                border: Border.all(
+                                                  color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                region["name"]!,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: isSelected ? whiteFFFF : grey5454,
+                                                ),
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 8),
+                                              child: Image.asset(
+                                                "assets/images/location.png",
+                                                color: isSelected ? blue3F9D : black1111,
+                                                height: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 14,
+                            child: Consumer<BranchManagerSalesProvider>(
+                              builder: (context,bmPro,child) {
+                                return Row(
+                                  children: [
+                                    Visibility(visible: from=='ROUTE',
+                                        child: IconButton(onPressed: (){
+                                          finish(context);
+                                        }, icon: const Icon(Icons.arrow_back_ios))),
+                                    Visibility(visible: from!='ROUTE',
+                                      child: Expanded(
+                                        child:  buildDropdownField(
+                                          ' Route',
+                                          bmPro.routeList,
+                                          bmPro.selectedActivityRoute,
+                                              (value) {
+                                            bmPro.selectedActivityRoutee = value;
+
+                                          },
+                                          100,
+                                          height / 17,
+                                          width / 125,
+                                          16,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16.0),
+                                    SizedBox(
+                                      width: 300, // Fixed width for FromDate
+                                      child: InkWell(
+                                        onTap: () {
+                                          salesPro.selectFromDate(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                Icons.calendar_month,
+                                                color: black5454,
+                                                size: 24,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                               salesPro.formattedSelectedFromDate,
+                                                // inventoryPro.formattedSelectedToDate,
+                                                style: const TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: black5454),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16.0),
+                                    SizedBox(
+                                      width: 300, // Fixed width for ToDate
+                                      child: InkWell(
+                                        onTap: () {
+                                          salesPro.selectToDate(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                Icons.calendar_month,
+                                                color: black5454,
+                                                size: 24,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                salesPro.formattedSelectedToDate,
+                                                // inventoryPro.formattedSelectedToDate,
+                                                style: const TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: black5454),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16.0),
+                                    Expanded(
+                                      child:  buildDropdownField(
+                                        'Select Added Type',
+                                        ['Salesman',"Sales Executive"],
+                                        bmPro.selectedAddedType,
+                                            (value) {
+                                          bmPro.filterSelectedCategory = value;
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
+                                      ),
+                                    ),
+
+                                  ],
+                                );
+                              }
+                            ),
+                          ),
+                          const SizedBox(width: 10,),
+                          Consumer<BranchManagerSalesProvider>(
+                            builder: (context,valuee,child) {
+                              return ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
+                                  padding: EdgeInsets.zero,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                ),
+                                onPressed: () {
+                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null || valuee.selectedActivityRoutee!=null ||
+                                      valuee.filterSelectedCategory!=null) {
+                                    valuee.getBranchAllNewCustomersGMHome(from,valuee.routeNoSelected);
+                                  }else{
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      content: Center(child: Text('Please select Filter Options')),
+                                      backgroundColor: Colors.black,
+                                    ));
+                                  }
+                                },
+                                child: Container(
+                                  width: 80,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                                      // sizedBoxWT5,
+                                      Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                          ),
+                          const SizedBox(width: 10,),
+                          InkWell(
+                            onTap: (){
+                              BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
+                              bmSalesProvider.clearFilterNewCustomersGMHome(from);
+                            },
+                            child: Container(
+                              // margin: EdgeInsets.only(top: 10),
+                              width: 35,
+                              height: 35,
+                              // padding: EdgeInsets.all(5),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: blue3F9D,
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.refresh,
+                                color: Colors.white,
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      // Data Table
+                      Consumer<BranchManagerSalesProvider>(
+                        builder: (context,value,child) {
+                          return
+                            value.loaderBool?
+                            const Center(child: CircularProgressIndicator()):
+                            value.filterBranchWiseNewCustomersList.isEmpty?const Center(child: Text("No Customers Available")):
+                            _buildDataTable(allColumns,value.filterBranchWiseNewCustomersList, context);
+                        }
+                      ),
+                      // Pagination
+                      // Padding(
+                      //   padding: const EdgeInsets.all(16),
+                      //   child:  Consumer<BranchManagerSalesProvider>(
+                      //       builder: (contextww,value,child) {
+                      //       return _buildPagination(context,value);
+                      //     }
+                      //   ),
+                      // ),
+                      Consumer<BranchManagerSalesProvider>(
+                        builder: (context45, va, _) {
+                          if(        va.customerDocCount <=0){
+                            return const SizedBox();
+                          }
+                          int totalPages = (va.customerDocCount / va.limit).ceil();
+                          int startPage = (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
+                          int endPage = (startPage + 9).clamp(startPage, totalPages);
+
+                          return Container(
+                            height: height / 17,
+                            padding: EdgeInsets.only(left: width / 185),
+                            decoration: BoxDecoration(
+                              color: clFFFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: const Offset(0, -4),
+                                  blurRadius: 10,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(width: width / 10),
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      height: width / 50,
+                                      width: width / 50,
+                                      child: ElevatedButton(
+                                        onPressed: va.loaderBool ||
+                                            va.customerCurrentPageIndex <= 0
+                                            ? null
+                                            : () => va.fetchCustomersReportsAtPageGMHome(
+                                            va.customerCurrentPageIndex - 1,from,va.routeNoSelected,),
+                                        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                        child: Icon(
+                                          Icons.arrow_back_ios_new_rounded,
+                                          color: cl000000,
+                                          size: width / 142.51,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    if (va.loaderBool)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 20),
+                                        child: SizedBox(
+                                          width: 25,
+                                          height: 25,
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      )
+                                    else
+                                      Row(
+                                        children: [
+                                          for (int i = startPage; i <= endPage; i++)
+                                            InkWell(
+                                              onTap: () => va.fetchCustomersReportsAtPageGMHome(i - 1,from,va.routeNoSelected),
+                                              child: Container(
+                                                margin: EdgeInsets.symmetric(horizontal: width / 350),
+                                                padding: EdgeInsets.all(width / 220),
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(
+                                                    strokeAlign: 0.5,
+                                                    color: va.customerCurrentPageIndex + 1 == i
+                                                        ? grey9B9B
+                                                        : Colors.transparent,
+                                                    width: 0.5,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(5.0),
+                                                ),
+                                                child: Text(
+                                                  '$i',
+                                                  style: TextStyle(
+                                                    color: va.customerCurrentPageIndex + 1 == i
+                                                        ? cl000000
+                                                        : grey9B9B,
+                                                    fontSize: width / 125,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    const SizedBox(width: 10),
+                                    SizedBox(
+                                      height: width / 50,
+                                      width: width / 50,
+                                      child: ElevatedButton(
+                                        onPressed: va.loaderBool ||
+                                            (va.customerCurrentPageIndex + 1) >= totalPages
+                                            ? null
+                                            : () => va.fetchCustomersReportsAtPageGMHome(
+                                            va.customerCurrentPageIndex + 1,from,va.routeNoSelected,),
                                         style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
                                         child: Icon(
                                           Icons.arrow_forward_ios_rounded,
