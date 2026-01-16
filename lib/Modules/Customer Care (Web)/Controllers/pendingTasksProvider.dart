@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // import 'dart:html' as html;
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
 import 'package:universal_html/html.dart' as web_file show Url;
-import 'package:universal_html/html.dart';
+// import 'package:universal_html/html.dart';
 
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -17,11 +17,11 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'package:universal_html/html.dart' as web_file;
+// import 'package:universal_html/html.dart' as web_file;
 class PendingTasksProvider with ChangeNotifier {
 
   TextEditingController pendingSearchController=TextEditingController();
@@ -3734,12 +3734,12 @@ print("pro.selectedComplaintType");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob([bytes]);
-    final url =   html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${callType}_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url =   html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
     CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -5872,12 +5872,12 @@ print("serviceRequest_AttendingCount");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${type}_Activities_Report.xlsx')
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${type}_Activities_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   }
   Future<void> exportPhoneOrderActivitiesToExcel(
       List<ActivityModel> activityList,String sheetName) async {
@@ -5967,17 +5967,17 @@ print("serviceRequest_AttendingCount");
     final bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = web_file.Blob(
-      [bytes],
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
+    // final blob = web_file.Blob(
+    //   [bytes],
+    //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    // );
+    //
+    // final url = web_file.Url.createObjectUrlFromBlob(blob);
+    // web_file.AnchorElement(href: url)
+    //   ..setAttribute("download", "${sheetName}_Report.xlsx")
+    //   ..click();
 
-    final url = web_file.Url.createObjectUrlFromBlob(blob);
-    web_file.AnchorElement(href: url)
-      ..setAttribute("download", "${sheetName}_Report.xlsx")
-      ..click();
-
-    web_file.Url.revokeObjectUrl(url);
+    // web_file.Url.revokeObjectUrl(url);
   }
 
 }
