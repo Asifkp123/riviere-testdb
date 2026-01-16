@@ -1005,6 +1005,7 @@ class TicketsStatusSummaryBar extends StatelessWidget {
                       provider.selectedCategory == 'Phoneorder'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"PHONE ORDER"):
                       provider.selectedCategory == 'Location shifted'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"SHIFT LOCATION"):
                       provider.selectedCategory == 'Customer on vacation'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"MARK VACATION"):
+                      provider.selectedCategory == 'Other call'?pendingProvider.exportPhoneOrderActivitiesToExcel(provider.filterActivityList,"OTHERCALL"):
 
                       pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
                     },
