@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
 import 'package:universal_html/html.dart' as web_file show Url;
 import 'package:universal_html/html.dart';
@@ -5934,17 +5934,17 @@ print("serviceRequest_AttendingCount");
     final bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = web_file.Blob(
-    //   [bytes],
-    //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    // );
+    final blob = web_file.Blob(
+      [bytes],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
 
-    // final url = web_file.Url.createObjectUrlFromBlob(blob);
-    // web_file.AnchorElement(href: url)
-    //   ..setAttribute("download", "${sheetName}_Report.xlsx")
-    //   ..click();
+    final url = web_file.Url.createObjectUrlFromBlob(blob);
+    web_file.AnchorElement(href: url)
+      ..setAttribute("download", "${sheetName}_Report.xlsx")
+      ..click();
 
-    // web_file.Url.revokeObjectUrl(url);
+    web_file.Url.revokeObjectUrl(url);
   }
 
 }
