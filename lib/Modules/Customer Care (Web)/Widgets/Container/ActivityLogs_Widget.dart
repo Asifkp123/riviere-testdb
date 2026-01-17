@@ -1081,7 +1081,12 @@ class ActivityLogs_Widget extends StatelessWidget {
                                     ? log.customerMessage
                                     : title == "New Connection"
                                         ? log.customerName
-                                        : log.complaintBrief,
+                                        : (  log.complaintBrief != null &&
+                        log.complaintBrief.isNotEmpty &&
+                        log.complaintBrief != "-" &&
+                        log.complaintBrief.toLowerCase() != "null"
+                        ? log.complaintBrief
+                        : log.subIssue),
                     textOverflow: TextOverflow.ellipsis,
                     fontSize: font12,
                     fontweight: wt400,
