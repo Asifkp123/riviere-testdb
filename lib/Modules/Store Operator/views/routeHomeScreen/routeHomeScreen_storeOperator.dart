@@ -542,6 +542,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
@@ -561,12 +562,14 @@ import '../../../Admin(web)/models/adminModels.dart';
 import '../../../SalesManager/views/Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../../AprovalForPendingScreenExecutive.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
+import '../../Provider/authProviderForStoreOperator.dart';
 import '../../Widgets/dailyFinalClosingScreen.dart';
 import '../../closedScreenSalesExecutive.dart';
 import '../../modals/staffDetails.dart';
+import '../../native_date_monitor.dart';
 import '../../pendingScreenSalesExecutive.dart';
 
-class routeHomeScreen_storeOperator extends StatelessWidget {
+class routeHomeScreen_storeOperator extends StatefulWidget {
   String addedById;
   String addedByPhone;
   String addedByName;
@@ -577,6 +580,306 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
       required this.addedById,
       required this.addedByName,
       required this.addedByPhone,required this.regionId,this.region});
+
+  @override
+  State<routeHomeScreen_storeOperator> createState() => _routeHomeScreen_storeOperatorState();
+}
+
+class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator> {
+  bool _isAppInitiatedChange = false; // ✅ New flag
+
+  @override
+  void initState() {
+    super.initState();
+    _startDateMonitoring();
+  }
+
+  void _startDateMonitoring() {
+    NativeDateMonitor.startMonitoring(
+      onDateChanged: (type, oldDate, newDate) {
+        // ✅ Check if app initiated this change
+        if (!_isAppInitiatedChange) {
+          _showDateChangeWarning(type, oldDate, newDate);
+        } else {
+          print('✅ Date changed by app - no warning needed');
+          _isAppInitiatedChange = false; // Reset flag
+        }
+      },
+    );
+  }
+
+  // Working Date Picker with System Date Change
+  Widget buildWorkingDatePicker(AuthProviderForStoreOperator driver) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade300,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.calendar_today, color: Colors.blue, size: 22),
+          SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Working Date',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              SizedBox(height: 2),
+              Text(
+                DateFormat('dd-MM-yyyy').format(
+                    driver.selectedDate ?? DateTime.now()
+                ),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue.shade700,
+                ),
+              ),
+            ],
+          ),
+          Spacer(),
+          InkWell(
+            onTap: () async {
+              DateTime? pickedDate = await showDatePicker(
+                context: context,
+                initialDate: driver.selectedDate ?? DateTime.now(),
+                firstDate: DateTime(2020),
+                lastDate: DateTime.now(),
+                builder: (context, child) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: ColorScheme.light(
+                        primary: Colors.blue,
+                      ),
+                    ),
+                    child: child!,
+                  );
+                },
+              );
+
+              if (pickedDate != null) {
+                // ✅ Set flag BEFORE changing system date
+                _isAppInitiatedChange = true;
+
+                // Update provider
+                driver.updateSelectedDate(pickedDate);
+
+                // ✅ Change phone system date
+                await _changeSystemDate(pickedDate);
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Change',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: 6),
+                  Icon(
+                    Icons.edit_calendar,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ✅ Method to change system date
+  Future<void> _changeSystemDate(DateTime newDate) async {
+    try {
+      bool success = await NativeDateMonitor.setSystemDate(newDate);
+
+      if (success) {
+        print('✅ System date changed to: ${DateFormat('dd-MM-yyyy').format(newDate)}');
+
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('📅 Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      } else {
+        print('❌ Failed to change system date');
+        _isAppInitiatedChange = false; // Reset flag on failure
+
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('⚠️ Could not change phone date. Please check permissions.'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      print('❌ Error changing system date: $e');
+      _isAppInitiatedChange = false; // Reset flag on error
+    }
+  }
+
+  void _showDateChangeWarning(String type, DateTime oldDate, DateTime newDate) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          backgroundColor: Colors.white,
+          title: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Colors.red, size: 35),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Date Changed Manually!',
+                  style: TextStyle(
+                    color: Colors.red.shade900,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade200, width: 2),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '⚠️ System date/time was changed manually from phone settings!',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.red.shade900,
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Change Type: $type',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                    Divider(height: 15),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time, size: 16, color: Colors.grey.shade700),
+                        SizedBox(width: 5),
+                        Text('Old: ', style: TextStyle(fontSize: 12)),
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd-MM-yyyy HH:mm:ss').format(oldDate),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time, size: 16, color: Colors.red),
+                        SizedBox(width: 5),
+                        Text('New: ', style: TextStyle(fontSize: 12)),
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd-MM-yyyy HH:mm:ss').format(newDate),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 15),
+              Container(
+                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '⚠️ Please do NOT change phone date/time manually during duty hours. Use the app date picker instead!',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.orange.shade900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.blue,
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              ),
+              child: Text(
+                'I Understand',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    NativeDateMonitor.stopMonitoring();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -621,24 +924,155 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
           ),
           body: Column(
             children: [
+              Consumer<AuthProviderForStoreOperator>(
+                builder: (context,driver,child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    margin: const EdgeInsets.only(bottom: 15),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.shade300,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.calendar_today, color: Colors.blue, size: 22),
+                        SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Working Date',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              DateFormat('dd-MM-yyyy').format(
+                                  driver.selectedDate ?? DateTime.now()
+                              ),
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Spacer(),
+                        InkWell(
+                          onTap: () async {
+                            DateTime? pickedDate = await showDatePicker(
+                              context: context,
+                              initialDate: driver.selectedDate ?? DateTime.now(),
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime.now(),
+                              builder: (context, child) {
+                                return Theme(
+                                  data: Theme.of(context).copyWith(
+                                    colorScheme: ColorScheme.light(
+                                      primary: Colors.blue,
+                                    ),
+                                  ),
+                                  child: child!,
+                                );
+                              },
+                            );
+
+                            if (pickedDate != null) {
+                              driver.updateSelectedDate(pickedDate);
+                              // Refresh data for selected date
+                              // Add your fetch logic here
+                            }
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.blue,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Change',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(width: 6),
+                                Icon(
+                                  Icons.edit_calendar,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+              ),
+
+              // Daily Closing Status Container
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Text_Widget(
+                          text: "Daily Closing Status : ",
+                          fontSize: 14,
+                          // ... rest of your code
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               // Expanded TabBarView
               Expanded(
                 child: TabBarView(
                   children: [
                     RouteListWidget(
-                      addedById: addedById,
-                      addedByName: addedByName,
-                      addedByPhone: addedByPhone,
+                      addedById: widget.addedById,
+                      addedByName: widget.addedByName,
+                      addedByPhone: widget.addedByPhone,
                       currentStaffDetails: value.currentStaffDetails,
-                      regionId: regionId,
-                      region: region??'',
+                      regionId: widget.regionId,
+                      region: widget.region??'',
                     ),
                     SalesExecutiveList(
-                      addedByName: addedByName,
-                      addedById: addedById,
-                      addedByPhone: addedByPhone,
-                      regionId: regionId,
-                      region: region??'',
+                      addedByName: widget.addedByName,
+                      addedById: widget.addedById,
+                      addedByPhone: widget.addedByPhone,
+                      regionId: widget.regionId,
+                      region: widget.region??'',
                     ),
                   ],
                 ),
