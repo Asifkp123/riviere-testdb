@@ -799,8 +799,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            await carePendingDoc.delete();
+            // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+            await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(pendingData, SetOptions(merge: true));
+            carePendingDoc.delete();
+
+
           } else {
             // Same role (Customer Care) - update PENDING_TASKS
             print("Updating CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
@@ -2126,7 +2129,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         productName: product.productName,
         productCategory: "five gallon bottle",
         price: "${priceData.price.toStringAsFixed(2)} AED",
-        quantity: 1,
+        quantity: 0,
       ),
     );
 
@@ -2236,7 +2239,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: foundProductName,
           productCategory: category,
           price: "${price.toStringAsFixed(2)} AED",
-          quantity: 1.0,
+          quantity: 0.0,
           offerPrice: priceData.offerPrice > 0
               ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
               : null,
@@ -17939,7 +17942,7 @@ print("status");
                 selectedProductsForCC.add(selectedProduct);
                 print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
               }
-              
+
               allProductNames.add(ProductSelection(
                 productId: 'FIVE_GALLON_BOTTLE_${religion}',
                 productName: 'Filled Five Gallon Bottle',

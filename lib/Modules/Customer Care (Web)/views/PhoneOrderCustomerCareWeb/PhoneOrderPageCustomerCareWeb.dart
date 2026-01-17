@@ -712,6 +712,14 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
                                         ),
                                       );
                                     }
+                                    else if (value.selectedProducts.any((p) => p.quantity == 0)) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please enter quantity for all selected products"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
                                     else {
                                       print("isEdit    ${widget.isEdit}");
                                       value.addCustomerPhoneOrder(widget.isEdit, widget.docID, widget.cusID, context, widget.routeId, widget.cusDsrBottles);
