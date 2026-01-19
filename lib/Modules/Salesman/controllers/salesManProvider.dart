@@ -4309,10 +4309,6 @@ print("here reached");
         salesDetailsGrandTotal = 0;
       }
       else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-
-        if (field == "Coupon" && couponSelectedCount == returnCountt && couponCount > 0) {
-
-        } else {
           if (field == "Cash") {
             errorText1 = "Amount must equal Total";
           } else if (field == "Card") {
@@ -4325,17 +4321,16 @@ print("here reached");
           checkGrandAmountEqual = true;
         }
       }
-    }
 
     notifyListeners();
-  }
+    }
 
   // Helper method to re-validate payments after total changes (without recalculating total)
   void revalidatePaymentAmounts(BuildContext context, CustomerDetailsModel customerData, String fromWhere) {
     // Only re-validate if payment types are already selected
     if (selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
       checkGrandAmountEqual = false;
-      notifyListeners();
+    notifyListeners();
       return;
     }
 
@@ -4358,6 +4353,22 @@ print("here reached");
     // Determine which field was last used for validation, default to first selected payment type
     String field = selectedPaymentTypes.isNotEmpty ? selectedPaymentTypes.first : "Cash";
     checkGrandTotalAmount(context, field, customerData, fromWhere, leafAmount);
+  }
+
+  // Clear payment selections (checkboxes and amounts) when products/coupon books change
+  void clearPaymentSelections() {
+    selectedPaymentTypes.clear();
+    paymentControllers['Cash']?.clear();
+    paymentControllers['Card']?.clear();
+    paymentControllers['Coupon']?.clear();
+    couponNameController.clear();
+    couponIDController.clear();
+    couponLeafPriceController.clear();
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+    notifyListeners();
   }
 
   clearSaleDetailsControllers() {
@@ -4436,7 +4447,11 @@ print("here reached");
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    int couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+    // Only use coupon count if "Coupon" is selected as payment type
+    int couponCount = 0;
+    if (selectedPaymentTypes.contains("Coupon")) {
+      couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+    }
 
     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
     double productTotal = petBottlesWithTissueList
@@ -4448,7 +4463,7 @@ print("here reached");
         .fold(0.0, (total, product) => total + product.couponPrice);
 
     // 🧾 STEP 2 — BASE (NO VAT)
-    // ❗ FIXED: Do NOT subtract couponCount * customerPrice (this caused total = 0)
+    // Only subtract coupon value if "Coupon" is selected as payment type
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal) -
         (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
