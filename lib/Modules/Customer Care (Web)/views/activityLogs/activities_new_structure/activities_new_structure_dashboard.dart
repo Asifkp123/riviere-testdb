@@ -928,7 +928,8 @@ class StatusSummaryBar extends StatelessWidget {
         // Fetch counts based on selected category
         String selectedCategory = provider.selectedCategory;
         Map<String, dynamic> counts = _getCountsForCategory(selectedCategory, provider);
-
+print(provider.ticketRaised_ResolvedCount);
+print("provider.ticketRaised_ResolvedCount");
         // Special handling for On Vacation category
         if (selectedCategory == 'On Vacation') {
           return Container(

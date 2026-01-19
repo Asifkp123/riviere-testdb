@@ -180,7 +180,11 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                               8: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
+
                                               var activity = tValue.activityLogsList[index];
+                                              final complaint = activity.complaintBrief?.trim();
+
+
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
@@ -200,8 +204,17 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.mainIssue, width, height),
-                                                  tableCellText(activity.complaintBrief, width, height),
-                                                  tableCellText(activity.assignedTo, width, height),
+                                                  tableCellText(
+                                                    complaint != null &&
+                                                        complaint.isNotEmpty &&
+                                                        complaint != "-" &&
+                                                        complaint.toLowerCase() != "null"
+                                                        ? complaint
+                                                        : activity.subIssue,
+                                                    width,
+                                                    height,
+                                                  ),
+                                                                                                tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
                                                   TableCell(
                                                     child: Container(

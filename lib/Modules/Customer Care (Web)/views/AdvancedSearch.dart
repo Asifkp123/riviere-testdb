@@ -691,27 +691,31 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                   nextFocusNode:
                                                       _customerFormData
                                                           .customerNameFocus,
-                                                  options: databaseProvider
-                                                          .customerTypeNames
-                                                          .isEmpty
-                                                      ? ['No options available']
-                                                      : databaseProvider
-                                                          .customerTypeNames,
-                                                  value: databaseProvider
-                                                          .selectedCustomerType
-                                                          .isEmpty
-                                                      ? null
-                                                      : databaseProvider
-                                                          .selectedCustomerType,
-                                                  onSelected:
-                                                      (String? selected) {
-                                                    databaseProvider
-                                                        .updateCustomerType(
-                                                            selected);
-                                                    _customerFormData
-                                                        .customerCategoryController
-                                                        .text = selected ?? '';
-                                                  },
+                                                      options: databaseProvider.customerTypeNames.toSet().toList().isEmpty
+                                                          ? ['No options available']
+                                                          : databaseProvider.customerTypeNames.toSet().toList(),
+                                                      value: databaseProvider.customerTypeNames.toSet().toList().contains(databaseProvider.selectedCustomerType)
+                                                          ? databaseProvider.selectedCustomerType
+                                                          : null,
+                                                  // value: databaseProvider
+                                                  //         .selectedCustomerType
+                                                  //         .isEmpty
+                                                  //     ? null
+                                                  //     : databaseProvider
+                                                  //         .selectedCustomerType,
+                                                  // onSelected:
+                                                  //     (String? selected) {
+                                                  //   databaseProvider
+                                                  //       .updateCustomerType(
+                                                  //           selected);
+                                                  //   _customerFormData
+                                                  //       .customerCategoryController
+                                                  //       .text = selected ?? '';
+                                                  // },
+                                                      onSelected: (String? selected) {
+                                                        databaseProvider.updateCustomerType(selected);
+                                                        _customerFormData.customerCategoryController.text = selected ?? '';
+                                                      },
                                                 ),
                                               ),
                                             ),
