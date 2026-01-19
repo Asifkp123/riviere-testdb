@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
@@ -12,16 +14,593 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Store Operator/Provider/StoreOperator_provider.dart';
+import '../../../Store Operator/Provider/authProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
+import '../../../Store Operator/native_date_monitor.dart';
 import '../../Controllers/dbProviderForStoreManager.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 
 
-class RouteStoreweb extends StatelessWidget {
-  String? regionId;
-  RouteStoreweb({super.key,required this.regionId,});
 
+class RouteStoreweb extends StatefulWidget {
+  String? regionId;
+  RouteStoreweb({super.key, required this.regionId});
+
+  @override
+  State<RouteStoreweb> createState() => _RouteStorewebState();
+}
+
+class _RouteStorewebState extends State<RouteStoreweb> {
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      _startDateMonitoring();
+    }
+  }
+
+  void _startDateMonitoring() {
+    NativeDateMonitor.startMonitoring(
+      onDateChanged: (type, oldDate, newDate) {
+        _showDateChangeWarning(type, oldDate, newDate);
+      },
+    );
+  }
+
+  Widget buildWorkingDatePicker(dynamic driver) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade300,
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.calendar_today, color: Colors.blue, size: 22),
+          SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Working Date',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              SizedBox(height: 2),
+              Text(
+                DateFormat('dd-MM-yyyy').format(
+                    driver.selectedDate ?? DateTime.now()),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue.shade700,
+                ),
+              ),
+            ],
+          ),
+          Spacer(),
+          InkWell(
+            onTap: () async {
+              DateTime? pickedDate = await showDatePicker(
+                context: context,
+                initialDate: driver.selectedDate ?? DateTime.now(),
+                firstDate: DateTime(2020),
+                lastDate: DateTime.now(),
+                builder: (context, child) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: ColorScheme.light(
+                        primary: Colors.blue,
+                      ),
+                    ),
+                    child: child!,
+                  );
+                },
+              );
+
+              if (pickedDate != null) {
+                if (kIsWeb) {
+                  _handleWebDateChange(pickedDate, driver);
+                } else {
+                  await _handleMobileDateChange(pickedDate, driver);
+                }
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.blue,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Change',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: 6),
+                  Icon(Icons.edit_calendar, color: Colors.white, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleWebDateChange(DateTime newDate, dynamic driver) {
+    driver.updateSelectedDate(newDate);
+
+    _showWebManualDateDialog(newDate,driver);
+  }
+
+  void _showWebManualDateDialog(DateTime newDate,AuthProviderForStoreOperator driver) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.info_outline,
+                color: Colors.indigo,
+                size: 26,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Date Changed in Web',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Working date has been set to:',
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+            ),
+            SizedBox(height: 14),
+
+            /// Date Card
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.indigo.shade50,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.indigo.withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Text(
+                  DateFormat('dd-MM-yyyy').format(newDate),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.indigo.shade800,
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 18),
+
+            /// Note Card
+            Container(
+              padding: EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '⚠️ Note for Web Users:',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  SizedBox(height: 8),
+                  Text('• Working date saved in application',
+                      style: TextStyle(fontSize: 13)),
+                  Text('• Your computer system date will NOT change',
+                      style: TextStyle(fontSize: 13)),
+                  Text('• This is normal for web browsers',
+                      style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 12),
+
+            Text(
+              '💡 If you need to change your computer date manually:',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+            SizedBox(height: 6),
+
+            /// System Info Card
+            Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Windows: Settings → Time & Language → Date & Time',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Mac: System Preferences → Date & Time',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Linux: System Settings → Date & Time',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actionsPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              driver.updateSelectedDate(DateTime.now());
+              Navigator.pop(context);
+            },
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: ()  {
+              driver.updateSelectedDate(DateTime.now());
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.indigo,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: Text('Open Settings',style:TextStyle(color: Colors.white),),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Future<void> _handleMobileDateChange(DateTime newDate, dynamic driver) async {
+    try {
+      bool isRooted = await NativeDateMonitor.isDeviceRooted();
+
+      if (!isRooted) {
+        _showManualDateChangeDialog(newDate, driver);
+        return;
+      }
+
+      driver.updateSelectedDate(newDate);
+      bool success = await NativeDateMonitor.setSystemDate(newDate);
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '✅ Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}',
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        _showManualDateChangeDialog(newDate, driver);
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  void _showManualDateChangeDialog(DateTime newDate, dynamic driver) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.info_outline,
+                color: Colors.indigo,
+                size: 26,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Manual Date Change Required',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Please change phone date manually to:',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+            SizedBox(height: 14),
+
+            /// Date Card (same data)
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.indigo.shade50,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.indigo.withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Text(
+                  DateFormat('dd-MM-yyyy').format(newDate),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.indigo.shade800,
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 18),
+
+            /// Steps Card (same text)
+            Container(
+              padding: EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '📍 Steps:',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  SizedBox(height: 6),
+                  Text('1. Click "Open Settings" below'),
+                  Text('2. Turn OFF "Automatic date & time"'),
+                  Text(
+                      '3. Set date to: ${DateFormat('dd-MM-yyyy').format(newDate)}'),
+                  Text('4. Return to app'),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actionsPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await NativeDateMonitor.openDateSettings();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.indigo,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: Text('Open Settings',style:TextStyle(color: Colors.white),),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  void _showDateChangeWarning(String type, DateTime oldDate, DateTime newDate) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          backgroundColor: Colors.white,
+          title: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Colors.red, size: 35),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Date Changed Manually!',
+                  style: TextStyle(
+                    color: Colors.red.shade900,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade200, width: 2),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '⚠️ System date/time was changed manually from phone settings!',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.red.shade900,
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Change Type: $type',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                    Divider(height: 15),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time, size: 16, color: Colors.grey.shade700),
+                        SizedBox(width: 5),
+                        Text('Old: ', style: TextStyle(fontSize: 12)),
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd-MM-yyyy HH:mm:ss').format(oldDate),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time, size: 16, color: Colors.red),
+                        SizedBox(width: 5),
+                        Text('New: ', style: TextStyle(fontSize: 12)),
+                        Expanded(
+                          child: Text(
+                            DateFormat('dd-MM-yyyy HH:mm:ss').format(newDate),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 15),
+              Container(
+                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '⚠️ Please do NOT change phone date/time manually during duty hours. Use the app date picker instead!',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.orange.shade900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.blue,
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              ),
+              child: Text(
+                'I Understand',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  @override
+  void dispose() {
+    if (!kIsWeb) {
+      NativeDateMonitor.stopMonitoring();
+    }
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     final provider =
@@ -71,11 +650,17 @@ class RouteStoreweb extends StatelessWidget {
                   ),
                 ),
               ),
-              // TabBarView for content (Use Expanded instead of Flexible)
+              sizedBoxHT10,
+              Consumer<AuthProviderForStoreOperator>(
+                  builder: (context, driver, child) {
+                    return buildWorkingDatePicker(driver);
+                  }
+              ),
+
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListManager(regionId: regionId,),
+                    RouteListManager(regionId: widget.regionId,),
                     ExecutiveListManager(),
                   ],
                 ),
