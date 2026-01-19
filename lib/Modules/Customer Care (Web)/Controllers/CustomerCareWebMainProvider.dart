@@ -13938,12 +13938,12 @@ print("status");
       notifyListeners();
 
       // Manually add job role
-      JobRolls manualJobRole = JobRolls(
-        isJobRollSelected: false,
-        jobRollID: '123456789',
-        jobRollName: "Route",
-      );
-      fetchShiftLocationJobRolesList.add(manualJobRole);
+      // JobRolls manualJobRole = JobRolls(
+      //   isJobRollSelected: false,
+      //   jobRollID: '123456789',
+      //   jobRollName: "Route",
+      // );
+      // fetchShiftLocationJobRolesList.add(manualJobRole);
 
       // Fetch data from Firestore
       final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
@@ -13966,7 +13966,7 @@ print("status");
           }
         }
         print(
-            'Fetched ${fetchShiftLocationJobRolesList.first.jobRollName} job roles');
+            'Fetched ${fetchShiftLocationJobRolesList.map((e) => e.jobRollName,)} job roles');
       } else {
         print('No job roles found in Firestore');
       }
@@ -22511,8 +22511,10 @@ print("status");
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_ROUTE_NO': routeNo,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_ID': selectedExecutive.map((a) => a.agentID).toList(),
+        "ASSIGNED_EXECUTIVE_STAFF_NAME": selectedExecutive.map((a) => a.agentName).toList(),
+        "ASSIGNED_STAFF_NAME": selectedExecutive.map((a) => a.agentName).toList(),
         // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
         // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
