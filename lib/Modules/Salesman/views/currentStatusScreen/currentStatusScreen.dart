@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -25,24 +27,56 @@ import 'couponBookReport.dart';
 class CurrentStatusScreen extends StatelessWidget {
   String userId;
   CurrentStatusScreen({super.key,required this.userId});
-  // List<String> PetBottlesImages = [
-  //   "assets/petBottles/petBottle.png",
-  //   "assets/petBottles/petBottle.png",
-  //   "assets/petBottles/petBottle.png",
-  //   "assets/petBottles/petBottle.png",
-  // ];
-  // List PetNames = [
-  //   "220 ml x 1 Carton",
-  //   "330 ml x 24 Pcs",
-  //   "500 ml x 24 Pcs",
-  //   "1.5 Ltr x 12 Pcs",
-  // ];
+
   List<double> scales = [
     3,
     2.6,
     2.3,
     1,
   ];
+
+  String getProductAssetImage(String productName, String categoryName) {
+    String name = productName.toLowerCase();
+    String category = categoryName.toLowerCase();
+
+    if (category == 'accessories') {
+
+      if (name.contains("hot") && name.contains("cool") && name.contains("dispenser")) {
+        return 'assets/hotandcool.png';
+      }
+      if (name.contains("manual") && name.contains("pump")) {
+        return 'assets/manual pump.png';
+      }
+      if (name.contains("mini") && name.contains("water") && name.contains("dispenser")) {
+        return 'assets/miniwaterdispenser.png';
+      }
+      if (name.contains("bottle") && name.contains("rack")) {
+        return 'assets/bottleRak.png';
+      }
+      if (name.contains("bottle") && name.contains("stand")) {
+        return 'assets/bottleRak.png';
+      }
+      if (name.contains("gallon") && name.contains("bottle")) {
+        return 'assets/bottleFilled_Img.png';
+      }
+      if (name.contains("cup") && name.contains("holder")) {
+        return 'assets/cupholder.png';
+      }
+
+
+      return 'assets/petBottles/petBottle.png';
+    }
+
+    if (category == 'others') {
+      if (name.contains("tissue")) {
+        return 'assets/RiviereTissue.png';
+      }
+      return 'assets/others/default.png';
+    }
+
+    // Default fallback
+    return 'assets/petBottles/petBottle.png';
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -394,10 +428,17 @@ class CurrentStatusScreen extends StatelessWidget {
                                 child: Row(
                                   children: [
                                     Container(
-                                      height:40,
+                                      height: 40,
                                       width: 40,
                                       margin: EdgeInsets.only(right: 10),
-                                      padding: EdgeInsets.all(6),
+                                      padding: EdgeInsets.all(() {
+                                        String name = accessory.name.toLowerCase();
+                                        if (name.contains("manual") && name.contains("pump")) return 4.0;
+                                        if (name.contains("hot") && name.contains("cool") && name.contains("dispenser")) return 4.0;
+                                        if (name.contains("mini") && name.contains("water") && name.contains("dispenser")) return 4.0;
+                                        if (name.contains("4") && name.contains("gallon") && name.contains("bottle")) return 4.0;
+                                        return 6.0;
+                                      }()),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
@@ -409,11 +450,12 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      // child: Image(
-                                      //   image:
-                                      //   AssetImage("assets/petBottles/petBottle.png",),
-                                      // ),
-                                        child:Image.network(accessory.productImage)
+                                      child: Image.asset(
+                                        getProductAssetImage(accessory.name, accessory.categoryName),
+                                        fit: BoxFit.contain, // ✅ Changed to contain
+                                        errorBuilder: (context, error, stackTrace) =>
+                                            Icon(Icons.inventory_2, size: 24, color: Colors.grey),
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: accessory.name,
@@ -475,11 +517,12 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                        child:Image.network(otherItem.productImage)
-                                      // child: Image(
-                                      //   image:
-                                      //   AssetImage("assets/petBottles/petBottle.png",),
-                                      // ),
+                                      child: Image.asset(
+                                        getProductAssetImage(otherItem.name, otherItem.categoryName),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) =>
+                                            Icon(Icons.inventory_2, size: 24, color: Colors.grey),
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: otherItem.name,

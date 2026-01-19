@@ -1557,7 +1557,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("1749710106477");
+                      clearStockById("Route1764841272584");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1572,20 +1572,20 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
-                       deleteCustomersWhereKottappadiSerive();
-
-                       deleteCustomersWhereKottappadiSerive101();
-                       deleteCustomersWhereKottappadiSerive101Ser();
-
-                       deleteCustomersWhereKottappadiSerive303Ser();
-                       deleteCustomersWhereKottappadiSerive303Cus();
-
-                       deleteCustomersWhereKottappadiSerive3616Cus();
-                       deleteCustomersWhereKottappadiSerive616Cus();
-
-                       deleteCustomersWhereKottappadiSerive426Cus();
-                       deleteCustomersWhereKottappadiSerive426sERs();
+                       // deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadiSerive();
+                       //
+                       // deleteCustomersWhereKottappadiSerive101();
+                       // deleteCustomersWhereKottappadiSerive101Ser();
+                       //
+                       // deleteCustomersWhereKottappadiSerive303Ser();
+                       // deleteCustomersWhereKottappadiSerive303Cus();
+                       //
+                       // deleteCustomersWhereKottappadiSerive3616Cus();
+                       // deleteCustomersWhereKottappadiSerive616Cus();
+                       //
+                       // deleteCustomersWhereKottappadiSerive426Cus();
+                       // deleteCustomersWhereKottappadiSerive426sERs();
 
 
                       // addDocIdToAllProducts(context);

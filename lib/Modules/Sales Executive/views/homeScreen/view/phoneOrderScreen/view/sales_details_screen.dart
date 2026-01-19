@@ -1148,80 +1148,139 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             ],
                                           ),
                                           sizedBoxHT20,
+
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               SizedBox(
-                                                width: width / 3.7,
-                                                child:  Row(
-                                                  mainAxisAlignment:MainAxisAlignment.spaceAround,
-                                                  children: [
-                                                    const Icon(
-                                                      CupertinoIcons.tag,
-                                                      size: 24,
-                                                      color: black0000,
-                                                    ),
-                                                    Text_Widget(
-                                                      text: "Sales",
-                                                      fontSize: font16,
-                                                      fontweight: wt600,
-                                                    ),
-                                                  ],
-                                                )
+                                                  width: width / 3.7,
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      const Icon(
+                                                        CupertinoIcons.tag,
+                                                        size: 24,
+                                                        color: black0000,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "Sales",
+                                                        fontSize: font16,
+                                                        fontweight: wt600,
+                                                      ),
+                                                    ],
+                                                  )
                                               ),
                                               SizedBox(
-                                                width: width / 3.4,
+                                                width: width / 2.80,
                                                 child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.spaceBetween,
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    Consumer<SalesManProvider>(
-                                                        builder: (context58, salesmanPro, child) {
-                                                      return InkWell(
-                                                        onTap: () async {
-                                                          final prefs = await SharedPreferences.getInstance();
-                                                          final staffRouteId = prefs.getStringList('routeId');
-                                                          await salesmanPro.decrementProduct(context,item,staffRouteId!);
-                                                          salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                                          salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
-                                                        },
-                                                        child: const CircleAvatar(
-                                                          radius: 15,
-                                                          backgroundColor: blueF3FF,
-                                                          child: Icon(
-                                                            CupertinoIcons.minus,
-                                                            color: blue3F9D,
-                                                            size: 18,
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }),
-                                                    Text_Widget(
-                                                      text: item.salesCount.toString(),
-                                                      fontSize: font22,
-                                                      fontweight: wt500,
-                                                    ),
                                                     Consumer<SalesManProvider>(
                                                         builder: (context58, salesmanPro, child) {
                                                           return InkWell(
                                                             onTap: () async {
                                                               final prefs = await SharedPreferences.getInstance();
                                                               final staffRouteId = prefs.getStringList('routeId');
-                                                              await salesmanPro.incrementProduct(context,item,staffRouteId!);
+                                                              await salesmanPro.decrementProduct(context, item, staffRouteId!);
+                                                              salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                            salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);},
+                                                            child: const CircleAvatar(
+                                                              radius: 15,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.minus,
+                                                                color: blue3F9D,
+                                                                size: 18,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                    ),
+
+                                                    Consumer<SalesManProvider>(
+                                                        builder: (context58, salesmanPro, child) {
+                                                          return Container(
+                                                            key: ValueKey('sales_${item.productId}'),
+                                                            width: 70,
+                                                            height: 30,
+                                                            alignment: Alignment.center,
+                                                            decoration: BoxDecoration(
+                                                              border: Border.all(color: Colors.grey.shade300),
+                                                              borderRadius: BorderRadius.circular(4),
+                                                            ),
+                                                            child: TextFormField(
+                                                              key: ValueKey('field_${item.productId}_${item.salesCount}'),
+                                                              initialValue: item.salesCount.toString(),
+                                                              textAlign: TextAlign.center,
+                                                              keyboardType: TextInputType.number,
+                                                              onChanged: (value) async {
+                                                                if (value.isEmpty) {
+                                                                  return;
+                                                                }
+
+                                                                final newCount = int.tryParse(value);
+
+                                                                if (newCount == null || newCount < 0) {
+                                                                  return;
+                                                                }
+
+                                                                final prefs = await SharedPreferences.getInstance();
+                                                                final staffRouteId = prefs.getStringList('routeId');
+
+                                                                if (staffRouteId == null || staffRouteId.isEmpty) {
+                                                                  showWarningSnackBar(context, '⚠️ Route ID not found');
+                                                                  return;
+                                                                }
+                                                                final availableStock = await salesmanPro.getStockCount(
+                                                                    staffRouteId[0],
+                                                                    item.productId
+                                                                );
+
+                                                                if (newCount <= availableStock) {
+                                                                  item.salesCount = newCount;
+                                                                  salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                                  salesmanPro.selectedPaymentTypes.clear();
+                                                                  salesmanPro.notifyListeners();
+
+                                                                } else {
+                                                                  showWarningSnackBar(
+                                                                    context,
+                                                                    '⚠️ Only $availableStock items available in stock',
+                                                                  );
+                                                                }
+                                                              },
+                                                              decoration: const InputDecoration(
+                                                                isDense: true,
+                                                                contentPadding: EdgeInsets.zero,
+                                                                border: InputBorder.none,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                    ),
+
+                                                    Consumer<SalesManProvider>(
+                                                        builder: (context58, salesmanPro, child) {
+                                                          return InkWell(
+                                                            onTap: () async {
+                                                              final prefs = await SharedPreferences.getInstance();
+                                                              final staffRouteId = prefs.getStringList('routeId');
+                                                              await salesmanPro.incrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                               salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                             },
-                                                        child: const CircleAvatar(
-                                                          radius: 15,
-                                                          backgroundColor: blueF3FF,
-                                                          child: Icon(
-                                                            CupertinoIcons.plus,
-                                                            color: blue3F9D,
-                                                            size: 18,
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }),
+                                                            child: const CircleAvatar(
+                                                              radius: 15,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.plus,
+                                                                color: blue3F9D,
+                                                                size: 18,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                    ),
                                                   ],
                                                 ),
                                               ),
