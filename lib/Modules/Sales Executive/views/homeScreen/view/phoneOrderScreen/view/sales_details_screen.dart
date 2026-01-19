@@ -1142,6 +1142,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   onPressed: () {
                                                     salesmanPro.removeProductFromList(item);
                                                     salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                    salesmanPro.clearPaymentSelections();
                                                     salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                   },
                                                   icon: const Icon(Icons.close))
@@ -1183,6 +1184,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               final staffRouteId = prefs.getStringList('routeId');
                                                               await salesmanPro.decrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                              salesmanPro.clearPaymentSelections();
                                                             salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);},
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1239,7 +1241,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                 if (newCount <= availableStock) {
                                                                   item.salesCount = newCount;
                                                                   salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                                                  salesmanPro.selectedPaymentTypes.clear();
+                                                                  salesmanPro.clearPaymentSelections();
                                                                   salesmanPro.notifyListeners();
 
                                                                 } else {
@@ -1267,6 +1269,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               final staffRouteId = prefs.getStringList('routeId');
                                                               await salesmanPro.incrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                              salesmanPro.clearPaymentSelections();
                                                               salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                             },
                                                             child: const CircleAvatar(
@@ -1748,6 +1751,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         );
                                       }
                                       salesManPro.salesDetailsGrandTotalSum(widget.customerData);
+                                      salesManPro.clearPaymentSelections();
                                       salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                     },
                                     child: Container(
@@ -2251,8 +2255,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         sizedBoxHT5,
                         Consumer<SalesManProvider>(
                           builder: (context12,salesManPro,child) {
-                            int couponCount = int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '') ?? 0;
-                            int returnCount = int.tryParse(salesManPro.returnDsrCt.text) ?? 0;
+                            // Only use coupon count if "Coupon" is selected in payment section
+                            int couponCount = 0;
+                            if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
+                              couponCount = int.tryParse(salesManPro.paymentControllers['Coupon']?.text ?? '') ?? 0;
+                            }
+                            double waterPrice = (widget.customerData.customerPrice * salesManPro.dsrSaleCount) - (couponCount * widget.customerData.customerPrice);
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -2260,14 +2268,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   text: 'Water (${salesManPro.dsrSaleCount} Item)',
                                   fontSize: font14,
                                 ),
-                                //
-                                  // couponCount == returnCount
-                                //     ? Text_Widget(
-                                //   text: "0",
-                                //   fontSize: font14,
-                                // ) :
                                 Text_Widget(
-                                  text: "${(widget.customerData.customerPrice * salesManPro.dsrSaleCount) - (couponCount*widget.customerData.customerPrice)} AED",
+                                  text: "${waterPrice.toStringAsFixed(2)} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -2293,28 +2295,23 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ),
                         Visibility(
-                          visible: (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
+                          visible: salesmanPro.selectedPaymentTypes.contains("Coupon") && 
+                                   (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Consumer<SalesManProvider>(
                                 builder: (context12,salesManPro,child) {
+                                  int couponCount = int.tryParse(salesManPro.paymentControllers['Coupon']?.text ?? "0") ?? 0;
                                   return Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      // Text_Widget(
-                                      //   text: "Coupon (${salesmanPro.paymentControllers['Coupon']?.text ?? '0'} Item)",
-                                      //   fontSize: font14,
-                                      // ),
-
-                                        Text_Widget(
-                                          // text: "Coupon ${_getCouponTotal(salesmanPro)} AED",
-                                          text: "Coupon (${salesmanPro.paymentControllers['Coupon']?.text ?? "0"}) AED",
-                                          fontSize: font14,
-                                        ),
-
-                                      ],
-                                    );
-                                  }
+                                      Text_Widget(
+                                        text: "Coupon (${couponCount}) AED",
+                                        fontSize: font14,
+                                      ),
+                                    ],
+                                  );
+                                }
                               ),
                             ),
                           ),

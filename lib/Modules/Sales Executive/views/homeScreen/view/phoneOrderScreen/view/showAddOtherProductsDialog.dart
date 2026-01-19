@@ -87,11 +87,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 }
 
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
-                                // Re-validate payments if they were already entered (before clearing)
-                                if (salesmanPro.selectedPaymentTypes.isNotEmpty) {
-                                  salesmanPro.revalidatePaymentAmounts(context, customerData, "");
-                                }
-                                salesmanPro.selectedPaymentTypes.clear();
+                                salesmanPro.clearPaymentSelections();
                               }
                               ,
                               child: Container(
