@@ -50,135 +50,137 @@ class CreditReportScreenForSalesMan extends StatelessWidget {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Column(
-      children: [
-        SearchBar_Widget(
-          length: width / 1.1,
-          label: 'Search',
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () => _selectDate(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // const SizedBox(width: 8),
-                        homeProvider.selectedfromDate != null
-                            ? Text(DateFormat('dd/MM/yyyy')
-                                .format(homeProvider.selectedfromDate!))
-                            : Text("From Date"),
-                        Icon(
-                          Icons.calendar_month,
-                          color: grey5454,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              Expanded(
-                child: InkWell(
-                  onTap: () => _selectToDate(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // const SizedBox(width: 8),
-                        homeProvider.selectedToDate != null
-                            ? Text(DateFormat('dd/MM/yyyy')
-                                .format(homeProvider.selectedToDate!))
-                            : Text("To Date"),
-                        const Icon(
-                          Icons.calendar_month,
-                          color: grey5454,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    return SafeArea(
+      child: Column(
+        children: [
+          SearchBar_Widget(
+            length: width / 1.1,
+            label: 'Search',
           ),
-        ),
-        Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
-          return Padding(
-            padding: const EdgeInsets.only(left: 40, top: 16),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Column(
-                  children: [
-                    InkWell(
-                      child: Text_Widget(
-                        text: 'Creditors',
-                        fontSize:
-                            value.currentItem == 'Creditors' ? font22 : font14,
-                        fontweight: wt500,
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _selectDate(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10, horizontal: 15),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      onTap: () {
-                        value.creditReportScreenTabString('Creditors');
-                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // const SizedBox(width: 8),
+                          homeProvider.selectedfromDate != null
+                              ? Text(DateFormat('dd/MM/yyyy')
+                                  .format(homeProvider.selectedfromDate!))
+                              : Text("From Date"),
+                          Icon(
+                            Icons.calendar_month,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
                     ),
-                    if (value.currentItem == 'Creditors')
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        height: 3,
-                        width: 99,
-                        color: blue8ED0,
-                      ),
-                  ],
+                  ),
                 ),
-                sizedBoxWT20,
-                Column(
-                  children: [
-                    InkWell(
-                      child: Text_Widget(
-                          text: 'Settled',
-                          fontweight: wt500,
-                          fontSize:
-                              value.currentItem == 'Settled' ? font22 : font14),
-                      onTap: () {
-                        value.creditReportScreenTabString('Settled');
-                      },
-                    ),
-                    if (value.currentItem == 'Settled')
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        height: 3,
-                        width: 85,
-                        color: blue8ED0,
+                sizedBoxWT10,
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _selectToDate(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10, horizontal: 15),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                  ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // const SizedBox(width: 8),
+                          homeProvider.selectedToDate != null
+                              ? Text(DateFormat('dd/MM/yyyy')
+                                  .format(homeProvider.selectedToDate!))
+                              : Text("To Date"),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          );
-        }),
-        sizedBoxHT20,
-        Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
-          return value.currentItem == 'Creditors'
-              ? const CreditorsScreen()
-              : const SettledScreen();
-        }),
-      ],
+          ),
+          Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
+            return Padding(
+              padding: const EdgeInsets.only(left: 40, top: 16),
+              child: Row(
+                children: [
+                  Column(
+                    children: [
+                      InkWell(
+                        child: Text_Widget(
+                          text: 'Creditors',
+                          fontSize:
+                              value.currentItem == 'Creditors' ? font22 : font14,
+                          fontweight: wt500,
+                        ),
+                        onTap: () {
+                          value.creditReportScreenTabString('Creditors');
+                        },
+                      ),
+                      if (value.currentItem == 'Creditors')
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          height: 3,
+                          width: 99,
+                          color: blue8ED0,
+                        ),
+                    ],
+                  ),
+                  sizedBoxWT20,
+                  Column(
+                    children: [
+                      InkWell(
+                        child: Text_Widget(
+                            text: 'Settled',
+                            fontweight: wt500,
+                            fontSize:
+                                value.currentItem == 'Settled' ? font22 : font14),
+                        onTap: () {
+                          value.creditReportScreenTabString('Settled');
+                        },
+                      ),
+                      if (value.currentItem == 'Settled')
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          height: 3,
+                          width: 85,
+                          color: blue8ED0,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }),
+          sizedBoxHT20,
+          Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
+            return value.currentItem == 'Creditors'
+                ? const CreditorsScreen()
+                : const SettledScreen();
+          }),
+        ],
+      ),
     );
   }
 }

@@ -41,167 +41,169 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
             Navigator.pop(context);
           },
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Consumer<MainProvider>(
-              builder: (context58,value,child) {
-                String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
-
-                return Column(
-                children: [
-                  Consumer<SalesManagerMainProvider>(
-                      builder: (context58,salesManagerPro,child) {
-                      return CustomToggleSwitchForRoute(
-                        categories: const ['Missing','Excess'],
-                        selectedCategory: selectedCategory,
-                        onCategorySelected: (category) {
-                          if (salesManagerPro.isLoadingMissing) {
-                            print("Still loading... ignoring duplicate click");
-                            return;
-                          }
-                          if (category == "Missing") {
-                            value.resetShortageToDefault();
-                          }
-                          value.setRouteCategoryForMissingOrExcessAdjust(category);
-                          DateTime day = DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          if(category=="Excess"){
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
-                            salesManagerPro.clearExcessControllers();
-                          }else{
-                            salesManagerPro.clearMissingControllers();
-                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,'All',"Pending");
-                          }
-                        },
-                        onToggleIndexChanged: (index) {
-                          value.setPageIndex;
-                        },
-                      );
-                    }
-                  ),
-
-                  sizedBoxHT15,
-                  Consumer<SalesManagerMainProvider>(
-                    builder: (context32, salesManagerPro, child) {
-                      return Container(
-                        width: width,
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: Colors.white),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: TypeAheadField<RoutesForSalesManagerModel>(
-                          builder: (context, controller, focusNode) {
-                            // Initialize controller with the selected route
-                            controller.text = salesManagerPro.selectedRoute.isNotEmpty ? salesManagerPro.selectedRoute : '';
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: "Route",
-                                hintStyle: GoogleFonts.poppins(
-                                  height: 1.4,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Consumer<MainProvider>(
+                builder: (context58,value,child) {
+                  String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
+          
+                  return Column(
+                  children: [
+                    Consumer<SalesManagerMainProvider>(
+                        builder: (context58,salesManagerPro,child) {
+                        return CustomToggleSwitchForRoute(
+                          categories: const ['Missing','Excess'],
+                          selectedCategory: selectedCategory,
+                          onCategorySelected: (category) {
+                            if (salesManagerPro.isLoadingMissing) {
+                              print("Still loading... ignoring duplicate click");
+                              return;
+                            }
+                            if (category == "Missing") {
+                              value.resetShortageToDefault();
+                            }
+                            value.setRouteCategoryForMissingOrExcessAdjust(category);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            if(category=="Excess"){
+                              salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
+                              salesManagerPro.clearExcessControllers();
+                            }else{
+                              salesManagerPro.clearMissingControllers();
+                              salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,'All',"Pending");
+                            }
+                          },
+                          onToggleIndexChanged: (index) {
+                            value.setPageIndex;
+                          },
+                        );
+                      }
+                    ),
+          
+                    sizedBoxHT15,
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context32, salesManagerPro, child) {
+                        return Container(
+                          width: width,
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: Colors.white),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: TypeAheadField<RoutesForSalesManagerModel>(
+                            builder: (context, controller, focusNode) {
+                              // Initialize controller with the selected route
+                              controller.text = salesManagerPro.selectedRoute.isNotEmpty ? salesManagerPro.selectedRoute : '';
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: Colors.black,
                                 ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                                suffixIcon: const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                              ),
-                              // Prevent re-selection of the same route
-                              onTap: () {
-                                // Clear the controller text to allow fresh suggestions
-                                if (controller.text == salesManagerPro.selectedRoute) {
-                                  controller.clear();
-                                }
-                              },
-                            );
-                          },
-                          constraints: const BoxConstraints(maxHeight: 200), // Scrollable suggestion height
-                          decorationBuilder: (context, child) {
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    spreadRadius: 1,
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
+                                decoration: InputDecoration(
+                                  hintText: "Route",
+                                  hintStyle: GoogleFonts.poppins(
+                                    height: 1.4,
+                                    fontSize: 14,
+                                    color: Colors.black,
                                   ),
-                                ],
-                              ),
-                              child: child,
-                            );
-                          },
-                          suggestionsCallback: (pattern) async {
-                            // Return Future<List> for compatibility
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
-                                .toList();
-                          },
-                          itemBuilder: (context, RoutesForSalesManagerModel suggestion) {
-                            return ListTile(
-                              title: Text(
-                                suggestion.routeName,
-                                style: const TextStyle(
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                                  suffixIcon: const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                                ),
+                                // Prevent re-selection of the same route
+                                onTap: () {
+                                  // Clear the controller text to allow fresh suggestions
+                                  if (controller.text == salesManagerPro.selectedRoute) {
+                                    controller.clear();
+                                  }
+                                },
+                              );
+                            },
+                            constraints: const BoxConstraints(maxHeight: 200), // Scrollable suggestion height
+                            decorationBuilder: (context, child) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      spreadRadius: 1,
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: child,
+                              );
+                            },
+                            suggestionsCallback: (pattern) async {
+                              // Return Future<List> for compatibility
+                              return salesManagerPro.salesManagerRoutes
+                                  .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                                  .toList();
+                            },
+                            itemBuilder: (context, RoutesForSalesManagerModel suggestion) {
+                              return ListTile(
+                                title: Text(
+                                  suggestion.routeName,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: "Poppins",
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              );
+                            },
+                            onSelected: (RoutesForSalesManagerModel suggestion) {
+                              // Update the selected route
+                              salesManagerPro.selectRouteNumber(suggestion.routeName);
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
+                                salesManagerPro.fetchMissingProducts(firstDate, endDate, regionId, suggestion.routeName,"Pending");
+                              } else {
+                                salesManagerPro.fetchExcessProducts(firstDate, endDate, regionId, suggestion.routeName);
+                              }
+                              // Close the suggestions after selection to prevent re-selection
+                              FocusScope.of(context).unfocus();
+                            },
+                            emptyBuilder: (context) => const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Text(
+                                'No routes found',
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: "Poppins",
                                   color: Colors.black,
                                 ),
                               ),
-                            );
-                          },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            // Update the selected route
-                            salesManagerPro.selectRouteNumber(suggestion.routeName);
-                            DateTime day = DateTime.now();
-                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                            if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
-                              salesManagerPro.fetchMissingProducts(firstDate, endDate, regionId, suggestion.routeName,"Pending");
-                            } else {
-                              salesManagerPro.fetchExcessProducts(firstDate, endDate, regionId, suggestion.routeName);
-                            }
-                            // Close the suggestions after selection to prevent re-selection
-                            FocusScope.of(context).unfocus();
-                          },
-                          emptyBuilder: (context) => const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(
-                              'No routes found',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: "Poppins",
-                                color: Colors.black,
-                              ),
                             ),
+                            // Disable multiple selections explicitly
+                            hideOnEmpty: true,
+                            hideOnError: true,
+                            hideOnLoading: true,
+                            // Ensure suggestions are shown only when typing
+                            // suggestionsController: (controller) {
+                            //   controller.close(); // Close suggestions after selection
+                            // },
                           ),
-                          // Disable multiple selections explicitly
-                          hideOnEmpty: true,
-                          hideOnError: true,
-                          hideOnLoading: true,
-                          // Ensure suggestions are shown only when typing
-                          // suggestionsController: (controller) {
-                          //   controller.close(); // Close suggestions after selection
-                          // },
-                        ),
-                      );
-                    },
-                  ),
-                  _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,regionId,context)
-
-                ],
-              );
-            }
+                        );
+                      },
+                    ),
+                    _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,regionId,context)
+          
+                  ],
+                );
+              }
+            ),
           ),
         ));
   }

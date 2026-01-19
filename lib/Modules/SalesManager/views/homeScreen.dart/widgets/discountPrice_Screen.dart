@@ -30,190 +30,192 @@ class DiscountPriceScreen extends StatelessWidget {
         fontWeight: wt600,
         fontSize: 16,
       ),
-      body: Column(
-        children: [
-          sizedBoxHT10,
-          Consumer<SalesManagerHomeScreenProvider>(
-            builder: (context2,smHPro,child) {
-              return CustomTabBarForSm(
-                categories: const ['Pending', 'Approved', 'Reject'],
-                counts: const [0,0,0],
-                selectedCategory: smHPro.discountPriceStatus,
-                onCategorySelected: (subTab) {
-                  smHPro.updateDiscountPrice(subTab);
-                  DateTime day=DateTime.now();
-                  smHPro.setDpFromDate(day);
-                  smHPro.setDpTODate(day);
-                  if(subTab=="Pending"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
-                  }
-                  else if(subTab=="Approved"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('APPROVED',firstDate,endDate);
-                  }else{
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('REJECTED',firstDate,endDate);
-                  }
-                },
-                onToggleIndexChanged: (index) {
-
-                },
-              );
-            }
-          ),
-          sizedBoxHT5,
-          Padding(
-            padding:const EdgeInsets.symmetric(vertical: 9,horizontal: 10),
-            child:Consumer<SalesManagerHomeScreenProvider>(
-                builder: (context, smHPro, __){
-                return Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: Consumer<SalesManagerMainProvider>(
-                          builder: (context44, salesManagerPro, child) {
-                            return InkWell(
-                              onTap: (){
-                                selectDateDialogue(
-                                  context: context,
-                                  lastDate: DateTime.now(),
-                                  firstDate: DateTime(2015),
-                                  initialDate:DateTime.now() ,
-                                  iconColor: blue3F9D,
-                                  onDateSelected: (DateTime selectedDate) async {
-                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                    smHPro.setDpFromDate(selectedDate);
-                                    if(smHPro.discountPriceStatus=="Pending"){
-                                      smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
-                                    }
-                                    else if(smHPro.discountPriceStatus=="Approved"){
-                                      smHPro.fetchDiscountPrice('APPROVED',firstDate,endDate);
-                                    }else{
-                                      smHPro.fetchDiscountPrice('REJECTED',firstDate,endDate);
-                                    }
-                                  },
-                                );
-                              },
-                              child: Container(
-                                height:height/17.5,
-                                // width: width/2.2,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color:whiteFFFF,
-                                ),
-                
-                                child:Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(text:
-                                    smHPro.dpFromDate.isNotEmpty?
-                                    smHPro.dpFromDate:
-                                    "From Date", fontSize: font13),
-                                    const SizedBox(width: 7,),
-                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
-                                  ],
-                                ),
-                
-                              ),
-                            );
-                          }
-                      ),
-                    ),
-                    const SizedBox(width: 20,),
-                    Expanded(
-                      flex: 1,
-                      child: Consumer<SalesManagerMainProvider>(
-                          builder: (context44, salesManagerPro, child) {
-                            return InkWell(
-                              onTap: (){
-                                selectDateDialogue(
-                                  context: context,
-                                  lastDate: DateTime.now(),
-                                  firstDate: DateTime(2015),
-                                  initialDate:DateTime.now() ,
-                                  iconColor: blue3F9D,
-                                  onDateSelected: (DateTime selectedDate) async {
-                                    if (smHPro.dpFromDateTime != null) {
-                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                    smHPro.setDpTODate(selectedDate);
-                                    if(smHPro.discountPriceStatus=="Pending"){
-                                      smHPro.fetchDiscountPrice('PENDING',smHPro.dpFromDateTime!,endDate);
-                                    }
-                                    else if(smHPro.discountPriceStatus=="Approved"){
-                                      smHPro.fetchDiscountPrice('APPROVED',smHPro.dpFromDateTime!,endDate);
-                                    }else{
-                                      smHPro.fetchDiscountPrice('REJECTED',smHPro.dpFromDateTime!,endDate);
-                                    }
-                                  }
-                                  },
-                                );
-                              },
-                              child: Container(
-                                alignment: Alignment.center,
-                                height:height/17.5,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color:whiteFFFF,
-                                ),
-                
-                                child:Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(text:
-                                    smHPro.dpToDate.isNotEmpty?
-                                    smHPro.dpToDate:
-                                    "To Date", fontSize: font13),
-                                    const SizedBox(width: 7,),
-                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
-                                  ],
-                                ),
-                
-                              ),
-                            );
-                          }
-                      ),
-                    ),
-                  ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            sizedBoxHT10,
+            Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context2,smHPro,child) {
+                return CustomTabBarForSm(
+                  categories: const ['Pending', 'Approved', 'Reject'],
+                  counts: const [0,0,0],
+                  selectedCategory: smHPro.discountPriceStatus,
+                  onCategorySelected: (subTab) {
+                    smHPro.updateDiscountPrice(subTab);
+                    DateTime day=DateTime.now();
+                    smHPro.setDpFromDate(day);
+                    smHPro.setDpTODate(day);
+                    if(subTab=="Pending"){
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
+                    }
+                    else if(subTab=="Approved"){
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      smHPro.fetchDiscountPrice('APPROVED',firstDate,endDate);
+                    }else{
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      smHPro.fetchDiscountPrice('REJECTED',firstDate,endDate);
+                    }
+                  },
+                  onToggleIndexChanged: (index) {
+        
+                  },
                 );
               }
             ),
-          ),
-          Expanded(
-            child: Consumer<SalesManagerHomeScreenProvider>(
-            builder: (context, smHPro, __){
-                return smHPro.discountPriceDataList.isNotEmpty?
-                  ListView.separated(
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
-                    separatorBuilder: (context, index) => sizedBoxHT10,
-                    itemCount:smHPro.discountPriceDataList.length,
-                  itemBuilder: (context, index){
-                      var item =smHPro.discountPriceDataList[index];
-                  return DetailCard(
-                  showRedGreenIcon: false,
-                  customerType: item);}
-                ): Padding(
-                  padding: const EdgeInsets.only(top: 80),
-                  child: Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }
+            sizedBoxHT5,
+            Padding(
+              padding:const EdgeInsets.symmetric(vertical: 9,horizontal: 10),
+              child:Consumer<SalesManagerHomeScreenProvider>(
+                  builder: (context, smHPro, __){
+                  return Row(
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: Consumer<SalesManagerMainProvider>(
+                            builder: (context44, salesManagerPro, child) {
+                              return InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                      smHPro.setDpFromDate(selectedDate);
+                                      if(smHPro.discountPriceStatus=="Pending"){
+                                        smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
+                                      }
+                                      else if(smHPro.discountPriceStatus=="Approved"){
+                                        smHPro.fetchDiscountPrice('APPROVED',firstDate,endDate);
+                                      }else{
+                                        smHPro.fetchDiscountPrice('REJECTED',firstDate,endDate);
+                                      }
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  height:height/17.5,
+                                  // width: width/2.2,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+                  
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text_Widget(text:
+                                      smHPro.dpFromDate.isNotEmpty?
+                                      smHPro.dpFromDate:
+                                      "From Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+                  
+                                ),
+                              );
+                            }
+                        ),
+                      ),
+                      const SizedBox(width: 20,),
+                      Expanded(
+                        flex: 1,
+                        child: Consumer<SalesManagerMainProvider>(
+                            builder: (context44, salesManagerPro, child) {
+                              return InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      if (smHPro.dpFromDateTime != null) {
+                                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
+                                      smHPro.setDpTODate(selectedDate);
+                                      if(smHPro.discountPriceStatus=="Pending"){
+                                        smHPro.fetchDiscountPrice('PENDING',smHPro.dpFromDateTime!,endDate);
+                                      }
+                                      else if(smHPro.discountPriceStatus=="Approved"){
+                                        smHPro.fetchDiscountPrice('APPROVED',smHPro.dpFromDateTime!,endDate);
+                                      }else{
+                                        smHPro.fetchDiscountPrice('REJECTED',smHPro.dpFromDateTime!,endDate);
+                                      }
+                                    }
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  alignment: Alignment.center,
+                                  height:height/17.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+                  
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text_Widget(text:
+                                      smHPro.dpToDate.isNotEmpty?
+                                      smHPro.dpToDate:
+                                      "To Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+                  
+                                ),
+                              );
+                            }
+                        ),
+                      ),
+                    ],
+                  );
+                }
+              ),
             ),
-          )
-        ],
+            Expanded(
+              child: Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context, smHPro, __){
+                  return smHPro.discountPriceDataList.isNotEmpty?
+                    ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
+                      separatorBuilder: (context, index) => sizedBoxHT10,
+                      itemCount:smHPro.discountPriceDataList.length,
+                    itemBuilder: (context, index){
+                        var item =smHPro.discountPriceDataList[index];
+                    return DetailCard(
+                    showRedGreenIcon: false,
+                    customerType: item);}
+                  ): Padding(
+                    padding: const EdgeInsets.only(top: 80),
+                    child: Text_Widget(
+                      text: "No Data found",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: Colors.black,
+                    ),
+                  );
+                }
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

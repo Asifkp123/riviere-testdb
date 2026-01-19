@@ -35,411 +35,413 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(title: 'Phone Orders'),
-      body: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Column(
-                children: [
-
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Image.asset(
-                              "assets/images/corporate_fare.png",
-                              scale: 4,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: customerData.buildingName,
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 10),
-                              decoration: BoxDecoration(
-                                  color: whiteF9F9,
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(15),
-                                    bottomRight: Radius.circular(15),
-                                  )),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 8),
-                                    decoration: BoxDecoration(
-                                        color: blue008E,
-                                        borderRadius:
-                                            BorderRadius.circular(15)),
-                                    child: Column(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: Column(
+                  children: [
+        
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/images/corporate_fare.png",
+                                scale: 4,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: customerData.buildingName,
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: whiteF9F9,
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(15),
+                                      bottomRight: Radius.circular(15),
+                                    )),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 8),
+                                      decoration: BoxDecoration(
+                                          color: blue008E,
+                                          borderRadius:
+                                              BorderRadius.circular(15)),
+                                      child: Column(
+                                        children: [
+                                          Text_Widget(
+                                            text: "Room",
+                                            fontSize: 14,
+                                            fontweight: FontWeight.w500,
+                                            color: blueDBF3,
+                                          ),
+                                          Text_Widget(
+                                            text: customerData.roomNumber,
+                                            fontSize: 20,
+                                            fontweight: FontWeight.w700,
+                                            color: whiteFFFF,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxHT5,
+                                    Row(
                                       children: [
-                                        Text_Widget(
-                                          text: "Room",
-                                          fontSize: 14,
-                                          fontweight: FontWeight.w500,
-                                          color: blueDBF3,
+                                        Image.asset(
+                                          "assets/petBottles/bttle.png",
+                                          scale: 4,
                                         ),
                                         Text_Widget(
-                                          text: customerData.roomNumber,
-                                          fontSize: 20,
-                                          fontweight: FontWeight.w700,
-                                          color: whiteFFFF,
+                                          text: customerData.requiredBottles.toString(),
+                                          fontSize: 16,
+                                          fontweight: FontWeight.w600,
+                                          color: blue2C3F,
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  sizedBoxHT5,
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                        "assets/petBottles/bttle.png",
-                                        scale: 4,
-                                      ),
-                                      Text_Widget(
-                                        text: customerData.requiredBottles.toString(),
-                                        fontSize: 16,
-                                        fontweight: FontWeight.w600,
-                                        color: blue2C3F,
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            sizedBoxWT5,
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  Container(
-                                    // width: width / 1.44,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      color: const Color.fromARGB(
-                                          125, 244, 244, 245),
+                              sizedBoxWT5,
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      // width: width / 1.44,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: const Color.fromARGB(
+                                            125, 244, 244, 245),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 7, horizontal: 13),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                              text:
+                                                  customerData.customerName,
+                                              color: black0000,
+                                              fontweight: wt500,
+                                              fontSize: font13),
+                                          sizedBoxHT5,
+                                          Row(
+                                            children: [
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: customerData.customerPhone,
+                                                    fontSize: font13,
+                                                    color: grey5A5A,
+                                                  ),
+                                                  Text_Widget(
+                                                    text:  customerData.customerId,
+                                                    fontSize: font13,
+                                                    color: grey5A5A,
+                                                  ),
+                                                ],
+                                              ),
+                                              Expanded(
+                                                child: Row(
+        
+                                                  children: [
+                                                    InkWell(
+                                                      onTap: () {
+                                                        print(
+                                                            'map Button clicked');
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/mapButton.png',
+                                                        scale: 2.9,
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        print(
+                                                            'whatapp Button clicked');
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/whatsAppButton.png',
+                                                        scale: 2.9,
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        print(
+                                                            'call Button clicked');
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/callButton.png',
+                                                        scale: 2.9,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 7, horizontal: 13),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                    SizedBox(
+                                      height: 13,
+                                    ),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text_Widget(
-                                            text:
-                                                customerData.customerName,
-                                            color: black0000,
-                                            fontweight: wt500,
-                                            fontSize: font13),
-                                        sizedBoxHT5,
                                         Row(
                                           children: [
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: customerData.customerPhone,
-                                                  fontSize: font13,
-                                                  color: grey5A5A,
-                                                ),
-                                                Text_Widget(
-                                                  text:  customerData.customerId,
-                                                  fontSize: font13,
-                                                  color: grey5A5A,
-                                                ),
-                                              ],
-                                            ),
-                                            Expanded(
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  vertical: 5, horizontal: 6),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(42),
+                                                color: whiteFFFF,
+                                              ),
                                               child: Row(
-
                                                 children: [
-                                                  InkWell(
-                                                    onTap: () {
-                                                      print(
-                                                          'map Button clicked');
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/mapButton.png',
-                                                      scale: 2.9,
-                                                    ),
+                                                  const Icon(
+                                                    Icons.corporate_fare_outlined,
+                                                    color: black0000,
+                                                    size: 14,
                                                   ),
-                                                  sizedBoxWT5,
-                                                  InkWell(
-                                                    onTap: () {
-                                                      print(
-                                                          'whatapp Button clicked');
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/whatsAppButton.png',
-                                                      scale: 2.9,
-                                                    ),
+                                                  const SizedBox(
+                                                    width: 2,
                                                   ),
-                                                  sizedBoxWT5,
-                                                  InkWell(
-                                                    onTap: () {
-                                                      print(
-                                                          'call Button clicked');
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/callButton.png',
-                                                      scale: 2.9,
-                                                    ),
+                                                  Text_Widget(
+                                                    text:  customerData.buildingNumber,
+                                                    fontSize: font14,
+                                                    fontweight: wt500,
                                                   ),
                                                 ],
                                               ),
                                             ),
+                                            SizedBox(
+                                              width: 5,
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  vertical: 5, horizontal: 8),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(42),
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/stacks.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 2,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: customerData.floor.toString(),
+                                                    fontSize: font14,
+                                                    fontweight: wt500,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            sizedBoxWT8,
+                                            Image.asset(
+                                              "assets/images/img1111.png",
+                                              scale: 3,
+                                            )
                                           ],
                                         ),
+                                        Icon(
+                                          Icons.arrow_forward_ios_sharp,
+                                          color: blue3F9D,
+                                          size: 20,
+                                        )
                                       ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    height: 13,
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 5, horizontal: 6),
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(42),
-                                              color: whiteFFFF,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(
-                                                  Icons.corporate_fare_outlined,
-                                                  color: black0000,
-                                                  size: 14,
-                                                ),
-                                                const SizedBox(
-                                                  width: 2,
-                                                ),
-                                                Text_Widget(
-                                                  text:  customerData.buildingNumber,
-                                                  fontSize: font14,
-                                                  fontweight: wt500,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: 5,
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 5, horizontal: 8),
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(42),
-                                              color: whiteFFFF,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Image.asset(
-                                                  "assets/icons/stacks.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 2,
-                                                ),
-                                                Text_Widget(
-                                                  text: customerData.floor.toString(),
-                                                  fontSize: font14,
-                                                  fontweight: wt500,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          sizedBoxWT8,
-                                          Image.asset(
-                                            "assets/images/img1111.png",
-                                            scale: 3,
-                                          )
-                                        ],
-                                      ),
-                                      Icon(
-                                        Icons.arrow_forward_ios_sharp,
-                                        color: blue3F9D,
-                                        size: 20,
-                                      )
-                                    ],
-                                  )
-                                ],
+                                    )
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-
-                  sizedBoxHT10,
-                  Consumer<SalesManagerMainProvider>(
-                    builder: (context, value, child) {
-                      return GestureDetector(
-                        onTap: () {
-                          value.pickDate(context, true, (DateTime selectedDate) {
-                            value.phoneOrderSelectDatetime = selectedDate;
-                            String dateFormat = DateFormat('dd-MM-yyyy').format(selectedDate);
-                            value.phoneDateSelected(dateFormat);
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: value.fromDateCustomer != null
-                                    ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
-                                    : 'Selected Date',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: grey5454,
-                              ),
-                              const Icon(Icons.calendar_month_outlined),
                             ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  sizedBoxHT10,
-                  Consumer<SalesManagerMainProvider>(builder: (context, value, child) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 11, vertical: 24),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(24),
+                          )
+                        ],
                       ),
-                      child:
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
+                    ),
+        
+                    sizedBoxHT10,
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context, value, child) {
+                        return GestureDetector(
+                          onTap: () {
+                            value.pickDate(context, true, (DateTime selectedDate) {
+                              value.phoneOrderSelectDatetime = selectedDate;
+                              String dateFormat = DateFormat('dd-MM-yyyy').format(selectedDate);
+                              value.phoneDateSelected(dateFormat);
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Column(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Five Gallon Bottle',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Text_Widget(
-                                      text: '${customerData.customerPrice} AED / Bottle',
-                                      fontSize: font16,
-                                      fontweight: FontWeight.w500,
-                                      color: blue3F9D,
-                                    ),
-                                  ],
+                                Text_Widget(
+                                  text: value.fromDateCustomer != null
+                                      ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                      : 'Selected Date',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: grey5454,
                                 ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          CupertinoIcons.tag,
-                                          size: 24,
-                                          color: black0000,
-                                        ),
-                                        sizedBoxWT20,
-                                        Text_Widget(
-                                          text: 'Sales',
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                        ),
-                                      ],
-                                    ),
-                                    SizedBox(
-                                      width: 107,
-                                      child: Consumer<SalesManagerMainProvider>(
-                                          builder: (context34,salesmanPro,child) {
-                                            return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                InkWell(
-                                                  onTap: salesmanPro.decrementPhoneOrderSaleSM,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.minus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                ),
-                                                Text_Widget(
-                                                  text: '${salesmanPro.phoneOrderDsrSaleCountSM}',
-                                                  fontSize: font22,
-                                                  fontweight: wt500,
-                                                ),
-                                                InkWell(
-                                                  onTap: salesmanPro.incrementPhoneOrderSaleSM,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.plus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            );
-                                          }
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                const Icon(Icons.calendar_month_outlined),
                               ],
                             ),
                           ),
-
-                    );
-                  }),
-                ],
+                        );
+                      },
+                    ),
+        
+                    sizedBoxHT10,
+                    Consumer<SalesManagerMainProvider>(builder: (context, value, child) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 24),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child:
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Five Gallon Bottle',
+                                        fontSize: font16,
+                                        fontweight: wt500,
+                                        color: blue3F9D,
+                                      ),
+                                      Text_Widget(
+                                        text: '${customerData.customerPrice} AED / Bottle',
+                                        fontSize: font16,
+                                        fontweight: FontWeight.w500,
+                                        color: blue3F9D,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT20,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            CupertinoIcons.tag,
+                                            size: 24,
+                                            color: black0000,
+                                          ),
+                                          sizedBoxWT20,
+                                          Text_Widget(
+                                            text: 'Sales',
+                                            fontSize: font16,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(
+                                        width: 107,
+                                        child: Consumer<SalesManagerMainProvider>(
+                                            builder: (context34,salesmanPro,child) {
+                                              return Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  InkWell(
+                                                    onTap: salesmanPro.decrementPhoneOrderSaleSM,
+                                                    child: const CircleAvatar(
+                                                      radius: 15,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.minus,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '${salesmanPro.phoneOrderDsrSaleCountSM}',
+                                                    fontSize: font22,
+                                                    fontweight: wt500,
+                                                  ),
+                                                  InkWell(
+                                                    onTap: salesmanPro.incrementPhoneOrderSaleSM,
+                                                    child: const CircleAvatar(
+                                                      radius: 15,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.plus,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+        
+                      );
+                    }),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.only(right: 10, left: 10, bottom: 10),

@@ -253,157 +253,101 @@ class transferReportDriver extends StatelessWidget {
               fontSize: 16,
               fontWeight: wt600,
             ),
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    sizedBoxHT10,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: _buildDatePickerForReport(
-                            context,
-                            value1.fromDateForReport,
-                                (date) => value1.setFromDateForReport(date),
-                          ),
-                        ),
-                        const SizedBox(width: 16.0),
-                        Expanded(
-                          child: _buildDatePickerForReport(
-                            context,
-                            value1.toDateForReport,
-                                (date) => value1.setToDateForReport(date),
-                          ),
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Consumer<MainProvider>(
-                      builder: (context, filterProvider, child) {
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: ['All',  'Warehouse','Route','Sales Executive',]
-                                  .map((filter) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 5),
-                                  child: FilterChip(
-                                    label: Text(
-                                      filter,
-                                      style: TextStyle(
-                                        fontSize: font12,
-                                        fontWeight: FontWeight.w500,
-                                        color: filterProvider.selectedFilter == filter
-                                            ? whiteFFFF
-                                            : grey5454,
-                                      ),
-                                    ),
-                                    showCheckmark: false,
-                                    backgroundColor: whiteFFFF,
-                                    side: BorderSide.none,
-                                    selectedColor: blue8ED0,
-                                    selected: filterProvider.selectedFilter == filter,
-                                    onSelected: (isSelected) {
-                                      filterProvider.setSelectedFilter(
-                                          isSelected ? filter : 'All');
-                                      value1.setSelectedFilterAndResetProduct(filter);
-                                    },
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 34, vertical: 15),
-                                  ),
-                                );
-                              }).toList(),
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      sizedBoxHT10,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: _buildDatePickerForReport(
+                              context,
+                              value1.fromDateForReport,
+                                  (date) => value1.setFromDateForReport(date),
                             ),
                           ),
-                        );
-                      },
-                    ),
-
-                    sizedBoxHT10,
-                    Consumer<MainProvider>(
-                      builder: (context1, filterProvider, child) {
-                        return Column(
-                          children: [
-                            if (filterProvider.selectedFilter == 'Route') ...[
-                              // Row with dropdowns for 'Route'
-                              Row(
-                                children: [
-                                  ///commented on 21/07/2025
-                                  // Expanded(
-                                  //   child: RouteSelectionWidget(width: width, staffId: addedById, regionId: regionId,),
-                                  //   flex: 2,
-                                  // ),
-                                  // sizedBoxWT10,
-
-                                  // Product Dropdown..........
-                                  Expanded(
-                                    child: Consumer<SalesManagerMainProvider>(
-                                      builder: (context, productProvider, _) {
-                                        String? currentValue = productProvider.productNamesListForReport.contains(productProvider.productController.text)
-                                            ? productProvider.productController.text
-                                            : null;
-                                    
-                                        return Container(
-                                          height: 46,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: DropdownButtonHideUnderline(
-                                            child: DropdownButton<String>(
-                                              isExpanded: true,
-                                              value: currentValue,
-                                              hint: Text("Select Product",style: TextStyle(color: black1111,),),
-                                              icon: Icon(Icons.keyboard_arrow_down, color: Colors.black),
-                                              style: const TextStyle(fontSize: 14, color: Colors.black),
-                                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                                              borderRadius: BorderRadius.circular(8),
-                                              items: productProvider.productNamesListForReport
-                                                  .map<DropdownMenuItem<String>>((String value) {
-                                                return DropdownMenuItem<String>(
-                                                  value: value,
-                                                  child: Text(
-                                                    value,
-                                                    style: TextStyle(fontSize: 14, color: Colors.black),
-                                                  ),
-                                                );
-                                              }).toList(),
-                                              onChanged: (String? newValue) {
-                                                if (newValue != null) {
-                                                  productProvider.setSelectedProductFilter(newValue);
-                                                  productProvider.setSelectedProduct(newValue);
-                                                }
-                                              },
-                                            ),
-                                          ),
-                                        );
+                          const SizedBox(width: 16.0),
+                          Expanded(
+                            child: _buildDatePickerForReport(
+                              context,
+                              value1.toDateForReport,
+                                  (date) => value1.setToDateForReport(date),
+                            ),
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Consumer<MainProvider>(
+                        builder: (context, filterProvider, child) {
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: ['All',  'Warehouse','Route','Sales Executive',]
+                                    .map((filter) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 5),
+                                    child: FilterChip(
+                                      label: Text(
+                                        filter,
+                                        style: TextStyle(
+                                          fontSize: font12,
+                                          fontWeight: FontWeight.w500,
+                                          color: filterProvider.selectedFilter == filter
+                                              ? whiteFFFF
+                                              : grey5454,
+                                        ),
+                                      ),
+                                      showCheckmark: false,
+                                      backgroundColor: whiteFFFF,
+                                      side: BorderSide.none,
+                                      selectedColor: blue8ED0,
+                                      selected: filterProvider.selectedFilter == filter,
+                                      onSelected: (isSelected) {
+                                        filterProvider.setSelectedFilter(
+                                            isSelected ? filter : 'All');
+                                        value1.setSelectedFilterAndResetProduct(filter);
                                       },
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 34, vertical: 15),
                                     ),
-                                  ),
-                                ],
+                                  );
+                                }).toList(),
                               ),
-                              _buildSection(filterProvider.selectedFilter,value1,context),
-                            ],
-                            if (filterProvider.selectedFilter != 'Route') ...[
-                              SizedBox(
-                                height: 45,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            ),
+                          );
+                        },
+                      ),
+              
+                      sizedBoxHT10,
+                      Consumer<MainProvider>(
+                        builder: (context1, filterProvider, child) {
+                          return Column(
+                            children: [
+                              if (filterProvider.selectedFilter == 'Route') ...[
+                                // Row with dropdowns for 'Route'
+                                Row(
                                   children: [
-
+                                    ///commented on 21/07/2025
+                                    // Expanded(
+                                    //   child: RouteSelectionWidget(width: width, staffId: addedById, regionId: regionId,),
+                                    //   flex: 2,
+                                    // ),
+                                    // sizedBoxWT10,
+              
                                     // Product Dropdown..........
                                     Expanded(
-                                      flex: 3,
                                       child: Consumer<SalesManagerMainProvider>(
                                         builder: (context, productProvider, _) {
                                           String? currentValue = productProvider.productNamesListForReport.contains(productProvider.productController.text)
                                               ? productProvider.productController.text
                                               : null;
-
+                                      
                                           return Container(
                                             height: 46,
                                             decoration: BoxDecoration(
@@ -441,51 +385,109 @@ class transferReportDriver extends StatelessWidget {
                                         },
                                       ),
                                     ),
-
-
-                                    SizedBox(width: 10),
-                                    // Container(
-                                    //   height: 45,
-                                    //   padding: const EdgeInsets.symmetric(
-                                    //       horizontal: 10, vertical: 10),
-                                    //   decoration: BoxDecoration(
-                                    //     color: blue3F9D,
-                                    //     borderRadius: BorderRadius.circular(8),
-                                    //   ),
-                                    //   child: Row(
-                                    //     mainAxisAlignment: MainAxisAlignment.center,
-                                    //     children: [
-                                    //       const Icon(Icons.search_sharp,
-                                    //           color: whiteFFFF),
-                                    //       sizedBoxWT5,
-                                    //       Text(
-                                    //         "Search",
-                                    //         style: TextStyle(
-                                    //           fontSize: font16,
-                                    //           fontWeight: FontWeight.w500,
-                                    //           color: whiteFFFF,
-                                    //         ),
-                                    //       ),
-                                    //     ],
-                                    //   ),
-                                    // ),
                                   ],
                                 ),
-                              ),
-                              // sizedBoxHT20,
-                              // Table below the row
-                              Container(
-                                height: 0.8,
-                                color: const Color(0xFFE6E6E6),
-                              ),
-                              // sizedBoxHT10,
-                              _buildSection(filterProvider.selectedFilter,value1,context),
+                                _buildSection(filterProvider.selectedFilter,value1,context),
+                              ],
+                              if (filterProvider.selectedFilter != 'Route') ...[
+                                SizedBox(
+                                  height: 45,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+              
+                                      // Product Dropdown..........
+                                      Expanded(
+                                        flex: 3,
+                                        child: Consumer<SalesManagerMainProvider>(
+                                          builder: (context, productProvider, _) {
+                                            String? currentValue = productProvider.productNamesListForReport.contains(productProvider.productController.text)
+                                                ? productProvider.productController.text
+                                                : null;
+              
+                                            return Container(
+                                              height: 46,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: DropdownButtonHideUnderline(
+                                                child: DropdownButton<String>(
+                                                  isExpanded: true,
+                                                  value: currentValue,
+                                                  hint: Text("Select Product",style: TextStyle(color: black1111,),),
+                                                  icon: Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                                                  style: const TextStyle(fontSize: 14, color: Colors.black),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  items: productProvider.productNamesListForReport
+                                                      .map<DropdownMenuItem<String>>((String value) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: value,
+                                                      child: Text(
+                                                        value,
+                                                        style: TextStyle(fontSize: 14, color: Colors.black),
+                                                      ),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: (String? newValue) {
+                                                    if (newValue != null) {
+                                                      productProvider.setSelectedProductFilter(newValue);
+                                                      productProvider.setSelectedProduct(newValue);
+                                                    }
+                                                  },
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+              
+              
+                                      SizedBox(width: 10),
+                                      // Container(
+                                      //   height: 45,
+                                      //   padding: const EdgeInsets.symmetric(
+                                      //       horizontal: 10, vertical: 10),
+                                      //   decoration: BoxDecoration(
+                                      //     color: blue3F9D,
+                                      //     borderRadius: BorderRadius.circular(8),
+                                      //   ),
+                                      //   child: Row(
+                                      //     mainAxisAlignment: MainAxisAlignment.center,
+                                      //     children: [
+                                      //       const Icon(Icons.search_sharp,
+                                      //           color: whiteFFFF),
+                                      //       sizedBoxWT5,
+                                      //       Text(
+                                      //         "Search",
+                                      //         style: TextStyle(
+                                      //           fontSize: font16,
+                                      //           fontWeight: FontWeight.w500,
+                                      //           color: whiteFFFF,
+                                      //         ),
+                                      //       ),
+                                      //     ],
+                                      //   ),
+                                      // ),
+                                    ],
+                                  ),
+                                ),
+                                // sizedBoxHT20,
+                                // Table below the row
+                                Container(
+                                  height: 0.8,
+                                  color: const Color(0xFFE6E6E6),
+                                ),
+                                // sizedBoxHT10,
+                                _buildSection(filterProvider.selectedFilter,value1,context),
+                              ],
                             ],
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
