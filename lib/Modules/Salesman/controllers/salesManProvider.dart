@@ -4309,21 +4309,16 @@ print("here reached");
         salesDetailsGrandTotal = 0;
       }
       else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-
-        if (field == "Coupon" && couponSelectedCount == returnCountt && couponCount > 0) {
-
-        } else {
-          if (field == "Cash") {
-            errorText1 = "Amount must equal Total";
-          } else if (field == "Card") {
-            errorText2 = "Amount must equal Total";
-          } else if (field == "Coupon") {
-            if (couponAmount != grandTotal) {
-              errorText3 = "Amount must equal Total";
-            }
+        if (field == "Cash") {
+          errorText1 = "Amount must equal Total";
+        } else if (field == "Card") {
+          errorText2 = "Amount must equal Total";
+        } else if (field == "Coupon") {
+          if (couponAmount != grandTotal) {
+            errorText3 = "Amount must equal Total";
           }
-          checkGrandAmountEqual = true;
         }
+        checkGrandAmountEqual = true;
       }
     }
 
