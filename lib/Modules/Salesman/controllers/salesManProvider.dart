@@ -4309,10 +4309,6 @@ print("here reached");
         salesDetailsGrandTotal = 0;
       }
       else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-
-        if (field == "Coupon" && couponSelectedCount == returnCountt && couponCount > 0) {
-
-        } else {
           if (field == "Cash") {
             errorText1 = "Amount must equal Total";
           } else if (field == "Card") {
@@ -4325,17 +4321,16 @@ print("here reached");
           checkGrandAmountEqual = true;
         }
       }
-    }
 
     notifyListeners();
-  }
+    }
 
   // Helper method to re-validate payments after total changes (without recalculating total)
   void revalidatePaymentAmounts(BuildContext context, CustomerDetailsModel customerData, String fromWhere) {
     // Only re-validate if payment types are already selected
     if (selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
       checkGrandAmountEqual = false;
-      notifyListeners();
+    notifyListeners();
       return;
     }
 
@@ -4358,6 +4353,22 @@ print("here reached");
     // Determine which field was last used for validation, default to first selected payment type
     String field = selectedPaymentTypes.isNotEmpty ? selectedPaymentTypes.first : "Cash";
     checkGrandTotalAmount(context, field, customerData, fromWhere, leafAmount);
+  }
+
+  // Clear payment selections (checkboxes and amounts) when products/coupon books change
+  void clearPaymentSelections() {
+    selectedPaymentTypes.clear();
+    paymentControllers['Cash']?.clear();
+    paymentControllers['Card']?.clear();
+    paymentControllers['Coupon']?.clear();
+    couponNameController.clear();
+    couponIDController.clear();
+    couponLeafPriceController.clear();
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+    notifyListeners();
   }
 
   clearSaleDetailsControllers() {
