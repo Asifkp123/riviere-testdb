@@ -4447,7 +4447,11 @@ print("here reached");
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    int couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+    // Only use coupon count if "Coupon" is selected as payment type
+    int couponCount = 0;
+    if (selectedPaymentTypes.contains("Coupon")) {
+      couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+    }
 
     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
     double productTotal = petBottlesWithTissueList
@@ -4459,7 +4463,7 @@ print("here reached");
         .fold(0.0, (total, product) => total + product.couponPrice);
 
     // 🧾 STEP 2 — BASE (NO VAT)
-    // ❗ FIXED: Do NOT subtract couponCount * customerPrice (this caused total = 0)
+    // Only subtract coupon value if "Coupon" is selected as payment type
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal) -
         (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
