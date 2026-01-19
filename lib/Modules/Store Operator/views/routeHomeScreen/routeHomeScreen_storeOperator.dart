@@ -577,9 +577,9 @@ class routeHomeScreen_storeOperator extends StatefulWidget {
   String? region;
   routeHomeScreen_storeOperator(
       {super.key,
-      required this.addedById,
-      required this.addedByName,
-      required this.addedByPhone,required this.regionId,this.region});
+        required this.addedById,
+        required this.addedByName,
+        required this.addedByPhone,required this.regionId,this.region});
 
   @override
   State<routeHomeScreen_storeOperator> createState() => _routeHomeScreen_storeOperatorState();
@@ -654,6 +654,7 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
           Spacer(),
           InkWell(
             onTap: () async {
+              print("fffffffffffffffffffffff");
               DateTime? pickedDate = await showDatePicker(
                 context: context,
                 initialDate: driver.selectedDate ?? DateTime.now(),
@@ -672,14 +673,15 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
               );
 
               if (pickedDate != null) {
+                print("clikeddddddddddddddd1");
                 // ✅ Set flag BEFORE changing system date
                 _isAppInitiatedChange = true;
 
                 // Update provider
                 driver.updateSelectedDate(pickedDate);
-
+                print("clikedddddddddddddddcallllllllllllll");
                 // ✅ Change phone system date
-                await _changeSystemDate(pickedDate);
+                await _changeSystemDate(pickedDate,driver);
               }
             },
             child: Container(
@@ -718,38 +720,132 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
   }
 
   // ✅ Method to change system date
-  Future<void> _changeSystemDate(DateTime newDate) async {
+  Future<void> _changeSystemDate(DateTime newDate,AuthProviderForStoreOperator driver) async {
     try {
+      print("🔧 Trying to change system date...");
+
+      // Check if device is rooted
+      bool isRooted = await NativeDateMonitor.isDeviceRooted();
+
+      if (!isRooted) {
+        // Device is not rooted - show manual instructions
+        _showManualDateChangeDialog(newDate);
+        return;
+      }
+
+      // ✅ Set flag BEFORE changing
+      _isAppInitiatedChange = true;
+
+      // Update provider
+      driver.updateSelectedDate(newDate);
+
+      // ✅ Try to change phone system date
       bool success = await NativeDateMonitor.setSystemDate(newDate);
 
       if (success) {
-        print('✅ System date changed to: ${DateFormat('dd-MM-yyyy').format(newDate)}');
-
-        // Show success message
+        print('✅ System date changed successfully');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('📅 Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}'),
+            content: Text('✅ Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}'),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 2),
           ),
         );
       } else {
-        print('❌ Failed to change system date');
-        _isAppInitiatedChange = false; // Reset flag on failure
+        print('❌ Auto change failed');
+        _isAppInitiatedChange = false;
 
-        // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('⚠️ Could not change phone date. Please check permissions.'),
-            backgroundColor: Colors.red,
-            duration: Duration(seconds: 3),
-          ),
-        );
+        // Show manual dialog
+        _showManualDateChangeDialog(newDate);
       }
     } catch (e) {
       print('❌ Error changing system date: $e');
-      _isAppInitiatedChange = false; // Reset flag on error
+      _isAppInitiatedChange = false;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('⚠️ Error: $e'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
     }
+  }
+
+// ✅ Show manual date change dialog
+  void _showManualDateChangeDialog(DateTime newDate) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.info_outline, color: Colors.orange, size: 30),
+            SizedBox(width: 10),
+            Expanded(child: Text('Manual Date Change Required')),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Please change phone date manually to:'),
+            SizedBox(height: 10),
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue, width: 2),
+              ),
+              child: Center(
+                child: Text(
+                  DateFormat('dd-MM-yyyy').format(newDate),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue.shade900,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 15),
+            Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('📍 Steps:', style: TextStyle(fontWeight: FontWeight.bold)),
+                  SizedBox(height: 5),
+                  Text('1. Click "Open Settings" below'),
+                  Text('2. Turn OFF "Automatic date & time"'),
+                  Text('3. Set date to: ${DateFormat('dd-MM-yyyy').format(newDate)}'),
+                  Text('4. Return to app'),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await NativeDateMonitor.openDateSettings();
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+            child: Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showDateChangeWarning(String type, DateTime oldDate, DateTime newDate) {
@@ -880,7 +976,6 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
     NativeDateMonitor.stopMonitoring();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<DbProviderForStoreOperator>(context);
@@ -925,108 +1020,9 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
           body: Column(
             children: [
               Consumer<AuthProviderForStoreOperator>(
-                builder: (context,driver,child) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    margin: const EdgeInsets.only(bottom: 15),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.shade300,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.calendar_today, color: Colors.blue, size: 22),
-                        SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Working Date',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              DateFormat('dd-MM-yyyy').format(
-                                  driver.selectedDate ?? DateTime.now()
-                              ),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blue.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Spacer(),
-                        InkWell(
-                          onTap: () async {
-                            DateTime? pickedDate = await showDatePicker(
-                              context: context,
-                              initialDate: driver.selectedDate ?? DateTime.now(),
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime.now(),
-                              builder: (context, child) {
-                                return Theme(
-                                  data: Theme.of(context).copyWith(
-                                    colorScheme: ColorScheme.light(
-                                      primary: Colors.blue,
-                                    ),
-                                  ),
-                                  child: child!,
-                                );
-                              },
-                            );
-
-                            if (pickedDate != null) {
-                              driver.updateSelectedDate(pickedDate);
-                              // Refresh data for selected date
-                              // Add your fetch logic here
-                            }
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.blue,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Change',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                SizedBox(width: 6),
-                                Icon(
-                                  Icons.edit_calendar,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
+                  builder: (context, driver, child) {
+                    return buildWorkingDatePicker(driver);
+                  }
               ),
 
               // Daily Closing Status Container

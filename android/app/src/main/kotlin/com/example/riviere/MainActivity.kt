@@ -3,16 +3,15 @@
 //import io.flutter.embedding.android.FlutterActivity
 //
 //class MainActivity: FlutterActivity()
-
-
-
 package com.example.riviere
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -26,7 +25,7 @@ class MainActivity: FlutterActivity() {
     private val EVENT_CHANNEL = "com.riviere/date_events"
     private var dateChangeReceiver: BroadcastReceiver? = null
     private var eventSink: EventChannel.EventSink? = null
-    private var isAppInitiatedChange = false // ✅ Track app changes
+    private var isAppInitiatedChange = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -46,7 +45,6 @@ class MainActivity: FlutterActivity() {
                     "getSystemTime" -> {
                         result.success(System.currentTimeMillis())
                     }
-                    // ✅✅✅ THIS IS THE IMPORTANT METHOD ✅✅✅
                     "setSystemDate" -> {
                         val year = call.argument<Int>("year")
                         val month = call.argument<Int>("month")
@@ -55,15 +53,10 @@ class MainActivity: FlutterActivity() {
                         val minute = call.argument<Int>("minute") ?: 0
 
                         if (year != null && month != null && day != null) {
-                            // Mark as app-initiated BEFORE changing
                             isAppInitiatedChange = true
-
-                            // Change system date
                             val success = setSystemDateWithRoot(year, month, day, hour, minute)
-
                             result.success(success)
 
-                            // Reset flag after 3 seconds if failed
                             if (!success) {
                                 android.os.Handler(mainLooper).postDelayed({
                                     isAppInitiatedChange = false
@@ -72,6 +65,14 @@ class MainActivity: FlutterActivity() {
                         } else {
                             result.error("INVALID_ARGUMENT", "Missing date parameters", null)
                         }
+                    }
+                    "openDateSettings" -> {
+                        openDateTimeSettings()
+                        result.success(true)
+                    }
+                    "isDeviceRooted" -> {
+                        val isRooted = checkIfDeviceRooted()
+                        result.success(isRooted)
                     }
                     else -> result.notImplemented()
                 }
@@ -91,28 +92,18 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun startDateMonitoring() {
-        if (dateChangeReceiver != null) {
-            return
-        }
+        if (dateChangeReceiver != null) return
 
         dateChangeReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                // ✅ Only send event if NOT app-initiated
                 if (!isAppInitiatedChange) {
                     when (intent?.action) {
-                        Intent.ACTION_TIME_CHANGED -> {
-                            sendDateChangeEvent("TIME_CHANGED")
-                        }
-                        Intent.ACTION_DATE_CHANGED -> {
-                            sendDateChangeEvent("DATE_CHANGED")
-                        }
-                        Intent.ACTION_TIMEZONE_CHANGED -> {
-                            sendDateChangeEvent("TIMEZONE_CHANGED")
-                        }
+                        Intent.ACTION_TIME_CHANGED -> sendDateChangeEvent("TIME_CHANGED")
+                        Intent.ACTION_DATE_CHANGED -> sendDateChangeEvent("DATE_CHANGED")
+                        Intent.ACTION_TIMEZONE_CHANGED -> sendDateChangeEvent("TIMEZONE_CHANGED")
                     }
                 } else {
                     android.util.Log.d("DateMonitor", "✅ App changed date - ignoring")
-                    // Reset flag after broadcast received
                     android.os.Handler(mainLooper).postDelayed({
                         isAppInitiatedChange = false
                         android.util.Log.d("DateMonitor", "Flag reset")
@@ -139,7 +130,7 @@ class MainActivity: FlutterActivity() {
             try {
                 unregisterReceiver(it)
             } catch (e: Exception) {
-                // Already unregistered
+                android.util.Log.e("DateMonitor", "Already unregistered")
             }
             dateChangeReceiver = null
         }
@@ -153,14 +144,36 @@ class MainActivity: FlutterActivity() {
         eventSink?.success(data)
     }
 
-    // ✅✅✅ THIS CHANGES THE PHONE DATE ✅✅✅
+    private fun checkIfDeviceRooted(): Boolean {
+        return try {
+            val process = Runtime.getRuntime().exec("su")
+            process.destroy()
+            android.util.Log.d("RootCheck", "✅ Device is ROOTED")
+            true
+        } catch (e: Exception) {
+            android.util.Log.d("RootCheck", "❌ Device is NOT rooted")
+            false
+        }
+    }
+
+    private fun openDateTimeSettings() {
+        try {
+            val intent = Intent(Settings.ACTION_DATE_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            android.util.Log.d("DateChange", "⚙️ Opened date settings")
+        } catch (e: Exception) {
+            android.util.Log.e("DateChange", "Cannot open settings: ${e.message}")
+        }
+    }
+
     private fun setSystemDateWithRoot(year: Int, month: Int, day: Int, hour: Int, minute: Int): Boolean {
         return try {
             android.util.Log.d("DateChange", "🔧 Attempting to change date to: $year-$month-$day $hour:$minute")
 
             val calendar = Calendar.getInstance().apply {
                 set(Calendar.YEAR, year)
-                set(Calendar.MONTH, month - 1) // Month is 0-indexed
+                set(Calendar.MONTH, month - 1)
                 set(Calendar.DAY_OF_MONTH, day)
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
@@ -168,44 +181,30 @@ class MainActivity: FlutterActivity() {
             }
 
             val timeInMillis = calendar.timeInMillis
-            val timestamp = timeInMillis / 1000 // Convert to seconds
+            val timestamp = timeInMillis / 1000
 
-            android.util.Log.d("DateChange", "📅 Timestamp: $timestamp")
-
-            // Method 1: Try using 'su' (requires root)
-            try {
-                val process = Runtime.getRuntime().exec("su")
-                val os = DataOutputStream(process.outputStream)
-
-                // Set date using timestamp
-                os.writeBytes("date @$timestamp\n")
-                os.writeBytes("exit\n")
-                os.flush()
-                os.close()
-
-                val exitCode = process.waitFor()
-
-                if (exitCode == 0) {
-                    android.util.Log.d("DateChange", "✅ Date changed successfully via ROOT")
-                    return true
-                } else {
-                    android.util.Log.e("DateChange", "❌ Root command failed with exit code: $exitCode")
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("DateChange", "❌ Root method failed: ${e.message}")
-            }
-
-            // Method 2: Try using AlarmManager (may work on some devices)
-            try {
-                val alarmManager = getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
-                alarmManager.setTime(timeInMillis)
-                android.util.Log.d("DateChange", "✅ Date changed via AlarmManager")
+            // Method 1: ROOT command
+            if (tryRootMethod(timestamp)) {
+                android.util.Log.d("DateChange", "✅ Date changed via ROOT")
+                broadcastTimeChange()
                 return true
-            } catch (e: Exception) {
-                android.util.Log.e("DateChange", "❌ AlarmManager method failed: ${e.message}")
             }
 
-            android.util.Log.e("DateChange", "❌ All methods failed - device may not have root or permission")
+            // Method 2: AlarmManager (for system apps)
+            if (tryAlarmManagerMethod(timeInMillis)) {
+                android.util.Log.d("DateChange", " Date changed via AlarmManager")
+                broadcastTimeChange()
+                return true
+            }
+
+            // Method 3: Settings (try disabling auto-time)
+            if (trySettingsMethod(timeInMillis)) {
+                android.util.Log.d("DateChange", "✅ Date changed via Settings")
+                broadcastTimeChange()
+                return true
+            }
+
+            android.util.Log.e("DateChange", "❌ All methods failed")
             false
 
         } catch (e: Exception) {
@@ -215,8 +214,61 @@ class MainActivity: FlutterActivity() {
         }
     }
 
+    private fun tryRootMethod(timestamp: Long): Boolean {
+        return try {
+            val process = Runtime.getRuntime().exec("su")
+            val os = DataOutputStream(process.outputStream)
+
+            os.writeBytes("settings put global auto_time 0\n")
+            os.writeBytes("date @$timestamp\n")
+            os.writeBytes("exit\n")
+            os.flush()
+            os.close()
+
+            val exitCode = process.waitFor()
+            exitCode == 0
+        } catch (e: Exception) {
+            android.util.Log.e("DateChange", "ROOT failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun tryAlarmManagerMethod(timeInMillis: Long): Boolean {
+        return try {
+
+            Settings.Global.putInt(contentResolver, Settings.Global.AUTO_TIME, 0)
+
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.setTime(timeInMillis)
+            true
+        } catch (e: Exception) {
+            android.util.Log.e("DateChange", "AlarmManager failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun trySettingsMethod(timeInMillis: Long): Boolean {
+        return try {
+            Settings.Global.putInt(contentResolver, Settings.Global.AUTO_TIME, 0)
+            android.os.SystemClock.setCurrentTimeMillis(timeInMillis)
+            true
+        } catch (e: Exception) {
+            android.util.Log.e("DateChange", "Settings method failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun broadcastTimeChange() {
+        try {
+            val intent = Intent(Intent.ACTION_TIME_CHANGED)
+            sendBroadcast(intent)
+        } catch (e: Exception) {
+            android.util.Log.e("DateChange", "Broadcast failed: ${e.message}")
+        }
+    }
+
     override fun onDestroy() {
         stopDateMonitoring()
         super.onDestroy()
     }
-}}
+}

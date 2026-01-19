@@ -3,16 +3,13 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 
 class NativeDateMonitor {
-  static const MethodChannel _methodChannel =
-  MethodChannel('com.riviere/date_monitor');
-  static const EventChannel _eventChannel =
-  EventChannel('com.riviere/date_events');
+  static const MethodChannel _methodChannel = MethodChannel('com.riviere/date_monitor');
+  static const EventChannel _eventChannel = EventChannel('com.riviere/date_events');
 
   static StreamSubscription? _subscription;
   static DateTime? _lastKnownDate;
   static Function(String type, DateTime oldDate, DateTime newDate)? _onDateChanged;
 
-  // Start monitoring
   static Future<void> startMonitoring({
     required Function(String type, DateTime oldDate, DateTime newDate) onDateChanged,
   }) async {
@@ -20,10 +17,8 @@ class NativeDateMonitor {
       _onDateChanged = onDateChanged;
       _lastKnownDate = DateTime.now();
 
-      // Start native monitoring
       await _methodChannel.invokeMethod('startMonitoring');
 
-      // Listen to date change events
       _subscription = _eventChannel.receiveBroadcastStream().listen(
             (dynamic event) {
           if (event is Map) {
@@ -58,26 +53,22 @@ class NativeDateMonitor {
     _lastKnownDate = newDate;
   }
 
-  // ✅ NEW METHOD: Set system date programmatically
   static Future<bool> setSystemDate(DateTime newDate) async {
     try {
-      // Call native method to change system date
       final bool result = await _methodChannel.invokeMethod(
         'setSystemDate',
         {
-          'timestamp': newDate.millisecondsSinceEpoch,
           'year': newDate.year,
           'month': newDate.month,
           'day': newDate.day,
           'hour': newDate.hour,
           'minute': newDate.minute,
-          'second': newDate.second,
         },
       );
 
       if (result) {
-        _lastKnownDate = newDate; // Update last known date
-        print('✅ System date set successfully to: ${DateFormat('dd-MM-yyyy HH:mm:ss').format(newDate)}');
+        _lastKnownDate = newDate;
+        print('✅ System date set successfully');
       }
 
       return result;
@@ -87,7 +78,26 @@ class NativeDateMonitor {
     }
   }
 
-  // Stop monitoring
+  // ✅ Check if device is rooted
+  static Future<bool> isDeviceRooted() async {
+    try {
+      final bool result = await _methodChannel.invokeMethod('isDeviceRooted');
+      return result;
+    } catch (e) {
+      print('❌ Failed to check root: $e');
+      return false;
+    }
+  }
+
+  // ✅ Open date settings
+  static Future<void> openDateSettings() async {
+    try {
+      await _methodChannel.invokeMethod('openDateSettings');
+    } catch (e) {
+      print('❌ Failed to open settings: $e');
+    }
+  }
+
   static Future<void> stopMonitoring() async {
     try {
       await _subscription?.cancel();
@@ -100,7 +110,6 @@ class NativeDateMonitor {
     }
   }
 
-  // Get system time
   static Future<DateTime> getSystemTime() async {
     try {
       final int timestamp = await _methodChannel.invokeMethod('getSystemTime');
