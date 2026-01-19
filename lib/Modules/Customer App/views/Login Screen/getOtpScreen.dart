@@ -35,137 +35,139 @@ class Getotpscreen extends StatelessWidget {
             ),
             // color: Colors.blue.withOpacity(0.8),
           ),
-          child: Padding(
-            padding: EdgeInsets.only(top: height / 9),
-            child: Container(
-              height: height / 2,
-              width: width / 2,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage("assets/images/location_bg.png")),
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: height / 2,
-                      ),
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "Enter Your",
-                              style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w600,
-                                  color:
-                                      blue9CFE, // Blue color for "Enter Your"
-                                  fontFamily: GoogleFonts.poppins().fontFamily),
-                            ),
-                            TextSpan(
-                              text: " Mobile",
-                              style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                  fontFamily: GoogleFonts.poppins()
-                                      .fontFamily // White color for "Mobile"
-                                  ),
-                            ),
-                            TextSpan(
-                              text: " \nnumber",
-                              style: TextStyle(
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(top: height / 9),
+              child: Container(
+                height: height / 2,
+                width: width / 2,
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                      image: AssetImage("assets/images/location_bg.png")),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: height / 2,
+                        ),
+                        RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Enter Your",
+                                style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        blue9CFE, // Blue color for "Enter Your"
+                                    fontFamily: GoogleFonts.poppins().fontFamily),
+                              ),
+                              TextSpan(
+                                text: " Mobile",
+                                style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    fontFamily: GoogleFonts.poppins()
+                                        .fontFamily // White color for "Mobile"
+                                    ),
+                              ),
+                              TextSpan(
+                                text: " \nnumber",
+                                style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    fontFamily: GoogleFonts.poppins().fontFamily
+            
+                                    /// White color for this part
+                                    ),
+                              ),
+                              TextSpan(
+                                text: " for OTP",
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  fontFamily: GoogleFonts.poppins().fontFamily
-
-                                  /// White color for this part
-                                  ),
-                            ),
-                            TextSpan(
-                              text: " for OTP",
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                                color: blue9CFE, // Blue color for OTP
-                                fontFamily: GoogleFonts.poppins().fontFamily,
+                                  color: blue9CFE, // Blue color for OTP
+                                  fontFamily: GoogleFonts.poppins().fontFamily,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxHT20,
-                      Consumer<LoginProvider>(
-                        builder: (context,value,child) {
-                          return CustomTextFormField_Widget(
-                            title: 'Mobile Number',
-                            controller: value.mobileNumberController,
-                            keyboardType: TextInputType.phone,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
                             ],
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your phone number';
-                              } else if (value.length != 10) {
-                                return 'Phone number must be 10 digits long';
-                              }
-                              return null;
-                            },
-                          );
-                        }
-                      ),
-                      sizedBoxHT10,
-
-                      Consumer<LoginProvider>(
-                        builder: (context,value,child) {
-                          return InkWell(
-                            onTap: () {
-                              if(value.showLoading){
-                                return;
-                              }
-                              value.getOtpApi(value.mobileNumberController.text, '', '', context);
-                              // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
-                            },
-                              child: RoundedBlueButtonWithLoader(width: width, text: "Get OTP",isLoaderOn: value.showLoading,));
-                        }
-                      ),
-
-                      sizedBoxHT15,
-                      const Center(
-                        child: Text_Widget(
-                          text: "Don't You Have Account?",
-                          fontSize: 14,
-                          fontweight: FontWeight.w400,
-                          color: whiteFFFF,
-                          // textAlign: TextAlign.center,
+                          ),
                         ),
-                      ),
-
-                      InkWell(
-                        onTap: () {
-                          callNext(RegistrationscreenForCA(), context);
-                        },
-                        child: Center(
-                            child: Text(
-                          "Register",
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: blueB1FF,
-                              decoration: TextDecoration.underline,
-                              decorationColor: blueB1FF),
-                        )),
-                      ),
-                      // SizedBox(
-                      //   height: height / 25,
-                      // )
-                    ],
+                        sizedBoxHT20,
+                        Consumer<LoginProvider>(
+                          builder: (context,value,child) {
+                            return CustomTextFormField_Widget(
+                              title: 'Mobile Number',
+                              controller: value.mobileNumberController,
+                              keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your phone number';
+                                } else if (value.length != 10) {
+                                  return 'Phone number must be 10 digits long';
+                                }
+                                return null;
+                              },
+                            );
+                          }
+                        ),
+                        sizedBoxHT10,
+            
+                        Consumer<LoginProvider>(
+                          builder: (context,value,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(value.showLoading){
+                                  return;
+                                }
+                                value.getOtpApi(value.mobileNumberController.text, '', '', context);
+                                // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
+                              },
+                                child: RoundedBlueButtonWithLoader(width: width, text: "Get OTP",isLoaderOn: value.showLoading,));
+                          }
+                        ),
+            
+                        sizedBoxHT15,
+                        const Center(
+                          child: Text_Widget(
+                            text: "Don't You Have Account?",
+                            fontSize: 14,
+                            fontweight: FontWeight.w400,
+                            color: whiteFFFF,
+                            // textAlign: TextAlign.center,
+                          ),
+                        ),
+            
+                        InkWell(
+                          onTap: () {
+                            callNext(RegistrationscreenForCA(), context);
+                          },
+                          child: Center(
+                              child: Text(
+                            "Register",
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: blueB1FF,
+                                decoration: TextDecoration.underline,
+                                decorationColor: blueB1FF),
+                          )),
+                        ),
+                        // SizedBox(
+                        //   height: height / 25,
+                        // )
+                      ],
+                    ),
                   ),
                 ),
               ),

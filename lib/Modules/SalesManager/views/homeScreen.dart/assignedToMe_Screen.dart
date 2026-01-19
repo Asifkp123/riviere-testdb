@@ -48,41 +48,43 @@ class AssignedToMeScreen extends StatelessWidget {
             // );
           },
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Consumer2<MainProvider,SalesManagerHomeScreenProvider>(builder: (context, value,salesManagerProvider, _) {
-            String selectedCategoryForAssignedToMe =
-                value.selectedRouteCategoryForAssignedToMe;
-            return Column(
-              children: [
-                CustomCustomerTabBarSm(
-                  categories:  const ["Pending", "Assigned", "Completed"],
-                  selectedCategory: selectedCategoryForAssignedToMe,
-                  onCategorySelected: (category) {
-                    value.setRouteForAssignedToMeCategory(category);
-
-                  },
-                  onTabIndexChanged: (index) {
-                    value.setPageIndex(index);
-                    if (index == 0) {
-                      salesManagerProvider.fetchCustomerTask(addedById);
-                    } else if (index == 1) {
-                      salesManagerProvider.fetchCustomerTaskAssigned(addedById);
-
-                    }else if (index == 2) {
-                      salesManagerProvider.fetchCustomerTaskCompleted(addedById);
-
-                    }
-                  },
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                _getContentForSelectedCategoryForSalesManagerRouter(
-                    selectedCategoryForAssignedToMe, context,addedById,addedByName,addedByPhone,addedRegion,regionId),
-              ],
-            );
-          }),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Consumer2<MainProvider,SalesManagerHomeScreenProvider>(builder: (context, value,salesManagerProvider, _) {
+              String selectedCategoryForAssignedToMe =
+                  value.selectedRouteCategoryForAssignedToMe;
+              return Column(
+                children: [
+                  CustomCustomerTabBarSm(
+                    categories:  const ["Pending", "Assigned", "Completed"],
+                    selectedCategory: selectedCategoryForAssignedToMe,
+                    onCategorySelected: (category) {
+                      value.setRouteForAssignedToMeCategory(category);
+          
+                    },
+                    onTabIndexChanged: (index) {
+                      value.setPageIndex(index);
+                      if (index == 0) {
+                        salesManagerProvider.fetchCustomerTask(addedById);
+                      } else if (index == 1) {
+                        salesManagerProvider.fetchCustomerTaskAssigned(addedById);
+          
+                      }else if (index == 2) {
+                        salesManagerProvider.fetchCustomerTaskCompleted(addedById);
+          
+                      }
+                    },
+                  ),
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  _getContentForSelectedCategoryForSalesManagerRouter(
+                      selectedCategoryForAssignedToMe, context,addedById,addedByName,addedByPhone,addedRegion,regionId),
+                ],
+              );
+            }),
+          ),
         ));
   }
 }
@@ -1113,155 +1115,157 @@ class RouteSelectionScreen extends StatelessWidget {
           finish(context);
         },
       ),
-      body: Consumer<SalesManagerHomeScreenProvider>(
-        builder: (context5, provider, child) {
-
-          return Column(
-            children: [
-           sizedBoxHT12,
-              if(provider.needTaskCheckBox)
-              CheckBoxList(
-                items: provider.taskAssignList,
-                onChanged: provider.updateItem,
-              ),
-              // Routes List
-              Align(
-                  alignment:const Alignment(-.9, 0),
-                  child: Text_Widget(text:provider.isAssignedToSalesEx?
-                  "Sales Executives":"Routes",fontSize: 14,fontweight: FontWeight.w500,)),
-              if(!provider.isAssignedToSalesEx)
-              Expanded(
-                child: provider.routesLoading
-                    ? Center(child: Image.asset('assets/loading.gif', scale: 5))
-                    : provider.routesList.isEmpty
-                    ? Center(
-                  child: Text(
-                    'No routes found for this region',
-                    style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
-                  ),
-                )
-                    : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: provider.routesList.length,
-                  itemBuilder: (context, index) {
-                    final route = provider.routesList[index];
-                    bool isSelected = provider.selectedRouteId == route.routeId;
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
-                        border: Border.all(
-                          color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
-                          width: isSelected ? 2 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () {
-                          provider.selectRoute(route.routeId, route.routeNo);
-                        },
-                        child: _buildRouteHeader(route.routeNo, isSelected),
-                      ),
-                    );
-
-                  },
+      body: SafeArea(
+        child: Consumer<SalesManagerHomeScreenProvider>(
+          builder: (context5, provider, child) {
+        
+            return Column(
+              children: [
+             sizedBoxHT12,
+                if(provider.needTaskCheckBox)
+                CheckBoxList(
+                  items: provider.taskAssignList,
+                  onChanged: provider.updateItem,
                 ),
-              ),
-             if(provider.isAssignedToSalesEx)
-              Expanded(
-                child: provider.loadingExecutives
-                    ? Center(child: Image.asset('assets/loading.gif', scale: 5))
-                    : provider.salesExecutivesList.isEmpty
-                    ? Center(
-                  child: Text(
-                    'No sales executives found for this region',
-                    style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
-                  ),
-                ) : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: provider.salesExecutivesList.length,
-                  itemBuilder: (context, index) {
-                    final executive = provider.salesExecutivesList[index];
-                    bool isSelected = provider.selectedExecutiveId == executive.userId;
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
-                        border: Border.all(
-                          color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
-                          width: isSelected ? 2 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () {
-                          provider.selectExecutive(executive.userId, executive.userName);
-                        },
-                        child: _buildExecutiveHeader(executive.userName, isSelected),
-                      ),
-                    );
-
-                  },
-                ),
-              ),
-              // Bottom Buttons
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: whiteF7F7,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                        text: 'Cancel',
-                        fontSize: font12,
-                        onPressed: () {
-                          provider.clearRouteSelection();
-                          Navigator.pop(context);
-                        },
-                      ),
+                // Routes List
+                Align(
+                    alignment:const Alignment(-.9, 0),
+                    child: Text_Widget(text:provider.isAssignedToSalesEx?
+                    "Sales Executives":"Routes",fontSize: 14,fontweight: FontWeight.w500,)),
+                if(!provider.isAssignedToSalesEx)
+                Expanded(
+                  child: provider.routesLoading
+                      ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+                      : provider.routesList.isEmpty
+                      ? Center(
+                    child: Text(
+                      'No routes found for this region',
+                      style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
                     ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: "Assign",
-                        onPressed: provider.isAssigningRoute ? null : () {
-                          if(provider.selectedRouteId==null&&provider.selectedExecutiveId==null){
-                            showSnackbar(context, "Please select at least one");
-                          }else{
-                            provider.assignRouteToTask(context: context, taskId: taskId, callType: callType);
-                          }
-
-                        },
-                      ),
-                    ),
-                  ],
+                  )
+                      : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: provider.routesList.length,
+                    itemBuilder: (context, index) {
+                      final route = provider.routesList[index];
+                      bool isSelected = provider.selectedRouteId == route.routeId;
+        
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+                          border: Border.all(
+                            color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
+                            width: isSelected ? 2 : 1,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            provider.selectRoute(route.routeId, route.routeNo);
+                          },
+                          child: _buildRouteHeader(route.routeNo, isSelected),
+                        ),
+                      );
+        
+                    },
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+               if(provider.isAssignedToSalesEx)
+                Expanded(
+                  child: provider.loadingExecutives
+                      ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+                      : provider.salesExecutivesList.isEmpty
+                      ? Center(
+                    child: Text(
+                      'No sales executives found for this region',
+                      style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
+                    ),
+                  ) : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: provider.salesExecutivesList.length,
+                    itemBuilder: (context, index) {
+                      final executive = provider.salesExecutivesList[index];
+                      bool isSelected = provider.selectedExecutiveId == executive.userId;
+        
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+                          border: Border.all(
+                            color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
+                            width: isSelected ? 2 : 1,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            provider.selectExecutive(executive.userId, executive.userName);
+                          },
+                          child: _buildExecutiveHeader(executive.userName, isSelected),
+                        ),
+                      );
+        
+                    },
+                  ),
+                ),
+                // Bottom Buttons
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: whiteF7F7,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          fontSize: font12,
+                          onPressed: () {
+                            provider.clearRouteSelection();
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Assign",
+                          onPressed: provider.isAssigningRoute ? null : () {
+                            if(provider.selectedRouteId==null&&provider.selectedExecutiveId==null){
+                              showSnackbar(context, "Please select at least one");
+                            }else{
+                              provider.assignRouteToTask(context: context, taskId: taskId, callType: callType);
+                            }
+        
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

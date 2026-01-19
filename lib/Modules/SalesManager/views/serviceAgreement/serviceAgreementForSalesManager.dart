@@ -49,50 +49,52 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
               // }
             },
           ),
-          body: WillPopScope(
-            onWillPop: () async {
-              // if(from == "salesMen") {
-              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
-              // } else if(from == "route") {
-              //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
-              // }
-              return true;
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Consumer<SalesManagerHomeScreenProvider>(
-                builder: (context58, categoryProvider,child) {
-                  return Column(
-                    children: [
-                      categoryProvider.isLoadingAgre
-                          ? Center(child: CircularProgressIndicator())
-                          :
-                      ServiceScreenTabbar(
-                        currentSelectedCategory: categoryProvider.selectedServiceCategory ?? "New",
-                        onCategorySelected: (category) {
-
-                          print("ussssssssssssss $userId");
-                          print("staffId $staffId");
-                          print("from $from");
-
-                          DateTime day = categoryProvider.selectedDate;
-                          categoryProvider.setSelectedCategory(category);
-                          categoryProvider.updateSelectDateExtra(day,from!,route);
-                          categoryProvider.fetchServiceAgreementsForSalesMan(day,from!, route, agreementType: category.toUpperCase(),staffId:staffId );
-                        },
-                        ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
-                        SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
-                        ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
-                        ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
-                        ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
-                      ),
-                      sizedBoxHT10,
-                      Expanded(
-                        child:ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
-                      ),
-                    ],
-                  );
-                },
+          body: SafeArea(
+            child: WillPopScope(
+              onWillPop: () async {
+                // if(from == "salesMen") {
+                //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route, agreementType: "NEW",staffId: staffId);
+                // } else if(from == "route") {
+                //   managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), route);
+                // }
+                return true;
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Consumer<SalesManagerHomeScreenProvider>(
+                  builder: (context58, categoryProvider,child) {
+                    return Column(
+                      children: [
+                        categoryProvider.isLoadingAgre
+                            ? Center(child: CircularProgressIndicator())
+                            :
+                        ServiceScreenTabbar(
+                          currentSelectedCategory: categoryProvider.selectedServiceCategory ?? "New",
+                          onCategorySelected: (category) {
+            
+                            print("ussssssssssssss $userId");
+                            print("staffId $staffId");
+                            print("from $from");
+            
+                            DateTime day = categoryProvider.selectedDate;
+                            categoryProvider.setSelectedCategory(category);
+                            categoryProvider.updateSelectDateExtra(day,from!,route);
+                            categoryProvider.fetchServiceAgreementsForSalesMan(day,from!, route, agreementType: category.toUpperCase(),staffId:staffId );
+                          },
+                          ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
+                          SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
+                          ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
+                          ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
+                          ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child:ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,route: route,staffId: staffId ,from: from!,),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

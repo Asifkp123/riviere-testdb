@@ -138,170 +138,172 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                 ],
               ),
               body: pages[value1.selectedIndexSalesManager],
-              bottomNavigationBar: Container(
-                height: 91,
-                decoration: BoxDecoration(
-                  color: blue3F9D,
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 10,
-                      offset: const Offset(0, 0.75),
-                    ),
-                  ],
-                ),
-                child: BottomNavigationBar(
-                  currentIndex: value1.selectedIndexSalesManager,
-                  onTap: (index) {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                    switch (index) {
-                      case 0:
-                        SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
-                        smHomePro.updateSelectedDate(day);
-                        smHomePro.fetchTodayDeliveriesCount(sMRegionId, firstDate, endDate);
-                        break;
-                      case 1:
-                        // sale.getSalesManagerRoutes(sMRegionId);
-                        break;
-                      case 2:
-                        if (!sale.isLoading) {
-                          sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
-                        }
-                        // sale.getAllStaffActive(salesmanRegion, "Sales Executive");
-                        // sale.getAllStaffVacation(salesmanRegion, "Sales Executive");
-
-                        break;
-                      case 3:
-
-                        if (!sale.isLoading) {
-                          sale.getActiveAndVacationCount(salesmanRegion, "Salesman");
-                        }
-                        // sale.getAllStaffActive(salesmanRegion, "Salesman");
-                        // sale.getAllStaffVacation(salesmanRegion, "Salesman");
-
-
-                        break;
-                      case 4:
-                        break;
-                    }
-
-                    value1.onItemTapped(index);
-                  },
-
-                  backgroundColor: whiteFFFF,
-                  selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-                  unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-                  unselectedItemColor: black0000,
-                  selectedItemColor: blue3F9D,
-                  showUnselectedLabels: true,
-                  type: BottomNavigationBarType.fixed,
-                  items: <BottomNavigationBarItem>[
-                    BottomNavigationBarItem(
-                      icon: Container(
-                        height: 29,
-                        width: 29,
-                        decoration:
-                            BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                        child: value1.selectedIndexSalesManager == 0
-                            ? Image.asset(
-                                scale: 4.5,
-                                'assets/icons/SalesManagerHomeIcon.png',
-                                //color: _selectedIndex == 0 ? null : grey5454,
-                              )
-                            : Image.asset(
-                                scale: 4.5,
-                                'assets/icons/SalesManagerHomeIcon2.png',
-                                //color: _selectedIndex == 0 ? blue3F9D : grey5454,
-                              ),
+              bottomNavigationBar: SafeArea(
+                child: Container(
+                  height: 91,
+                  decoration: BoxDecoration(
+                    color: blue3F9D,
+                    boxShadow: [
+                      BoxShadow(
+                        color: black0000.withOpacity(0.2),
+                        spreadRadius: 1,
+                        blurRadius: 10,
+                        offset: const Offset(0, 0.75),
                       ),
-                      label: 'Home\n',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Container(
-                        height: 29,
-                        width: 29,
-                        decoration:
-                            BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                        child: value1.selectedIndexSalesManager == 1
-                            ? Image.asset(
-                                scale: 2.5,
-                                'assets/route-03.png',
-                                color: blue3F9D,
-                              )
-                            : Image.asset(
-                                scale: 2.5,
-                                'assets/icons/routeIcon.png',
-                                color: grey5454,
-                              ),
-                      ),
-                      label: 'Routes\n',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Container(
-                        height: 29,
-                        width: 29,
-                        decoration:
-                            BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                        child: value1.selectedIndexSalesManager == 2
-                            ? Image.asset(
-                                scale: 2.5,
-                                'assets/manager.png',
-                                color: blue3F9D,
-                              )
-                            : Image.asset(
-                                scale: 2.6,
-                                'assets/manager (1).png',
-                                color: grey5454,
-                              ),
-                      ),
-                      label: '   Sales\nExecutive',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Container(
-                        height: 29,
-                        width: 29,
-                        decoration:
-                            BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                        child: value1.selectedIndexSalesManager == 3
-                            ? Image.asset(
-                                'assets/user (1).png',
-                                color: blue3F9D,
-                                scale: 2.5,
-                              )
-                            : Image.asset(
-                                'assets/user.png',
-                                color: grey5454,
-                                scale: 2.5,
-                              ),
-                      ),
-                      label: 'Salesmen\n',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Container(
-                        height: 29,
-                        width: 29,
-                        decoration:
-                            BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                        child: value1.selectedIndexSalesManager == 4
-                            ? Image.asset(
-                                scale: 2.5,
-                                'assets/squareMenuIcon2.png',
-                                color: blue3F9D
-                                // color: _selectedIndex == 4 ? blue8ED0 : null,
+                    ],
+                  ),
+                  child: BottomNavigationBar(
+                    currentIndex: value1.selectedIndexSalesManager,
+                    onTap: (index) {
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                      switch (index) {
+                        case 0:
+                          SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
+                          smHomePro.updateSelectedDate(day);
+                          smHomePro.fetchTodayDeliveriesCount(sMRegionId, firstDate, endDate);
+                          break;
+                        case 1:
+                          // sale.getSalesManagerRoutes(sMRegionId);
+                          break;
+                        case 2:
+                          if (!sale.isLoading) {
+                            sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
+                          }
+                          // sale.getAllStaffActive(salesmanRegion, "Sales Executive");
+                          // sale.getAllStaffVacation(salesmanRegion, "Sales Executive");
+                
+                          break;
+                        case 3:
+                
+                          if (!sale.isLoading) {
+                            sale.getActiveAndVacationCount(salesmanRegion, "Salesman");
+                          }
+                          // sale.getAllStaffActive(salesmanRegion, "Salesman");
+                          // sale.getAllStaffVacation(salesmanRegion, "Salesman");
+                
+                
+                          break;
+                        case 4:
+                          break;
+                      }
+                
+                      value1.onItemTapped(index);
+                    },
+                
+                    backgroundColor: whiteFFFF,
+                    selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedItemColor: black0000,
+                    selectedItemColor: blue3F9D,
+                    showUnselectedLabels: true,
+                    type: BottomNavigationBarType.fixed,
+                    items: <BottomNavigationBarItem>[
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration:
+                              BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                          child: value1.selectedIndexSalesManager == 0
+                              ? Image.asset(
+                                  scale: 4.5,
+                                  'assets/icons/SalesManagerHomeIcon.png',
+                                  //color: _selectedIndex == 0 ? null : grey5454,
                                 )
-                            : Image.asset(
-                                scale: 2.5,
-                                'assets/icons/squareMenuIcon.png',
-                                color: grey5454
-                                // color: _selectedIndex == 4 ? blue8ED0 : null,
+                              : Image.asset(
+                                  scale: 4.5,
+                                  'assets/icons/SalesManagerHomeIcon2.png',
+                                  //color: _selectedIndex == 0 ? blue3F9D : grey5454,
                                 ),
+                        ),
+                        label: 'Home\n',
                       ),
-                      label: 'Menu\n',
-                    ),
-                  ],
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration:
+                              BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                          child: value1.selectedIndexSalesManager == 1
+                              ? Image.asset(
+                                  scale: 2.5,
+                                  'assets/route-03.png',
+                                  color: blue3F9D,
+                                )
+                              : Image.asset(
+                                  scale: 2.5,
+                                  'assets/icons/routeIcon.png',
+                                  color: grey5454,
+                                ),
+                        ),
+                        label: 'Routes\n',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration:
+                              BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                          child: value1.selectedIndexSalesManager == 2
+                              ? Image.asset(
+                                  scale: 2.5,
+                                  'assets/manager.png',
+                                  color: blue3F9D,
+                                )
+                              : Image.asset(
+                                  scale: 2.6,
+                                  'assets/manager (1).png',
+                                  color: grey5454,
+                                ),
+                        ),
+                        label: '   Sales\nExecutive',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration:
+                              BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                          child: value1.selectedIndexSalesManager == 3
+                              ? Image.asset(
+                                  'assets/user (1).png',
+                                  color: blue3F9D,
+                                  scale: 2.5,
+                                )
+                              : Image.asset(
+                                  'assets/user.png',
+                                  color: grey5454,
+                                  scale: 2.5,
+                                ),
+                        ),
+                        label: 'Salesmen\n',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration:
+                              BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                          child: value1.selectedIndexSalesManager == 4
+                              ? Image.asset(
+                                  scale: 2.5,
+                                  'assets/squareMenuIcon2.png',
+                                  color: blue3F9D
+                                  // color: _selectedIndex == 4 ? blue8ED0 : null,
+                                  )
+                              : Image.asset(
+                                  scale: 2.5,
+                                  'assets/icons/squareMenuIcon.png',
+                                  color: grey5454
+                                  // color: _selectedIndex == 4 ? blue8ED0 : null,
+                                  ),
+                        ),
+                        label: 'Menu\n',
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

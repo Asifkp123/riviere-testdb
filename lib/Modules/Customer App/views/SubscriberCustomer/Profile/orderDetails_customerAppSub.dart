@@ -79,9 +79,11 @@ class orderDetails_customerAppSub extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: PaymentDetailsCardWidget(orderedProducts: orderedProducts,
-        totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,), orderStatus: orderStatus, billId: billId, customerData: customerData
-      ,),
+      bottomNavigationBar: SafeArea(
+        child: PaymentDetailsCardWidget(orderedProducts: orderedProducts,
+          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,), orderStatus: orderStatus, billId: billId, customerData: customerData
+        ,),
+      ),
     );
   }
 }
