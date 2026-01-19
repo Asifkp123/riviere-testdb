@@ -32,43 +32,45 @@ class PhoneOrdersScreen extends StatelessWidget {
       appBar: const Appbar_Widget(
         title: 'Phone Orders',
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
-            builder: (context, value, smPRO, child) {
-              String selectedCategory = value.selectedPhoneOrderCategory;
-              return Column(
-                children: [
-                  CustomCustomerTabBar(
-                    categories: const ["Pending", "Completed","Rescheduled", 'Cancelled'],
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setPhoneOrderCategory(category);
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            child: Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
+              builder: (context, value, smPRO, child) {
+                String selectedCategory = value.selectedPhoneOrderCategory;
+                return Column(
+                  children: [
+                    CustomCustomerTabBar(
+                      categories: const ["Pending", "Completed","Rescheduled", 'Cancelled'],
+                      selectedCategory: selectedCategory,
+                      onCategorySelected: (category) {
+                        value.setPhoneOrderCategory(category);
 
-                      smPRO.fetchBasedOnCategory(
-                        category: category,
-                        from: from,
-                        whereFrom: whereFrom,
-                        route: route,
-                        userId: userId,
-                      );
-                    },
-                    // You can remove this or just keep it simple:
-                    onTabIndexChanged: (index) {},
-                  ),
-                  sizedBoxHT10,
-                  const SearchBar_Widget(
-                    label: "Search",
-                    textColor: grey9B9B,
-                  ),
-                  sizedBoxHT15,
-                  _getContentForSelectedCategory(selectedCategory, context),
-                ],
-              );
-            },
-          )
+                        smPRO.fetchBasedOnCategory(
+                          category: category,
+                          from: from,
+                          whereFrom: whereFrom,
+                          route: route,
+                          userId: userId,
+                        );
+                      },
+                      // You can remove this or just keep it simple:
+                      onTabIndexChanged: (index) {},
+                    ),
+                    sizedBoxHT10,
+                    const SearchBar_Widget(
+                      label: "Search",
+                      textColor: grey9B9B,
+                    ),
+                    sizedBoxHT15,
+                    _getContentForSelectedCategory(selectedCategory, context),
+                  ],
+                );
+              },
+            )
 
+          ),
         ),
       ),
     );

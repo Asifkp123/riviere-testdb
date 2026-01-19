@@ -552,6 +552,9 @@ class InHandProductForCustomer extends StatelessWidget {
                             builder: (context,custPro,_) {
                               return InkWell(
                                 onTap: () async {
+                                  if(custPro.consumptionLoader){
+                                    return;
+                                  }
                                   SharedPreferences prefs = await SharedPreferences.getInstance();
                                   String? custId = prefs.getString("customerId");
                                   custPro.fetchLast3ConsumptionHistory(custId!);

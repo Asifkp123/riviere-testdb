@@ -39,57 +39,59 @@ class FocRequestsScreen extends StatelessWidget {
         fontWeight: wt600,
       ),
       backgroundColor: whiteF4F4,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<MainProvider>(builder: (context55, value, child) {
-          String selectedCategory = value.selectedFocScreenCategory;
-          return Column(
-            children: [
-              Consumer<SalesManagerMainProvider>(
-                builder: (context25, salesManagerPro, child) {
-                  return
-                       CustomToggleSwitchForRoute(
-                    // categories: const ['Pending', 'Requested','Approved'],
-                    categories: const ['Pending','Approved','Rejected'],
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-
-                      final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                      salesManagerPro.selectRouteNumber("All");
-                      value.setFocScreenCategory(category);
-                      _fetchDataForCategory(context, category, salesManagerPro);
-                    },
-                    onToggleIndexChanged: (index) {
-                      // No need for this since onCategorySelected handles data fetching
-                    },
-                  );
-                },
-              ),
-              Consumer<SalesManagerMainProvider>(
-                  builder: (context52, salesManagerPro, child) {
-                  return Expanded(
-                    child: salesManagerPro.isLoadingForFoc
-                        ?  Center(child: Image.asset('assets/loading.gif', scale: 4.5))
-                        : salesManagerPro.errorMessage.isNotEmpty
-                        ? Center(
-                      child: Text(
-                        salesManagerPro.errorMessage,
-                        style: const TextStyle(color: Colors.red),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Consumer<MainProvider>(builder: (context55, value, child) {
+            String selectedCategory = value.selectedFocScreenCategory;
+            return Column(
+              children: [
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context25, salesManagerPro, child) {
+                    return
+                         CustomToggleSwitchForRoute(
+                      // categories: const ['Pending', 'Requested','Approved'],
+                      categories: const ['Pending','Approved','Rejected'],
+                      selectedCategory: selectedCategory,
+                      onCategorySelected: (category) {
+        
+                        final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                        salesManagerPro.selectRouteNumber("All");
+                        value.setFocScreenCategory(category);
+                        _fetchDataForCategory(context, category, salesManagerPro);
+                      },
+                      onToggleIndexChanged: (index) {
+                        // No need for this since onCategorySelected handles data fetching
+                      },
+                    );
+                  },
+                ),
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context52, salesManagerPro, child) {
+                    return Expanded(
+                      child: salesManagerPro.isLoadingForFoc
+                          ?  Center(child: Image.asset('assets/loading.gif', scale: 4.5))
+                          : salesManagerPro.errorMessage.isNotEmpty
+                          ? Center(
+                        child: Text(
+                          salesManagerPro.errorMessage,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      )
+                          : _getContentForSelectedCategory(
+                        selectedCategory,
+                        context,
+                        addedById,
+                        addedByName,
+                        addedByPhone,
                       ),
-                    )
-                        : _getContentForSelectedCategory(
-                      selectedCategory,
-                      context,
-                      addedById,
-                      addedByName,
-                      addedByPhone,
-                    ),
-                  );
-                }
-              ),
-            ],
-          );
-        }),
+                    );
+                  }
+                ),
+              ],
+            );
+          }),
+        ),
       ),
     );
   }

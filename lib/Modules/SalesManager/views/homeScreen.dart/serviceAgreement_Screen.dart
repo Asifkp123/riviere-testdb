@@ -78,389 +78,391 @@ class ServiceAgreementScreen extends StatelessWidget {
             Navigator.pop(context);
           },
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Stack(
-                children: [
-                  SalesManagerServiceAgreementScreenTabBar(
-                    onCategorySelected: (category) {
-                      DateTime day =DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
-                      categoryProvider.setSalesManagerCategory(category);
-                      smPro.selectedRoute="All";
-                      categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
-
-                    },
-                    ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
-                  ),
-                  if (categoryProvider.isLoadingService)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                Stack(
+                  children: [
+                    SalesManagerServiceAgreementScreenTabBar(
+                      onCategorySelected: (category) {
+                        DateTime day =DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                        final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                        categoryProvider.setSalesManagerCategory(category);
+                        smPro.selectedRoute="All";
+                        categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
+          
+                      },
+                      ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
+                      SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
+                      ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
+                      ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
+                      ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
+                    ),
+                    if (categoryProvider.isLoadingService)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.white.withOpacity(0.8),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
                       ),
-                    ),
-                ],
-
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Container(
-                  //   width: width / 2.25,
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(14),
-                  //     color: whiteFFFF,
-                  //   ),
-                  //   child: Consumer<MainProvider>(
-                  //     builder: (context, provider, child) {
-                  //       // Handle loading state
-                  //       if (provider.regionRoutes.isEmpty || provider.regionRoutes.contains('Loading...')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Loading...'],
-                  //           label: 'Loading...', // Explicitly set value
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown during loading
-                  //         );
-                  //       }
-                  //       // Handle error state
-                  //       if (provider.regionRoutes.contains('Error Fetching Routes')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Error Fetching Routes'],
-                  //           label: 'Error Fetching Routes',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown on error
-                  //         );
-                  //       }
-                  //       // Handle no routes state
-                  //       if (provider.regionRoutes.contains('No Routes Available')) {
-                  //         return DropDownButton_Widget(
-                  //           items:  ['No Routes Available'],
-                  //           label: 'No Routes Available',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown when no routes
-                  //         );
-                  //       }
-                  //
-                  //       // Display fetched routes
-                  //       return
-                  //         DropDownButton_Widget(
-                  //         items: provider.regionRoutes,
-                  //         label: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route',
-                  //         textColor: black1111,
-                  //         onChanged: (String? newValue) {
-                  //           if (newValue != null && newValue != 'Select Route') {
-                  //             print('Selected route: $newValue');
-                  //             // Add logic to filter serviceAgreementsBySalesManager by route if needed
-                  //             // For example: provider.filterAgreementsByRoute(newValue);
-                  //           }
-                  //         },
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
-                  Container(
-                    width: width / 2.25,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child:Consumer2<MainProvider,SalesManagerMainProvider>(
-                        builder: (context32, mainPro,salesManagerPro, child) {
-                        return Autocomplete<RoutesForSalesManagerModel>(
-                          optionsBuilder: (TextEditingValue textEditingValue) async {
-                            // Only show suggestions if no route is selected or text is being typed
-                            final pattern = textEditingValue.text;
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
-                          fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                            // Initialize controller with the selected route only if not already set
-                            if (controller.text != salesManagerPro.selectedRoute) {
-                              controller.text = salesManagerPro.selectedRoute.isNotEmpty
-                                  ? salesManagerPro.selectedRoute
-                                  : '';
-                            }
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                              // Prevent re-selection of the same route and clear focus
-                              onTap: () {
-                                if (controller.text == salesManagerPro.selectedRoute) {
-                                  controller.clear();
-                                  salesManagerPro.notifyListeners();
-                                }
-                              },
-
-                              decoration: InputDecoration(
-                                hintText: "Route",
-                                hintStyle: GoogleFonts.poppins(
-                                  height: 1.4,
+                  ],
+          
+                ),
+                const SizedBox(
+                  height: 16,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Container(
+                    //   width: width / 2.25,
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     color: whiteFFFF,
+                    //   ),
+                    //   child: Consumer<MainProvider>(
+                    //     builder: (context, provider, child) {
+                    //       // Handle loading state
+                    //       if (provider.regionRoutes.isEmpty || provider.regionRoutes.contains('Loading...')) {
+                    //         return DropDownButton_Widget(
+                    //           items: const ['Loading...'],
+                    //           label: 'Loading...', // Explicitly set value
+                    //           textColor: black1111,
+                    //           onChanged: null, // Disable dropdown during loading
+                    //         );
+                    //       }
+                    //       // Handle error state
+                    //       if (provider.regionRoutes.contains('Error Fetching Routes')) {
+                    //         return DropDownButton_Widget(
+                    //           items: const ['Error Fetching Routes'],
+                    //           label: 'Error Fetching Routes',
+                    //           textColor: black1111,
+                    //           onChanged: null, // Disable dropdown on error
+                    //         );
+                    //       }
+                    //       // Handle no routes state
+                    //       if (provider.regionRoutes.contains('No Routes Available')) {
+                    //         return DropDownButton_Widget(
+                    //           items:  ['No Routes Available'],
+                    //           label: 'No Routes Available',
+                    //           textColor: black1111,
+                    //           onChanged: null, // Disable dropdown when no routes
+                    //         );
+                    //       }
+                    //
+                    //       // Display fetched routes
+                    //       return
+                    //         DropDownButton_Widget(
+                    //         items: provider.regionRoutes,
+                    //         label: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route',
+                    //         textColor: black1111,
+                    //         onChanged: (String? newValue) {
+                    //           if (newValue != null && newValue != 'Select Route') {
+                    //             print('Selected route: $newValue');
+                    //             // Add logic to filter serviceAgreementsBySalesManager by route if needed
+                    //             // For example: provider.filterAgreementsByRoute(newValue);
+                    //           }
+                    //         },
+                    //       );
+                    //     },
+                    //   ),
+                    // ),
+                    Container(
+                      width: width / 2.25,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child:Consumer2<MainProvider,SalesManagerMainProvider>(
+                          builder: (context32, mainPro,salesManagerPro, child) {
+                          return Autocomplete<RoutesForSalesManagerModel>(
+                            optionsBuilder: (TextEditingValue textEditingValue) async {
+                              // Only show suggestions if no route is selected or text is being typed
+                              final pattern = textEditingValue.text;
+                              return salesManagerPro.salesManagerRoutes
+                                  .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                                  .toList();
+                            },
+                            displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                            fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                              // Initialize controller with the selected route only if not already set
+                              if (controller.text != salesManagerPro.selectedRoute) {
+                                controller.text = salesManagerPro.selectedRoute.isNotEmpty
+                                    ? salesManagerPro.selectedRoute
+                                    : '';
+                              }
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: Colors.black,
                                 ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                                suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                              ),
-                              onSubmitted: (value) => onFieldSubmitted(),
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                elevation: 1.0,
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
+                                // Prevent re-selection of the same route and clear focus
+                                onTap: () {
+                                  if (controller.text == salesManagerPro.selectedRoute) {
+                                    controller.clear();
+                                    salesManagerPro.notifyListeners();
+                                  }
+                                },
+          
+                                decoration: InputDecoration(
+                                  hintText: "Route",
+                                  hintStyle: GoogleFonts.poppins(
+                                    height: 1.4,
+                                    fontSize: 14,
+                                    color: Colors.black,
                                   ),
-                                  child: options.isEmpty
-                                      ? const Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Text(
-                                      'No routes found',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: "Poppins",
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  )
-                                      : ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount: options.length,
-                                    itemBuilder: (context, index) {
-                                      final RoutesForSalesManagerModel suggestion = options.elementAt(index);
-                                      return ListTile(
-
-                                        title: Text(
-                                          suggestion.routeName,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontFamily: "Poppins",
-                                            color: Colors.black,
-                                          ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                                  suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                                ),
+                                onSubmitted: (value) => onFieldSubmitted(),
+                              );
+                            },
+                            optionsViewBuilder: (context, onSelected, options) {
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  elevation: 1.0,
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
                                         ),
-                                        onTap: () => onSelected(suggestion),
-                                      );
-                                    },
+                                      ],
+                                    ),
+                                    child: options.isEmpty
+                                        ? const Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: Text(
+                                        'No routes found',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: "Poppins",
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    )
+                                        : ListView.builder(
+                                      shrinkWrap: true,
+                                      itemCount: options.length,
+                                      itemBuilder: (context, index) {
+                                        final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                                        return ListTile(
+          
+                                          title: Text(
+                                            suggestion.routeName,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontFamily: "Poppins",
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          onTap: () => onSelected(suggestion),
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
+                              );
+                            },
+                            onSelected: (RoutesForSalesManagerModel suggestion) {
+                              salesManagerPro.selectRouteNumber(suggestion.routeName);
+                              final mainPro =Provider.of<MainProvider>(context, listen: false);
+                              mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
+                              FocusScope.of(context).unfocus(); // Unfocus after selection
+                            },
+                          );
+                        }
+                      ),
+                    ),
+          
+                    Container(
+                      width: width / 2.25,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: InkWell(
+                        onTap: () => _selectDate(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month,
+                                color: grey5454,
                               ),
-                            );
-                          },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            salesManagerPro.selectRouteNumber(suggestion.routeName);
-                            final mainPro =Provider.of<MainProvider>(context, listen: false);
-                            mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
-                            FocusScope.of(context).unfocus(); // Unfocus after selection
-                          },
-                        );
-                      }
-                    ),
-                  ),
-
-                  Container(
-                    width: width / 2.25,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: InkWell(
-                      onTap: () => _selectDate(context),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 15),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
+                              const SizedBox(width: 8),
+                              // Display the selected date here
+                              Text(
+                                homeProvider.serviceAgreementDateTime,
+                                style: GoogleFonts.poppins(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.calendar_month,
-                              color: grey5454,
-                            ),
-                            const SizedBox(width: 8),
-                            // Display the selected date here
-                            Text(
-                              homeProvider.serviceAgreementDateTime,
-                              style: GoogleFonts.poppins(
+                      ),
+                    ),
+                  ],
+                ),
+                // SizedBox(
+                //   height: 16,
+                // ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     Container(
+                //       width: width / 2.25,
+                //       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                //       decoration: BoxDecoration(
+                //           color: blueDAEE,
+                //           borderRadius: BorderRadius.circular(10)),
+                //       child: Row(
+                //         crossAxisAlignment: CrossAxisAlignment.center,
+                //         children: [
+                //           Image.asset(
+                //             "assets/images/user-group.png",
+                //             scale: 3,
+                //             color: blue008E,
+                //           ),
+                //           const SizedBox(
+                //             width: 5,
+                //           ),
+                //           Column(
+                //             crossAxisAlignment: CrossAxisAlignment.start,
+                //             children: [
+                //               Text("4",
+                //                   style: GoogleFonts.inter(
+                //                     color: black1111,
+                //                     fontWeight: FontWeight.w600,
+                //                     fontSize: 16,
+                //                   )),
+                //               Text("Customers",
+                //                   style: GoogleFonts.inter(
+                //                     color: grey5454,
+                //                     fontWeight: FontWeight.w500,
+                //                     fontSize: 10,
+                //                   )),
+                //             ],
+                //           )
+                //         ],
+                //       ),
+                //     ),
+                //     Container(
+                //       width: width / 2.25,
+                //       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                //       decoration: BoxDecoration(
+                //           color: blueDAEE,
+                //           borderRadius: BorderRadius.circular(10)),
+                //       child: Row(
+                //         crossAxisAlignment: CrossAxisAlignment.center,
+                //         children: [
+                //           Image.asset(
+                //             "assets/images/waterbottle.png",
+                //             scale: 3.6,
+                //             color: blue008E,
+                //           ),
+                //           SizedBox(
+                //             width: 5,
+                //           ),
+                //           Column(
+                //             crossAxisAlignment: CrossAxisAlignment.start,
+                //             children: [
+                //               Text("8",
+                //                   style: GoogleFonts.inter(
+                //                     color: black1111,
+                //                     fontWeight: FontWeight.w600,
+                //                     fontSize: 16,
+                //                   )),
+                //               Text("5 Gallon Bottles",
+                //                   style: GoogleFonts.inter(
+                //                     color: grey5454,
+                //                     fontWeight: FontWeight.w500,
+                //                     fontSize: 10,
+                //                   )),
+                //             ],
+                //           )
+                //         ],
+                //       ),
+                //     ),
+                //   ],
+                // ),
+                const SizedBox(
+                  height: 16,
+                ),
+                Container(
+                  width: width,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.search,
+                          color: grey5454,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextFormField(
+                            decoration: InputDecoration(
+                              hintText: "Search Customer",
+                              hintStyle: GoogleFonts.poppins(
                                 color: grey5454,
                                 fontWeight: FontWeight.w400,
                                 fontSize: 14,
                               ),
+                              border: InputBorder.none, // Remove default border
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              // SizedBox(
-              //   height: 16,
-              // ),
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Container(
-              //       width: width / 2.25,
-              //       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              //       decoration: BoxDecoration(
-              //           color: blueDAEE,
-              //           borderRadius: BorderRadius.circular(10)),
-              //       child: Row(
-              //         crossAxisAlignment: CrossAxisAlignment.center,
-              //         children: [
-              //           Image.asset(
-              //             "assets/images/user-group.png",
-              //             scale: 3,
-              //             color: blue008E,
-              //           ),
-              //           const SizedBox(
-              //             width: 5,
-              //           ),
-              //           Column(
-              //             crossAxisAlignment: CrossAxisAlignment.start,
-              //             children: [
-              //               Text("4",
-              //                   style: GoogleFonts.inter(
-              //                     color: black1111,
-              //                     fontWeight: FontWeight.w600,
-              //                     fontSize: 16,
-              //                   )),
-              //               Text("Customers",
-              //                   style: GoogleFonts.inter(
-              //                     color: grey5454,
-              //                     fontWeight: FontWeight.w500,
-              //                     fontSize: 10,
-              //                   )),
-              //             ],
-              //           )
-              //         ],
-              //       ),
-              //     ),
-              //     Container(
-              //       width: width / 2.25,
-              //       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              //       decoration: BoxDecoration(
-              //           color: blueDAEE,
-              //           borderRadius: BorderRadius.circular(10)),
-              //       child: Row(
-              //         crossAxisAlignment: CrossAxisAlignment.center,
-              //         children: [
-              //           Image.asset(
-              //             "assets/images/waterbottle.png",
-              //             scale: 3.6,
-              //             color: blue008E,
-              //           ),
-              //           SizedBox(
-              //             width: 5,
-              //           ),
-              //           Column(
-              //             crossAxisAlignment: CrossAxisAlignment.start,
-              //             children: [
-              //               Text("8",
-              //                   style: GoogleFonts.inter(
-              //                     color: black1111,
-              //                     fontWeight: FontWeight.w600,
-              //                     fontSize: 16,
-              //                   )),
-              //               Text("5 Gallon Bottles",
-              //                   style: GoogleFonts.inter(
-              //                     color: grey5454,
-              //                     fontWeight: FontWeight.w500,
-              //                     fontSize: 10,
-              //                   )),
-              //             ],
-              //           )
-              //         ],
-              //       ),
-              //     ),
-              //   ],
-              // ),
-              const SizedBox(
-                height: 16,
-              ),
-              Container(
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.search,
-                        color: grey5454,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            hintText: "Search Customer",
-                            hintStyle: GoogleFonts.poppins(
+                            style: GoogleFonts.poppins(
                               color: grey5454,
                               fontWeight: FontWeight.w400,
                               fontSize: 14,
                             ),
-                            border: InputBorder.none, // Remove default border
+                            onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomers(value),
                           ),
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                          ),
-                          onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomers(value),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              Expanded(
-                child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,),
-                // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
-              ),
-            ],
+                SizedBox(
+                  height: 16,
+                ),
+                Expanded(
+                  child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,),
+                  // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
+                ),
+              ],
+            ),
           ),
         ));
   }

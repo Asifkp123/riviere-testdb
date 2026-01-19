@@ -84,192 +84,194 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
               fit: BoxFit.fill,
             ),
           ),
-          child: Container(
-            decoration: const BoxDecoration(
-                gradient: LinearGradient(
-              colors: [black0000, transparent],
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-            )),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: width / 30),
-                    child: Column(
+          child: SafeArea(
+            child: Container(
+              decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                colors: [black0000, transparent],
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+              )),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: width / 30),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Please enter ",
+                                fontSize: font24,
+                                fontweight: wt700,
+                                color: blue8ED0,
+                              ),
+                              Text_Widget(
+                                text: "OTP",
+                                fontSize: font24,
+                                fontweight: wt900,
+                                color: whiteFFFF,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT3,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Sent to ",
+                                fontSize: font14,
+                                color: whiteFFFF,
+                              ),
+                              Text_Widget(
+                                text: " +91 ${widget.phoneNumber}",
+                                fontSize: font14,
+                                color: whiteFFFF,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                        ],
+                      ),
+                    ),
+                    Pinput(
+                      controller: value.otpControllerCA,
+                      length: 6,
+                      defaultPinTheme: defaultPinTheme.copyWith(
+                        height: 56,
+                        width: 52,
+                        decoration: BoxDecoration(
+                          color: whiteEEEE,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+            
+                      focusedPinTheme: defaultPinTheme.copyWith(
+                          decoration: const BoxDecoration(
+                              color: whiteFFFF,
+                              shape: BoxShape.rectangle,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(10)))),
+                      // validator: (s) {
+                      //   return s == '111111' ? null : 'Pin is incorrect';
+                      // },
+                      pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                      showCursor: true,
+                      onCompleted: (pin) => print(pin),
+                    ),
+                    sizedBoxHT25,
+                    Consumer<LoginProvider>(
+                      builder: (context,logPro,_) {
+                        return PrimaryButton_Widget(
+                            text: 'Verify',
+                            fontSize: font16,
+                            height: height / 15.6,
+                            width: width,
+                            showLoader: logPro.otpLoader,
+                            onPressed: () {
+                              // if (value.otpControllerCA.text.isNotEmpty) {
+                              //   // ScaffoldMessenger.of(context).showSnackBar(
+                              //   //   SnackBar(
+                              //   //     content: Text('Please enter the required value.'),
+                              //   //     duration: Duration(seconds: 2),
+                              //   //   ),
+                              //   // );
+                              // }
+                              // value.pageNavigationForCustomerApp(context);
+                              // callNext(BottomBar(), context);
+                              if(logPro.otpLoader){
+                                return;
+                              }
+                              if(loginProvider.verifyFixedOtp(widget.phoneNumber,widget.otp)){
+                                // value.userAuthorized(phoneNumber,context);
+                                // callNextReplacement(WardHomeScreen(), context);
+            
+                                loginProvider.otpLoader = true;
+                                print("Entered OTP: ${widget.otp}");
+            
+                                // mainPro.fetchCreditClients();
+                                // mainPro.fetchMissedServices();
+                                // mainPro.generateWeeksForYear();
+                                value.notifyListeners();
+                                callNext(BottomNavigationBarForLoginCustomer(userId: widget.customerId, userName: widget.phoneNumber,), context);
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                  backgroundColor: Colors.green,
+                                  content: Text("Login Success"),
+                                  duration: Duration(milliseconds: 3000),
+                                ));
+                              }
+                              else {
+                                loginProvider.verifyApi(
+                                    value.otpControllerCA.text, context,
+                                    widget.customerId, widget.customerName);
+                              }
+                            });
+                      }
+                    ),
+                    sizedBoxHT45,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Please enter ",
-                              fontSize: font24,
-                              fontweight: wt700,
+                        if (loginProvider.isResending)
+                          Container(
+                            width: 20,
+                            height: 20,
+                            margin: const EdgeInsets.only(right: 10),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
                               color: blue8ED0,
                             ),
-                            Text_Widget(
-                              text: "OTP",
-                              fontSize: font24,
-                              fontweight: wt900,
-                              color: whiteFFFF,
+                          ),
+            
+                        TextButton(
+                          onPressed: loginProvider.canResendOtp
+                              ? () => loginProvider.resendOtp(
+                              widget.phoneNumber,
+                              widget.customerId,
+                              widget.customerName,
+                              context)
+                              : null,
+                          child: Text(
+                            'Resend OTP',
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                fontSize: font16,
+                                fontWeight: wt500,
+                                color: loginProvider.canResendOtp
+                                    ? blue8ED0
+                                    : blue8ED0.withOpacity(0.5),
+                                decoration: TextDecoration.underline,
+                                decorationColor: loginProvider.canResendOtp
+                                    ? blue8ED0
+                                    : blue8ED0.withOpacity(0.5),
+                                decorationThickness: 2,
+                                decorationStyle: TextDecorationStyle.solid,
+                              ),
                             ),
-                          ],
+                          ),
                         ),
-                        sizedBoxHT3,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sent to ",
-                              fontSize: font14,
-                              color: whiteFFFF,
-                            ),
-                            Text_Widget(
-                              text: " +91 ${widget.phoneNumber}",
-                              fontSize: font14,
-                              color: whiteFFFF,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT20,
+            
+                        // if (loginProvider.countdown > 0)
+                        //   Padding(
+                        //     padding: const EdgeInsets.only(left: 8.0),
+                        //     child: Text(
+                        //       "(${loginProvider.countdown}s)",
+                        //       style: GoogleFonts.poppins(
+                        //         textStyle: TextStyle(
+                        //           fontSize: font14,
+                        //           fontWeight: wt400,
+                        //           color: whiteFFFF.withOpacity(0.7),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ),
                       ],
                     ),
-                  ),
-                  Pinput(
-                    controller: value.otpControllerCA,
-                    length: 6,
-                    defaultPinTheme: defaultPinTheme.copyWith(
-                      height: 56,
-                      width: 52,
-                      decoration: BoxDecoration(
-                        color: whiteEEEE,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-
-                    focusedPinTheme: defaultPinTheme.copyWith(
-                        decoration: const BoxDecoration(
-                            color: whiteFFFF,
-                            shape: BoxShape.rectangle,
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(10)))),
-                    // validator: (s) {
-                    //   return s == '111111' ? null : 'Pin is incorrect';
-                    // },
-                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                    showCursor: true,
-                    onCompleted: (pin) => print(pin),
-                  ),
-                  sizedBoxHT25,
-                  Consumer<LoginProvider>(
-                    builder: (context,logPro,_) {
-                      return PrimaryButton_Widget(
-                          text: 'Verify',
-                          fontSize: font16,
-                          height: height / 15.6,
-                          width: width,
-                          showLoader: logPro.otpLoader,
-                          onPressed: () {
-                            // if (value.otpControllerCA.text.isNotEmpty) {
-                            //   // ScaffoldMessenger.of(context).showSnackBar(
-                            //   //   SnackBar(
-                            //   //     content: Text('Please enter the required value.'),
-                            //   //     duration: Duration(seconds: 2),
-                            //   //   ),
-                            //   // );
-                            // }
-                            // value.pageNavigationForCustomerApp(context);
-                            // callNext(BottomBar(), context);
-                            if(logPro.otpLoader){
-                              return;
-                            }
-                            if(loginProvider.verifyFixedOtp(widget.phoneNumber,widget.otp)){
-                              // value.userAuthorized(phoneNumber,context);
-                              // callNextReplacement(WardHomeScreen(), context);
-
-                              loginProvider.otpLoader = true;
-                              print("Entered OTP: ${widget.otp}");
-
-                              // mainPro.fetchCreditClients();
-                              // mainPro.fetchMissedServices();
-                              // mainPro.generateWeeksForYear();
-                              value.notifyListeners();
-                              callNext(BottomNavigationBarForLoginCustomer(userId: widget.customerId, userName: widget.phoneNumber,), context);
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                backgroundColor: Colors.green,
-                                content: Text("Login Success"),
-                                duration: Duration(milliseconds: 3000),
-                              ));
-                            }
-                            else {
-                              loginProvider.verifyApi(
-                                  value.otpControllerCA.text, context,
-                                  widget.customerId, widget.customerName);
-                            }
-                          });
-                    }
-                  ),
-                  sizedBoxHT45,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (loginProvider.isResending)
-                        Container(
-                          width: 20,
-                          height: 20,
-                          margin: const EdgeInsets.only(right: 10),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: blue8ED0,
-                          ),
-                        ),
-
-                      TextButton(
-                        onPressed: loginProvider.canResendOtp
-                            ? () => loginProvider.resendOtp(
-                            widget.phoneNumber,
-                            widget.customerId,
-                            widget.customerName,
-                            context)
-                            : null,
-                        child: Text(
-                          'Resend OTP',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font16,
-                              fontWeight: wt500,
-                              color: loginProvider.canResendOtp
-                                  ? blue8ED0
-                                  : blue8ED0.withOpacity(0.5),
-                              decoration: TextDecoration.underline,
-                              decorationColor: loginProvider.canResendOtp
-                                  ? blue8ED0
-                                  : blue8ED0.withOpacity(0.5),
-                              decorationThickness: 2,
-                              decorationStyle: TextDecorationStyle.solid,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // if (loginProvider.countdown > 0)
-                      //   Padding(
-                      //     padding: const EdgeInsets.only(left: 8.0),
-                      //     child: Text(
-                      //       "(${loginProvider.countdown}s)",
-                      //       style: GoogleFonts.poppins(
-                      //         textStyle: TextStyle(
-                      //           fontSize: font14,
-                      //           fontWeight: wt400,
-                      //           color: whiteFFFF.withOpacity(0.7),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //   ),
-                    ],
-                  ),
-                  sizedBoxHT25,
-                ],
+                    sizedBoxHT25,
+                  ],
+                ),
               ),
             ),
           ),

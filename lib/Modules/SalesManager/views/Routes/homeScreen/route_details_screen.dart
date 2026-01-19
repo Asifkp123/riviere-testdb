@@ -86,258 +86,113 @@ class RouteDetailsScreen extends StatelessWidget {
         fontSize: 16,
         fontWeight: FontWeight.w600,
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                    builder: (context55,  managerPro,homePro, _) {
-                      return Container(
-                          padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: grey.withOpacity(0.1),
-                                spreadRadius: 0,
-                                blurRadius: 2,
-                                offset: const Offset(0, 0),
-                              ),
-                            ],
-                          ),
-                          child:  buildHorizontalCalendar(
-                            context: context,
-                            staffRegion: addedRegion,
-                            selectedDate: managerPro.routeSelectedDate,
-                            currentMonth: managerPro.routeCurrentMonth,
-                            scrollController: scrollController,
-                            onMonthChanged: (DateTime newMonth) {
-                              managerPro.setRouteCurrentMonth(newMonth);
-                              managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
-                            },
-                            onDateSelected: (DateTime date) async {
-                              final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                              // 1. Open the loading overlay
-                              final today = DateFormat('EEEE').format(date);
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (_) => Center(
-                                  child: Image.asset('assets/loading.gif', scale: 4.5),
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                      builder: (context55,  managerPro,homePro, _) {
+                        return Container(
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: grey.withOpacity(0.1),
+                                  spreadRadius: 0,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 0),
                                 ),
-                              );
-
-                              managerPro.setRouteCurrentDate(date);
-                              // managerPro.filterSalesExecutiveByDate(date);
-                              // homePro.updateSelectedDate(date);
-                              final first = DateTime(date.year, date.month, date.day);
-                              final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              try {
-                                await Future.wait<void>([
-                                managerProviderServive.fetchServiceAgreementsForSalesMan(first,'route', routeNumber),
-                                managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
-                                managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
-
-                              ]);
-                              } catch (e, stackTrace) {
-                                print('Error in parallel fetching: $e');
-                                print(stackTrace);
-                              }
-
-                              // 3. Close the overlay
-                              if (context.mounted) Navigator.of(context).pop();
-                            },
-                          )
-                      );
-                    }
-                ),
-
-                // _buildOptimizedSection(
-                //   child: _buildCalendarContainer(),
-                //   bottomPadding: 10,
-                // ),
-
-                _buildOptimizedSection(
-                  child: _buildTodayOverviewTitle(),
-                  bottomPadding: 10,
-                ),
-                _buildOptimizedSection(
-                  child: _buildStatusLegend(),
-                  bottomPadding: 10,
-                ),
-
-                /// Progress bar ...........................................
-
-                Consumer<SalesManagerMainProvider>(
-                    builder: (context58, provider, child) {
-                      return Container(
-                        width: width,
-                        padding:  const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            color: whiteFFFF),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 53,
-                              child: Column(
-                                children: [
-                                  Image.asset(
-                                    color:blue2C3F,
-                                    "assets/images/buildings.png", scale:3.9,),
-                                  const SizedBox(height: 3,),
-                                  Text('Building',
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 7.34,
-                                    ),
-                                    maxLines: 1,
+                              ],
+                            ),
+                            child:  buildHorizontalCalendar(
+                              context: context,
+                              staffRegion: addedRegion,
+                              selectedDate: managerPro.routeSelectedDate,
+                              currentMonth: managerPro.routeCurrentMonth,
+                              scrollController: scrollController,
+                              onMonthChanged: (DateTime newMonth) {
+                                managerPro.setRouteCurrentMonth(newMonth);
+                                managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
+                              },
+                              onDateSelected: (DateTime date) async {
+                                final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                                // 1. Open the loading overlay
+                                final today = DateFormat('EEEE').format(date);
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) => Center(
+                                    child: Image.asset('assets/loading.gif', scale: 4.5),
                                   ),
-                                ],
-                              )
-                              ,
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
-
-
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * .56,
-                              height: 33,
-                              child: SfCartesianChart(
-                                  margin: EdgeInsets.zero,
-                                  plotAreaBorderWidth: 0,
-                                  primaryXAxis: const CategoryAxis(isVisible: false),
-                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                  series: <CartesianSeries>[
-                                    StackedBar100Series<ChartData, String>(
-                                      color: green34C7,
-                                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                                      dataSource: provider.buildingOverViewFromRoute,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: provider.totalDeliveredBuilding!=0,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                    StackedBar100Series<ChartData, String>(
-                                      color: blue32AD,
-                                      borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
-                                          provider.totalDeliveredBuilding!=0?0:4)),
-                                      dataSource: provider.buildingOverViewFromRoute,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.pending == 0 ? null : data.pending,
-                                      dataLabelSettings: DataLabelSettings(
-                                        showZeroValue: false,
-                                        isVisible: provider.totalPendingBuilding!=0,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-
-                                  ]
-                              ),
-                            ),
-
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  color: blueDBF3),
-                              child: Text(provider.totalBuildings.toString(),
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  )),
+                                );
+        
+                                managerPro.setRouteCurrentDate(date);
+                                // managerPro.filterSalesExecutiveByDate(date);
+                                // homePro.updateSelectedDate(date);
+                                final first = DateTime(date.year, date.month, date.day);
+                                final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                try {
+                                  await Future.wait<void>([
+                                  managerProviderServive.fetchServiceAgreementsForSalesMan(first,'route', routeNumber),
+                                  managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
+                                  managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
+        
+                                ]);
+                                } catch (e, stackTrace) {
+                                  print('Error in parallel fetching: $e');
+                                  print(stackTrace);
+                                }
+        
+                                // 3. Close the overlay
+                                if (context.mounted) Navigator.of(context).pop();
+                              },
                             )
-                          ],
-                        ),
-                      );
-                    }
-                ),
-                sizedBoxHT10,
-                Consumer<SalesManagerMainProvider>(
-                  builder: (context, provider, _) {
-                    if (provider.pendingProgressItems.isEmpty ||
-                        provider.cancelledProgressItems.isEmpty ||
-                        provider.deliveredProgressItems.isEmpty) {
-                      return Image.asset('assets/loading.gif', scale: 4.5);
-                    }
-
-                    return ListView.separated(
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemCount: productType.length,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (_, index) {
-                        if (provider.totalProgressItems[index] <= 0.0) {
-                          return const SizedBox.shrink();
-                        }
-
-                        final chartData = [
-                          ChartData(
-                            delivered: provider.deliveredProgressItems[index],
-                            cancelled: provider.cancelledProgressItems[index],
-                            pending:   provider.pendingProgressItems[index],
-                          ),
-                        ];
-                        // Dynamic border radius conditions for current row
-                        final currentDelivered = provider.deliveredProgressItems[index];
-                        final currentCancelled = provider.cancelledProgressItems[index];
-                        final currentPending = provider.pendingProgressItems[index];
-
-                        // Check which segments exist for this specific row
-                        bool hasDelivered = currentDelivered > 0;
-                        bool hasCancelled = currentCancelled > 0;
-                        bool hasPending = currentPending > 0;
-
-                        // Determine if only one segment exists
-                        bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
-                        bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
-                        bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
-
+                        );
+                      }
+                  ),
+        
+                  // _buildOptimizedSection(
+                  //   child: _buildCalendarContainer(),
+                  //   bottomPadding: 10,
+                  // ),
+        
+                  _buildOptimizedSection(
+                    child: _buildTodayOverviewTitle(),
+                    bottomPadding: 10,
+                  ),
+                  _buildOptimizedSection(
+                    child: _buildStatusLegend(),
+                    bottomPadding: 10,
+                  ),
+        
+                  /// Progress bar ...........................................
+        
+                  Consumer<SalesManagerMainProvider>(
+                      builder: (context58, provider, child) {
                         return Container(
                           width: width,
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                          padding:  const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 10),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            color: whiteFFFF,
-                          ),
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF),
                           child: Row(
                             children: [
-                              // icon + label column
                               SizedBox(
-                                width: 50,
+                                width: 53,
                                 child: Column(
                                   children: [
-                                    Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      productType[index],
+                                    Image.asset(
+                                      color:blue2C3F,
+                                      "assets/images/buildings.png", scale:3.9,),
+                                    const SizedBox(height: 3,),
+                                    Text('Building',
                                       style: GoogleFonts.inter(
                                         color: grey5454,
                                         fontWeight: FontWeight.w500,
@@ -346,224 +201,371 @@ class RouteDetailsScreen extends StatelessWidget {
                                       maxLines: 1,
                                     ),
                                   ],
+                                )
+                                ,
+                              ),
+                              const SizedBox(
+                                width: 10,
+                              ),
+        
+        
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * .56,
+                                height: 33,
+                                child: SfCartesianChart(
+                                    margin: EdgeInsets.zero,
+                                    plotAreaBorderWidth: 0,
+                                    primaryXAxis: const CategoryAxis(isVisible: false),
+                                    primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                    series: <CartesianSeries>[
+                                      StackedBar100Series<ChartData, String>(
+                                        color: green34C7,
+                                        borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                                        dataSource: provider.buildingOverViewFromRoute,
+                                        xValueMapper: (ChartData data, _) => '',
+                                        yValueMapper: (ChartData data, _) =>
+                                        data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                        dataLabelSettings: DataLabelSettings(
+                                          isVisible: provider.totalDeliveredBuilding!=0,
+                                          labelPosition: ChartDataLabelPosition.inside,
+                                          textStyle: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      StackedBar100Series<ChartData, String>(
+                                        color: blue32AD,
+                                        borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                            provider.totalDeliveredBuilding!=0?0:4)),
+                                        dataSource: provider.buildingOverViewFromRoute,
+                                        xValueMapper: (ChartData data, _) => '',
+                                        yValueMapper: (ChartData data, _) =>
+                                        data.pending == 0 ? null : data.pending,
+                                        dataLabelSettings: DataLabelSettings(
+                                          showZeroValue: false,
+                                          isVisible: provider.totalPendingBuilding!=0,
+                                          labelPosition: ChartDataLabelPosition.inside,
+                                          textStyle: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+        
+                                    ]
                                 ),
                               ),
-                              const SizedBox(width: 10),
-
-                              // 2. Stacked bar (three segments)
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.54,
-                                height: 36,
-                                child: SfCartesianChart(
-                                  margin: EdgeInsets.zero,
-                                  plotAreaBorderWidth: 0,
-                                  primaryXAxis: const CategoryAxis(isVisible: false),
-                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                  series: <CartesianSeries>[
-                                    // delivered
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.delivered,
-                                      pointColorMapper: (_, __) => green34C7,
-                                      borderRadius: onlyDelivered
-                                          ? BorderRadius.circular(4)  // All corners when only delivered
-                                          : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: true,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
+        
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 5),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: blueDBF3),
+                                child: Text(provider.totalBuildings.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    )),
+                              )
+                            ],
+                          ),
+                        );
+                      }
+                  ),
+                  sizedBoxHT10,
+                  Consumer<SalesManagerMainProvider>(
+                    builder: (context, provider, _) {
+                      if (provider.pendingProgressItems.isEmpty ||
+                          provider.cancelledProgressItems.isEmpty ||
+                          provider.deliveredProgressItems.isEmpty) {
+                        return Image.asset('assets/loading.gif', scale: 4.5);
+                      }
+        
+                      return ListView.separated(
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemCount: productType.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (_, index) {
+                          if (provider.totalProgressItems[index] <= 0.0) {
+                            return const SizedBox.shrink();
+                          }
+        
+                          final chartData = [
+                            ChartData(
+                              delivered: provider.deliveredProgressItems[index],
+                              cancelled: provider.cancelledProgressItems[index],
+                              pending:   provider.pendingProgressItems[index],
+                            ),
+                          ];
+                          // Dynamic border radius conditions for current row
+                          final currentDelivered = provider.deliveredProgressItems[index];
+                          final currentCancelled = provider.cancelledProgressItems[index];
+                          final currentPending = provider.pendingProgressItems[index];
+        
+                          // Check which segments exist for this specific row
+                          bool hasDelivered = currentDelivered > 0;
+                          bool hasCancelled = currentCancelled > 0;
+                          bool hasPending = currentPending > 0;
+        
+                          // Determine if only one segment exists
+                          bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                          bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                          bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
+        
+                          return Container(
+                            width: width,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              children: [
+                                // icon + label column
+                                SizedBox(
+                                  width: 50,
+                                  child: Column(
+                                    children: [
+                                      Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        productType[index],
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 7.34,
+                                        ),
+                                        maxLines: 1,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+        
+                                // 2. Stacked bar (three segments)
+                                SizedBox(
+                                  width: MediaQuery.of(context).size.width * 0.54,
+                                  height: 36,
+                                  child: SfCartesianChart(
+                                    margin: EdgeInsets.zero,
+                                    plotAreaBorderWidth: 0,
+                                    primaryXAxis: const CategoryAxis(isVisible: false),
+                                    primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                    series: <CartesianSeries>[
+                                      // delivered
+                                      StackedBar100Series<ChartData, String>(
+                                        dataSource: chartData,
+                                        xValueMapper: (ChartData d, _) => '',
+                                        yValueMapper: (ChartData d, _) => d.delivered,
+                                        pointColorMapper: (_, __) => green34C7,
+                                        borderRadius: onlyDelivered
+                                            ? BorderRadius.circular(4)  // All corners when only delivered
+                                            : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
+                                        dataLabelSettings: DataLabelSettings(
+                                          isVisible: true,
+                                          showZeroValue: false,
+                                          labelPosition: ChartDataLabelPosition.inside,
+                                          textStyle: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    // cancelled
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.cancelled,
-                                      pointColorMapper: (_, __) => Colors.red.shade400,
-                                      borderRadius: onlyCancelled
-                                          ? BorderRadius.circular(4)  // All corners when only cancelled
-                                          : BorderRadius.zero,
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: true,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
+                                      // cancelled
+                                      StackedBar100Series<ChartData, String>(
+                                        dataSource: chartData,
+                                        xValueMapper: (ChartData d, _) => '',
+                                        yValueMapper: (ChartData d, _) => d.cancelled,
+                                        pointColorMapper: (_, __) => Colors.red.shade400,
+                                        borderRadius: onlyCancelled
+                                            ? BorderRadius.circular(4)  // All corners when only cancelled
+                                            : BorderRadius.zero,
+                                        dataLabelSettings: DataLabelSettings(
+                                          isVisible: true,
+                                          showZeroValue: false,
+                                          labelPosition: ChartDataLabelPosition.inside,
+                                          textStyle: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    // pending
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.pending,
-                                      pointColorMapper: (_, __) => blue32AD,
-                                      borderRadius: onlyPending
-                                          ? BorderRadius.circular(4)  // All corners when only pending
-                                          : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: true,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.inside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
+                                      // pending
+                                      StackedBar100Series<ChartData, String>(
+                                        dataSource: chartData,
+                                        xValueMapper: (ChartData d, _) => '',
+                                        yValueMapper: (ChartData d, _) => d.pending,
+                                        pointColorMapper: (_, __) => blue32AD,
+                                        borderRadius: onlyPending
+                                            ? BorderRadius.circular(4)  // All corners when only pending
+                                            : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
+                                        dataLabelSettings: DataLabelSettings(
+                                          isVisible: true,
+                                          showZeroValue: false,
+                                          labelPosition: ChartDataLabelPosition.inside,
+                                          textStyle: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
                                         ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+        
+                                const SizedBox(width: 5),
+                                Container(
+                                  padding:
+                                  const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: blueDBF3,
+                                  ),
+                                  child: Text(
+                                    provider.totalProgressItems[index].toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+        
+        
+                   // Service Agreement ...
+        
+                   sizedBoxHT10,
+                  InkWell(
+                    onTap: () async{
+                      print("Route Number for clik : $routeNumber");
+        
+                      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                      // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
+                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                          DateTime.now(),'route',
+                          routeNumber,
+                          agreementType: "NEW"
+                      );
+        
+                      print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
+                      callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
+                        userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/images/agreement.png",
+                            scale: 3.6,
+                          ),
+                          const SizedBox(width: 7),
+                          Consumer<SalesManagerHomeScreenProvider>(
+                            builder: (context1,value,child) {
+                              return Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                  children: [
+                                    Text(
+                                      value.serviceAgreementsCount.toString(),
+                                      style: GoogleFonts.inter(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "Service Agreements",
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 9,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-
-                              const SizedBox(width: 5),
-                              Container(
-                                padding:
-                                const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  color: blueDBF3,
-                                ),
-                                child: Text(
-                                  provider.totalProgressItems[index].toString(),
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
+                              );
+                            }
                           ),
-                        );
-                      },
-                    );
-                  },
-                ),
-
-
-                 // Service Agreement ...
-
-                 sizedBoxHT10,
-                InkWell(
-                  onTap: () async{
-                    print("Route Number for clik : $routeNumber");
-
-                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                    // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
-                    await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),'route',
-                        routeNumber,
-                        agreementType: "NEW"
-                    );
-
-                    print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
-                    callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          "assets/images/agreement.png",
-                          scale: 3.6,
-                        ),
-                        const SizedBox(width: 7),
-                        Consumer<SalesManagerHomeScreenProvider>(
-                          builder: (context1,value,child) {
-                            return Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
-                                children: [
-                                  Text(
-                                    value.serviceAgreementsCount.toString(),
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "Service Agreements",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                        ),
-                        Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
-                      ],
+                          Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                        ],
+                      ),
                     ),
                   ),
-                ),
-
-
-                // managerProvider.executivesForRoute.isEmpty?
-                // SizedBox():
-                _buildSectionWithHeader(
-                  title: 'Sales Executives',
-                  onAddTap: (){},
-                  // onAddTap: () => callNext(AddSalesExecutive(), context),
-                  child: _buildSalesExecutiveContent(context,addedById),
-                ),
-                // managerProvider.salesMenForRoute.isEmpty?
-                // SizedBox():
-                _buildSectionWithHeader(
-                  title: 'Salesman',
-                  onAddTap: (){},
-                  // onAddTap: () => callNext(AddSalesmanScreen(), context),
-                  child: _buildSalesmanContent(context),
-                ),
-                // managerProvider.driverForRoute.isEmpty?
-                //     SizedBox():
-                _buildSectionWithHeader(
-                  title: 'Driver',
-                  onAddTap: (){},
-                  // onAddTap: () => callNext(AddDriverForRoute(), context),
-                  child: _buildDriverContent(context,),
-                ),
-                sizedBoxHT10,
-                Consumer<SalesManagerMainProvider>(
-                  builder: (context15, managerProvider, _) {
-                    return _buildBuildingTitleHeader(
-                        title: 'Buildings',
-                        onTap: () {
-                          final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
-                          // managerProvider.getBuildingSettings(routeNumber,today);
-                          managerProvider.setWeekDay(routeNumber,today);
-                          callNext( BuildingSettings(routeNumber: routeNumber,), context); });
-                  }
-                ),
-                sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',
-                  addedByName: '',region: addedRegion,regionId: regionId,fromWhere: '',),
-                sizedBoxHT10,
-              ]),
+        
+        
+                  // managerProvider.executivesForRoute.isEmpty?
+                  // SizedBox():
+                  _buildSectionWithHeader(
+                    title: 'Sales Executives',
+                    onAddTap: (){},
+                    // onAddTap: () => callNext(AddSalesExecutive(), context),
+                    child: _buildSalesExecutiveContent(context,addedById),
+                  ),
+                  // managerProvider.salesMenForRoute.isEmpty?
+                  // SizedBox():
+                  _buildSectionWithHeader(
+                    title: 'Salesman',
+                    onAddTap: (){},
+                    // onAddTap: () => callNext(AddSalesmanScreen(), context),
+                    child: _buildSalesmanContent(context),
+                  ),
+                  // managerProvider.driverForRoute.isEmpty?
+                  //     SizedBox():
+                  _buildSectionWithHeader(
+                    title: 'Driver',
+                    onAddTap: (){},
+                    // onAddTap: () => callNext(AddDriverForRoute(), context),
+                    child: _buildDriverContent(context,),
+                  ),
+                  sizedBoxHT10,
+                  Consumer<SalesManagerMainProvider>(
+                    builder: (context15, managerProvider, _) {
+                      return _buildBuildingTitleHeader(
+                          title: 'Buildings',
+                          onTap: () {
+                            final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
+                            // managerProvider.getBuildingSettings(routeNumber,today);
+                            managerProvider.setWeekDay(routeNumber,today);
+                            callNext( BuildingSettings(routeNumber: routeNumber,), context); });
+                    }
+                  ),
+                  sizedBoxHT20,
+                  BuildingWithFloorsCardList(addedByPhone: '',addedById: '',
+                    addedByName: '',region: addedRegion,regionId: regionId,fromWhere: '',),
+                  sizedBoxHT10,
+                ]),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
