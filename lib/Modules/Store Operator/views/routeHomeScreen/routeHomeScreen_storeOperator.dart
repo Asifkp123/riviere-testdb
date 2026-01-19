@@ -586,29 +586,25 @@ class routeHomeScreen_storeOperator extends StatefulWidget {
 }
 
 class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator> {
-  bool _isAppInitiatedChange = false; // ✅ New flag
+  bool _isAppInitiatedChange = false;
 
   @override
   void initState() {
     super.initState();
     _startDateMonitoring();
   }
-
   void _startDateMonitoring() {
     NativeDateMonitor.startMonitoring(
       onDateChanged: (type, oldDate, newDate) {
-        // ✅ Check if app initiated this change
         if (!_isAppInitiatedChange) {
           _showDateChangeWarning(type, oldDate, newDate);
         } else {
-          print('✅ Date changed by app - no warning needed');
+          print('Date changed by app - no warning needed');
           _isAppInitiatedChange = false; // Reset flag
         }
       },
     );
   }
-
-  // Working Date Picker with System Date Change
   Widget buildWorkingDatePicker(AuthProviderForStoreOperator driver) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -674,13 +670,10 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
 
               if (pickedDate != null) {
                 print("clikeddddddddddddddd1");
-                // ✅ Set flag BEFORE changing system date
                 _isAppInitiatedChange = true;
 
-                // Update provider
                 driver.updateSelectedDate(pickedDate);
                 print("clikedddddddddddddddcallllllllllllll");
-                // ✅ Change phone system date
                 await _changeSystemDate(pickedDate,driver);
               }
             },
@@ -718,48 +711,35 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
       ),
     );
   }
-
-  // ✅ Method to change system date
   Future<void> _changeSystemDate(DateTime newDate,AuthProviderForStoreOperator driver) async {
     try {
-      print("🔧 Trying to change system date...");
-
-      // Check if device is rooted
+      print(" Trying to change system date...");
       bool isRooted = await NativeDateMonitor.isDeviceRooted();
 
       if (!isRooted) {
-        // Device is not rooted - show manual instructions
         _showManualDateChangeDialog(newDate);
         return;
       }
-
-      // ✅ Set flag BEFORE changing
       _isAppInitiatedChange = true;
-
-      // Update provider
       driver.updateSelectedDate(newDate);
-
-      // ✅ Try to change phone system date
       bool success = await NativeDateMonitor.setSystemDate(newDate);
 
       if (success) {
-        print('✅ System date changed successfully');
+        print('System date changed successfully');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}'),
+            content: Text(' Phone date updated to ${DateFormat('dd-MM-yyyy').format(newDate)}'),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 2),
           ),
         );
       } else {
-        print('❌ Auto change failed');
+        print('Auto change failed');
         _isAppInitiatedChange = false;
-
-        // Show manual dialog
         _showManualDateChangeDialog(newDate);
       }
     } catch (e) {
-      print('❌ Error changing system date: $e');
+      print('Error changing system date: $e');
       _isAppInitiatedChange = false;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -771,56 +751,97 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
       );
     }
   }
-
-// ✅ Show manual date change dialog
   void _showManualDateChangeDialog(DateTime newDate) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
         title: Row(
           children: [
-            Icon(Icons.info_outline, color: Colors.orange, size: 30),
-            SizedBox(width: 10),
-            Expanded(child: Text('Manual Date Change Required')),
+            Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.info_outline,
+                color: Colors.indigo,
+                size: 26,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Manual Date Change Required',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Please change phone date manually to:'),
-            SizedBox(height: 10),
+            Text(
+              'Please change phone date manually to:',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+            SizedBox(height: 14),
+
+            /// Date Card
             Container(
-              padding: EdgeInsets.all(12),
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue, width: 2),
+                color: Colors.indigo.shade50,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.indigo.withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: Center(
                 child: Text(
                   DateFormat('dd-MM-yyyy').format(newDate),
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade900,
+                    color: Colors.indigo.shade800,
                   ),
                 ),
               ),
             ),
-            SizedBox(height: 15),
+
+            SizedBox(height: 18),
+
+            /// Steps Card
             Container(
-              padding: EdgeInsets.all(10),
+              padding: EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(6),
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('📍 Steps:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(height: 5),
+                  Text(
+                    '📍 Steps:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 6),
                   Text('1. Click "Open Settings" below'),
                   Text('2. Turn OFF "Automatic date & time"'),
                   Text('3. Set date to: ${DateFormat('dd-MM-yyyy').format(newDate)}'),
@@ -830,24 +851,33 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
             ),
           ],
         ),
+        actionsPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(context);
               await NativeDateMonitor.openDateSettings();
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-            child: Text('Open Settings'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.indigo,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            child: Text('Open Settings',style:TextStyle(color: Colors.white),),
           ),
         ],
       ),
     );
   }
-
   void _showDateChangeWarning(String type, DateTime oldDate, DateTime newDate) {
     showDialog(
       context: context,
@@ -1019,38 +1049,16 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
           ),
           body: Column(
             children: [
-              Consumer<AuthProviderForStoreOperator>(
-                  builder: (context, driver, child) {
-                    return buildWorkingDatePicker(driver);
-                  }
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Consumer<AuthProviderForStoreOperator>(
+                    builder: (context, driver, child) {
+                      return buildWorkingDatePicker(driver);
+                    }
+                ),
               ),
 
-              // Daily Closing Status Container
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      children: [
-                        const Text_Widget(
-                          text: "Daily Closing Status : ",
-                          fontSize: 14,
-                          // ... rest of your code
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
               // Expanded TabBarView
               Expanded(
                 child: TabBarView(
