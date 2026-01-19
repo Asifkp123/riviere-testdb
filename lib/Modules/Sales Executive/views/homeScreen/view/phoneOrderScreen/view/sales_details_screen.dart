@@ -1142,6 +1142,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   onPressed: () {
                                                     salesmanPro.removeProductFromList(item);
                                                     salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                    salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                   },
                                                   icon: const Icon(Icons.close))
                                             ],
@@ -1182,7 +1183,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               final staffRouteId = prefs.getStringList('routeId');
                                                               await salesmanPro.decrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                                            },
+                                                            salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);},
                                                             child: const CircleAvatar(
                                                               radius: 15,
                                                               backgroundColor: blueF3FF,
@@ -1266,6 +1267,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               final staffRouteId = prefs.getStringList('routeId');
                                                               await salesmanPro.incrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                              salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1746,6 +1748,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         );
                                       }
                                       salesManPro.salesDetailsGrandTotalSum(widget.customerData);
+                                      salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                     },
                                     child: Container(
                                       decoration: BoxDecoration(

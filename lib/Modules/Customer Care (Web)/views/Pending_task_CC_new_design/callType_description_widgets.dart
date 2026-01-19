@@ -2476,7 +2476,7 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Service Day', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay.toString())),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],

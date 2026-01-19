@@ -114,44 +114,46 @@ class ShareToDriverScreen extends StatelessWidget {
       ),
       isDismissible: false,
       builder: (BuildContext bottomSheetContext) {
-        return WillPopScope(
-          onWillPop: () async => false,
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    ClipOval(
-                      child: Image.asset(
-                        gifImage,
-                        width: 56,
-                        height: 56,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Successfully shared with driver",
-                          fontSize: 14,
-                          fontweight: wt500,
-                          color: black0000,
+        return SafeArea(
+          child: WillPopScope(
+            onWillPop: () async => false,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      ClipOval(
+                        child: Image.asset(
+                          gifImage,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
                         ),
-                        // Text_Widget(
-                        //   text: "Your order has been successfully shared with \nthe driver for prompt delivery",
-                        //   fontSize: 11,
-                        //   fontweight: wt400,
-                        //   color: grey5454,
-                        // ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      ),
+                      const SizedBox(width: 20),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: "Successfully shared with driver",
+                            fontSize: 14,
+                            fontweight: wt500,
+                            color: black0000,
+                          ),
+                          // Text_Widget(
+                          //   text: "Your order has been successfully shared with \nthe driver for prompt delivery",
+                          //   fontSize: 11,
+                          //   fontweight: wt400,
+                          //   color: grey5454,
+                          // ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
