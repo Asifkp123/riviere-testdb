@@ -945,7 +945,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     String productName,
     String productId,
-  ) async {
+  )
+  async {
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
@@ -1063,7 +1064,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> incrementAccessoriesSale(
     BuildContext context,
     String product,
-  ) async {
+  )
+  async {
     salesPaymentType = [];
 
     // ✅ Step 1: Find the product

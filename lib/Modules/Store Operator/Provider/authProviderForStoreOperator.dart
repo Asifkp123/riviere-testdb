@@ -72,6 +72,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   List<String> fixedOtpList = [];
 
   AuthProviderForStoreOperator() {
+    _selectedDate = DateTime.now();
     lockApp();
     getPackageName();
     getAppVersion();
@@ -794,6 +795,17 @@ print("region.........."+operatorRegion);
       },
     );
   }
+
+
+  DateTime? _selectedDate;
+  DateTime? get selectedDate => _selectedDate;
+
+  void updateSelectedDate(DateTime date) {
+    _selectedDate = date;
+    notifyListeners();
+  }
+
+
 
   // Check for app lock settings
   void lockApp() {
