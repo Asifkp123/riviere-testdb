@@ -759,12 +759,15 @@ class ActivityModel {
     print(idValue);
     print(addedByRoute);
 
+    print(map["COMPLAINT_BRIEF"]);
+    print(map["SUB_ISSUE"]);
+    print("sderftgyhujiolp;");
 
     return ActivityModel(
       sl,
       idValue,
       map["CALL_TYPE"]?.toString() ?? "-",
-      map["COMPLAINT_BRIEF"]?.toString() ?? "-",
+      map["COMPLAINT_BRIEF"]?.toString()??'-',
       createdAt,
       map["CUSTOMER_ID"]?.toString() ?? "-",
       map["CUSTOMER_MESSAGE"]?.toString() ?? "-",

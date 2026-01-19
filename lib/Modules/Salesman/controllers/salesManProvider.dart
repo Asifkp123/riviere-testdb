@@ -11099,6 +11099,7 @@ print("11111");
       "REMARKS": otherCallRemarkCt.text,
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
+      "COMPLAINT_STATUS": "COMPLETED",
       "TASK_COMPLETED_BY": userName ?? "",
       "TASK_COMPLETED_BY_ID": userId ?? "",
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",

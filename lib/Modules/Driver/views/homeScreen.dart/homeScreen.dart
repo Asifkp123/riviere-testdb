@@ -1407,78 +1407,80 @@ class NotificationScreen_Driver extends StatelessWidget {
             Navigator.pop(context);
           },
         ),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                sizedBoxHT5,
-                value.notificationList.isEmpty
-                    ? const Center(child: Text("No Notification"))
-                    : ListView.builder(
-                        itemCount: value.notificationList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          final item = value.notificationList[index];
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 20),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(23),
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.10),
-                                  blurRadius: 8,
-                                  spreadRadius: 1,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title ?? ' noTitle',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 15,
-                                    fontWeight: wt500,
-                                    color: Colors.black,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  sizedBoxHT5,
+                  value.notificationList.isEmpty
+                      ? const Center(child: Text("No Notification"))
+                      : ListView.builder(
+                          itemCount: value.notificationList.length,
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) {
+                            final item = value.notificationList[index];
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 20),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(23),
+                                color: Colors.white,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.10),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                    offset: const Offset(0, 4),
                                   ),
-                                ),
-                                sizedBoxHT5,
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 23),
-                                  child: Text(
-                                    item.message ?? "noMessage",
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title ?? ' noTitle',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 15,
+                                      fontWeight: wt500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 23),
+                                    child: Text(
+                                      item.message ?? "noMessage",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        fontWeight: wt400,
+                                        color: black5454,
+                                        // letterSpacing: 1.4
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
+                                  Text(
+                                    DateFormat('dd/MM/yyyy h:mm a')
+                                        .format(item.time!),
                                     style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       fontWeight: wt400,
-                                      color: black5454,
-                                      // letterSpacing: 1.4
+                                      color: grey8585,
                                     ),
                                   ),
-                                ),
-                                sizedBoxHT5,
-                                Text(
-                                  DateFormat('dd/MM/yyyy h:mm a')
-                                      .format(item.time!),
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: wt400,
-                                    color: grey8585,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      )
-              ],
+                                ],
+                              ),
+                            );
+                          },
+                        )
+                ],
+              ),
             ),
           ),
         ),

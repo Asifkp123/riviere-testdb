@@ -6,9 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'dart:html' as html;
+
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
-import 'package:universal_html/html.dart' as web_file show Url;
+// import 'package:universal_html/html.dart' as web_file show Url;
 // import 'package:universal_html/html.dart';
 
 import '../../../Models/newProductModel.dart';
@@ -18,7 +18,7 @@ import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
 // import 'package:universal_html/html.dart' as html;
-import 'dart:typed_data';
+// import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'package:universal_html/html.dart' as web_file;
@@ -3700,7 +3700,7 @@ print("pro.selectedComplaintType");
     // Save and download the Excel file
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
-
+    //
     // final blob = html.Blob([bytes]);
     // final url =   html.Url.createObjectUrlFromBlob(blob);
     // final anchor = html.AnchorElement(href: url)
@@ -5943,7 +5943,7 @@ print("serviceRequest_AttendingCount");
     // web_file.AnchorElement(href: url)
     //   ..setAttribute("download", "${sheetName}_Report.xlsx")
     //   ..click();
-
+    //
     // web_file.Url.revokeObjectUrl(url);
   }
 

@@ -531,7 +531,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                     //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 8,
                                       child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     // SizedBox(
@@ -571,7 +571,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                       child: Text("Vacation End Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 8,
                                       child: Text("Next Delivery Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     // SizedBox(
@@ -579,7 +579,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                     //   child: Text("Assign to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 4,
                                       child: Text("Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                   ],
@@ -638,7 +638,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                               0: FixedColumnWidth(width / 19), // SL.No
                                               // 1: FixedColumnWidth(width / 10), // Region
                                               // 2: FixedColumnWidth(width / 10), // Route
-                                              1: FixedColumnWidth(width / 9), // Agent Name
+                                              1: FixedColumnWidth(width / 8), // Agent Name
                                               // 4: FixedColumnWidth(width / 7), // Customer Type
                                               // 5: FixedColumnWidth(width / 7), // Customer Name
                                               // 6: FixedColumnWidth(width / 9), // Customer ID
@@ -648,8 +648,8 @@ class ActivityLogOnVacation extends StatelessWidget {
                                               3: FixedColumnWidth(width / 9), // Time
                                               4: FixedColumnWidth(width / 9), // Vacation Start Date
                                               5: FixedColumnWidth(width / 9), // Vacation End Date
-                                              6: FixedColumnWidth(width / 9), // Next Delivery Date
-                                              7: FixedColumnWidth(width / 9), // Assign to
+                                              6: FixedColumnWidth(width / 8), // Next Delivery Date
+                                              7: FixedColumnWidth(width / 4), // Assign to
                                               // 8: FixedColumnWidth(width / 9), // Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {

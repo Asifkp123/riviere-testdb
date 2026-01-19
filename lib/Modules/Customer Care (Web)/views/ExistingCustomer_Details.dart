@@ -107,7 +107,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['DSR_BOTTLES']??0,
 
                                             );
-
+                                            carePro.loadCustomerForEdit(logsPro.selectedCustomerID);
                                             careDetailsPro.loadInHandProductData(logsPro.selectedCustomerID);
                                             carePro.fetchLast3ConsumptionHistory(logsPro.selectedCustomerID);
 
