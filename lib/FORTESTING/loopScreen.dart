@@ -1481,7 +1481,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      deleteExcelCustomers();
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
@@ -2852,7 +2852,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "8181")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -2867,7 +2867,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "8181")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {

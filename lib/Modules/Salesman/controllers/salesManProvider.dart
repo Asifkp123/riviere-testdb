@@ -4330,6 +4330,36 @@ print("here reached");
     notifyListeners();
   }
 
+  // Helper method to re-validate payments after total changes (without recalculating total)
+  void revalidatePaymentAmounts(BuildContext context, CustomerDetailsModel customerData, String fromWhere) {
+    // Only re-validate if payment types are already selected
+    if (selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
+      checkGrandAmountEqual = false;
+      notifyListeners();
+      return;
+    }
+
+    // Get leafAmount from couponLeafPriceController or calculate from selected coupon
+    double leafAmount = 0.0;
+    if (selectedPaymentTypes.contains("Coupon") && couponIDController.text.isNotEmpty) {
+      int index = couponPurchaseList.indexWhere((e) => e.id == couponIDController.text);
+      if (index != -1) {
+        final coupon = couponPurchaseList[index];
+        if (coupon.leafCount > 0) {
+          leafAmount = coupon.price / coupon.leafCount;
+        } else if (couponLeafPriceController.text.isNotEmpty) {
+          leafAmount = double.tryParse(couponLeafPriceController.text) ?? 0.0;
+        }
+      } else if (couponLeafPriceController.text.isNotEmpty) {
+        leafAmount = double.tryParse(couponLeafPriceController.text) ?? 0.0;
+      }
+    }
+
+    // Determine which field was last used for validation, default to first selected payment type
+    String field = selectedPaymentTypes.isNotEmpty ? selectedPaymentTypes.first : "Cash";
+    checkGrandTotalAmount(context, field, customerData, fromWhere, leafAmount);
+  }
+
   clearSaleDetailsControllers() {
     _isProcessing = false;
     phoneOrderPaymentStatus = '';

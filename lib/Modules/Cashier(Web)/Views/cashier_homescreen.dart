@@ -3063,123 +3063,136 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
       print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
 
-      // ✅ Process each payment type separately
-      for (var payment in paymentList) {
-        String modeOfSale = payment.toString().toUpperCase();
-        print('   Processing payment mode: $modeOfSale');
-
-        // Convert CARD to CASH
-        if (modeOfSale == 'CARD') {
-          modeOfSale = 'CASH';
-          print('   ✅ Converted CARD to CASH');
+      // ✅ Check if COUPON exists in payment list
+      bool hasCoupon = paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
+      
+      // ✅ Handle COUPON payment separately (if exists)
+      if (hasCoupon && couponCount > 0) {
+        const couponMode = 'COUPON';
+        final  couponUnitPrice = couponLeafPrice;
+        final couponTaxable = couponCount * couponUnitPrice;
+        const couponVat = 0.0;
+        final couponNet = couponTaxable;
+        
+        final couponKey = '$itemName-$couponMode-$couponLeafPrice';
+        print('   → COUPON: qty=$couponCount, price=$couponLeafPrice');
+        
+        if (groupedData.containsKey(couponKey)) {
+          groupedData[couponKey]!['qty'] += couponCount;
+          groupedData[couponKey]!['taxable'] += couponTaxable;
+          groupedData[couponKey]!['vat'] += couponVat;
+          groupedData[couponKey]!['net'] += couponNet;
+        } else {
+          groupedData[couponKey] = {
+            'item': itemName,
+            'mode': couponMode,
+            'qty': couponCount,
+            'price': couponUnitPrice,
+            'taxable': couponTaxable,
+            'vat': couponVat,
+            'net': couponNet,
+          };
         }
-
-        double qty = 0;
-        double price = 0;
-
-        // ✅ Handle COUPON payment
-        if (modeOfSale == 'COUPON') {
-          qty = couponCount;
-          price = couponLeafPrice;
-          print('   → COUPON: qty=$qty, price=$price');
-        }
-        // ✅ Handle CASH/CREDIT payment
-        else if (modeOfSale == 'CASH' || modeOfSale == 'CREDIT') {
-          // ✅ Subtract both coupon AND deposit from total
-          qty = totalQty - couponCount ;
-          // qty = totalQty - couponCount - depositQtyToSubtract;
-          price = customerPrice;
-          print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount - deposit $depositQtyToSubtract), price=$price');
-        }
-
-        // if (qty > 0 && price > 0) {
-        //   // Calculate item-specific amounts
-        //   final double itemTaxable = qty * price;
-        //   double itemVat = 0;
-        //   double itemNet = 0;
-        //
-        //   if (modeOfSale == 'COUPON') {
-        //     itemVat = 0;
-        //     itemNet = itemTaxable;
-        //   }
-        //
-        //   // For FIVE_GALLON_BOTTLE, always calculate 5% VAT from the taxable amount
-        //   if (billTaxCategory == 'EXCLUDING') {
-        //     itemVat = itemTaxable * 0.05;  // 5% of taxable amount
-        //     itemNet = itemTaxable + itemVat;  // Sum of taxable and VAT
-        //   } else if (billTaxCategory == 'INCLUDING') {
-        //     // Price already includes tax - no additional VAT
-        //     itemNet = itemTaxable;
-        //     itemVat = 0;
-        //   }
-        //
-        //   final key = '$itemName-$modeOfSale-$price';
-        //   print('   Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
-        //
-        //   // If key exists, sum values
-        //   if (groupedData.containsKey(key)) {
-        //     groupedData[key]!['qty'] += qty;
-        //     groupedData[key]!['taxable'] += itemTaxable;
-        //     groupedData[key]!['vat'] += itemVat;
-        //     groupedData[key]!['net'] += itemNet;
-        //     print('   ✅ Added to existing group');
-        //   } else {
-        //     groupedData[key] = {
-        //       'item': itemName,
-        //       'mode': modeOfSale,
-        //       'qty': qty,
-        //       'price': price,
-        //       'taxable': itemTaxable,
-        //       'vat': itemVat,
-        //       'net': itemNet,
-        //     };
-        //     print('   ✅ Created new group');
-        //   }
-        // }
-        if (qty > 0 && price > 0) {
+      }
+      
+      // ✅ Check if CREDIT exists separately
+      bool hasCredit = paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+      
+      // ✅ Handle CREDIT payment separately (if exists)
+      if (hasCredit) {
+        final double creditQty = totalQty - couponCount;
+        
+        if (creditQty > 0 && customerPrice > 0) {
+          const creditMode = 'CREDIT';
           double unitPrice;
           double itemTaxable;
           double itemVat = 0;
           double itemNet = 0;
-
-          if (modeOfSale == 'COUPON') {
-            // COUPON mode: No VAT calculation, unitPrice = price
-            unitPrice = price;
-            itemTaxable = qty * unitPrice;
-            itemVat = 0;
-            itemNet = itemTaxable;
-            print('   → COUPON mode: NO VAT');
-          }
-          else if (billTaxCategory == 'INCLUDING') {
-            // Extract base price from VAT-inclusive price
-            unitPrice = price / 1.05;
-            itemTaxable = qty * unitPrice;
-            itemNet = qty * price; // Net is the original price (includes VAT)
-            itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
-            print('   → INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
-          }
-          else if (billTaxCategory == 'EXCLUDING') {
-            // Price is already base price
-            unitPrice = price;
-            itemTaxable = qty * unitPrice;
+          
+          if (billTaxCategory == 'INCLUDING') {
+            unitPrice = customerPrice / 1.05;
+            itemTaxable = creditQty * unitPrice;
+            itemNet = creditQty * customerPrice;
+            itemVat = itemNet - itemTaxable;
+            print('   → CREDIT INCLUDING: qty=$creditQty, unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+          } else if (billTaxCategory == 'EXCLUDING') {
+            unitPrice = customerPrice;
+            itemTaxable = creditQty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
-            print('   → EXCLUDING: VAT = $itemVat');
-          }
-          else {
-            // Default to EXCLUDING if category is unknown
-            unitPrice = price;
-            itemTaxable = qty * unitPrice;
+            print('   → CREDIT EXCLUDING: qty=$creditQty, VAT = $itemVat');
+          } else {
+            unitPrice = customerPrice;
+            itemTaxable = creditQty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
-            print('   → DEFAULT (EXCLUDING): VAT = $itemVat');
+            print('   → CREDIT DEFAULT (EXCLUDING): qty=$creditQty, VAT = $itemVat');
           }
-
-          final key = '$itemName-$modeOfSale-$price';
-          print('   Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
-
+          
+          final key = '$itemName-$creditMode-$customerPrice';
+          print('   CREDIT Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
+          
           if (groupedData.containsKey(key)) {
-            groupedData[key]!['qty'] += qty;
+            groupedData[key]!['qty'] += creditQty;
+            groupedData[key]!['taxable'] += itemTaxable;
+            groupedData[key]!['vat'] += itemVat;
+            groupedData[key]!['net'] += itemNet;
+          } else {
+            groupedData[key] = {
+              'item': itemName,
+              'mode': creditMode,
+              'qty': creditQty,
+              'price': unitPrice,
+              'taxable': itemTaxable,
+              'vat': itemVat,
+              'net': itemNet,
+            };
+          }
+        }
+      }
+      
+      // ✅ Handle CASH/CARD payments - consolidate into one CASH entry
+      bool hasCashOrCard = paymentList.any((p) {
+        final mode = p.toString().toUpperCase();
+        return mode == 'CASH' || mode == 'CARD';
+      });
+      
+      if (hasCashOrCard) {
+        // Calculate qty for cash/card payments (subtract coupon count from total)
+        final double cashQty = totalQty - couponCount;
+        
+        if (cashQty > 0 && customerPrice > 0) {
+          const cashMode = 'CASH'; // CARD is converted to CASH
+          double unitPrice;
+          double itemTaxable;
+          double itemVat = 0;
+          double itemNet = 0;
+          
+          if (billTaxCategory == 'INCLUDING') {
+            unitPrice = customerPrice / 1.05;
+            itemTaxable = cashQty * unitPrice;
+            itemNet = cashQty * customerPrice;
+            itemVat = itemNet - itemTaxable;
+            print('   → CASH INCLUDING: qty=$cashQty, unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
+          } else if (billTaxCategory == 'EXCLUDING') {
+            unitPrice = customerPrice;
+            itemTaxable = cashQty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+            print('   → CASH EXCLUDING: qty=$cashQty, VAT = $itemVat');
+          } else {
+            unitPrice = customerPrice;
+            itemTaxable = cashQty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
+            print('   → CASH DEFAULT (EXCLUDING): qty=$cashQty, VAT = $itemVat');
+          }
+          
+          final key = '$itemName-$cashMode-$customerPrice';
+          print('   CASH Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
+          
+          if (groupedData.containsKey(key)) {
+            groupedData[key]!['qty'] += cashQty;
             groupedData[key]!['taxable'] += itemTaxable;
             groupedData[key]!['vat'] += itemVat;
             groupedData[key]!['net'] += itemNet;
@@ -3187,8 +3200,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           } else {
             groupedData[key] = {
               'item': itemName,
-              'mode': modeOfSale,
-              'qty': qty,
+              'mode': cashMode,
+              'qty': cashQty,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
