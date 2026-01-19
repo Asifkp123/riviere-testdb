@@ -374,8 +374,8 @@ class MyApp extends StatelessWidget {
             //servicetechnician
             //Driver
             //
-            home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            // home:SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
