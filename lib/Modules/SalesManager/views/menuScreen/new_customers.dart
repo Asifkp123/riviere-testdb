@@ -60,436 +60,438 @@ class NewCustomersForSalesManager extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Consumer<SalesManagerMainProvider>(
-                            builder: (context, provider, child) {
-                              final list =
-                              provider.salesExecutiveList.toSet().toList();
-                              final selected = list.contains(provider.salesExecutivees) ? provider.salesExecutivees : "";
-
-                              return Autocomplete<String>(
-                                initialValue: TextEditingValue(),
-                                optionsBuilder:
-                                    (TextEditingValue textEditingValue) {
-                                  if (textEditingValue.text.isEmpty) {
-                                    return list;
-                                  }
-                                  return list.where((String option) {
-                                    return option.toLowerCase().contains(
-                                          textEditingValue.text.toLowerCase(),
-                                        );
-                                  });
-                                },
-                                onSelected: (String newValue) async {
-                                  if (newValue != null) {
-                                    await provider.setSalesExecutives(newValue);
-                                    String? selectedUserId =
-                                        provider.salesExecutivesMap[newValue];
-                                    print(
-                                        "Selected Sales Executive ID: $selectedUserId");
-                                  }
-                                },
-                                fieldViewBuilder: (
-                                  BuildContext context,
-                                  TextEditingController textEditingController,
-                                  FocusNode focusNode,
-                                  VoidCallback onFieldSubmitted,
-                                ) {
-                                  return TextField(
-                                    controller: textEditingController,
-                                    focusNode: focusNode,
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontSize: 12,
-                                      fontWeight: wt400,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText: "Select Sales Executive",
-                                      hintStyle: GoogleFonts.poppins(
-                                        color: Colors.grey,
-                                        fontSize: 12,
-                                        fontWeight: wt400,
-                                      ),
-                                      suffixIconConstraints: BoxConstraints(
-                                          maxHeight: 50, maxWidth: 20),
-                                      suffixIcon: Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: Colors.black),
-                                      border: InputBorder.none,
-                                    ),
-                                  );
-                                },
-                                optionsViewBuilder: (
-                                  BuildContext context,
-                                  AutocompleteOnSelected<String> onSelected,
-                                  Iterable<String> options,
-                                ) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      elevation: 2,
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Container(
-                                        // width: 200,
-                                        height:
-                                            200, // Fixed height for the options list
-                                        child: SingleChildScrollView(
-                                          child: ListView.builder(
-                                            padding: EdgeInsets.zero,
-                                            shrinkWrap: true,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemCount: options.length,
-                                            itemBuilder: (BuildContext context,
-                                                int index) {
-                                              final String option =
-                                                  options.elementAt(index);
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  onSelected(option);
-                                                },
-                                                child: ListTile(
-                                                  title: Text(
-                                                    option,
-                                                    style: GoogleFonts.poppins(
-                                                      color: grey5454,
-                                                      fontSize: 11,
-                                                      fontWeight: wt400,
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 5),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Consumer<SalesManagerMainProvider>(
-                            builder: (context, provider, child) {
-                              final routeList =
-                                  provider.routeNumber.toSet().toList();
-                              final selectedRoute =
-                                  routeList.contains(provider.routes)
-                                      ? provider.routes
-                                      : "";
-
-                              return Autocomplete<String>(
-                                initialValue:
-                                    TextEditingValue(),
-                                optionsBuilder:
-                                    (TextEditingValue textEditingValue) {
-                                  if (textEditingValue.text.isEmpty) {
-                                    return routeList;
-                                  }
-                                  return routeList.where((String route) {
-                                    return route.toLowerCase().contains(
-                                          textEditingValue.text.toLowerCase(),
-                                        );
-                                  });
-                                },
-                                onSelected: (String newValue) {
-                                  if (newValue != null) {
-                                    provider.setRoutes(newValue);
-                                  }
-                                },
-                                fieldViewBuilder: (
-                                  BuildContext context,
-                                  TextEditingController textEditingController,
-                                  FocusNode focusNode,
-                                  VoidCallback onFieldSubmitted,
-                                ) {
-                                  return TextField(
-                                    controller: textEditingController,
-                                    focusNode: focusNode,
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontSize: 12,
-                                      fontWeight: wt400,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText: "Select Route",
-                                      hintStyle: GoogleFonts.poppins(
-                                        color: Colors.grey,
-                                        fontSize: 12,
-                                        fontWeight: wt400,
-                                      ),
-                                      border: InputBorder.none,
-                                      suffixIconConstraints: BoxConstraints(
-                                          maxHeight: 50, maxWidth: 20),
-                                      suffixIcon: Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: Colors.black),
-                                    ),
-                                  );
-                                },
-                                optionsViewBuilder: (
-                                  BuildContext context,
-                                  AutocompleteOnSelected<String> onSelected,
-                                  Iterable<String> options,
-                                ) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      elevation: 1,
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Container(
-                                        width: 200,
-                                        height: 200,
-                                        child: SingleChildScrollView(
-                                          child: ListView.builder(
-                                            padding: EdgeInsets.zero,
-                                            shrinkWrap: true,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemCount: options.length,
-                                            itemBuilder: (BuildContext context,
-                                                int index) {
-                                              final String route =
-                                                  options.elementAt(index);
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  onSelected(route);
-                                                },
-                                                child: ListTile(
-                                                  title: Text(
-                                                    route,
-                                                    style: GoogleFonts.poppins(
-                                                      color: grey5454,
-                                                      fontSize: 14,
-                                                      fontWeight: wt400,
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  SizedBox(
-                    height: 47,
-                    child: Row(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Row(
                       children: [
                         Expanded(
                           child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: TextField(
-                              controller: value.dsrBottles,
-                              keyboardType: TextInputType.number,
-                              textAlign: TextAlign.start,
-                              decoration: InputDecoration(
-                                contentPadding: EdgeInsets.only(left: 12),
-                                border: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                focusedBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                enabledBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                hintText: "DSR Bottles",
-                                hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 13,
-                                  fontFamily: 'Poppins_LARGE',
-                                  fontWeight: wt400,
-                                ),
-                              ),
-                              style: TextStyle(
-                                fontWeight: wt400,
-                                fontSize: 14,
-                                color: grey5454,
-                              ),
+                            child: Consumer<SalesManagerMainProvider>(
+                              builder: (context, provider, child) {
+                                final list =
+                                provider.salesExecutiveList.toSet().toList();
+                                final selected = list.contains(provider.salesExecutivees) ? provider.salesExecutivees : "";
+
+                                return Autocomplete<String>(
+                                  initialValue: TextEditingValue(),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return list;
+                                    }
+                                    return list.where((String option) {
+                                      return option.toLowerCase().contains(
+                                            textEditingValue.text.toLowerCase(),
+                                          );
+                                    });
+                                  },
+                                  onSelected: (String newValue) async {
+                                    if (newValue != null) {
+                                      await provider.setSalesExecutives(newValue);
+                                      String? selectedUserId =
+                                          provider.salesExecutivesMap[newValue];
+                                      print(
+                                          "Selected Sales Executive ID: $selectedUserId");
+                                    }
+                                  },
+                                  fieldViewBuilder: (
+                                    BuildContext context,
+                                    TextEditingController textEditingController,
+                                    FocusNode focusNode,
+                                    VoidCallback onFieldSubmitted,
+                                  ) {
+                                    return TextField(
+                                      controller: textEditingController,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        color: grey5454,
+                                        fontSize: 12,
+                                        fontWeight: wt400,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: "Select Sales Executive",
+                                        hintStyle: GoogleFonts.poppins(
+                                          color: Colors.grey,
+                                          fontSize: 12,
+                                          fontWeight: wt400,
+                                        ),
+                                        suffixIconConstraints: BoxConstraints(
+                                            maxHeight: 50, maxWidth: 20),
+                                        suffixIcon: Icon(
+                                            Icons.keyboard_arrow_down,
+                                            color: Colors.black),
+                                        border: InputBorder.none,
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder: (
+                                    BuildContext context,
+                                    AutocompleteOnSelected<String> onSelected,
+                                    Iterable<String> options,
+                                  ) {
+                                    return Align(
+                                      alignment: Alignment.topLeft,
+                                      child: Material(
+                                        elevation: 2,
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: Container(
+                                          // width: 200,
+                                          height:
+                                              200, // Fixed height for the options list
+                                          child: SingleChildScrollView(
+                                            child: ListView.builder(
+                                              padding: EdgeInsets.zero,
+                                              shrinkWrap: true,
+                                              physics:
+                                                  const NeverScrollableScrollPhysics(),
+                                              itemCount: options.length,
+                                              itemBuilder: (BuildContext context,
+                                                  int index) {
+                                                final String option =
+                                                    options.elementAt(index);
+                                                return GestureDetector(
+                                                  onTap: () {
+                                                    onSelected(option);
+                                                  },
+                                                  child: ListTile(
+                                                    title: Text(
+                                                      option,
+                                                      style: GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontSize: 11,
+                                                        fontWeight: wt400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ),
                         ),
-                        sizedBoxWT5,
+                        SizedBox(width: 5),
                         Expanded(
-                          child: GestureDetector(
-                            // onTap: () {
-                            //   int? dsrBottleCount;
-                            //   if (value.dsrBottles.text.isNotEmpty) {
-                            //     dsrBottleCount =
-                            //         int.tryParse(value.dsrBottles.text);
-                            //   }
-                            //
-                            //   var filteredList =
-                            //       value.customersListSalesManagerInactive;
-                            //
-                            //   // Route filter
-                            //   if (value.routes != "" &&
-                            //       value.routes != "") {
-                            //     filteredList = filteredList
-                            //         .where((customer) =>
-                            //             customer.customerRoute == value.routes)
-                            //         .toList();
-                            //   }
-                            //
-                            //   // Sales Executive filter
-                            //   if (value.salesExecutive != "" &&
-                            //       value.salesExecutive !=
-                            //           "") {
-                            //     filteredList = filteredList
-                            //         .where((customer) =>
-                            //             customer.authorityName ==
-                            //             value.salesExecutive)
-                            //         .toList();
-                            //   }
-                            //
-                            //   // DSR Bottles filter
-                            //   if (dsrBottleCount != null) {
-                            //     filteredList = filteredList
-                            //         .where((customer) =>
-                            //             customer.customerCategoryId ==
-                            //             value.dsrBottles)
-                            //         .toList();
-                            //   }
-                            //
-                            //   // Date filter
-                            //   if (value.selectedDateForCustomer != null) {
-                            //     final selectedDate =
-                            //         value.selectedDateForCustomer!;
-                            //     filteredList = filteredList.where((customer) {
-                            //       if (customer.customerDeliveryDate == null)
-                            //         return false;
-                            //       try {
-                            //         final customerDate = DateTime.parse(
-                            //             customer.customerDeliveryDate!);
-                            //         return customerDate.year ==
-                            //                 selectedDate.year &&
-                            //             customerDate.month ==
-                            //                 selectedDate.month &&
-                            //             customerDate.day == selectedDate.day;
-                            //       } catch (_) {
-                            //         return false;
-                            //       }
-                            //     }).toList();
-                            //   }
-                            //   // Optional sort
-                            //   filteredList.sort((a, b) => (b.customerId ?? '')
-                            //       .compareTo(a.customerId ?? ''));
-                            //   value.customersListSalesManagerInactive = filteredList;
-                            //   value.notifyListeners();
-                            // },
-                            onTap: (){
-                              value.filterCustomerListSalesManagerInactive();
-                            },
-                            child: Container(
-                              width: width,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.search_sharp,
-                                      color: whiteFFFF),
-                                  sizedBoxWT5,
-                                  Text(
-                                    "Search",
-                                    style: TextStyle(
-                                        fontSize: font16,
-                                        fontWeight: FontWeight.w500,
-                                        color: whiteFFFF),
-                                  ),
-                                ],
-                              ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Consumer<SalesManagerMainProvider>(
+                              builder: (context, provider, child) {
+                                final routeList =
+                                    provider.routeNumber.toSet().toList();
+                                final selectedRoute =
+                                    routeList.contains(provider.routes)
+                                        ? provider.routes
+                                        : "";
+
+                                return Autocomplete<String>(
+                                  initialValue:
+                                      TextEditingValue(),
+                                  optionsBuilder:
+                                      (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text.isEmpty) {
+                                      return routeList;
+                                    }
+                                    return routeList.where((String route) {
+                                      return route.toLowerCase().contains(
+                                            textEditingValue.text.toLowerCase(),
+                                          );
+                                    });
+                                  },
+                                  onSelected: (String newValue) {
+                                    if (newValue != null) {
+                                      provider.setRoutes(newValue);
+                                    }
+                                  },
+                                  fieldViewBuilder: (
+                                    BuildContext context,
+                                    TextEditingController textEditingController,
+                                    FocusNode focusNode,
+                                    VoidCallback onFieldSubmitted,
+                                  ) {
+                                    return TextField(
+                                      controller: textEditingController,
+                                      focusNode: focusNode,
+                                      style: GoogleFonts.poppins(
+                                        color: grey5454,
+                                        fontSize: 12,
+                                        fontWeight: wt400,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: "Select Route",
+                                        hintStyle: GoogleFonts.poppins(
+                                          color: Colors.grey,
+                                          fontSize: 12,
+                                          fontWeight: wt400,
+                                        ),
+                                        border: InputBorder.none,
+                                        suffixIconConstraints: BoxConstraints(
+                                            maxHeight: 50, maxWidth: 20),
+                                        suffixIcon: Icon(
+                                            Icons.keyboard_arrow_down,
+                                            color: Colors.black),
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder: (
+                                    BuildContext context,
+                                    AutocompleteOnSelected<String> onSelected,
+                                    Iterable<String> options,
+                                  ) {
+                                    return Align(
+                                      alignment: Alignment.topLeft,
+                                      child: Material(
+                                        elevation: 1,
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: Container(
+                                          width: 200,
+                                          height: 200,
+                                          child: SingleChildScrollView(
+                                            child: ListView.builder(
+                                              padding: EdgeInsets.zero,
+                                              shrinkWrap: true,
+                                              physics:
+                                                  const NeverScrollableScrollPhysics(),
+                                              itemCount: options.length,
+                                              itemBuilder: (BuildContext context,
+                                                  int index) {
+                                                final String route =
+                                                    options.elementAt(index);
+                                                return GestureDetector(
+                                                  onTap: () {
+                                                    onSelected(route);
+                                                  },
+                                                  child: ListTile(
+                                                    title: Text(
+                                                      route,
+                                                      style: GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontSize: 14,
+                                                        fontWeight: wt400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ),
-                        ),
-                        sizedBoxWT5,
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              value.resetCustomerFiltersAndRefresh(addedRegion);
-                              // value.setRoutes("Select Route");
-                              // value.setSalesExecutives("Select Sales Executive");
-                              // value.dsrBottles.clear();
-                              // value.selectedDateForCustomer = null;
-                              // value.getCustomersDetailsSalesManagerInactive(
-                              //     addedRegion);
-                            },
-                            child: Container(
-                              width: width,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.refresh, color: whiteFFFF),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        )
                       ],
                     ),
-                  ),
-                  sizedBoxHT10,
-                  sizedBoxHT10,
-                  _buildDataTable(
-                      allColumns, value.customersListSalesManagerInactive),
-                ],
+                    sizedBoxHT10,
+                    SizedBox(
+                      height: 47,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: TextField(
+                                controller: value.dsrBottles,
+                                keyboardType: TextInputType.number,
+                                textAlign: TextAlign.start,
+                                decoration: InputDecoration(
+                                  contentPadding: EdgeInsets.only(left: 12),
+                                  border: const OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide(
+                                        width: 0.5, color: Colors.transparent),
+                                  ),
+                                  focusedBorder: const OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide(
+                                        width: 0.5, color: Colors.transparent),
+                                  ),
+                                  enabledBorder: const OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide(
+                                        width: 0.5, color: Colors.transparent),
+                                  ),
+                                  hintText: "DSR Bottles",
+                                  hintStyle: TextStyle(
+                                    color: grey5454,
+                                    fontSize: 13,
+                                    fontFamily: 'Poppins_LARGE',
+                                    fontWeight: wt400,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontWeight: wt400,
+                                  fontSize: 14,
+                                  color: grey5454,
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            child: GestureDetector(
+                              // onTap: () {
+                              //   int? dsrBottleCount;
+                              //   if (value.dsrBottles.text.isNotEmpty) {
+                              //     dsrBottleCount =
+                              //         int.tryParse(value.dsrBottles.text);
+                              //   }
+                              //
+                              //   var filteredList =
+                              //       value.customersListSalesManagerInactive;
+                              //
+                              //   // Route filter
+                              //   if (value.routes != "" &&
+                              //       value.routes != "") {
+                              //     filteredList = filteredList
+                              //         .where((customer) =>
+                              //             customer.customerRoute == value.routes)
+                              //         .toList();
+                              //   }
+                              //
+                              //   // Sales Executive filter
+                              //   if (value.salesExecutive != "" &&
+                              //       value.salesExecutive !=
+                              //           "") {
+                              //     filteredList = filteredList
+                              //         .where((customer) =>
+                              //             customer.authorityName ==
+                              //             value.salesExecutive)
+                              //         .toList();
+                              //   }
+                              //
+                              //   // DSR Bottles filter
+                              //   if (dsrBottleCount != null) {
+                              //     filteredList = filteredList
+                              //         .where((customer) =>
+                              //             customer.customerCategoryId ==
+                              //             value.dsrBottles)
+                              //         .toList();
+                              //   }
+                              //
+                              //   // Date filter
+                              //   if (value.selectedDateForCustomer != null) {
+                              //     final selectedDate =
+                              //         value.selectedDateForCustomer!;
+                              //     filteredList = filteredList.where((customer) {
+                              //       if (customer.customerDeliveryDate == null)
+                              //         return false;
+                              //       try {
+                              //         final customerDate = DateTime.parse(
+                              //             customer.customerDeliveryDate!);
+                              //         return customerDate.year ==
+                              //                 selectedDate.year &&
+                              //             customerDate.month ==
+                              //                 selectedDate.month &&
+                              //             customerDate.day == selectedDate.day;
+                              //       } catch (_) {
+                              //         return false;
+                              //       }
+                              //     }).toList();
+                              //   }
+                              //   // Optional sort
+                              //   filteredList.sort((a, b) => (b.customerId ?? '')
+                              //       .compareTo(a.customerId ?? ''));
+                              //   value.customersListSalesManagerInactive = filteredList;
+                              //   value.notifyListeners();
+                              // },
+                              onTap: (){
+                                value.filterCustomerListSalesManagerInactive();
+                              },
+                              child: Container(
+                                width: width,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.search_sharp,
+                                        color: whiteFFFF),
+                                    sizedBoxWT5,
+                                    Text(
+                                      "Search",
+                                      style: TextStyle(
+                                          fontSize: font16,
+                                          fontWeight: FontWeight.w500,
+                                          color: whiteFFFF),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                value.resetCustomerFiltersAndRefresh(addedRegion);
+                                // value.setRoutes("Select Route");
+                                // value.setSalesExecutives("Select Sales Executive");
+                                // value.dsrBottles.clear();
+                                // value.selectedDateForCustomer = null;
+                                // value.getCustomersDetailsSalesManagerInactive(
+                                //     addedRegion);
+                              },
+                              child: Container(
+                                width: width,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.refresh, color: whiteFFFF),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    sizedBoxHT10,
+                    _buildDataTable(
+                        allColumns, value.customersListSalesManagerInactive),
+                  ],
+                ),
               ),
             ),
           ),
