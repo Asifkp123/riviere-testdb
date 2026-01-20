@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -583,6 +584,20 @@ Widget pending(BuildContext context, String addedById,
                           //     ),
                           //   ],
                           // ),
+
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: InkWell(
+                              onTap: () {
+                                launchUrl(
+                                    Uri.parse("tel:${task.customerPhone}"));
+                              },
+                              child: Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          ),
 
                           if (task.complaintBrief != null &&
                               task.complaintBrief!.trim().isNotEmpty &&
