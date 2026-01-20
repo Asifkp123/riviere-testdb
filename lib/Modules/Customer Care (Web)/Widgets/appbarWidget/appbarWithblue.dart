@@ -208,7 +208,7 @@ class appbarWithblue extends StatelessWidget {
                                       }
 
                                       print(carePro.customers.toString()+' FLERKFMKERJFNER ');
-                                      showCustomerDetailsDialog(context, customer);
+                                      // showCustomerDetailsDialog(context, customer);
                                       // Dialog code moved outside of this callback
                                     },
                                     child: Padding(

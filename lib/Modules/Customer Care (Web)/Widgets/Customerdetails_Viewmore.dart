@@ -1694,49 +1694,49 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           //   ),
                           // ),
                           sizedBoxWT20,
-                          InkWell(
-                            onTap: () async {
-                              if (value.customerDetailsForExistingCustomer != null) {
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return EditCustomerCareDetails(cusID: widget.CustID);
-                                  },
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text("Customer not found. Please try again.")),
-                                );
-                              }
-                              value.loadCustomerForEdit(widget.CustID);
-
-                            },
-                            child: Container(
-                              width: width / 17,
-                              height: height / 25,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                color: blue8ED0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.edit,
-                                    color: whiteFFFF,
-                                    size: 15,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Edit",
-                                    fontSize: font10,
-                                    fontweight: wt500,
-                                    color: whiteFFFF,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                          // InkWell(
+                          //   onTap: () async {
+                          //     if (value.customerDetailsForExistingCustomer != null) {
+                          //       showDialog(
+                          //         context: context,
+                          //         builder: (BuildContext context) {
+                          //           return EditCustomerCareDetails(cusID: widget.CustID);
+                          //         },
+                          //       );
+                          //     } else {
+                          //       ScaffoldMessenger.of(context).showSnackBar(
+                          //         const SnackBar(content: Text("Customer not found. Please try again.")),
+                          //       );
+                          //     }
+                          //     value.loadCustomerForEdit(widget.CustID);
+                          //
+                          //   },
+                          //   child: Container(
+                          //     width: width / 17,
+                          //     height: height / 25,
+                          //     decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(20),
+                          //       color: blue8ED0,
+                          //     ),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       children: [
+                          //         const Icon(
+                          //           Icons.edit,
+                          //           color: whiteFFFF,
+                          //           size: 15,
+                          //         ),
+                          //         sizedBoxWT5,
+                          //         Text_Widget(
+                          //           text: "Edit",
+                          //           fontSize: font10,
+                          //           fontweight: wt500,
+                          //           color: whiteFFFF,
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ],
