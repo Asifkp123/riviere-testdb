@@ -60,14 +60,16 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                     );
                   },
                   height: height / 12.7),
-              body: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BottleTrackerTable(),
-                    ],
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BottleTrackerTable(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -76,60 +78,62 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
               isApprovalPending
                   ? null
                   :
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
-                child: PrimaryButton_Widget(
-                  text: "Daily Final Closing",
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (context) =>
-                        AlertBox_ProcessCompletedForStoreOperator(
-                          onCancel: ()async {
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                            String? staffRegion = prefs.getString('operatorRegion');
-                            String? operatorRegionId = prefs.getString('operatorRegionId');
-
-                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',regionName: staffRegion,), context);
-                          },
-                          onConfirm: () async {
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                            String? staffRegion = prefs.getString('operatorRegion');
-                            String? operatorRegionId = prefs.getString('operatorRegionId');
-
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (BuildContext context) {
-                                return Center(child: CircularProgressIndicator());
-                              },
-                            );
-
-                            try {
-                              List<String> allTransferIds = value.getAllTransferIdsForRoute().cast<String>();
-                              print("Transfer IDs to update: ${allTransferIds.length}");
-                              for (String id in allTransferIds) {
-                                print("ID: $id");
-                              }
-                              value.statusSetting(from: "closing",routeId: routeid);
-                              await value.updateRouteStatus(routeName??'');
-                              await value.addApprovalStatusForRoute(routeid,routeName??'',);
-
-                              Navigator.of(context).pop();
-
-                              Future.delayed(Duration(milliseconds: 500), () {
-                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
-                              });
-                            } catch (e) {
-                              // Close loading dialog
-                              Navigator.of(context).pop();
-
-                              // Show error message
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text("Error updating status: $e"))
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
+                  child: PrimaryButton_Widget(
+                    text: "Daily Final Closing",
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (context) =>
+                          AlertBox_ProcessCompletedForStoreOperator(
+                            onCancel: ()async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? staffRegion = prefs.getString('operatorRegion');
+                              String? operatorRegionId = prefs.getString('operatorRegionId');
+                
+                              callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',regionName: staffRegion,), context);
+                            },
+                            onConfirm: () async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              String? staffRegion = prefs.getString('operatorRegion');
+                              String? operatorRegionId = prefs.getString('operatorRegionId');
+                
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (BuildContext context) {
+                                  return Center(child: CircularProgressIndicator());
+                                },
                               );
-                            }
-                          },
-                        ),
+                
+                              try {
+                                List<String> allTransferIds = value.getAllTransferIdsForRoute().cast<String>();
+                                print("Transfer IDs to update: ${allTransferIds.length}");
+                                for (String id in allTransferIds) {
+                                  print("ID: $id");
+                                }
+                                value.statusSetting(from: "closing",routeId: routeid);
+                                await value.updateRouteStatus(routeName??'');
+                                await value.addApprovalStatusForRoute(routeid,routeName??'',);
+                
+                                Navigator.of(context).pop();
+                
+                                Future.delayed(Duration(milliseconds: 500), () {
+                                  callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
+                                });
+                              } catch (e) {
+                                // Close loading dialog
+                                Navigator.of(context).pop();
+                
+                                // Show error message
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text("Error updating status: $e"))
+                                );
+                              }
+                            },
+                          ),
+                    ),
                   ),
                 ),
               )
