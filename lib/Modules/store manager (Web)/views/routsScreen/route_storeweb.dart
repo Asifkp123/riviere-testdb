@@ -309,7 +309,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
               ),
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
-            child: Text('Open Settings',style:TextStyle(color: Colors.white),),
+            child: Text('Ok',style:TextStyle(color: Colors.white),),
           ),
         ],
       ),
