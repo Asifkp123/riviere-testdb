@@ -7452,6 +7452,7 @@ class DriverProvider with ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", whereIn: sections)
             .where("BUILDING_ID", whereIn: buildingIds)
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get();
 
         allCustomers = customerSnapshot.docs.map((doc) {
@@ -7467,6 +7468,7 @@ class DriverProvider with ChangeNotifier {
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .where("BUILDING_ID", whereIn: buildingIds)
             .get();
 
@@ -7499,6 +7501,7 @@ class DriverProvider with ChangeNotifier {
                   .where("DELIVERY_DAY", isEqualTo: today)
                   .where("REGION_ID", isEqualTo: regionId)
                   .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+                  .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
                   .where("BUILDING_ID", whereIn: chunk)
                   .get()
           );
