@@ -114,41 +114,43 @@ class LoginScreenForSalesManager extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: Consumer<AuthProviderForSalesManager>(
-          builder: (context57,authProvider,child) {
-            return PrimaryButton_Widget_AddProduct(
-              text: "Verify",
-              fontSize: 16,
-              width: double.infinity,
-              height: 50,
-              onPressed: authProvider.isLoading
-                  ? null
-                  : () async{
-    if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
-    callNextReplacement(OtpVerificationScreenSalesManager( addedById: '', addedByName: '', addedByPhone: authProvider.mobileController.text, salesmanregion: '',), context);
-    }
-    else{
-      authProvider.updateMobileNumber(authProvider.mobileController.text);
-      final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-      await managerProvider.checkSalesManager(authProvider.mobileController.text);
-      authProvider.sendOTP(context,);
-    }
-
-                    },
-              child: authProvider.isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : null,
-            );
-          }
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+          child: Consumer<AuthProviderForSalesManager>(
+            builder: (context57,authProvider,child) {
+              return PrimaryButton_Widget_AddProduct(
+                text: "Verify",
+                fontSize: 16,
+                width: double.infinity,
+                height: 50,
+                onPressed: authProvider.isLoading
+                    ? null
+                    : () async{
+            if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
+            callNextReplacement(OtpVerificationScreenSalesManager( addedById: '', addedByName: '', addedByPhone: authProvider.mobileController.text, salesmanregion: '',), context);
+            }
+            else{
+        authProvider.updateMobileNumber(authProvider.mobileController.text);
+        final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+        await managerProvider.checkSalesManager(authProvider.mobileController.text);
+        authProvider.sendOTP(context,);
+            }
+        
+                      },
+                child: authProvider.isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : null,
+              );
+            }
+          ),
         ),
       ),
     );

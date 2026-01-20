@@ -11522,6 +11522,7 @@ print("status");
         'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
         'MAIN_ISSUE': mainIssue,
+        'MAIN_ISSUE_ID': _mainComplaintID,
         'SUB_ISSUE': subIssue,
         'SUB_DETAILS_ISSUE': subDetailIssue,
         'EDITED_BY_NAME': forwardedByName,
@@ -11538,7 +11539,7 @@ print("status");
           .collection('CUSTOMER_CARE_PENDING_TASKS')
           .doc(id)
           .update(updatedData);
-      await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
       await db.collection('TICKETS').doc(id).update(updatedData);
 
       // Fetch selected job role
@@ -11561,10 +11562,10 @@ print("status");
         final pendingData = pendingDoc.data() ?? {};
 
         // Transfer full pendingData to CUSTOMER_CARE_LOGS
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(pendingData, SetOptions(merge: true));
+        // await db
+        //     .collection("CUSTOMER_CARE_LOGS")
+        //     .doc(id)
+        //     .set(pendingData, SetOptions(merge: true));
 
         // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
@@ -13937,12 +13938,12 @@ print("status");
       notifyListeners();
 
       // Manually add job role
-      JobRolls manualJobRole = JobRolls(
-        isJobRollSelected: false,
-        jobRollID: '123456789',
-        jobRollName: "Route",
-      );
-      fetchShiftLocationJobRolesList.add(manualJobRole);
+      // JobRolls manualJobRole = JobRolls(
+      //   isJobRollSelected: false,
+      //   jobRollID: '123456789',
+      //   jobRollName: "Route",
+      // );
+      // fetchShiftLocationJobRolesList.add(manualJobRole);
 
       // Fetch data from Firestore
       final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
@@ -13965,7 +13966,7 @@ print("status");
           }
         }
         print(
-            'Fetched ${fetchShiftLocationJobRolesList.first.jobRollName} job roles');
+            'Fetched ${fetchShiftLocationJobRolesList.map((e) => e.jobRollName,)} job roles');
       } else {
         print('No job roles found in Firestore');
       }
@@ -17929,6 +17930,7 @@ print("status");
               }
               
               // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
+              if(isEditingPhoneOrder==false){
               if (!selectedProductsForCC.any((p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
                 final selectedProduct = SelectedProduct(
                   productID: 'FIVE_GALLON_BOTTLE_${religion}',
@@ -17938,9 +17940,10 @@ print("status");
                   quantity: 1.0,
                 );
                 // Ensure proQuantity controller is initialized with the quantity value
-                selectedProduct.proQuantity.text = "1";
+                selectedProduct.proQuantity.text = "0";
                 selectedProductsForCC.add(selectedProduct);
                 print("🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
+              }
               }
 
               allProductNames.add(ProductSelection(
@@ -22508,8 +22511,10 @@ print("status");
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_ROUTE_NO': routeNo,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_ID': selectedExecutive.map((a) => a.agentID).toList(),
+        "ASSIGNED_EXECUTIVE_STAFF_NAME": selectedExecutive.map((a) => a.agentName).toList(),
+        "ASSIGNED_STAFF_NAME": selectedExecutive.map((a) => a.agentName).toList(),
         // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
         // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',

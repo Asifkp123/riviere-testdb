@@ -53,124 +53,126 @@ class CustomersSalesman_salesManager extends StatelessWidget {
         fontSize: 16,
         fontWeight: wt600,
       ),
-      body: Consumer<SalesManagerMainProvider>(
-        builder: (context, customerProvider, child) {
-          // Get the right list based on search status and user type
-          // final customerList = isSalesExecutive
-          //     ? (customerProvider.isSearching
-          //     ? customerProvider.filteredCustomerListForExecutive
-          //     : customerProvider.salesmenCustomerList)
-          //     : (customerProvider.isSearching
-          //     ? customerProvider.filteredCustomerListForSalesMen
-          //     : customerProvider.customerListForSalesMen);
+      body: SafeArea(
+        child: Consumer<SalesManagerMainProvider>(
+          builder: (context, customerProvider, child) {
+            // Get the right list based on search status and user type
+            // final customerList = isSalesExecutive
+            //     ? (customerProvider.isSearching
+            //     ? customerProvider.filteredCustomerListForExecutive
+            //     : customerProvider.salesmenCustomerList)
+            //     : (customerProvider.isSearching
+            //     ? customerProvider.filteredCustomerListForSalesMen
+            //     : customerProvider.customerListForSalesMen);
 
-          final customerList = isSalesExecutive
-              ? (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForExecutive
-              : customerProvider.filteredCustomerListForExecutive) // Use cached or original list
-              : (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForSalesMen
-              : customerProvider.filteredCustomerListForSalesMen); // Use cached or original list
-            print(customerList.length.toString()+"length");
-  print(provider.enquiriesCount.toString());
-  print(provider.salesCount.toString());
-  print(provider.followUpCount.toString());
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                Consumer<SalesManagerMainProvider>(
-                    builder: (context, provider, _) {
-                      return CustomTabBarForCustomerEnquiries(
-                        onCategorySelected: (category) {
+            final customerList = isSalesExecutive
+                ? (customerProvider.isSearching
+                ? customerProvider.filteredCustomerListForExecutive
+                : customerProvider.filteredCustomerListForExecutive) // Use cached or original list
+                : (customerProvider.isSearching
+                ? customerProvider.filteredCustomerListForSalesMen
+                : customerProvider.filteredCustomerListForSalesMen); // Use cached or original list
+              print(customerList.length.toString()+"length");
+          print(provider.enquiriesCount.toString());
+          print(provider.salesCount.toString());
+          print(provider.followUpCount.toString());
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  Consumer<SalesManagerMainProvider>(
+                      builder: (context, provider, _) {
+                        return CustomTabBarForCustomerEnquiries(
+                          onCategorySelected: (category) {
 
-                          provider.getExecutiveCounts(staffId,staffRegion);
-                          final status = category == "Enquiries"
-                              ? "SAVED"
-                              : category == "Sales"
-                              ? "SALE"
-                              : "FOLLOW_UP";
-                          provider.onTabChanged(status, staffId, isSalesExecutive, staffRegion);
-                        },
-          // Optional
+                            provider.getExecutiveCounts(staffId,staffRegion);
+                            final status = category == "Enquiries"
+                                ? "SAVED"
+                                : category == "Sales"
+                                ? "SALE"
+                                : "FOLLOW_UP";
+                            provider.onTabChanged(status, staffId, isSalesExecutive, staffRegion);
+                          },
+            // Optional
 
-                        enquiriesCount: provider.enquiriesCount,
-                        salesCount: provider.salesCount,
-                        followUpCount: provider.followUpCount, staffId:staffId ,isExecutive: isSalesExecutive,regionId: staffRegion,
-                      );
-                    } ),
+                          enquiriesCount: provider.enquiriesCount,
+                          salesCount: provider.salesCount,
+                          followUpCount: provider.followUpCount, staffId:staffId ,isExecutive: isSalesExecutive,regionId: staffRegion,
+                        );
+                      } ),
 
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: SearchBar_Widget(
-                    label: "Search Customer",
-                    textColor: grey5454,
-                    iconColor: grey5454,
-                    controller: searchController,
-                    onChanged: (value) {
-                      customerProvider.searchCustomers(value, currentStatus: provider.currentStatus);
-                    },
-                    suffixIcon: customerProvider.isSearching
-                        ? IconButton(
-                      icon: Icon(Icons.clear, color: grey5454),
-                      onPressed: () {
-                        searchController.clear();
-                        customerProvider.searchCustomers('');
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: SearchBar_Widget(
+                      label: "Search Customer",
+                      textColor: grey5454,
+                      iconColor: grey5454,
+                      controller: searchController,
+                      onChanged: (value) {
+                        customerProvider.searchCustomers(value, currentStatus: provider.currentStatus);
                       },
-                    )
-                        : null,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: customerProvider.isLoading?
-                  Image.asset('assets/loading.gif', scale: 4.5,):customerList.isEmpty
-                      ? Center(
-                      child: Text(
-                          customerProvider.isSearching
-                              ? "No search results found"
-                              : "No Customers Found for this ${isSalesExecutive ? 'Executive' : 'Salesman'}",
-                          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)
-                      )
-                  )
-                      : ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: customerList.length,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final customerItem = customerList[index];
-                      return InkWell(
-                        onTap: ()async{
-                          final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
-                         await cDPro.weeklyAverageConsumption(customerItem.customerId);
-                          callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.filteredCustomerListForSalesMen[index] ,), context);
-                          // callNext( CustomerDetails_salesmanSalesManager(customerData:customerProvider.salesmenCustomerList[index]!, addedById: '', addedByName: '', addedByPhone: '' ,), context);
-
+                      suffixIcon: customerProvider.isSearching
+                          ? IconButton(
+                        icon: Icon(Icons.clear, color: grey5454),
+                        onPressed: () {
+                          searchController.clear();
+                          customerProvider.searchCustomers('');
                         },
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Container(
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                child: CustomerCardWidget(
-                                  showContactButtons: true,
-                                  items: customerItem,
-                                  isSalesExecutive: isSalesExecutive,
-                                ),
-                              )
-                          ),
-                        ),
-                      );
-                    },
+                      )
+                          : null,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: customerProvider.isLoading?
+                    Image.asset('assets/loading.gif', scale: 4.5,):customerList.isEmpty
+                        ? Center(
+                        child: Text(
+                            customerProvider.isSearching
+                                ? "No search results found"
+                                : "No Customers Found for this ${isSalesExecutive ? 'Executive' : 'Salesman'}",
+                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)
+                        )
+                    )
+                        : ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: customerList.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final customerItem = customerList[index];
+                        return InkWell(
+                          onTap: ()async{
+                            final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                           await cDPro.weeklyAverageConsumption(customerItem.customerId);
+                            callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.filteredCustomerListForSalesMen[index] ,), context);
+                            // callNext( CustomerDetails_salesmanSalesManager(customerData:customerProvider.salesmenCustomerList[index]!, addedById: '', addedByName: '', addedByPhone: '' ,), context);
+
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Container(
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  child: CustomerCardWidget(
+                                    showContactButtons: true,
+                                    items: customerItem,
+                                    isSalesExecutive: isSalesExecutive,
+                                  ),
+                                )
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

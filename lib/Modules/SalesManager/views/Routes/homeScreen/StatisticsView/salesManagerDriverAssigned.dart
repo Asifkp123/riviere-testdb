@@ -43,225 +43,227 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
       appBar: const Appbar_Widget(
         title: 'Assigned',
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer2<MainProvider,DriverProvider>(
-            builder: (context58, val,driverPro, child) {
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    sizedBoxHT10,
-                    CustomTabBarHome(
-                      onCategorySelected: (category) {
-                        val.setSelectedSalesmanCategory(category);
-                        driverPro.clearSharedDataCt();
-                      }, userRouteNumber: userRouteNumber, userRegionId:userRegionId,
-                    ),
-                    sizedBoxHT15,
-                    SizedBox(
-                      height: 45,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 9,
-                            child: Consumer<DriverProvider>(
-                                builder: (context34,driverPro,child) {
-                                  return SearchBar_Widget(
-                                    controller: driverPro.searchSharedDataCt,
-                                    label: 'Search',
-                                    length: width / 1.6,
-                                    onChanged: (text){
-                                      driverPro.searchSharedCustomerOrBuildings(text);
-                                    },
-                                  );
-                                }
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Consumer2<MainProvider,DriverProvider>(
+              builder: (context58, val,driverPro, child) {
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      sizedBoxHT10,
+                      CustomTabBarHome(
+                        onCategorySelected: (category) {
+                          val.setSelectedSalesmanCategory(category);
+                          driverPro.clearSharedDataCt();
+                        }, userRouteNumber: userRouteNumber, userRegionId:userRegionId,
+                      ),
+                      sizedBoxHT15,
+                      SizedBox(
+                        height: 45,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 9,
+                              child: Consumer<DriverProvider>(
+                                  builder: (context34,driverPro,child) {
+                                    return SearchBar_Widget(
+                                      controller: driverPro.searchSharedDataCt,
+                                      label: 'Search',
+                                      length: width / 1.6,
+                                      onChanged: (text){
+                                        driverPro.searchSharedCustomerOrBuildings(text);
+                                      },
+                                    );
+                                  }
+                              ),
                             ),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            flex: 5,
-                            child: Consumer3<DriverProvider,SaleReportScreenProvider,MainProvider>(
-                                builder: (context34,driverPro,salesReportPro,mainPro,child) {
-                                  return InkWell(
-                                    onTap: () {
-                                      driverPro.clearSharedDataCt();
-                                      salesReportPro.setSalesDashboardDateDefault();
-                                      mainPro.updateString('Dashboard');
-                                      DateTime day=DateTime.now();
-                                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                      salesReportPro.setDashboardDate(day);
-                                      salesReportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
-                                      callNext(ReportScreenForDriver(userId: userId,), context);
-                                    },
-                                    child: Container(
-                                      height: 45,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 14),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        color: blue8ED0,
-                                      ),
-                                      child: FittedBox(
-                                        child: Row(
-                                          children: [
-                                            Image.asset("assets/icons/inventory_Icon.png",
-                                                scale: 3),
-                                            sizedBoxWT8,
-                                            const Text_Widget(
-                                              text: "Sales Report",
-                                              fontSize: 13,
-                                              fontweight: FontWeight.w500,
-                                              color: Colors.white,
-                                            ),
-                                          ],
+                            sizedBoxWT5,
+                            Expanded(
+                              flex: 5,
+                              child: Consumer3<DriverProvider,SaleReportScreenProvider,MainProvider>(
+                                  builder: (context34,driverPro,salesReportPro,mainPro,child) {
+                                    return InkWell(
+                                      onTap: () {
+                                        driverPro.clearSharedDataCt();
+                                        salesReportPro.setSalesDashboardDateDefault();
+                                        mainPro.updateString('Dashboard');
+                                        DateTime day=DateTime.now();
+                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                        salesReportPro.setDashboardDate(day);
+                                        salesReportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
+                                        callNext(ReportScreenForDriver(userId: userId,), context);
+                                      },
+                                      child: Container(
+                                        height: 45,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 14),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(14),
+                                          color: blue8ED0,
+                                        ),
+                                        child: FittedBox(
+                                          child: Row(
+                                            children: [
+                                              Image.asset("assets/icons/inventory_Icon.png",
+                                                  scale: 3),
+                                              sizedBoxWT8,
+                                              const Text_Widget(
+                                                text: "Sales Report",
+                                                fontSize: 13,
+                                                fontweight: FontWeight.w500,
+                                                color: Colors.white,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                }
+                                    );
+                                  }
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                      sizedBoxHT15,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.corporate_fare_outlined,
+                            size: 12,
+                            color: black0000,
                           ),
+                          sizedBoxWT3,
+                          Text_Widget(
+                            text: 'Building',
+                            fontSize: font12,
+                            color: grey8181,
+                          ),
+                          sizedBoxWT5,
+                          const Image(
+                            image: AssetImage('assets/icons/stackIcon.png'),
+                            width: 12,
+                            color: black0000,
+                          ),
+                          sizedBoxWT3,
+                          Text_Widget(
+                            text: 'floor',
+                            fontSize: font12,
+                            color: grey8181,
+                          ),
+                          sizedBoxWT5,
+                          const Icon(
+                            Icons.circle,
+                            size: 12,
+                            color: greenCF08,
+                          ),
+                          sizedBoxWT3,
+                          Text_Widget(
+                            text: 'New',
+                            fontSize: font12,
+                            color: grey8181,
+                          ),
+                          sizedBoxWT5,
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 12,
+                            color: red30000,
+                          ),
+                          sizedBoxWT3,
+                          Text_Widget(
+                            text: 'DND',
+                            fontSize: font12,
+                            color: grey8181,
+                          ),
+                          sizedBoxWT5,
                         ],
                       ),
-                    ),
-                    sizedBoxHT15,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.corporate_fare_outlined,
-                          size: 12,
-                          color: black0000,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'Building',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                        sizedBoxWT5,
-                        const Image(
-                          image: AssetImage('assets/icons/stackIcon.png'),
-                          width: 12,
-                          color: black0000,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'floor',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                        sizedBoxWT5,
-                        const Icon(
-                          Icons.circle,
-                          size: 12,
-                          color: greenCF08,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'New',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                        sizedBoxWT5,
-                        const Icon(
-                          Icons.remove_circle,
-                          size: 12,
-                          color: red30000,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'DND',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                        sizedBoxWT5,
-                      ],
-                    ),
-                    sizedBoxHT28,
-                    Consumer2<DriverProvider,MainProvider>(
-                      builder: (context56, driverPro,mainPro,child) {
-                        if (driverPro.isBuildingLoad) {
-                          return Image.asset('assets/loading.gif', scale: 4.5,);
-                        }
-                        final buildingsData = driverPro.filterSharedBuildingsData;
-                        if (buildingsData == null || buildingsData.buildings.isEmpty) {
-                          return SizedBox(
-                            height: height/2,
-                            child:mainPro.selectedSalesmanCategory=="Pending"? Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                CircleAvatar(
-                                  backgroundColor: Colors.white,
-                                  radius: 32,
-                                  child: Image.asset("assets/images/Vector (5).png",scale: 4,),
-                                ),
-                                sizedBoxHT10,
-                                const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
-                                sizedBoxHT5,
-                                const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
-                                sizedBoxHT15,
-                              ],
-                            ):
-                            mainPro.selectedSalesmanCategory=="Completed"?
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // Image.asset("assets/images/no-data.png",scale: 8,),
-                                sizedBoxHT10,
-                                const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
-                                sizedBoxHT5,
-                                const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
-                                sizedBoxHT15,
-                              ],
-                            ):
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // CircleAvatar(
-                                //   backgroundColor: Colors.white,
-                                //   radius: 32,
-                                //   child: Image.asset("assets/images/Vector (5).png",scale: 4,),
-                                // ),
-                                sizedBoxHT10,
-                                const Text_Widget(text: "No Orders Cancelled!", fontSize: 13,fontweight: FontWeight.w500,),
-                                sizedBoxHT5,
-                                sizedBoxHT15,
-                              ],
-                            ),
-                          );
-                        }
-
-                        final buildingsList = buildingsData.buildingsList;
-                        return ListView.builder(
-                          cacheExtent: 500,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: buildingsList.length,
-                          itemBuilder: (context, index) {
-                            final building = buildingsList[index];
-                            return SharedBuildingTile(
-                              fromWhere: "SHARED",
-                              building: building,
-                              provider: driverPro,
-                              addedByPhone: userPhone,addedById: userId,addedByName: userName, userJobRole: userJobRole,
-
+                      sizedBoxHT28,
+                      Consumer2<DriverProvider,MainProvider>(
+                        builder: (context56, driverPro,mainPro,child) {
+                          if (driverPro.isBuildingLoad) {
+                            return Image.asset('assets/loading.gif', scale: 4.5,);
+                          }
+                          final buildingsData = driverPro.filterSharedBuildingsData;
+                          if (buildingsData == null || buildingsData.buildings.isEmpty) {
+                            return SizedBox(
+                              height: height/2,
+                              child:mainPro.selectedSalesmanCategory=="Pending"? Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: Colors.white,
+                                    radius: 32,
+                                    child: Image.asset("assets/images/Vector (5).png",scale: 4,),
+                                  ),
+                                  sizedBoxHT10,
+                                  const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
+                                  sizedBoxHT5,
+                                  const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                                  sizedBoxHT15,
+                                ],
+                              ):
+                              mainPro.selectedSalesmanCategory=="Completed"?
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Image.asset("assets/images/no-data.png",scale: 8,),
+                                  sizedBoxHT10,
+                                  const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
+                                  sizedBoxHT5,
+                                  const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                                  sizedBoxHT15,
+                                ],
+                              ):
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // CircleAvatar(
+                                  //   backgroundColor: Colors.white,
+                                  //   radius: 32,
+                                  //   child: Image.asset("assets/images/Vector (5).png",scale: 4,),
+                                  // ),
+                                  sizedBoxHT10,
+                                  const Text_Widget(text: "No Orders Cancelled!", fontSize: 13,fontweight: FontWeight.w500,),
+                                  sizedBoxHT5,
+                                  sizedBoxHT15,
+                                ],
+                              ),
                             );
-                          },
-                        );
-                      },
-                    ),
-
-                  ],
-                ),
-              );
-            }),
+                          }
+        
+                          final buildingsList = buildingsData.buildingsList;
+                          return ListView.builder(
+                            cacheExtent: 500,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: buildingsList.length,
+                            itemBuilder: (context, index) {
+                              final building = buildingsList[index];
+                              return SharedBuildingTile(
+                                fromWhere: "SHARED",
+                                building: building,
+                                provider: driverPro,
+                                addedByPhone: userPhone,addedById: userId,addedByName: userName, userJobRole: userJobRole,
+        
+                              );
+                            },
+                          );
+                        },
+                      ),
+        
+                    ],
+                  ),
+                );
+              }),
+        ),
       ),
     );
   }

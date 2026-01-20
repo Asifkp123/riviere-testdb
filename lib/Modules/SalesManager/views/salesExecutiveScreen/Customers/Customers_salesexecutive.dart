@@ -43,82 +43,84 @@ class Customers_salesexecutive extends StatelessWidget {
         fontSize: 16,
         fontWeight: wt600,
       ),
-      body: Consumer<SalesManagerMainProvider>(
-        builder: (context, customerProvider, child) {
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: SearchBar_Widget(
-                    label: "Search Customer",
-                    textColor: grey5454,
-                    iconColor: grey5454,
-                    controller: searchController,
-                    onChanged: (value) {
-                      customerProvider.searchCustomersForExecutive(value);
-                    },
-                    suffixIcon: customerProvider.isSearchingForExecutive
-                        ? IconButton(
-                      icon: Icon(Icons.clear, color: grey5454),
-                      onPressed: () {
-                        searchController.clear();
-                        customerProvider.searchCustomersForExecutive('');
+      body: SafeArea(
+        child: Consumer<SalesManagerMainProvider>(
+          builder: (context, customerProvider, child) {
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: SearchBar_Widget(
+                      label: "Search Customer",
+                      textColor: grey5454,
+                      iconColor: grey5454,
+                      controller: searchController,
+                      onChanged: (value) {
+                        customerProvider.searchCustomersForExecutive(value);
                       },
-                    )
-                        : null,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty
-                      ? Center(
-                    child: Text(
-                      "No Data Found",
-                      style: TextStyle(
-                        color: grey5454,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  )
-                      :
-                ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: provider.filteredCustomerListForExecutiveCurtomer.length,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final customerItem = provider.filteredCustomerListForExecutiveCurtomer[index];
-                      return InkWell(
-                        onTap: (){
-                          // customerProvider.getCustomerFollowUps(customerItem.customerId,isSalesExecutive,);
-                          callNext( CustomerDetailsForExecutive(customerData: customerItem,), context);
+                      suffixIcon: customerProvider.isSearchingForExecutive
+                          ? IconButton(
+                        icon: Icon(Icons.clear, color: grey5454),
+                        onPressed: () {
+                          searchController.clear();
+                          customerProvider.searchCustomersForExecutive('');
                         },
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Container(
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                child: CustomerCardWidget(
-                                  showContactButtons: true,
-                                  items: customerItem,
-
-                                ),
-                              )
-                          ),
-                        ),
-                      );
-                    },
+                      )
+                          : null,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty
+                        ? Center(
+                      child: Text(
+                        "No Data Found",
+                        style: TextStyle(
+                          color: grey5454,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    )
+                        :
+                  ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: provider.filteredCustomerListForExecutiveCurtomer.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final customerItem = provider.filteredCustomerListForExecutiveCurtomer[index];
+                        return InkWell(
+                          onTap: (){
+                            // customerProvider.getCustomerFollowUps(customerItem.customerId,isSalesExecutive,);
+                            callNext( CustomerDetailsForExecutive(customerData: customerItem,), context);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Container(
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  child: CustomerCardWidget(
+                                    showContactButtons: true,
+                                    items: customerItem,
+        
+                                  ),
+                                )
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

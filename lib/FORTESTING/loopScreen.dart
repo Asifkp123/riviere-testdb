@@ -1557,7 +1557,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("1749710106477");
+                      clearStockById("Route1764841272584");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1572,20 +1572,20 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
-                       deleteCustomersWhereKottappadiSerive();
-
-                       deleteCustomersWhereKottappadiSerive101();
-                       deleteCustomersWhereKottappadiSerive101Ser();
-
-                       deleteCustomersWhereKottappadiSerive303Ser();
-                       deleteCustomersWhereKottappadiSerive303Cus();
-
-                       deleteCustomersWhereKottappadiSerive3616Cus();
-                       deleteCustomersWhereKottappadiSerive616Cus();
-
-                       deleteCustomersWhereKottappadiSerive426Cus();
-                       deleteCustomersWhereKottappadiSerive426sERs();
+                       // deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadiSerive();
+                       //
+                       // deleteCustomersWhereKottappadiSerive101();
+                       // deleteCustomersWhereKottappadiSerive101Ser();
+                       //
+                       // deleteCustomersWhereKottappadiSerive303Ser();
+                       // deleteCustomersWhereKottappadiSerive303Cus();
+                       //
+                       // deleteCustomersWhereKottappadiSerive3616Cus();
+                       // deleteCustomersWhereKottappadiSerive616Cus();
+                       //
+                       // deleteCustomersWhereKottappadiSerive426Cus();
+                       // deleteCustomersWhereKottappadiSerive426sERs();
 
 
                       // addDocIdToAllProducts(context);
@@ -1687,7 +1687,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteCustomersWhereKottappadi();
+                      deleteExcelCustomers();
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
@@ -3058,7 +3058,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "8181")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -3073,7 +3073,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "8181")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {

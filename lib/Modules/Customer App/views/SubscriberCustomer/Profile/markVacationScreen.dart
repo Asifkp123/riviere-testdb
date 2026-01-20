@@ -451,83 +451,85 @@ class MarkVacationScreen extends StatelessWidget {
             ],
           ),
         ),
-        bottomNavigationBar: Consumer<CustomerProvider>(
-          builder: (context,custPro,_) {
-            return (custPro.upComingVacationStartDate ==null || custPro.isEditableVacation == true)?
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Cancel Button
-                  Expanded(
-                    child: RoundedWhiteButton(
-                      width: MediaQuery.of(context).size.width / 2.4,
-                      text: "Cancel",
-                      onPressed: () {
-                        back(context);
-                      },
+        bottomNavigationBar: SafeArea(
+          child: Consumer<CustomerProvider>(
+            builder: (context,custPro,_) {
+              return (custPro.upComingVacationStartDate ==null || custPro.isEditableVacation == true)?
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    // Cancel Button
+                    Expanded(
+                      child: RoundedWhiteButton(
+                        width: MediaQuery.of(context).size.width / 2.4,
+                        text: "Cancel",
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Consumer<CustomerProvider>(
-                    builder: (context,custPro,_) {
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () async {
-                            // try {
-                              if(custPro.markLoading){
-                                return;
-                              }
-                              final success = await custPro.markCustomerVacation(
-                                docId: custPro.isEditableVacation ==true ? custPro.upComingVacationId : null,
-                                remark: custPro.vacationRemarkController.text,
-                                context: context,
-                              );
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(success
-                                      ? 'Vacation ${'marked'} successfully'
-                                      : 'Failed to ${'mark'} vacation'),
-                                  backgroundColor: success ? Colors.green : Colors.red,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              // finish(context);
-                            // } finally {
-                            //   // _isSubmitting = false; // Reset debounce flag
-                            // }
-                          }, // Handles button press
-                          child: Container(
-                            height: height/15,
-                            width: width,
-                            decoration: BoxDecoration(
-                              color: blue2C3F,
-                              borderRadius: BorderRadius.circular(50), // Rounded corners
-                            ),
-                            child: Center(
-                              child:
-                              custPro.markLoading
-                                  ? const Center(child: CircularProgressIndicator())
-                                  : Text_Widget(text:
-                                "Submit",
-                                color: whiteFFFF,
-                                // fontSize: 16,
-                                fontSize: MediaQuery.of(context).size.width /27,
-                                fontweight: FontWeight.w600,textAlign: TextAlign.center,),
-
+                    const SizedBox(width: 10),
+                    Consumer<CustomerProvider>(
+                      builder: (context,custPro,_) {
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () async {
+                              // try {
+                                if(custPro.markLoading){
+                                  return;
+                                }
+                                final success = await custPro.markCustomerVacation(
+                                  docId: custPro.isEditableVacation ==true ? custPro.upComingVacationId : null,
+                                  remark: custPro.vacationRemarkController.text,
+                                  context: context,
+                                );
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(success
+                                        ? 'Vacation ${'marked'} successfully'
+                                        : 'Failed to ${'mark'} vacation'),
+                                    backgroundColor: success ? Colors.green : Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                // finish(context);
+                              // } finally {
+                              //   // _isSubmitting = false; // Reset debounce flag
+                              // }
+                            }, // Handles button press
+                            child: Container(
+                              height: height/15,
+                              width: width,
+                              decoration: BoxDecoration(
+                                color: blue2C3F,
+                                borderRadius: BorderRadius.circular(50), // Rounded corners
+                              ),
+                              child: Center(
+                                child:
+                                custPro.markLoading
+                                    ? const Center(child: CircularProgressIndicator())
+                                    : Text_Widget(text:
+                                  "Submit",
+                                  color: whiteFFFF,
+                                  // fontSize: 16,
+                                  fontSize: MediaQuery.of(context).size.width /27,
+                                  fontweight: FontWeight.w600,textAlign: TextAlign.center,),
+          
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }
-                  ),
-                ],
-              ),
-            ):
-            SizedBox();
-          }
+                        );
+                      }
+                    ),
+                  ],
+                ),
+              ):
+              SizedBox();
+            }
+          ),
         ),
       ),
     );

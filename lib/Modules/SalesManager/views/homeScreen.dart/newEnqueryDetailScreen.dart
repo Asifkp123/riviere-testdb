@@ -34,40 +34,42 @@ class Newenquerydetailscreen extends StatelessWidget {
         fontWeight: wt600,
         fontSize: 16,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(14.0),
-        child: ListView(
-          children: [
-            Consumer<SalesManagerMainProvider>(
-                builder: (context58, val, child) {
-                  if (val.isEnquiryLoading) {
-                    return  SizedBox(
-                      height: height/2.5,
-                      child:Image.asset('assets/loading.gif', scale: 4.5),);
-                  }
-
-                  List<EnquiryModel> enquiryList = val.filteredEnquirySM;
-                  if (enquiryList.isEmpty) {
-                    return SizedBox(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(14.0),
+          child: ListView(
+            children: [
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context58, val, child) {
+                    if (val.isEnquiryLoading) {
+                      return  SizedBox(
                         height: height/2.5,
-                        child: const Center(child: Text_Widget(text: "No enquiries found", fontSize: 15,)));
-                  }
-                  return ListView.separated(
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemBuilder: (context, index) => InkWell(
-                          onTap: () {
-                            callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiryList[index],addedRegion: addedRegion,), context);
-                          },
-                          child: EnqueryDetailCard(
-                              showRedGreenIcon: false,
-                              customerType: enquiryList[index]),
-                        ),
-                    separatorBuilder: (context, index) => sizedBoxHT10,
-                    itemCount: enquiryList.length);
-              }
-            )
-          ],
+                        child:Image.asset('assets/loading.gif', scale: 4.5),);
+                    }
+        
+                    List<EnquiryModel> enquiryList = val.filteredEnquirySM;
+                    if (enquiryList.isEmpty) {
+                      return SizedBox(
+                          height: height/2.5,
+                          child: const Center(child: Text_Widget(text: "No enquiries found", fontSize: 15,)));
+                    }
+                    return ListView.separated(
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => InkWell(
+                            onTap: () {
+                              callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiryList[index],addedRegion: addedRegion,), context);
+                            },
+                            child: EnqueryDetailCard(
+                                showRedGreenIcon: false,
+                                customerType: enquiryList[index]),
+                          ),
+                      separatorBuilder: (context, index) => sizedBoxHT10,
+                      itemCount: enquiryList.length);
+                }
+              )
+            ],
+          ),
         ),
       ),
     );
