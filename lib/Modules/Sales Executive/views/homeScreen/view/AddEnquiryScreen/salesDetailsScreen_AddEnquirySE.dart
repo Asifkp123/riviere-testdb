@@ -51,10 +51,15 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
     // Call async functions after first frame is built
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
       salesmanPro.fetchCoupons(widget.regionId);
       // Only fetch if list is empty to prevent unnecessary calls
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
+      }
+      // Clear coupon controller if "Coupon" is not selected in payment type
+      if (!salesExePro.salesPaymentType.contains("Coupon")) {
+        salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
     });
   }
@@ -1027,6 +1032,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                   onPressed: () {
                                                     provider.unselectPetBottles(item.productName);
                                                     provider.calculateOrderTotal(context);
+                                                    provider.clearPaymentSelections();
                                                   },
                                                   icon: const Icon(Icons.close,))
                                             ],
@@ -1064,6 +1070,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                             onTap: () async {
                                                               await value.decrementPetBottleSale(context, item.productName, item.productId);
                                                               value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1116,10 +1123,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
 
                                                                 if (newCount <= stockCount) {
                                                                   item.salesCount = newCount;
-                                                                  salesExePro.salesPaymentType = [];
-                                                                  salesExePro.notifyListeners();
-                                                                  await Future.delayed(Duration.zero);
                                                                   salesExePro.calculateOrderTotal(context);
+                                                                  salesExePro.clearPaymentSelections();
                                                                 } else {
                                                                   showWarningSnackBar(
                                                                     context,
@@ -1144,6 +1149,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                             onTap: () async {
                                                               await value.incrementPetBottleSale(context, item.productName, item.productId);
                                                               value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1287,6 +1293,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                   onPressed: () {
                                                     provider.unselectAccessories(item.productName, provider.accessoriesList);
                                                     provider.calculateOrderTotal(context);
+                                                    provider.clearPaymentSelections();
                                                   },
                                                   icon: const Icon(Icons.close))
                                             ],
@@ -1325,6 +1332,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                             onTap: () async {
                                                               await value.decrementAccessoriesSale(context, item.productName);
                                                               value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1383,8 +1391,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                                 if (newCount <= stockCount) {
                                                                   item.salesCount = newCount;
                                                                   salesExePro.calculateOrderTotal(context);
-                                                                  salesExePro.salesPaymentType = [];
-                                                                  salesExePro.notifyListeners();
+                                                                  salesExePro.clearPaymentSelections();
                                                                 } else {
                                                                   showWarningSnackBar(
                                                                     context,
@@ -1413,6 +1420,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                                 value.showQRScannerDialog(context, provider.accessoriesList);
                                                               }
                                                               value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -1874,7 +1882,6 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         );
                                       },
                                       onTap: () {
-                                        salesExPro.salesPaymentType.clear();
                                         salesManPro.selectCoupon(item.couponId);
                                         bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList,);
                                         if (hasQRProducts) {
@@ -1884,6 +1891,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                           );
                                         }
                                         salesExPro.calculateOrderTotal(context);
+                                        salesExPro.clearPaymentSelections();
                                       },
                                       child:Container(
                                         decoration: BoxDecoration(
@@ -2333,7 +2341,11 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                     Consumer<SalesExecutiveProvider>(
                       builder: (context32, provider, child) {
                         final totalCount = provider.depositQuantity + provider.facilityQuantity;
-                        int couponCount = int.tryParse(provider.salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
+                        // Only use coupon count if "Coupon" is selected as payment type
+                        int couponCount = 0;
+                        if (provider.salesPaymentType.contains("Coupon")) {
+                          couponCount = int.tryParse(provider.salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
+                        }
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -2376,15 +2388,19 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                               ),
                                             Consumer<SalesExecutiveProvider>(
                               builder: (context200,salesExePro,child) {
+                                int couponCount = 0;
+                                if (salesExePro.salesPaymentType.contains("Coupon")) {
+                                  couponCount = int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0;
+                                }
                                 return Visibility(
-                                  visible: (int.tryParse(salesExePro.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
+                                  visible: salesExePro.salesPaymentType.contains("Coupon") && couponCount > 0,
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         Text_Widget(
-                                          text: "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
+                                          text: "Coupon ($couponCount) AED",
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
@@ -2732,6 +2748,16 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                               if (provider.salesPaymentType.isEmpty&&provider.isCreditCustomer==false) {
                                 showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
+                              }
+                              // Validate coupon selection if "Coupon" is selected
+                              if (provider.salesPaymentType.contains("Coupon")) {
+                                if (salesmanPro.couponNameController.text.isEmpty) {
+                                  showOverlayNotification(context, 'Select Coupon Name First', Colors.black);
+                                  hasValidationErrors = true;
+                                } else if (provider.salesPaymentControllers['Coupon']?.text.isEmpty ?? true) {
+                                  showSnackbar(context, "Please enter the number of coupons");
+                                  hasValidationErrors = true;
+                                }
                               }
                               if (provider.checkGrandAmountEqual) {
                                 showSnackbar(context, "The entered amount does not match the total amount");
