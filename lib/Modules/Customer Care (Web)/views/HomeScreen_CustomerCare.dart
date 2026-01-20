@@ -625,19 +625,33 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         builder: (context1,mainPro,pendingTaskPro,pendingTaskProNew,child) {
                                           return InkWell(
                                               onTap: () async {
-
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (BuildContext context) {
+                                                    return Center(
+                                                      child: Image.asset('assets/loading.gif',height: 300,width: 300,),
+                                                    );
+                                                  },
+                                                );
                                                 // Reset filters
                                                 pendingTaskPro.isPendingTskFilterActive = false;
-                                                carePro.fetchAgentsData("",context);
+                                                
+                                                // Parallelize independent operations
+                                                await Future.wait([
+                                                  carePro.fetchAgentsData("",context),
+                                                  pendingTaskPro.getPendingTasksHeaderCount(),
+                                                  pendingTaskPro.fetchAllStatusCounts(), // Fetch all status counts for dashboard
+                                                ]);
 
-                                                await pendingTaskPro.getPendingTasksHeaderCount();
-                                                await pendingTaskPro.fetchAllStatusCounts(); // Fetch all status counts for dashboard
-
-                                                // Trigger initial data fetch
+                                                // Trigger initial data fetch (depends on above operations)
                                                 await pendingTaskProNew.selectCategory('All', context);
                                                 
                                                 // Navigate to dashboard
-                                                callNext(const PendingTasksDashboard(), context);
+                                                if (context.mounted) {
+                                                  Navigator.of(context).pop(); // Close loading dialog
+                                                  callNext(const PendingTasksDashboard(), context);
+                                                }
                                               },
                                               child: Stack(
                                                 clipBehavior: Clip.none,
