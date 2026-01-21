@@ -5622,10 +5622,12 @@ print("here reached");
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
+      print("return agreement called");
       salesMap["AGREEMENTS"] = ["RETURN"];
       salesMap["AGREEMENTS_ID"] = ["Rt$key"];
       int index = 0;
@@ -8053,6 +8055,7 @@ print("11111");
               ),
               context);
         } else {
+          print("navigating to otp screen");
           callNextReplacement(
               AgreementOtpVerificationSalesManScreen(
                 category: selectedCategory,
@@ -8272,6 +8275,7 @@ print("11111");
         extraGrandTotal();
         break;
       case "Return":
+        print("entered to Return Agreement");
         selectedSaleAgreements.add(
           AgreementType.returnAgreement,
         );
@@ -8295,6 +8299,7 @@ print("11111");
       back(context);
       back(context);
       if (agreementType == "Cancel") {
+        print("navigating to cancel invoice");
         // back(context);
         updateAgreementSelection(1);
         callNextReplacement(
@@ -9767,8 +9772,7 @@ print("11111");
           for (var entry in productsMap.entries) {
             final productData = entry.value as Map<String, dynamic>;
             final String productId = productData['PRODUCT_ID'] ?? '';
-            final String returnProductId =
-                productData['RETURN_PRODUCT_ID'] ?? '';
+            final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
             final int quantity = (productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
@@ -10790,7 +10794,8 @@ print("11111");
       String routeNumber,
       String fromWhere,
       String userId,
-      ) async {
+      )
+  async {
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -10870,7 +10875,34 @@ print("11111");
     notifyListeners();
   }
 
+  Future<void> updateTaskStatus(String docId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId');
+      final userName = prefs.getString('userName');
+      final userPhone = prefs.getString('phoneNumber');
 
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(docId)
+          .set({
+        "CALLED_STATUS": "Completed",
+        "COMPLETED_DATE": DateTime.now(),
+        "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+        "COMPLETED_BY_ID": userId ?? "",
+        "COMPLETED_BY_NAME": userName ?? "",
+        "COMPLETED_BY_PHONE": userPhone ?? "",
+      }, SetOptions(merge: true));
+
+      print("Task status updated: $docId");
+    } catch (e) {
+      print("Error updating task status: $e");
+    }
+  }
+  void removeTaskFromList(String docId) {
+    ticketPendingTasks.removeWhere((task) => task.docId == docId);
+    notifyListeners();
+  }
   List<TicketModelSm> completedAssignedTasksList = [];
   // Future<void> fetchCompletedAssignedTasks(
   //     String regionId,
