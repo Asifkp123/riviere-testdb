@@ -21,6 +21,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../modalClass/modalClass.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'cutomerDetailsReplacement.dart';
+import 'editShiftLocationScreen.dart';
 class AssignedToMeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -215,10 +216,37 @@ Widget pending(BuildContext context, String addedById,
                                 ),
                               ),
                               if(task.callType == "SHIFT_LOCATION")
-
-
-
-
+                                InkWell(
+                                  onTap: () {
+                                    callNext(EditShiftLocationScreen(taskData: task), context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue008E,
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.edit,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          "Edit",
+                                          style: GoogleFonts.inter(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               Text(
                                 (task.addedBy != null && task.addedBy!.isNotEmpty)
                                     ? task.addedBy!.first.toString()
