@@ -40,6 +40,7 @@ import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/builidng_model.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import '../modalClass/notificationModel.dart';
@@ -1559,6 +1560,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
     routeController.clear();
+    buildingNameController.clear();
+    buildingNumberController.clear();
     _routeNo = '';
     _routeID = '';
 
@@ -1681,7 +1684,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String get routeNo => _routeNo;
   String _routeID = "";
-
+  set routeNo(String value) {
+    _routeNo = value;
+    notifyListeners();
+  }
   String get routeID => _routeID;
 
   //
@@ -1738,7 +1744,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _buildingName = "";
 
   String get buildingName => _buildingName;
-
+void setBuildingRoute(String routeNumber){
+  routeController.text =
+     routeNumber;
+  notifyListeners();
+}
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
     buildingNumberController.text = building.buildingNumber;
@@ -1788,25 +1798,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // List<BuildingModel> availablenames = [];
 
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
-      String region, String route, String location) async {
+      String region,
+      String route,
+      String location, {
+        bool filterByRoute = true,
+      }) async {
     try {
-      // print("jjjjjjjjjjddj region $region    route $route    location $location");
       filteredBuildingsList.clear();
       buildingsList.clear();
-      final QuerySnapshot querySnapshot = await db
+
+      // 🔹 Base query
+      var  query = db
           .collection("BUILDINGS")
-          .where("REGION", isEqualTo: region)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-      // .where("LOCATION",isEqualTo:location)
-          .get();
+          .where("REGION", isEqualTo: region);
+
+      // 🔹 Apply route filter ONLY when true
+      if (filterByRoute) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: route);
+      }
+
+      final QuerySnapshot querySnapshot = await query.get();
+
       if (querySnapshot.docs.isNotEmpty) {
-        print("vlaue inddddddddd");
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          // Safe conversion for latitude and longitude
+
           double latitude = 0.0;
           double longitude = 0.0;
-          
+
           if (data["LATITUDE"] != null) {
             if (data["LATITUDE"] is num) {
               latitude = (data["LATITUDE"] as num).toDouble();
@@ -1814,7 +1833,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
             }
           }
-          
+
           if (data["LONGITUDE"] != null) {
             if (data["LONGITUDE"] is num) {
               longitude = (data["LONGITUDE"] as num).toDouble();
@@ -1822,10 +1841,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
             }
           }
-          
-          // Use BUILDING_ID field if available, otherwise use document ID
-          String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
-          
+
+          String buildingId =
+              data["BUILDING_ID"]?.toString() ?? doc.id;
+
           return BuildingModel(
             buildingId,
             data["BUILDING_NAME"] ?? "",
@@ -1840,10 +1859,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             data["SECTION"] ?? "",
           );
         }).toList();
-        filteredBuildingsList = buildingsList;
-        debugPrint(
-            "fetching buildings length: ${filteredBuildingsList.length}");
 
+        filteredBuildingsList = buildingsList;
         notifyListeners();
         return buildingsList;
       } else {
@@ -1856,6 +1873,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return buildingsList;
     }
   }
+
 
   DateTime _selectedDeliveryDate = DateTime.now(); // Default to today's date
 
@@ -23738,5 +23756,54 @@ print("status");
       return [];
     }
   }
+///get building by region
+  List<BuildingNewModel> buildingList = [];
+  BuildingNewModel? selectedBuilding;
+  Future<void> getBuildingsByRegion(String regionId) async {
+    buildingList.clear();
+    selectedBuilding = null;
+
+    final query = await FirebaseFirestore.instance
+        .collection('BUILDINGS')
+        .where('REGION', isEqualTo: regionId)
+        .get();
+
+    buildingList = query.docs
+        .map((doc) => BuildingNewModel.fromFirestore(doc))
+        .toList();
+
+    notifyListeners();
+  }
+
+    Future<RouteModel?> fetchRouteModelByRouteNumber(String routeNumber,regionId) async {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NO", isEqualTo: routeNumber)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isEmpty) return null;
+
+      final doc = snapshot.docs.first;
+      final data = doc.data() as Map<String, dynamic>;
+
+      return RouteModel.fromFirestore(data);
+    }
+    Future<void> setRouteByRouteNumber(String routeNo,regionId) async {
+      final routeModel = await fetchRouteModelByRouteNumber(routeNo,regionId);
+
+      if (routeModel == null) {
+        debugPrint("Route not found for route number: $routeNo");
+        return;
+      }
+      _routeNo = routeModel.routeNo;
+      _selectedRoutes = routeModel.routeNo;
+      _routeID = routeModel.routeId;
+      _regionId = routeModel.regionId;
+      regionId = routeModel.regionId;
+
+      notifyListeners();
+    }
 
 }

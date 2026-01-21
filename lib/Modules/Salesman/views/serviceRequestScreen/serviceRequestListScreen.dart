@@ -26,8 +26,10 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/subserviceagreement_return.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../controllers/serviceAgreementController.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../../models/ticketPendingModel.dart';
 import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
@@ -581,30 +583,41 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       }
                                       break;
                                     case "PRODUCT RETURN":
-                                      salesmanPro.clearReturnControllers();
-                                      salesmanPro.clearSaleDetailsControllers();
-                                      var customerDetailsModel =
-                                          await salesmanPro.getCustomerDetails(
-                                              myTicketModelSm.customerId);
+                                      var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                       if (customerDetailsModel != null) {
-                                        print(
-                                            "customer id ........... ${customerDetailsModel.customerId}");
-                                        salesmanPro.fetchReturnProducts(
-                                            myTicketModelSm.docId);
-                                        salesmanPro.setReturnAccessoriesList(
-                                            customerDetailsModel);
-                                        salesmanPro.notifyAgreementPdf(false);
+                                        salesmanPro.setReturnAccessoriesList(customerDetailsModel);
+                                        salesmanPro.clearReturnControllers();
+                                        salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                                        // salesmanPro.clearAgreements();
+                                        // salesmanPro.clearInHandControllers();
+                                        // salesmanPro.clearCouponSelection();
+                                        salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                                         callNext(
-                                            ServiceAgreementForReturnProduct(
-                                              addedById: addedById,
-                                              addedByName: addedbyName,
-                                              addedByPhone: addedbyPhone,
-                                              customerData:
-                                                  customerDetailsModel,
+                                            SubServiceAgreementReturnForTak(
+                                              customerData: customerDetailsModel,
+                                              fromShiftLocation: "",
                                               taskId: myTicketModelSm.docId,
                                             ),
                                             context);
                                       }
+                                      // if (customerDetailsModel != null) {
+                                      //   print(
+                                      //       "customer id ........... ${customerDetailsModel.customerId}");
+                                      //   salesmanPro.fetchReturnProducts(
+                                      //       myTicketModelSm.docId);
+                                      //   salesmanPro.setReturnAccessoriesList(
+                                      //       customerDetailsModel);
+                                      //   salesmanPro.notifyAgreementPdf(false);
+                                      //   callNext(
+                                      //       ServiceAgreementForReturnProduct(
+                                      //         addedById: addedById,
+                                      //         addedByName: addedbyName,
+                                      //         addedByPhone: addedbyPhone,
+                                      //         customerData: customerDetailsModel,
+                                      //         taskId: myTicketModelSm.docId,
+                                      //       ),
+                                      //       context);
+                                      // }
                                       break;
 
                                     // case "Replacement":

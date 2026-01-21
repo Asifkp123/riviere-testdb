@@ -827,6 +827,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
                 await provider.fetchRoutesData(context);
                 // Show route selection alert
+                provider.selectedPhoneOrderRouteId = routeNo;
                 showRouteSelectionAlert(context, provider);
               }
               else if (provider.fetchPhoneOrderJobRolesList[index].jobRollName == 'Sales Manager') {

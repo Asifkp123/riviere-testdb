@@ -247,7 +247,9 @@ void main() async {
         const Settings(persistenceEnabled: false);
   }
 
-  runApp(MultiProvider(providers: [
+  runApp(
+      MultiProvider(
+      providers: [
     ChangeNotifierProvider(create: (context) => PaginationProvider(),),
     ChangeNotifierProvider(create: (context) => ReportsProvider(),),
     ChangeNotifierProvider(create: (context) => MainProvider(),),
@@ -376,7 +378,7 @@ class MyApp extends StatelessWidget {
             //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
