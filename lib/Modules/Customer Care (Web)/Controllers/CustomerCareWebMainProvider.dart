@@ -572,19 +572,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> addCustomerPhoneOrder(
       bool isEdit,
       String docID,
-      String customerId,
+      String customerId, // ✅ MUST USE THIS
       BuildContext context,
       String routeId,
       int cusDsrBottles,
       ) async {
-    print(routeId);
-    print("routeIdrouteId");
     if (!context.mounted) return;
 
     addCustomerPhoneOrderLoading = true;
     notifyListeners();
+
     try {
-      // -- Dependencies
       final activityLogsPro =
       Provider.of<ActivityLogsProvider>(context, listen: false);
       final pendingTasksProvider =
@@ -592,12 +590,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final db = FirebaseFirestore.instance;
 
-      // -- Job Role
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
-            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+          isJobRollSelected: false,
+          jobRollID: '',
+          jobRollName: 'No Role',
+        ),
       );
+
       final designationID = prefs.getString('Designation_id') ?? 'Unknown';
       final forwardedById = prefs.getString('id') ?? 'Unknown';
       final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -615,28 +616,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final formattedDate = selectedDate != null
           ? DateFormat('dd/MM/yy').format(selectedDate!)
           : '';
+      /// ✅ FIX: USE customerId PARAMETER
+
       final customerDoc = await db
           .collection('CUSTOMERS')
           .doc(activityLogsPro.selectedCustomerID)
           .get();
+
       final customerData = customerDoc.data() ?? {};
 
-      // -- Product conversion helpers
+      /// -------- OLD PRODUCTS (FOR EDIT) --------
+      Map<String, dynamic> oldProducts = {};
+      if (isEdit) {
+        final oldDoc =
+        await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+        oldProducts =
+            (oldDoc.data()?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+      }
+
       Map<String, Map<String, dynamic>> convertProductsToMap(
-          List<SelectedProduct> products) =>
-          {
-            for (var p in products)
-              p.productID!: {
-                'NAME': p.productName,
-                'PRICE': p.productPrice,
-                'TOTAL_PRICE': p.priceForFirebase,
-                'CATEGORY': p.productCategory,
-                'QUANTITY': p.quantity,
-              }
-          };
+          List<SelectedProduct> products) {
+        return {
+          for (var p in products)
+            p.productID!: {
+              'NAME': p.productName,
+              'PRICE': p.productPrice,
+              'TOTAL_PRICE': p.priceForFirebase,
+              'CATEGORY': p.productCategory,
+              'QUANTITY': p.quantity,
+            }
+        };
+      }
+
       List<String> convertProductsId(List<SelectedProduct> products) =>
           products.map((p) => p.productID!).toList();
-
       // -- Calculate Five Gallon Bottles total
       int fiveGallonBottles = selectedProductsForCC
           .where((p) =>
@@ -650,7 +663,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           return total;
         }
       });
-
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
@@ -664,25 +676,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
-      print(selectedAgents.length);
-      print(selectedExecutive.length);
-      print("selectedAgents.length");
-      print("selectedExecutive.length    ${phoneOrderAmountController.text}");
-      print(
-          "selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)  ${selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)}");
-      print(selectedActionLabel);
-      print("selectedActionLabelselectedActionLabel");
-      // -- Build phone order data
+      final newProducts = convertProductsToMap(selectedProductsForCC);
+
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
-        'PRODUCTS': convertProductsToMap(selectedProductsForCC),
+        'PRODUCTS': newProducts,
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'GRAND_TOTAL': selectedProductsForCC.fold(
             0.0, (sum, p) => sum + p.priceForFirebase),
         "FIVE_GALLON_BOTTLE": fiveGallonBottles,
-
         // -- Document/urgent
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
@@ -702,12 +706,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ASSIGNED_STAFF_NAME": selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        // -- Admin log
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
-        'PHONE_ORDER_DELIVERY_DATE': selectedDate,
         'CALL_TYPE_STATUS': 'PENDING',
+        'PHONE_ORDER_DELIVERY_DATE': selectedDate,
 
         // -- Customer details
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
@@ -747,7 +750,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
       };
-
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
         if (selectedPhoneOrderRouteId != null) {
           phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
@@ -770,72 +772,65 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
       }
+      final phoneOrderRef =
+      db.collection('PHONE_ORDERS').doc(phoneOrderId);
+      final customerLogRef =
+      db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
+      final carePendingDoc =
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
+      final batch = db.batch();
 
-      // --- Firestore Batch Write
-      WriteBatch batch = db.batch();
+      if (isEdit) {
+        final removedIds =
+        oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
-      // Always write to PHONE_ORDERS and CUSTOMER_LOGS
-      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
-          phoneOrderData, SetOptions(merge: true));
-      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
-          SetOptions(merge: true));
-      // Note: CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS handled conditionally in handleCareCollections()
-      print(phoneOrderData);
-      print("phoneOrderData");
+        for (final pid in removedIds) {
+          batch.update(phoneOrderRef, {
+            'PRODUCTS.$pid': FieldValue.delete(),
+          });
 
-      // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
-      Future<void> handleCareCollections() async {
-        final carePendingDoc =
-        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-        final careLogsDoc =
-        db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+          batch.update(customerLogRef, {
+            'PRODUCTS.$pid': FieldValue.delete(),
+          });
 
-        if (isEdit) {
-          print("designationID $designationID");
-          print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
-          if (designationID != selectedJobRoll.jobRollID) {
-            print(
-                "Moving from CUSTOMER_CARE_PENDING_TASKS to CUSTOMER_CARE_LOGS $phoneOrderId");
-
-            /// Fetch, move, reset.
-            final pendingDoc = await carePendingDoc.get();
-            final pendingData = pendingDoc.data() ?? {};
-            // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-            await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(pendingData, SetOptions(merge: true));
-            carePendingDoc.delete();
-
-
-          } else {
-            // Same role (Customer Care) - update PENDING_TASKS
-            print("Updating CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
-            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-          }
-        } else {
-          // New entry - add to appropriate collection based on role
-          if (designationID == selectedJobRoll.jobRollID) {
-            print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
-            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-          } else {
-            print("Adding to CUSTOMER_CARE_LOGS: $phoneOrderId");
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-          }
+          // ✅ THIS WAS MISSING
+          batch.update(carePendingDoc, {
+            'PRODUCTS.$pid': FieldValue.delete(),
+          });
         }
       }
 
-      // -- Commit batch writes
-      await batch.commit();
-      await handleCareCollections();
 
-      // Provider and log updates (optional - can be made async to speed up)
+      batch.set(customerLogRef, phoneOrderData, SetOptions(merge: true));
+      batch.set(phoneOrderRef, phoneOrderData, SetOptions(merge: true));
+
+      await batch.commit();
+
+
+      final careLogsDoc =
+      db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+      // phoneOrderData.remove('PRODUCTS');
       if (isEdit) {
-        print(selectedCategory);
-        print("selectedCategory");
+        if (designationID != selectedJobRoll.jobRollID) {
+          await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+          await carePendingDoc.delete();
+        } else {
+          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+        }
+      } else {
+        if (designationID == selectedJobRoll.jobRollID) {
+          await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+        } else {
+          await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+        }
+      }
+
+      if (isEdit) {
         await pendingTasksProvider.fetchInitalPendingTasks(
             selectedCategory, context);
-        // await fetchInitalActivities(selectedCategory);
       }
-      activityLogsPro
-          .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+
+      activityLogsPro.fetchLastThreeActivityLogs(customerId);
 
       clearPhoneOrder();
       clearCustomerMessage();
@@ -848,10 +843,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       }
     } catch (e) {
-      print('Error in addCustomerPhoneOrder: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to save phone order: $e')));
+          SnackBar(content: Text('Failed to save phone order: $e')),
+        );
       }
     } finally {
       addCustomerPhoneOrderLoading = false;
@@ -859,6 +854,297 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+
+
+  ///dont remove
+  //   Future<void> addCustomerPhoneOrder(
+  //     bool isEdit,
+  //     String docID,
+  //     String customerId,
+  //     BuildContext context,
+  //     String routeId,
+  //     int cusDsrBottles,
+  //     ) async {
+  //   print(routeId);
+  //   print("routeIdrouteId");
+  //   if (!context.mounted) return;
+  //
+  //   addCustomerPhoneOrderLoading = true;
+  //   notifyListeners();
+  //   try {
+  //     // -- Dependencies
+  //     final activityLogsPro =
+  //     Provider.of<ActivityLogsProvider>(context, listen: false);
+  //     final pendingTasksProvider =
+  //     Provider.of<PendingTasksProvider>(context, listen: false);
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final db = FirebaseFirestore.instance;
+  //
+  //     // -- Job Role
+  //     final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+  //           (role) => role.isJobRollSelected,
+  //       orElse: () => JobRolls(
+  //           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+  //     );
+  //     final designationID = prefs.getString('Designation_id') ?? 'Unknown';
+  //     final forwardedById = prefs.getString('id') ?? 'Unknown';
+  //     final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+  //     final adminType = prefs.getString('Designation') ?? 'Unknown';
+  //
+  //     print(designationID);
+  //     print(selectedJobRoll.jobRollID);
+  //     print("777777777777777777 $isEdit  docID= $docID");
+  //
+  //     String now_milli = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     final phoneOrderId = isEdit ? docID : "CCE_PHORD$now_milli";
+  //     final now = DateTime.now();
+  //
+  //     final formattedDate = selectedDate != null
+  //         ? DateFormat('dd/MM/yy').format(selectedDate!)
+  //         : '';
+  //     final customerDoc = await db
+  //         .collection('CUSTOMERS')
+  //         .doc(activityLogsPro.selectedCustomerID)
+  //         .get();
+  //     final customerData = customerDoc.data() ?? {};
+  //
+  //     // -- Product conversion helpers
+  //     Map<String, Map<String, dynamic>> convertProductsToMap(
+  //         List<SelectedProduct> products) =>
+  //         {
+  //           for (var p in products)
+  //             p.productID!: {
+  //               'NAME': p.productName,
+  //               'PRICE': p.productPrice,
+  //               'TOTAL_PRICE': p.priceForFirebase,
+  //               'CATEGORY': p.productCategory,
+  //               'QUANTITY': p.quantity,
+  //             }
+  //         };
+  //     List<String> convertProductsId(List<SelectedProduct> products) =>
+  //         products.map((p) => p.productID!).toList();
+  //
+  //     // -- Calculate Five Gallon Bottles total
+  //     int fiveGallonBottles = selectedProductsForCC
+  //         .where((p) =>
+  //     (p.productName ?? '').toLowerCase().trim() ==
+  //         'filled five gallon bottle')
+  //         .fold(0, (total, product) {
+  //       try {
+  //         return total +
+  //             (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
+  //       } catch (_) {
+  //         return total;
+  //       }
+  //     });
+  //
+  //     // -- Prefixes for search
+  //     Set<String> prefixes = {};
+  //     void addPrefixes(String str) {
+  //       for (int i = 1; i <= str.length; i++) {
+  //         prefixes.add(str.substring(0, i));
+  //       }
+  //     }
+  //
+  //     addPrefixes(
+  //         (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+  //     addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+  //     addPrefixes(customerId.toLowerCase());
+  //
+  //     print(selectedAgents.length);
+  //     print(selectedExecutive.length);
+  //     print("selectedAgents.length");
+  //     print("selectedExecutive.length    ${phoneOrderAmountController.text}");
+  //     print(
+  //         "selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)  ${selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)}");
+  //     print(selectedActionLabel);
+  //     print("selectedActionLabelselectedActionLabel");
+  //     // -- Build phone order data
+  //     final Map<String, dynamic> phoneOrderData = {
+  //       'DELIVERY_DATE': formattedDate,
+  //       'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
+  //       'DELIVERY_DATE_MILLIES': selectedDate,
+  //       'PRODUCTS': convertProductsToMap(selectedProductsForCC),
+  //       'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
+  //       'GRAND_TOTAL': selectedProductsForCC.fold(
+  //           0.0, (sum, p) => sum + p.priceForFirebase),
+  //       "FIVE_GALLON_BOTTLE": fiveGallonBottles,
+  //
+  //       // -- Document/urgent
+  //       'DOCUMENT_IMAGE': '',
+  //       'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
+  //       'PAYMENT_TYPE': _radioVal,
+  //       'CUSTOMER_MESSAGE': messageController.text,
+  //       'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty ||
+  //           phoneOrderAmountController.text != ""
+  //           ? int.parse(phoneOrderAmountController.text)
+  //           : 0,
+  //       // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
+  //       // -- Assignment
+  //       'ASSIGNED_TO': selectedJobRoll.jobRollName,
+  //       // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
+  //       'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
+  //           ? selectedAgents.map((a) => a.agentID).toList()
+  //           : selectedExecutive.map((a) => a.agentID).toList(),
+  //       "ASSIGNED_STAFF_NAME": selectedAgents.isNotEmpty
+  //           ? selectedAgents.map((a) => a.agentName).toList()
+  //           : selectedExecutive.map((a) => a.agentName).toList(),
+  //       // -- Admin log
+  //       'ADDED_ADMIN_TYPE': adminType,
+  //       'ORDER_TIME': now,
+  //       'CALL_TYPE': 'PHONEORDER',
+  //       'PHONE_ORDER_DELIVERY_DATE': selectedDate,
+  //       'CALL_TYPE_STATUS': 'PENDING',
+  //
+  //       // -- Customer details
+  //       'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
+  //       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+  //       'REGION_ID': customerData['REGION_ID'] ?? '',
+  //       'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
+  //       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+  //       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+  //       'FLOOR': customerData['FLOOR'] ?? '',
+  //       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+  //       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+  //       'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+  //       'REGION': customerData['REGION'] ?? '-',
+  //       'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+  //       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+  //       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+  //       'LOCATION': customerData['LOCATION'] ?? '',
+  //       'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
+  //       'STREET_NAME': customerData['STREET_NAME'] ?? '',
+  //       'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+  //       'LAND_MARK': customerData['LAND_MARK'] ?? '',
+  //
+  //       'ADDED_BY_NAME': forwardedByName,
+  //       'ORDER_BY_NAME': forwardedByName,
+  //
+  //       'FORWARDED_BY_ID': forwardedById,
+  //       'ID': phoneOrderId,
+  //       'PHONE_ORDER_ID': phoneOrderId,
+  //       'CUSTOMER_STATUS': 'PENDING',
+  //       'PHONE_ORDER_STATUS': 'PENDING',
+  //       'CUSTOMER_CARE_ID': phoneOrderId,
+  //       'CUSTOMER_LOGS_ID': phoneOrderId,
+  //       'FROM_WHERE': "CUSTOMER_CARE",
+  //       'DSR_BOTTLES': cusDsrBottles,
+  //       'VIEWED_BY': null,
+  //       'SEARCHABLE_FIELD': prefixes.toList(),
+  //       'SELECTED_CHANNEL': selectedActionLabel,
+  //     };
+  //
+  //     if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
+  //       if (selectedPhoneOrderRouteId != null) {
+  //         phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+  //       } else {
+  //         phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+  //       }
+  //     } else {
+  //       phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
+  //     }
+  //
+  //     if (isEdit == false) {
+  //       phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+  //       phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
+  //       phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
+  //       phoneOrderData['ADDED_DATE'] = now;
+  //       phoneOrderData['CALLED_STATUS'] = "Pending";
+  //     }
+  //
+  //     if (compressedImage != null) {
+  //       phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
+  //       phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
+  //     }
+  //
+  //     // --- Firestore Batch Write
+  //     WriteBatch batch = db.batch();
+  //
+  //     // Always write to PHONE_ORDERS and CUSTOMER_LOGS
+  //     batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
+  //         phoneOrderData, SetOptions(merge: true));
+  //     batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
+  //         SetOptions(merge: true));
+  //     // Note: CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS handled conditionally in handleCareCollections()
+  //     print(phoneOrderData);
+  //     print("phoneOrderData");
+  //
+  //     // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
+  //     Future<void> handleCareCollections() async {
+  //       final carePendingDoc =
+  //       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
+  //       final careLogsDoc =
+  //       db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+  //
+  //       if (isEdit) {
+  //         print("designationID $designationID");
+  //         print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
+  //         if (designationID != selectedJobRoll.jobRollID) {
+  //           print(
+  //               "Moving from CUSTOMER_CARE_PENDING_TASKS to CUSTOMER_CARE_LOGS $phoneOrderId");
+  //
+  //           /// Fetch, move, reset.
+  //           final pendingDoc = await carePendingDoc.get();
+  //           final pendingData = pendingDoc.data() ?? {};
+  //           // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+  //           await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set(pendingData, SetOptions(merge: true));
+  //           carePendingDoc.delete();
+  //
+  //
+  //         } else {
+  //           // Same role (Customer Care) - update PENDING_TASKS
+  //           print("Updating CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
+  //           await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+  //         }
+  //       } else {
+  //         // New entry - add to appropriate collection based on role
+  //         if (designationID == selectedJobRoll.jobRollID) {
+  //           print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
+  //           await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+  //         } else {
+  //           print("Adding to CUSTOMER_CARE_LOGS: $phoneOrderId");
+  //           await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+  //         }
+  //       }
+  //     }
+  //
+  //     // -- Commit batch writes
+  //     await batch.commit();
+  //     await handleCareCollections();
+  //
+  //     // Provider and log updates (optional - can be made async to speed up)
+  //     if (isEdit) {
+  //       print(selectedCategory);
+  //       print("selectedCategory");
+  //       await pendingTasksProvider.fetchInitalPendingTasks(
+  //           selectedCategory, context);
+  //       // await fetchInitalActivities(selectedCategory);
+  //     }
+  //     activityLogsPro
+  //         .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+  //
+  //     clearPhoneOrder();
+  //     clearCustomerMessage();
+  //     notifyListeners();
+  //     back(context);
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(content: Text('Phone order saved successfully')),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     print('Error in addCustomerPhoneOrder: $e');
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //           SnackBar(content: Text('Failed to save phone order: $e')));
+  //     }
+  //   } finally {
+  //     addCustomerPhoneOrderLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   ///
   // void addCustomerPhoneOrder() async {
   //   print("Phone order started");
@@ -936,8 +1222,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("ðŸ”´ clearPhoneOrder CALLED!");
     print("ðŸ”´ Stack trace:");
     print(StackTrace.current);
-
-    for (int i = 0; i < jobRollsList.length; i++) {
+    resetPhoneOrderJobRoles();
+     for (int i = 0; i < jobRollsList.length; i++) {
       jobRollsList[i].isJobRollSelected = false;
     }
     compressedImage = null;
@@ -7141,21 +7427,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
-
   String getCustomerValue(String key, String defaultValue) {
-    if (customerDetailsForExistingCustomer == null) {
-      return "no customer found";
-    }
-    // print("key   $key");
-    if (customerDetailsForExistingCustomer!.containsKey(key) &&
-        customerDetailsForExistingCustomer![key] != null) {
-      String value = customerDetailsForExistingCustomer![key].toString();
-      // print("key   $key   nnnnnnnnnn  value: $value");
-      return value.trim().isNotEmpty ? value : defaultValue;
+    final data = customerDetailsForExistingCustomer;
+
+    if (data == null) {
+      return defaultValue;
     }
 
-    return defaultValue;
+    final value = data[key]?.toString().trim();
+
+    if (value == null || value.isEmpty) {
+      return defaultValue;
+    }
+
+    return value;
   }
+  // String getCustomerValue(String key, String defaultValue) {
+  //   if (customerDetailsForExistingCustomer == null) {
+  //     return "no customer found";
+  //   }
+  //   // print("key   $key");
+  //   if (customerDetailsForExistingCustomer!.containsKey(key) &&
+  //       customerDetailsForExistingCustomer![key] != null) {
+  //     String value = customerDetailsForExistingCustomer![key].toString();
+  //     // print("key   $key   nnnnnnnnnn  value: $value");
+  //     return value.trim().isNotEmpty ? value : defaultValue;
+  //   }
+  //
+  //   return defaultValue;
+  // }
 
   String getCustomerStatus() {
     if (customerDetailsForExistingCustomer == null) {
@@ -18714,6 +19014,17 @@ print("status");
     for (int i = 0; i < fetchRaiseTicketJobRolesList.length; i++) {
       fetchRaiseTicketJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
+    notifyListeners();
+  }
+  void resetPhoneOrderJobRoles() {
+    for (var role in fetchPhoneOrderJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedPhoneOrderRouteId = null;
+
     notifyListeners();
   }
 

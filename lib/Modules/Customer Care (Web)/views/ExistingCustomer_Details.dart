@@ -107,9 +107,17 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['DSR_BOTTLES']??0,
 
                                             );
-                                            carePro.loadCustomerForEdit(logsPro.selectedCustomerID);
                                             careDetailsPro.loadInHandProductData(logsPro.selectedCustomerID);
                                             carePro.fetchLast3ConsumptionHistory(logsPro.selectedCustomerID);
+
+                                            carePro.fetchAllConsumptionHistory(logsPro.selectedCustomerID);
+                                            carePro.getGreetingMessage();
+                                            carePro.getAllProducts(region, customer['CUSTOMER_PRICE'].toString());
+                                            // carePro.getCoupenProducts(region);
+
+                                            logsPro.applyInitalActivityLogs("");
+                                            logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
+                                            logsPro.getUserName();
 
 
                                             carePro.setSelectedIndexNewStructure(index);
