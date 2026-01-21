@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widg
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../Controllers/activityLogsProvider.dart';
 import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../modalClass/jobRoles.dart';
 
@@ -813,34 +814,42 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
       children: [
         Transform.scale(
           scale: 0.99,
-          child: Checkbox(
-            value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
-            activeColor: blue8ED0,
-            onChanged: (bool? newValue) async {
-print(newValue);
-print("newValuenewValuenewValue");
-              provider.selectSingleRolePhoneOrder(index);
+          child: Consumer<ActivityLogsProvider>(
+            builder: (context2,value,_) {
+              return Checkbox(
+                value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
+                activeColor: blue8ED0,
+                onChanged: (bool? newValue) async {
+              print(newValue);
+              print("newValuenewValuenewValue");
+                  provider.selectSingleRolePhoneOrder(index);
 
-if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
-  await provider.fetchRoutesData(context);
-  // Show route selection alert
-  showRouteSelectionAlert(context, provider);
-}
-
-              else if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
-                print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                print(routeId);
-                print(routeNo);
-                await provider.fetchSalesExecitiveData('',context,routeId,routeNo);
-                print("im seletceddddddd1111111111 ");
-
-                selectStaffListPhoneOrderSalesExecutive(context,'');
+              if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
+                await provider.fetchRoutesData(context);
+                // Show route selection alert
+                showRouteSelectionAlert(context, provider);
               }
-               // else{
+              else if (provider.fetchPhoneOrderJobRolesList[index].jobRollName == 'Sales Manager') {
+                await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId);
+                selectStaffList(context, '');
+              }
 
-               // }
-            },
+                  else if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
+                    print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                    print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                    print(routeId);
+                    print(routeNo);
+                    await provider.fetchSalesExecitiveData('',context,routeId,routeNo);
+                    print("im seletceddddddd1111111111 ");
+
+                    selectStaffListPhoneOrderSalesExecutive(context,'');
+                  }
+                   // else{
+
+                   // }
+                },
+              );
+            }
           ),
         ),
         Text_Widget(

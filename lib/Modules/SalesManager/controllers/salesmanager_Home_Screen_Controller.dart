@@ -335,6 +335,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
             "ENQUIRY",
+            "PHONEORDER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
@@ -499,6 +500,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // }
 
       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      for (var t in filteredPendingCustomerCareList) {
+        print(t.id);
+        print(t.customerName);
+        print(t.callType);
+      }
       print("Total fetched: ${filteredPendingCustomerCareList.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
@@ -2230,6 +2236,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "SERVICE_REQUEST",
         "NEW_CONNECTION",
         "SHIFT_LOCATION",
+        "PHONEORDER",
       ])
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")

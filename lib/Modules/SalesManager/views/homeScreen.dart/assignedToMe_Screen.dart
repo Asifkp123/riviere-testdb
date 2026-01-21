@@ -137,7 +137,8 @@ Widget pending(BuildContext context, String addedById,
             if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
               String uniqueKey = "${item.customerId}_${item.callType}";
               map[uniqueKey] = item;
-            } else {
+            }
+            else {
               map[item.id] = item;
             }
             return map;
