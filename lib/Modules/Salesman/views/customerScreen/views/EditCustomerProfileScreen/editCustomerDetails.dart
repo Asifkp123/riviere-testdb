@@ -47,118 +47,120 @@ class EditCustomerProfileScreen extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text_Widget(
-                    text: 'Select Customer Category',
-                    fontSize: font13,
-                    color: grey5454,
-                  ),
-                ],
-              ),
-              SizedBox(height: 15),
-              Container(
-                padding: const EdgeInsets.only(),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: GestureDetector(
-                              onTap: () {
-                                value.updateIndex(0);
-                                value.setSelectedCategory("Residence Customer");
-                              },
-                              child: ButtonContainer(
-                                IconColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
-                                IconImage: 'assets/icons/person.png',
-                                buttonName: "Residence Customer",
-                                backgroundColor: value.currentIndex == 0 ? blue8ED0 : whiteFFFF,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text_Widget(
+                      text: 'Select Customer Category',
+                      fontSize: font13,
+                      color: grey5454,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 15),
+                Container(
+                  padding: const EdgeInsets.only(),
+                  child: Consumer<MainProvider>(builder: (context, value, child) {
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(0);
+                                  value.setSelectedCategory("Residence Customer");
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
+                                  TextColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
+                                  IconImage: 'assets/icons/person.png',
+                                  buttonName: "Residence Customer",
+                                  backgroundColor: value.currentIndex == 0 ? blue8ED0 : whiteFFFF,
+                                ),
                               ),
                             ),
-                          ),
-                          sizedBoxWT10,
-                          Expanded(
-                            flex: 2,
-                            child: GestureDetector(
-                              onTap: () {
-                                value.updateIndex(1);
-                                value.setSelectedCategory("Watchman");
-                              },
-                              child: ButtonContainer(
-                                IconColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
-                                IconImage: 'assets/icons/watchman.png',
-                                buttonName: "Watchman",
-                                backgroundColor: value.currentIndex == 1 ? blue8ED0 : whiteFFFF,
+                            sizedBoxWT10,
+                            Expanded(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(1);
+                                  value.setSelectedCategory("Watchman");
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
+                                  TextColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
+                                  IconImage: 'assets/icons/watchman.png',
+                                  buttonName: "Watchman",
+                                  backgroundColor: value.currentIndex == 1 ? blue8ED0 : whiteFFFF,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: GestureDetector(
-                              onTap: () {
-                                value.updateIndex(2);
-                                value.setSelectedCategory("Corporate Customer");
-                              },
-                              child: ButtonContainer(
-                                IconColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
-                                IconImage: 'assets/icons/corporate.png',
-                                buttonName: "Corporate Customer",
-                                backgroundColor: value.currentIndex == 2 ? blue8ED0 : whiteFFFF,
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(2);
+                                  value.setSelectedCategory("Corporate Customer");
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
+                                  TextColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
+                                  IconImage: 'assets/icons/corporate.png',
+                                  buttonName: "Corporate Customer",
+                                  backgroundColor: value.currentIndex == 2 ? blue8ED0 : whiteFFFF,
+                                ),
                               ),
                             ),
-                          ),
-                          sizedBoxWT10,
-                          Flexible(
-                            flex: 2,
-                            child: GestureDetector(
-                              onTap: () {
-                                value.updateIndex(3);
-                                value.setSelectedCategory("Shop");
-                              },
-                              child: ButtonContainer(
-                                IconColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
-                                IconImage: 'assets/icons/shop.png',
-                                buttonName: "Shop",
-                                backgroundColor: value.currentIndex == 3 ? blue8ED0 : whiteFFFF,
+                            sizedBoxWT10,
+                            Flexible(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(3);
+                                  value.setSelectedCategory("Shop");
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
+                                  TextColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
+                                  IconImage: 'assets/icons/shop.png',
+                                  buttonName: "Shop",
+                                  backgroundColor: value.currentIndex == 3 ? blue8ED0 : whiteFFFF,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return value.currentIndex == 0
+                      ? EditEnquiryResidence_Screen()
+                      : value.currentIndex == 1
+                          ? EditEnquiryWatchman_Screen()
+                          : value.currentIndex == 2
+                              ? EditEnquiryCorporate_Screen()
+                              : EditEnquiryShop_Screen();
                 }),
-              ),
-              Consumer<MainProvider>(builder: (context, value, child) {
-                return value.currentIndex == 0
-                    ? EditEnquiryResidence_Screen()
-                    : value.currentIndex == 1
-                        ? EditEnquiryWatchman_Screen()
-                        : value.currentIndex == 2
-                            ? EditEnquiryCorporate_Screen()
-                            : EditEnquiryShop_Screen();
-              }),
-            ],
+              ],
+            ),
           ),
         ),
       ),
