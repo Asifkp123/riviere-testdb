@@ -157,6 +157,7 @@ Widget pending(BuildContext context, String addedById,
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return Consumer<MainProvider>(
                 builder: (context,mainPro,_) {
+                  print(task.callType);
                   return InkWell(
                     onTap: () {
                       if ((task.callType == "Replacement" && task.callTypeStatus !="COMPLETED" && mainPro.selectedPageIndex !=1)|| from =="Completed") {
@@ -213,6 +214,11 @@ Widget pending(BuildContext context, String addedById,
                                   ],
                                 ),
                               ),
+                              if(task.callType == "SHIFT_LOCATION")
+
+
+
+
                               Text(
                                 (task.addedBy != null && task.addedBy!.isNotEmpty)
                                     ? task.addedBy!.first.toString()
@@ -222,7 +228,9 @@ Widget pending(BuildContext context, String addedById,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 12,
                                 ),
-                              )
+                              ),
+
+
 
                             ],
                           ),
@@ -550,40 +558,6 @@ Widget pending(BuildContext context, String addedById,
                               ],
                             ),
                           ):SizedBox(),
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          //   children: [
-                          //
-                          //     Row(
-                          //       children: [
-                          //         const Icon(Icons.calendar_today, size: 16, color: Colors.black54),
-                          //         const SizedBox(width: 6),
-                          //         Text(
-                          //           task.formattedDate,
-                          //           style: GoogleFonts.inter(
-                          //             color: Colors.black54,
-                          //             fontSize: 13,
-                          //             fontWeight: FontWeight.w400,
-                          //           ),
-                          //         ),
-                          //       ],
-                          //     ),
-                          //     Row(
-                          //       children: [
-                          //         const Icon(Icons.access_time, size: 16, color: Colors.black54),
-                          //         const SizedBox(width: 6),
-                          //         Text(
-                          //           task.formattedTime,
-                          //           style: GoogleFonts.inter(
-                          //             color: Colors.black54,
-                          //             fontSize: 13,
-                          //             fontWeight: FontWeight.w400,
-                          //           ),
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ],
-                          // ),
 
                           Align(
                             alignment: Alignment.bottomRight,
