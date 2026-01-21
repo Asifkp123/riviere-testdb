@@ -175,607 +175,611 @@ import 'modals/class.dart';
             },
             height: height / 12.7,
           ),
-          body: Stack(
-            children: [
-              SingleChildScrollView(
-                child: Column(
-                  children: [
-                    if (hasLoadedItems)
+          body: SafeArea(
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      if (hasLoadedItems)
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: StockTransferContainer_Widget_StockTranfer(
+                            title: 'Loaded',
+                            filledCount: stockDetails.fiveGallonBottle ?? 0,
+                            emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
+                            backgroundColor: green80FFBA,
+                            items: [
+                              ...loadedAccessories
+                                  .map<Map<String, String>>((item) => {
+                                        'label': (item['productName'] ?? 'Unknown')
+                                            .toString(),
+                                        'count': (item['quantity'] ?? 0).toString(),
+                                      })
+                                  .toList(),
+                              ...loadedPetBottles
+                                  .map<Map<String, String>>((item) => {
+                                        'label': (item['productName'] ?? 'Unknown')
+                                            .toString(),
+                                        'count': (item['quantity'] ?? 0).toString(),
+                                      })
+                                  .toList(),
+                              ...loadedOthers
+                                  .map<Map<String, String>>((item) => {
+                                'label': (item['productName'] ?? 'Unknown').toString(),
+                                'count': (item['quantity'] ?? 0).toString(),
+                              })
+                                  .toList(),
+                            ],
+                            icon: CupertinoIcons.arrow_up_circle_fill,
+                            color: greenA140,
+                          ),
+                        ),
+                        sizedBoxHT10,
+            
+                      if (hasUnloadedItems)
                       Padding(
                         padding: const EdgeInsets.all(10),
                         child: StockTransferContainer_Widget_StockTranfer(
-                          title: 'Loaded',
-                          filledCount: stockDetails.fiveGallonBottle ?? 0,
-                          emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
-                          backgroundColor: green80FFBA,
+                          title: 'Unloaded',
+                          filledCount: stockDetails.unloadedFiveGallonBottle ?? 0,
+                          emptyCount: stockDetails.unloadedEmptyFiveGallonBottle ?? 0,
+                          backgroundColor: peechFE4E0,
                           items: [
-                            ...loadedAccessories
+                            ...unloadedAccessories
                                 .map<Map<String, String>>((item) => {
                                       'label': (item['productName'] ?? 'Unknown')
                                           .toString(),
                                       'count': (item['quantity'] ?? 0).toString(),
                                     })
                                 .toList(),
-                            ...loadedPetBottles
+                            ...unloadedPetBottles
                                 .map<Map<String, String>>((item) => {
                                       'label': (item['productName'] ?? 'Unknown')
                                           .toString(),
                                       'count': (item['quantity'] ?? 0).toString(),
                                     })
                                 .toList(),
-                            ...loadedOthers
+                            ...unloadedOthers
                                 .map<Map<String, String>>((item) => {
                               'label': (item['productName'] ?? 'Unknown').toString(),
                               'count': (item['quantity'] ?? 0).toString(),
                             })
                                 .toList(),
                           ],
-                          icon: CupertinoIcons.arrow_up_circle_fill,
-                          color: greenA140,
+                          icon: CupertinoIcons.arrow_down_circle_fill,
+                          color: Color(0xff5D5D5D),
                         ),
                       ),
-                      sizedBoxHT10,
-
-                    if (hasUnloadedItems)
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: StockTransferContainer_Widget_StockTranfer(
-                        title: 'Unloaded',
-                        filledCount: stockDetails.unloadedFiveGallonBottle ?? 0,
-                        emptyCount: stockDetails.unloadedEmptyFiveGallonBottle ?? 0,
-                        backgroundColor: peechFE4E0,
-                        items: [
-                          ...unloadedAccessories
-                              .map<Map<String, String>>((item) => {
-                                    'label': (item['productName'] ?? 'Unknown')
-                                        .toString(),
-                                    'count': (item['quantity'] ?? 0).toString(),
-                                  })
-                              .toList(),
-                          ...unloadedPetBottles
-                              .map<Map<String, String>>((item) => {
-                                    'label': (item['productName'] ?? 'Unknown')
-                                        .toString(),
-                                    'count': (item['quantity'] ?? 0).toString(),
-                                  })
-                              .toList(),
-                          ...unloadedOthers
-                              .map<Map<String, String>>((item) => {
-                            'label': (item['productName'] ?? 'Unknown').toString(),
-                            'count': (item['quantity'] ?? 0).toString(),
-                          })
-                              .toList(),
-                        ],
-                        icon: CupertinoIcons.arrow_down_circle_fill,
-                        color: Color(0xff5D5D5D),
-                      ),
-                    ),
-                    if (hasUnloadedItems) sizedBoxHT5,
-                    // Transfer Preview text
-                    // if (showLoaded || showBoth)
-                    if (hasLoadedItems)
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 15, bottom: 15),
-                            child: Text_Widget(
-                              text: 'Transfer Preview',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
+                      if (hasUnloadedItems) sizedBoxHT5,
+                      // Transfer Preview text
+                      // if (showLoaded || showBoth)
+                      if (hasLoadedItems)
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 15, bottom: 15),
+                              child: Text_Widget(
+                                text: 'Transfer Preview',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    // if (showLoaded || showBoth)
-                    Container(
-                      height: height / 14,
-                      width: width / 1.1,
-                      margin: EdgeInsets.only(top: 5, left: 16, right: 16),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
-                                    backgroundColor: blue8ED0,
-                                  ),
-                                  sizedBoxWT10,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: ((int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0) -
-                                            (int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0))
-                                            .toString()
-                                            .replaceAll("-", ""),
-                                        color: violet3F9D,
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-
-                                      Text_Widget(
-                                        text: "Filled",
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
-                                    backgroundColor: greyE9E9,
-                                  ),
-                                  sizedBoxWT10,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: ((int.tryParse(store.loadedEmptyFiveGallonBottleController.text) ?? 0) -
-                                            (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0))
-                                            .toString()
-                                            .replaceAll("-", ""),
-                                        color: violet3F9D,
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-
-                                      Text_Widget(
-                                        text: "Empty",
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                              // Row(
-                              //   children: [
-                              //     CircleAvatar(
-                              //       radius: 8,
-                              //       backgroundColor: grey7C7C,
-                              //     ),
-                              //     sizedBoxWT10,
-                              //     Column(
-                              //       crossAxisAlignment: CrossAxisAlignment.start,
-                              //       children: [
-                              //         Text_Widget(
-                              //           text: "0",
-                              //           color: violet3F9D,
-                              //           fontSize: font14,
-                              //           fontweight: wt600,
-                              //         ),
-                              //         Text_Widget(
-                              //           text: "Damaged",
-                              //           color: grey5454,
-                              //           fontSize: font12,
-                              //           fontweight: wt400,
-                              //         ),
-                              //       ],
-                              //     )
-                              //   ],
-                              // ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-
-                      Row(
-                        children: [
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child:petBottlesToShow.isNotEmpty? Text_Widget(
-                              text: 'Pet Bottles',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ):SizedBox()
-                          ),
-                        ],
-                      ),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                        child: Container(
-                            child:
-                               ListView.builder(
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount:  petBottlesToShow.length,
-                                    shrinkWrap: true,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final petBottle = petBottlesToShow[index];
-                                      return Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 10, horizontal: 10),
-                                        margin: EdgeInsets.symmetric(
-                                            horizontal: 3, vertical: 8),
-                                        width: width / 1.1,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(15),
-                                          color: whiteFFFF,
+                          ],
+                        ),
+                      // if (showLoaded || showBoth)
+                      Container(
+                        height: height / 14,
+                        width: width / 1.1,
+                        margin: EdgeInsets.only(top: 5, left: 16, right: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+            
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 8,
+                                      backgroundColor: blue8ED0,
+                                    ),
+                                    sizedBoxWT10,
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: ((int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0) -
+                                              (int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0))
+                                              .toString()
+                                              .replaceAll("-", ""),
+                                          color: violet3F9D,
+                                          fontSize: font14,
+                                          fontweight: wt600,
                                         ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              height: 50,
-                                              width: 50,
-                                              margin: EdgeInsets.only(right: 10),
-                                              padding: EdgeInsets.all(3),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: grey0D0D,
-                                                    blurRadius: 1,
-                                                    spreadRadius: 1,
+            
+                                        Text_Widget(
+                                          text: "Filled",
+                                          color: grey5454,
+                                          fontSize: font12,
+                                          fontweight: wt400,
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 8,
+                                      backgroundColor: greyE9E9,
+                                    ),
+                                    sizedBoxWT10,
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: ((int.tryParse(store.loadedEmptyFiveGallonBottleController.text) ?? 0) -
+                                              (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0))
+                                              .toString()
+                                              .replaceAll("-", ""),
+                                          color: violet3F9D,
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                        ),
+            
+                                        Text_Widget(
+                                          text: "Empty",
+                                          color: grey5454,
+                                          fontSize: font12,
+                                          fontweight: wt400,
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                                // Row(
+                                //   children: [
+                                //     CircleAvatar(
+                                //       radius: 8,
+                                //       backgroundColor: grey7C7C,
+                                //     ),
+                                //     sizedBoxWT10,
+                                //     Column(
+                                //       crossAxisAlignment: CrossAxisAlignment.start,
+                                //       children: [
+                                //         Text_Widget(
+                                //           text: "0",
+                                //           color: violet3F9D,
+                                //           fontSize: font14,
+                                //           fontweight: wt600,
+                                //         ),
+                                //         Text_Widget(
+                                //           text: "Damaged",
+                                //           color: grey5454,
+                                //           fontSize: font12,
+                                //           fontweight: wt400,
+                                //         ),
+                                //       ],
+                                //     )
+                                //   ],
+                                // ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+            
+            
+                        Row(
+                          children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                              child:petBottlesToShow.isNotEmpty? Text_Widget(
+                                text: 'Pet Bottles',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ):SizedBox()
+                            ),
+                          ],
+                        ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                          child: Container(
+                              child:
+                                 ListView.builder(
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount:  petBottlesToShow.length,
+                                      shrinkWrap: true,
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final petBottle = petBottlesToShow[index];
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 10, horizontal: 10),
+                                          margin: EdgeInsets.symmetric(
+                                              horizontal: 3, vertical: 8),
+                                          width: width / 1.1,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(15),
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                height: 50,
+                                                width: 50,
+                                                margin: EdgeInsets.only(right: 10),
+                                                padding: EdgeInsets.all(3),
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: grey0D0D,
+                                                      blurRadius: 1,
+                                                      spreadRadius: 1,
+                                                    ),
+                                                  ],
+                                                  color: whiteFFFF,
+                                                ),
+                                                child: petBottle['productImage'] != null &&
+                                                    petBottle['productImage'].isNotEmpty
+                                                    ? Image.network(
+                                                  petBottle['productImage'],
+                                                  scale: 3,
+                                                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                    'assets/petBottles/petBottle.png',
+                                                    scale: 3,
                                                   ),
-                                                ],
-                                                color: whiteFFFF,
-                                              ),
-                                              child: petBottle['productImage'] != null &&
-                                                  petBottle['productImage'].isNotEmpty
-                                                  ? Image.network(
-                                                petBottle['productImage'],
-                                                scale: 3,
-                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                )
+                                                    : Image.asset(
                                                   'assets/petBottles/petBottle.png',
                                                   scale: 3,
                                                 ),
-                                              )
-                                                  : Image.asset(
-                                                'assets/petBottles/petBottle.png',
-                                                scale: 3,
                                               ),
-                                            ),
-                                            Text_Widget(
-                                              text: petBottle['productName'] ??
-                                                  'Unknown',
-                                              fontSize: font14,
-                                            ),
-                                            const Spacer(),
-                                            Text_Widget(
-                                              text: '${petBottle['quantity'] ?? 0}',
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  )
-                                )),
-                      Row(
-                        children: [
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child:  accessoriesToShow.isNotEmpty?Text_Widget(
-                              text: 'Accessories',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ):SizedBox()
-                          ),
-                        ],
-                      ),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                        child: Container(
-                            child:
-                              ListView.builder(
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: accessoriesToShow.length,
-                                    shrinkWrap: true,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final accessories = accessoriesToShow[index];
-                                      return Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 10, horizontal: 10),
-                                        margin: EdgeInsets.symmetric(
-                                            horizontal: 3, vertical: 8),
-                                        width: width / 1.1,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(15),
-                                          color: whiteFFFF,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              height: 50,
-                                              width: 50,
-                                              margin: EdgeInsets.only(right: 10),
-                                              padding: EdgeInsets.all(3),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: grey0D0D,
-                                                    blurRadius: 1,
-                                                    spreadRadius: 1,
+                                              Text_Widget(
+                                                text: petBottle['productName'] ??
+                                                    'Unknown',
+                                                fontSize: font14,
+                                              ),
+                                              const Spacer(),
+                                              Text_Widget(
+                                                text: '${petBottle['quantity'] ?? 0}',
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  )),
+                        Row(
+                          children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                              child:  accessoriesToShow.isNotEmpty?Text_Widget(
+                                text: 'Accessories',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ):SizedBox()
+                            ),
+                          ],
+                        ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                          child: Container(
+                              child:
+                                ListView.builder(
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: accessoriesToShow.length,
+                                      shrinkWrap: true,
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final accessories = accessoriesToShow[index];
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 10, horizontal: 10),
+                                          margin: EdgeInsets.symmetric(
+                                              horizontal: 3, vertical: 8),
+                                          width: width / 1.1,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(15),
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                height: 50,
+                                                width: 50,
+                                                margin: EdgeInsets.only(right: 10),
+                                                padding: EdgeInsets.all(3),
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: grey0D0D,
+                                                      blurRadius: 1,
+                                                      spreadRadius: 1,
+                                                    ),
+                                                  ],
+                                                  color: whiteFFFF,
+                                                ),
+                                                child: accessories['productImage'] != null &&
+                                                    accessories['productImage'].isNotEmpty
+                                                    ? Image.network(
+                                                  accessories['productImage'],
+                                                  scale: 3,
+                                                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                    'assets/icons/package-received.png',
+                                                    scale: 3,
                                                   ),
-                                                ],
-                                                color: whiteFFFF,
-                                              ),
-                                              child: accessories['productImage'] != null &&
-                                                  accessories['productImage'].isNotEmpty
-                                                  ? Image.network(
-                                                accessories['productImage'],
-                                                scale: 3,
-                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                )
+                                                    : Image.asset(
                                                   'assets/icons/package-received.png',
                                                   scale: 3,
                                                 ),
-                                              )
-                                                  : Image.asset(
-                                                'assets/icons/package-received.png',
-                                                scale: 3,
+                                              ),
+                                              Text_Widget(
+                                                text: accessories['productName'] ??
+                                                    'Unknown',
+                                                fontSize: font14,
+                                              ),
+                                              const Spacer(),
+                                              Text_Widget(
+                                                text:
+                                                    '${accessories['quantity'] ?? 0}',
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  )),
+            
+                      Row(
+                        children: [
+                          Padding(
+                              padding:
+                              const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                              child:  othersToShow.isNotEmpty?Text_Widget(
+                                text: 'Others',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ):SizedBox()
+                          ),
+                        ],
+                      ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                          child: Container(
+                              child:
+                              ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: othersToShow.length,
+                                shrinkWrap: true,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final others = othersToShow[index];
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: EdgeInsets.symmetric(
+                                        horizontal: 3, vertical: 8),
+                                    width: width / 1.1,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          height: 50,
+                                          width: 50,
+                                          margin: EdgeInsets.only(right: 10),
+                                          padding: EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                            BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: others['productImage'] != null &&
+                                              others['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            others['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/icons/package-received.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: others['productName'] ??
+                                              'Unknown',
+                                          fontSize: font14,
+                                        ),
+                                        const Spacer(),
+                                        Text_Widget(
+                                          text:
+                                          '${others['quantity'] ?? 0}',
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              )
+                          )
+                      ),
+            
+                      Row(
+                        children: [
+                          Padding(
+                              padding:
+                              const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                              child:  damageToShow.isNotEmpty?Text_Widget(
+                                text: 'Damage Products',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ):SizedBox()
+                          ),
+                        ],
+                      ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                          child: Container(
+                              child:
+                              ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: damageToShow.length,
+                                shrinkWrap: true,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final others = damageToShow[index];
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: EdgeInsets.symmetric(
+                                        horizontal: 3, vertical: 8),
+                                    width: width / 1.1,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          height: 50,
+                                          width: 50,
+                                          margin: EdgeInsets.only(right: 10),
+                                          padding: EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                            BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: others['productImage'] != null &&
+                                              others['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            others['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/icons/package-received.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: others['productName'] ?? 'Unknown',
+                                          fontSize: font14,
+                                        ),
+                                        if (others['productName'] == "Others" &&
+                                            others['remark'] != null &&
+                                            others['remark'].toString().isNotEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 4, left: 15),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.red.withOpacity(0.24),
+                                                borderRadius: BorderRadius.circular(6),
+                                                border: Border.all(color: Colors.grey[300]!),
+                                              ),
+                                              child: Text_Widget(
+                                                text: others['remark'].toString(),
+                                                fontSize: font12,
+                                                color: Colors.black,
                                               ),
                                             ),
-                                            Text_Widget(
-                                              text: accessories['productName'] ??
-                                                  'Unknown',
-                                              fontSize: font14,
-                                            ),
-                                            const Spacer(),
-                                            Text_Widget(
-                                              text:
-                                                  '${accessories['quantity'] ?? 0}',
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  )
-                                )),
-
-                    Row(
-                      children: [
-                        Padding(
-                            padding:
-                            const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child:  othersToShow.isNotEmpty?Text_Widget(
-                              text: 'Others',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ):SizedBox()
-                        ),
-                      ],
-                    ),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                        child: Container(
-                            child:
-                            ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: othersToShow.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                final others = othersToShow[index];
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: EdgeInsets.symmetric(
-                                      horizontal: 3, vertical: 8),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        height: 50,
-                                        width: 50,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(3),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                          BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: others['productImage'] != null &&
-                                            others['productImage'].isNotEmpty
-                                            ? Image.network(
-                                          others['productImage'],
-                                          scale: 3,
-                                          errorBuilder: (context, error, stackTrace) => Image.asset(
-                                            'assets/icons/package-received.png',
-                                            scale: 3,
                                           ),
-                                        )
-                                            : Image.asset(
-                                          'assets/icons/package-received.png',
-                                          scale: 3,
+                                        const Spacer(),
+                                        Text_Widget(
+                                          text:
+                                          '${others['quantity'] ?? 0}',
+                                          fontSize: font16,
+                                          fontweight: wt600,
                                         ),
-                                      ),
-                                      Text_Widget(
-                                        text: others['productName'] ??
-                                            'Unknown',
-                                        fontSize: font14,
-                                      ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text:
-                                        '${others['quantity'] ?? 0}',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            )
-                        )
-                    ),
-
-                    Row(
-                      children: [
-                        Padding(
-                            padding:
-                            const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                            child:  damageToShow.isNotEmpty?Text_Widget(
-                              text: 'Damage Products',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: black1111,
-                            ):SizedBox()
-                        ),
-                      ],
-                    ),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                        child: Container(
-                            child:
-                            ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: damageToShow.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                final others = damageToShow[index];
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: EdgeInsets.symmetric(
-                                      horizontal: 3, vertical: 8),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        height: 50,
-                                        width: 50,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(3),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                          BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: others['productImage'] != null &&
-                                            others['productImage'].isNotEmpty
-                                            ? Image.network(
-                                          others['productImage'],
-                                          scale: 3,
-                                          errorBuilder: (context, error, stackTrace) => Image.asset(
-                                            'assets/icons/package-received.png',
-                                            scale: 3,
-                                          ),
-                                        )
-                                            : Image.asset(
-                                          'assets/icons/package-received.png',
-                                          scale: 3,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: others['productName'] ?? 'Unknown',
-                                        fontSize: font14,
-                                      ),
-                                      if (others['productName'] == "Others" &&
-                                          others['remark'] != null &&
-                                          others['remark'].toString().isNotEmpty)
-                                        Padding(
-                                          padding: const EdgeInsets.only(top: 4, left: 15),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.red.withOpacity(0.24),
-                                              borderRadius: BorderRadius.circular(6),
-                                              border: Border.all(color: Colors.grey[300]!),
-                                            ),
-                                            child: Text_Widget(
-                                              text: others['remark'].toString(),
-                                              fontSize: font12,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text:
-                                        '${others['quantity'] ?? 0}',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            )
-                        )
-                    ),
-                  ],
+                                      ],
+                                    ),
+                                  );
+                                },
+                              )
+                          )
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              // Positioned(
-              //   top: height / 1.38,
-              //   // top: 650,
-              //   child:
-              // ),
-            ],
+                // Positioned(
+                //   top: height / 1.38,
+                //   // top: 650,
+                //   child:
+                // ),
+              ],
+            ),
           ),
-          bottomNavigationBar: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
-            child: PrimaryButton_Widget(
-                text: "Submit",
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      // return AlertBox_ProcessCompleted();
-                      return AlertBox_ProcessCompleted(
-                        stockTransfer3ForStoreOperator: true,
-                        stockTransferScreenForDriver: false,
-                        fromStoreManagerInventory: false,
-                        fromStoreManagerStockTransfer: false,
-                        stockTransferScreenForSalesExecutive: false,
-                        stockTransferScreenForStoreManagerWeb: false,
-                        stockInventoryTransferScreenForStoreManagerWeb: false,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName,
-                      );
-                    },
-                  );
-                }),
-            // child: AlertBox_ProcessCompleted(),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+              child: PrimaryButton_Widget(
+                  text: "Submit",
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        // return AlertBox_ProcessCompleted();
+                        return AlertBox_ProcessCompleted(
+                          stockTransfer3ForStoreOperator: true,
+                          stockTransferScreenForDriver: false,
+                          fromStoreManagerInventory: false,
+                          fromStoreManagerStockTransfer: false,
+                          stockTransferScreenForSalesExecutive: false,
+                          stockTransferScreenForStoreManagerWeb: false,
+                          stockInventoryTransferScreenForStoreManagerWeb: false,
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                        );
+                      },
+                    );
+                  }),
+              // child: AlertBox_ProcessCompleted(),
+            ),
           ),
         );
       }

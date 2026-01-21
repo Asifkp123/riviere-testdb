@@ -1562,7 +1562,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   void setSelectedPaymentType(String value) {
     if (salesPaymentType.contains(value)) {
       salesPaymentType.remove(value);
+      // Clear the controller before removing it
+      salesPaymentControllers[value]?.clear();
       salesPaymentControllers.remove(value);
+      // Also clear error text for this payment type
+      if (value == "Cash") {
+        errorText1 = null;
+      } else if (value == "Card") {
+        errorText2 = null;
+      } else if (value == "Coupon") {
+        errorText3 = null;
+      }
     } else {
       salesPaymentType.add(value);
       salesPaymentControllers[value] = TextEditingController();
@@ -1580,6 +1590,19 @@ class SalesExecutiveProvider with ChangeNotifier {
   String? errorText3;
   bool checkGrandAmountEqual = false;
   int numberOfCoupons = 0;
+
+  // Clear payment selections (checkboxes and amounts) when products/coupon books change
+  void clearPaymentSelections() {
+    salesPaymentType.clear();
+    salesPaymentControllers['Cash']?.clear();
+    salesPaymentControllers['Card']?.clear();
+    salesPaymentControllers['Coupon']?.clear();
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+    notifyListeners();
+  }
 
   void checkGrandTotalAmount(
     String field,
@@ -5307,8 +5330,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) *
         (facilityQuantity + depositQuantity);
-    int couponCount =
-        int.tryParse(salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
+    // Only use coupon count if "Coupon" is selected as payment type
+    int couponCount = 0;
+    if (salesPaymentType.contains("Coupon")) {
+      couponCount = int.tryParse(salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
+    }
     // Calculate subtotal (before VAT)
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
