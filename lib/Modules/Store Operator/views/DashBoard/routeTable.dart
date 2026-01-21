@@ -54,77 +54,79 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
           SizedBox(width: 48),
         ],
       ),
-      body: Consumer<DbProviderForStoreOperator>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return  Center(
-                child:  Center(child: Image.asset('assets/loading.gif', scale:5,)),
-            );
-          }
-
-          if (provider.routeStatsList.isEmpty) {
-            return Center(
-              child: Text(
-                "No routes found",
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: grey5454,
+      body: SafeArea(
+        child: Consumer<DbProviderForStoreOperator>(
+          builder: (context, provider, child) {
+            if (provider.isLoading) {
+              return  Center(
+                  child:  Center(child: Image.asset('assets/loading.gif', scale:5,)),
+              );
+            }
+        
+            if (provider.routeStatsList.isEmpty) {
+              return Center(
+                child: Text(
+                  "No routes found",
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: grey5454,
+                  ),
                 ),
-              ),
-            );
-          }
-
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Card(
-                // elevation: 2,
-                margin: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  children: [
-                    // Header Row
-                    Container(
-                      height: 50,
-                      child: Row(
-                        children: [
-                          _buildHeaderCell("Route", flex: 2),
-                          _buildHeaderCell("Total\nLoaded", flex: 2),
-                          _buildHeaderCell("Total\nReturned", flex: 2),
-                          _buildHeaderCell("Damage", flex: 2),
-                          _buildHeaderCell("Empty\nBottles", flex: 2),
-                        ],
-                      ),
-                    ),
-
-                    // Data Rows
-                    ...provider.routeStatsList.map((route) {
-                      return Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          border: Border(
-                            left: BorderSide(color: Colors.grey.shade300, width: 1.0),
-                            right: BorderSide(color: Colors.grey.shade300, width: 1.0),
-                            bottom: BorderSide(color: Colors.grey.shade300, width: 1.0),
-                          ),
-                        ),
+              );
+            }
+        
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Card(
+                  // elevation: 2,
+                  margin: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
+                    children: [
+                      // Header Row
+                      Container(
+                        height: 50,
                         child: Row(
                           children: [
-                            _buildDataCell(route.routeNumber, flex: 2, isRoute: true),
-                            _buildDataCell(route.totalLoaded.toString(), flex: 2),
-                            _buildDataCell(route.totalReturned.toString(), flex: 2),
-                            _buildDataCell(route.damage.toString(), flex: 2),
-                            _buildDataCell(route.emptyBottles.toString(), flex: 2),
+                            _buildHeaderCell("Route", flex: 2),
+                            _buildHeaderCell("Total\nLoaded", flex: 2),
+                            _buildHeaderCell("Total\nReturned", flex: 2),
+                            _buildHeaderCell("Damage", flex: 2),
+                            _buildHeaderCell("Empty\nBottles", flex: 2),
                           ],
                         ),
-                      );
-                    }).toList(),
-                  ],
+                      ),
+        
+                      // Data Rows
+                      ...provider.routeStatsList.map((route) {
+                        return Container(
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            border: Border(
+                              left: BorderSide(color: Colors.grey.shade300, width: 1.0),
+                              right: BorderSide(color: Colors.grey.shade300, width: 1.0),
+                              bottom: BorderSide(color: Colors.grey.shade300, width: 1.0),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildDataCell(route.routeNumber, flex: 2, isRoute: true),
+                              _buildDataCell(route.totalLoaded.toString(), flex: 2),
+                              _buildDataCell(route.totalReturned.toString(), flex: 2),
+                              _buildDataCell(route.damage.toString(), flex: 2),
+                              _buildDataCell(route.emptyBottles.toString(), flex: 2),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

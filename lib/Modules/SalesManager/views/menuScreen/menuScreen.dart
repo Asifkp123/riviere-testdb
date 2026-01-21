@@ -25,58 +25,60 @@ class MenuScreen extends StatelessWidget {
 
     return Scaffold(
         backgroundColor: whiteF7F7,
-        body: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
-            children: [
-              ListContainer(
-                  text: "Customers",
-                  icon: "assets/icons/user-group.png",
-                  onPressed: () async {
-
-                      admin.getCustomersDetailsSalesManager(addedregion);
-                    print(admin.customersListSalesManager.length);
-                    print("wsedrtyu");
-                    Navigator.push(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              children: [
+                ListContainer(
+                    text: "Customers",
+                    icon: "assets/icons/user-group.png",
+                    onPressed: () async {
+          
+                        admin.getCustomersDetailsSalesManager(addedregion);
+                      print(admin.customersListSalesManager.length);
+                      print("wsedrtyu");
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CustomersHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
+                          ));
+                    }),
+                sizedBoxHT10,
+                ListContainer(
+                    text: "Drivers",
+                    icon: "assets/icons/driverNew.png",
+                    scale: 4.5,
+                    onPressed: () {
+                      admin.getActiveDriver(addedregion);
+                      admin.getVacationDriver(addedregion);
+                      Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => CustomersHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
-                        ));
-                  }),
-              sizedBoxHT10,
-              ListContainer(
-                  text: "Drivers",
-                  icon: "assets/icons/driverNew.png",
-                  scale: 4.5,
-                  onPressed: () {
-                    admin.getActiveDriver(addedregion);
-                    admin.getVacationDriver(addedregion);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => DriversMainScreen(addedById: addedById,), // ✅ Correct usage
-                      ),
-
-
-                    );
-                  }
-
-              ),
-              sizedBoxHT10,
-              ListContainer(
-                  text: "Inactive Customers",
-                  icon: "assets/icons/user-group.png",
-                  onPressed: () {
-                    admin.getSalesExecutiveName();
-                    admin.getRouteNumbersForSalesExecutive();
-                    admin.clearAllSelections();
-                    admin.getSalesManagerCustomerDetails();
-                    print(addedregion+"edd");
-                    admin.getCustomersDetailsSalesManagerInactive(addedregion);
-                    print(admin.customersListSalesManagerInactive.length.toString());
-                    callNext(NewCustomersForSalesManager(addedRegion: addedregion,), context);
-                  })
-            ],
+                          builder: (context) => DriversMainScreen(addedById: addedById,), // ✅ Correct usage
+                        ),
+          
+          
+                      );
+                    }
+          
+                ),
+                sizedBoxHT10,
+                ListContainer(
+                    text: "Inactive Customers",
+                    icon: "assets/icons/user-group.png",
+                    onPressed: () {
+                      admin.getSalesExecutiveName();
+                      admin.getRouteNumbersForSalesExecutive();
+                      admin.clearAllSelections();
+                      admin.getSalesManagerCustomerDetails();
+                      print(addedregion+"edd");
+                      admin.getCustomersDetailsSalesManagerInactive(addedregion);
+                      print(admin.customersListSalesManagerInactive.length.toString());
+                      callNext(NewCustomersForSalesManager(addedRegion: addedregion,), context);
+                    })
+              ],
+            ),
           ),
         ));
   }

@@ -199,124 +199,126 @@ class NavBar_storeOparator extends StatelessWidget {
             ],
           ),
           body: _pages[storePro.selectedIndex],
-          bottomNavigationBar: Container(
-            width: width / 1,
-            height: 100,
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              boxShadow: [
-                // BoxShadow(
-                //   color: black0000.withOpacity(0.2),
-                //   spreadRadius: 1,
-                //   blurRadius: 10,
-                //   offset: const Offset(0, 0.75),
-                // ),
-              ],
-            ),
-            child: BottomNavigationBar(
-              currentIndex: storePro.selectedIndex,
-              onTap: (index) {
-                storePro.setSelectedIndex(index);
-
-                final dbProvider = Provider.of<DbProviderForStoreOperator>(
-                    context,
-                    listen: false);
-                // dbProvider.getPendingData();
-
-                if (index == 3) {
-                  dbProvider.fetchDashboardData();
-                  dbProvider.fetchCurrentStockStatus();
-
-                }
-              },
-              backgroundColor: whiteFFFF,
-              selectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
-              unselectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
-              unselectedItemColor: black0000,
-              selectedItemColor: black0000,
-              showUnselectedLabels: true,
-              type: BottomNavigationBarType.fixed,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 0 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      scale: 2,
-                      'assets/icons/routeIcon.png',
-                      color: storePro.selectedIndex == 0 ? whiteFFFF : black0000,
+          bottomNavigationBar: SafeArea(
+            child: Container(
+              width: width / 1,
+              height: 100,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                boxShadow: [
+                  // BoxShadow(
+                  //   color: black0000.withOpacity(0.2),
+                  //   spreadRadius: 1,
+                  //   blurRadius: 10,
+                  //   offset: const Offset(0, 0.75),
+                  // ),
+                ],
+              ),
+              child: BottomNavigationBar(
+                currentIndex: storePro.selectedIndex,
+                onTap: (index) {
+                  storePro.setSelectedIndex(index);
+            
+                  final dbProvider = Provider.of<DbProviderForStoreOperator>(
+                      context,
+                      listen: false);
+                  // dbProvider.getPendingData();
+            
+                  if (index == 3) {
+                    dbProvider.fetchDashboardData();
+                    dbProvider.fetchCurrentStockStatus();
+            
+                  }
+                },
+                backgroundColor: whiteFFFF,
+                selectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
+                unselectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
+                unselectedItemColor: black0000,
+                selectedItemColor: black0000,
+                showUnselectedLabels: true,
+                type: BottomNavigationBarType.fixed,
+                items: <BottomNavigationBarItem>[
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 0 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        scale: 2,
+                        'assets/icons/routeIcon.png',
+                        color: storePro.selectedIndex == 0 ? whiteFFFF : black0000,
+                      ),
                     ),
+                    label: 'Route\n',
                   ),
-                  label: 'Route\n',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 1 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      alignment: Alignment.center,
-                      scale: 2,
-                      'assets/icons/stockTransferSO_Icon.png',
-                      color: storePro.selectedIndex == 1 ? whiteFFFF : black0000,
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 1 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        alignment: Alignment.center,
+                        scale: 2,
+                        'assets/icons/stockTransferSO_Icon.png',
+                        color: storePro.selectedIndex == 1 ? whiteFFFF : black0000,
+                      ),
                     ),
+                    label: '  Stock\nTransfer',
                   ),
-                  label: '  Stock\nTransfer',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 2 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      alignment: Alignment.center,
-                      scale: 4.4,
-                      'assets/icons/tranferListIcon.png',
-                      color: storePro.selectedIndex == 2 ? whiteFFFF : black0000,
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 2 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        alignment: Alignment.center,
+                        scale: 4.4,
+                        'assets/icons/tranferListIcon.png',
+                        color: storePro.selectedIndex == 2 ? whiteFFFF : black0000,
+                      ),
                     ),
+                    label: 'Transfer Log\n',
                   ),
-                  label: 'Transfer Log\n',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 3 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      alignment: Alignment.center,
-                      scale: 4.4,
-                      'assets/analyticsImage.png',
-                      color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 3 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        alignment: Alignment.center,
+                        scale: 4.4,
+                        'assets/analyticsImage.png',
+                        color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                      ),
                     ),
+                    label: 'Dashboard',
                   ),
-                  label: 'Dashboard',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 4 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      alignment: Alignment.center,
-                      scale: 4,
-                      'assets/icons/inventoryIcon.png',
-                      color: storePro.selectedIndex == 4 ? whiteFFFF : black0000,
+                  BottomNavigationBarItem(
+                    icon: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 4 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        alignment: Alignment.center,
+                        scale: 4,
+                        'assets/icons/inventoryIcon.png',
+                        color: storePro.selectedIndex == 4 ? whiteFFFF : black0000,
+                      ),
                     ),
+                    label: 'Transfer\n  Report',
                   ),
-                  label: 'Transfer\n  Report',
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

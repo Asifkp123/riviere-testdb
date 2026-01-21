@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -156,6 +157,7 @@ Widget pending(BuildContext context, String addedById,
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return Consumer<MainProvider>(
                 builder: (context,mainPro,_) {
+                  print(task.callType);
                   return InkWell(
                     onTap: () {
                       if ((task.callType == "Replacement" && task.callTypeStatus !="COMPLETED" && mainPro.selectedPageIndex !=1)|| from =="Completed") {
@@ -212,6 +214,11 @@ Widget pending(BuildContext context, String addedById,
                                   ],
                                 ),
                               ),
+                              if(task.callType == "SHIFT_LOCATION")
+
+
+
+
                               Text(
                                 (task.addedBy != null && task.addedBy!.isNotEmpty)
                                     ? task.addedBy!.first.toString()
@@ -221,7 +228,9 @@ Widget pending(BuildContext context, String addedById,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 12,
                                 ),
-                              )
+                              ),
+
+
 
                             ],
                           ),
@@ -549,40 +558,20 @@ Widget pending(BuildContext context, String addedById,
                               ],
                             ),
                           ):SizedBox(),
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          //   children: [
-                          //
-                          //     Row(
-                          //       children: [
-                          //         const Icon(Icons.calendar_today, size: 16, color: Colors.black54),
-                          //         const SizedBox(width: 6),
-                          //         Text(
-                          //           task.formattedDate,
-                          //           style: GoogleFonts.inter(
-                          //             color: Colors.black54,
-                          //             fontSize: 13,
-                          //             fontWeight: FontWeight.w400,
-                          //           ),
-                          //         ),
-                          //       ],
-                          //     ),
-                          //     Row(
-                          //       children: [
-                          //         const Icon(Icons.access_time, size: 16, color: Colors.black54),
-                          //         const SizedBox(width: 6),
-                          //         Text(
-                          //           task.formattedTime,
-                          //           style: GoogleFonts.inter(
-                          //             color: Colors.black54,
-                          //             fontSize: 13,
-                          //             fontWeight: FontWeight.w400,
-                          //           ),
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ],
-                          // ),
+
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: InkWell(
+                              onTap: () {
+                                launchUrl(
+                                    Uri.parse("tel:${task.customerPhone}"));
+                              },
+                              child: Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          ),
 
                           if (task.complaintBrief != null &&
                               task.complaintBrief!.trim().isNotEmpty &&

@@ -30,119 +30,121 @@ class DriversMainScreen extends StatelessWidget {
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(title: "Drivers"),
       body:
-          Consumer<SalesManagerMainProvider>(builder: (context1, sale, child) {
-        return Consumer<SalesExecutiveScreenProvider>(
-            builder: (context1, value, child) {
-          String selected = value.driverScreenSelectedTab;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  DriverTabBar(
-                    categories: const ["Active", "Vacation"],
-                    selectedCategory: selected,
-                    onCategorySelected: (category) {
-                      value.driverScreenSelectTab(category);
-                      _searchController.clear();
-                    },
-                    onTabIndexChanged: (index) {
-                      value.driverScreenSelectedTab;
-                    },
-                  ),
-                  sizedBoxHT10,
-                  Consumer<SalesManagerMainProvider>(
-                    builder: (context1,v,child) {
-                      return SizedBox(
-                        height:50,
-                        width:  width,
-                        child: TextField(
-                          onChanged: (q){
-                            v.searchDrivers(q,context);
-                          },
-                          controller:_searchController,
-
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.only(bottom: 11),
-                            filled: true,
-                            fillColor: whiteFFFF,
-                            hintText:"Search Name EMP ID",
-                            hintStyle: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                fontSize: font14,
-                                fontWeight: wt400,
-                                color:grey5454,
+          SafeArea(
+            child: Consumer<SalesManagerMainProvider>(builder: (context1, sale, child) {
+                    return Consumer<SalesExecutiveScreenProvider>(
+              builder: (context1, value, child) {
+            String selected = value.driverScreenSelectedTab;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    DriverTabBar(
+                      categories: const ["Active", "Vacation"],
+                      selectedCategory: selected,
+                      onCategorySelected: (category) {
+                        value.driverScreenSelectTab(category);
+                        _searchController.clear();
+                      },
+                      onTabIndexChanged: (index) {
+                        value.driverScreenSelectedTab;
+                      },
+                    ),
+                    sizedBoxHT10,
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context1,v,child) {
+                        return SizedBox(
+                          height:50,
+                          width:  width,
+                          child: TextField(
+                            onChanged: (q){
+                              v.searchDrivers(q,context);
+                            },
+                            controller:_searchController,
+            
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.only(bottom: 11),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              hintText:"Search Name EMP ID",
+                              hintStyle: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: font14,
+                                  fontWeight: wt400,
+                                  color:grey5454,
+                                ),
+                              ),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color:  black0000,
+                              ),
+            
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(
+                                  color:greyDEDEDE,
+                                  width: 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular( 12),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(
+                                  color:  greyDEDEDE,
+                                  width: 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular( 12),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color:   greyDEDEDE,
+                                  width: 1,
+                                ),
                               ),
                             ),
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color:  black0000,
-                            ),
-
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                color:greyDEDEDE,
-                                width: 1.0,
-                              ),
-                              borderRadius: BorderRadius.circular( 12),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(
-                                color:  greyDEDEDE,
-                                width: 1.0,
-                              ),
-                              borderRadius: BorderRadius.circular( 12),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color:   greyDEDEDE,
-                                width: 1,
-                              ),
-                            ),
+            
                           ),
-
-                        ),
-                      );
-                    }
-                  ),
-                  // DriverSearch(
-                  //   controller: _searchController,
-                  //   staffDetailPageListDriver: sale.driverList,
-                  //   label: "Search Name EMP ID",
-                  //   textColor: grey9B9B,
-                  //   onCustomerSelected: (driver) {
-                  //     Navigator.push(
-                  //       context,
-                  //       MaterialPageRoute(
-                  //         builder: (context) => Driverview(
-                  //           staffPhoneNumber: driver.staffPhoneNumber ?? '',
-                  //           staffImage: driver.staffImage ?? '',
-                  //           staffName: driver.staffName ?? '',
-                  //           staffEmpId: driver.staffEmployeeId ?? '',
-                  //           staffEid: driver.staffEmiratesId ?? '',
-                  //           staffRoute: driver.staffRoute.isNotEmpty
-                  //               ? driver.staffRoute.join(",")
-                  //               : "",
-                  //           staffLatitude: driver.stafflatitude ?? '',
-                  //           staffLongitude: driver.stafflongitude ?? '',
-                  //           staffregion: driver.staffRegion ?? '',
-                  //           staffJobRole: driver.staffJobRole ?? '',
-                  //           staffRouteId:  driver.staffRoute != null ? driver.staffRoute.join(",") : "",
-                  //           staffregionId: driver.staffRegionId,staffId: driver.staffId??"",
-                  //         ),
-                  //       ),
-                  //     );
-                  //   },
-                  // ),
-                  sizedBoxHT10,
-                  _getContentForSelectedCategory(selected, addedById,context)
-                ],
+                        );
+                      }
+                    ),
+                    // DriverSearch(
+                    //   controller: _searchController,
+                    //   staffDetailPageListDriver: sale.driverList,
+                    //   label: "Search Name EMP ID",
+                    //   textColor: grey9B9B,
+                    //   onCustomerSelected: (driver) {
+                    //     Navigator.push(
+                    //       context,
+                    //       MaterialPageRoute(
+                    //         builder: (context) => Driverview(
+                    //           staffPhoneNumber: driver.staffPhoneNumber ?? '',
+                    //           staffImage: driver.staffImage ?? '',
+                    //           staffName: driver.staffName ?? '',
+                    //           staffEmpId: driver.staffEmployeeId ?? '',
+                    //           staffEid: driver.staffEmiratesId ?? '',
+                    //           staffRoute: driver.staffRoute.isNotEmpty
+                    //               ? driver.staffRoute.join(",")
+                    //               : "",
+                    //           staffLatitude: driver.stafflatitude ?? '',
+                    //           staffLongitude: driver.stafflongitude ?? '',
+                    //           staffregion: driver.staffRegion ?? '',
+                    //           staffJobRole: driver.staffJobRole ?? '',
+                    //           staffRouteId:  driver.staffRoute != null ? driver.staffRoute.join(",") : "",
+                    //           staffregionId: driver.staffRegionId,staffId: driver.staffId??"",
+                    //         ),
+                    //       ),
+                    //     );
+                    //   },
+                    // ),
+                    sizedBoxHT10,
+                    _getContentForSelectedCategory(selected, addedById,context)
+                  ],
+                ),
               ),
-            ),
-          );
-        });
-      }),
+            );
+                    });
+                  }),
+          ),
     );
   }
 

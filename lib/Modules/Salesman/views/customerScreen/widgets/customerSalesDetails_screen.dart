@@ -70,10 +70,15 @@ class _CustomerSalesDetailsScreenState
     // Call async functions after first frame is built
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
       salesmanPro.fetchCoupons(widget.regionId);
       // Only fetch if list is empty to prevent unnecessary calls
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
+      }
+      // Clear coupon controller if "Coupon" is not selected in payment type
+      if (!salesExePro.salesPaymentType.contains("Coupon")) {
+        salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
     });
   }
@@ -680,12 +685,13 @@ class _CustomerSalesDetailsScreenState
                                             fontweight: wt500,
                                             color: blue3F9D,
                                           ),
-                                          IconButton(
+                                              IconButton(
                                               onPressed: () {
                                                 provider.unselectPetBottles(
                                                     item.productName);
                                                 provider
                                                     .calculateOrderTotal(context);
+                                                provider.clearPaymentSelections();
                                               },
                                               icon: const Icon(
                                                 Icons.close,
@@ -733,6 +739,7 @@ class _CustomerSalesDetailsScreenState
                                                   await    value.decrementPetBottleSale(context, item.productName, item.productId);
                                                       value.calculateOrderTotal(
                                                           context);
+                                                      value.clearPaymentSelections();
                                                     },
                                                     child: const CircleAvatar(
                                                       radius: 15,
@@ -758,6 +765,7 @@ class _CustomerSalesDetailsScreenState
                                                     onTap: () async {
                                                    await   value.incrementPetBottleSale(context, item.productName, item.productId);
                                                       value.calculateOrderTotal(context);
+                                                      value.clearPaymentSelections();
                                                     },
                                                     child: const CircleAvatar(
                                                       radius: 15,
@@ -931,6 +939,7 @@ class _CustomerSalesDetailsScreenState
                                                     provider.accessoriesList);
                                                 provider
                                                     .calculateOrderTotal(context);
+                                                provider.clearPaymentSelections();
                                               },
                                               icon: const Icon(Icons.close))
                                         ],
@@ -979,6 +988,7 @@ class _CustomerSalesDetailsScreenState
                                                               item.productName);
                                                       value.calculateOrderTotal(
                                                           context);
+                                                      value.clearPaymentSelections();
                                                     },
                                                     child: const CircleAvatar(
                                                       radius: 15,
@@ -1008,6 +1018,7 @@ class _CustomerSalesDetailsScreenState
                                                               item.productName);
                                                       value.calculateOrderTotal(
                                                           context);
+                                                      value.clearPaymentSelections();
                                                     },
                                                     child: const CircleAvatar(
                                                       radius: 15,
@@ -1474,7 +1485,6 @@ class _CustomerSalesDetailsScreenState
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
-                                    salesExPro.salesPaymentType.clear();
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts =
                                         salesExPro.checkForQRRequiredCoupons(
@@ -1487,6 +1497,7 @@ class _CustomerSalesDetailsScreenState
                                       );
                                     }
                                     salesExPro.calculateOrderTotal(context);
+                                    salesExPro.clearPaymentSelections();
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -2024,10 +2035,14 @@ class _CustomerSalesDetailsScreenState
                         builder: (context32, provider, child) {
                           final totalCount = provider.depositQuantity +
                               provider.facilityQuantity;
-                          int couponCount = int.tryParse(provider
-                                      .salesPaymentControllers['Coupon']?.text ??
-                                  '') ??
-                              0;
+                          // Only use coupon count if "Coupon" is selected as payment type
+                          int couponCount = 0;
+                          if (provider.salesPaymentType.contains("Coupon")) {
+                            couponCount = int.tryParse(provider
+                                        .salesPaymentControllers['Coupon']?.text ??
+                                    '') ??
+                                0;
+                          }
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -2071,14 +2086,17 @@ class _CustomerSalesDetailsScreenState
                                 ),
                               Consumer<SalesExecutiveProvider>(
                                   builder: (context200, salesExePro, child) {
-                                return Visibility(
-                                  visible: (int.tryParse(salesExePro
+                                int couponCount = 0;
+                                if (salesExePro.salesPaymentType.contains("Coupon")) {
+                                  couponCount = int.tryParse(salesExePro
                                                   .salesPaymentControllers[
                                                       'Coupon']
                                                   ?.text ??
                                               "0") ??
-                                          0) >
-                                      0,
+                                          0;
+                                }
+                                return Visibility(
+                                  visible: salesExePro.salesPaymentType.contains("Coupon") && couponCount > 0,
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
@@ -2086,7 +2104,7 @@ class _CustomerSalesDetailsScreenState
                                       children: [
                                         Text_Widget(
                                           text:
-                                              "Coupon (${salesExePro.salesPaymentControllers['Coupon']?.text ?? "0"}) AED",
+                                              "Coupon ($couponCount) AED",
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
@@ -2552,7 +2570,16 @@ class _CustomerSalesDetailsScreenState
                                           context, "Please select payment type");
                                       hasValidationErrors = true;
                                     }
-        
+                                    // Validate coupon selection if "Coupon" is selected
+                                    if (provider.salesPaymentType.contains("Coupon")) {
+                                      if (salesmanPro.couponNameController.text.isEmpty) {
+                                        showOverlayNotification(context, 'Select Coupon Name First', Colors.black);
+                                        hasValidationErrors = true;
+                                      } else if (provider.salesPaymentControllers['Coupon']?.text.isEmpty ?? true) {
+                                        showSnackbar(context, "Please enter the number of coupons");
+                                        hasValidationErrors = true;
+                                      }
+                                    }
                                     if (provider.accessoriesList.any((element) =>
                                         element.isSelected &&
                                         element.plans.isEmpty)) {

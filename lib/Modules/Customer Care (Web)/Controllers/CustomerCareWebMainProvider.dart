@@ -1986,7 +1986,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           (element) => element.isJobRollSelected = false,
     );
     briefTheComplaintCT.text = '';
-
+    selectedAll = false;
+    selectedAgents.clear();
     notifyListeners(); // Notify widgets of the state change
   }
 

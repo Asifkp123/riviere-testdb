@@ -56,73 +56,77 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                           );
                         },
                         height: height / 12.7),
-                    body: SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BottleTrackerTableExecutive(),
-                          ],
+                    body: SafeArea(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              BottleTrackerTableExecutive(),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    bottomNavigationBar: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
-                      child: PrimaryButton_Widget(
-                          text: "Daily Final Closing",
-                          onPressed: () => showDialog(
-                            context: context,
-                            builder: (context) =>
-                                AlertBox_ProcessCompletedForStoreOperator(
-                                  onCancel: () async{
-
-                                    back(context);
-
-                                    // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
-                                  },
-                                  onConfirm: () async {
-                                    SharedPreferences prefs = await SharedPreferences.getInstance();
-                                    String? staffRegion = prefs.getString('operatorRegion');
-                                    String? operatorRegionId = prefs.getString('operatorRegionId');
-                                    // Show loading indicator
-                                    showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (BuildContext context) {
-                                        return Center(child: CircularProgressIndicator());
-                                      },
-                                    );
-
-                                    try {
-
-                                      print("Transfer IDs to update: ${allTransferIds.length}");
-                                      for (String id in allTransferIds) {
-                                        print("ID: $id");
-                                      }
-                                      value.statusSetting(from: "closing",executiveId: salesExecutiveid);
-                                      await value.updateExecutiveStatus(salesExecutiveName??'');
-                                      await value.addApprovalStatusForExe(salesExecutiveid??'',salesExecutiveName??'');
-
-                                      // Close loading dialog
-                                      Navigator.of(context).pop();
-
-                                      // Navigate back to main screen
-                                      Future.delayed(Duration(milliseconds: 500), () {
-                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',regionName: staffRegion,), context);
-                                      });
-                                    } catch (e) {
-                                      // Close loading dialog
-                                      Navigator.of(context).pop();
-
-                                      // Show error message
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text("Error updating status: $e"))
+                    bottomNavigationBar: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
+                        child: PrimaryButton_Widget(
+                            text: "Daily Final Closing",
+                            onPressed: () => showDialog(
+                              context: context,
+                              builder: (context) =>
+                                  AlertBox_ProcessCompletedForStoreOperator(
+                                    onCancel: () async{
+                      
+                                      back(context);
+                      
+                                      // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
+                                    },
+                                    onConfirm: () async {
+                                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                                      String? staffRegion = prefs.getString('operatorRegion');
+                                      String? operatorRegionId = prefs.getString('operatorRegionId');
+                                      // Show loading indicator
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(child: CircularProgressIndicator());
+                                        },
                                       );
-                                    }
-                                  },
-                                ),
-                          ),
+                      
+                                      try {
+                      
+                                        print("Transfer IDs to update: ${allTransferIds.length}");
+                                        for (String id in allTransferIds) {
+                                          print("ID: $id");
+                                        }
+                                        value.statusSetting(from: "closing",executiveId: salesExecutiveid);
+                                        await value.updateExecutiveStatus(salesExecutiveName??'');
+                                        await value.addApprovalStatusForExe(salesExecutiveid??'',salesExecutiveName??'');
+                      
+                                        // Close loading dialog
+                                        Navigator.of(context).pop();
+                      
+                                        // Navigate back to main screen
+                                        Future.delayed(Duration(milliseconds: 500), () {
+                                          callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',regionName: staffRegion,), context);
+                                        });
+                                      } catch (e) {
+                                        // Close loading dialog
+                                        Navigator.of(context).pop();
+                      
+                                        // Show error message
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text("Error updating status: $e"))
+                                        );
+                                      }
+                                    },
+                                  ),
+                            ),
+                        ),
                       ),
                     )
                 );
