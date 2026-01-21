@@ -110,6 +110,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             careDetailsPro.loadInHandProductData(logsPro.selectedCustomerID);
                                             carePro.fetchLast3ConsumptionHistory(logsPro.selectedCustomerID);
 
+                                            carePro.fetchAllConsumptionHistory(logsPro.selectedCustomerID);
+                                            carePro.getGreetingMessage();
+                                            carePro.getAllProducts(region, customer['CUSTOMER_PRICE'].toString());
+                                            // carePro.getCoupenProducts(region);
+
+                                            logsPro.applyInitalActivityLogs("");
+                                            logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
+                                            logsPro.getUserName();
+
 
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
