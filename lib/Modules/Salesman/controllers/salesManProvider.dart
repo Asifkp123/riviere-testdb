@@ -7425,6 +7425,7 @@ print("here reached");
   }
 
   void setReturnAccessoriesList(CustomerDetailsModel customerData) {
+    print("Setting return accessories list");
     returnAccessoriesList.clear();
     var clonedCustomerData = customerData.copyWith();
     returnAccessoriesList.addAll(
