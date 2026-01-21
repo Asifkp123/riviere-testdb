@@ -1210,7 +1210,7 @@ else if( type=="Rescheduled Orders"){
 
       // Get first page of results
       var firstPageQuery = baseQuery
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("CREATED_AT", descending: false)
           .limit(pendingTaskPageSize);
 
       final snapshot = await firstPageQuery.get();
@@ -1421,7 +1421,7 @@ else if( type=="Rescheduled Orders"){
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");
