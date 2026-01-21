@@ -4298,7 +4298,8 @@ class CombinedPdfExport {
     required String agreementType,
     required bool showInvoice,
     bool showDeliveryNote = false,
-  }) async {
+  })
+  async {
     final mergedPdf = pw.Document();
     final logoImage = await InvoicePdfExport._loadLogoImage();
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
@@ -4944,7 +4945,7 @@ class CombinedPdfExport {
                             ),
                           ),
                           pw.Text(
-                            "${customerData.agreementID}",
+                            "Rt$billId",
                             style: pw.TextStyle(
                               fontSize: 11,
                               color: PdfColors.black,

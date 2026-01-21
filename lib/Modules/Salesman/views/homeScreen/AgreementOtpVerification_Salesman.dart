@@ -144,6 +144,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     if (pin.length == 6) {
                       // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
                       if (fromWhere == "RETURN_PRODUCT") {
+                        print("entered to return product otp : ");
                         salesmanPro.setReturnProductTotal();
                         final billId =
                             DateTime.now().microsecondsSinceEpoch.toString();

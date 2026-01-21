@@ -805,7 +805,8 @@ Widget pending(BuildContext context, String addedById,
                           //     task.mainIssue != "Other" &&
                           //     task.mainIssue != "Equipment Issue"?
                           // const SizedBox():
-                          Container(
+                            task.callTypeStatus =="COMPLETED"?SizedBox()
+                                :Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
@@ -1112,7 +1113,7 @@ class RouteSelectionScreen extends StatelessWidget {
             return Column(
               children: [
              sizedBoxHT12,
-                if(provider.needTaskCheckBox)
+                if(provider.needTaskCheckBox && callType != "PHONEORDER")
                 CheckBoxList(
                   items: provider.taskAssignList,
                   onChanged: provider.updateItem,
