@@ -211,7 +211,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               region.regionName,
                                               region.regionId);
                                           provider.getBuildingsByRegion(
-                                              region.regionId);
+                                              region.regionName);
                                           provider.getRoutesByRegionCCForRoute(
                                               context, region.regionName);
                                         },
@@ -870,12 +870,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             provider.selectedBuilding =
                                                 selected;
 
-                                            provider
-                                                .buildingNameShiftCustomerController
-                                                .text = selected.buildingName;
+                                            provider.buildingNameShiftCustomerController.text = selected.buildingName;
 
-                                            provider.routeController.text =
-                                                selected.routeNumber;
+                                            provider.routeController.text = selected.routeNumber;
+                                            provider.routeNo = selected.routeNumber;
                                             provider.notifyListeners();
                                           },
                                           fieldViewBuilder: (context,

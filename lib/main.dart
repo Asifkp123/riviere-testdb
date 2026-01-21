@@ -247,7 +247,9 @@ void main() async {
         const Settings(persistenceEnabled: false);
   }
 
-  runApp(MultiProvider(providers: [
+  runApp(
+      MultiProvider(
+      providers: [
     ChangeNotifierProvider(create: (context) => PaginationProvider(),),
     ChangeNotifierProvider(create: (context) => ReportsProvider(),),
     ChangeNotifierProvider(create: (context) => MainProvider(),),

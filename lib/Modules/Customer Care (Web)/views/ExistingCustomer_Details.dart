@@ -735,6 +735,8 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                                   value.getRoutesByRegionCCForRoute(context, region);
                                                   value.updateProductPricesForRegion(region, adminPro);
+                                                  value.getBuildingsByRegion(
+                                                    value. regionName,);
 
                                                   value.fetchDSRbottle(customer);
                                                   value.fetchShiftLocationJobRoles();
@@ -963,7 +965,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                           ///newConnection
                                           InkWell(
-                                            onTap: ()  {
+                                            onTap: ()  async {
                                               String status = value.getCustomerStatus();
                                               if(status != 'PENDING'){
                                                 final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
@@ -975,6 +977,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 value.fetchJobRolesForNewConnection();
                                                 value.fetchRoutes(context,value.regionList.first.regionName);
                                                 value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                                await value
+                                                    .getBuldingNameByLocationCCForNew(
+                                                    value.regionList.first.regionName, //_selectedRegion,
+                                                    '',
+                                                    '',filterByRoute: false);
                                                 value. fetchBottlePriceCalculation("0");
                                                 adPro.getSuppliers();
                                                 value.getCoupenProducts(region);

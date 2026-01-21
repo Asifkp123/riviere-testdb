@@ -168,7 +168,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             Provider.of<AdminProvider>(context, listen: false);
                         // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
                         rValue.toggleRegion(region.regionName, region.regionId);
-
+                        await rValue
+                            .getBuldingNameByLocationCCForNew(
+                            region.regionName, //_selectedRegion,
+                            '',
+                            '',filterByRoute: false);
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
                         rValue.fetchCoupons();
@@ -1671,47 +1675,51 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         focusNode:
                                             _customerFormData.buildingNameFocus,
                                         enabled:
-                                            isLocationSelected, // Enable when location is selected, even if no buildings listed
+                                            true, // Enable when location is selected, even if no buildings listed
                                         onTap: () {
-                                          if (!isLocationSelected) {
-                                            // Show SnackBar if no location is selected
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                backgroundColor: Colors.red,
-                                                content: Text(
-                                                    'Please select a location first.'),
-                                                duration: Duration(seconds: 2),
-                                              ),
-                                            );
-                                            return; // Prevent further action
-                                          }
-                                          // Allow typing even if no buildings are listed
+                                          // if (!isLocationSelected) {
+                                          //   // Show SnackBar if no location is selected
+                                          //   ScaffoldMessenger.of(context)
+                                          //       .showSnackBar(
+                                          //     const SnackBar(
+                                          //       backgroundColor: Colors.red,
+                                          //       content: Text(
+                                          //           'Please select a location first.'),
+                                          //       duration: Duration(seconds: 2),
+                                          //     ),
+                                          //   );
+                                          //   return; // Prevent further action
+                                          // }
+                                          // // Allow typing even if no buildings are listed
                                           // The widget will handle the dropdown display
                                           print('✅ Building name field tapped - should allow typing');
                                         },
                                         onOptionSelected:
-                                            (BuildingModel selection) {
-                                          if (!isLocationSelected) {
-                                            // Prevent selection if no location is selected
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                backgroundColor: Colors.red,
-                                                content: Text(
-                                                    'Please select a location first.'),
-                                                duration: Duration(seconds: 2),
-                                              ),
-                                            );
-                                            return;
-                                          }
+                                            (BuildingModel selection) async {
+                                          // if (!isLocationSelected) {
+                                          //   // Prevent selection if no location is selected
+                                          //   ScaffoldMessenger.of(context)
+                                          //       .showSnackBar(
+                                          //     const SnackBar(
+                                          //       backgroundColor: Colors.red,
+                                          //       content: Text(
+                                          //           'Please select a location first.'),
+                                          //       duration: Duration(seconds: 2),
+                                          //     ),
+                                          //   );
+                                          //   return;
+                                          // }
 
                                           // Proceed with the selection logic
                                           nValue.setBuildingNAme(selection);
                                           nValue.setBuildingNameSelection(
                                               selection.buildingName);
                                           nValue.setSectionNo(selection.section);
-
+                                          nValue.setBuildingRoute(selection.buildingRoute);
+                                          nValue.setRouteByRouteNumber(
+                                              selection.buildingRoute, selection.regionId);
+                                          await nValue.getLocationByRoutesCC(
+                                              context, selection.buildingRoute);
                                           // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                           String buildingId = selection.buildingId.isNotEmpty
                                               ? selection.buildingId
