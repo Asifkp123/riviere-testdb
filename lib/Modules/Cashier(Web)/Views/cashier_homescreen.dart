@@ -1,6 +1,4 @@
-import 'dart:developer';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,9 +10,6 @@ import 'package:riviere/Modules/Cashier(Web)/Views/penalty_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_creditCustomers.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_credit_for_cashier.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_offline_coupon_cashier.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_online_coupon_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,19 +17,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
-import '../../Salesman/controllers/salesManProvider.dart';
-import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
-import '../models/search_tabs_Model.dart';
-import 'company_ adjustment_for_cashier.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_book_sale_details_for_cashier.dart';
-import 'coupon_details_for_cashier.dart';
 import 'credit_settlement_screen.dart';
-import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
   String docId,fromWhere,regionId,routeNumber,queryId,cashierId,staffName,routeList,staffJobRole;
@@ -2974,6 +2962,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   cashierPro.totalCountByCard,
                                   cashierPro.totalPenaltyCount,
                                   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                    cashierPro.selectedCashierDateTime
                                 );
                               },
                               child: const Text(

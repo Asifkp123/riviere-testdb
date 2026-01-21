@@ -38,6 +38,21 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   @override
   void initState() {
     super.initState();
+    // Load regions first, then fetch and populate data
+    _loadRegionsAndData();
+  }
+
+  Future<void> _loadRegionsAndData() async {
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    // Load regions first
+    provider.getRegionsForAddNewCustomer();
+    // Wait for regions to load (check every 100ms, max 2 seconds)
+    int attempts = 0;
+    while (provider.regionList.isEmpty && attempts < 20) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      attempts++;
+    }
+    // Now fetch and populate data
     _fetchAndPopulateData();
   }
 
@@ -45,6 +60,9 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     try {
       final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       final mapPro = Provider.of<MapProvider>(context, listen: false);
+      
+      // Prevent automatic location fetching while restoring data
+      mapPro.setSkipAutoLocation(true);
       
       // Fetch document from CUSTOMER_CARE_LOGS
       DocumentSnapshot doc = await FirebaseFirestore.instance
@@ -102,25 +120,90 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
           }
         }
 
-        // Set location
+        // Set location - handle both address strings and coordinate strings
+        String? locationAddress;
         if (data['SHIFTING_LOCATION'] != null) {
-          mapPro.setSelectedAddress(data['SHIFTING_LOCATION']);
+          locationAddress = data['SHIFTING_LOCATION'].toString();
         } else if (widget.taskData.shiftingLocation != null) {
-          mapPro.setSelectedAddress(widget.taskData.shiftingLocation!);
+          locationAddress = widget.taskData.shiftingLocation!;
+        }
+        
+        if (locationAddress != null && locationAddress.isNotEmpty) {
+          // Check if it's coordinates (format: "lat,lng" or "lat, lng")
+          final coordPattern = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$');
+          if (coordPattern.hasMatch(locationAddress.trim())) {
+            // It's coordinates - parse and set location without reverse geocoding
+            try {
+              final parts = locationAddress.trim().split(',');
+              if (parts.length == 2) {
+                final lat = double.tryParse(parts[0].trim());
+                final lng = double.tryParse(parts[1].trim());
+                if (lat != null && lng != null) {
+                  final location = LatLng(lat, lng);
+                  // Use the coordinate string as address to avoid reverse geocoding
+                  mapPro.setLocationAndAddress(location, locationAddress);
+                  print("✅ Restored location from coordinates: $locationAddress");
+                } else {
+                  mapPro.setSelectedAddress(locationAddress);
+                  print("✅ Restored location address (failed to parse coords): $locationAddress");
+                }
+              } else {
+                mapPro.setSelectedAddress(locationAddress);
+                print("✅ Restored location address: $locationAddress");
+              }
+            } catch (e) {
+              mapPro.setSelectedAddress(locationAddress);
+              print("✅ Restored location address (error parsing): $locationAddress");
+            }
+          } else {
+            // It's a regular address string
+            mapPro.setSelectedAddress(locationAddress);
+            print("✅ Restored location address: $locationAddress");
+          }
+        } else {
+          print("⚠️ No location found in data or taskData");
         }
 
-        // Set region
+        // Set region - wait for regionList to be populated
         String shiftedRegion = data['SHIFTED_REGION'] ?? widget.taskData.shiftedRegion ?? widget.taskData.region;
         if (shiftedRegion.isNotEmpty) {
-          provider.updateRegionForProductPriceChange(shiftedRegion);
+          // Wait a bit more if regionList is still empty (with longer timeout)
+          int attempts = 0;
+          while (provider.regionList.isEmpty && attempts < 30) {
+            await Future.delayed(const Duration(milliseconds: 100));
+            attempts++;
+          }
+          
+          // Additional wait to ensure notifyListeners has been called and regionList is stable
+          await Future.delayed(const Duration(milliseconds: 300));
+          
           // Find and select the region in the list
+          bool regionFound = false;
           for (int i = 0; i < provider.regionList.length; i++) {
             if (provider.regionList[i].regionName == shiftedRegion) {
-              provider.selectRegion(i);
+              // Set region first (this updates regionName and regionId)
               provider.toggleRegion(shiftedRegion, provider.regionList[i].regionId);
-              provider.getRoutesByRegionCCForRoute(context, shiftedRegion);
+              // Update region for product price change
+              provider.updateRegionForProductPriceChange(shiftedRegion);
+              // Then select it in the UI (this updates isSelected flags)
+              provider.selectRegion(i);
+              // Fetch routes for the region
+              await provider.getRoutesByRegionCCForRoute(context, shiftedRegion);
+              regionFound = true;
+              print("✅ Restored region: $shiftedRegion (index: $i, id: ${provider.regionList[i].regionId})");
+              print("✅ Region isSelected: ${provider.regionList[i].isSelected}");
+              // Force a rebuild to ensure UI updates
+              if (mounted) {
+                setState(() {});
+              }
+              // Wait a bit more to ensure state is propagated
+              await Future.delayed(const Duration(milliseconds: 100));
               break;
             }
+          }
+          if (!regionFound) {
+            print("⚠️ Region '$shiftedRegion' not found in regionList (length: ${provider.regionList.length})");
+            print("Available regions: ${provider.regionList.map((r) => r.regionName).toList()}");
           }
         }
 
@@ -154,6 +237,41 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     } finally {
       setState(() {
         isLoading = false;
+      });
+      
+      // Re-enable automatic location fetching AFTER data is fully loaded
+      // Add a delay to ensure initialization has completed and address is set
+      final mapPro = Provider.of<MapProvider>(context, listen: false);
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        if (mounted) {
+          mapPro.setSkipAutoLocation(false);
+          print("✅ Re-enabled auto location fetching (address: ${mapPro.address})");
+        }
+      });
+      
+      // After loading is complete, ensure region selection is visible
+      // Use post-frame callback to ensure UI is built before checking
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        String shiftedRegion = widget.taskData.shiftedRegion ?? widget.taskData.region ?? '';
+        if (shiftedRegion.isNotEmpty && provider.regionList.isNotEmpty) {
+          // Double-check region selection is applied
+          bool hasSelectedRegion = provider.regionList.any((r) => r.isSelected);
+          if (!hasSelectedRegion) {
+            // Region not selected, try again
+            for (int i = 0; i < provider.regionList.length; i++) {
+              if (provider.regionList[i].regionName == shiftedRegion) {
+                provider.selectRegion(i);
+                provider.toggleRegion(shiftedRegion, provider.regionList[i].regionId);
+                print("🔄 Re-selected region after UI build: $shiftedRegion (index: $i)");
+                if (mounted) {
+                  setState(() {});
+                }
+                break;
+              }
+            }
+          }
+        }
       });
     }
   }
@@ -333,18 +451,23 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           spacing: 8,
                                           children: [
                                             const RouteSelectorSalesManager(),
-                                            Text_Widget(
-                                              text: "Previous Route : ",
-                                              fontSize: font11 + 2,
-                                              fontweight: wt500,
-                                              color: grey9B9B,
+                                            Column(
+                                              children: [
+                                                Text_Widget(
+                                                  text: "Previous Route : ",
+                                                  fontSize: font11 + 2,
+                                                  fontweight: wt500,
+                                                  color: grey9B9B,
+                                                ),
+                                                Text_Widget(
+                                                  text: widget.taskData.routeNumber,
+                                                  fontSize: font12 + 2,
+                                                  fontweight: wt600,
+                                                  color: Colors.black54,
+                                                ),
+                                              ],
                                             ),
-                                            Text_Widget(
-                                              text: widget.taskData.routeNumber,
-                                              fontSize: font12 + 2,
-                                              fontweight: wt600,
-                                              color: Colors.black54,
-                                            ),
+
                                           ],
                                         ),
                                         sizedBoxHT10,
@@ -361,11 +484,11 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             callNext(
                                               DetailedMapScreenSalesManager(
                                                 onLocationPicked: (LatLng location, String address) {
-                                                  print('Picked location: $location, Address: $address');
-                                                  // Use the address from the working SalesManager map page
-                                                  mapPro.updateSelectedLocation(location).then((_) {
-                                                    mapPro.setSelectedAddress(address);
-                                                  });
+                                                  print('✅ Picked location: $location, Address: $address');
+                                                  // Set both location and address at once (no reverse geocoding to avoid overwriting)
+                                                  // This calls notifyListeners() which will trigger Consumer2 to rebuild
+                                                  mapPro.setLocationAndAddress(location, address);
+                                                  print('✅ Location updated in MapProvider - address: ${mapPro.address}, location: ${mapPro.selectedLocation}');
                                                 },
                                               ),
                                               context,
@@ -384,7 +507,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                               children: [
                                                 Expanded(
                                                   child: Text_Widget(
-                                                    text: mapPro.selectedLocation != null
+                                                    text: mapPro.address.trim().isNotEmpty
                                                         ? ' ${mapPro.address}'
                                                         : 'No location selected',
                                                     fontSize: font10 + 2,
@@ -767,11 +890,11 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   callNext(
                                                     DetailedMapScreenSalesManager(
                                                       onLocationPicked: (LatLng location, String address) {
-                                                        print('Picked location: $location, Address: $address');
-                                                        // Use the address from the working SalesManager map page
-                                                        mapPro.updateSelectedLocation(location).then((_) {
-                                                          mapPro.setSelectedAddress(address);
-                                                        });
+                                                        print('✅ Picked location: $location, Address: $address');
+                                                        // Set both location and address at once (no reverse geocoding to avoid overwriting)
+                                                        // This calls notifyListeners() which will trigger Consumer2 to rebuild
+                                                        mapPro.setLocationAndAddress(location, address);
+                                                        print('✅ Location updated in MapProvider - address: ${mapPro.address}, location: ${mapPro.selectedLocation}');
                                                       },
                                                     ),
                                                     context,
@@ -790,7 +913,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                     children: [
                                                       Expanded(
                                                         child: Text_Widget(
-                                                          text: mapPro.selectedLocation != null
+                                                          text: mapPro.address.trim().isNotEmpty
                                                               ? ' ${mapPro.address}'
                                                               : 'No location selected',
                                                           fontSize: font10 + 2,
