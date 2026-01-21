@@ -40,6 +40,7 @@ import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/builidng_model.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import '../modalClass/notificationModel.dart';
@@ -23630,6 +23631,25 @@ print("status");
       notifyListeners();
       return [];
     }
+  }
+///get building by region
+  List<BuildingNewModel> buildingList = [];
+  BuildingNewModel? selectedBuilding;
+  Future<void> getBuildingsByRegion(String regionId) async {
+    buildingList.clear();
+    selectedBuilding = null;
+
+    final query = await FirebaseFirestore.instance
+        .collection('BUILDINGS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    buildingList = query.docs
+        .map((doc) => BuildingNewModel.fromFirestore(doc))
+        .toList();
+print(buildingList);
+print("buildingList");
+    notifyListeners();
   }
 
 }

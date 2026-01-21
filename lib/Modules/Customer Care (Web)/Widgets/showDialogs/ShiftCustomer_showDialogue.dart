@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/builidng_model.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
@@ -34,10 +35,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
   String routeId;
   final _formKey = GlobalKey<FormState>();
 
-  ShiftCustomer_showDialogue({super.key, required this.cusID, this.docId, this.isEditing = false, required this.region, required this.routeId});
+  ShiftCustomer_showDialogue(
+      {super.key,
+      required this.cusID,
+      this.docId,
+      this.isEditing = false,
+      required this.region,
+      required this.routeId});
 
   Future<void> _selectDate(BuildContext context) async {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: provider.shiftingDate ?? DateTime.now(),
@@ -51,7 +59,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -68,12 +75,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       color: black1111,
     );
 
-    return  WillPopScope(
-      onWillPop: () async{
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
-      child: Consumer2<CustomerCareWebMainProvider,MapProvider>(
-        builder: (context2, provider,mapPro, child) {
+      child: Consumer2<CustomerCareWebMainProvider, MapProvider>(
+        builder: (context2, provider, mapPro, child) {
           return AlertDialog(
             backgroundColor: whiteF7F7,
             shape: RoundedRectangleBorder(
@@ -81,7 +88,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
-
               children: [
                 // Fixed header row (no scrolling)
                 Container(
@@ -122,8 +128,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-
-
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -131,14 +135,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 Container(
                                   width: width / 1.1,
                                   decoration: BoxDecoration(
-                                    border: Border.all(width: 1,color: Colors.black12),
+                                    border: Border.all(
+                                        width: 1, color: Colors.black12),
                                     borderRadius: BorderRadius.circular(14),
                                     color: whiteFFFF,
                                   ),
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 10, top: 7),
+                                    padding:
+                                        const EdgeInsets.only(left: 10, top: 7),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
                                           text: "Customer Message",
@@ -148,11 +155,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ),
                                         TextFormField(
                                           // initialValue: provider.messageController.text,
-                                          controller:provider.messageController ,
+                                          controller:
+                                              provider.messageController,
                                           // readOnly: true,
 
-                                          decoration: textFieldDecoration.copyWith(
-                                            contentPadding: const EdgeInsets.only(top: 5),
+                                          decoration:
+                                              textFieldDecoration.copyWith(
+                                            contentPadding:
+                                                const EdgeInsets.only(top: 5),
                                           ),
                                           style: TextStyle(
                                             fontSize: font11,
@@ -182,7 +192,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   child: Wrap(
                                     spacing: 10,
                                     runSpacing: 10,
-                                    children: provider.regionList.asMap().entries.map((entry) {
+                                    children: provider.regionList
+                                        .asMap()
+                                        .entries
+                                        .map((entry) {
                                       final index = entry.key;
                                       final region = entry.value;
                                       print(region.regionName);
@@ -191,24 +204,36 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       return GestureDetector(
                                         onTap: () {
                                           provider.selectRegion(index);
-                                          provider.updateRegionForProductPriceChange( region.regionName);
-                                          provider.toggleRegion(region.regionName,region.regionId);
-                                          provider.getRoutesByRegionCCForRoute(context, region.regionName);
+                                          provider
+                                              .updateRegionForProductPriceChange(
+                                                  region.regionName);
+                                          provider.toggleRegion(
+                                              region.regionName,
+                                              region.regionId);
+                                          provider.getBuildingsByRegion(
+                                              region.regionId);
+                                          provider.getRoutesByRegionCCForRoute(
+                                              context, region.regionName);
                                         },
                                         child: Container(
                                           width: 210,
-
                                           height: height / 26,
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(17),
-                                            color: region.isSelected ? blue8ED0 : whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(17),
+                                            color: region.isSelected
+                                                ? blue8ED0
+                                                : whiteFFFF,
                                           ),
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
                                               Icon(
                                                 Icons.location_on_rounded,
-                                                color: region.isSelected ? whiteFFFF : grey5454,
+                                                color: region.isSelected
+                                                    ? whiteFFFF
+                                                    : grey5454,
                                                 size: 14,
                                               ),
                                               sizedBoxWT5,
@@ -217,7 +242,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 style: TextStyle(
                                                   fontSize: font10,
                                                   fontWeight: wt400,
-                                                  color: region.isSelected ? whiteFFFF : grey5454,
+                                                  color: region.isSelected
+                                                      ? whiteFFFF
+                                                      : grey5454,
                                                 ),
                                               ),
                                             ],
@@ -234,11 +261,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
                                           const RouteSelector(),
                                           sizedBoxWT20,
@@ -272,38 +301,51 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         onTap: () {
                                           callNext(
                                             DetailedMapWebScreen(
-                                              onLocationPicked: (LatLng location, String address) {
-                                                print('Picked location: $location, Address: $address');
+                                              onLocationPicked:
+                                                  (LatLng location,
+                                                      String address) {
+                                                print(
+                                                    'Picked location: $location, Address: $address');
                                                 // Optionally, you can update your UI or state here with the picked location
-                                                Future.delayed(const Duration(seconds: 1),(){
-                                                  mapPro.setSelectedAddress(address);
+                                                Future.delayed(
+                                                    const Duration(seconds: 1),
+                                                    () {
+                                                  mapPro.setSelectedAddress(
+                                                      address);
                                                 });
-
                                               },
                                             ),
                                             context,
                                           );
                                         },
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 10),
                                           height: height / 22,
-                                          width: MediaQuery.of(context).size.width * 0.8,
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.8,
                                           decoration: BoxDecoration(
                                             color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                           ),
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text_Widget(
-                                                text: mapPro.selectedLocation != null
+                                                text: mapPro.selectedLocation !=
+                                                        null
                                                     ? ' ${mapPro.address}'
                                                     : 'No location selected',
                                                 fontSize: font10,
                                                 fontweight: wt400,
                                                 color: blue8ED0,
                                               ),
-                                              Image.asset("assets/mapButton.png"),
+                                              Image.asset(
+                                                  "assets/mapButton.png"),
                                             ],
                                           ),
                                         ),
@@ -321,15 +363,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ),
                                       sizedBoxHT5,
                                       Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10),
                                         height: height / 22,
-                                        width: MediaQuery.of(context).size.width * 0.8,
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.8,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: TextFormField(
-                                          controller: provider.streetNameForShiftCustomerController,
+                                          controller: provider
+                                              .streetNameForShiftCustomerController,
                                           decoration: textFieldDecoration,
                                           style: textFieldStyle,
                                         ),
@@ -347,16 +394,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ),
                                       sizedBoxHT5,
                                       Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10),
                                         height: height / 22,
-                                        width: MediaQuery.of(context).size.width * 0.8,
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.8,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: TextFormField(
-
-                                          controller: provider.landmarkShiftCustomerController,
+                                          controller: provider
+                                              .landmarkShiftCustomerController,
                                           decoration: textFieldDecoration,
                                           style: textFieldStyle,
                                         ),
@@ -368,11 +419,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 const SizedBox(width: 20),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 16),
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           RichText(
                                             text: TextSpan(
@@ -426,14 +479,18 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: TextFormField(
-                                                controller: provider.buildingNumberShiftCustomerController,
+                                                controller: provider
+                                                    .buildingNumberShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
                                                 // validator: (value) {
@@ -448,18 +505,23 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: TextFormField(
-                                                controller: provider.floorNumberShiftCustomerController,
+                                                controller: provider
+                                                    .floorNumberShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
                                                 validator: (value) {
-                                                  if (value == null || value.isEmpty) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
                                                     return 'This cannot be empty';
                                                   }
                                                   return null;
@@ -470,14 +532,18 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: TextFormField(
-                                                controller: provider.roomNumberShiftCustomerController,
+                                                controller: provider
+                                                    .roomNumberShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
                                               ),
@@ -487,7 +553,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ),
                                       sizedBoxHT10,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           // RichText(
                                           //   text: TextSpan(
@@ -509,7 +576,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           // ),
                                           RichText(
                                             text: TextSpan(
-                                              text: 'Bottles carried during shift',
+                                              text:
+                                                  'Bottles carried during shift',
                                               style: TextStyle(
                                                 fontSize: font10,
                                                 fontWeight: wt400,
@@ -519,15 +587,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 TextSpan(
                                                   text: ' *',
                                                   style: TextStyle(
-                                                    color: Colors.red,fontSize: 12
-                                                  ),
+                                                      color: Colors.red,
+                                                      fontSize: 12),
                                                 ),
                                               ],
                                             ),
                                           ),
                                         ],
                                       ),
-
                                       sizedBoxHT5,
                                       Row(
                                         children: [
@@ -557,23 +624,29 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           // const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: TextFormField(
                                                 validator: (value) {
-                                                  if (value == null || value.isEmpty) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
                                                     return 'This cannot be empty';
                                                   }
                                                   return null;
                                                 },
-                                                controller: provider.bottlesCarriedShiftCustomerController,
+                                                controller: provider
+                                                    .bottlesCarriedShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
-                                                keyboardType: TextInputType.number,
+                                                keyboardType:
+                                                    TextInputType.number,
                                               ),
                                             ),
                                           ),
@@ -581,7 +654,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ),
                                       sizedBoxHT10,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           // Shifting Date with red asterisk
                                           RichText(
@@ -606,7 +680,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           // Bottles need in new location with red asterisk
                                           RichText(
                                             text: TextSpan(
-                                              text: 'Bottles need in new location',
+                                              text:
+                                                  'Bottles need in new location',
                                               style: TextStyle(
                                                 fontSize: font10,
                                                 fontWeight: wt400,
@@ -624,76 +699,111 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           ),
                                         ],
                                       ),
-
                                       sizedBoxHT5,
                                       Row(
                                         children: [
                                           Expanded(
-                                            child: Consumer<CustomerCareWebMainProvider>(
+                                            child: Consumer<
+                                                CustomerCareWebMainProvider>(
                                               builder: (context, provider, _) {
                                                 return Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     GestureDetector(
-                                                      onTap: () => _selectDate(context),
+                                                      onTap: () =>
+                                                          _selectDate(context),
                                                       child: Container(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 10),
                                                         height: height / 22,
-                                                        decoration: BoxDecoration(
+                                                        decoration:
+                                                            BoxDecoration(
                                                           color: whiteFFFF,
-                                                          borderRadius: BorderRadius.circular(12),
-                                                          border: Border.all(color: Colors.black12),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          border: Border.all(
+                                                              color: Colors
+                                                                  .black12),
                                                         ),
                                                         child: Row(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
                                                           children: [
                                                             Text_Widget(
-                                                              text: provider.shiftingDate != null
+                                                              text: provider
+                                                                          .shiftingDate !=
+                                                                      null
                                                                   ? "${provider.shiftingDate!.day}-${provider.shiftingDate!.month}-${provider.shiftingDate!.year}"
                                                                   : "Select Date",
                                                               fontSize: font10,
                                                               fontweight: wt400,
                                                               color: black1111,
                                                             ),
-                                                            const Icon(Icons.calendar_month, color: blue3F9D, size: 15),
+                                                            const Icon(
+                                                                Icons
+                                                                    .calendar_month,
+                                                                color: blue3F9D,
+                                                                size: 15),
                                                           ],
                                                         ),
                                                       ),
                                                     ),
-                                                    if (provider.shiftingDateError != null)
+                                                    if (provider
+                                                            .shiftingDateError !=
+                                                        null)
                                                       Padding(
-                                                        padding: const EdgeInsets.only(top: 5, left: 8),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 5,
+                                                                left: 8),
                                                         child: Text(
-                                                          provider.shiftingDateError!,
-                                                          style: const TextStyle(color: Colors.red, fontSize: 10),
+                                                          provider
+                                                              .shiftingDateError!,
+                                                          style:
+                                                              const TextStyle(
+                                                                  color: Colors
+                                                                      .red,
+                                                                  fontSize: 10),
                                                         ),
                                                       ),
                                                   ],
                                                 );
                                               },
                                             ),
-
                                           ),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: TextFormField(
                                                 validator: (value) {
-                                                  if (value == null || value.isEmpty) {
+                                                  if (value == null ||
+                                                      value.isEmpty) {
                                                     return 'This cannot be empty';
                                                   }
                                                   return null;
                                                 },
-                                                controller: provider.bottlesNeededShiftCustomerController,
+                                                controller: provider
+                                                    .bottlesNeededShiftCustomerController,
                                                 decoration: textFieldDecoration,
                                                 style: textFieldStyle,
-                                                keyboardType: TextInputType.number,
+                                                keyboardType:
+                                                    TextInputType.number,
                                               ),
                                             ),
                                           ),
@@ -720,28 +830,81 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               ],
                                             ),
                                           ),
-
                                         ],
                                       ),
                                       sizedBoxHT10,
                                       Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.45,
+                                        padding:
+                                        const EdgeInsets.symmetric(
+                                            vertical: 10),
                                         height: height / 22,
-                                        width: MediaQuery.of(context).size.width * 0.45,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
-                                        child: TextFormField(
-                                          validator: (value) {
-                                            if (value == null || value.isEmpty) {
-                                              return 'This cannot be empty';
+                                        child: Autocomplete<BuildingNewModel>(
+                                          displayStringForOption: (option) =>
+                                              option.buildingName,
+                                          optionsBuilder: (value) {
+                                            if (provider.buildingList.isEmpty) {
+                                              return const Iterable<
+                                                  BuildingNewModel>.empty();
                                             }
-                                            return null;
+
+                                            if (value.text.isEmpty) {
+                                              return provider.buildingList;
+                                            }
+
+                                            return provider.buildingList.where(
+                                              (b) => b.buildingName
+                                                  .toLowerCase()
+                                                  .contains(
+                                                      value.text.toLowerCase()),
+                                            );
                                           },
-                                          controller: provider.buildingNameShiftCustomerController,
-                                          decoration: textFieldDecoration,
-                                          style: textFieldStyle,
+                                          onSelected: (selected) {
+                                            provider.selectedBuilding =
+                                                selected;
+
+                                            provider
+                                                .buildingNameShiftCustomerController
+                                                .text = selected.buildingName;
+
+                                            provider.routeController.text =
+                                                selected.routeNumber;
+                                            provider.notifyListeners();
+                                          },
+                                          fieldViewBuilder: (context,
+                                              controller, focusNode, _) {
+                                            return TextFormField(
+                                              controller:
+                                                  controller, // ✅ MUST USE THIS
+                                              focusNode: focusNode,
+                                              decoration:
+                                                  textFieldDecoration.copyWith(
+                                              //   hintText:
+                                              //       'Search / Enter Building',
+                                              ),
+
+                                              // 🔥 THIS is the key
+                                              onChanged: (value) {
+                                                // always sync typed text
+                                                provider
+                                                    .buildingNameShiftCustomerController
+                                                    .text = value;
+
+                                                // clear selection because user is typing manually
+                                                provider.selectedBuilding =
+                                                    null;
+                                                provider.routeController
+                                                    .clear();
+                                              },
+                                            );
+                                          },
                                         ),
                                       ),
                                     ],
@@ -763,56 +926,75 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   sizedBoxHT5,
                                   Consumer<CustomerCareWebMainProvider>(
                                     builder: (context, value12, child) {
-                                      return value12.selectedShiftLocationImage != null
+                                      return value12
+                                                  .selectedShiftLocationImage !=
+                                              null
                                           ? GestureDetector(
-                                        onTap: () {
-                                          value12.pickTicketImage(context, "shift_location","",0);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 10),
-                                          height: height / 4,
-                                          width: width/4,
-                                          // width: formElementWidth,
-                                          decoration: BoxDecoration(
-                                            color: whiteF4F4,
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Image.memory(
-                                            value12.selectedShiftLocationImage!,
-                                            fit: BoxFit.contain,
-                                          ),
-                                        ),
-                                      )
-                                          : InkWell(
-                                        onTap: () {
-                                          value12.pickTicketImage(context, "shift_location","",0);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                          height: height / 15.5,
-                                          width: width/4,
-                                          // width: formElementWidth,
-                                          decoration: BoxDecoration(
-                                            color: blueDBF3,
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text_Widget(
-                                                  text: "Upload Photo",
-                                                  fontSize: font11,
-                                                  fontweight: wt400,
-                                                  color: black1111,
+                                              onTap: () {
+                                                value12.pickTicketImage(context,
+                                                    "shift_location", "", 0);
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 10),
+                                                height: height / 4,
+                                                width: width / 4,
+                                                // width: formElementWidth,
+                                                decoration: BoxDecoration(
+                                                  color: whiteF4F4,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: Image.memory(
+                                                  value12
+                                                      .selectedShiftLocationImage!,
+                                                  fit: BoxFit.contain,
                                                 ),
                                               ),
-                                              const Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
-                                            ],
-                                          ),
-                                        ),
-                                      );
+                                            )
+                                          : InkWell(
+                                              onTap: () {
+                                                value12.pickTicketImage(context,
+                                                    "shift_location", "", 0);
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 7),
+                                                height: height / 15.5,
+                                                width: width / 4,
+                                                // width: formElementWidth,
+                                                decoration: BoxDecoration(
+                                                  color: blueDBF3,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Align(
+                                                      alignment:
+                                                          Alignment.centerLeft,
+                                                      child: Text_Widget(
+                                                        text: "Upload Photo",
+                                                        fontSize: font11,
+                                                        fontweight: wt400,
+                                                        color: black1111,
+                                                      ),
+                                                    ),
+                                                    const Icon(
+                                                      Icons
+                                                          .add_photo_alternate_outlined,
+                                                      color: violet3F9D,
+                                                    )
+                                                  ],
+                                                ),
+                                              ),
+                                            );
                                     },
                                   ),
                                 ],
@@ -838,542 +1020,547 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                               ),
                               child: Consumer<CustomerCareWebMainProvider>(
                                   builder: (context65, value, child) {
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        const Text(
+                                          "Order ",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: value.isOrderDetailsVisible
+                                              ? const Icon(
+                                                  Icons.keyboard_arrow_up)
+                                              : const Icon(
+                                                  Icons.keyboard_arrow_down),
+                                          onPressed: () {
+                                            value.toggleOrderDetailsVisible();
+                                          },
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                        ),
+                                      ],
+                                    ),
+                                    Visibility(
+                                        visible: value.isOrderDetailsVisible,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
-                                              "Order ",
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                              ),
+                                            const Divider(),
+
+                                            // value.selectedIndex == 1 ?
+                                            // Padding(
+                                            //   padding: const EdgeInsets.only(
+                                            //       top: 8, bottom: 16),
+                                            //   child: SizedBox(
+                                            //     width: 200,
+                                            //     child: Column(
+                                            //       crossAxisAlignment:
+                                            //       CrossAxisAlignment.start,
+                                            //       children: [
+                                            //         const Text(
+                                            //           "Delivery Date",
+                                            //           style: TextStyle(
+                                            //             fontSize: 12,
+                                            //             fontWeight: FontWeight.w500,
+                                            //             color: Color(0xFF9B9B9B),
+                                            //           ),
+                                            //         ),
+                                            //         const SizedBox(height: 8),
+                                            //         InkWell(
+                                            //           onTap: () async {
+                                            //             final pickedDate =
+                                            //             await showDatePicker(
+                                            //               context: context,
+                                            //               initialDate: log
+                                            //                   .selectedDeliveryDate, // Use provider value
+                                            //               firstDate: DateTime.now()
+                                            //                   .subtract(const Duration(
+                                            //                   days: 30)),
+                                            //               lastDate: DateTime.now().add(
+                                            //                   const Duration(
+                                            //                       days: 365)),
+                                            //             );
+                                            //             if (pickedDate != null) {
+                                            //               log.setDeliveryDate(
+                                            //                   pickedDate); // Use provider method
+                                            //             }
+                                            //           },
+                                            //           child: Container(
+                                            //             padding:
+                                            //             const EdgeInsets.symmetric(
+                                            //                 horizontal: 16,
+                                            //                 vertical: 12),
+                                            //             decoration: BoxDecoration(
+                                            //               color: Colors.white,
+                                            //               borderRadius:
+                                            //               BorderRadius.circular(12),
+                                            //               border: Border.all(
+                                            //                   color: greyF4F4),
+                                            //             ),
+                                            //             child: Row(
+                                            //               mainAxisAlignment:
+                                            //               MainAxisAlignment
+                                            //                   .spaceBetween,
+                                            //               children: [
+                                            //                 Text(
+                                            //                   "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
+                                            //                   style: const TextStyle(
+                                            //                     fontSize: 14,
+                                            //                     fontWeight:
+                                            //                     FontWeight.w400,
+                                            //                   ),
+                                            //                 ),
+                                            //                 const Icon(
+                                            //                   Icons.calendar_month,
+                                            //                   color: Color(0xFF3F9DD1),
+                                            //                   size: 18,
+                                            //                 ),
+                                            //               ],
+                                            //             ),
+                                            //           ),
+                                            //         ),
+                                            //       ],
+                                            //     ),
+                                            //   ),
+                                            // )
+                                            // :const SizedBox(),
+                                            // // Bottle counter
+                                            // _buildCounter(
+                                            //   label: "Five Gallon Bottle",
+                                            //   price: "6.5 AED / Bottle",
+                                            //   value: log.bottleCount,
+                                            //   onChanged: (value) {
+                                            //     log.updateBottleCount(value);
+                                            //   },
+                                            // ),
+
+                                            // sizedBoxHT5,
+                                            // value.selectedProductsForCC.isNotEmpty
+                                            //     ? ListView.builder(
+                                            //         shrinkWrap: true,
+                                            //         itemCount:
+                                            //             value.selectedProductsForCC.length,
+                                            //         itemBuilder: (context, index) {
+                                            //           final product =
+                                            //               value.selectedProductsForCC[index];
+                                            //           return Stack(
+                                            //             children: [
+                                            //               Container(
+                                            //                 padding: EdgeInsets.symmetric(
+                                            //                     vertical: 4),
+                                            //                 margin: EdgeInsets.symmetric(
+                                            //                     vertical: 4, horizontal: 2),
+                                            //                 decoration: BoxDecoration(
+                                            //                   color: whiteFFFF,
+                                            //                   boxShadow: [
+                                            //                     BoxShadow(
+                                            //                       color: Colors.black
+                                            //                           .withOpacity(0.04),
+                                            //                       blurRadius: 8,
+                                            //                       offset: const Offset(0, 2),
+                                            //                     ),
+                                            //                   ],
+                                            //                   borderRadius:
+                                            //                       BorderRadius.circular(12),
+                                            //                 ),
+                                            //                 child: Padding(
+                                            //                   padding:
+                                            //                       const EdgeInsets.symmetric(
+                                            //                           horizontal: 10,
+                                            //                           vertical: 12),
+                                            //                   child: Column(
+                                            //                     children: [
+                                            //                       Row(
+                                            //                         mainAxisAlignment:
+                                            //                             MainAxisAlignment
+                                            //                                 .spaceBetween,
+                                            //                         children: [
+                                            //                           Text_Widget(
+                                            //                             text: product
+                                            //                                 .productName!,
+                                            //                             fontSize: font12,
+                                            //                             fontweight: wt400,
+                                            //                             color: blue3F9D,
+                                            //                           ),
+                                            //                           Text_Widget(
+                                            //                             text: product
+                                            //                                 .displayPrice,
+                                            //                             fontSize: font12,
+                                            //                             fontweight: wt400,
+                                            //                             color: blue3F9D,
+                                            //                           ),
+                                            //                         ],
+                                            //                       ),
+                                            //                       sizedBoxHT15,
+                                            //                       Row(
+                                            //                         mainAxisAlignment:
+                                            //                             MainAxisAlignment
+                                            //                                 .spaceBetween,
+                                            //                         children: [
+                                            //                           Row(
+                                            //                             children: [
+                                            //                               Icon(
+                                            //                                   Icons
+                                            //                                       .sell_outlined,
+                                            //                                   size: 17),
+                                            //                               sizedBoxWT10,
+                                            //                               Text_Widget(
+                                            //                                 text: "Sales",
+                                            //                                 fontSize: font12,
+                                            //                                 fontweight: wt600,
+                                            //                                 color: black1111,
+                                            //                               ),
+                                            //                             ],
+                                            //                           ),
+                                            //                           Row(
+                                            //                             children: [
+                                            //                               GestureDetector(
+                                            //                                 onTap: () {
+                                            //                                   value
+                                            //                                       .decreaseProductQuantity(
+                                            //                                           index);
+                                            //                                 },
+                                            //                                 child: CircleAvatar(
+                                            //                                   backgroundColor:
+                                            //                                       blueF3FF,
+                                            //                                   radius: 12,
+                                            //                                   child: Icon(
+                                            //                                     Icons.remove,
+                                            //                                     color: blue3F9D,
+                                            //                                     size: 15,
+                                            //                                   ),
+                                            //                                 ),
+                                            //                               ),
+                                            //                               sizedBoxWT10,
+                                            //                               Text_Widget(
+                                            //                                 text:
+                                            //                                     "${value.getProductQuantity(index)}",
+                                            //                                 fontSize: font14,
+                                            //                                 fontweight: wt500,
+                                            //                                 color: black1111,
+                                            //                               ),
+                                            //                               sizedBoxWT10,
+                                            //                               GestureDetector(
+                                            //                                 onTap: () {
+                                            //                                   value
+                                            //                                       .increaseProductQuantity(
+                                            //                                           index);
+                                            //                                 },
+                                            //                                 child: CircleAvatar(
+                                            //                                   radius: 12,
+                                            //                                   backgroundColor:
+                                            //                                       blueF3FF,
+                                            //                                   child: Icon(
+                                            //                                     Icons.add,
+                                            //                                     color: blue3F9D,
+                                            //                                     size: 15,
+                                            //                                   ),
+                                            //                                 ),
+                                            //                               ),
+                                            //                             ],
+                                            //                           ),
+                                            //                         ],
+                                            //                       ),
+                                            //                     ],
+                                            //                   ),
+                                            //                 ),
+                                            //               ),
+                                            //               Positioned(
+                                            //                 top: -5,
+                                            //                 right: -5,
+                                            //                 child: IconButton(
+                                            //                   icon: Icon(
+                                            //                     Icons.close,
+                                            //                     size: 16,
+                                            //                     color: black0000,
+                                            //                   ),
+                                            //                   onPressed: () {
+                                            //                     value.removeProduct(index);
+                                            //                   },
+                                            //                 ),
+                                            //               )
+                                            //             ],
+                                            //           );
+                                            //         },
+                                            //       )
+                                            //     : Text("No Products"),
+                                            //
+                                            // sizedBoxHT10,
+                                            // // Add other product dropdown
+                                            // Align(
+                                            //   alignment: Alignment.center,
+                                            //   child:  AddOtherProductDropDown(region: "",),
+                                            // ),
+
+                                            // Urgent order checkbox
+
+                                            value.selectedProductsForCC
+                                                    .isNotEmpty
+                                                ? Wrap(
+                                                    spacing: 8,
+                                                    runSpacing: 8,
+                                                    children: List.generate(
+                                                        value
+                                                            .selectedProductsForCC
+                                                            .length, (index) {
+                                                      final product = value
+                                                              .selectedProductsForCC[
+                                                          index];
+
+                                                      if (product.productName ==
+                                                          "Empty Five Gallon Bottle")
+                                                        return const SizedBox();
+
+                                                      return Container(
+                                                        width: 500,
+                                                        height:
+                                                            120, // set fixed width for small containers
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                vertical: 4,
+                                                                horizontal: 4),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: whiteFFFF,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          border: Border.all(
+                                                              color:
+                                                                  Colors.black,
+                                                              width: 0.5),
+                                                        ),
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      10,
+                                                                  vertical: 12),
+                                                          child: Column(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: [
+                                                                  Text_Widget(
+                                                                    text: product
+                                                                        .productName!,
+                                                                    fontSize:
+                                                                        font12,
+                                                                    fontweight:
+                                                                        wt600,
+                                                                    color:
+                                                                        blue51C2,
+                                                                  ),
+                                                                  Text_Widget(
+                                                                    text: product
+                                                                        .displayPrice,
+                                                                    fontSize:
+                                                                        font12,
+                                                                    fontweight:
+                                                                        wt600,
+                                                                    color:
+                                                                        blue51C2,
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                              sizedBoxHT15,
+                                                              Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: [
+                                                                  Row(
+                                                                    children: [
+                                                                      const Icon(
+                                                                          Icons
+                                                                              .sell_outlined,
+                                                                          size:
+                                                                              17),
+                                                                      sizedBoxWT10,
+                                                                      Text_Widget(
+                                                                        text:
+                                                                            "Qty",
+                                                                        fontSize:
+                                                                            font12,
+                                                                        fontweight:
+                                                                            wt600,
+                                                                        color:
+                                                                            black1111,
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                  Row(
+                                                                    children: [
+                                                                      SizedBox(
+                                                                        width:
+                                                                            400,
+                                                                        height:
+                                                                            50,
+                                                                        child:
+                                                                            TextFormField(
+                                                                          controller: value
+                                                                              .selectedProducts[index]
+                                                                              .proQuantity,
+                                                                          keyboardType: const TextInputType
+                                                                              .numberWithOptions(
+                                                                              decimal: true),
+                                                                          textAlign:
+                                                                              TextAlign.center,
+                                                                          style:
+                                                                              TextStyle(
+                                                                            fontSize:
+                                                                                font14,
+                                                                            fontWeight:
+                                                                                FontWeight.w500,
+                                                                            color:
+                                                                                black1111,
+                                                                          ),
+                                                                          decoration:
+                                                                              InputDecoration(
+                                                                            hintText:
+                                                                                "Enter quantity",
+                                                                            hintStyle:
+                                                                                TextStyle(color: Colors.grey.shade400, fontSize: font12),
+                                                                            isDense:
+                                                                                true,
+                                                                            contentPadding:
+                                                                                const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                                                                            filled:
+                                                                                true,
+                                                                            fillColor:
+                                                                                greyF4F4,
+                                                                            border:
+                                                                                OutlineInputBorder(
+                                                                              borderRadius: BorderRadius.circular(8),
+                                                                              borderSide: const BorderSide(color: Colors.black12),
+                                                                            ),
+                                                                            enabledBorder:
+                                                                                OutlineInputBorder(
+                                                                              borderRadius: BorderRadius.circular(8),
+                                                                              borderSide: const BorderSide(color: Colors.black26),
+                                                                            ),
+                                                                            focusedBorder:
+                                                                                OutlineInputBorder(
+                                                                              borderRadius: BorderRadius.circular(8),
+                                                                              borderSide: const BorderSide(color: blue3F9D),
+                                                                            ),
+                                                                          ),
+                                                                          inputFormatters: [
+                                                                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                                                                          ],
+                                                                          onChanged:
+                                                                              (newValue) {
+                                                                            final parsedValue =
+                                                                                double.tryParse(newValue) ?? 1.0;
+                                                                            value.updateQuantity(index,
+                                                                                parsedValue);
+                                                                          },
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }),
+                                                  )
+                                                : const Text("No Products"),
+
+                                            sizedBoxHT10,
+                                            AddOtherProductDropDown(
+                                              region: value
+                                                          .regionForProductPriceChange ==
+                                                      ""
+                                                  ? region
+                                                  : value
+                                                      .regionForProductPriceChange,
+                                              from: 'shift location',
                                             ),
-                                            IconButton(
-                                              icon: value.isOrderDetailsVisible
-                                                  ? const Icon(Icons.keyboard_arrow_up)
-                                                  : const Icon(Icons.keyboard_arrow_down),
-                                              onPressed: () {
-                                                value.toggleOrderDetailsVisible();
-                                              },
-                                              padding: EdgeInsets.zero,
-                                              constraints: const BoxConstraints(),
+                                            const SizedBox(
+                                              height: 32,
                                             ),
                                           ],
-                                        ),
-                                        Visibility(
-                                            visible: value.isOrderDetailsVisible,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                const Divider(),
+                                        )),
 
-                                                // value.selectedIndex == 1 ?
-                                                // Padding(
-                                                //   padding: const EdgeInsets.only(
-                                                //       top: 8, bottom: 16),
-                                                //   child: SizedBox(
-                                                //     width: 200,
-                                                //     child: Column(
-                                                //       crossAxisAlignment:
-                                                //       CrossAxisAlignment.start,
-                                                //       children: [
-                                                //         const Text(
-                                                //           "Delivery Date",
-                                                //           style: TextStyle(
-                                                //             fontSize: 12,
-                                                //             fontWeight: FontWeight.w500,
-                                                //             color: Color(0xFF9B9B9B),
-                                                //           ),
-                                                //         ),
-                                                //         const SizedBox(height: 8),
-                                                //         InkWell(
-                                                //           onTap: () async {
-                                                //             final pickedDate =
-                                                //             await showDatePicker(
-                                                //               context: context,
-                                                //               initialDate: log
-                                                //                   .selectedDeliveryDate, // Use provider value
-                                                //               firstDate: DateTime.now()
-                                                //                   .subtract(const Duration(
-                                                //                   days: 30)),
-                                                //               lastDate: DateTime.now().add(
-                                                //                   const Duration(
-                                                //                       days: 365)),
-                                                //             );
-                                                //             if (pickedDate != null) {
-                                                //               log.setDeliveryDate(
-                                                //                   pickedDate); // Use provider method
-                                                //             }
-                                                //           },
-                                                //           child: Container(
-                                                //             padding:
-                                                //             const EdgeInsets.symmetric(
-                                                //                 horizontal: 16,
-                                                //                 vertical: 12),
-                                                //             decoration: BoxDecoration(
-                                                //               color: Colors.white,
-                                                //               borderRadius:
-                                                //               BorderRadius.circular(12),
-                                                //               border: Border.all(
-                                                //                   color: greyF4F4),
-                                                //             ),
-                                                //             child: Row(
-                                                //               mainAxisAlignment:
-                                                //               MainAxisAlignment
-                                                //                   .spaceBetween,
-                                                //               children: [
-                                                //                 Text(
-                                                //                   "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
-                                                //                   style: const TextStyle(
-                                                //                     fontSize: 14,
-                                                //                     fontWeight:
-                                                //                     FontWeight.w400,
-                                                //                   ),
-                                                //                 ),
-                                                //                 const Icon(
-                                                //                   Icons.calendar_month,
-                                                //                   color: Color(0xFF3F9DD1),
-                                                //                   size: 18,
-                                                //                 ),
-                                                //               ],
-                                                //             ),
-                                                //           ),
-                                                //         ),
-                                                //       ],
-                                                //     ),
-                                                //   ),
-                                                // )
-                                                // :const SizedBox(),
-                                                // // Bottle counter
-                                                // _buildCounter(
-                                                //   label: "Five Gallon Bottle",
-                                                //   price: "6.5 AED / Bottle",
-                                                //   value: log.bottleCount,
-                                                //   onChanged: (value) {
-                                                //     log.updateBottleCount(value);
-                                                //   },
-                                                // ),
+                                    ///
+                                    // InkWell(
+                                    //   onTap: () {
+                                    //     log.toggleUrgency(!log.isUrgent);
+                                    //   },
+                                    //   borderRadius: BorderRadius.circular(20),
+                                    //   child: Container(
+                                    //     padding: const EdgeInsets.symmetric(
+                                    //         horizontal: 16, vertical: 8),
+                                    //     decoration: BoxDecoration(
+                                    //       color:
+                                    //           log.isUrgent ? green00A82A : Colors.white,
+                                    //       borderRadius: BorderRadius.circular(20),
+                                    //       border: Border.all(
+                                    //         color: log.isUrgent
+                                    //             ? Colors.transparent
+                                    //             : const Color(0xFFEEEEEE),
+                                    //       ),
+                                    //     ),
+                                    //     child: Row(
+                                    //       mainAxisSize: MainAxisSize.min,
+                                    //       children: [
+                                    //         Icon(
+                                    //           log.isUrgent
+                                    //               ? Icons.check_circle
+                                    //               : Icons.circle_outlined,
+                                    //           size: 16,
+                                    //           color: log.isUrgent
+                                    //               ? Colors.white
+                                    //               : const Color(0xFF9B9B9B),
+                                    //         ),
+                                    //         const SizedBox(width: 6),
+                                    //         Text(
+                                    //           "Very Urgent Order",
+                                    //           style: TextStyle(
+                                    //             fontSize: 12,
+                                    //             fontWeight: FontWeight.w500,
+                                    //             color: log.isUrgent
+                                    //                 ? Colors.white
+                                    //                 : const Color(0xFF545454),
+                                    //           ),
+                                    //         ),
+                                    //       ],
+                                    //     ),
+                                    //   ),
+                                    // ),
+                                    // const SizedBox(
+                                    //   height: 8,
+                                    // ),
+                                    // Urgent order checkbox
 
-                                                // sizedBoxHT5,
-                                                // value.selectedProductsForCC.isNotEmpty
-                                                //     ? ListView.builder(
-                                                //         shrinkWrap: true,
-                                                //         itemCount:
-                                                //             value.selectedProductsForCC.length,
-                                                //         itemBuilder: (context, index) {
-                                                //           final product =
-                                                //               value.selectedProductsForCC[index];
-                                                //           return Stack(
-                                                //             children: [
-                                                //               Container(
-                                                //                 padding: EdgeInsets.symmetric(
-                                                //                     vertical: 4),
-                                                //                 margin: EdgeInsets.symmetric(
-                                                //                     vertical: 4, horizontal: 2),
-                                                //                 decoration: BoxDecoration(
-                                                //                   color: whiteFFFF,
-                                                //                   boxShadow: [
-                                                //                     BoxShadow(
-                                                //                       color: Colors.black
-                                                //                           .withOpacity(0.04),
-                                                //                       blurRadius: 8,
-                                                //                       offset: const Offset(0, 2),
-                                                //                     ),
-                                                //                   ],
-                                                //                   borderRadius:
-                                                //                       BorderRadius.circular(12),
-                                                //                 ),
-                                                //                 child: Padding(
-                                                //                   padding:
-                                                //                       const EdgeInsets.symmetric(
-                                                //                           horizontal: 10,
-                                                //                           vertical: 12),
-                                                //                   child: Column(
-                                                //                     children: [
-                                                //                       Row(
-                                                //                         mainAxisAlignment:
-                                                //                             MainAxisAlignment
-                                                //                                 .spaceBetween,
-                                                //                         children: [
-                                                //                           Text_Widget(
-                                                //                             text: product
-                                                //                                 .productName!,
-                                                //                             fontSize: font12,
-                                                //                             fontweight: wt400,
-                                                //                             color: blue3F9D,
-                                                //                           ),
-                                                //                           Text_Widget(
-                                                //                             text: product
-                                                //                                 .displayPrice,
-                                                //                             fontSize: font12,
-                                                //                             fontweight: wt400,
-                                                //                             color: blue3F9D,
-                                                //                           ),
-                                                //                         ],
-                                                //                       ),
-                                                //                       sizedBoxHT15,
-                                                //                       Row(
-                                                //                         mainAxisAlignment:
-                                                //                             MainAxisAlignment
-                                                //                                 .spaceBetween,
-                                                //                         children: [
-                                                //                           Row(
-                                                //                             children: [
-                                                //                               Icon(
-                                                //                                   Icons
-                                                //                                       .sell_outlined,
-                                                //                                   size: 17),
-                                                //                               sizedBoxWT10,
-                                                //                               Text_Widget(
-                                                //                                 text: "Sales",
-                                                //                                 fontSize: font12,
-                                                //                                 fontweight: wt600,
-                                                //                                 color: black1111,
-                                                //                               ),
-                                                //                             ],
-                                                //                           ),
-                                                //                           Row(
-                                                //                             children: [
-                                                //                               GestureDetector(
-                                                //                                 onTap: () {
-                                                //                                   value
-                                                //                                       .decreaseProductQuantity(
-                                                //                                           index);
-                                                //                                 },
-                                                //                                 child: CircleAvatar(
-                                                //                                   backgroundColor:
-                                                //                                       blueF3FF,
-                                                //                                   radius: 12,
-                                                //                                   child: Icon(
-                                                //                                     Icons.remove,
-                                                //                                     color: blue3F9D,
-                                                //                                     size: 15,
-                                                //                                   ),
-                                                //                                 ),
-                                                //                               ),
-                                                //                               sizedBoxWT10,
-                                                //                               Text_Widget(
-                                                //                                 text:
-                                                //                                     "${value.getProductQuantity(index)}",
-                                                //                                 fontSize: font14,
-                                                //                                 fontweight: wt500,
-                                                //                                 color: black1111,
-                                                //                               ),
-                                                //                               sizedBoxWT10,
-                                                //                               GestureDetector(
-                                                //                                 onTap: () {
-                                                //                                   value
-                                                //                                       .increaseProductQuantity(
-                                                //                                           index);
-                                                //                                 },
-                                                //                                 child: CircleAvatar(
-                                                //                                   radius: 12,
-                                                //                                   backgroundColor:
-                                                //                                       blueF3FF,
-                                                //                                   child: Icon(
-                                                //                                     Icons.add,
-                                                //                                     color: blue3F9D,
-                                                //                                     size: 15,
-                                                //                                   ),
-                                                //                                 ),
-                                                //                               ),
-                                                //                             ],
-                                                //                           ),
-                                                //                         ],
-                                                //                       ),
-                                                //                     ],
-                                                //                   ),
-                                                //                 ),
-                                                //               ),
-                                                //               Positioned(
-                                                //                 top: -5,
-                                                //                 right: -5,
-                                                //                 child: IconButton(
-                                                //                   icon: Icon(
-                                                //                     Icons.close,
-                                                //                     size: 16,
-                                                //                     color: black0000,
-                                                //                   ),
-                                                //                   onPressed: () {
-                                                //                     value.removeProduct(index);
-                                                //                   },
-                                                //                 ),
-                                                //               )
-                                                //             ],
-                                                //           );
-                                                //         },
-                                                //       )
-                                                //     : Text("No Products"),
-                                                //
-                                                // sizedBoxHT10,
-                                                // // Add other product dropdown
-                                                // Align(
-                                                //   alignment: Alignment.center,
-                                                //   child:  AddOtherProductDropDown(region: "",),
-                                                // ),
+                                    // Payment section
+                                    // _buildPaymentSection(),
 
-                                                // Urgent order checkbox
-
-                                                value.selectedProductsForCC.isNotEmpty
-                                                    ? Wrap(
-                                                  spacing: 8,
-                                                  runSpacing: 8,
-                                                  children: List.generate(
-                                                      value.selectedProductsForCC
-                                                          .length, (index) {
-                                                    final product = value
-                                                        .selectedProductsForCC[index];
-
-                                                    if (product.productName ==
-                                                        "Empty Five Gallon Bottle")
-                                                      return const SizedBox();
-
-                                                    return Container(
-                                                      width: 500,
-                                                      height:
-                                                      120, // set fixed width for small containers
-                                                      padding:
-                                                      const EdgeInsets.symmetric(
-                                                          vertical: 4,
-                                                          horizontal: 4),
-                                                      decoration: BoxDecoration(
-                                                        color: whiteFFFF,
-                                                        borderRadius:
-                                                        BorderRadius.circular(12),
-                                                        border: Border.all(
-                                                            color: Colors.black,
-                                                            width: 0.5),
-                                                      ),
-                                                      child: Padding(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 12),
-                                                        child: Column(
-                                                          mainAxisSize:
-                                                          MainAxisSize.min,
-                                                          children: [
-                                                            Row(
-                                                              mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                              children: [
-                                                                Text_Widget(
-                                                                  text: product
-                                                                      .productName!,
-                                                                  fontSize: font12,
-                                                                  fontweight: wt600,
-                                                                  color: blue51C2,
-                                                                ),
-                                                                Text_Widget(
-                                                                  text: product
-                                                                      .displayPrice,
-                                                                  fontSize: font12,
-                                                                  fontweight: wt600,
-                                                                  color: blue51C2,
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            sizedBoxHT15,
-                                                            Row(
-                                                              mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                              children: [
-                                                                Row(
-                                                                  children: [
-                                                                    const Icon(
-                                                                        Icons
-                                                                            .sell_outlined,
-                                                                        size: 17),
-                                                                    sizedBoxWT10,
-                                                                    Text_Widget(
-                                                                      text: "Qty",
-                                                                      fontSize:
-                                                                      font12,
-                                                                      fontweight:
-                                                                      wt600,
-                                                                      color:
-                                                                      black1111,
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                                Row(
-                                                                  children: [
-                                                                    SizedBox(
-                                                                      width: 400,
-                                                                      height: 50,
-                                                                      child:
-                                                                      TextFormField(
-                                                                        controller: value
-                                                                            .selectedProducts[
-                                                                        index]
-                                                                            .proQuantity,
-                                                                        keyboardType: const TextInputType
-                                                                            .numberWithOptions(
-                                                                            decimal:
-                                                                            true),
-                                                                        textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                        style:
-                                                                        TextStyle(
-                                                                          fontSize:
-                                                                          font14,
-                                                                          fontWeight:
-                                                                          FontWeight
-                                                                              .w500,
-                                                                          color:
-                                                                          black1111,
-                                                                        ),
-                                                                        decoration:
-                                                                        InputDecoration(
-                                                                          hintText:
-                                                                          "Enter quantity",
-                                                                          hintStyle: TextStyle(
-                                                                              color: Colors
-                                                                                  .grey
-                                                                                  .shade400,
-                                                                              fontSize:
-                                                                              font12),
-                                                                          isDense:
-                                                                          true,
-                                                                          contentPadding: const EdgeInsets
-                                                                              .symmetric(
-                                                                              vertical:
-                                                                              8,
-                                                                              horizontal:
-                                                                              10),
-                                                                          filled:
-                                                                          true,
-                                                                          fillColor:
-                                                                          greyF4F4,
-                                                                          border:
-                                                                          OutlineInputBorder(
-                                                                            borderRadius:
-                                                                            BorderRadius.circular(
-                                                                                8),
-                                                                            borderSide:
-                                                                            const BorderSide(
-                                                                                color: Colors.black12),
-                                                                          ),
-                                                                          enabledBorder:
-                                                                          OutlineInputBorder(
-                                                                            borderRadius:
-                                                                            BorderRadius.circular(
-                                                                                8),
-                                                                            borderSide:
-                                                                            const BorderSide(
-                                                                                color: Colors.black26),
-                                                                          ),
-                                                                          focusedBorder:
-                                                                          OutlineInputBorder(
-                                                                            borderRadius:
-                                                                            BorderRadius.circular(
-                                                                                8),
-                                                                            borderSide:
-                                                                            const BorderSide(
-                                                                                color: blue3F9D),
-                                                                          ),
-                                                                        ),
-                                                                        inputFormatters: [
-                                                                          FilteringTextInputFormatter
-                                                                              .allow(RegExp(
-                                                                              r'^\d*\.?\d{0,2}')),
-                                                                        ],
-                                                                        onChanged:
-                                                                            (newValue) {
-                                                                          final parsedValue =
-                                                                              double.tryParse(newValue) ??
-                                                                                  1.0;
-                                                                          value.updateQuantity(
-                                                                              index,
-                                                                              parsedValue);
-                                                                        },
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }),
-                                                )
-                                                    : const Text("No Products"),
-
-                                                sizedBoxHT10,
-                                                AddOtherProductDropDown(region:value.regionForProductPriceChange ==""? region:value.regionForProductPriceChange, from: 'shift location',),
-                                                const SizedBox(
-                                                  height: 32,
-                                                ),
-                                              ],
-                                            )),
-
-                                        ///
-                                        // InkWell(
-                                        //   onTap: () {
-                                        //     log.toggleUrgency(!log.isUrgent);
-                                        //   },
-                                        //   borderRadius: BorderRadius.circular(20),
-                                        //   child: Container(
-                                        //     padding: const EdgeInsets.symmetric(
-                                        //         horizontal: 16, vertical: 8),
-                                        //     decoration: BoxDecoration(
-                                        //       color:
-                                        //           log.isUrgent ? green00A82A : Colors.white,
-                                        //       borderRadius: BorderRadius.circular(20),
-                                        //       border: Border.all(
-                                        //         color: log.isUrgent
-                                        //             ? Colors.transparent
-                                        //             : const Color(0xFFEEEEEE),
-                                        //       ),
-                                        //     ),
-                                        //     child: Row(
-                                        //       mainAxisSize: MainAxisSize.min,
-                                        //       children: [
-                                        //         Icon(
-                                        //           log.isUrgent
-                                        //               ? Icons.check_circle
-                                        //               : Icons.circle_outlined,
-                                        //           size: 16,
-                                        //           color: log.isUrgent
-                                        //               ? Colors.white
-                                        //               : const Color(0xFF9B9B9B),
-                                        //         ),
-                                        //         const SizedBox(width: 6),
-                                        //         Text(
-                                        //           "Very Urgent Order",
-                                        //           style: TextStyle(
-                                        //             fontSize: 12,
-                                        //             fontWeight: FontWeight.w500,
-                                        //             color: log.isUrgent
-                                        //                 ? Colors.white
-                                        //                 : const Color(0xFF545454),
-                                        //           ),
-                                        //         ),
-                                        //       ],
-                                        //     ),
-                                        //   ),
-                                        // ),
-                                        // const SizedBox(
-                                        //   height: 8,
-                                        // ),
-                                        // Urgent order checkbox
-
-                                        // Payment section
-                                        // _buildPaymentSection(),
-
-                                        // Assignment section
-                                      ],
-                                    );
-                                  }),
+                                    // Assignment section
+                                  ],
+                                );
+                              }),
                             ),
+
                             ///
                             Column(
                               children: [
@@ -1383,11 +1570,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 const AssigncheckboxforcustomerShiftLocation(),
                                 Consumer<CustomerCareWebMainProvider>(
                                     builder: (context1, provider, child) {
-                                      return Align(
-                                          alignment: Alignment.bottomLeft,
-                                          child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-                                    }
-                                ),
+                                  return Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text(provider.selectedAgents
+                                          .map((a) => a.agentName)
+                                          .join(', ')));
+                                }),
                                 sizedBoxHT25,
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1397,18 +1585,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         finish(context);
                                       },
                                       child: Container(
-                                        height:48,
+                                        height: 48,
                                         width: width / 3.9,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(25),
+                                          borderRadius:
+                                              BorderRadius.circular(25),
                                           boxShadow: const [
                                             BoxShadow(
                                                 color: Colors.black12,
                                                 blurStyle: BlurStyle.outer,
-                                                blurRadius: 5
-
-                                            )
+                                                blurRadius: 5)
                                           ],
                                           border: Border.all(
                                             color: black0000.withAlpha(20),
@@ -1424,47 +1611,63 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 15,),
+                                    const SizedBox(
+                                      width: 15,
+                                    ),
                                     Consumer<CustomerCareWebMainProvider>(
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
-
-                                            if (!_formKey.currentState!.validate()) return;
+                                            if (!_formKey.currentState!
+                                                .validate()) return;
 
                                             if (provider.shiftingDate == null) {
-                                              provider.setShiftingDateError("Please select a shifting date");
+                                              provider.setShiftingDateError(
+                                                  "Please select a shifting date");
                                               return;
                                             } else {
-                                              provider.setShiftingDateError(null);
+                                              provider
+                                                  .setShiftingDateError(null);
                                             }
-                                            final jobRoleError = provider.jobRollValidationShiftLocations();
+                                            final jobRoleError = provider
+                                                .jobRollValidationShiftLocations();
                                             if (jobRoleError != null) {
-
                                               showDialog(
                                                 context: context,
-                                                builder: (context) => AlertDialog(
+                                                builder: (context) =>
+                                                    AlertDialog(
                                                   shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(15),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            15),
                                                   ),
                                                   backgroundColor: Colors.white,
                                                   title: const Row(
                                                     children: [
-                                                      Icon(Icons.warning_amber_rounded, color: Colors.orange),
-
+                                                      Icon(
+                                                          Icons
+                                                              .warning_amber_rounded,
+                                                          color: Colors.orange),
                                                     ],
                                                   ),
                                                   content: Text(
                                                     jobRoleError,
-                                                    style: const TextStyle(fontSize: 14, color: Colors.black87,fontWeight: FontWeight.bold),
+                                                    style: const TextStyle(
+                                                        fontSize: 14,
+                                                        color: Colors.black87,
+                                                        fontWeight:
+                                                            FontWeight.bold),
                                                   ),
                                                   actions: [
                                                     TextButton(
-                                                      onPressed: () => Navigator.pop(context),
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              context),
                                                       child: const Text(
                                                         "OK",
                                                         style: TextStyle(
-                                                          fontWeight: FontWeight.w600,
+                                                          fontWeight:
+                                                              FontWeight.w600,
                                                           color: Colors.blue,
                                                         ),
                                                       ),
@@ -1475,32 +1678,52 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                               return;
                                             }
-                                            final selectedRegion = provider.regionList.any((region) => region.isSelected);
+                                            final selectedRegion = provider
+                                                .regionList
+                                                .any((region) =>
+                                                    region.isSelected);
 
                                             if (!selectedRegion) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 const SnackBar(
-                                                  content: Text("Please select a region"),
+                                                  content: Text(
+                                                      "Please select a region"),
                                                   backgroundColor: Colors.red,
                                                 ),
                                               );
                                               return;
                                             }
 
-                                            String? error = value10.jobRollValidationShiftLocation(selectedAgents: provider.selectedAgents);
+                                            String? error = value10
+                                                .jobRollValidationShiftLocation(
+                                                    selectedAgents: provider
+                                                        .selectedAgents);
 
                                             TicketResult result;
                                             if (isEditing) {
-                                              result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context, routeId);
+                                              result = await value10
+                                                  .editShiftLocation(
+                                                      cusID,
+                                                      "SHIFT_LOCATION",
+                                                      docId!,
+                                                      context,
+                                                      routeId);
                                             } else {
-                                              result = await value10.addShiftLocation(cusID, context, routeId);
+                                              result = await value10
+                                                  .addShiftLocation(
+                                                      cusID, context, routeId);
                                             }
 
-                                            ScaffoldMessenger.of(context).showSnackBar(
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
                                               SnackBar(
                                                 content: Text(result.message),
-                                                backgroundColor: result.success ? Colors.green : Colors.red,
-                                                duration: const Duration(seconds: 2),
+                                                backgroundColor: result.success
+                                                    ? Colors.green
+                                                    : Colors.red,
+                                                duration:
+                                                    const Duration(seconds: 2),
                                               ),
                                             );
 
@@ -1509,40 +1732,39 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               Navigator.of(context).pop();
                                             }
                                           },
-
-                                          child:
-
-                                          (value10?.isShiftLocationLoading ?? false)
-                                              ? const Center(child: CircularProgressIndicator(color: blue3F9D,))
-                                              :
-
-                                          Container(
-                                            height:48,
-                                            width: width / 3.9,
-                                            decoration: BoxDecoration(
-                                              color: blue3F9D,
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                    color: Colors.black12,
-                                                    blurStyle: BlurStyle.outer,
-                                                    blurRadius: 5
-
-                                                )
-                                              ],
-                                              borderRadius: BorderRadius.circular(25),
-                                            ),
-                                            child:
-
-
-                                            Center(
-                                              child: Text_Widget(
-                                                text: "Submit",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: whiteFFFF,
-                                              ),
-                                            ),
-                                          ),
+                                          child: (value10
+                                                      ?.isShiftLocationLoading ??
+                                                  false)
+                                              ? const Center(
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                  color: blue3F9D,
+                                                ))
+                                              : Container(
+                                                  height: 48,
+                                                  width: width / 3.9,
+                                                  decoration: BoxDecoration(
+                                                    color: blue3F9D,
+                                                    boxShadow: const [
+                                                      BoxShadow(
+                                                          color: Colors.black12,
+                                                          blurStyle:
+                                                              BlurStyle.outer,
+                                                          blurRadius: 5)
+                                                    ],
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            25),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: "Submit",
+                                                      fontSize: font11,
+                                                      fontweight: wt600,
+                                                      color: whiteFFFF,
+                                                    ),
+                                                  ),
+                                                ),
                                         );
                                       },
                                     ),
@@ -1563,8 +1785,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       ),
     );
   }
-
-
 }
 
 class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
@@ -1586,12 +1806,21 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
 
         return Column(
           children: [
-            for (int i = 0; i < provider.fetchShiftLocationJobRolesList.length; i += 4)
+            for (int i = 0;
+                i < provider.fetchShiftLocationJobRolesList.length;
+                i += 4)
               Row(
                 children: [
-                  for (int j = 0; j < 4 && (i + j) < provider.fetchShiftLocationJobRolesList.length; j++) ...[
+                  for (int j = 0;
+                      j < 4 &&
+                          (i + j) <
+                              provider.fetchShiftLocationJobRolesList.length;
+                      j++) ...[
                     _buildCheckbox(context, provider, i + j),
-                    if (j < 4 && (i + j + 1) < provider.fetchShiftLocationJobRolesList.length) sizedBoxWT25,
+                    if (j < 4 &&
+                        (i + j + 1) <
+                            provider.fetchShiftLocationJobRolesList.length)
+                      sizedBoxWT25,
                   ],
                 ],
               ),
@@ -1601,46 +1830,54 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+  Widget _buildCheckbox(
+      BuildContext context, CustomerCareWebMainProvider provider, int index) {
     print("asdffsDDAvcasvcasvdcacvxa");
     return Row(
       children: [
         Transform.scale(
           scale: 0.99,
+          child:
+              Consumer<ActivityLogsProvider>(builder: (context, value, child) {
+            return Checkbox(
+              value: provider
+                  .fetchShiftLocationJobRolesList[index].isJobRollSelected,
+              activeColor: blue8ED0,
+              onChanged: (bool? newValue) async {
+                print(
+                    provider.fetchShiftLocationJobRolesList[index].jobRollName);
+                print(
+                    "provider.fetchShiftLocationJobRolesList[index].jobRollName");
 
-          child: Consumer<ActivityLogsProvider>(
-              builder: (context,value,child) {
-                return Checkbox(
-                  value: provider.fetchShiftLocationJobRolesList[index].isJobRollSelected,
-                  activeColor: blue8ED0,
-                  onChanged: (bool? newValue) async {
-                    print(provider.fetchShiftLocationJobRolesList[index].jobRollName);
-                    print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                if (newValue == true) {
+                  provider.selectedAgents.clear();
+                  provider.selectedAll = false;
+                  provider.notifyListeners();
+                  provider.selectSingleRoleShiftLocation(index);
+                  if (provider
+                          .fetchShiftLocationJobRolesList[index].jobRollName ==
+                      'Route') {
+                    // Fetch routes from ROUTES collection
+                    await provider.fetchRoutesData(context);
+                    // Show route selection alert
+                    showRouteSelectionAlert(context, provider);
+                  } else if (provider
+                          .fetchShiftLocationJobRolesList[index].jobRollName ==
+                      'Sales Manager') {
+                    await provider.fetchSalesMangerData(
+                        '', context, value.selectedCustomerRouteId);
+                    print("im seletceddddddd ");
 
-                    if (newValue == true) {
-                      provider.selectedAgents.clear();
-                      provider. selectedAll = false;
-                      provider.notifyListeners();
-                      provider.selectSingleRoleShiftLocation(index);
-                        if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Route'){
-                          // Fetch routes from ROUTES collection
-                          await provider.fetchRoutesData(context);
-                          // Show route selection alert
-                          showRouteSelectionAlert(context, provider);
-                        }
-                     else   if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Sales Manager'){
-                          await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-                          print("im seletceddddddd ");
+                    selectStaffListShiftLocation(context, '');
+                  }
 
-                          selectStaffListShiftLocation(context,'');
-                        }
-
-                      print("vmbjdd "+provider.fetchShiftLocationJobRolesList[index].jobRollID.toString());// Call method to select only this role
-                    }
-                  },
-                );
-              }
-          ),
+                  print("vmbjdd " +
+                      provider.fetchShiftLocationJobRolesList[index].jobRollID
+                          .toString()); // Call method to select only this role
+                }
+              },
+            );
+          }),
         ),
         Text_Widget(
           text: provider.fetchShiftLocationJobRolesList[index].jobRollName,
@@ -1653,7 +1890,8 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
   }
 }
 
-void showRouteSelectionAlertForShiftCustomer(BuildContext context, CustomerCareWebMainProvider provider) {
+void showRouteSelectionAlertForShiftCustomer(
+    BuildContext context, CustomerCareWebMainProvider provider) {
   showDialog(
     context: context,
     builder: (context) {
@@ -1663,7 +1901,8 @@ void showRouteSelectionAlertForShiftCustomer(BuildContext context, CustomerCareW
         builder: (context, setState) {
           // Filter routes based on search query
           final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
-            final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
+            final routeNumber =
+                route['routeNumber']?.toString().toLowerCase() ?? '';
             return routeNumber.contains(searchQuery.toLowerCase());
           }).toList();
 
@@ -1682,7 +1921,8 @@ void showRouteSelectionAlertForShiftCustomer(BuildContext context, CustomerCareW
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 12),
                     ),
                     onChanged: (value) {
                       setState(() {
@@ -1696,40 +1936,55 @@ void showRouteSelectionAlertForShiftCustomer(BuildContext context, CustomerCareW
                     child: provider.phoneOrderRoutesList.isEmpty
                         ? const Center(child: CircularProgressIndicator())
                         : filteredRoutes.isEmpty
-                        ? const Center(child: Text('No routes found'))
-                        : ListView.builder(
-                      itemCount: filteredRoutes.length,
-                      itemBuilder: (context, index) {
-                        final route = filteredRoutes[index];
-                        final routeNumber = route['routeNumber']?.toString() ?? 'N/A';
-                        final isSelected = provider.selectedPhoneOrderRouteId == routeNumber;
+                            ? const Center(child: Text('No routes found'))
+                            : ListView.builder(
+                                itemCount: filteredRoutes.length,
+                                itemBuilder: (context, index) {
+                                  final route = filteredRoutes[index];
+                                  final routeNumber =
+                                      route['routeNumber']?.toString() ?? 'N/A';
+                                  final isSelected =
+                                      provider.selectedPhoneOrderRouteId ==
+                                          routeNumber;
 
-                        return Container(
-                          margin: const EdgeInsets.symmetric(vertical: 2),
-                          decoration: BoxDecoration(
-                            color: isSelected ? Colors.blue.shade50 : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                            border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
-                          ),
-                          child: ListTile(
-                            title: Text(
-                              'Route: $routeNumber',
-                              style: TextStyle(
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                color: isSelected ? Colors.blue : Colors.black,
+                                  return Container(
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.blue.shade50
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: isSelected
+                                          ? Border.all(
+                                              color: Colors.blue, width: 2)
+                                          : null,
+                                    ),
+                                    child: ListTile(
+                                      title: Text(
+                                        'Route: $routeNumber',
+                                        style: TextStyle(
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                          color: isSelected
+                                              ? Colors.blue
+                                              : Colors.black,
+                                        ),
+                                      ),
+                                      trailing: isSelected
+                                          ? const Icon(Icons.check_circle,
+                                              color: Colors.blue)
+                                          : null,
+                                      onTap: () {
+                                        provider.selectedPhoneOrderRouteId =
+                                            routeNumber;
+                                        Navigator.pop(context);
+                                      },
+                                    ),
+                                  );
+                                },
                               ),
-                            ),
-                            trailing: isSelected
-                                ? const Icon(Icons.check_circle, color: Colors.blue)
-                                : null,
-                            onTap: () {
-                              provider.selectedPhoneOrderRouteId = routeNumber;
-                              Navigator.pop(context);
-                            },
-                          ),
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),
@@ -1782,74 +2037,92 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
                       ),
                       GestureDetector(
                         onTap: () {
-                          if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0].isJobRollSelected = false;
+                          if (provider
+                              .fetchShiftLocationJobRolesList.isNotEmpty) {
+                            provider.fetchShiftLocationJobRolesList[0]
+                                .isJobRollSelected = false;
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
                             provider.notifyListeners();
                           }
                           Navigator.pop(context);
-                        } ,
+                        },
                         child: const Icon(Icons.close, size: 20),
                       ),
                     ],
                   ),
                   const SizedBox(height: 5),
                   provider.isLoadingAgents
-                      ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.blue))
                       : Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      height: 250,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const ScrollPhysics(),
-                        itemCount: provider.salesAgentList.length + 1, // +1 for "All"
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            // All Option
-                            final isSelected = provider.selectedAll;
-                            return GestureDetector(
-                              onTap: () {
-                                provider.selectAllAgents();
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Text(
-                                  "All Sales Managers",
-                                  style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          } else {
-                            final agent = provider.salesAgentList[index - 1];
-                            final isSelected = provider.isAgentSelected(agent);
+                          padding: const EdgeInsets.all(8.0),
+                          child: SizedBox(
+                            height: 250,
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              physics: const ScrollPhysics(),
+                              itemCount: provider.salesAgentList.length +
+                                  1, // +1 for "All"
+                              itemBuilder: (context, index) {
+                                if (index == 0) {
+                                  // All Option
+                                  final isSelected = provider.selectedAll;
+                                  return GestureDetector(
+                                    onTap: () {
+                                      provider.selectAllAgents();
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xffDBF3FF)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Text(
+                                        "All Sales Managers",
+                                        style: TextStyle(
+                                            color: Color(0xff545454),
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  final agent =
+                                      provider.salesAgentList[index - 1];
+                                  final isSelected =
+                                      provider.isAgentSelected(agent);
 
-                            return GestureDetector(
-                              onTap: () {
-                                provider.toggleAgentSelection(agent);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      provider.toggleAgentSelection(agent);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xffDBF3FF)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        agent.agentName,
+                                        style: const TextStyle(
+                                            color: Color(0xff545454),
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  );
+                                }
                               },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  agent.agentName,
-                                  style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ),
+                            ),
+                          ),
+                        ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -1865,8 +2138,13 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
                           child: Text(
                             provider.selectedAll
                                 ? "All Sales Managers"
-                                : provider.selectedAgents.map((a) => a.agentName).join(', '),
-                            style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                                : provider.selectedAgents
+                                    .map((a) => a.agentName)
+                                    .join(', '),
+                            style: const TextStyle(
+                                color: Color(0xff545454),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400),
                           ),
                         ),
                       ),
@@ -1876,7 +2154,8 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
                           if (provider.selectedAgents.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Please assign to at least one staff"),
+                                content:
+                                    Text("Please assign to at least one staff"),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -1904,7 +2183,6 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
       );
     },
   );
-
 
   /// Buttons
   // Row(
@@ -2007,7 +2285,9 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
 //           },
 //         ),
 }
-void selectStaffListShiftLocationSalesExecutive(BuildContext context, String customer) {
+
+void selectStaffListShiftLocationSalesExecutive(
+    BuildContext context, String customer) {
   var height = MediaQuery.of(context).size.height;
 
   showDialog(
@@ -2042,74 +2322,93 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                       ),
                       GestureDetector(
                         onTap: () {
-                          if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0].isJobRollSelected = false;
+                          if (provider
+                              .fetchShiftLocationJobRolesList.isNotEmpty) {
+                            provider.fetchShiftLocationJobRolesList[0]
+                                .isJobRollSelected = false;
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
                             provider.notifyListeners();
                           }
                           Navigator.pop(context);
-                        } ,
+                        },
                         child: const Icon(Icons.close, size: 20),
                       ),
                     ],
                   ),
                   const SizedBox(height: 5),
                   provider.isLoadingExecutive
-                      ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.blue))
                       : Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      height: 250,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const ScrollPhysics(),
-                        itemCount: provider.salesExecutiveList.length + 1, // +1 for "All"
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            // All Option
-                            final isSelected = provider.selectedAll;
-                            return GestureDetector(
-                              onTap: () {
-                                provider.selectAllExecutive();
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Text(
-                                  "All Sales Executives",
-                                  style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          } else {
-                            final agent = provider.salesExecutiveList[index - 1];
-                            final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                          padding: const EdgeInsets.all(8.0),
+                          child: SizedBox(
+                            height: 250,
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              physics: const ScrollPhysics(),
+                              itemCount: provider.salesExecutiveList.length +
+                                  1, // +1 for "All"
+                              itemBuilder: (context, index) {
+                                if (index == 0) {
+                                  // All Option
+                                  final isSelected = provider.selectedAll;
+                                  return GestureDetector(
+                                    onTap: () {
+                                      provider.selectAllExecutive();
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xffDBF3FF)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Text(
+                                        "All Sales Executives",
+                                        style: TextStyle(
+                                            color: Color(0xff545454),
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  final agent =
+                                      provider.salesExecutiveList[index - 1];
+                                  final isSelected = provider
+                                      .isSalesExecutiveSelectedFun(agent);
 
-                            return GestureDetector(
-                              onTap: () {
-                                provider.toggleSalesExecutiveSelection(agent);
+                                  return GestureDetector(
+                                    onTap: () {
+                                      provider
+                                          .toggleSalesExecutiveSelection(agent);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xffDBF3FF)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        agent.agentName,
+                                        style: const TextStyle(
+                                            color: Color(0xff545454),
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  );
+                                }
                               },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  agent.agentName,
-                                  style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ),
+                            ),
+                          ),
+                        ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -2125,8 +2424,13 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                           child: Text(
                             provider.selectSalesExecutiveAll
                                 ? "All Sales Executives"
-                                : provider.selectedExecutive.map((a) => a.agentName).join(', '),
-                            style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                                : provider.selectedExecutive
+                                    .map((a) => a.agentName)
+                                    .join(', '),
+                            style: const TextStyle(
+                                color: Color(0xff545454),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400),
                           ),
                         ),
                       ),
@@ -2136,7 +2440,8 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                           if (provider.selectedExecutive.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Please assign to at least one staff"),
+                                content:
+                                    Text("Please assign to at least one staff"),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -2164,7 +2469,6 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
       );
     },
   );
-
 
   /// Buttons
   // Row(
@@ -2267,14 +2571,15 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
 //           },
 //         ),
 }
+
 Widget _buildCategory(
-    String region,
-    String title,
-    List<NewProduct> items,
-    double width,
-    double height,
-    BuildContext context,
-    ) {
+  String region,
+  String title,
+  List<NewProduct> items,
+  double width,
+  double height,
+  BuildContext context,
+) {
   return Consumer<CustomerCareWebMainProvider>(
     builder: (context, provider, child) {
       return Column(
@@ -2303,7 +2608,7 @@ Widget _buildCategory(
               return InkWell(
                 onTap: () {
                   final adminProvider =
-                  Provider.of<AdminProvider>(context, listen: false);
+                      Provider.of<AdminProvider>(context, listen: false);
 
                   provider.addProductForCC(
                     item.productId,
@@ -2377,12 +2682,12 @@ Widget _buildCategory(
 }
 
 Widget _buildCategoryForCoupon(
-    String title,
-    List<CouponModelNew> items,
-    double width,
-    double height,
-    BuildContext context,
-    ) {
+  String title,
+  List<CouponModelNew> items,
+  double width,
+  double height,
+  BuildContext context,
+) {
   return Consumer<CustomerCareWebMainProvider>(
     builder: (context, provider, child) {
       return Column(
@@ -2399,8 +2704,7 @@ Widget _buildCategoryForCoupon(
             spacing: 10,
             runSpacing: 10,
             children: items.map((item) {
-              bool isSelected =
-              provider.isCoupenProductSelected(item.couponId);
+              bool isSelected = provider.isCoupenProductSelected(item.couponId);
 
               // // Get price based on region
               // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
@@ -2410,7 +2714,7 @@ Widget _buildCategoryForCoupon(
                 onTap: () {
                   print("hksjkd");
                   final adminProvider =
-                  Provider.of<AdminProvider>(context, listen: false);
+                      Provider.of<AdminProvider>(context, listen: false);
 
                   provider.addCoupenProductForCC(
                     item.couponId,
@@ -2426,8 +2730,7 @@ Widget _buildCategoryForCoupon(
                   width: 270,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color:
-                    isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                    color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF0A84FF)
