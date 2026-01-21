@@ -739,6 +739,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         'FORWARDED_BY_ID': forwardedById,
         'ID': phoneOrderId,
+        'DOC_ID': phoneOrderId,
         'PHONE_ORDER_ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
@@ -2614,6 +2615,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void clearSelectedStaffIDs() {
     selectedExecutive.clear();
+    selectedAgents.clear();
 
     notifyListeners();
   }
@@ -14146,7 +14148,9 @@ print("status");
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
             if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Executive") {
+                jobRollTitle == "Sales Executive" ||
+                jobRollTitle == "Sales Manager"
+            ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
