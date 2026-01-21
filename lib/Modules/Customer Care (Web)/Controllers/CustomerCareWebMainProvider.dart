@@ -17226,6 +17226,109 @@ print("status");
     }
   }
 
+  /// SalesManager: Edit Shift Location (only update fields shown in `EditShiftLocationScreen`)
+  /// - Updates ONLY: SHIFTING_DATE, SHIFTING_LOCATION, SHIFTED_* fields, DSR_IN_SHIFT, REQUIRED_BOTTLES, image
+  /// - Does NOT touch: ASSIGNED_TO, PAYMENT_TYPE, ORDERED_PRODUCTS, etc.
+  /// - Writes ONLY to `CUSTOMER_CARE_LOGS/{taskDocId}`
+  Future<TicketResult> editShiftLocationSalesManager({
+    required String taskDocId,
+    required BuildContext context,
+  }) async {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+
+    try {
+      final updatedData = <String, dynamic>{};
+
+      if (shiftingDate != null) {
+        updatedData['SHIFTING_DATE'] =
+            DateFormat('dd-MM-yyyy').format(shiftingDate!);
+      }
+
+      // SHIFTING_LOCATION from MapProvider
+      final addr = mapPro.address.trim();
+      if (addr.isNotEmpty) {
+        updatedData['SHIFTING_LOCATION'] = addr;
+      } else if (mapPro.selectedLocation != null) {
+        // Fallback: if address is empty but location is selected, use coordinates as string
+        updatedData['SHIFTING_LOCATION'] = '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
+      }
+
+      if (streetNameForShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_STREET_NAME'] =
+            streetNameForShiftCustomerController.text.trim();
+      }
+      if (landmarkShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_LAND_MARK'] =
+            landmarkShiftCustomerController.text.trim();
+      }
+      if (buildingNameShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NAME'] =
+            buildingNameShiftCustomerController.text.trim();
+      }
+      if (buildingNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NUMBER'] =
+            buildingNumberShiftCustomerController.text.trim();
+      }
+      if (floorNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_FLOOR'] =
+            floorNumberShiftCustomerController.text.trim();
+      }
+      if (roomNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_ROOM_NUMBER'] =
+            roomNumberShiftCustomerController.text.trim();
+      }
+      if (bottlesCarriedShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['DSR_IN_SHIFT'] =
+            bottlesCarriedShiftCustomerController.text.trim();
+      }
+
+      // REQUIRED_BOTTLES should always be an int
+      final requiredBottles =
+          int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+      updatedData['REQUIRED_BOTTLES'] = requiredBottles;
+
+      // SHIFTED_REGION from selected region
+      final selectedShiftedRegion = regionList
+          .firstWhere((r) => r.isSelected, orElse: () => RegionModel("", "", false))
+          .regionName;
+      if (selectedShiftedRegion.trim().isNotEmpty) {
+        updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
+      }
+
+      // SHIFTED_ROUTE - prioritize routeController.text (what user sees/selects)
+      final routeFromController = routeController.text.trim();
+      final routeFromNo = routeNo.trim();
+      // Use controller first (user's selection), fallback to routeNo
+      final selectedRoute = routeFromController.isNotEmpty ? routeFromController : routeFromNo;
+      
+      debugPrint("🔵 Route Debug - routeController: '$routeFromController', routeNo: '$routeFromNo', selected: '$selectedRoute'");
+      
+      if (selectedRoute.isNotEmpty) {
+        updatedData['SHIFTED_ROUTE'] = selectedRoute;
+        debugPrint("✅ Saving SHIFTED_ROUTE: '$selectedRoute'");
+      } else {
+        debugPrint("⚠️ No route selected - routeController and routeNo are both empty");
+      }
+
+      // Image
+      if (compressedImage != null) {
+        updatedData['image'] = Blob(compressedImage!);
+      }
+
+      if (updatedData.isEmpty) {
+        return TicketResult(success: false, message: 'Nothing to update');
+      }
+
+      final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
+      await logsRef.set(updatedData, SetOptions(merge: true));
+
+      return TicketResult(success: true, message: 'Updated successfully');
+    } catch (e) {
+      debugPrint("Error updating shift location (SalesManager): $e");
+      return TicketResult(success: false, message: 'Update failed: $e');
+    }
+  }
+
 //   Future<TicketResult> addShiftLocation(String customerId) async {
 //     print("asdasda");
 //
