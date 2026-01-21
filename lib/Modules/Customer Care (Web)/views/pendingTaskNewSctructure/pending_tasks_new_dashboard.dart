@@ -283,7 +283,8 @@ class LeftSidebar extends StatelessWidget {
                           title: 'Assigned to Call Centre',
                           count: pendingTasksProvider.totalAssignToCallCenterCount,
                           isSelected: provider.selectedCategory == 'Assigned to Call Centre',
-                          onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                          // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                          onTap: () => {},
                         );
                       }
                     ),
