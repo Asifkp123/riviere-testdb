@@ -1374,5 +1374,51 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     }
   }
 
+
+  /// check store stock .............
+
+  Future<List<Map<String, dynamic>>> checkRouteStockWithDetails(
+      String id, {
+        required bool isExecutive,
+      })
+  async {
+    List<Map<String, dynamic>> productsWithStock = [];
+
+    try {
+      Query query = FirebaseFirestore.instance.collection('STOCKS');
+      if (isExecutive) {
+        query = query.where('TYPE_ID', isEqualTo: id);
+      } else {
+        query = query.where('TYPE_ID', isEqualTo: id);
+      }
+
+      QuerySnapshot stocksSnapshot = await query.limit(1).get();
+
+      if (stocksSnapshot.docs.isEmpty) {
+        return productsWithStock;
+      }
+
+      DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
+      QuerySnapshot products = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      for (var product in products.docs) {
+        int stock = product.get('STOCK') ?? 0;
+        if (stock > 0) {
+          productsWithStock.add({
+            'name': product.get('NAME') ?? 'Unknown Product',
+            'available': stock,
+          });
+        }
+      }
+
+      return productsWithStock;
+    } catch (e) {
+      print("Error in checkRouteStockWithDetails: $e");
+      return productsWithStock;
+    }
+  }
+
 }
 

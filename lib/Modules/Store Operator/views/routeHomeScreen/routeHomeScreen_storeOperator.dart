@@ -1221,8 +1221,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return Center(
-            child: Image.asset('assets/loading.gif', scale: 5)
+        return Center(child: Image.asset('assets/loading.gif', scale: 5)
         );
       },
     );

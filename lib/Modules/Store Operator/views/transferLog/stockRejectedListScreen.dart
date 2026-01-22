@@ -17,6 +17,7 @@ class Stockrejectedlistscreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: whiteF7F7,
       body: Consumer<DbProviderForStoreOperator>(
           builder: (context, value, child) {
           return

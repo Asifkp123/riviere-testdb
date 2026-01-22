@@ -2,22 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
-import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
-import '../../../Store Operator/Widgets/specialOrderSection.dart';
 import '../../Controllers/store_manager_web_controller.dart';
-import '../Stock Transfer/stocktransfer_approved_storeweb.dart';
-import '../Stock Transfer/transfer_storeweb.dart';
 
 class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
@@ -584,35 +577,100 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     }
                                 ),
                               ),
+                              // sizedBoxWT15,
+                              // Expanded(
+                              //   child: PrimaryButton_Widget(
+                              //       text: 'Daily Closing',
+                              //       height: height / 16,
+                              //       onPressed: () {
+                              //         final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                              //         print("cliked................");
+                              //        // provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
+                              //
+                              //         if (executive) {
+                              //           provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'');
+                              //           provider.fetchAllStockTransferDataExe(executiveId: executiveId??'',);
+                              //           provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,executiveId: executiveId);
+                              //         } else {
+                              //           provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');
+                              //           provider.fetchAllStockTransferData(routeNumber: routeNumber??'');
+                              //           provider. showDailyClosingPage(
+                              //             executive: executive = false,
+                              //             regionId: regionId,
+                              //             route: routeNumber,
+                              //             executiveName: executiveName,
+                              //             executiveId: executiveId,
+                              //             passRouteId: routeId,
+                              //           );
+                              //         }
+                              //
+                              //
+                              //       }),
+                              // ),
                               sizedBoxWT15,
                               Expanded(
                                 child: PrimaryButton_Widget(
-                                    text: 'Daily Closing',
-                                    height: height / 16,
-                                    onPressed: () {
-                                      final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                      print("cliked................");
-                                     // provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
+                                  text: 'Daily Closing',
+                                  height: height / 16,
+                                  onPressed: () async {
+                                    final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                                    print("clicked................");
+                                    String checkId = executive ? (executiveId ?? '') : (routeId ?? routeNumber ?? '');
 
-                                      if (executive) {
-                                        provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'');
-                                        provider.fetchAllStockTransferDataExe(executiveId: executiveId??'',);
-                                        provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,executiveId: executiveId);
+                                    if (checkId.isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Invalid ID')),
+                                      );
+                                      return;
+                                    }
+
+                                    // Show loader
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (context) => Center(child: CircularProgressIndicator()),
+                                    );
+
+                                    try {
+                                      List<Map<String, dynamic>> productsWithStock = await provider.checkRouteStockWithDetails(
+                                        checkId,
+                                        isExecutive: executive,
+                                      );
+
+                                      Navigator.of(context).pop();
+
+                                      if (productsWithStock.isNotEmpty) {
+                                        showStockAlertDialog(context, productsWithStock);
                                       } else {
-                                        provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');
-                                        provider.fetchAllStockTransferData(routeNumber: routeNumber??'');
-                                        provider. showDailyClosingPage(
-                                          executive: executive = false,
-                                          regionId: regionId,
-                                          route: routeNumber,
-                                          executiveName: executiveName,
-                                          executiveId: executiveId,
-                                          passRouteId: routeId,
-                                        );
+                                        if (executive) {
+                                          provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId ?? '');
+                                          provider.fetchAllStockTransferDataExe(executiveId: executiveId ?? '');
+                                          provider.showDailyClosingPage(
+                                            executive: executive,
+                                            regionId: regionId,
+                                            route: routeNumber,
+                                            executiveName: executiveName,
+                                            executiveId: executiveId,
+                                          );
+                                        } else {
+                                          provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber ?? '');
+                                          provider.fetchAllStockTransferData(routeNumber: routeNumber ?? '');
+                                          provider.showDailyClosingPage(
+                                            executive: false,
+                                            regionId: regionId,
+                                            route: routeNumber,
+                                            executiveName: executiveName,
+                                            executiveId: executiveId,
+                                            passRouteId: routeId,
+                                          );
+                                        }
                                       }
-
-
-                                    }),
+                                    } catch (e) {
+                                      Navigator.of(context).pop();
+                                      print("Error checking stock: $e");
+                                    }
+                                  },
+                                ),
                               ),
                             ],
                           ),
@@ -629,7 +687,68 @@ class RouteDetailsPageSM extends StatelessWidget {
     );
   }
 }
-
+void showStockAlertDialog(BuildContext context, List<Map<String, dynamic>> productsWithStock) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(
+        'Stock Available',
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Please unload the following products before daily closing:',
+              style: TextStyle(fontSize: 14),
+            ),
+            SizedBox(height: 16),
+            ...productsWithStock.map((product) => Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.inventory_2, size: 20, color: Colors.orange),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product['name'],
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Available Stock: ${product['available']}',
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )).toList(),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
 class Bottlestatus_Web extends StatelessWidget {
   final String title;
   final String filledCount;
