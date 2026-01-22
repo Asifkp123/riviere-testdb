@@ -500,11 +500,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // }
 
       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-      for (var t in filteredPendingCustomerCareList) {
-        print(t.id);
-        print(t.customerName);
-        print(t.callType);
-      }
       print("Total fetched: ${filteredPendingCustomerCareList.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
@@ -538,6 +533,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
             "ENQUIRY",
+            "PHONEORDER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
@@ -624,6 +620,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW_CONNECTION",
             "SHIFT_LOCATION",
             "ENQUIRY",
+            "PHONEORDER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
@@ -792,7 +789,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               ),
             ),
           );
-        } else if (callType == 'OTHERCALL' || callType == 'TICKET') {
+        } else if (callType == 'OTHERCALL' || callType == 'TICKET' || callType == "PHONEORDER") {
           taskAssignedBySm = 'Route';
           isNeedCheckBox(true);
           isAssignedTaskTo(false);
@@ -905,8 +902,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final docRef = FirebaseFirestore.instance
           .collection('CUSTOMER_CARE_LOGS')
           .doc(taskId);
+      final phoneRef = FirebaseFirestore.instance
+          .collection('PHONE_ORDERS')
+          .doc(taskId);
 
       HashMap<String, Object> taskMap = HashMap();
+      HashMap<String, Object> phoneMap = HashMap();
       if (callType == "SHIFT_LOCATION") {
         taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
         taskMap["SHIFTED_ROUTE"] = selectedRouteName ?? "";
@@ -924,6 +925,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (taskAssignedBySm == "Route") {
           taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
+          if(callType == "PHONEORDER"){
+            phoneMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+          }
         } else {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
           taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
@@ -936,6 +940,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
 
       await docRef.set(taskMap, SetOptions(merge: true));
+      await phoneRef.set(phoneMap, SetOptions(merge: true));
 
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
       filteredPendingCustomerCareList.removeWhere((task) => task.id == taskId);

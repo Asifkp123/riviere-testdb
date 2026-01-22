@@ -19,6 +19,7 @@ class MapProvider with ChangeNotifier {
   bool _isLoading = false;
   bool _isMapDisposed = false;
   bool _isMapInitialized = false;
+  bool _skipAutoLocation = false; // Flag to skip automatic location fetching
 
   static const CameraPosition _defaultPosition = CameraPosition(
     target: LatLng(0, 0),
@@ -51,6 +52,25 @@ class MapProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sets both location and address without reverse geocoding (for when we already have the address)
+  void setLocationAndAddress(LatLng location, String address) {
+    _selectedLocation = location;
+    _address = address;
+    _markers = {
+      Marker(
+        markerId: const MarkerId('selected_location'),
+        position: location,
+        draggable: true,
+        onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+        infoWindow: InfoWindow(
+          title: 'Selected Location',
+          snippet: address.isNotEmpty ? address : 'No address available',
+        ),
+      ),
+    };
+    notifyListeners();
+  }
+
    clearMapControllers(){
     _selectedLocation = null;
     _address = '';
@@ -61,16 +81,26 @@ class MapProvider with ChangeNotifier {
   Future<void> _initializeMap() async {
     if (kIsWeb) {
       await Future.delayed(const Duration(seconds: 2));
-      if (!_isMapDisposed) {
+      if (!_isMapDisposed && !_skipAutoLocation) {
         _isMapInitialized = true;
         notifyListeners();
         await getCurrentLocation();
+      } else {
+        _isMapInitialized = true;
+        notifyListeners();
       }
     } else {
       _isMapInitialized = true;
       notifyListeners();
-      await getCurrentLocation();
+      if (!_skipAutoLocation) {
+        await getCurrentLocation();
+      }
     }
+  }
+  
+  /// Set flag to skip automatic location fetching (useful when restoring data)
+  void setSkipAutoLocation(bool skip) {
+    _skipAutoLocation = skip;
   }
 
   void dispose() {
@@ -93,6 +123,12 @@ class MapProvider with ChangeNotifier {
 
   Future<void> getCurrentLocation() async {
     if (_isMapDisposed || !_isMapInitialized) return;
+    
+    // Don't overwrite if we already have an address set (e.g., from Firestore restore)
+    if (_address.isNotEmpty && _address != 'Unknown address' && _address != 'Error retrieving address') {
+      debugPrint('Skipping getCurrentLocation - address already set: $_address');
+      return;
+    }
 
     _isLoading = true;
     notifyListeners();
@@ -125,11 +161,14 @@ class MapProvider with ChangeNotifier {
     } catch (e) {
       debugPrint('Error in _getCurrentLocation: $e');
 
-      // const defaultLocation = LatLng(11.0526464, 76.0741888);
-      const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
-      await updateSelectedLocation(defaultLocation);
-      await animateCamera(defaultLocation, 15);
-      debugPrint('Falling back to default location: $defaultLocation');
+      // Only set default location if we don't have an address
+      if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
+        // const defaultLocation = LatLng(11.0526464, 76.0741888);
+        const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
+        await updateSelectedLocation(defaultLocation);
+        await animateCamera(defaultLocation, 15);
+      }
+      // debugPrint('Falling back to default location: $defaultLocation');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -152,9 +191,37 @@ class MapProvider with ChangeNotifier {
   Future<void> updateSelectedLocation(LatLng location) async {
     if (location.latitude == null || location.longitude == null) {
       debugPrint('Invalid location: $location');
-      _address = 'Invalid location';
+      // Don't overwrite existing address if it's valid
+      if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
+        _address = 'Invalid location';
+      }
       _selectedLocation = location;
       _markers = {};
+      notifyListeners();
+      return;
+    }
+
+    // Don't overwrite existing valid address with reverse geocoding
+    final hadValidAddress = _address.isNotEmpty && 
+                           _address != 'Unknown address' && 
+                           _address != 'Error retrieving address' &&
+                           _address != 'Invalid location';
+    
+    if (hadValidAddress) {
+      debugPrint('Skipping reverse geocoding - address already set: $_address');
+      _selectedLocation = location;
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: location,
+          draggable: true,
+          onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+          infoWindow: InfoWindow(
+            title: 'Selected Location',
+            snippet: _address.isNotEmpty ? _address : 'No address available',
+          ),
+        ),
+      };
       notifyListeners();
       return;
     }

@@ -213,6 +213,11 @@ class NavigationRowWidget extends StatelessWidget {
                             carePro.jobrollSelectionFalse();
                             carePro.fetchRoutes(context, carePro.regionList.first.regionName);
                             carePro.fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
+                            await carePro
+                                .getBuldingNameByLocationCCForNew(
+                                carePro.regionList.first.regionName, //_selectedRegion,
+                                '',
+                                '',filterByRoute: false);
                             carePro.fetchBottlePriceCalculation("0");
                             carePro.fetchJobRolesForNewConnection();
                             adminPro.getSuppliers();

@@ -2852,6 +2852,7 @@ class CashierProvider with ChangeNotifier {
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
     selectedCashierDateTime = date;
+
     notifyListeners();
   }
 
@@ -4273,10 +4274,13 @@ class CashierProvider with ChangeNotifier {
     int salesByCardCount,
     int penaltyCount,
     double receivedAmount,
-  ) async {
+      DateTime now,
+
+
+
+      ) async {
     try {
       notifyLoader(true);
-      final now = DateTime.now();
       final currentDate = DateFormat('dd/MM/yyyy').format(now);
       final currentTime = DateFormat('hh:mm a').format(now);
       final millisEpoch = now.millisecondsSinceEpoch.toString();

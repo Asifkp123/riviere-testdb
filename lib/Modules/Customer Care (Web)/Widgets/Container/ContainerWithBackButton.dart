@@ -67,7 +67,11 @@ class ContainerWithBackButton extends StatelessWidget {
                     value1.fetchRoutes(context,value1.regionList.first.regionName);
                     value1. fetchFiveGallonBottlePrice(value1.regionList.first.regionName);
                     value1. fetchBottlePriceCalculation("0");
-
+                    await value1
+                        .getBuldingNameByLocationCCForNew(
+                        value1.regionList.first.regionName, //_selectedRegion,
+                        '',
+                        '',filterByRoute: false);
 
                     callNext( AddNewCustomerScreen(), context);
                   },

@@ -40,6 +40,7 @@ import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
+import '../modalClass/builidng_model.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import '../modalClass/notificationModel.dart';
@@ -1559,6 +1560,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
     routeController.clear();
+    buildingNameController.clear();
+    buildingNumberController.clear();
     _routeNo = '';
     _routeID = '';
 
@@ -1681,7 +1684,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String get routeNo => _routeNo;
   String _routeID = "";
-
+  set routeNo(String value) {
+    _routeNo = value;
+    notifyListeners();
+  }
   String get routeID => _routeID;
 
   //
@@ -1738,7 +1744,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _buildingName = "";
 
   String get buildingName => _buildingName;
-
+void setBuildingRoute(String routeNumber){
+  routeController.text =
+     routeNumber;
+  notifyListeners();
+}
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
     buildingNumberController.text = building.buildingNumber;
@@ -1788,25 +1798,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // List<BuildingModel> availablenames = [];
 
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
-      String region, String route, String location) async {
+      String region,
+      String route,
+      String location, {
+        bool filterByRoute = true,
+      }) async {
     try {
-      // print("jjjjjjjjjjddj region $region    route $route    location $location");
       filteredBuildingsList.clear();
       buildingsList.clear();
-      final QuerySnapshot querySnapshot = await db
+
+      // 🔹 Base query
+      var  query = db
           .collection("BUILDINGS")
-          .where("REGION", isEqualTo: region)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-      // .where("LOCATION",isEqualTo:location)
-          .get();
+          .where("REGION", isEqualTo: region);
+
+      // 🔹 Apply route filter ONLY when true
+      if (filterByRoute) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: route);
+      }
+
+      final QuerySnapshot querySnapshot = await query.get();
+
       if (querySnapshot.docs.isNotEmpty) {
-        print("vlaue inddddddddd");
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          // Safe conversion for latitude and longitude
+
           double latitude = 0.0;
           double longitude = 0.0;
-          
+
           if (data["LATITUDE"] != null) {
             if (data["LATITUDE"] is num) {
               latitude = (data["LATITUDE"] as num).toDouble();
@@ -1814,7 +1833,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
             }
           }
-          
+
           if (data["LONGITUDE"] != null) {
             if (data["LONGITUDE"] is num) {
               longitude = (data["LONGITUDE"] as num).toDouble();
@@ -1822,10 +1841,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
             }
           }
-          
-          // Use BUILDING_ID field if available, otherwise use document ID
-          String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
-          
+
+          String buildingId =
+              data["BUILDING_ID"]?.toString() ?? doc.id;
+
           return BuildingModel(
             buildingId,
             data["BUILDING_NAME"] ?? "",
@@ -1840,10 +1859,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             data["SECTION"] ?? "",
           );
         }).toList();
-        filteredBuildingsList = buildingsList;
-        debugPrint(
-            "fetching buildings length: ${filteredBuildingsList.length}");
 
+        filteredBuildingsList = buildingsList;
         notifyListeners();
         return buildingsList;
       } else {
@@ -1856,6 +1873,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return buildingsList;
     }
   }
+
 
   DateTime _selectedDeliveryDate = DateTime.now(); // Default to today's date
 
@@ -17530,6 +17548,109 @@ print("status");
     }
   }
 
+  /// SalesManager: Edit Shift Location (only update fields shown in `EditShiftLocationScreen`)
+  /// - Updates ONLY: SHIFTING_DATE, SHIFTING_LOCATION, SHIFTED_* fields, DSR_IN_SHIFT, REQUIRED_BOTTLES, image
+  /// - Does NOT touch: ASSIGNED_TO, PAYMENT_TYPE, ORDERED_PRODUCTS, etc.
+  /// - Writes ONLY to `CUSTOMER_CARE_LOGS/{taskDocId}`
+  Future<TicketResult> editShiftLocationSalesManager({
+    required String taskDocId,
+    required BuildContext context,
+  }) async {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+
+    try {
+      final updatedData = <String, dynamic>{};
+
+      if (shiftingDate != null) {
+        updatedData['SHIFTING_DATE'] =
+            DateFormat('dd-MM-yyyy').format(shiftingDate!);
+      }
+
+      // SHIFTING_LOCATION from MapProvider
+      final addr = mapPro.address.trim();
+      if (addr.isNotEmpty) {
+        updatedData['SHIFTING_LOCATION'] = addr;
+      } else if (mapPro.selectedLocation != null) {
+        // Fallback: if address is empty but location is selected, use coordinates as string
+        updatedData['SHIFTING_LOCATION'] = '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
+      }
+
+      if (streetNameForShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_STREET_NAME'] =
+            streetNameForShiftCustomerController.text.trim();
+      }
+      if (landmarkShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_LAND_MARK'] =
+            landmarkShiftCustomerController.text.trim();
+      }
+      if (buildingNameShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NAME'] =
+            buildingNameShiftCustomerController.text.trim();
+      }
+      if (buildingNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_BUILDING_NUMBER'] =
+            buildingNumberShiftCustomerController.text.trim();
+      }
+      if (floorNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_FLOOR'] =
+            floorNumberShiftCustomerController.text.trim();
+      }
+      if (roomNumberShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['SHIFTED_ROOM_NUMBER'] =
+            roomNumberShiftCustomerController.text.trim();
+      }
+      if (bottlesCarriedShiftCustomerController.text.trim().isNotEmpty) {
+        updatedData['DSR_IN_SHIFT'] =
+            bottlesCarriedShiftCustomerController.text.trim();
+      }
+
+      // REQUIRED_BOTTLES should always be an int
+      final requiredBottles =
+          int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+      updatedData['REQUIRED_BOTTLES'] = requiredBottles;
+
+      // SHIFTED_REGION from selected region
+      final selectedShiftedRegion = regionList
+          .firstWhere((r) => r.isSelected, orElse: () => RegionModel("", "", false))
+          .regionName;
+      if (selectedShiftedRegion.trim().isNotEmpty) {
+        updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
+      }
+
+      // SHIFTED_ROUTE - prioritize routeController.text (what user sees/selects)
+      final routeFromController = routeController.text.trim();
+      final routeFromNo = routeNo.trim();
+      // Use controller first (user's selection), fallback to routeNo
+      final selectedRoute = routeFromController.isNotEmpty ? routeFromController : routeFromNo;
+      
+      debugPrint("🔵 Route Debug - routeController: '$routeFromController', routeNo: '$routeFromNo', selected: '$selectedRoute'");
+      
+      if (selectedRoute.isNotEmpty) {
+        updatedData['SHIFTED_ROUTE'] = selectedRoute;
+        debugPrint("✅ Saving SHIFTED_ROUTE: '$selectedRoute'");
+      } else {
+        debugPrint("⚠️ No route selected - routeController and routeNo are both empty");
+      }
+
+      // Image
+      if (compressedImage != null) {
+        updatedData['image'] = Blob(compressedImage!);
+      }
+
+      if (updatedData.isEmpty) {
+        return TicketResult(success: false, message: 'Nothing to update');
+      }
+
+      final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
+      await logsRef.set(updatedData, SetOptions(merge: true));
+
+      return TicketResult(success: true, message: 'Updated successfully');
+    } catch (e) {
+      debugPrint("Error updating shift location (SalesManager): $e");
+      return TicketResult(success: false, message: 'Update failed: $e');
+    }
+  }
+
 //   Future<TicketResult> addShiftLocation(String customerId) async {
 //     print("asdasda");
 //
@@ -23635,5 +23756,54 @@ print("status");
       return [];
     }
   }
+///get building by region
+  List<BuildingNewModel> buildingList = [];
+  BuildingNewModel? selectedBuilding;
+  Future<void> getBuildingsByRegion(String regionId) async {
+    buildingList.clear();
+    selectedBuilding = null;
+
+    final query = await FirebaseFirestore.instance
+        .collection('BUILDINGS')
+        .where('REGION', isEqualTo: regionId)
+        .get();
+
+    buildingList = query.docs
+        .map((doc) => BuildingNewModel.fromFirestore(doc))
+        .toList();
+
+    notifyListeners();
+  }
+
+    Future<RouteModel?> fetchRouteModelByRouteNumber(String routeNumber,regionId) async {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NO", isEqualTo: routeNumber)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isEmpty) return null;
+
+      final doc = snapshot.docs.first;
+      final data = doc.data() as Map<String, dynamic>;
+
+      return RouteModel.fromFirestore(data);
+    }
+    Future<void> setRouteByRouteNumber(String routeNo,regionId) async {
+      final routeModel = await fetchRouteModelByRouteNumber(routeNo,regionId);
+
+      if (routeModel == null) {
+        debugPrint("Route not found for route number: $routeNo");
+        return;
+      }
+      _routeNo = routeModel.routeNo;
+      _selectedRoutes = routeModel.routeNo;
+      _routeID = routeModel.routeId;
+      _regionId = routeModel.regionId;
+      regionId = routeModel.regionId;
+
+      notifyListeners();
+    }
 
 }

@@ -4983,6 +4983,7 @@ print("here reached");
         }, SetOptions(merge: true));
 
         await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+          "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),

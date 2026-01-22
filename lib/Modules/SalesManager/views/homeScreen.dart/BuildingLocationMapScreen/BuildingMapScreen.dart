@@ -45,6 +45,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   }
 
   Future<void> _getCurrentLocation() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       LocationPermission permission = await Geolocator.checkPermission();
@@ -68,12 +69,13 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       );
 
       final LatLng location = LatLng(position.latitude, position.longitude);
-      _updateSelectedLocation(location);
+      await _updateSelectedLocation(location);
       _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
       // _showSnackBar('Error getting location: $e');
       _showSnackBar('Error getting location');
     } finally {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -96,6 +98,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         ].where((e) => e != null).join(', ');
       }
 
+      if (!mounted) return;
       setState(() {
         _selectedLocation = location;
         _markers = {
@@ -116,6 +119,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) return;
 
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       List<Location> locations = await locationFromAddress(query);
@@ -124,17 +128,19 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
           locations.first.latitude,
           locations.first.longitude,
         );
-        _updateSelectedLocation(location);
+        await _updateSelectedLocation(location);
         _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
       }
     } catch (e) {
       _showSnackBar('Error searching location: $e');
     } finally {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
 
   void _showSnackBar(String message) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -149,6 +155,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        final dialogContext = context;
         return Dialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -265,9 +272,17 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
                           elevation: 0,
                         ),
                         onPressed: () {
-                          Navigator.pop(context);
-                          widget.onLocationPicked?.call(_selectedLocation!, _address);
-                          _showSnackBar('Location picked successfully');
+                          // Close dialog
+                          Navigator.pop(dialogContext);
+                          // Send selection back + close the map page
+                          final pickedLocation = _selectedLocation!;
+                          final pickedAddress = _address;
+                          widget.onLocationPicked?.call(pickedLocation, pickedAddress);
+                          // Pop the map screen safely AFTER dialog closes to avoid deactivated ancestor errors
+                          Future.microtask(() {
+                            if (!mounted) return;
+                            Navigator.of(this.context).maybePop();
+                          });
                         },
                         child: const Text(
                           'Confirm',
