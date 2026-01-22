@@ -1316,55 +1316,55 @@ class CashierHomeScreen extends StatelessWidget {
                               return Consumer<CashierProvider>(
                                 builder: (context, cashierProInner, child) {
                                   // Auto-fetch if list is empty but count > 0
-                                  if (cashierProInner.couponBookSaleReportList.isEmpty && cashierProInner.totalCouponBookSaleCount > 0) {
-                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  // if (cashierProInner.couponBookSaleReportList.isEmpty && cashierProInner.totalCouponBookSaleCount > 0) {
+                                  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  //     DateTime day = cashierProInner.selectedCashierDateTime;
+                                  //     DateTime startDate = DateTime(day.year, day.month, day.day);
+                                  //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                  //
+                                  //     final isRouteSelection = cashierPro.isRouteReportSelected;
+                                  //     final String targetId = isRouteSelection
+                                  //         ? (() {
+                                  //             final dynamic routeValue = cashierProInner.searchStaffId;
+                                  //             if (routeValue is List && routeValue.isNotEmpty) {
+                                  //               return routeValue.first.toString();
+                                  //             }
+                                  //             return routeValue.toString();
+                                  //           })()
+                                  //         : cashierProInner.searchStaffId;
+                                  //     print(targetId);
+                                  //     print("targetId111111111111");
+                                  //     cashierProInner.fetchCouponBookSales(
+                                  //       targetId,
+                                  //       startDate,
+                                  //       endDate,
+                                  //       isRoute: isRouteSelection,
+                                  //     );
+                                  //   });
+                                  // }
+                                  
+                                  // Use VAT-inclusive amount from provider (calculated in fetchCouponBookSales)
+                                  // final displayAmount = cashierProInner.totalCouponBookSaleAmount;
+
+                                  return InkWell(
+                                    onTap: () async {
+
+                                      print("fromWhere: $fromWhere");
                                       DateTime day = cashierProInner.selectedCashierDateTime;
                                       DateTime startDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                      
-                                      final isRouteSelection = fromWhere == 'ROUTE';
+                                      final isRouteSelection = cashierPro.isRouteReportSelected;
                                       final String targetId = isRouteSelection
-                                          ? (() {
-                                              final dynamic routeValue = cashierProInner.searchStaffId;
-                                              if (routeValue is List && routeValue.isNotEmpty) {
-                                                return routeValue.first.toString();
-                                              }
-                                              return routeValue.toString();
-                                            })()
+                                          ? routeNumber
                                           : cashierProInner.searchStaffId;
-                                      
-                                      cashierProInner.fetchCouponBookSales(
+                                      print(targetId);
+                                      print("targetId111111111111");
+                                      await cashierProInner.fetchCouponBookSales(
+                                        // cashierPro.searchStaffId,
                                         targetId,
                                         startDate,
                                         endDate,
                                         isRoute: isRouteSelection,
-                                      );
-                                    });
-                                  }
-                                  
-                                  // Use VAT-inclusive amount from provider (calculated in fetchCouponBookSales)
-                                  final displayAmount = cashierProInner.totalCouponBookSaleAmount;
-
-                                  return InkWell(
-                                    onTap: () async {
-                                      DateTime day = cashierProInner.selectedCashierDateTime;
-                                      DateTime startDate = DateTime(day.year, day.month, day.day);
-                                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                      final isRouteSelection = fromWhere == 'CASHIER';
-                                      final String targetId = isRouteSelection
-                                          ? (() {
-                                              final dynamic routeValue = cashierProInner.searchStaffId;
-                                              if (routeValue is List && routeValue.isNotEmpty) {
-                                                return routeValue.first.toString();
-                                              }
-                                              return routeValue.toString();
-                                            })()
-                                          : cashierProInner.searchStaffId;
-                                      await cashierProInner.fetchCouponBookSales(
-                                        cashierPro.searchStaffId,
-                                        startDate,
-                                        endDate,
-                                        isRoute: false,
                                       );
                                       callNext(
                                         const CouponBookSaleForCashier(fromWhere: 'CASHIER'),
@@ -1442,7 +1442,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                   Row(
                                                     children: [
                                                       Text_Widget(
-                                                        text: "${displayAmount.toStringAsFixed(2)} AED",
+                                                        // text: "${displayAmount.toStringAsFixed(2)} AED",
+                                                        text: "${cashierProInner.totalCouponBookSaleAmount.toStringAsFixed(2)} AED",
                                                         fontSize: 24,
                                                         fontweight: wt600,
                                                         color: _amountColorAt(index),
@@ -1490,8 +1491,7 @@ class CashierHomeScreen extends StatelessWidget {
                             }
 
                             return InkWell(
-                              onTap
-                                  :
+                              onTap:
 
                               cashierPro.isRouteReportSelected? () async {
                                 DateTime day = cashierPro.selectedCashierDateTime;
@@ -1553,6 +1553,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 10) {
+                                  print(fromWhere);
                                   // final isRouteSelection = fromWhere == 'ROUTE';
                                   final isRouteSelection = fromWhere == 'ROUTE';
 
@@ -1570,7 +1571,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     cashierPro.searchStaffId,
                                     startDate,
                                     endDate,
-                                    isRoute: false,
+                                    isRoute: cashierPro.isRouteReportSelected,
                                   );
                                   callNext(
                                     const CouponBookSaleForCashier(

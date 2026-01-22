@@ -1973,18 +1973,23 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
   }
 
   Future<void> _handleReturnAgreementSubmit(BuildContext context) async {
+
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     final agreementPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+    print("Deposit Return Count: ${salesmanPro.fiveGallonReturnDeposit}");
+    print("Facility Return Count: ${salesmanPro.fiveGallonReturnFacility}");
+    agreementPro.serviceAgreementCategory = "Return";
     salesmanPro.notifyAgreementPdf(true);
     print("entered to Return Agreement");
 
     salesmanPro.selectedSaleAgreements.add(AgreementType.returnAgreement);
     salesmanPro.returnGrandTotal();
-    salesmanPro.setAgreements(
-      widget.customerData,
-      widget.customerData.dsrBottles,
-      salesmanPro.selectedSaleAgreements,
-    );
+    // salesmanPro.setAgreements(
+    //   widget.customerData,
+    //   widget.customerData.dsrBottles,
+    //   salesmanPro.selectedSaleAgreements,
+    // );
+    salesmanPro.returnDsrCt.text = (salesmanPro.fiveGallonReturnDeposit + salesmanPro.fiveGallonReturnFacility).toString();
     salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
     agreementPro.isGeneratePdf = false;
 
