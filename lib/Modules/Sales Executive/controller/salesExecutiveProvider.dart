@@ -49,18 +49,48 @@ class SalesExecutiveProvider with ChangeNotifier {
   // SalesManProvider salesmanPro;
   // // First unnamed constructor
   // SalesExecutiveProvider(this.salesmanPro);
+  
+  // Loading state for initialization
+  bool _isInitializing = false;
+  bool get isInitializing => _isInitializing;
+  
   SalesExecutiveProvider() {
-    // fetchBuildings();
-    couponPlusCoolerInDb();
-    checkTodayClosingData();
-    freshCoolerIdInDb();
-    getAllProducts();
-    fetchSuppliers();
-    _initPrefs();
-    fetchAllProductForFilter();
-    notifyListeners();
+    // Call initialize method (runs asynchronously)
+    initialize();
   }
 
+  /// Initialize provider with async operations
+  /// This method loads all required data when provider is created
+  Future<void> initialize() async {
+    // Prevent multiple simultaneous initializations
+    if (_isInitializing) {
+      return;
+    }
+    
+    _isInitializing = true;
+    notifyListeners();
+    
+    try {
+      // Initialize SharedPreferences first (needed by other operations)
+      await _initPrefs();
+      
+      // Run all async operations in parallel for better performance
+      await Future.wait<void>([
+        checkTodayClosingData(),
+        getAllProducts(),
+        fetchSuppliers(),
+        fetchAllProductForFilter(),
+      ]);
+      
+      print('SalesExecutiveProvider initialized successfully');
+    } catch (e) {
+      print('Error initializing SalesExecutiveProvider: $e');
+      // Continue even if some operations fail
+    } finally {
+      _isInitializing = false;
+      notifyListeners();
+    }
+  }
   // Bill details for invoice
   Map<String, dynamic>? _billData;
   bool _isBillDataLoading = false;
@@ -5098,7 +5128,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   List<SupplierModel> currentSupplierList = [];
   List<SupplierModel> filteredCurrentSupplierList = [];
-  fetchSuppliers() async {
+  Future<void> fetchSuppliers() async {
     try {
       filteredCurrentSupplierList.clear();
       currentSupplierList.clear();
