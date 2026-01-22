@@ -1978,6 +1978,7 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
     final agreementPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
     print("Deposit Return Count: ${salesmanPro.fiveGallonReturnDeposit}");
     print("Facility Return Count: ${salesmanPro.fiveGallonReturnFacility}");
+    agreementPro.serviceAgreementCategory = "Return";
     salesmanPro.notifyAgreementPdf(true);
     print("entered to Return Agreement");
 
