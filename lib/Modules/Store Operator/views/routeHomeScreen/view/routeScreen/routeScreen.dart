@@ -606,8 +606,22 @@ class RoutePendingScreen extends StatelessWidget {
                             width: width / 1.1,
                             height: height / 16,
                             onPressed: () async {
-                              final provider =
-                                  Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                              final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (context) => Center(child: Image.asset('assets/loading.gif', scale: 5)),
+                              );
+
+                              List<Map<String, dynamic>> productsWithStock = await provider.checkRouteStock(routeid ?? routeNumber);
+                              Navigator.of(context).pop();
+                              if (productsWithStock.isNotEmpty) {
+                                showStockAlertDialog(context, productsWithStock);
+                                return;
+                              }
+
+
                               print("clickfunctionssss");
                                 provider.fetchAllStockTransferData(routeNumber: routeNumber,);
                               provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber,);
@@ -725,7 +739,49 @@ class RoutePendingScreen extends StatelessWidget {
     );
   }
 }
-
+void showStockAlertDialog(BuildContext context, List<Map<String, dynamic>> productsWithStock) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Stock Available', style: TextStyle(fontWeight: FontWeight.bold)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Please unload the following products before daily closing:', style: TextStyle(fontSize: 14)),
+            SizedBox(height: 16),
+            ...productsWithStock.map((product) => Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                children: [
+                  Icon(Icons.inventory_2, size: 20, color: Colors.orange),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(product['name'], style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        SizedBox(height: 4),
+                        Text('Available Stock: ${product['available']}', style: TextStyle(color: Colors.red, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )).toList(),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
 class Bottlestatus_Widget extends StatelessWidget {
   final String title;
   final String filledCount;

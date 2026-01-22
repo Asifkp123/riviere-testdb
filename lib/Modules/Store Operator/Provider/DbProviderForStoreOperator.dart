@@ -7684,4 +7684,78 @@ bool isDashLoading = false;
   }
 
 
+
+  /// chek stocks .... for daily closing .....
+
+  Future<List<Map<String, dynamic>>> checkRouteStock(String routeId) async {
+    List<Map<String, dynamic>> productsWithStock = [];
+
+    try {
+      QuerySnapshot stocksSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: routeId)
+          .get();
+
+      if (stocksSnapshot.docs.isEmpty) {
+        return productsWithStock;
+      }
+
+      DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
+
+      QuerySnapshot products = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      for (var product in products.docs) {
+        int stock = product.get('STOCK') ?? 0;
+        if (stock > 0) {
+          productsWithStock.add({
+            'name': product.get('NAME') ?? 'Unknown Product',
+            'available': stock,
+          });
+        }
+      }
+
+      return productsWithStock;
+    } catch (e) {
+      print("Error in checkRouteStock: $e");
+      return productsWithStock;
+    }
+  }
+  Future<List<Map<String, dynamic>>> checkExecutiveStock(String executiveId) async {
+    List<Map<String, dynamic>> productsWithStock = [];
+
+    try {
+      QuerySnapshot stocksSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: executiveId)
+          .get();
+
+      if (stocksSnapshot.docs.isEmpty) {
+        return productsWithStock;
+      }
+
+      DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
+
+      QuerySnapshot products = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      for (var product in products.docs) {
+        int stock = product.get('STOCK') ?? 0;
+        if (stock > 0) {
+          productsWithStock.add({
+            'name': product.get('NAME') ?? 'Unknown Product',
+            'available': stock,
+          });
+        }
+      }
+
+      return productsWithStock;
+    } catch (e) {
+      print("Error in checkExecutiveStock: $e");
+      return productsWithStock;
+    }
+  }
+
 }
