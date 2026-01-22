@@ -10345,6 +10345,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     DateTime startOfDay,
     DateTime endOfDay,
   ) async {
+
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
