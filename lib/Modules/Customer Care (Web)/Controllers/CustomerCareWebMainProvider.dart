@@ -1743,14 +1743,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String _buildingName = "";
 
+
   String get buildingName => _buildingName;
 void setBuildingRoute(String routeNumber){
-  routeController.text =
-     routeNumber;
+  routeController.text = routeNumber;
   notifyListeners();
 }
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
+    buildingNameController.text = building.buildingName;
     buildingNumberController.text = building.buildingNumber;
     notifyListeners();
   }
@@ -1941,6 +1942,10 @@ void setBuildingRoute(String routeNumber){
     _selectedBuildingName = selection;
     notifyListeners();
     updateSelectedBuildingName(selection);
+    print("Set Building name selection:$selection");
+  }void setBuildingNumberSelection(String selection) {
+    buildingNumberController.text = selection;
+    notifyListeners();
     print("Set Building name selection:$selection");
   }
 
@@ -16829,6 +16834,11 @@ print("status");
   final TextEditingController buildingNameShiftCustomerController =
   TextEditingController();
   final TextEditingController buildingNumberShiftCustomerController =
+  TextEditingController();
+  TextEditingController buildingNameAutoController =
+  TextEditingController();
+
+  TextEditingController buildingNumberAutoController =
   TextEditingController();
   final TextEditingController floorNumberShiftCustomerController =
   TextEditingController();
