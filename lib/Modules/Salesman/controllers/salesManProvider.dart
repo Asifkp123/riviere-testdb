@@ -5009,6 +5009,7 @@ print("here reached");
       }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
+
       }
 
       print(vatValue);
@@ -11137,7 +11138,7 @@ print("11111");
   }
 
   TextEditingController otherCallRemarkCt = TextEditingController();
-  Future<void> addOtherCallCompletedStatus(String taskId) async {
+  Future<void> addOtherCallCompletedStatus(String taskId) async   {
     final prefs = await SharedPreferences.getInstance();
     print('task id  $taskId');
     final String? userId = prefs.getString('userId');
@@ -11182,6 +11183,9 @@ print("11111");
 
     notifyListeners();
   }
+
+
+
 
   /// product return agreement
 
