@@ -27,6 +27,8 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/ticketPendingModel.dart';
+import '../../../Services/updateCustomerFromShiftedData.dart';
 import '../models/buildingDataModel.dart';
 import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
@@ -5023,9 +5025,30 @@ print("here reached");
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
+      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType, TicketModelSm? ticketData,})
   async {
     try {
+      // Update customer collection with shifted data if fromShiftLocation is YES
+      if (fromShiftLocation == 'YES' && ticketData != null) {
+        await updateCustomerFromShiftedFields(
+          customerId: customerData.customerId,
+          shiftedBuildingName: ticketData.shiftedBuildingName,
+          shiftedBuildingNumber: ticketData.shiftedBuildingNumber,
+          shiftedFloor: ticketData.shiftedFloor,
+          shiftedRoomNumber: ticketData.shiftedRoomNumber,
+          shiftedRegion: ticketData.shiftedRegion,
+          shiftedRegionId: ticketData.shiftedRegionId,
+          shiftedRoute: ticketData.shiftedRoute,
+          shiftedRouteId: ticketData.shiftedRouteId,
+          shiftedLandMark: ticketData.shiftedLandMark,
+          shiftedStreetName: ticketData.shiftedStreetName,
+          shiftedStreetLat: ticketData.shiftedStreetLat,
+          shiftedStreetLong: ticketData.shiftedStreetLong,
+          shiftedLocation: ticketData.shiftedLocation,
+          shiftedMainRoad: ticketData.shiftedMainRoad,
+        );
+      }
+      
       print("callType..................${callType ?? 'No Value'}");
       print(customerData.creditCustomerStatus);
       print("customerData.creditCustomerStatus");
@@ -5097,6 +5120,7 @@ print("here reached");
       }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
+
       }
 
       print(vatValue);
@@ -7642,6 +7666,11 @@ print("here reached");
       return;
     }
 
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
+      return;
+    }
+
     final int stockCount = await getStockCount(
       staffRouteId.first,
       fiveGallonList.first.productId,
@@ -7692,6 +7721,11 @@ print("here reached");
 
     if (staffRouteId == null || staffRouteId.isEmpty) {
       showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
@@ -11231,7 +11265,7 @@ print("11111");
   }
 
   TextEditingController otherCallRemarkCt = TextEditingController();
-  Future<void> addOtherCallCompletedStatus(String taskId) async {
+  Future<void> addOtherCallCompletedStatus(String taskId) async   {
     final prefs = await SharedPreferences.getInstance();
     print('task id  $taskId');
     final String? userId = prefs.getString('userId');
@@ -11276,6 +11310,9 @@ print("11111");
 
     notifyListeners();
   }
+
+
+
 
   /// product return agreement
 

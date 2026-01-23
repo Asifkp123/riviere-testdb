@@ -41,3 +41,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Keystore and signing files (sensitive - never commit!)
+android/key.properties
+android/app/keystore.jks
+*.jks
+*.keystore
+keystore_base64.txt

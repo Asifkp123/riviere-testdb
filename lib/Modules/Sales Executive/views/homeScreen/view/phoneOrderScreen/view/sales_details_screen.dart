@@ -40,6 +40,7 @@ import '../../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
 import '../../../../navBar/bottomNavigation_Widget.dart';
+import '../../../../../../Salesman/models/ticketPendingModel.dart';
 
 class SalesDetailsScreen extends StatefulWidget {
   String addedById;
@@ -50,9 +51,10 @@ class SalesDetailsScreen extends StatefulWidget {
   String phoneOrderId;
   String fromShiftLocation;
   final CustomerDetailsModel customerData;
+  TicketModelSm? ticketData;
   SalesDetailsScreen({super.key, required this.customerData,required this.addedById,
     required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,
-    required this.phoneOrderId,required this.fromShiftLocation,});
+    required this.phoneOrderId,required this.fromShiftLocation, this.ticketData,});
 
   @override
   State<SalesDetailsScreen> createState() => _SalesDetailsScreenState();
@@ -3151,7 +3153,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(widget.customerData, key, widget.fromWhere, widget.phoneOrderId,widget.fromShiftLocation);
+    salesmanPro.addDailySales(widget.customerData, key, widget.fromWhere, widget.phoneOrderId, widget.fromShiftLocation, ticketData: widget.ticketData);
 
     if(salesExPro.localSerialNumbers.isNotEmpty){
       await salesExPro.allSerialNumbersAdd(

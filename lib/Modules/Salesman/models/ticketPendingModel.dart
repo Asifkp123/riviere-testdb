@@ -47,6 +47,21 @@ class TicketModelSm {
   String addedDate;
   String agreementId;
   String? focCancelled;
+  String? selectedChannel;
+  String? shiftedBuildingName;
+  String? shiftedFloor;
+  String? shiftedRegion;
+  String? shiftedRegionId;
+  String? shiftedRoomNumber;
+  String? shiftedRoute;
+  String? shiftedRouteId;
+  String? shiftedBuildingNumber;
+  String? shiftedLandMark;
+  String? shiftedStreetName;
+  double? shiftedStreetLat;
+  double? shiftedStreetLong;
+  String? shiftedLocation;
+  String? shiftedMainRoad;
 
 
 
@@ -97,6 +112,21 @@ class TicketModelSm {
     required this.addedDate,
     required this.agreementId,
     this.focCancelled,
+    this.selectedChannel,
+    this.shiftedBuildingName,
+    this.shiftedFloor,
+    this.shiftedRegion,
+    this.shiftedRegionId,
+    this.shiftedRoomNumber,
+    this.shiftedRoute,
+    this.shiftedRouteId,
+    this.shiftedBuildingNumber,
+    this.shiftedLandMark,
+    this.shiftedStreetName,
+    this.shiftedStreetLat,
+    this.shiftedStreetLong,
+    this.shiftedLocation,
+    this.shiftedMainRoad,
 
 
 
@@ -160,6 +190,28 @@ class TicketModelSm {
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
       agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
       focCancelled: map['FOC_CANCELLED']?.toString() ?? '-',
+      selectedChannel: map['SELECTED_CHANNEL']?.toString(),
+      shiftedBuildingName: map['SHIFTED_BUILDING_NAME']?.toString(),
+      shiftedFloor: map['SHIFTED_FLOOR']?.toString(),
+      shiftedRegion: map['SHIFTED_REGION']?.toString(),
+      shiftedRegionId: map['SHIFTED_REGION_ID']?.toString(),
+      shiftedRoomNumber: map['SHIFTED_ROOM_NUMBER']?.toString(),
+      shiftedRoute: map['SHIFTED_ROUTE']?.toString(),
+      shiftedRouteId: map['SHIFTED_ROUTE_ID']?.toString(),
+      shiftedBuildingNumber: map['SHIFTED_BUILDING_NUMBER']?.toString(),
+      shiftedLandMark: map['SHIFTED_LAND_MARK']?.toString(),
+      shiftedStreetName: map['SHIFTED_STREET_NAME']?.toString(),
+      shiftedStreetLat: (map['SHIFTED_STREET_LAT'] is String
+          ? double.tryParse(map['SHIFTED_STREET_LAT']) ?? 0.0
+          : map['SHIFTED_STREET_LAT'] ?? 0.0)
+          .toDouble(),
+      shiftedStreetLong: (map['SHIFTED_STREET_LONG'] is String
+          ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
+          : map['SHIFTED_STREET_LONG'] ?? 0.0)
+          .toDouble(),
+      shiftedLocation: map['SHIFTED_LOCATION']?.toString(),
+      shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
+
 
     );
   }
@@ -204,6 +256,21 @@ class TicketModelSm {
       'ADDED_DATE': addedDate,
       'AGREEMENT_ID': agreementId,
       'FOC_CANCELLED': focCancelled,
+      'SELECTED_CHANNEL': selectedChannel,
+      'SHIFTED_BUILDING_NAME': shiftedBuildingName,
+      'SHIFTED_FLOOR': shiftedFloor,
+      'SHIFTED_REGION': shiftedRegion,
+      'SHIFTED_REGION_ID': shiftedRegionId,
+      'SHIFTED_ROOM_NUMBER': shiftedRoomNumber,
+      'SHIFTED_ROUTE': shiftedRoute,
+      'SHIFTED_ROUTE_ID': shiftedRouteId,
+      'SHIFTED_BUILDING_NUMBER': shiftedBuildingNumber,
+      'SHIFTED_LAND_MARK': shiftedLandMark,
+      'SHIFTED_STREET_NAME': shiftedStreetName,
+      'SHIFTED_STREET_LAT': shiftedStreetLat,
+      'SHIFTED_STREET_LONG': shiftedStreetLong,
+      'SHIFTED_LOCATION': shiftedLocation,
+      'SHIFTED_MAIN_ROAD': shiftedMainRoad,
 
     };
   }

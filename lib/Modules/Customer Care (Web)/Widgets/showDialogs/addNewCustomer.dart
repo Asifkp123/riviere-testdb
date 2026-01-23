@@ -2249,17 +2249,89 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   return const SizedBox(height: 12,);
                               }
                               ),
-                              buildFormField(
-                                controller: log.buildingNumberController,
-                                // _customerFormData
-                                //     .buildingNumberController,
-                                label: "Building Number",
-                                hint: "Number",
-                                isRequired: false,
-                                focusNode:
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context, nValue, child) {
+
+
+                                  return KeyboardAutocompleteTextFieldNewForBuildingNumber(
+                                    hint: 'Building Number',
+                                    nextFocusNode: _customerFormData.floorFocus,
+                                    options: nValue.buildingsList,
+                                    controller: nValue.buildingNumberController,
+                                    focusNode:
                                     _customerFormData.buildingNumberFocus,
-                                nextFocus: _customerFormData.floorFocus,
+                                    enabled:
+                                    true, // Use enabled property to control interaction
+                                    // onTap: () {
+                                    //   if (!isLocationSelected) {
+                                    //     // Show SnackBar if no location is selected
+                                    //     ScaffoldMessenger.of(context)
+                                    //         .showSnackBar(
+                                    //       const SnackBar(
+                                    //         backgroundColor: Colors.red,
+                                    //         content: Text(
+                                    //             'Please select a location first.'),
+                                    //         duration: Duration(seconds: 2),
+                                    //       ),
+                                    //     );
+                                    //     return; // Prevent further action
+                                    //   }
+                                    //   // No need to manually request focus here; the widget handles it
+                                    // },
+                                    onOptionSelected: (BuildingModel selection) async {
+                                      // if (!isLocationSelected) {
+                                      //   // Prevent selection if no location is selected
+                                      //   ScaffoldMessenger.of(context)
+                                      //       .showSnackBar(
+                                      //     const SnackBar(
+                                      //       backgroundColor: Colors.red,
+                                      //       content: Text(
+                                      //           'Please select a location first.'),
+                                      //       duration: Duration(seconds: 2),
+                                      //     ),
+                                      //   );
+                                      //   return;
+                                      // }
+
+                                      // Proceed with the selection logic
+                                      nValue.setBuildingNAme(selection);
+                                      nValue.setBuildingNumberSelection(
+                                          selection.buildingNumber);
+                                      nValue.setSectionNo(selection.section);
+                                      nValue.setBuildingRoute(selection.buildingRoute);
+
+                                      nValue.setRouteByRouteNumber(
+                                          selection.buildingRoute, selection.regionId);
+                                      await nValue.getLocationByRoutesCC(
+                                          context, selection.buildingRoute);
+
+                                      // Use buildingId directly from BuildingModel, fallback to map lookup by name
+                                      String buildingId = selection
+                                          .buildingId.isNotEmpty
+                                          ? selection.buildingId
+                                          : (nValue.buildingIdMap[
+                                      selection.buildingNumber] ??
+                                          "");
+                                      nValue.setBuildingId(buildingId);
+                                      print(
+                                          "Selected buildingname-----: ${selection.buildingName}");
+                                      print(
+                                          "Selected building ID: $buildingId");
+                                    },
+                                  );
+                                },
                               ),
+                              // buildFormField(
+                              //   controller: log.buildingNumberController,
+                              //   // _customerFormData
+                              //   //     .buildingNumberController,
+                              //   label: "Building Number",
+                              //   hint: "Number",
+                              //   isRequired: false,
+                              //   focusNode:
+                              //       _customerFormData.buildingNumberFocus,
+                              //   nextFocus: _customerFormData.floorFocus,
+                              // ),
                               const SizedBox(
                                 height: 14,
                               ),
