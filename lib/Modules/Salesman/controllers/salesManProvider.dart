@@ -7617,8 +7617,7 @@ print("here reached");
       extraFiveGallonFacilityQty--;
       notifyListeners();
     } else {
-      showWarningSnackBar(context, '⚠️ Qua       at SalesManProvider.incrementFiveGallonFacility(salesManProvider.dart:7558)
-ntity cannot be less than zero');
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
     }
   }
 
