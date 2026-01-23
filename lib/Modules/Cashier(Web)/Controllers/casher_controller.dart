@@ -9098,11 +9098,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     required String regionID,
     required String from,
     required String id,
-  }) async {
+  })
+  async {
     DateTime today = DateTime.now();
     DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
-    DateTime endOfDay =
-        DateTime(today.year, today.month, today.day, 23, 59, 59);
+    DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
 
     print('RegionID: $regionID');
     print('From: $from');
@@ -9137,7 +9137,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           notifyListeners();
           print(' ERJKKERFRE ');
           print('Status: $status');
-        } else {
+        }
+        else {
           print('No matching daily closing record found');
         }
       }, onError: (error) {
