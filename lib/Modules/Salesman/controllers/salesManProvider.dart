@@ -7681,7 +7681,12 @@ print("here reached");
   }
 
 
+  bool isProcessingF = false;
   Future<void> incrementFiveGallonFacility(BuildContext context) async {
+    print("Incrementing facility qty...");
+    if (isProcessingF) return;
+    isProcessingF = true;
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
@@ -7703,6 +7708,7 @@ print("here reached");
     }
 
     extraFiveGallonFacilityQty++;
+    isProcessingF = false;
     notifyListeners();
   }
 
