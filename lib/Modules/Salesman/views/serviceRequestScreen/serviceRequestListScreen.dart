@@ -577,6 +577,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             phoneOrderId: myTicketModelSm.docId,
                                             userDesignation: '',
                                             fromShiftLocation: 'YES',
+                                            ticketData: myTicketModelSm,
                                           ),
                                           context,
                                         );
@@ -1768,7 +1769,7 @@ class TicketCard extends StatelessWidget {
                       width: width * .74,
                       child: Text_Widget(
                         text:
-                        ticket.callType == "SHIFT_LOCATION" ? (ticket.shiftedBuildingName ?? ticket.buildingName) : ticket.buildingName,
+                        ticket.callType == "SHIFT_LOCATION" ? (ticket.shiftedBuildingName ??'') : ticket.buildingName,
 
                         fontSize: font14,
                         fontweight: wt500,
@@ -1820,7 +1821,7 @@ class TicketCard extends StatelessWidget {
                                 // final displayText = ticket.roomNumber.isNotEmpty
                                 final displayText =
                                 ticket.callType == "SHIFT_LOCATION" ?
-                                (ticket.shiftedRoomNumber ?? ticket.roomNumber.toString()):
+                                (ticket.shiftedRoomNumber ?? ''):
 
                                 ticket.roomNumber.toString();
                                 //     ?
@@ -1998,7 +1999,7 @@ class TicketCard extends StatelessWidget {
                                   Text_Widget(
                                     text:
                                     ticket.callType == "SHIFT_LOCATION" ?
-                                    (ticket.shiftedBuildingNumber ?? ticket.buildingNumber):
+                                    ('' ?? ticket.buildingNumber):
 
                                     ticket.buildingNumber
 
@@ -2031,7 +2032,7 @@ class TicketCard extends StatelessWidget {
                                         Text_Widget(
                                           text:
                                           ticket.callType == "SHIFT_LOCATION" ?
-                                          (ticket.shiftedFloor ?? ticket.floor.toString()):
+                                          (ticket.shiftedFloor ?? ''):
 
                                           ticket.floor.toString(),
                                           fontSize: font14,
@@ -2062,7 +2063,17 @@ class TicketCard extends StatelessWidget {
                                     width: 2,
                                   ),
                                   Text_Widget(
-                                    text: ticket.routeNumber,
+                                    text:
+
+                                    ticket.callType == "SHIFT_LOCATION" ?
+                                    (ticket.shiftedRoute! ??''):
+                                    ticket.routeNumber,
+
+                                    // ticket.floor.toString(),
+                                    // ticket.callType == "SHIFT_LOCATION" ?
+                                    // ticket.shiftedRoute:
+                                    //
+                                    // ticket.routeNumber,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
