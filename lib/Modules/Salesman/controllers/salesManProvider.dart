@@ -7578,6 +7578,11 @@ print("here reached");
       return;
     }
 
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
+      return;
+    }
+
     final int stockCount = await getStockCount(
       staffRouteId.first,
       fiveGallonList.first.productId,
@@ -7612,7 +7617,8 @@ print("here reached");
       extraFiveGallonFacilityQty--;
       notifyListeners();
     } else {
-      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+      showWarningSnackBar(context, '⚠️ Qua       at SalesManProvider.incrementFiveGallonFacility(salesManProvider.dart:7558)
+ntity cannot be less than zero');
     }
   }
 
@@ -7623,6 +7629,11 @@ print("here reached");
 
     if (staffRouteId == null || staffRouteId.isEmpty) {
       showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
