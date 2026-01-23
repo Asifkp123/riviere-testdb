@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 ///ASIF COMMENTED FOR WEB
 
 // import 'package:mobile_scanner/mobile_scanner.dart';
@@ -42,6 +44,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           title: 'Add Product',
           backgroundColor: whiteFFFF,
           onBackPressed: () {
+            homeProvider.resetInvalidPrices();
             Navigator.pop(context);
             homeProvider.clearProductsSelection();
             homeProvider.calculateOrderTotal(context);
@@ -75,6 +78,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     width: double.maxFinite,
                     text: "Continue",
                     onPressed: () {
+                      homeProvider.resetInvalidPrices();
                       Navigator.pop(context);
                       provider.salesPaymentType.clear();
                       provider.calculateOrderTotal(context);
@@ -130,11 +134,19 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                       var item = provider.petBottleList[index];
                       return InkWell(
                         onTap: () async {
-                          // final prefs = await SharedPreferences.getInstance();
-                          // final staffRouteId = prefs.getStringList('routeId');
+                          if (!provider.validateEditedPrice(item.productId)) {
+                            final minAllowed = item.editedPrice - 2;
+                            final maxAllowed = item.editedPrice;
+
+                            print('BLOCKING SELECTION - Invalid price');
+                            provider.resetSingleProductPrice(item.productId);
+
+                            showToast('⚠️ Price must be between $minAllowed and $maxAllowed AED');
+                            return;
+                          }
                           final selectedId = await PrefsHelper.getSelectedId();
-          print("selectedI1111d");
-                          // final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+                          print("selectedI1111d");
+                            // final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
                           final int stockCount = await provider.getStockCount(selectedId, item.productId);
           
                           if (stockCount <= 0) {
@@ -188,31 +200,64 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                               const Spacer(),
           
                               /// 👇 REPLACED PRICE TEXT WITH TEXTFORMFIELD
-                              SizedBox(
-                                width: 70,
-                                height: 35,
-                                child: TextFormField(
-                                  controller: item.priceController,
-                                  keyboardType: TextInputType.number,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: font12),
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    hintText: 'Price',
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                      borderSide: BorderSide(color: blue3F9D, width: 1),
-                                    ),
-                                  ),
-                                  onChanged: (value) {
-                                    provider.updatePetBottlePrice(item.productId, value);
-                                  },
-                                ),
+
+                              Consumer<SalesExecutiveProvider>(
+                                  builder: (context, sPro, child) {
+                                    final controller = item.priceController;
+
+                                    return SizedBox(
+                                      height: 40,
+                                      width: 88,
+                                      child: TextField(
+                                        controller: controller,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                        ],
+                                        style: GoogleFonts.poppins(fontSize: 12),
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                        textAlign: TextAlign.right,
+                                        decoration: InputDecoration(
+                                          suffixText: 'AED',
+                                          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                        ),
+                                        onChanged: (value) {
+                                          if (value.isEmpty) return;
+
+                                          double? newPrice = double.tryParse(value);
+                                          if (newPrice != null) {
+                                            provider.setEditedPriceWithoutValidation(item.productId, newPrice);
+                                          }
+                                        },
+                                      ),
+                                    );
+                                  }
                               ),
-                              const SizedBox(width: 5),
-                              const Text("AED", style: TextStyle(fontSize: 12)),
+                              // SizedBox(
+                              //   width: 70,
+                              //   height: 35,
+                              //   child: TextFormField(
+                              //     controller: item.priceController,
+                              //     keyboardType: TextInputType.number,
+                              //     textAlign: TextAlign.center,
+                              //     style: TextStyle(fontSize: font12),
+                              //     decoration: InputDecoration(
+                              //       contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                              //       filled: true,
+                              //       fillColor: Colors.white,
+                              //       hintText: 'Price',
+                              //       border: OutlineInputBorder(
+                              //         borderRadius: BorderRadius.circular(8),
+                              //         borderSide: BorderSide(color: blue3F9D, width: 1),
+                              //       ),
+                              //     ),
+                              //     onChanged: (value) {
+                              //       provider.updatePetBottlePrice(item.productId, value);
+                              //     },
+                              //   ),
+                              // ),
+                              // const SizedBox(width: 5),
+                              // const Text("AED", style: TextStyle(fontSize: 12)),
                             ],
                           ),
                         ),

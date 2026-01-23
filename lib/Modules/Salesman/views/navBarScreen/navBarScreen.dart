@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
@@ -12,18 +11,13 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/serviced_for_servicedList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../../Constants/my_functions.dart';
 import '../../../Driver/Provider/authProviderForDriver.dart';
 import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
-import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
 import '../../controllers/serviceAgreementController.dart';

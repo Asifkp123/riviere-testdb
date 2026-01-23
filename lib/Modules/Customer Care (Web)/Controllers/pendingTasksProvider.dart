@@ -1087,138 +1087,429 @@ else if( type=="Rescheduled Orders"){
 //     }
 //   }
 
-  Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+//   Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+//     print("Started applyInitialPendingFilter calltype = $callType");
+//     isLoadingFetchpendingTask = true;
+//     notifyListeners();
+//     CustomerCareWebMainProvider pro =
+//     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+//     try {
+//       final prefs = await SharedPreferences.getInstance();
+//       String userID = prefs.getString('id') ?? 'Unknown';
+//       print("User ID: $userID");
+//       var baseQuery;
+//       // Base query: fetch all documents where CALL_TYPE matches
+//       if( callType == "Cancelled") {
+//         print("reeree11reeree11000000000000000");
+//
+//         print("Cancelled call type selected");
+//         baseQuery = db
+//             .collection("CUSTOMER_CARE_LOGS")
+//             .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+//         where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
+//         where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
+//
+//       }
+//       else if(callType == "Rescheduled") {
+//         print("reeree11reeree11");
+//         baseQuery = db
+//             .collection("CUSTOMER_CARE_LOGS")
+//             .where("CALL_TYPE", isEqualTo: "PHONEORDER").
+//         where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
+//       }
+//       else   if( callType == "PHONEORDER") {
+//         baseQuery = db
+//             .collection("CUSTOMER_CARE_PENDING_TASKS")
+//             .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+//             // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
+//
+//
+//       }
+//       else   if( callType == "ALL" || callType =="All") {
+//         baseQuery = db
+//             .collection("CUSTOMER_CARE_PENDING_TASKS");
+//       }
+//
+//       else{
+//
+//         baseQuery = db
+//             .collection("CUSTOMER_CARE_PENDING_TASKS")
+//             .where("CALL_TYPE", isEqualTo: callType);
+//
+//       }
+//
+//       // Additional filters
+//       if (pendingSearchController.text.isNotEmpty) {
+//         baseQuery = baseQuery.where(
+//           "SEARCHABLE_FIELD",
+//           arrayContainsAny: [pendingSearchController.text.toLowerCase()],
+//         );
+//         isPendingTskFilterActive = true;
+//       }
+//       print(selectedChannelFilter);
+//       print("selectedChannelFilter");
+//       if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
+//
+//         baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//       if (pro.selectedProductName.value != null &&
+//           pro. selectedProductName.value?.productName != "Product") {
+//         baseQuery = baseQuery.where("PRODUCTS_IDS",
+//             arrayContains:  pro.selectedProductName.value?.productId!);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//       if (fromDate != null) {
+//         baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//       if (toDate != null) {
+//         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+//         baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//       if (selectedPendingTaskRegion.value != null &&
+//           selectedPendingTaskRegion.value != "Select Region") {
+//         baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//       if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value != "Select Route") {
+//         print("route filter callled");
+//         if(callType =="SHIFT_LOCATION") {
+//           baseQuery = baseQuery.where(
+//               "SHIFTED_ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+//         }else{
+//           baseQuery = baseQuery.where(
+//               "ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+//         }
+//         isPendingTskFilterActive = true;
+//       }
+//       if(pro.selectedComplaintType.value != null && pro.selectedComplaintType.value?.name != "Complaint"){
+//
+//         print("pro.selectedComplaintType");
+//         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+//         isPendingTskFilterActive = true;
+//       }
+//       if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
+//
+//         baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
+//         isPendingTskFilterActive = true;
+//       }
+//
+//
+//
+//
+//       // Count total documents
+//       final countSnap = await baseQuery.count().get();
+//       pendingTaskDocCount = countSnap.count ?? 0;
+//
+//       // Get first page of results
+//       var firstPageQuery = baseQuery
+//           .orderBy("CREATED_AT", descending: false)
+//           .limit(pendingTaskPageSize);
+//
+//       final snapshot = await firstPageQuery.get();
+//
+//       final List<QueryDocumentSnapshot> rawDocs = snapshot.docs;
+//
+//       if (rawDocs.isEmpty) {
+//         print("No documents found.");
+//         pendingTaskPages.clear();
+//         pendingTaskList.clear();
+//         filterpendingTaskList.clear();
+//         pendingTaskCurrentPageIndex = -1;
+//         return;
+//       }
+//
+//       print("Fetched ${rawDocs.length} documents with initial filters");
+//
+// // 🔒 PHONEORDER ONLY
+//       if (callType == "PHONEORDER") {
+//         final filteredDocs = rawDocs.where((doc) {
+//           final data = doc.data() as Map<String, dynamic>;
+//           final status = data["PHONE_ORDER_STATUS"];
+//           return status != "CANCELLED" && status != "Rescheduled";
+//         }).toList();
+//
+//         if (filteredDocs.isEmpty) return;
+//
+//         pendingTaskPages = [filteredDocs];
+//         pendingTaskCurrentPageIndex = 0;
+//         pendingTaskLastDocument = filteredDocs.last;
+//         processFetchedActivities(filteredDocs);
+//         return;
+//       }
+//
+// // 🔒 CALL_BACK ONLY
+//       if (callType == "CALL_BACK") {
+//         final assignedDocs = rawDocs.where((doc) {
+//           final data = doc.data() as Map<String, dynamic>;
+//           if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+//
+//           final ids = data["SPECIFIED_ASSIGNED_ID"];
+//           return ids is List && ids.contains(userID);
+//         }).toList();
+//
+//         if (assignedDocs.isEmpty) return;
+//
+//         pendingTaskPages = [assignedDocs];
+//         pendingTaskCurrentPageIndex = 0;
+//         pendingTaskLastDocument = assignedDocs.last;
+//         processFetchedActivities(assignedDocs);
+//         return;
+//       }
+//
+// // 🔒 ALL OTHER CALL TYPES (INCLUDING PRODUCT RETURN)
+//       pendingTaskPages = [rawDocs];
+//       pendingTaskCurrentPageIndex = 0;
+//       pendingTaskLastDocument = rawDocs.last;
+//       processFetchedActivities(rawDocs);
+//
+//
+//       // if (snapshot.docs.isNotEmpty) {
+//       //   print("Fetched ${snapshot.docs.length} documents with initial filters");
+//       //
+//       //   // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
+//       //   List<QueryDocumentSnapshot> userAssignedDocs = [];
+//       //   print("dfgmmmmmmmmmmmmmmmm $userID");
+//       //   if (callType == "CALL_BACK") {
+//       //     // userAssignedDocs = snapshot.docs
+//       //     //     .where((doc) =>
+//       //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") && (doc["SPECIFIED_ASSIGNED_ID"] as List).contains(userID)
+//       //     // ).toList();
+//       //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
+//       //     //     doc["SPECIFIED_ASSIGNED_ID"] == userID)
+//       //     //     .toList();
+//       //
+//       //     userAssignedDocs = snapshot.docs.where((doc) {
+//       //       final data = doc.data();
+//       //
+//       //       // Case 1: Key doesn't exist
+//       //       if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+//       //
+//       //       // Case 2: Key exists and contains userID
+//       //       final ids = data["SPECIFIED_ASSIGNED_ID"];
+//       //       return ids is List && ids.contains(userID);
+//       //     }).toList();
+//       //
+//       //     print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
+//       //     pendingTaskPages = [userAssignedDocs];
+//       //     pendingTaskCurrentPageIndex = 0;
+//       //     pendingTaskLastDocument = userAssignedDocs.last;
+//       //     processFetchedActivities(userAssignedDocs);
+//       //   }
+//       //   else{
+//       //     // Continue with normal flow
+//       //     pendingTaskPages = [snapshot.docs];
+//       //     pendingTaskCurrentPageIndex = 0;
+//       //     pendingTaskLastDocument = snapshot.docs.last;
+//       //     processFetchedActivities(snapshot.docs);
+//       //   }
+//       //
+//       //
+//       // } else {
+//       //   print("No documents found.");
+//       //   pendingTaskPages.clear();
+//       //   pendingTaskList.clear();
+//       //   filterpendingTaskList.clear();
+//       //   pendingTaskCurrentPageIndex = -1;
+//       // }
+//     } catch (e) {
+//       print("Error fetching initial pending tasks: $e");
+//     } finally {
+//       isLoadingFetchpendingTask = false;
+//       notifyListeners();
+//     }
+//   }
+
+  Future<void> applyInitialPendingFilter(
+      String callType,
+      BuildContext context,
+      ) async {
     print("Started applyInitialPendingFilter calltype = $callType");
+
     isLoadingFetchpendingTask = true;
     notifyListeners();
-    CustomerCareWebMainProvider pro =
+
+    final pro =
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
     try {
       final prefs = await SharedPreferences.getInstance();
-      String userID = prefs.getString('id') ?? 'Unknown';
+      final String userID = prefs.getString('id') ?? 'Unknown';
       print("User ID: $userID");
-      var baseQuery;
-      // Base query: fetch all documents where CALL_TYPE matches
-      if( callType == "Cancelled") {
-        print("reeree11reeree11000000000000000");
 
-        print("Cancelled call type selected");
+      Query baseQuery;
+
+      // ---------------- BASE QUERY ----------------
+      if (callType == "Cancelled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER").
-        where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
-        where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
-
-      }
-      else if(callType == "Rescheduled") {
-        print("reeree11reeree11");
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+            .where("CANCELLED_BY_DESIGNATION",
+            isNotEqualTo: "Customer Care");
+      } else if (callType == "Rescheduled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER").
-        where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled").where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care");
-      }
-      else   if( callType == "PHONEORDER") {
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+            .where("RESCHEDULED_BY_DESIGNATION",
+            isNotEqualTo: "Customer Care");
+      } else if (callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER");
-            // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
-
-
-      }
-      else   if( callType == "ALL" || callType =="All") {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS");
-      }
-
-      else{
-
+      } else if (callType == "ALL" || callType == "All") {
+        baseQuery =
+            db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      } else {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: callType);
-
       }
 
-      // Additional filters
+      // ---------------- EXTRA FILTERS ----------------
       if (pendingSearchController.text.isNotEmpty) {
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
-          arrayContainsAny: [pendingSearchController.text.toLowerCase()],
+          arrayContainsAny: [
+            pendingSearchController.text.toLowerCase()
+          ],
         );
         isPendingTskFilterActive = true;
       }
-      print(selectedChannelFilter);
-      print("selectedChannelFilter");
-      if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
 
-        baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+      if (selectedChannelFilter != null &&
+          selectedChannelFilter != "Channel") {
+        baseQuery = baseQuery.where(
+          "SELECTED_CHANNEL",
+          isEqualTo: selectedChannelFilter,
+        );
         isPendingTskFilterActive = true;
       }
 
       if (pro.selectedProductName.value != null &&
-          pro. selectedProductName.value?.productName != "Product") {
-        baseQuery = baseQuery.where("PRODUCTS_IDS",
-            arrayContains:  pro.selectedProductName.value?.productId!);
+          pro.selectedProductName.value?.productName !=
+              "Product") {
+        baseQuery = baseQuery.where(
+          "PRODUCTS_IDS",
+          arrayContains:
+          pro.selectedProductName.value!.productId,
+        );
         isPendingTskFilterActive = true;
       }
 
       if (fromDate != null) {
-        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        baseQuery = baseQuery.where(
+          "CREATED_AT",
+          isGreaterThanOrEqualTo: fromDate,
+        );
         isPendingTskFilterActive = true;
       }
 
       if (toDate != null) {
-        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        final endOfDay = DateTime(
+          toDate!.year,
+          toDate!.month,
+          toDate!.day,
+          23,
+          59,
+          59,
+        );
+        baseQuery = baseQuery.where(
+          "CREATED_AT",
+          isLessThanOrEqualTo: endOfDay,
+        );
         isPendingTskFilterActive = true;
       }
 
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
-        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        baseQuery = baseQuery.where(
+          "REGION",
+          isEqualTo: selectedPendingTaskRegion.value,
+        );
         isPendingTskFilterActive = true;
       }
 
-      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value != "Select Route") {
-        print("route filter callled");
-        if(callType =="SHIFT_LOCATION") {
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        if (callType == "SHIFT_LOCATION") {
           baseQuery = baseQuery.where(
-              "SHIFTED_ROUTE", isEqualTo: selectedPendingTaskRoute.value);
-        }else{
+            "SHIFTED_ROUTE",
+            isEqualTo: selectedPendingTaskRoute.value,
+          );
+        } else {
           baseQuery = baseQuery.where(
-              "ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+            "ROUTE_NUMBER",
+            isEqualTo: selectedPendingTaskRoute.value,
+          );
         }
         isPendingTskFilterActive = true;
       }
-      if(pro.selectedComplaintType.value != null && pro.selectedComplaintType.value?.name != "Complaint"){
 
-        print("pro.selectedComplaintType");
-        baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+      if (pro.selectedComplaintType.value != null &&
+          pro.selectedComplaintType.value?.name !=
+              "Complaint") {
+        baseQuery = baseQuery.where(
+          "MAIN_ISSUE_ID",
+          isEqualTo:
+          pro.selectedComplaintType.value!.id,
+        );
         isPendingTskFilterActive = true;
       }
-      if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
 
-        baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
+      if (pro.selectedStatusFilter != null &&
+          pro.selectedStatusFilter != "Status") {
+        baseQuery = baseQuery.where(
+          "CALLED_STATUS",
+          isEqualTo: pro.selectedStatusFilter,
+        );
         isPendingTskFilterActive = true;
       }
 
-
-
-
-      // Count total documents
-      final countSnap = await baseQuery.count().get();
-      pendingTaskDocCount = countSnap.count ?? 0;
-
-      // Get first page of results
-      var firstPageQuery = baseQuery
+      // ---------------- FETCH ALL (FOR COUNT) ----------------
+      final fullSnap = await baseQuery
           .orderBy("CREATED_AT", descending: false)
-          .limit(pendingTaskPageSize);
+          .get();
 
-      final snapshot = await firstPageQuery.get();
+      List<QueryDocumentSnapshot> filteredDocs =
+          fullSnap.docs;
 
-      final List<QueryDocumentSnapshot> rawDocs = snapshot.docs;
+      // ---------------- CLIENT FILTERS ----------------
+      if (callType == "PHONEORDER") {
+        filteredDocs = filteredDocs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final status = data["PHONE_ORDER_STATUS"];
+          return status != "CANCELLED" &&
+              status != "Rescheduled";
+        }).toList();
+      }
 
-      if (rawDocs.isEmpty) {
-        print("No documents found.");
+      if (callType == "CALL_BACK") {
+        filteredDocs = filteredDocs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (!data.containsKey("SPECIFIED_ASSIGNED_ID"))
+            return true;
+          final ids = data["SPECIFIED_ASSIGNED_ID"];
+          return ids is List && ids.contains(userID);
+        }).toList();
+      }
+
+      // ---------------- FINAL COUNT ----------------
+      pendingTaskDocCount = filteredDocs.length;
+
+      // ---------------- FIRST PAGE ----------------
+      final firstPageDocs =
+      filteredDocs.take(pendingTaskPageSize).toList();
+
+      if (firstPageDocs.isEmpty) {
         pendingTaskPages.clear();
         pendingTaskList.clear();
         filterpendingTaskList.clear();
@@ -1226,99 +1517,10 @@ else if( type=="Rescheduled Orders"){
         return;
       }
 
-      print("Fetched ${rawDocs.length} documents with initial filters");
-
-// 🔒 PHONEORDER ONLY
-      if (callType == "PHONEORDER") {
-        final filteredDocs = rawDocs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          final status = data["PHONE_ORDER_STATUS"];
-          return status != "CANCELLED" && status != "Rescheduled";
-        }).toList();
-
-        if (filteredDocs.isEmpty) return;
-
-        pendingTaskPages = [filteredDocs];
-        pendingTaskCurrentPageIndex = 0;
-        pendingTaskLastDocument = filteredDocs.last;
-        processFetchedActivities(filteredDocs);
-        return;
-      }
-
-// 🔒 CALL_BACK ONLY
-      if (callType == "CALL_BACK") {
-        final assignedDocs = rawDocs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
-
-          final ids = data["SPECIFIED_ASSIGNED_ID"];
-          return ids is List && ids.contains(userID);
-        }).toList();
-
-        if (assignedDocs.isEmpty) return;
-
-        pendingTaskPages = [assignedDocs];
-        pendingTaskCurrentPageIndex = 0;
-        pendingTaskLastDocument = assignedDocs.last;
-        processFetchedActivities(assignedDocs);
-        return;
-      }
-
-// 🔒 ALL OTHER CALL TYPES (INCLUDING PRODUCT RETURN)
-      pendingTaskPages = [rawDocs];
+      pendingTaskPages = [firstPageDocs];
       pendingTaskCurrentPageIndex = 0;
-      pendingTaskLastDocument = rawDocs.last;
-      processFetchedActivities(rawDocs);
-
-
-      // if (snapshot.docs.isNotEmpty) {
-      //   print("Fetched ${snapshot.docs.length} documents with initial filters");
-      //
-      //   // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
-      //   List<QueryDocumentSnapshot> userAssignedDocs = [];
-      //   print("dfgmmmmmmmmmmmmmmmm $userID");
-      //   if (callType == "CALL_BACK") {
-      //     // userAssignedDocs = snapshot.docs
-      //     //     .where((doc) =>
-      //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") && (doc["SPECIFIED_ASSIGNED_ID"] as List).contains(userID)
-      //     // ).toList();
-      //     // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
-      //     //     doc["SPECIFIED_ASSIGNED_ID"] == userID)
-      //     //     .toList();
-      //
-      //     userAssignedDocs = snapshot.docs.where((doc) {
-      //       final data = doc.data();
-      //
-      //       // Case 1: Key doesn't exist
-      //       if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
-      //
-      //       // Case 2: Key exists and contains userID
-      //       final ids = data["SPECIFIED_ASSIGNED_ID"];
-      //       return ids is List && ids.contains(userID);
-      //     }).toList();
-      //
-      //     print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
-      //     pendingTaskPages = [userAssignedDocs];
-      //     pendingTaskCurrentPageIndex = 0;
-      //     pendingTaskLastDocument = userAssignedDocs.last;
-      //     processFetchedActivities(userAssignedDocs);
-      //   }
-      //   else{
-      //     // Continue with normal flow
-      //     pendingTaskPages = [snapshot.docs];
-      //     pendingTaskCurrentPageIndex = 0;
-      //     pendingTaskLastDocument = snapshot.docs.last;
-      //     processFetchedActivities(snapshot.docs);
-      //   }
-      //
-      //
-      // } else {
-      //   print("No documents found.");
-      //   pendingTaskPages.clear();
-      //   pendingTaskList.clear();
-      //   filterpendingTaskList.clear();
-      //   pendingTaskCurrentPageIndex = -1;
-      // }
+      pendingTaskLastDocument = firstPageDocs.last;
+      processFetchedActivities(firstPageDocs);
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
     } finally {
@@ -1326,6 +1528,7 @@ else if( type=="Rescheduled Orders"){
       notifyListeners();
     }
   }
+
 
   Future<void> fetchNextActivity(String callType) async {
     if (pendingTaskCurrentPageIndex + 1 >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {

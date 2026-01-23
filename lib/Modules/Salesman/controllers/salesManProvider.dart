@@ -27,6 +27,8 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/ticketPendingModel.dart';
+import '../../../Services/updateCustomerFromShiftedData.dart';
 import '../models/buildingDataModel.dart';
 import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
@@ -4090,27 +4092,115 @@ print("here reached");
     notifyListeners();
   }
 
-  void setEditedPrice(String productId, double newPrice,
-      {bool updateController = true}) {
-    if (newPrice < 8 || newPrice > 10) {
-      return; // Ignore out-of-range values
-    }
-    final index =
-        petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
-    if (index == -1) return;
+  // void setEditedPrice(String productId, double newPrice,
+  //     {bool updateController = true}) {
+  //   if (newPrice < 8 || newPrice > 10) {
+  //     return; // Ignore out-of-range values
+  //   }
+  //   final index =
+  //       petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+  //   if (index == -1) return;
+  //
+  //   final oldProduct = petBottlesWithTissueList[index];
+  //   final updatedProduct = oldProduct.copyWith(
+  //     price: newPrice,
+  //     editedPrice: newPrice,
+  //   );
+  //
+  //   if (updateController) {
+  //     updatedProduct.priceController.text = newPrice.toString();
+  //   }
+  //
+  //   petBottlesWithTissueList[index] = updatedProduct;
+  //   notifyListeners();
+  // }
 
-    final oldProduct = petBottlesWithTissueList[index];
-    final updatedProduct = oldProduct.copyWith(
-      price: newPrice,
-      editedPrice: newPrice,
+  void setEditedPriceWithoutValidation(String productId, double newPrice) {
+    // print('setEditedPriceWithoutValidation called');
+    // print('   ProductId: $productId');
+    // print('   NewPrice: $newPrice');
+
+    final index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+    if (index == -1) {
+      print('Product not found!');
+      return;
+    }
+
+    // print('Original price (editedPrice): ${petBottlesWithTissueList[index].editedPrice}');
+    // print('Old current price: ${petBottlesWithTissueList[index].price}');
+
+    petBottlesWithTissueList[index].price = newPrice;
+
+    // print('Updated current price to: ${petBottlesWithTissueList[index].price}');
+    // print('Original price unchanged: ${petBottlesWithTissueList[index].editedPrice}');
+    notifyListeners();
+  }
+
+  bool validateEditedPrice(String productId) {
+    // print('\n validateEditedPrice called');
+    // print('   ProductId: $productId');
+
+    final product = petBottlesWithTissueList.firstWhere(
+          (p) => p.productId == productId,
+      orElse: () => throw Exception('Product not found'),
     );
 
-    if (updateController) {
-      updatedProduct.priceController.text = newPrice.toString();
+
+    final originalPrice = product.editedPrice;
+    final minAllowed = originalPrice - 2;
+    final maxAllowed = originalPrice;
+    final currentPrice = product.price;
+
+    // print('Original Price (editedPrice): $originalPrice');
+    // print('Current Typed Price (price): $currentPrice');
+    // print('Min Allowed: $minAllowed');
+    // print('Max Allowed: $maxAllowed');
+
+    final isValid = currentPrice >= minAllowed && currentPrice <= maxAllowed;
+    // print(isValid ? ' VALIDATION PASSED' : ' VALIDATION FAILED');
+
+    return isValid;
+  }
+  void resetInvalidPrices() {
+    print('Resetting invalid prices for ALL products...');
+
+    for (var product in petBottlesWithTissueList) {
+      final originalPrice = product.editedPrice;
+      final minAllowed = originalPrice - 2;
+      final maxAllowed = originalPrice;
+
+      if (product.price < minAllowed || product.price > maxAllowed) {
+        print('Resetting ${product.productName}: ${product.price} → $originalPrice');
+
+        product.price = originalPrice;
+        product.priceController.text = originalPrice.toString();
+      }
     }
 
-    petBottlesWithTissueList[index] = updatedProduct;
     notifyListeners();
+    print('Reset complete\n');
+  }
+  void resetSingleProductPrice(String productId) {
+    print('Resetting single product price...');
+
+    final index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+    if (index == -1) {
+      print('Product not found!');
+      return;
+    }
+
+    final product = petBottlesWithTissueList[index];
+    final originalPrice = product.editedPrice;
+    // print('   Product: ${product.productName}');
+    // print('   Current Price: ${product.price}');
+    // print('   Resetting to: $originalPrice');
+
+    product.price = originalPrice;
+    product.priceController.text = originalPrice.toString();
+
+    notifyListeners();
+    print('Price reset complete\n');
+    product.price = originalPrice;
   }
 
   void saveEditedPrices() {
@@ -4935,9 +5025,30 @@ print("here reached");
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
+      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType, TicketModelSm? ticketData,})
   async {
     try {
+      // Update customer collection with shifted data if fromShiftLocation is YES
+      if (fromShiftLocation == 'YES' && ticketData != null) {
+        await updateCustomerFromShiftedFields(
+          customerId: customerData.customerId,
+          shiftedBuildingName: ticketData.shiftedBuildingName,
+          shiftedBuildingNumber: ticketData.shiftedBuildingNumber,
+          shiftedFloor: ticketData.shiftedFloor,
+          shiftedRoomNumber: ticketData.shiftedRoomNumber,
+          shiftedRegion: ticketData.shiftedRegion,
+          shiftedRegionId: ticketData.shiftedRegionId,
+          shiftedRoute: ticketData.shiftedRoute,
+          shiftedRouteId: ticketData.shiftedRouteId,
+          shiftedLandMark: ticketData.shiftedLandMark,
+          shiftedStreetName: ticketData.shiftedStreetName,
+          shiftedStreetLat: ticketData.shiftedStreetLat,
+          shiftedStreetLong: ticketData.shiftedStreetLong,
+          shiftedLocation: ticketData.shiftedLocation,
+          shiftedMainRoad: ticketData.shiftedMainRoad,
+        );
+      }
+      
       print("callType..................${callType ?? 'No Value'}");
       print(customerData.creditCustomerStatus);
       print("customerData.creditCustomerStatus");
@@ -5009,6 +5120,7 @@ print("here reached");
       }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
+
       }
 
       print(vatValue);
@@ -7554,6 +7666,11 @@ print("here reached");
       return;
     }
 
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
+      return;
+    }
+
     final int stockCount = await getStockCount(
       staffRouteId.first,
       fiveGallonList.first.productId,
@@ -7593,12 +7710,22 @@ print("here reached");
   }
 
 
+  bool isProcessingF = false;
   Future<void> incrementFiveGallonFacility(BuildContext context) async {
+    print("Incrementing facility qty...");
+    if (isProcessingF) return;
+    isProcessingF = true;
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
     if (staffRouteId == null || staffRouteId.isEmpty) {
       showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    if (fiveGallonList.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
@@ -7615,6 +7742,7 @@ print("here reached");
     }
 
     extraFiveGallonFacilityQty++;
+    isProcessingF = false;
     notifyListeners();
   }
 
@@ -11137,7 +11265,7 @@ print("11111");
   }
 
   TextEditingController otherCallRemarkCt = TextEditingController();
-  Future<void> addOtherCallCompletedStatus(String taskId) async {
+  Future<void> addOtherCallCompletedStatus(String taskId) async   {
     final prefs = await SharedPreferences.getInstance();
     print('task id  $taskId');
     final String? userId = prefs.getString('userId');
@@ -11182,6 +11310,9 @@ print("11111");
 
     notifyListeners();
   }
+
+
+
 
   /// product return agreement
 

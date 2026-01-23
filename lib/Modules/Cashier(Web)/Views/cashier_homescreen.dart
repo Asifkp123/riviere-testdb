@@ -1534,6 +1534,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index  == 6) {
                                   print("DEMKFLMRFLRFASASASASASA");
+                                  print("111111111111111111111");
 
                                   DateTime now = DateTime.now();
                                   DateTime startOfDay = DateTime(now.year, now.month, now.day);
@@ -1541,7 +1542,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   cashierPro.fetchCouponReportsForRoutes(routeNumber,regionId,startOfDay, endOfDay,);
                                   cashierPro.resetDateFiltertext();
                                   // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
-                                  callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
+                                  callNext( CouponSaleForCashier(fromWhere: 'CASHIER',routeSelected: true,), context);
                                 } else if  (index  == 8) {
                                   print("FLKMKLREMLF ");
                                   await cashierPro.fetchShortageOrExcessByRoute(routeNumber,regionId, 'Shortage',);

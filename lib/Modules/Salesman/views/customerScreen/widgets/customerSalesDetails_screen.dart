@@ -726,7 +726,7 @@ class _CustomerSalesDetailsScreenState
                                             }),
                                           ),
                                           SizedBox(
-                                            width: width / 3.4,
+                                            width: width / 2.4,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
@@ -752,12 +752,75 @@ class _CustomerSalesDetailsScreenState
                                                     ),
                                                   );
                                                 }),
-                                                Text_Widget(
-                                                  text:
-                                                      item.salesCount.toString(),
-                                                  fontSize: font22,
-                                                  fontweight: wt500,
+                                                Consumer<SalesExecutiveProvider>(
+                                                    builder: (context58, value, child) {
+                                                      return Container(
+                                                        key: ValueKey('petbottle_${item.productId}'),
+                                                        width: 70,
+                                                        height: 30,
+                                                        alignment: Alignment.center,
+                                                        decoration: BoxDecoration(
+                                                          border: Border.all(color: Colors.grey.shade300),
+                                                          borderRadius: BorderRadius.circular(4),
+                                                        ),
+                                                        child: TextFormField(
+                                                          key: ValueKey('field_petbottle_${item.productId}_${item.salesCount}'),
+                                                          initialValue: item.salesCount.toString(),
+                                                          textAlign: TextAlign.center,
+                                                          keyboardType: TextInputType.number,
+                                                          onChanged: (textValue) async {
+                                                            if (textValue.isEmpty) {
+                                                              return;
+                                                            }
+
+                                                            final newCount = int.tryParse(textValue);
+
+                                                            if (newCount == null || newCount < 0) {
+                                                              return;
+                                                            }
+
+                                                            final selectedId = await PrefsHelper.getSelectedId();
+
+                                                            if (selectedId == null) {
+                                                              showWarningSnackBar(context, '⚠️ Route ID not found');
+                                                              return;
+                                                            }
+
+                                                            final availableStock = await value.getStockCount(
+                                                                selectedId,
+                                                                item.productId
+                                                            );
+
+                                                            if (newCount <= availableStock) {
+                                                              item.salesCount = newCount;
+                                                              value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
+                                                              value.notifyListeners();
+                                                            } else {
+                                                              item.salesCount=0;
+                                                              value.calculateOrderTotal(context);
+                                                              value.notifyListeners();
+                                                              showWarningSnackBar(
+                                                                context,
+                                                                '⚠️ Only $availableStock items available in stock',
+                                                              );
+                                                            }
+                                                          },
+                                                          decoration: const InputDecoration(
+                                                            isDense: true,
+                                                            contentPadding: EdgeInsets.zero,
+                                                            border: InputBorder.none,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }
                                                 ),
+                                                // Text_Widget(
+                                                //   text:
+                                                //       item.salesCount.toString(),
+                                                //   fontSize: font22,
+                                                //   fontweight: wt500,
+                                                // ),
                                                 Consumer<SalesExecutiveProvider>(
                                                     builder: (context12, value,
                                                         child) {
@@ -972,7 +1035,7 @@ class _CustomerSalesDetailsScreenState
                                             }),
                                           ),
                                           SizedBox(
-                                            width: width / 3.4,
+                                            width: width / 2.4,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
@@ -1001,12 +1064,75 @@ class _CustomerSalesDetailsScreenState
                                                     ),
                                                   );
                                                 }),
-                                                Text_Widget(
-                                                  text:
-                                                      item.salesCount.toString(),
-                                                  fontSize: font22,
-                                                  fontweight: wt500,
+                                                Consumer<SalesExecutiveProvider>(
+                                                    builder: (context58, value, child) {
+                                                      return Container(
+                                                        key: ValueKey('accessory_${item.productId}'),
+                                                        width: 70,
+                                                        height: 30,
+                                                        alignment: Alignment.center,
+                                                        decoration: BoxDecoration(
+                                                          border: Border.all(color: Colors.grey.shade300),
+                                                          borderRadius: BorderRadius.circular(4),
+                                                        ),
+                                                        child: TextFormField(
+                                                          key: ValueKey('field_accessory_${item.productId}_${item.salesCount}'),
+                                                          initialValue: item.salesCount.toString(),
+                                                          textAlign: TextAlign.center,
+                                                          keyboardType: TextInputType.number,
+                                                          onChanged: (textValue) async {
+                                                            if (textValue.isEmpty) {
+                                                              return;
+                                                            }
+
+                                                            final newCount = int.tryParse(textValue);
+
+                                                            if (newCount == null || newCount < 0) {
+                                                              return;
+                                                            }
+
+                                                            final selectedId = await PrefsHelper.getSelectedId();
+
+                                                            if (selectedId == null) {
+                                                              showWarningSnackBar(context, '⚠️ Route ID not found');
+                                                              return;
+                                                            }
+
+                                                            final availableStock = await value.getStockCount(
+                                                                selectedId,
+                                                                item.productId
+                                                            );
+
+                                                            if (newCount <= availableStock) {
+                                                              item.salesCount = newCount;
+                                                              value.calculateOrderTotal(context);
+                                                              value.clearPaymentSelections();
+                                                              value.notifyListeners();
+                                                            } else {
+                                                              item.salesCount=0;
+                                                              value.calculateOrderTotal(context);
+                                                              value.notifyListeners();
+                                                              showWarningSnackBar(
+                                                                context,
+                                                                '⚠️ Only $availableStock items available in stock',
+                                                              );
+                                                            }
+                                                          },
+                                                          decoration: const InputDecoration(
+                                                            isDense: true,
+                                                            contentPadding: EdgeInsets.zero,
+                                                            border: InputBorder.none,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }
                                                 ),
+                                                // Text_Widget(
+                                                //   text:
+                                                //       item.salesCount.toString(),
+                                                //   fontSize: font22,
+                                                //   fontweight: wt500,
+                                                // ),
                                                 Consumer<SalesExecutiveProvider>(
                                                     builder:
                                                         (context5, value, child) {
