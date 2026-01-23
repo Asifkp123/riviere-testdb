@@ -2782,6 +2782,337 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
   }
 }
 
+class KeyboardAutocompleteTextFieldNewForBuildingNumber extends StatefulWidget {
+  final List<BuildingModel> options;
+  final void Function(BuildingModel)? onOptionSelected; // Changed to BuildingModel
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? hint;
+  final FocusNode? nextFocusNode;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final Color? backgroundColor;
+
+  const KeyboardAutocompleteTextFieldNewForBuildingNumber ({
+    Key? key,
+    required this.options,
+    this.onOptionSelected,
+    this.controller,
+    this.hint,
+    this.focusNode,
+    this.nextFocusNode,
+    this.onTap,
+    this.enabled = true,
+    this.backgroundColor,
+  }) : super(key: key);
+
+  @override
+  _KeyboardAutocompleteTextFieldNewForBuildingNumberState createState() =>
+      _KeyboardAutocompleteTextFieldNewForBuildingNumberState();
+}
+
+class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
+    extends State<KeyboardAutocompleteTextFieldNewForBuildingNumber> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  bool _isDropdownOpen = false;
+  int _selectedIndex = 0;
+  final ScrollController _scrollController = ScrollController();
+  List<BuildingModel> _filteredOptions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+    _focusNode = widget.focusNode ?? FocusNode();
+    _controller.addListener(_filterOptions);
+    _focusNode.addListener(_handleFocusChange);
+    _filteredOptions = List.from(widget.options);
+
+    // Log for debugging
+    if (widget.options.isEmpty) {
+      print("Warning: widget.options is empty!");
+    } else {
+      print("initState: _filteredOptions length: ${_filteredOptions.length}");
+    }
+  }
+
+  void _handleFocusChange() {
+    if (mounted) {
+      setState(() {
+        _isDropdownOpen = _focusNode.hasFocus;
+        if(_focusNode.hasFocus){
+          _filterOptions();
+        }
+      });
+    }
+  }
+
+  void _filterOptions() {
+    if (mounted) {
+      setState(() {
+        if (_controller.text.isEmpty) {
+          _filteredOptions = List.from(widget.options);
+          print("Empty text, _filteredOptions length: ${_filteredOptions.length}");
+        } else {
+          _filteredOptions = widget.options
+              .where((option) => option.buildingNumber // Adjust to the appropriate property
+              .toLowerCase()
+              .contains(_controller.text.toLowerCase()))
+              .toList();
+          print(
+              "Filtered text: ${_controller.text}, _filteredOptions length: ${_filteredOptions.length}");
+        }
+        _selectedIndex = 0;
+        // Keep dropdown open if user is typing, even if no matches found
+        // This allows manual typing when no buildings are listed
+        if (_controller.text.isNotEmpty && _filteredOptions.isEmpty) {
+          _isDropdownOpen = false; // Close dropdown when no matches, but allow typing
+        }
+      });
+    }
+  }
+
+  void _scrollToIndex(int index) {
+    if (_filteredOptions.isEmpty) return;
+
+    const double itemHeight = 56.0; // Match ListTile height
+    final targetOffset = index * itemHeight;
+    final viewportHeight = _scrollController.position.viewportDimension;
+
+    double scrollOffset =
+        targetOffset - (viewportHeight / 2) + (itemHeight / 2);
+
+    scrollOffset = scrollOffset.clamp(
+        _scrollController.position.minScrollExtent,
+        _scrollController.position.maxScrollExtent);
+
+    _scrollController.animateTo(
+      scrollOffset,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _selectOptions(BuildingModel building) {
+    if (mounted) {
+      setState(() {
+        _controller.text = building.buildingNumber; // Adjust to the appropriate property
+        _isDropdownOpen = false;
+        _focusNode.unfocus();
+
+        if (widget.onOptionSelected != null) {
+          widget.onOptionSelected!(building); // Pass the BuildingModel object
+          print("Selected option: ${building.buildingNumber}");
+        }
+
+        if (widget.nextFocusNode != null) {
+          widget.nextFocusNode!.requestFocus();
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Focus(
+          skipTraversal: true,
+          canRequestFocus: false,
+          onKey: (FocusNode node, RawKeyEvent event) {
+            if (!_isDropdownOpen || _filteredOptions.isEmpty) {
+              return KeyEventResult.ignored;
+            }
+
+            if (event is RawKeyDownEvent) {
+              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                if (mounted) {
+                  setState(() {
+                    _selectedIndex =
+                        (_selectedIndex + 1) % _filteredOptions.length;
+                    _scrollToIndex(_selectedIndex);
+                    print("Arrow down: _selectedIndex = $_selectedIndex");
+                  });
+                }
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                if (mounted) {
+                  setState(() {
+                    _selectedIndex = (_selectedIndex - 1 + _filteredOptions.length) %
+                        _filteredOptions.length;
+                    _scrollToIndex(_selectedIndex);
+                    print("Arrow up: _selectedIndex = $_selectedIndex");
+                  });
+                }
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+                if (_filteredOptions.isNotEmpty && _selectedIndex >= 0 && _selectedIndex < _filteredOptions.length) {
+                  print("Enter pressed: Selecting ${_filteredOptions[_selectedIndex].buildingName}");
+                  _selectOptions(_filteredOptions[_selectedIndex]);
+                }
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+                if (mounted) {
+                  setState(() {
+                    _isDropdownOpen = false;
+                    _focusNode.unfocus();
+                    print("Escape pressed: Dropdown closed");
+                  });
+                }
+                return KeyEventResult.handled;
+              }
+            }
+            return KeyEventResult.ignored;
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: widget.backgroundColor??Colors.white, // Use myColors.whiteFFFF if defined
+              borderRadius: BorderRadius.circular(12.0),
+            ),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  enabled: widget.enabled,
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    hintStyle: TextStyle(
+                      fontSize: 13, // Use fontSize.font13 if defined
+                      color: Colors.grey[400], // Use myColors.grey5454 if defined
+                      fontFamily: 'Google Poppins',
+                    ),
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    suffixIcon: _controller.text.isNotEmpty
+                        ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        if (mounted) {
+                          setState(() {
+                            _controller.clear();
+                            _filteredOptions = List.from(widget.options);
+                            _isDropdownOpen = false;
+                            _selectedIndex = 0;
+                            _focusNode.unfocus();
+                            print("Clear pressed: Options reset, dropdown closed");
+                          });
+                        }
+                      },
+                    )
+                        : IconButton(
+                      icon: Icon(
+                        _isDropdownOpen
+                            ? Icons.arrow_drop_up
+                            : Icons.arrow_drop_down,
+                        color: Colors.grey,
+                      ),
+                      onPressed: () {
+                        if (mounted) {
+                          setState(() {
+                            _isDropdownOpen = !_isDropdownOpen;
+                            if (_isDropdownOpen) {
+                              _focusNode.requestFocus();
+                            } else {
+                              _focusNode.unfocus();
+                            }
+                            print("Dropdown toggled: _isDropdownOpen = $_isDropdownOpen");
+                          });
+                        }
+                        if (_isDropdownOpen && widget.onTap != null) {
+                          widget.onTap!();
+                        }
+                      },
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding:  EdgeInsets.symmetric(
+                        vertical: 16.0, horizontal: 16.0),
+                  ),
+                  onTap: () {
+                    if (mounted) {
+                      setState(() {
+                        _isDropdownOpen = true;
+                        print("TextField tapped: Dropdown opened");
+                      });
+                    }
+                    if (widget.onTap != null) {
+                      widget.onTap!();
+                    }
+                  },
+                ),
+                if (_isDropdownOpen)
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    decoration: BoxDecoration(
+                      color: Colors.white, // Use myColors.whiteFFFF if defined
+                      border: Border(
+                        top: BorderSide(color: Colors.grey.shade200),
+                      ),
+                    ),
+                    child: _filteredOptions.isEmpty
+                        ? const ListTile(
+                      title: Text(
+                        'No buildings found',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
+                        : ListView.builder(
+                      controller: _scrollController,
+                      itemCount: _filteredOptions.length,
+                      itemBuilder: (context, index) {
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => _selectOptions(_filteredOptions[index]),
+                            child: ListTile(
+                              title: Text(
+                                _filteredOptions[index].buildingNumber, // Adjust to the appropriate property
+                                style: TextStyle(
+                                  color: index == _selectedIndex
+                                      ? Colors.black87
+                                      : Colors.black87,
+                                  fontWeight: index == _selectedIndex
+                                      ? FontWeight.normal // Use fontWeights.wt400 if defined
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                              tileColor: index == _selectedIndex
+                                  ? Colors.blue.withOpacity(0.3)
+                                  : null,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_filterOptions);
+    _focusNode.removeListener(_handleFocusChange);
+    _scrollController.dispose();
+    if (widget.controller == null) {
+      _controller.dispose();
+    }
+    if (widget.focusNode == null) {
+      _focusNode.dispose();
+    }
+    print("Widget disposed");
+    super.dispose();
+  }
+}
+
 
 
 class KeyboardAutocompleteTextFieldSuppliers extends StatefulWidget {
