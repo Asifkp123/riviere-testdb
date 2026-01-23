@@ -18,7 +18,8 @@ import '../models/CouponReportModel.dart';
 
 class CouponSaleForCashier extends StatelessWidget {
   String fromWhere;
-  CouponSaleForCashier({super.key,required this.fromWhere});
+  bool? routeSelected;
+  CouponSaleForCashier({super.key,required this.fromWhere, this.routeSelected});
 
 
   @override
@@ -139,8 +140,9 @@ class CouponSaleForCashier extends StatelessWidget {
                                                         if(fromWhere=='FINANCE'){
                                                           casheirPro.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
 
-                                                        }else{
-                                                          casheirPro.fetchCouponReportsByRoute(casheirPro.searchStaffRoute[0],startOfDay,endOfDay,casheirPro.searchStaffId);
+                                                        }
+                                                        else{
+                                                          casheirPro.fetchCouponReportsByRoute2(casheirPro.searchStaffRoute[0],startOfDay,endOfDay,casheirPro.searchStaffId,routeSelected);
                                                         }
 
                                                       }

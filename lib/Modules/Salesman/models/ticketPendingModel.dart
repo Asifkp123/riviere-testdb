@@ -47,6 +47,15 @@ class TicketModelSm {
   String addedDate;
   String agreementId;
   String? focCancelled;
+  String? selectedChannel;
+  String? shiftedBuildingName;
+  String? shiftedFloor;
+  String? shiftedRegion;
+  String? shiftedRegionId;
+  String? shiftedRoomNumber;
+  String? shiftedRoute;
+  String? shiftedRouteId;
+  String? shiftedBuildingNumber;
 
 
 
@@ -97,6 +106,15 @@ class TicketModelSm {
     required this.addedDate,
     required this.agreementId,
     this.focCancelled,
+    this.selectedChannel,
+    this.shiftedBuildingName,
+    this.shiftedFloor,
+    this.shiftedRegion,
+    this.shiftedRegionId,
+    this.shiftedRoomNumber,
+    this.shiftedRoute,
+    this.shiftedRouteId,
+    this.shiftedBuildingNumber,
 
 
 
@@ -160,6 +178,16 @@ class TicketModelSm {
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
       agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
       focCancelled: map['FOC_CANCELLED']?.toString() ?? '-',
+      selectedChannel: map['SELECTED_CHANNEL']?.toString(),
+      shiftedBuildingName: map['SHIFTED_BUILDING_NAME']?.toString(),
+      shiftedFloor: map['SHIFTED_FLOOR']?.toString(),
+      shiftedRegion: map['SHIFTED_REGION']?.toString(),
+      shiftedRegionId: map['SHIFTED_REGION_ID']?.toString(),
+      shiftedRoomNumber: map['SHIFTED_ROOM_NUMBER']?.toString(),
+      shiftedRoute: map['SHIFTED_ROUTE']?.toString(),
+      shiftedRouteId: map['SHIFTED_ROUTE_ID']?.toString(),
+      shiftedBuildingNumber: map['SHIFTED_BUILDING_NUMBER']?.toString(),
+
 
     );
   }
@@ -204,6 +232,15 @@ class TicketModelSm {
       'ADDED_DATE': addedDate,
       'AGREEMENT_ID': agreementId,
       'FOC_CANCELLED': focCancelled,
+      'SELECTED_CHANNEL': selectedChannel,
+      'SHIFTED_BUILDING_NAME': shiftedBuildingName,
+      'SHIFTED_FLOOR': shiftedFloor,
+      'SHIFTED_REGION': shiftedRegion,
+      'SHIFTED_REGION_ID': shiftedRegionId,
+      'SHIFTED_ROOM_NUMBER': shiftedRoomNumber,
+      'SHIFTED_ROUTE': shiftedRoute,
+      'SHIFTED_ROUTE_ID': shiftedRouteId,
+      'SHIFTED_BUILDING_NUMBER': shiftedBuildingNumber,
 
     };
   }
