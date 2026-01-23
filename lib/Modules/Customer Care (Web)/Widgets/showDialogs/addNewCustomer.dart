@@ -83,45 +83,45 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       }
     });
 
-    // Add listener to building name controller to handle manual typing
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      provider.buildingNameController.addListener(_handleBuildingNameChange);
-    });
-  }
+  //   // Add listener to building name controller to handle manual typing
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  //     provider.buildingNameController.addListener(_handleBuildingNameChange);
+  //   });
+  // }
 
-  void _handleBuildingNameChange() {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    final typedValue = provider.buildingNameController.text.trim();
-    if (typedValue.isNotEmpty) {
-      // Check if the typed value matches any building in the list
-      final matchingBuilding = provider.buildingsList.firstWhere(
-        (building) => building.buildingName.toLowerCase() == typedValue.toLowerCase(),
-        orElse: () => BuildingModel(
-          '', '', '', '', '', '', '', '', 0.0, 0.0, '',
-        ),
-      );
-      
-      // If no match found, it's a custom typed building name
-      if (matchingBuilding.buildingName.isEmpty) {
-        // Only update if the current selected building name is different
-        // This prevents unnecessary updates when a building is selected from dropdown
-        if (provider.selectedBuildingName != typedValue) {
-          // Update the selected building name with the typed value
-          provider.setBuildingNameSelection(typedValue);
-          // Clear building ID since it's a custom building (not in the list)
-          if (provider.buildingId.isNotEmpty) {
-            provider.setBuildingId("");
-          }
-        }
-      }
-    } else {
-      // If field is cleared, also clear the selected building name
-      if (provider.selectedBuildingName != null && provider.selectedBuildingName!.isNotEmpty) {
-        provider.setBuildingNameSelection("");
-        provider.setBuildingId("");
-      }
-    }
+  // void _handleBuildingNameChange() {
+  //   final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  //   final typedValue = provider.buildingNameController.text.trim();
+  //   if (typedValue.isNotEmpty) {
+  //     // Check if the typed value matches any building in the list
+  //     final matchingBuilding = provider.buildingsList.firstWhere(
+  //       (building) => building.buildingName.toLowerCase() == typedValue.toLowerCase(),
+  //       orElse: () => BuildingModel(
+  //         '', '', '', '', '', '', '', '', 0.0, 0.0, '',
+  //       ),
+  //     );
+  //
+  //     // If no match found, it's a custom typed building name
+  //     if (matchingBuilding.buildingName.isEmpty) {
+  //       // Only update if the current selected building name is different
+  //       // This prevents unnecessary updates when a building is selected from dropdown
+  //       if (provider.selectedBuildingName != typedValue) {
+  //         // Update the selected building name with the typed value
+  //         provider.setBuildingNameSelection(typedValue);
+  //         // Clear building ID since it's a custom building (not in the list)
+  //         if (provider.buildingId.isNotEmpty) {
+  //           provider.setBuildingId("");
+  //         }
+  //       }
+  //     }
+  //   } else {
+  //     // If field is cleared, also clear the selected building name
+  //     if (provider.selectedBuildingName != null && provider.selectedBuildingName!.isNotEmpty) {
+  //       provider.setBuildingNameSelection("");
+  //       provider.setBuildingId("");
+  //     }
+  //   }
   }
 
   bool isAltPressed = false;
@@ -129,8 +129,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   @override
   void dispose() {
     // Remove building name listener
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    provider.buildingNameController.removeListener(_handleBuildingNameChange);
+    // final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    // provider.buildingNameController.removeListener(_handleBuildingNameChange);
     _customerFormData.dispose();
     super.dispose();
   }
