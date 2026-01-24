@@ -2,6 +2,9 @@
 .gradle/
 build/
 **/build/
+android/*/.xml
+android/app/build.gradle
+lib/Modules/gitdemopage.dart
 gradle.properties
 gradle-wrapper.properties
 gradle-wrapper.jar
@@ -25,8 +28,8 @@ generated_plugin_registrant.dart
 GeneratedPluginRegistrant.java
 
 # Keys and sensitive info
-**/*.keystore
-**/*.jks
+*/.keystore
+*/.jks
 ../../takatuf_2k25/android/key.properties
 
 # Other executables and scripts
