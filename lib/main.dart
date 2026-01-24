@@ -377,8 +377,9 @@ class _MyAppState extends State<MyApp> {
     _initConnectivity();
     _connectivitySubscription =
         _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
-
   }
+
+
   // Rest of _MyAppState remains unchanged
   Future<void> _initConnectivity() async {
     late List<ConnectivityResult> result;
@@ -408,9 +409,48 @@ class _MyAppState extends State<MyApp> {
       return false;
     }
   }
-  OverlayEntry? _topSnackBarOverlay;
 
-  Future<void> _showTopSnackBar(
+  Future<bool> _checkFirebaseConnection() async {
+    try {
+      final DatabaseReference ref = FirebaseDatabase.instance.ref();
+      final DatabaseEvent event = await ref
+          .child('.info/connected')
+          .once()
+          .timeout(const Duration(seconds: 5));
+      return event.snapshot.value == true;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Firebase connection check failed: $e');
+      }
+      return false;
+    }
+  }
+  Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
+    bool hasInternet = await _checkInternetAccess();
+    // bool hasFirebase = await _checkFirebaseConnection();
+
+    if (result.contains(ConnectivityResult.none) || !hasInternet ) {
+      // Network or Firebase is down → Show persistent "Connecting..." snackbar
+      await _showConnectivitySnackBar(
+        "No connection",
+        Colors.grey.shade900,
+        Icons.wifi_off,
+      );
+    } else {
+      // Back online → Show green "Back online" for 3 sec
+      await _showConnectivitySnackBar(
+        "Back online",
+        Colors.green.shade800,
+        Icons.wifi,
+        autoHide: true,
+      );
+    }
+  }
+
+
+  OverlayEntry? _connectivityOverlayEntry;
+
+  Future<void> _showConnectivitySnackBar(
       String message,
       Color bgColor,
       IconData icon, {
@@ -419,95 +459,74 @@ class _MyAppState extends State<MyApp> {
     final context = navigatorKey.currentContext;
     if (context == null) return;
 
-    // Remove existing snackbar if any
-    _topSnackBarOverlay?.remove();
-    _topSnackBarOverlay = null;
+    // Remove existing overlay if any
+    _connectivityOverlayEntry?.remove();
+    _connectivityOverlayEntry = null;
 
-    _topSnackBarOverlay = OverlayEntry(
-      builder: (context) {
-        return Positioned(
-          top: MediaQuery.of(context).padding.top + 8,
-          left: 16,
-          right: 16,
-          child: Material(
-            color: Colors.transparent,
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 300),
-              offset: Offset.zero,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
+    final overlay = Overlay.of(context);
+    if (overlay == null) return;
+
+    _connectivityOverlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).padding.top + 10, // Safe top
+        left: 16,
+        right: 16,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: Colors.white, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: Colors.white, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
 
-    Overlay.of(context).insert(_topSnackBarOverlay!);
+    overlay.insert(_connectivityOverlayEntry!);
 
     if (autoHide) {
-      await Future.delayed(const Duration(seconds: 3));
-      _topSnackBarOverlay?.remove();
-      _topSnackBarOverlay = null;
+      Future.delayed(const Duration(seconds: 3), () {
+        _connectivityOverlayEntry?.remove();
+        _connectivityOverlayEntry = null;
+      });
     }
   }
 
 
-  Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
-    bool hasInternet = await _checkInternetAccess();
-    // bool hasFirebase = await _checkFirebaseConnection();
-
-    if (result.contains(ConnectivityResult.none) || !hasInternet ) {
-      // Network or Firebase is down → Show persistent "Connecting..." snackbar
-      await _showTopSnackBar(
-        "No connection",
-        Colors.grey.shade900,
-        Icons.wifi_off,
-      );
-    } else {
-      // Back online → Show green "Back online" for 3 sec
-      await _showTopSnackBar(
-        "Back online",
-        Colors.green.shade800,
-        Icons.wifi,
-        autoHide: true,
-      );
-    }
-  }
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
+            navigatorKey: navigatorKey, // ✅ ADD THIS
+
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -529,8 +548,8 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
-            home: const SplashScreenForSE(),
-            //  home: const SplashScreen(),
+            // home: const SplashScreenForSE(),
+             home: const SplashScreen(),
             // home: const Splash//ScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
@@ -568,6 +587,7 @@ class _MyAppState extends State<MyApp> {
           );
         });
   }
+
 }
 
 class NoBouncingScrollBehavior extends ScrollBehavior {

@@ -692,3 +692,24 @@ void showToast(String message) {
     toastLength: Toast.LENGTH_SHORT,
   );
 }
+void showToastGreen(String message) {
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: Colors.green,
+    textColor: Colors.white,
+    gravity: ToastGravity.TOP,
+    toastLength: Toast.LENGTH_SHORT,
+  );
+}
+void showToastGrey(String message,Color color) {
+  Fluttertoast.cancel(); // prevent stacking
+
+  Fluttertoast.showToast(
+    msg: message,
+    toastLength: Toast.LENGTH_SHORT,
+    gravity: ToastGravity.TOP,
+    backgroundColor: color,
+    textColor: Colors.white,
+    fontSize: 14,
+  );
+}
