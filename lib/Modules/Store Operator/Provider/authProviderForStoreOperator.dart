@@ -21,6 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/updateScreen.dart';
 
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
+
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
@@ -686,6 +689,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('operatorEmployeeId', operatorEmployeeId);
       prefs.setString('operatorPhoneNumber', phoneNumber!);
+      prefs.setString('commonPhoneNumber', phoneNumber);
       prefs.setString('operatorRegion', operatorRegion);
       prefs.setString('operatorRegionId', operatorRegionId);
       prefs.setString('operatorId', operatorId);
@@ -763,6 +767,7 @@ print("region.........."+operatorRegion);
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
+                    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
 
                     Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
                     FirebaseFirestore.instance.terminate();
@@ -771,13 +776,16 @@ print("region.........."+operatorRegion);
 
                       mobileController.clear();
                       _mobileNumber = '';
+                    authProviderForSalesMan.clearLoginControllers();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForStoreOperator(
-                                    addedById: operatorId,
-                                    addedByName: operatorName,
-                                    addedByPhone: operatorPhone,
-                                  )),
+                              builder: (context) => LoginScreenForSalesMan()),
+                          // MaterialPageRoute(
+                          //     builder: (context) => LoginScreenForStoreOperator(
+                          //           addedById: operatorId,
+                          //           addedByName: operatorName,
+                          //           addedByPhone: operatorPhone,
+                          //         )),
                           (Route<dynamic> route) => false);
                       notifyListeners();
                     }),

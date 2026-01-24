@@ -32,16 +32,19 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
     super.initState();
     localDB();
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
-    authProviderForSE.lockAppSalesMan();
+    authProviderForSE.lockAppRiviere();
+    // authProviderForSE.lockAppSalesMan();
     authProviderForSE.getAppVersion();
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     authProviderForSalesMan.fixedOtpChecking();
     Timer(const Duration(seconds: 2), ()  {
-      String? user = prefs.getString('SM_phoneNumber') ?? prefs.getString('phoneNumber');
+      // String? user = prefs.getString('SM_phoneNumber') ?? prefs.getString('phoneNumber');
+      authProviderForSalesMan.clearPrefsExcept('commonPhoneNumber');
+      String? user = prefs.getString('commonPhoneNumber') ?? prefs.getString('phoneNumber');
       if (user == null) {
         callNextReplacement(const LoginScreenForSalesMan(), context);
       } else {
-        authProviderForSalesMan.userAuthorizedForSalesMan(user, context);
+        authProviderForSalesMan.authorizeStaffByRole(user, context);
       }
 
     }
