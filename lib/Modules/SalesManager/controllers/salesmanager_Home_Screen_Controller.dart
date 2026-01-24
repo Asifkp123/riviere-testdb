@@ -440,6 +440,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+          // Fix: Convert LAND_MARK to String if it's a number
+          if (data['LAND_MARK'] != null && data['LAND_MARK'] is! String) {
+            data['LAND_MARK'] = data['LAND_MARK'].toString();
+          }
+
           if (data['CALL_TYPE'] == 'LostAdjustment' ||
               data['CALL_TYPE'] == 'LostAgreement') {
 

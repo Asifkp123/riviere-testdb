@@ -2,6 +2,9 @@
 .gradle/
 build/
 **/build/
+android/**/*.xml
+android/app/build.gradle
+lib/Modules/gitdemopage.dart
 gradle.properties
 gradle-wrapper.properties
 gradle-wrapper.jar
