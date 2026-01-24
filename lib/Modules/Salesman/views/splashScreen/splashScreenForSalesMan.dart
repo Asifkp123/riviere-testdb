@@ -41,7 +41,7 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
       if (user == null) {
         callNextReplacement(const LoginScreenForSalesMan(), context);
       } else {
-        authProviderForSalesMan.userAuthorizedForSalesMan(user, context);
+        authProviderForSalesMan.authorizeStaffByRole(user, context);
       }
 
     }

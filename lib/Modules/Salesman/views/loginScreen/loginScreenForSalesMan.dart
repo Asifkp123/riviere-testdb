@@ -143,14 +143,14 @@ class LoginScreenForSalesMan extends StatelessWidget {
                     final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
                         .collection("STAFF_DETAILS")
                         .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
-                        .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+                        // .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
                         .limit(1) // ✅ Faster: don’t fetch more than needed
                         .get();
         
                     if (adminSnapshot.docs.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text("Mobile number not found or You are not a Salesman"),
+                          content: Text("Mobile number not found or You are not a Staff"),
                           backgroundColor: Colors.red,
                         ),
                       );

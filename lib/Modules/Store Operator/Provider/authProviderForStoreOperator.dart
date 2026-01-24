@@ -21,6 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/updateScreen.dart';
 
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
+
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
@@ -773,11 +775,13 @@ print("region.........."+operatorRegion);
                       _mobileNumber = '';
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForStoreOperator(
-                                    addedById: operatorId,
-                                    addedByName: operatorName,
-                                    addedByPhone: operatorPhone,
-                                  )),
+                              builder: (context) => LoginScreenForSalesMan()),
+                          // MaterialPageRoute(
+                          //     builder: (context) => LoginScreenForStoreOperator(
+                          //           addedById: operatorId,
+                          //           addedByName: operatorName,
+                          //           addedByPhone: operatorPhone,
+                          //         )),
                           (Route<dynamic> route) => false);
                       notifyListeners();
                     }),

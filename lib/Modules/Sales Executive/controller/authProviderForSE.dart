@@ -44,6 +44,7 @@ import '../../Salesman/controllers/customerStatusScreenController.dart';
 import '../../Salesman/controllers/saleReportScreenController.dart';
 import '../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../Salesman/controllers/serviceAgreementController.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../loginScreen.dart';
 
 class AuthProviderForSE with ChangeNotifier {
@@ -714,7 +715,7 @@ prefs.clear();
                       await SharedPreferences.getInstance();
                       prefs.clear();
                       Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreenForSEApp()),
+                          MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
                               (Route<dynamic> route) => false);
                       notifyListeners();
                     }),

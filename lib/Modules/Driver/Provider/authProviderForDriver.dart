@@ -771,11 +771,12 @@ class AuthProviderForDriver with ChangeNotifier {
                       }else {
                         Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
-                                builder: (context) => LoginScreenForDriver(
-                                  addedById: driverId,
-                                  addedByName: driverName,
-                                  addedByPhone: driverPhone,
-                                )),
+                                // builder: (context) => LoginScreenForDriver(
+                                //   addedById: driverId,
+                                //   addedByName: driverName,
+                                //   addedByPhone: driverPhone,
+                                // )),
+                            builder: (context) => LoginScreenForSalesMan()),
                                 (Route<dynamic> route) => false);
                         prefs.clear();
                       }

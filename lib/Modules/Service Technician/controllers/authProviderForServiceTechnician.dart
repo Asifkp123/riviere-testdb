@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../Providers/serviceTechnicianProvider.dart';
 
 class AuthProviderForServiceTechnician with ChangeNotifier {
@@ -1042,10 +1043,12 @@ print("djkffuuffufu $staffRouteId");
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForServiceTechnician(
-                                addedById: serviceTechinicianId,
-                                addedByName: serviceTechinicianName,
-                                addedByPhone: serviceTechinicianPhone,
+                              // builder: (context) => LoginScreenForServiceTechnician(
+                              //   addedById: serviceTechinicianId,
+                              //   addedByName: serviceTechinicianName,
+                              //   addedByPhone: serviceTechinicianPhone,
+                              // )),
+                          builder: (context) => LoginScreenForSalesMan(
                               )),
                               (Route<dynamic> route) => false);
                       notifyListeners();

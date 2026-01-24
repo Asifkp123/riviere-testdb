@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../updateScreen.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../modalClass/staffModel.dart';
 
 class AuthProviderForSalesManager with ChangeNotifier {
@@ -617,11 +618,13 @@ print("generate otp $generatedOTP");
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesManager(
-                                addedById: staffId,
-                                addedByName: staffName,
-                                addedByPhone: staffPhone,
-                              )),
+                              builder: (context) => LoginScreenForSalesMan()),
+                          // MaterialPageRoute(
+                          //     builder: (context) => LoginScreenForSalesManager(
+                          //       addedById: staffId,
+                          //       addedByName: staffName,
+                          //       addedByPhone: staffPhone,
+                          //     )),
                               (Route<dynamic> route) => false);
                       notifyListeners();
                     }),
