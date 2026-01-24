@@ -98,7 +98,8 @@ Widget pending(BuildContext context, String addedById,
     String addedByPhone,
     String addedRegion,
     String regionId,
-    String from
+    String from,
+    int tabIndex
     ) {
 
   final validTypes = [
@@ -155,6 +156,8 @@ Widget pending(BuildContext context, String addedById,
             physics: const BouncingScrollPhysics(),
             // padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
             itemBuilder: (context, index) {
+              print(index);
+              print("index");
               final task = tasksToShow[index];
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return Consumer<MainProvider>(
@@ -216,7 +219,7 @@ Widget pending(BuildContext context, String addedById,
                                   ],
                                 ),
                               ),
-                              if(task.callType == "SHIFT_LOCATION")
+                              if(task.callType == "SHIFT_LOCATION" && tabIndex == 0)
                                 InkWell(
                                   onTap: () {
                                     callNext(EditShiftLocationScreen(taskData: task), context);
@@ -1065,11 +1068,11 @@ Widget _getContentForSelectedCategoryForSalesManagerRouter(
     ) {
   switch (category) {
     case "Pending":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Pending');
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Pending',0);
     case "Assigned":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Assigned');
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Assigned',1);
       case "Completed":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Completed');
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Completed',2);
     default:
       return const Center(child: Text("No Data Available"));
   }
