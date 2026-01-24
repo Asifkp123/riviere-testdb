@@ -74,6 +74,9 @@ android {
             keyPassword keystoreProperties['keyPassword']
             storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
             storePassword keystoreProperties['storePassword']
+            // Enable v3 and v4 signature schemes for better security
+            enableV3Signing true
+            enableV4Signing true
         }
     }
     buildTypes {
@@ -148,7 +151,8 @@ flutter {
 }
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    implementation platform('com.google.firebase:firebase-bom:32.1.1')
-    implementation 'com.google.android.gms:play-services-auth:20.7.0'
-    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
+    // Updated to latest versions for security patches
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
 }
