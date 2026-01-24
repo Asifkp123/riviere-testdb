@@ -408,23 +408,78 @@ class _MyAppState extends State<MyApp> {
       return false;
     }
   }
-  Future<void> _showConnectivitySnackBar(String message, Color bgColor, IconData icon,
-      {bool autoHide = false}) async {
+  OverlayEntry? _topSnackBarOverlay;
+
+  Future<void> _showTopSnackBar(
+      String message,
+      Color bgColor,
+      IconData icon, {
+        bool autoHide = false,
+      }) async {
     final context = navigatorKey.currentContext;
     if (context == null) return;
 
-    // Hide any current snackbar before showing updated one
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    // Remove existing snackbar if any
+    _topSnackBarOverlay?.remove();
+    _topSnackBarOverlay = null;
 
-    final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
-      content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
-      backgroundColor: bgColor,
-      duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
-      behavior: SnackBarBehavior.fixed,
+    _topSnackBarOverlay = OverlayEntry(
+      builder: (context) {
+        return Positioned(
+          top: MediaQuery.of(context).padding.top + 8,
+          left: 16,
+          right: 16,
+          child: Material(
+            color: Colors.transparent,
+            child: AnimatedSlide(
+              duration: const Duration(milliseconds: 300),
+              offset: Offset.zero,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: Colors.white, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    Overlay.of(context).insert(_topSnackBarOverlay!);
+
+    if (autoHide) {
+      await Future.delayed(const Duration(seconds: 3));
+      _topSnackBarOverlay?.remove();
+      _topSnackBarOverlay = null;
+    }
   }
+
 
   Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
     bool hasInternet = await _checkInternetAccess();
@@ -432,14 +487,14 @@ class _MyAppState extends State<MyApp> {
 
     if (result.contains(ConnectivityResult.none) || !hasInternet ) {
       // Network or Firebase is down → Show persistent "Connecting..." snackbar
-      await _showConnectivitySnackBar(
+      await _showTopSnackBar(
         "No connection",
         Colors.grey.shade900,
         Icons.wifi_off,
       );
     } else {
       // Back online → Show green "Back online" for 3 sec
-      await _showConnectivitySnackBar(
+      await _showTopSnackBar(
         "Back online",
         Colors.green.shade800,
         Icons.wifi,
