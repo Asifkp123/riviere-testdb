@@ -24,6 +24,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Consumer2<SalesExecutiveProvider,MainProvider>(
       builder: (context58,provider,mainPro,child) {
+        print("provider.filterEnquiriesList.length ${provider.filterEnquiriesList.length}");
         return provider.isHomeListLoading?
         Image.asset('assets/loading.gif', scale: 4.5,):
         provider.filterEnquiriesList.isEmpty?SizedBox(
@@ -55,47 +56,137 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context49, index) {
               var item=provider.filterEnquiriesList[index];
+              // return InkWell(
+              //     onTap: ()=>runOnce(() {
+              //       provider.fetchWaterPriceByRegion();
+              //       provider.clearPickUpControllers();
+              //       mainPro.toggleDismiss();
+              //       provider.setFollowupNotRequired(false);
+              //       provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+              //         if (customerDetailsModel != null) {
+              //           if(item.enquiryStatus!="SALE"){
+              //             provider.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
+              //             provider.fetchPetBottlesAndAccessories(region);
+              //             // if(item.customerCategory=="Watchman"){
+              //               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+              //             // }
+              //
+              //             print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
+              //             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
+              //               userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '', callType: '',), context);
+              //           }else{
+              //             provider.getCustomerWiseBottlePrice(item.customerId,'SALES',);
+              //             // if(item.customerCategory=="Watchman"){
+              //               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+              //             // }
+              //             provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+              //             provider.isViewAgreement(false);
+              //             provider.isViewInvoice(false);
+              //             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+              //             provider.downloadLoaderOff();
+              //           }
+              //         } else {
+              //           ScaffoldMessenger.of(context).showSnackBar(
+              //               const SnackBar(content: Text('Customer details not found'))
+              //           );
+              //         }
+              //       });
+              //
+              //     }
+              //     ),
+              //     child: EnquiryHomeContainer_Widget(
+              //       items: item,
+              //     ));
               return InkWell(
-                  onTap: ()=>runOnce(() {
+                onTap: () => runOnce(() async {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => Center(
+                      child: Image.asset('assets/loading.gif', scale: 5),
+                    ),
+                  );
+
+                  try {
                     provider.fetchWaterPriceByRegion();
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.setFollowupNotRequired(false);
-                    provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
-                      if (customerDetailsModel != null) {
-                        if(item.enquiryStatus!="SALE"){
-                          provider.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
-                          provider.fetchPetBottlesAndAccessories(region);
-                          // if(item.customerCategory=="Watchman"){
-                            provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                          // }
 
-                          print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
-                            userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '', callType: '',), context);
-                        }else{
-                          provider.getCustomerWiseBottlePrice(item.customerId,'SALES',);
-                          // if(item.customerCategory=="Watchman"){
-                            provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                          // }
-                          provider.weeklyAverageConsumption(customerDetailsModel.customerId);
-                          provider.isViewAgreement(false);
-                          provider.isViewInvoice(false);
-                          callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
-                          provider.downloadLoaderOff();
-                        }
+                    if (!context.mounted) {
+                      Navigator.pop(context);
+                      return;
+                    }
+
+                    final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(item.enquiryId);
+
+                    if (!context.mounted) {
+                      Navigator.pop(context);
+                      return;
+                    }
+
+                    Navigator.pop(context);
+
+                    if (customerDetailsModel != null) {
+                      if (item.enquiryStatus != "SALE") {
+                        provider.getCustomerWiseBottlePrice(item.enquiryId, 'ENQUIRY');
+                        provider.fetchPetBottlesAndAccessories(region);
+                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+
+                        print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
+
+                        callNext(
+                          EnquiryCustomerDetailsScreen(
+                            customerData: customerDetailsModel,
+                            userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            region: region,
+                            regionId: regionId,
+                            fromWhere: 'ENQUIRY',
+                            fromTasks: '',
+                            taskId: '',
+                            callType: '',
+                          ),
+                          context,
+                        );
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Customer details not found'))
+                        provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
+                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                        provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+                        provider.isViewAgreement(false);
+                        provider.isViewInvoice(false);
+
+                        callNext(
+                          Salesdetailsscreenforhomescreentabsalescustomers(
+                            customerData: customerDetailsModel,
+                          ),
+                          context,
                         );
                       }
-                    });
+                    } else {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Customer details not found')),
+                        );
+                      }
+                    }
+                  } catch (e) {
+                    Navigator.pop(context);
 
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: ${e.toString()}')),
+                      );
+                    }
+
+                    print("Error: $e");
                   }
-                  ),
-                  child: EnquiryHomeContainer_Widget(
-                    items: item,
-                  ));
+                }),
+                child: EnquiryHomeContainer_Widget(
+                  items: item,
+                ),
+              );
             });
       }
     );

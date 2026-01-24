@@ -9079,7 +9079,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     calculateTotals();
     notifyListeners();
   }
-
   void clearFiltersForCredit() {
     creditSearchController.clear();
     filterStartDate = null;
@@ -9109,13 +9108,13 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       Query query;
 
       if (from == 'ROUTE') {
-        query = FirebaseFirestore.instance
+        query = db
             .collection('ROUTES')
             .where('ROUTE_NO', isEqualTo: id)
             .where('REGION_ID', isEqualTo: regionID);
 
       } else if (from == 'EXECUTIVE') {
-        query = FirebaseFirestore.instance
+        query = db
             .collection('STAFF_DETAILS')
             .where('STAFF_ID', isEqualTo: id);
       } else {

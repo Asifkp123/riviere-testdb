@@ -57,16 +57,11 @@ android {
         multiDexEnabled true
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        // Security: Increased minSdk to 26 (Android 8.0) for better security
-        minSdkVersion 26  // Android 8.0 Oreo - better security than API 24
+        minSdkVersion 23
+//        minSdkVersion flutter.minSdkVersion
         targetSdkVersion 36
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
-        
-        // Load Google Maps API Key from local.properties (secure storage)
-        manifestPlaceholders = [
-            googleMapsApiKey: localProperties.getProperty('GOOGLE_MAPS_API_KEY', 'AIzaSyDt5IYoohBMbd1acA5cv5Qd7kMQSTSREM4')
-        ]
     }
     signingConfigs {
         release {
@@ -74,22 +69,16 @@ android {
             keyPassword keystoreProperties['keyPassword']
             storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
             storePassword keystoreProperties['storePassword']
-            // Enable v3 and v4 signature schemes for better security
-            enableV3Signing true
-            enableV4Signing true
         }
     }
     buildTypes {
         release {
-            // ProGuard/R8 temporarily disabled for testing
-            // TODO: Re-enable after fixing Google Play Core keep rules
             shrinkResources false
             minifyEnabled false
             crunchPngs false
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.release
-            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -151,8 +140,7 @@ flutter {
 }
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    // Updated to latest versions for security patches
-    implementation platform('com.google.firebase:firebase-bom:33.7.0')
-    implementation 'com.google.android.gms:play-services-auth:21.2.0'
-    implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
+    implementation platform('com.google.firebase:firebase-bom:32.1.1')
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
 }
