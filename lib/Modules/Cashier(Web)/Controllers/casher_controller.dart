@@ -9093,61 +9093,110 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
   String dialyClosingStatus = '';
   StreamSubscription? streamSubscription;
-
   Future<void> fetchDailyClosingStatusUnified({
     required String regionID,
     required String from,
     required String id,
   })
   async {
-    DateTime today = DateTime.now();
-    DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
-
-    print('RegionID: $regionID');
-    print('From: $from');
-    print('ID: $id');
-    print('Start: $startOfDay');
-    print('End: $endOfDay');
-
     try {
+
+        print('RegionID: $regionID');
+        print('From: $from');
+        print('ID: $id');
       await streamSubscription?.cancel();
 
-      Query query = FirebaseFirestore.instance
-          .collection('DAILY_CLOSING')
-          .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
+      Query query;
 
       if (from == 'ROUTE') {
-        query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
+        query = FirebaseFirestore.instance
+            .collection('ROUTES')
+            .where('ROUTE_NO', isEqualTo: id)
+            .where('REGION_ID', isEqualTo: regionID);
+
       } else if (from == 'EXECUTIVE') {
-        query = query.where('ADDED_EXECUTIVE_ID', isEqualTo: id);
+        query = FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ID', isEqualTo: id);
       } else {
         print('Invalid "from" value: $from');
         return;
       }
-      streamSubscription = query.snapshots().listen((querySnapshot) {
-        print("Documents found: ${querySnapshot.docs.length}");
 
+      streamSubscription = query.snapshots().listen((querySnapshot) {
         if (querySnapshot.docs.isNotEmpty) {
           final doc = querySnapshot.docs.first;
-          final status = doc['STATUS'];
-          dialyClosingStatus = status;
+          final dailyClosingStatus = doc['DAILY_CLOSING'] ?? 'NO';
+          dialyClosingStatus = dailyClosingStatus == 'YES' ? 'Closed' : '';
           notifyListeners();
-          print(' ERJKKERFRE ');
-          print('Status: $status');
-        }
-        else {
-          print('No matching daily closing record found');
+          print('Daily Closing Status: $dailyClosingStatus');
+        } else {
+          dialyClosingStatus = '';
+          notifyListeners();
+          print('No matching record found');
         }
       }, onError: (error) {
-        print(error.toString() + ' IJFEERF ');
+        print('Error: ${error.toString()}');
       });
+
     } catch (e) {
-      print(e.toString() + ' IJFEERF ');
+      print('Error: ${e.toString()}');
     }
   }
+  // Future<void> fetchDailyClosingStatusUnified({
+  //   required String regionID,
+  //   required String from,
+  //   required String id,
+  // })
+  // async {
+  //   DateTime today = DateTime.now();
+  //   DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
+  //   DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+  //
+  //   print('RegionID: $regionID');
+  //   print('From: $from');
+  //   print('ID: $id');
+  //   print('Start: $startOfDay');
+  //   print('End: $endOfDay');
+  //
+  //   try {
+  //     await streamSubscription?.cancel();
+  //
+  //     Query query = FirebaseFirestore.instance
+  //         .collection('DAILY_CLOSING')
+  //         .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (from == 'ROUTE') {
+  //       query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
+  //     } else if (from == 'EXECUTIVE') {
+  //       query = query.where('ADDED_EXECUTIVE_ID', isEqualTo: id);
+  //     } else {
+  //       print('Invalid "from" value: $from');
+  //       return;
+  //     }
+  //     streamSubscription = query.snapshots().listen((querySnapshot) {
+  //       print("Documents found: ${querySnapshot.docs.length}");
+  //
+  //       if (querySnapshot.docs.isNotEmpty) {
+  //         final doc = querySnapshot.docs.first;
+  //         final status = doc['STATUS'];
+  //         dialyClosingStatus = status;
+  //         notifyListeners();
+  //         print(' ERJKKERFRE ');
+  //         print('Status: $status');
+  //       }
+  //       else {
+  //         print('No matching daily closing record found');
+  //       }
+  //     }, onError: (error) {
+  //       print(error.toString() + ' IJFEERF ');
+  //     });
+  //   } catch (e) {
+  //     print(e.toString() + ' IJFEERF ');
+  //   }
+  // }
 
   void stopListening() {
     streamSubscription?.cancel();
