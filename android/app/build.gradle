@@ -57,8 +57,8 @@ android {
         multiDexEnabled true
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion flutter.minSdkVersion
-//        minSdkVersion flutter.minSdkVersion
+        // Security: Increased minSdk to 26 (Android 8.0) for better security
+        minSdkVersion 26  // Android 8.0 Oreo - better security than API 24
         targetSdkVersion 36
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
@@ -78,12 +78,15 @@ android {
     }
     buildTypes {
         release {
+            // ProGuard/R8 temporarily disabled for testing
+            // TODO: Re-enable after fixing Google Play Core keep rules
             shrinkResources false
             minifyEnabled false
             crunchPngs false
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig signingConfigs.release
+            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
