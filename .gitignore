@@ -48,3 +48,6 @@ android/app/keystore.jks
 *.jks
 *.keystore
 keystore_base64.txt
+
+# Local properties (contains API keys and sensitive data)
+**/android/local.properties
