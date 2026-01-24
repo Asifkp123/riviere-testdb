@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../updateScreen.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../modalClass/staffModel.dart';
 
 class AuthProviderForSalesManager with ChangeNotifier {
@@ -473,6 +474,7 @@ print("generate otp $generatedOTP");
       print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
+      prefs.setString('commonPhoneNumber', phoneNumber!);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
@@ -503,7 +505,8 @@ print("generate otp $generatedOTP");
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{
       showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
-      callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
+      // callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
+      callNextReplacement(LoginScreenForSalesMan(), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }
@@ -617,11 +620,13 @@ print("generate otp $generatedOTP");
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesManager(
-                                addedById: staffId,
-                                addedByName: staffName,
-                                addedByPhone: staffPhone,
-                              )),
+                              builder: (context) => LoginScreenForSalesMan()),
+                          // MaterialPageRoute(
+                          //     builder: (context) => LoginScreenForSalesManager(
+                          //       addedById: staffId,
+                          //       addedByName: staffName,
+                          //       addedByPhone: staffPhone,
+                          //     )),
                               (Route<dynamic> route) => false);
                       notifyListeners();
                     }),
