@@ -474,6 +474,7 @@ print("generate otp $generatedOTP");
       print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
+      prefs.setString('commonPhoneNumber', phoneNumber!);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
@@ -504,7 +505,8 @@ print("generate otp $generatedOTP");
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{
       showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
-      callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
+      // callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
+      callNextReplacement(LoginScreenForSalesMan(), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }

@@ -571,6 +571,7 @@ userAuthorizedForSE(phoneNumber, context);
       print("id............... $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
+      prefs.setString('commonPhoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
@@ -706,11 +707,13 @@ prefs.clear();
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
+                      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
 
                       final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
                       authProvider._isLoading = false;
                       authProvider.otpController.clear();
                       authProvider.mobileController.clear();
+                      authProviderForSalesMan.clearLoginControllers();
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
                       prefs.clear();
@@ -785,6 +788,29 @@ prefs.clear();
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
         List<String> versions = map[!Platform.isIOS ? 'SALES_MAN_VERSION' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app versionSSSEEEEEE");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  void lockAppRiviere() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'RIVIERE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
         print(appVersion.toString()+"app versionSSSEEEEEE");
         if (!versions.contains(appVersion)) {

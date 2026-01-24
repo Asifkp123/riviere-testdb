@@ -549,6 +549,7 @@ class AuthProviderForDriver with ChangeNotifier {
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('driverEmployeeId', driverEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
+      prefs.setString('commonPhoneNumber', phoneNumber!);
       prefs.setString('region', driverRegion);
       prefs.setString('regionId', driverRegionId);
       prefs.setString('userId', driverId);
@@ -766,9 +767,12 @@ class AuthProviderForDriver with ChangeNotifier {
                       if(smJobRole=='Salesman'){
                         AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
                         authProviderForSalesMan.mobileController.clear();
+                        authProviderForSalesMan.clearLoginControllers();
                         pushAndRemoveUntil(LoginScreenForSalesMan(), context);
                         prefs.clear();
                       }else {
+                        AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                        authProviderForSalesMan.clearLoginControllers();
                         Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
                                 // builder: (context) => LoginScreenForDriver(
