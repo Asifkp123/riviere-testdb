@@ -249,12 +249,16 @@ class CustomerCareTaskClass {
   String? shiftedFloor;
   String? shiftedLandMark;
   String? shiftedRegion;
+  String? shiftedRegionId;
   String? shiftedRoomNumber;
   String? shiftedRoute;
+  String? shiftedRouteId;
   String? shiftedStatus;
   double? shiftedStreetLat;
   double? shiftedStreetLong;
   String? shiftedStreetName;
+  String? shiftedLocation;
+  String? shiftedMainRoad;
   String? shiftingDate;
   String? shiftingLocation;
   String? callTypeStatus;
@@ -365,12 +369,16 @@ class CustomerCareTaskClass {
     this.shiftedFloor,
     this.shiftedLandMark,
     this.shiftedRegion,
+    this.shiftedRegionId,
     this.shiftedRoomNumber,
     this.shiftedRoute,
+    this.shiftedRouteId,
     this.shiftedStatus,
     this.shiftedStreetLat,
     this.shiftedStreetLong,
     this.shiftedStreetName,
+    this.shiftedLocation,
+    this.shiftedMainRoad,
     this.shiftingDate,
     this.shiftingLocation,
     this.callTypeStatus,
@@ -586,8 +594,8 @@ class CustomerCareTaskClass {
       emailId: json['EMAIL_ID'] ?? '-',
       emailIdLowercase: json['EMAIL_ID_LOWERCASE'] ?? '-',
       fiveGallonBottleDetails: json['FIVE_GALLON_BOTTLE'] is Map ? Map<String, dynamic>.from(json['FIVE_GALLON_BOTTLE']) : null,
-      landMark: json['LAND_MARK'] ?? '-',
-      landMarkLowercase: json['LAND_MARK_LOWERCASE'] ?? '-',
+      landMark: json['LAND_MARK']?.toString() ?? '-',
+      landMarkLowercase: json['LAND_MARK_LOWERCASE']?.toString() ?? '-',
       mainRoadLowercase: json['MAIN_ROAD_LOWERCASE'] ?? '-',
       newConnectionAddedBy: json['NEW_CONNECTION_ADDED_BY']?.toString() ?? '-',
       newConnectionAddedTo: json['NEW_CONNECTION_ADDED_TO']?.toString() ?? '-',
@@ -613,8 +621,10 @@ class CustomerCareTaskClass {
       shiftedFloor: json['SHIFTED_FLOOR']?.toString() ?? '-',
       shiftedLandMark: json['SHIFTED_LAND_MARK'] ?? '-',
       shiftedRegion: json['SHIFTED_REGION'] ?? '-',
+      shiftedRegionId: json['SHIFTED_REGION_ID']?.toString(),
       shiftedRoomNumber: json['SHIFTED_ROOM_NUMBER']?.toString() ?? '-',
       shiftedRoute: json['SHIFTED_ROUTE']?.toString() ?? '-',
+      shiftedRouteId: json['SHIFTED_ROUTE_ID']?.toString(),
       shiftedStatus: json['SHIFTED_STATUS'] ?? '-',
       shiftedStreetLat: (json['SHIFTED_STREET_LAT'] is String
           ? double.tryParse(json['SHIFTED_STREET_LAT']) ?? 0.0
@@ -625,6 +635,8 @@ class CustomerCareTaskClass {
           : json['SHIFTED_STREET_LONG'] ?? 0.0)
           .toDouble(),
       shiftedStreetName: json['SHIFTED_STREET_NAME'] ?? '-',
+      shiftedLocation: json['SHIFTED_LOCATION']?.toString(),
+      shiftedMainRoad: json['SHIFTED_MAIN_ROAD']?.toString(),
       shiftingDate: json['SHIFTING_DATE']?.toString() ?? '-',
       shiftingLocation: json['SHIFTING_LOCATION'] ?? '-',
       callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
@@ -753,12 +765,16 @@ class CustomerCareTaskClass {
       'SHIFTED_FLOOR': shiftedFloor,
       'SHIFTED_LAND_MARK': shiftedLandMark,
       'SHIFTED_REGION': shiftedRegion,
+      'SHIFTED_REGION_ID': shiftedRegionId,
       'SHIFTED_ROOM_NUMBER': shiftedRoomNumber,
       'SHIFTED_ROUTE': shiftedRoute,
+      'SHIFTED_ROUTE_ID': shiftedRouteId,
       'SHIFTED_STATUS': shiftedStatus,
       'SHIFTED_STREET_LAT': shiftedStreetLat,
       'SHIFTED_STREET_LONG': shiftedStreetLong,
       'SHIFTED_STREET_NAME': shiftedStreetName,
+      'SHIFTED_LOCATION': shiftedLocation,
+      'SHIFTED_MAIN_ROAD': shiftedMainRoad,
       'SHIFTING_DATE': shiftingDate,
       'SHIFTING_LOCATION': shiftingLocation,
       'image':photo,

@@ -374,7 +374,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       // admin.getAllProducts();
 
                                                       value. selectedPhoneOrderRouteId ="";
-
+                                                      admin.setRadioSelection( 1, "Cash");
                                                       String status = admin.getCustomerStatus();
                                                       if(status != 'PENDING'){
                                                         admin.clearSelectedProducts();

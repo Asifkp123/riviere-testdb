@@ -21,7 +21,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../updateScreen.dart';
+import '../../Driver/Provider/authProviderForDriver.dart';
+import '../../Sales Executive/controller/authProviderForSE.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../SalesManager/controllers/authProviderForSalesManager.dart';
+import '../../Service Technician/controllers/authProviderForServiceTechnician.dart';
+import '../../Store Operator/Provider/authProviderForStoreOperator.dart';
 import '../views/loginScreen/loginScreenForSalesMan.dart';
 import 'ServiceRequestControllers.dart';
 
@@ -183,7 +188,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-              userAuthorizedForSalesMan(mobileController.text, context);
+              authorizeStaffByRole(mobileController.text, context);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -218,6 +223,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   }
 
+  void clearLoginControllers(){
+    mobileController.clear();
+    isLoading = false;
+    notifyListeners();
+  }
+
   String staffId="";
   String staffName="";
   String staffPhone= "";
@@ -231,7 +242,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     try {
       print("Background refresh started for phone: $phoneNumber");
 
-      await userAuthorizedForSalesMan(phoneNumber, context);
+      await authorizeStaffByRole(phoneNumber, context);
 
       print("Background refresh completed successfully");
     } catch (e) {
@@ -360,6 +371,86 @@ class AuthProviderForSalesMan with ChangeNotifier {
   //
   // }
 
+  Future<void> authorizeStaffByRole(
+      String phoneNumber,
+      BuildContext context,
+      ) async {
+    AuthProviderForDriver driverAuthPro = Provider.of<AuthProviderForDriver>(context, listen: false);
+    AuthProviderForSE seAuthPro = Provider.of<AuthProviderForSE>(context, listen: false);
+    AuthProviderForSalesManager salesManagerAuthPro = Provider.of<AuthProviderForSalesManager>(context, listen: false);
+    AuthProviderForStoreOperator storeOperatorAuthPro = Provider.of<AuthProviderForStoreOperator>(context, listen: false);
+    AuthProviderForServiceTechnician serviceTechAuthPro = Provider.of<AuthProviderForServiceTechnician>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+    final staffSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STATUS", isEqualTo: "ACTIVE")
+        .limit(1)
+        .get();
+
+    if (staffSnapshot.docs.isEmpty) {
+      callNextReplacement(const LoginScreenForSalesMan(), context);
+      return;
+    }
+
+    final staffData = staffSnapshot.docs.first.data();
+    final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";
+
+    switch (jobRole) {
+      case "Salesman":
+         prefs.setString('commonPhoneNumber', phoneNumber);
+        await userAuthorizedForSalesMan(phoneNumber, context);
+        break;
+
+      case "Driver":
+        prefs.setString('commonPhoneNumber', phoneNumber);
+        await driverAuthPro.userAuthorizedForDriver(phoneNumber,'DRIVER', context);
+        break;
+
+      case "Sales Executive":
+        prefs.setString('commonPhoneNumber', phoneNumber);
+        await seAuthPro.userAuthorizedForSE(phoneNumber, context);
+        break;
+
+      case "Sales Manager":
+        prefs.setString('commonPhoneNumber', phoneNumber);
+        await salesManagerAuthPro.userAuthorizedForSalesManager(phoneNumber, context);
+        break;
+
+      case "Store Operator":
+        prefs.setString('commonPhoneNumber', phoneNumber);
+        await storeOperatorAuthPro.userAuthorizedForStoreOperator(phoneNumber, context);
+        break;
+
+     case "Service Technician":
+       prefs.setString('commonPhoneNumber', phoneNumber);
+        await serviceTechAuthPro.userAuthorizedForServiceTechnician(phoneNumber, context);
+        break;
+
+      default:
+        prefs.setString('commonPhoneNumber', phoneNumber);
+        await userAuthorizedForSalesMan(phoneNumber, context);
+    }
+  }
+
+
+  Future<void> clearPrefsExcept(String keyToKeep) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final valueToKeep = prefs.get(keyToKeep);
+
+    await prefs.clear();
+
+    if (valueToKeep != null) {
+      if (valueToKeep is String) {
+        await prefs.setString(keyToKeep, valueToKeep);
+      }
+    }
+    notifyListeners();
+  }
+
+
+
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
     staffId = staffName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
@@ -405,6 +496,7 @@ print("SECTION111111111");
 
     await Future.wait([
       prefs.setString('phoneNumber', phoneNumber),
+      prefs.setString('commonPhoneNumber', phoneNumber),
       prefs.setString('userId', staffId),
       prefs.setString('userName', staffName),
       prefs.setString('region', staffRegion),
@@ -660,7 +752,7 @@ print("SECTION111111111");
           'DESIGNATION':'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-        userAuthorizedForSalesMan(mobileNumber,context);
+        authorizeStaffByRole(mobileNumber,context);
 
        // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
 
@@ -727,8 +819,8 @@ print("SECTION111111111");
                       // finish(context);
                     }),
               ),
-              Consumer<SalesManProvider>(
-                builder: (context32,salesmanPro,child) {
+              Consumer2<SalesManProvider,AuthProviderForSalesMan>(
+                builder: (context32,salesmanPro,authPro,child) {
                   return Container(
                     height: 35,
                     width: 100,
@@ -750,6 +842,7 @@ print("SECTION111111111");
                           prefs.clear();
                           mobileController.clear();
                           otpController.clear();
+                          authPro.clearLoginControllers();
                           salesmanPro.clearCachedSection();
                           Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(builder: (context) => const LoginScreenForSalesMan()),
