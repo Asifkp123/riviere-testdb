@@ -64,7 +64,24 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                             var item =salesmanPro.petBottlesWithTissueList[index];
 
                             return InkWell(
+
                               onTap: () async {
+
+                                // print('\nPRODUCT CLICKED: ${item.productId}');
+                                // print('   Product Name: ${item.productName}');
+
+                                if (!salesmanPro.validateEditedPrice(item.productId)) {
+                                  final minAllowed = item.editedPrice - 2;
+                                  final maxAllowed = item.editedPrice;
+                                  print(' BLOCKING SELECTION - Invalid price');
+
+                                  print('Resetting ${item.productName}: ${item.price} → ${item.editedPrice}');
+                                  salesmanPro.resetSingleProductPrice(item.productId);
+
+                                  showToast('⚠️ Price must be between $minAllowed and $maxAllowed AED');
+                                  return;
+                                }
+
                                 final stockId = await salesmanPro.getUnifiedRouteId(context);
                                 if (stockId == null) return;
 
@@ -133,57 +150,89 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                       // )
 
 
-                              Consumer<SalesManProvider>(
-                                builder: (context,sPro,child) {
-                                  final controller = item.priceController;
-                                  return SizedBox(
-                                    height: 40,
-                                    width: 88,
-                                    child: TextField(
-                                    controller: controller,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                                        TextInputFormatter.withFunction((oldValue, newValue) {
-                                          if (newValue.text.isEmpty) return newValue;
+                              // Consumer<SalesManProvider>(
+                              //   builder: (context,sPro,child) {
+                              //     final controller = item.priceController;
+                              //     return SizedBox(
+                              //       height: 40,
+                              //       width: 88,
+                              //       child: TextField(
+                              //       controller: controller,
+                              //         inputFormatters: [
+                              //           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                              //           TextInputFormatter.withFunction((oldValue, newValue) {
+                              //             if (newValue.text.isEmpty) return newValue;
+                              //
+                              //             final text = newValue.text;
+                              //
+                              //             // Allow "1" (could be typing "10")
+                              //             if (text == "1") return newValue;
+                              //
+                              //             final value = double.tryParse(text);
+                              //             if (value == null) return oldValue;
+                              //
+                              //             // Check range 8-10
+                              //             if (value < 8 || value > 10) {
+                              //               return oldValue;
+                              //             }
+                              //
+                              //             return newValue;
+                              //           }),
+                              //
+                              //         ],
+                              //       style: GoogleFonts.poppins(
+                              //         fontSize: 12,
+                              //       ),
+                              //       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              //       textAlign: TextAlign.right,
+                              //       decoration: InputDecoration(
+                              //         suffixText: 'AED',
+                              //         contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                              //         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              //       ),
+                              //       onChanged: (value) {
+                              //         // Allow any number while typing
+                              //         double? newPrice = double.tryParse(value);
+                              //         if (newPrice != null) {
+                              //           salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
+                              //         }
+                              //       },
+                              //          ),
+                              //     );
+                              //   }
+                              // )
+                                      Consumer<SalesManProvider>(
+                                          builder: (context, sPro, child) {
+                                            final controller = item.priceController;
 
-                                          final text = newValue.text;
+                                            return SizedBox(
+                                              height: 40,
+                                              width: 88,
+                                              child: TextField(
+                                                controller: controller,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                                ],
+                                                style: GoogleFonts.poppins(fontSize: 12),
+                                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                                textAlign: TextAlign.right,
+                                                decoration: InputDecoration(
+                                                  suffixText: 'AED',
+                                                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                                ),
+                                                onChanged: (value) {
+                                                  if (value.isEmpty) return;
 
-                                          // Allow "1" (could be typing "10")
-                                          if (text == "1") return newValue;
-
-                                          final value = double.tryParse(text);
-                                          if (value == null) return oldValue;
-
-                                          // Check range 8-10
-                                          if (value < 8 || value > 10) {
-                                            return oldValue;
+                                                  double? newPrice = double.tryParse(value);
+                                                  if (newPrice != null) {
+                                                    salesmanPro.setEditedPriceWithoutValidation(item.productId, newPrice);
+                                                  }
+                                                },
+                                              ),
+                                            );
                                           }
-
-                                          return newValue;
-                                        }),
-                                      ],
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12,
-                                    ),
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                    textAlign: TextAlign.right,
-                                    decoration: InputDecoration(
-                                      suffixText: 'AED',
-                                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                                    ),
-                                    onChanged: (value) {
-                                      // Allow any number while typing
-                                      double? newPrice = double.tryParse(value);
-                                      if (newPrice != null) {
-                                        salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
-                                      }
-                                    },
-                                       ),
-                                  );
-                                }
-                              )
-
+                                      )
 
 
                             ],
@@ -312,7 +361,9 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                 builder: (context56, salesmanPro,child) {
                 return IconButton(
                     onPressed: () {
+                      print('Closing..................');
                       // salesmanPro.clearProducts();
+                      salesmanPro.resetInvalidPrices();
                       Navigator.pop(context);
                       salesmanPro.salesDetailsGrandTotalSum(customerData);
                     },
@@ -331,187 +382,194 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Stack(
-      children: [
-        Consumer<CreatephoneorderscreenProvider>(
-            builder: (context58, saleValue, child) {
-          return Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: whiteF7F7,
-              borderRadius: BorderRadius.circular(20.0),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  sizedBoxHT8,
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text_Widget(
-                        text: 'Accessories',
-                        fontSize: font12,
-                        color: grey5454,
+    return WillPopScope(
+      onWillPop: () async {
+        final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        salesmanPro.resetInvalidPrices();
+        return true;
+      },
+      child: Stack(
+        children: [
+          Consumer<CreatephoneorderscreenProvider>(
+              builder: (context58, saleValue, child) {
+            return Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: whiteF7F7,
+                borderRadius: BorderRadius.circular(20.0),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    sizedBoxHT8,
+                    Padding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Accessories',
+                          fontSize: font12,
+                          color: grey5454,
+                        ),
                       ),
                     ),
-                  ),
-                  Consumer2<SalesExecutiveProvider,SalesManProvider>(
-                    builder: (context33,salesExPro,salesmanPro,child) {
-                      return ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: salesExPro.extraAgreementAccessoriesList.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context25, int index) {
-                            var item =salesExPro.extraAgreementAccessoriesList[index];
-                            return InkWell(
-                                onTap: () async {
-                                  print('${item.productId} RFfrfr');
-
-                                  // ✅ Get route ID safely (works for both Salesman & Driver)
-                                  final stockId = await salesmanPro.getUnifiedRouteId(context);
-                                  if (stockId == null) return;
-
-                                  // ✅ Fetch stock count for this product
-                                  final int stockCount = await salesmanPro.getStockCount(
-                                    stockId,
-                                    item.productId,
-                                  );
-
-                                  // 🔹 Block the function if stock is zero or less
-                                  if (stockCount <= 0) {
-                                    print("222222");
-
-                                    showToast( '⚠️ No stock available for this item');
-                                    return;
-                                  }
-
-                                  print(' FRIRFRFIRF ');
-                                  // ✅ Proceed only if stock > 0
-                                  if (item.isSelected) {
-                                    salesExPro.unselectAccessories(
-                                      item.productName,
-                                      salesExPro.extraAgreementAccessoriesList,
+                    Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                      builder: (context33,salesExPro,salesmanPro,child) {
+                        return ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: salesExPro.extraAgreementAccessoriesList.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context25, int index) {
+                              var item =salesExPro.extraAgreementAccessoriesList[index];
+                              return InkWell(
+                                  onTap: () async {
+                                    print('${item.productId} RFfrfr');
+      
+                                    // ✅ Get route ID safely (works for both Salesman & Driver)
+                                    final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                    if (stockId == null) return;
+      
+                                    // ✅ Fetch stock count for this product
+                                    final int stockCount = await salesmanPro.getStockCount(
+                                      stockId,
+                                      item.productId,
                                     );
-                                  } else {
-                                    salesExPro.selectAccessories(
-                                      item.productName,
-                                      salesExPro.extraAgreementAccessoriesList,
-                                    );
-
-                                    bool hasQRProducts = salesExPro.checkForQRRequiredProducts(
-                                      salesExPro.extraAgreementAccessoriesList,
-                                    );
-
-                                    if (hasQRProducts) {
-                                      salesExPro.startQRScanningProcess(
+      
+                                    // 🔹 Block the function if stock is zero or less
+                                    if (stockCount <= 0) {
+                                      print("222222");
+      
+                                      showToast( '⚠️ No stock available for this item');
+                                      return;
+                                    }
+      
+                                    print(' FRIRFRFIRF ');
+                                    // ✅ Proceed only if stock > 0
+                                    if (item.isSelected) {
+                                      salesExPro.unselectAccessories(
+                                        item.productName,
                                         salesExPro.extraAgreementAccessoriesList,
                                       );
-
-                                      Future.delayed(const Duration(milliseconds: 80), () {
-                                        salesExPro.showQRDialog(
-                                          context,
+                                    } else {
+                                      salesExPro.selectAccessories(
+                                        item.productName,
+                                        salesExPro.extraAgreementAccessoriesList,
+                                      );
+      
+                                      bool hasQRProducts = salesExPro.checkForQRRequiredProducts(
+                                        salesExPro.extraAgreementAccessoriesList,
+                                      );
+      
+                                      if (hasQRProducts) {
+                                        salesExPro.startQRScanningProcess(
                                           salesExPro.extraAgreementAccessoriesList,
                                         );
-                                      });
-
-                                      Navigator.pop(context);
-                                    } else {
-                                      Navigator.pop(context);
+      
+                                        Future.delayed(const Duration(milliseconds: 80), () {
+                                          salesExPro.showQRDialog(
+                                            context,
+                                            salesExPro.extraAgreementAccessoriesList,
+                                          );
+                                        });
+      
+                                        Navigator.pop(context);
+                                      } else {
+                                        Navigator.pop(context);
+                                      }
                                     }
-                                  }
-
-                                  // ✅ Recalculate total
-                                  salesmanPro.extraGrandTotal();
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 5),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: item.isSelected ? blueF3FF : whiteFFFF,
-                                    border: item.isSelected
-                                        ? Border.all(color: blue3F9D, width: 1)
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                          height: height / 19,
-                                          width: width / 8,
-                                          margin: const EdgeInsets.only(right: 10),
-                                          padding: const EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
+      
+                                    // ✅ Recalculate total
+                                    salesmanPro.extraGrandTotal();
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 5),
+                                    width: width / 1.1,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: item.isSelected ? blueF3FF : whiteFFFF,
+                                      border: item.isSelected
+                                          ? Border.all(color: blue3F9D, width: 1)
+                                          : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                            height: height / 19,
+                                            width: width / 8,
+                                            margin: const EdgeInsets.only(right: 10),
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
+                                            child: Image.network(item.productImage)),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: item.productName,
+                                            fontSize: font12,
                                           ),
-                                          child: Image.network(item.productImage)),
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: item.productName,
-                                          fontSize: font12,
                                         ),
-                                      ),
-                                      // Spacer(),
-                                      Text_Widget(
-                                        text: '${item.price} AED',
-                                        fontSize: font12,
-                                      )
-                                    ],
-                                  )),
-                            );
-                          });
-                    }
-                  ),
-                  sizedBoxHT15,
-                  // Consumer<SalesExecutiveProvider>(
-                  //     builder: (context33, salesExPro, child) {
-                  //   return Padding(
-                  //     padding: const EdgeInsets.symmetric(
-                  //         horizontal: 16.0, vertical: 10),
-                  //     child: PrimaryButton_Widget(
-                  //       width: double.maxFinite,
-                  //       text: "Continue",
-                  //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
-                  //           ? () {
-                  //               // saleValue.clearSelections();
-                  //               Navigator.pop(context);
-                  //             }
-                  //           : () {}, // Disable button if nothing is selected
-                  //     ),
-                  //   );
-                  // }),
-                ],
+                                        // Spacer(),
+                                        Text_Widget(
+                                          text: '${item.price} AED',
+                                          fontSize: font12,
+                                        )
+                                      ],
+                                    )),
+                              );
+                            });
+                      }
+                    ),
+                    sizedBoxHT15,
+                    // Consumer<SalesExecutiveProvider>(
+                    //     builder: (context33, salesExPro, child) {
+                    //   return Padding(
+                    //     padding: const EdgeInsets.symmetric(
+                    //         horizontal: 16.0, vertical: 10),
+                    //     child: PrimaryButton_Widget(
+                    //       width: double.maxFinite,
+                    //       text: "Continue",
+                    //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
+                    //           ? () {
+                    //               // saleValue.clearSelections();
+                    //               Navigator.pop(context);
+                    //             }
+                    //           : () {}, // Disable button if nothing is selected
+                    //     ),
+                    //   );
+                    // }),
+                  ],
+                ),
               ),
-            ),
-          );
-        }),
-        Positioned(
-            top: 0,
-            right: 0,
-            child: Consumer<SalesExecutiveProvider>(
-                builder: (context33,salesExPro,child) {
-                return IconButton(
-                    onPressed: () {
-                      // salesExPro.clearExtraAgreements();
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(Icons.close));
-              }
-            ))
-      ],
+            );
+          }),
+          Positioned(
+              top: 0,
+              right: 0,
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context33,salesExPro,child) {
+                  return IconButton(
+                      onPressed: () {
+                        // salesExPro.clearExtraAgreements();
+                        Navigator.pop(context);
+                      },
+                      icon: Icon(Icons.close));
+                }
+              ))
+        ],
+      ),
     );
   }
 }

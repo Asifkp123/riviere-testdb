@@ -3109,7 +3109,7 @@ print("Adding stock transfer for staff type: $staffType");
       final operatorsSnapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
-          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+          .where('STATUS', isEqualTo: "ACTIVE")
           .get();
 
       loginStoreOperatorList = [];
@@ -3182,11 +3182,10 @@ print("Adding stock transfer for staff type: $staffType");
             .collection("STAFF_DETAILS")
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
             .where('STAFF_REGION', isEqualTo: region)
-            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .where('STATUS', isEqualTo: "ACTIVE")
             .get();
 
-        print(
-            "Found ${salesExecSnapshot.docs
+        print("Found ${salesExecSnapshot.docs
                 .length} executives for region $region");
 
         List<StaffDetailsClass> salesExecs = [];
