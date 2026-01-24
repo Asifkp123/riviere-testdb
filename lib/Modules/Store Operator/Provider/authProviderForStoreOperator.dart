@@ -99,18 +99,18 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     super.dispose();
   }
 
-  // Initialize connectivity monitoring
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // // Initialize connectivity monitoring
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //     _checkConnectivity();
+  //   });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
 
   // Check internet connectivity
   Future<void> _checkConnectivity() async {
@@ -198,16 +198,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       String addedByName, String addedByPhone) async {
     if (_isLoading) return;
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -353,16 +353,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();

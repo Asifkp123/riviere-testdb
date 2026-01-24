@@ -51,20 +51,20 @@ class AuthProviderForSalesMan with ChangeNotifier {
     // lockApp();
     // getAppVersion();
     otpController = TextEditingController();
-    initConnectivity();
+    // initConnectivity();
   }
 
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //     _checkConnectivity();
+  //   });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
 
   Future<void> _checkConnectivity() async {
     try {
@@ -493,16 +493,16 @@ print("SECTION111111111");
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
     if (isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     isLoading = true;
     notifyListeners();
@@ -612,16 +612,16 @@ print("SECTION111111111");
   Future<void> verifyOtp(BuildContext context,String mobileNumber) async {
     if (isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     isLoading = true;
     notifyListeners();

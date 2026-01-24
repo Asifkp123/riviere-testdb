@@ -1,6 +1,6 @@
-import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -156,7 +156,11 @@ import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
-// import 'dart:html' as html;
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:async';
+import 'dart:io';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
@@ -354,9 +358,95 @@ void main() async {
   ], child: const MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;
+  List<ConnectivityResult> _connectionStatus = [ConnectivityResult.none];
+  final Connectivity _connectivity = Connectivity();
+  bool _isShowingSnackBar = false;
+  Timer? _debounceTimer;
+  @override
+  void initState() {
+    super.initState();
+    _initConnectivity();
+    _connectivitySubscription =
+        _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+
+  }
+  // Rest of _MyAppState remains unchanged
+  Future<void> _initConnectivity() async {
+    late List<ConnectivityResult> result;
+    try {
+      result = await _connectivity.checkConnectivity();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Could not check connectivity status: $e');
+      }
+      result = [ConnectivityResult.none];
+    }
+
+    if (!mounted) return;
+
+    await _updateConnectionStatus(result);
+  }
+
+  Future<bool> _checkInternetAccess() async {
+    if (kIsWeb) return true;
+    try {
+      final result = await InternetAddress.lookup('www.google.com')
+          .timeout(const Duration(seconds: 5));
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } on SocketException catch (_) {
+      return false;
+    } on TimeoutException catch (_) {
+      return false;
+    }
+  }
+  Future<void> _showConnectivitySnackBar(String message, Color bgColor, IconData icon,
+      {bool autoHide = false}) async {
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+
+    // Hide any current snackbar before showing updated one
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
+      content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
+      backgroundColor: bgColor,
+      duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
+      behavior: SnackBarBehavior.fixed,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
+    bool hasInternet = await _checkInternetAccess();
+    // bool hasFirebase = await _checkFirebaseConnection();
+
+    if (result.contains(ConnectivityResult.none) || !hasInternet ) {
+      // Network or Firebase is down → Show persistent "Connecting..." snackbar
+      await _showConnectivitySnackBar(
+        "No connection",
+        Colors.grey.shade900,
+        Icons.wifi_off,
+      );
+    } else {
+      // Back online → Show green "Back online" for 3 sec
+      await _showConnectivitySnackBar(
+        "Back online",
+        Colors.green.shade800,
+        Icons.wifi,
+        autoHide: true,
+      );
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
@@ -384,11 +474,11 @@ class MyApp extends StatelessWidget {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
             // home: const Splash//ScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
