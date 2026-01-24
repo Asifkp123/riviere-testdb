@@ -17240,20 +17240,96 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  void setEditedPriceWithoutValidation(String productId, double newPrice) {
+    final index = petBottleList.indexWhere((p) => p.productId == productId);
+    if (index == -1) {
+      print('Product not found!');
+      return;
+    }
+
+    petBottleList[index].price = newPrice;
+    notifyListeners();
+  }
+
+  bool validateEditedPrice(String productId) {
+    final product = petBottleList.firstWhere(
+          (p) => p.productId == productId,
+      orElse: () => throw Exception('Product not found'),
+    );
+
+    final originalPrice = product.editedPrice;
+    final minAllowed = originalPrice - 2;
+    final maxAllowed = originalPrice;
+    final currentPrice = product.price;
+
+    final isValid = currentPrice >= minAllowed && currentPrice <= maxAllowed;
+
+    return isValid;
+  }
+
+
+  void resetInvalidPrices() {
+    print('Resetting invalid prices for ALL products...');
+
+    for (var product in petBottleList) {
+      final originalPrice = product.editedPrice;
+      final minAllowed = originalPrice - 2;
+      final maxAllowed = originalPrice;
+
+      if (product.price < minAllowed || product.price > maxAllowed) {
+        print('Resetting ${product.productName}: ${product.price} → $originalPrice');
+
+        product.price = originalPrice;
+        product.priceController.text = originalPrice.toString();
+      }
+    }
+
+    notifyListeners();
+    print('Reset complete\n');
+  }
+
+  void resetSingleProductPrice(String productId) {
+    print('Resetting single product price...');
+
+    final index = petBottleList.indexWhere((p) => p.productId == productId);
+    if (index == -1) {
+      print('Product not found!');
+      return;
+    }
+
+    final product = petBottleList[index];
+    final originalPrice = product.editedPrice;
+
+    product.price = originalPrice;
+    product.priceController.text = originalPrice.toString();
+
+    notifyListeners();
+    print('Price reset complete\n');
+  }
+
   void updatePetBottlePrice(String productId, String newValue) {
-    final index =
-        petBottleList.indexWhere((element) => element.productId == productId);
-    if (index != -1) {
-      final parsedPrice = double.tryParse(newValue) ?? 0.0;
+    if (newValue.isEmpty) return;
 
-      // Update both the controller text and the price values
-      petBottleList[index].priceController.text = newValue;
-      petBottleList[index].editedPrice = parsedPrice;
-      petBottleList[index].price = parsedPrice;
-
-      notifyListeners();
+    double? newPrice = double.tryParse(newValue);
+    if (newPrice != null) {
+      setEditedPriceWithoutValidation(productId, newPrice);
     }
   }
+  // void updatePetBottlePrice(String productId, String newValue) {
+  //   final index =
+  //       petBottleList.indexWhere((element) => element.productId == productId);
+  //   if (index != -1) {
+  //     final parsedPrice = double.tryParse(newValue) ?? 0.0;
+  //
+  //     // Update both the controller text and the price values
+  //     petBottleList[index].priceController.text = newValue;
+  //     petBottleList[index].editedPrice = parsedPrice;
+  //     petBottleList[index].price = parsedPrice;
+  //
+  //     notifyListeners();
+  //   }
+  // }
 
   /// block continue button no stock .....................
   bool isValidating = false;

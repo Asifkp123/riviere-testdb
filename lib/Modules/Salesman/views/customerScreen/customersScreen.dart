@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
@@ -12,15 +11,9 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCu
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanEnqiriesList.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanFollowUpList.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanSalesList.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../../Constants/fontWeights.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
-// import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerDetailScreenController.dart';
-import '../../controllers/customerStatusScreenController.dart';
+
 
 class CustomersScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere;

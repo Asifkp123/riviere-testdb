@@ -388,7 +388,7 @@ class MyApp extends StatelessWidget {
             //  home: const SplashScreen(),
             // home: const Splash//ScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),

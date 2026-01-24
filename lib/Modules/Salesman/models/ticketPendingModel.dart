@@ -56,6 +56,12 @@ class TicketModelSm {
   String? shiftedRoute;
   String? shiftedRouteId;
   String? shiftedBuildingNumber;
+  String? shiftedLandMark;
+  String? shiftedStreetName;
+  double? shiftedStreetLat;
+  double? shiftedStreetLong;
+  String? shiftedLocation;
+  String? shiftedMainRoad;
 
 
 
@@ -115,6 +121,12 @@ class TicketModelSm {
     this.shiftedRoute,
     this.shiftedRouteId,
     this.shiftedBuildingNumber,
+    this.shiftedLandMark,
+    this.shiftedStreetName,
+    this.shiftedStreetLat,
+    this.shiftedStreetLong,
+    this.shiftedLocation,
+    this.shiftedMainRoad,
 
 
 
@@ -187,6 +199,18 @@ class TicketModelSm {
       shiftedRoute: map['SHIFTED_ROUTE']?.toString(),
       shiftedRouteId: map['SHIFTED_ROUTE_ID']?.toString(),
       shiftedBuildingNumber: map['SHIFTED_BUILDING_NUMBER']?.toString(),
+      shiftedLandMark: map['SHIFTED_LAND_MARK']?.toString(),
+      shiftedStreetName: map['SHIFTED_STREET_NAME']?.toString(),
+      shiftedStreetLat: (map['SHIFTED_STREET_LAT'] is String
+          ? double.tryParse(map['SHIFTED_STREET_LAT']) ?? 0.0
+          : map['SHIFTED_STREET_LAT'] ?? 0.0)
+          .toDouble(),
+      shiftedStreetLong: (map['SHIFTED_STREET_LONG'] is String
+          ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
+          : map['SHIFTED_STREET_LONG'] ?? 0.0)
+          .toDouble(),
+      shiftedLocation: map['SHIFTED_LOCATION']?.toString(),
+      shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
 
 
     );
@@ -241,6 +265,12 @@ class TicketModelSm {
       'SHIFTED_ROUTE': shiftedRoute,
       'SHIFTED_ROUTE_ID': shiftedRouteId,
       'SHIFTED_BUILDING_NUMBER': shiftedBuildingNumber,
+      'SHIFTED_LAND_MARK': shiftedLandMark,
+      'SHIFTED_STREET_NAME': shiftedStreetName,
+      'SHIFTED_STREET_LAT': shiftedStreetLat,
+      'SHIFTED_STREET_LONG': shiftedStreetLong,
+      'SHIFTED_LOCATION': shiftedLocation,
+      'SHIFTED_MAIN_ROAD': shiftedMainRoad,
 
     };
   }
