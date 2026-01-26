@@ -5603,6 +5603,26 @@ print("starting the sectoin....................");
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
 
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
+
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
@@ -5623,7 +5643,7 @@ print("starting the sectoin....................");
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+        (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
@@ -5639,15 +5659,17 @@ print("starting the sectoin....................");
       ];
 
 
-      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs();
 
       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+      debugPrint("totalSalesByCashAmount: $totalSalesByCashAmount");
       debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      debugPrint("shortageAmount: $shortageAmount");
       debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      debugPrint("------------------------------------------");
       debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+      debugPrint("shortageAmount: $shortageAmount");
+
+      debugPrint("------------------------------------------");
+
       debugPrint("==========================================");
 
       notifyListeners();
@@ -5676,6 +5698,7 @@ print("starting the sectoin....................");
     shortageCount = 0;
     excessCount = 0;
     excessAmount = 0;
+    saleByCouponAmount = 0;
     salesByCreditInfo = 0.0;
     salesByCreditCount = 0;
     salesByCreditCountInfo = 0;

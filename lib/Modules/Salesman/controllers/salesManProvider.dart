@@ -5024,13 +5024,137 @@ print("here reached");
 
 
   Map<String, dynamic> productsMapToBills = {};
+
+  Future<bool> updateCustomerFromShiftedFields({
+    required String customerId,
+    String? shiftedBuildingName,
+    String? shiftedBuildingNumber,
+    String? shiftedFloor,
+    String? shiftedRoomNumber,
+    String? shiftedRegion,
+    String? shiftedRegionId,
+    String? shiftedRoute,
+    String? shiftedRouteId,
+    String? shiftedLandMark,
+    String? shiftedStreetName,
+    double? shiftedStreetLat,
+    double? shiftedStreetLong,
+    String? shiftedLocation,
+    String? shiftedMainRoad,
+    String? shiftedBuildingId,
+  }) async {
+    try {
+      final db = FirebaseFirestore.instance;
+      final prefs = await SharedPreferences.getInstance();
+
+      // Get current timestamp
+      final now = DateTime.now();
+      final nowMillis = now.millisecondsSinceEpoch;
+
+      // Prepare update data map
+      final updateData = <String, dynamic>{};
+
+      // Map shifted fields to real fields (update even if empty)
+      // Only skip if the parameter was not provided at all (null check only)
+      
+      if (shiftedBuildingName != null) {
+        updateData['BUILDING_NAME'] = shiftedBuildingName;
+        updateData['BUILDING_NAME_LOWERCASE'] = shiftedBuildingName.isEmpty ? '' : shiftedBuildingName.toLowerCase();
+      }
+
+      if (shiftedBuildingNumber != null) {
+        updateData['BUILDING_NUMBER'] = shiftedBuildingNumber;
+      }
+
+      if (shiftedFloor != null) {
+        updateData['FLOOR'] = shiftedFloor;
+      }
+
+      if (shiftedRoomNumber != null) {
+        updateData['ROOM_NUMBER'] = shiftedRoomNumber;
+      }
+
+      if (shiftedRegion != null) {
+        updateData['REGION'] = shiftedRegion;
+        updateData['REGION_LOWERCASE'] = shiftedRegion.isEmpty ? '' : shiftedRegion.toLowerCase();
+      }
+
+      if (shiftedRegionId != null) {
+        updateData['REGION_ID'] = shiftedRegionId;
+      }
+
+      if (shiftedRoute != null) {
+        updateData['ROUTE_NUMBER'] = shiftedRoute;
+        updateData['ROUTE'] = shiftedRoute; // Also update ROUTE field
+      }
+
+      if (shiftedRouteId != null) {
+        updateData['ROUTE_ID'] = shiftedRouteId;
+      }
+
+      if (shiftedLandMark != null) {
+        updateData['LAND_MARK'] = shiftedLandMark;
+        updateData['LAND_MARK_LOWERCASE'] = shiftedLandMark.isEmpty ? '' : shiftedLandMark.toLowerCase();
+      }
+
+      if (shiftedStreetName != null) {
+        updateData['STREET_NAME'] = shiftedStreetName;
+        updateData['STREET_NAME_LOWERCASE'] = shiftedStreetName.isEmpty ? '' : shiftedStreetName.toLowerCase();
+        updateData['STREET'] = shiftedStreetName;
+      }
+
+      if (shiftedStreetLat != null) {
+        updateData['LATITUDE'] = shiftedStreetLat;
+      }
+
+      if (shiftedStreetLong != null) {
+        updateData['LONGITUDE'] = shiftedStreetLong;
+      }
+
+      if (shiftedLocation != null) {
+        updateData['LOCATION'] = shiftedLocation;
+        updateData['LOCATION_LOWERCASE'] = shiftedLocation.isEmpty ? '' : shiftedLocation.toLowerCase();
+      }
+
+      if (shiftedMainRoad != null) {
+        updateData['MAIN_ROAD'] = shiftedMainRoad;
+        updateData['MAIN_ROAD_LOWERCASE'] = shiftedMainRoad.isEmpty ? '' : shiftedMainRoad.toLowerCase();
+      }
+
+      if (shiftedBuildingId != null) {
+        updateData['BUILDING_ID'] = shiftedBuildingId;
+      }
+
+      // Update edited by fields
+      updateData['EDITED_BY_NAME'] = prefs.getString('userName') ?? 'Unknown';
+      updateData['EDITED_BY_ID'] = prefs.getString('userId') ?? 'Unknown';
+      updateData['EDITED_BY_PHONE'] = prefs.getString('phoneNumber') ?? '';
+      updateData['EDITED_BY_ADMIN_TYPE'] = prefs.getString('job_role') ?? 'Unknown';
+      updateData['EDITED_BY_DATE_MILLIS'] = nowMillis;
+      updateData['EDITED_DATE'] = Timestamp.fromDate(now);
+      updateData['LAST_UPDATED'] = Timestamp.fromDate(now);
+
+      // Update the customer document
+      await db
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .set(updateData, SetOptions(merge: true));
+
+      print('✅ Customer updated successfully with shifted data: $customerId');
+      return true;
+    } catch (e) {
+      print('❌ Error updating customer with shifted data: $e');
+      return false;
+    }
+  }
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
       String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType, TicketModelSm? ticketData,})
   async {
     try {
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
-        await updateCustomerFromShiftedFields(
+        await
+        updateCustomerFromShiftedFields(
           customerId: customerData.customerId,
           shiftedBuildingName: ticketData.shiftedBuildingName,
           shiftedBuildingNumber: ticketData.shiftedBuildingNumber,
@@ -5046,6 +5170,7 @@ print("here reached");
           shiftedStreetLong: ticketData.shiftedStreetLong,
           shiftedLocation: ticketData.shiftedLocation,
           shiftedMainRoad: ticketData.shiftedMainRoad,
+          shiftedBuildingId: ticketData.shiftedBuildingId,
         );
       }
       

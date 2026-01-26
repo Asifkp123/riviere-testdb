@@ -812,7 +812,7 @@ prefs.clear();
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
         List<String> versions = map[!Platform.isIOS ? 'RIVIERE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
-        print(appVersion.toString()+"app versionSSSEEEEEE");
+        debugPrint(appVersion.toString()+"app versionSSSEEEEEE");
         if (!versions.contains(appVersion)) {
           String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();
