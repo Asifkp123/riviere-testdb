@@ -21,6 +21,7 @@ import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../updateScreen.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../modalClass/staffModel.dart';
@@ -506,7 +507,7 @@ print("generate otp $generatedOTP");
   }else{
       showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
       // callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
-      callNextReplacement(LoginScreenForSalesMan(), context);
+      callNextReplacement(LoginScreenForRiviere(), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }
@@ -620,7 +621,7 @@ print("generate otp $generatedOTP");
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesMan()),
+                              builder: (context) => LoginScreenForRiviere()),
                           // MaterialPageRoute(
                           //     builder: (context) => LoginScreenForSalesManager(
                           //       addedById: staffId,

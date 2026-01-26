@@ -16,6 +16,8 @@ import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
@@ -765,13 +767,13 @@ class AuthProviderForDriver with ChangeNotifier {
                       String? smJobRole = prefs.getString('SM_job_role');
                       print("jjjjjjjjjjjj $smJobRole");
                       if(smJobRole=='Salesman'){
-                        AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                        AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
                         authProviderForSalesMan.mobileController.clear();
                         authProviderForSalesMan.clearLoginControllers();
-                        pushAndRemoveUntil(LoginScreenForSalesMan(), context);
+                        pushAndRemoveUntil(LoginScreenForRiviere(), context);
                         prefs.clear();
                       }else {
-                        AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                        AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
                         authProviderForSalesMan.clearLoginControllers();
                         Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
@@ -780,7 +782,7 @@ class AuthProviderForDriver with ChangeNotifier {
                                 //   addedByName: driverName,
                                 //   addedByPhone: driverPhone,
                                 // )),
-                            builder: (context) => LoginScreenForSalesMan()),
+                            builder: (context) => LoginScreenForRiviere()),
                                 (Route<dynamic> route) => false);
                         prefs.clear();
                       }

@@ -21,6 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/updateScreen.dart';
 
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 
@@ -767,7 +769,7 @@ print("region.........."+operatorRegion);
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
-                    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                    AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                     Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
                     FirebaseFirestore.instance.terminate();
@@ -779,7 +781,7 @@ print("region.........."+operatorRegion);
                     authProviderForSalesMan.clearLoginControllers();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesMan()),
+                              builder: (context) => LoginScreenForRiviere()),
                           // MaterialPageRoute(
                           //     builder: (context) => LoginScreenForStoreOperator(
                           //           addedById: operatorId,

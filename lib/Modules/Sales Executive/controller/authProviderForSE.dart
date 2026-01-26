@@ -36,6 +36,8 @@ import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_prov
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Customer Care (Web)/Controllers/pagination_screen_controller.dart';
 import '../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../SalesManager/controllers/SalesManagerReportController.dart';
 import '../../SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
@@ -707,7 +709,7 @@ prefs.clear();
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                      AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                       final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
                       authProvider._isLoading = false;
@@ -718,7 +720,7 @@ prefs.clear();
                       await SharedPreferences.getInstance();
                       prefs.clear();
                       Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
+                          MaterialPageRoute(builder: (context) => LoginScreenForRiviere()),
                               (Route<dynamic> route) => false);
                       notifyListeners();
                     }),
