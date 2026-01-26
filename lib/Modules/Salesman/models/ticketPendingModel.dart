@@ -62,6 +62,7 @@ class TicketModelSm {
   double? shiftedStreetLong;
   String? shiftedLocation;
   String? shiftedMainRoad;
+  String? shiftedBuildingId;
 
 
 
@@ -127,6 +128,7 @@ class TicketModelSm {
     this.shiftedStreetLong,
     this.shiftedLocation,
     this.shiftedMainRoad,
+    this.shiftedBuildingId,
 
 
 
@@ -209,8 +211,9 @@ class TicketModelSm {
           ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
           : map['SHIFTED_STREET_LONG'] ?? 0.0)
           .toDouble(),
-      shiftedLocation: map['SHIFTED_LOCATION']?.toString(),
+      shiftedLocation: map['SHIFTING_LOCATION']?.toString() ?? map['SHIFTED_LOCATION']?.toString(),
       shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
+      shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
 
 
     );
@@ -271,6 +274,7 @@ class TicketModelSm {
       'SHIFTED_STREET_LONG': shiftedStreetLong,
       'SHIFTED_LOCATION': shiftedLocation,
       'SHIFTED_MAIN_ROAD': shiftedMainRoad,
+      'SHIFTED_BUILDING_ID': shiftedBuildingId,
 
     };
   }
