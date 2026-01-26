@@ -37,7 +37,7 @@ dependencies:
   cached_network_image: ^3.3.0
   carousel_slider: ^5.0.0
   cloud_firestore: ^5.6.5
-  connectivity_plus: ^5.0.2
+  connectivity_plus: ^6.1.4
   csv: ^6.0.0
   cupertino_icons: ^1.0.6
   date_picker_plus: ^2.1.0
