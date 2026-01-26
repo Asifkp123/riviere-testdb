@@ -446,77 +446,93 @@ class _MyAppState extends State<MyApp> {
       );
     }
   }
-
-
-  OverlayEntry? _connectivityOverlayEntry;
-
-  Future<void> _showConnectivitySnackBar(
-      String message,
-      Color bgColor,
-      IconData icon, {
-        bool autoHide = false,
-      }) async {
+  Future<void> _showConnectivitySnackBar(String message, Color bgColor, IconData icon,
+      {bool autoHide = false}) async {
     final context = navigatorKey.currentContext;
     if (context == null) return;
 
-    // Remove existing overlay if any
-    _connectivityOverlayEntry?.remove();
-    _connectivityOverlayEntry = null;
+    // Hide any current snackbar before showing updated one
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
-    final overlay = Overlay.of(context);
-    if (overlay == null) return;
-
-    _connectivityOverlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 10, // Safe top
-        left: 16,
-        right: 16,
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
+      content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
+      backgroundColor: bgColor,
+      duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
+      behavior: SnackBarBehavior.fixed,
     );
 
-    overlay.insert(_connectivityOverlayEntry!);
-
-    if (autoHide) {
-      Future.delayed(const Duration(seconds: 3), () {
-        _connectivityOverlayEntry?.remove();
-        _connectivityOverlayEntry = null;
-      });
-    }
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
+
+  OverlayEntry? _connectivityOverlayEntry;
+  //
+  // Future<void> _showConnectivitySnackBar(
+  //     String message,
+  //     Color bgColor,
+  //     IconData icon, {
+  //       bool autoHide = false,
+  //     }) async {
+  //   final context = navigatorKey.currentContext;
+  //   if (context == null) return;
+  //
+  //   // Remove existing overlay if any
+  //   _connectivityOverlayEntry?.remove();
+  //   _connectivityOverlayEntry = null;
+  //
+  //   final overlay = Overlay.of(context);
+  //   if (overlay == null) return;
+  //
+  //   _connectivityOverlayEntry = OverlayEntry(
+  //     builder: (context) => Positioned(
+  //       top: MediaQuery.of(context).padding.top + 10, // Safe top
+  //       left: 16,
+  //       right: 16,
+  //       child: Material(
+  //         color: Colors.transparent,
+  //         child: Container(
+  //           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+  //           decoration: BoxDecoration(
+  //             color: bgColor,
+  //             borderRadius: BorderRadius.circular(8),
+  //             boxShadow: const [
+  //               BoxShadow(
+  //                 color: Colors.black26,
+  //                 blurRadius: 6,
+  //                 offset: Offset(0, 2),
+  //               ),
+  //             ],
+  //           ),
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               Icon(icon, color: Colors.white, size: 20),
+  //               const SizedBox(width: 8),
+  //               Expanded(
+  //                 child: Text(
+  //                   message,
+  //                   textAlign: TextAlign.center,
+  //                   style: GoogleFonts.poppins(
+  //                     color: Colors.white,
+  //                     fontWeight: FontWeight.w500,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  //
+  //   overlay.insert(_connectivityOverlayEntry!);
+  //
+  //   if (autoHide) {
+  //     Future.delayed(const Duration(seconds: 3), () {
+  //       _connectivityOverlayEntry?.remove();
+  //       _connectivityOverlayEntry = null;
+  //     });
+  //   }
+  // }
 
 
   @override
@@ -546,9 +562,9 @@ class _MyAppState extends State<MyApp> {
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
-            home: const SplashScreenForSE(),
+            // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
             // home: const Splash//ScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
