@@ -32,8 +32,8 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
     super.initState();
     localDB();
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
-    // authProviderForSE.lockAppRiviere();
-    authProviderForSE.lockAppSalesMan();
+    authProviderForSE.lockAppRiviere();
+    // authProviderForSE.lockAppSalesMan();
     authProviderForSE.getAppVersion();
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     authProviderForSalesMan.fixedOtpChecking();

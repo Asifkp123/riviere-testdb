@@ -17274,53 +17274,66 @@ print("status");
       ticketData['ASSIGNED_ROUTE'] = routeId;
     }
 
-    // Optional shift details
-    if (streetNameForShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_STREET_NAME'] =
-          streetNameForShiftCustomerController.text;
-    }
+    // Always save all shift details, even if empty (set to "" or 0)
+    ticketData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text.trim();
+    
     final loc = mapPro.selectedLocation;
     if (loc != null && loc.latitude != 0.0 && loc.longitude != 0.0) {
       ticketData['SHIFTED_STREET_LAT'] = loc.latitude;
       ticketData['SHIFTED_STREET_LONG'] = loc.longitude;
+    } else {
+      ticketData['SHIFTED_STREET_LAT'] = 0.0;
+      ticketData['SHIFTED_STREET_LONG'] = 0.0;
     }
-    if (mapPro.address.isNotEmpty) {
-      ticketData['SHIFTING_LOCATION'] = mapPro.address;
-    }
-    if (landmarkShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
-    }
-    if (buildingNameShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_BUILDING_NAME'] =
-          buildingNameShiftCustomerController.text;
-    }
-    if (buildingNumberShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_BUILDING_NUMBER'] =
-          buildingNumberShiftCustomerController.text;
-    }
-    if (floorNumberShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
-    }
-    if (roomNumberShiftCustomerController.text.isNotEmpty) {
-      ticketData['SHIFTED_ROOM_NUMBER'] =
-          roomNumberShiftCustomerController.text;
-    }
-    if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
-      ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
-    }
-    if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-      final parsedBottles =
-      int.tryParse(bottlesNeededShiftCustomerController.text);
-      ticketData['REQUIRED_BOTTLES'] = parsedBottles;
-    }
+    
+    ticketData['SHIFTING_LOCATION'] = mapPro.address.trim();
+    ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text.trim();
+    ticketData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text.trim();
+    ticketData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text.trim();
+    ticketData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text.trim();
+    ticketData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text.trim();
+    ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text.trim();
+    
+    // REQUIRED_BOTTLES should always be an int (0 if empty)
+    final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+    ticketData['REQUIRED_BOTTLES'] = parsedBottles;
+    
+    // SHIFTED_REGION and SHIFTED_REGION_ID
     if (regionList.any((r) => r.isSelected)) {
-      ticketData['SHIFTED_REGION'] =
-          regionList.firstWhere((r) => r.isSelected).regionName;
-      ticketData['SHIFTED_REGION_ID'] =
-          regionList.firstWhere((r) => r.isSelected).regionId;
+      final selectedRegion = regionList.firstWhere((r) => r.isSelected);
+      ticketData['SHIFTED_REGION'] = selectedRegion.regionName;
+      ticketData['SHIFTED_REGION_ID'] = selectedRegion.regionId;
+    } else {
+      ticketData['SHIFTED_REGION'] = "";
+      ticketData['SHIFTED_REGION_ID'] = "";
     }
-    if (routeNo != null) {
-      ticketData['SHIFTED_ROUTE'] = routeNo;
+    
+    // SHIFTED_ROUTE (always set, even if empty)
+    ticketData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
+    
+    // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
+    String? routeIdValue = "";
+    if (selectedPhoneOrderRouteId != null && selectedPhoneOrderRouteId!.isNotEmpty) {
+      // Try to get ROUTE_ID from ROUTES collection
+      try {
+        final routeDoc = await db.collection("ROUTES")
+            .where("ROUTE_NUMBER", isEqualTo: selectedPhoneOrderRouteId)
+            .limit(1)
+            .get();
+        if (routeDoc.docs.isNotEmpty) {
+          routeIdValue = routeDoc.docs.first.id;
+        }
+      } catch (e) {
+        print("Error fetching ROUTE_ID: $e");
+      }
+    }
+    ticketData['SHIFTED_ROUTE_ID'] = routeIdValue;
+    
+    // SHIFTED_BUILDING_ID (use building document ID if available)
+    if (selectedBuilding != null && selectedBuilding!.id.isNotEmpty) {
+      ticketData['SHIFTED_BUILDING_ID'] = selectedBuilding!.id;
+    } else {
+      ticketData['SHIFTED_BUILDING_ID'] = "";
     }
 
     // --- Firestore writes ---
@@ -17419,49 +17432,35 @@ print("status");
       //   print("  $key: $value");
       // });
 
-      if (mapPro.address.isNotEmpty) {
-        updatedData['SHIFTING_LOCATION'] = mapPro.address;
-      }
-      if (streetNameForShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_STREET_NAME'] =
-            streetNameForShiftCustomerController.text;
-      }
-      if (landmarkShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
-      }
-      if (buildingNameShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_BUILDING_NAME'] =
-            buildingNameShiftCustomerController.text;
-      }
-      if (buildingNumberShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_BUILDING_NUMBER'] =
-            buildingNumberShiftCustomerController.text;
-      }
-      if (floorNumberShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text;
-      }
-      if (roomNumberShiftCustomerController.text.isNotEmpty) {
-        updatedData['SHIFTED_ROOM_NUMBER'] =
-            roomNumberShiftCustomerController.text;
-      }
-      if (bottlesCarriedShiftCustomerController.text.isNotEmpty) {
-        updatedData['DSR_IN_SHIFT'] =
-            bottlesCarriedShiftCustomerController.text;
-      }
-      if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        final parsedBottles =
-            int.tryParse(bottlesNeededShiftCustomerController.text) ?? 0;
-        updatedData['REQUIRED_BOTTLES'] = parsedBottles; // Assign int
-      } else {
-        updatedData['REQUIRED_BOTTLES'] = 0; // Default for empty input
-      }
+      // Always save all shift details, even if empty (set to "" or 0)
+      updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
+      updatedData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text.trim();
+      updatedData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text.trim();
+      updatedData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text.trim();
+      updatedData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text.trim();
+      updatedData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text.trim();
+      updatedData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text.trim();
+      updatedData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text.trim();
+      
+      // REQUIRED_BOTTLES should always be an int (0 if empty)
+      final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+      updatedData['REQUIRED_BOTTLES'] = parsedBottles;
+      
+      // SHIFTED_REGION and SHIFTED_REGION_ID
+      updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.isNotEmpty) {
-        updatedData['SHIFTED_REGION'] = selectedShiftedRegion;
+        final selectedRegionObj = regionList.firstWhere(
+          (r) => r.regionName == selectedShiftedRegion,
+          orElse: () => RegionModel("", "", false),
+        );
+        updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty ? selectedRegionObj.regionId : "";
+      } else {
+        updatedData['SHIFTED_REGION_ID'] = "";
       }
-      if (routeNo != null && routeNo!.isNotEmpty) {
-        updatedData['SHIFTED_ROUTE'] = routeNo;
-        updatedData['ASSIGNED_ROUTE'] = routeId;
-      }
+      
+      // SHIFTED_ROUTE (always set, even if empty)
+      updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
+      updatedData['ASSIGNED_ROUTE'] = routeId;
       if (selectedPhoneOrderRouteId != null) {
         updatedData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
@@ -17596,46 +17595,32 @@ print("status");
         updatedData['SHIFTING_LOCATION'] = '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
-      if (streetNameForShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_STREET_NAME'] =
-            streetNameForShiftCustomerController.text.trim();
-      }
-      if (landmarkShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_LAND_MARK'] =
-            landmarkShiftCustomerController.text.trim();
-      }
-      if (buildingNameShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_BUILDING_NAME'] =
-            buildingNameShiftCustomerController.text.trim();
-      }
-      if (buildingNumberShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_BUILDING_NUMBER'] =
-            buildingNumberShiftCustomerController.text.trim();
-      }
-      if (floorNumberShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_FLOOR'] =
-            floorNumberShiftCustomerController.text.trim();
-      }
-      if (roomNumberShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['SHIFTED_ROOM_NUMBER'] =
-            roomNumberShiftCustomerController.text.trim();
-      }
-      if (bottlesCarriedShiftCustomerController.text.trim().isNotEmpty) {
-        updatedData['DSR_IN_SHIFT'] =
-            bottlesCarriedShiftCustomerController.text.trim();
-      }
+      // Always save all shift details, even if empty (set to "" or 0)
+      updatedData['SHIFTED_STREET_NAME'] = streetNameForShiftCustomerController.text.trim();
+      updatedData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text.trim();
+      updatedData['SHIFTED_BUILDING_NAME'] = buildingNameShiftCustomerController.text.trim();
+      updatedData['SHIFTED_BUILDING_NUMBER'] = buildingNumberShiftCustomerController.text.trim();
+      updatedData['SHIFTED_FLOOR'] = floorNumberShiftCustomerController.text.trim();
+      updatedData['SHIFTED_ROOM_NUMBER'] = roomNumberShiftCustomerController.text.trim();
+      updatedData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text.trim();
 
-      // REQUIRED_BOTTLES should always be an int
-      final requiredBottles =
-          int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+      // REQUIRED_BOTTLES should always be an int (0 if empty)
+      final requiredBottles = int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
       updatedData['REQUIRED_BOTTLES'] = requiredBottles;
 
-      // SHIFTED_REGION from selected region
+      // SHIFTED_REGION and SHIFTED_REGION_ID from selected region
       final selectedShiftedRegion = regionList
           .firstWhere((r) => r.isSelected, orElse: () => RegionModel("", "", false))
           .regionName;
+      updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.trim().isNotEmpty) {
-        updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
+        final selectedRegionObj = regionList.firstWhere(
+          (r) => r.regionName == selectedShiftedRegion,
+          orElse: () => RegionModel("", "", false),
+        );
+        updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty ? selectedRegionObj.regionId : "";
+      } else {
+        updatedData['SHIFTED_REGION_ID'] = "";
       }
 
       // SHIFTED_ROUTE - prioritize routeController.text (what user sees/selects)
@@ -17646,11 +17631,12 @@ print("status");
       
       debugPrint("🔵 Route Debug - routeController: '$routeFromController', routeNo: '$routeFromNo', selected: '$selectedRoute'");
       
+      // Always save SHIFTED_ROUTE, even if empty
+      updatedData['SHIFTED_ROUTE'] = selectedRoute;
       if (selectedRoute.isNotEmpty) {
-        updatedData['SHIFTED_ROUTE'] = selectedRoute;
         debugPrint("✅ Saving SHIFTED_ROUTE: '$selectedRoute'");
       } else {
-        debugPrint("⚠️ No route selected - routeController and routeNo are both empty");
+        debugPrint("⚠️ No route selected - saving empty SHIFTED_ROUTE");
       }
 
       // Image
