@@ -285,7 +285,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool get isLoadingSalesManager => _isLoadingSalesManager;
   bool get isLoadingSalesExecutive => _isLoadingSalesExecutive;
 
-
+  String? selectedPhoneOrderRegionId;
+  String? selectedPhoneOrderRegionName;
 
   Future<void> fetchRoutesData(BuildContext context) async {
     try {
@@ -303,6 +304,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               data?['name'] ??
               'Route ${doc.id}',
           'routeNumber': data?['ROUTE_NO'] ?? doc.id,
+          'regionId': data?['REGION_ID'] ?? '',
+          'regionName': data?['REGION_NAME'] ?? '',
         };
       }).toList();
 
@@ -22869,7 +22872,8 @@ print("status");
         required Map<String, dynamic> returnData,
         String? docId,
         required BuildContext context,
-      }) async {
+      })
+  async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -22977,6 +22981,8 @@ print("status");
       };
       if (selectedPhoneOrderRouteId != null) {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+        ticketData['ASSIGNED_REGION_ID'] = selectedPhoneOrderRegionId ?? '';
+        ticketData['ASSIGNED_REGION'] = selectedPhoneOrderRegionName ?? '';
       } else {
         ticketData['ASSIGNED_ROUTE'] = routeNo;
       }

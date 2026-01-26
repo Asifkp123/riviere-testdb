@@ -5392,7 +5392,8 @@ print("here reached");
       await processExtraAgreement(salesMap, extraAgreementMap, customerData,
           key, userData, fromWhere, phoneOrderId);
       await processReturnAgreement(salesMap, returnAgreementMap, customerData,
-          key, userData, fromWhere, phoneOrderId);
+          key, userData, fromWhere, phoneOrderId, callType,
+        ticketData, );
 
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
@@ -5860,12 +5861,16 @@ print("here reached");
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
+      String phoneOrderId,
+      String? callType,
+      TicketModelSm? ticketData,
+      )
   async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
       print("return agreement called");
+      print("return agreement called FROM"+fromWhere);
       salesMap["AGREEMENTS"] = ["RETURN"];
       salesMap["AGREEMENTS_ID"] = ["Rt$key"];
       int index = 0;
@@ -5900,7 +5905,11 @@ print("here reached");
           "Rt",
           fromWhere,
           phoneOrderId,
-          returnAgreementGrandTotal);
+          returnAgreementGrandTotal,
+        callType: callType,
+        ticketData: ticketData,
+
+      );
       // if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
       //
       // }
@@ -6740,7 +6749,9 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       double totalPrice,
-      {Map<String, dynamic>? extraFields})
+      {Map<String, dynamic>? extraFields,
+        String? callType,
+        TicketModelSm? ticketData})
   async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
@@ -6750,6 +6761,23 @@ print("here reached");
     double totalPrice = 0;
     double totalBillAmount = 0;
     int totalCount;
+    String routeNumber = customerData.route;
+    String region = customerData.region;
+    String regionId = customerData.regionId;
+
+    if (callType == "PRODUCT RETURN" && ticketData != null) {
+      if (ticketData.assignedRoute != null) {
+        routeNumber = ticketData.assignedRoute!;
+      }
+      if (ticketData.assignedRegion != null) {
+        region = ticketData.assignedRegion!;
+      }
+      if (ticketData.assignedRegionId != null) {
+        regionId = ticketData.assignedRegionId!;
+      }
+    }
+// print("asignedroute"+ticketData!.assignedRoute);
+// print("callT"+ticketData!.assignedRoute);
     // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
     switch (agreementType) {
       case "EXTRA":
@@ -6865,6 +6893,9 @@ print("here reached");
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "CANCEL" : agreementType,
       "AGREEMENT_ID":agreementId,
+      "ROUTE_NUMBER": routeNumber,
+      "REGION": region,
+      "REGION_ID": regionId,
       if (extraFields != null) ...extraFields,
     });
 
@@ -6892,9 +6923,9 @@ print("here reached");
       "BUILDING_NUMBER": customerData.buildingNumber,
       "BUILDING_ID": customerData.buildingId,
       "LANDMARK": customerData.landMark,
-      "REGION": customerData.region,
-      "REGION_ID": customerData.regionId,
-      "ROUTE_NUMBER": customerData.route,
+      "REGION": region,
+      "REGION_ID": regionId,
+      "ROUTE_NUMBER": routeNumber,
       "FLOOR": customerData.floor,
       "ROOM_NUMBER": customerData.roomNumber,
       "DELIVERY_DAY": customerData.serviceDay,
@@ -11629,7 +11660,8 @@ print("11111");
         "Rt",
         "PRODUCT_RETURN",
         '',
-        returnAgreementGrandTotal);
+        returnAgreementGrandTotal,
+    );
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }

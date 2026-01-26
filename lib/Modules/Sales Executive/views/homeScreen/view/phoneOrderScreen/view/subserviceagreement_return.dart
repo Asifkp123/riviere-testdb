@@ -8,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -987,10 +988,11 @@ class SubServiceAgreementReturn extends StatelessWidget {
 }
 class SubServiceAgreementReturnForTak extends StatefulWidget {
   final CustomerDetailsModel customerData;
+  final TicketModelSm task;
   final String taskId;
   String fromShiftLocation;
   SubServiceAgreementReturnForTak(
-      {super.key, required this.customerData, required this.fromShiftLocation,required this.taskId});
+      {super.key, required this.customerData, required this.fromShiftLocation,required this.taskId,required this.task});
 
   @override
   State<SubServiceAgreementReturnForTak> createState() => _SubServiceAgreementReturnForTakState();
@@ -2002,12 +2004,16 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
     final number = prefs.getString('phoneNumber');
     final jobrole = prefs.getString('job_role');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
+    print("asignedroute"+widget.task.assignedRoute);
+    print("callT"+widget.task.callType);
     salesmanPro.addDailySales(
         widget.customerData,
         key,
         "SALES",
         "",
-        widget.fromShiftLocation
+        widget.fromShiftLocation,
+      callType: widget.task.callType,
+      ticketData: widget.task,
     );
     if (widget.taskId != null && widget.taskId!.isNotEmpty) {
       await salesmanPro.updateTaskStatus(widget.taskId!);

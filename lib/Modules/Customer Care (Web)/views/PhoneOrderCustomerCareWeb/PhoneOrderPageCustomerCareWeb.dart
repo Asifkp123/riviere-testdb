@@ -935,6 +935,8 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
                                 : null,
                             onTap: () {
                               provider.selectedPhoneOrderRouteId = routeNumber;
+                              provider.selectedPhoneOrderRegionId = route['regionId'] ?? '';
+                              provider.selectedPhoneOrderRegionName = route['regionName'] ?? '';
                               Navigator.pop(context);
                             },
                           ),
