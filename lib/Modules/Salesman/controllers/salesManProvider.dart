@@ -2840,7 +2840,7 @@ class SalesManProvider extends ChangeNotifier {
           return null;
         }
       } else {
-        debugPrint('Customer with phone $customerId does not exist');
+        debugPrint('Customer with phone $customerId does not existsss');
         return null;
       }
     } catch (e) {
