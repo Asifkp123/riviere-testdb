@@ -123,6 +123,8 @@ import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
+import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
+import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -315,6 +317,7 @@ void main() async {
     //   create: (context) => DatabaseFunctionProvider(),
     // ),
     ChangeNotifierProvider(create: (context) => SalesManagerReportProvider(),),
+    ChangeNotifierProvider(create: (context) => AuthProviderForRiviere()),
     ChangeNotifierProvider(create: (context) => AuthProviderForAdmin(),),
     ChangeNotifierProvider(create: (context) => AuthProviderForSE(),),
     ChangeNotifierProvider(create: (context) => AuthProviderForSalesMan(),),
@@ -623,7 +626,8 @@ class _MyAppState extends State<MyApp> {
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
@@ -631,7 +635,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
-            home:SplashScreenForSalesMan(),
+            // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),

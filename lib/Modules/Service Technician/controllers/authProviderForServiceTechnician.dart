@@ -21,6 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
@@ -1036,7 +1038,7 @@ print("djkffuuffufu $staffRouteId");
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                      AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
@@ -1052,7 +1054,7 @@ print("djkffuuffufu $staffRouteId");
                               //   addedByName: serviceTechinicianName,
                               //   addedByPhone: serviceTechinicianPhone,
                               // )),
-                          builder: (context) => LoginScreenForSalesMan(
+                          builder: (context) => LoginScreenForRiviere(
                               )),
                               (Route<dynamic> route) => false);
                       notifyListeners();

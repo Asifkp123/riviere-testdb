@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
+import '../Riviere/Controllers/authProviderForRiviere.dart';
 import '../Salesman/controllers/authProviderForSalesMan.dart';
 import 'controllers/authProviderForSalesManager.dart';
 
@@ -96,7 +97,7 @@ class ProfileScreenForSalesManager extends StatelessWidget {
               const Spacer(),
               SizedBox(
                 width: 150,
-                child: Consumer2<AuthProviderForSalesManager,AuthProviderForSalesMan>(
+                child: Consumer2<AuthProviderForSalesManager,AuthProviderForRiviere>(
                     builder: (context15, authProSe,authPro, child) {
                       return ElevatedButton(
                         onPressed: () {
