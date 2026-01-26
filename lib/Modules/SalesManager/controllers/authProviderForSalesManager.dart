@@ -21,6 +21,7 @@ import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../updateScreen.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import '../modalClass/staffModel.dart';
@@ -50,20 +51,20 @@ class AuthProviderForSalesManager with ChangeNotifier {
   String staffPhone = "";
   AuthProviderForSE() {
     otpController = TextEditingController();
-    initConnectivity();
+    // initConnectivity();
   }
 
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //     _checkConnectivity();
+  //   });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
   String? packageName;
 
   Future<void> getPackageName() async {
@@ -244,15 +245,15 @@ class AuthProviderForSalesManager with ChangeNotifier {
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return;
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("No internet connection. Please check and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text("No internet connection. Please check and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -376,17 +377,17 @@ print("generate otp $generatedOTP");
       String addedByName,
       String addedByPhone,String salesmanregion) async {
     if (_isLoading) return; // Prevent multiple taps
-
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    //
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -506,7 +507,7 @@ print("generate otp $generatedOTP");
   }else{
       showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
       // callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
-      callNextReplacement(LoginScreenForSalesMan(), context);
+      callNextReplacement(LoginScreenForRiviere(), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }
@@ -620,7 +621,7 @@ print("generate otp $generatedOTP");
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesMan()),
+                              builder: (context) => LoginScreenForRiviere()),
                           // MaterialPageRoute(
                           //     builder: (context) => LoginScreenForSalesManager(
                           //       addedById: staffId,

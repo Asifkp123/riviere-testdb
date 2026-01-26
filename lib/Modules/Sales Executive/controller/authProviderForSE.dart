@@ -36,6 +36,8 @@ import '../../Branch Manager (web)/views/sales/Provider/branchManager_sales_prov
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Customer Care (Web)/Controllers/pagination_screen_controller.dart';
 import '../../Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../SalesManager/controllers/SalesManagerReportController.dart';
 import '../../SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
@@ -57,7 +59,7 @@ class AuthProviderForSE with ChangeNotifier {
     getPackageName();
     getAppVersion();
     otpController = TextEditingController();
-    initConnectivity();
+    // initConnectivity();
   }
   String _mobileNumber = '';
   String adminId = 'SElogin${DateTime.now().microsecondsSinceEpoch.toString()}';
@@ -75,17 +77,17 @@ class AuthProviderForSE with ChangeNotifier {
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
 
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //     _checkConnectivity();
+  //   });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
 
   Future<void> _checkConnectivity() async {
     try {
@@ -169,16 +171,16 @@ class AuthProviderForSE with ChangeNotifier {
     otpController.clear();
     if (_isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -294,16 +296,16 @@ class AuthProviderForSE with ChangeNotifier {
   Future<void> verifyOtp(BuildContext context,String phoneNumber) async {
     if (_isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -707,7 +709,7 @@ prefs.clear();
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                      AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                       final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
                       authProvider._isLoading = false;
@@ -718,7 +720,7 @@ prefs.clear();
                       await SharedPreferences.getInstance();
                       prefs.clear();
                       Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
+                          MaterialPageRoute(builder: (context) => LoginScreenForRiviere()),
                               (Route<dynamic> route) => false);
                       notifyListeners();
                     }),
@@ -812,7 +814,7 @@ prefs.clear();
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
         List<String> versions = map[!Platform.isIOS ? 'RIVIERE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
-        print(appVersion.toString()+"app versionSSSEEEEEE");
+        debugPrint(appVersion.toString()+"app versionSSSEEEEEE");
         if (!versions.contains(appVersion)) {
           String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();

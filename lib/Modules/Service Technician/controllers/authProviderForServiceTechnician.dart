@@ -21,6 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
@@ -74,20 +76,20 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     getAppVersion();
     fixedOtpChecking();
     otpController = TextEditingController();
-    initConnectivity();
+    // initConnectivity();
   }
 
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-          _checkConnectivity();
-        });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //         _checkConnectivity();
+  //       });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
 
   Future<void> _checkConnectivity() async {
     try {
@@ -297,16 +299,16 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -526,15 +528,15 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     print("rhbbhhfhfh");
     if (_isLoading) return;
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text("No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -1036,7 +1038,7 @@ print("djkffuuffufu $staffRouteId");
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                      AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
@@ -1052,7 +1054,7 @@ print("djkffuuffufu $staffRouteId");
                               //   addedByName: serviceTechinicianName,
                               //   addedByPhone: serviceTechinicianPhone,
                               // )),
-                          builder: (context) => LoginScreenForSalesMan(
+                          builder: (context) => LoginScreenForRiviere(
                               )),
                               (Route<dynamic> route) => false);
                       notifyListeners();

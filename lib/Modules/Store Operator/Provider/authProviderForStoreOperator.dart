@@ -21,6 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/updateScreen.dart';
 
+import '../../Riviere/Controllers/authProviderForRiviere.dart';
+import '../../Riviere/Views/loginScreenForRiviere.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 
@@ -102,18 +104,18 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     super.dispose();
   }
 
-  // Initialize connectivity monitoring
-  void initConnectivity() {
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
-
-    // Check connectivity every 30 seconds
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      _checkConnectivity();
-    });
-  }
+  // // Initialize connectivity monitoring
+  // void initConnectivity() {
+  //   _connectivitySubscription =
+  //       _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+  //     _checkConnectivity();
+  //   });
+  //
+  //   // Check connectivity every 30 seconds
+  //   _connectivityTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+  //     _checkConnectivity();
+  //   });
+  // }
 
   // Check internet connectivity
   Future<void> _checkConnectivity() async {
@@ -201,16 +203,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       String addedByName, String addedByPhone) async {
     if (_isLoading) return;
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -356,16 +358,16 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
-    if (!_isConnected) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return;
-    }
+    // if (!_isConnected) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text(
+    //           "No internet connection. Please check your connection and try again."),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
 
     _isLoading = true;
     notifyListeners();
@@ -767,7 +769,7 @@ print("region.........."+operatorRegion);
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
-                    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                    AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
 
                     Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
                     FirebaseFirestore.instance.terminate();
@@ -779,7 +781,7 @@ print("region.........."+operatorRegion);
                     authProviderForSalesMan.clearLoginControllers();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForSalesMan()),
+                              builder: (context) => LoginScreenForRiviere()),
                           // MaterialPageRoute(
                           //     builder: (context) => LoginScreenForStoreOperator(
                           //           addedById: operatorId,
