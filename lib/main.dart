@@ -427,18 +427,15 @@ class _MyAppState extends State<MyApp> {
   }
   Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
     bool hasInternet = await _checkInternetAccess();
-    // bool hasFirebase = await _checkFirebaseConnection();
 
-    if (result.contains(ConnectivityResult.none) || !hasInternet ) {
-      // Network or Firebase is down → Show persistent "Connecting..." snackbar
-      await _showConnectivitySnackBar(
+    if (result.contains(ConnectivityResult.none) || !hasInternet) {
+      await _showConnectivityOverlay(
         "No connection",
         Colors.grey.shade900,
         Icons.wifi_off,
       );
     } else {
-      // Back online → Show green "Back online" for 3 sec
-      await _showConnectivitySnackBar(
+      await _showConnectivityOverlay(
         "Back online",
         Colors.green.shade800,
         Icons.wifi,
@@ -446,23 +443,87 @@ class _MyAppState extends State<MyApp> {
       );
     }
   }
-  Future<void> _showConnectivitySnackBar(String message, Color bgColor, IconData icon,
-      {bool autoHide = false}) async {
-    final context = navigatorKey.currentContext;
-    if (context == null) return;
 
-    // Hide any current snackbar before showing updated one
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  Future<void> _showConnectivityOverlay(
+      String message,
+      Color bgColor,
+      IconData icon, {
+        bool autoHide = false,
+      }) async {
+    final overlay = navigatorKey.currentState?.overlay;
+    if (overlay == null) return;
 
-    final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
-      content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
-      backgroundColor: bgColor,
-      duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
-      behavior: SnackBarBehavior.fixed,
+    _connectivityOverlayEntry?.remove();
+    _connectivityOverlayEntry = null;
+
+    _connectivityOverlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).padding.top + 30,
+        left: 16,
+        right: 16,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+
+                Expanded(
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    overlay.insert(_connectivityOverlayEntry!);
+
+    if (autoHide) {
+      Future.delayed(const Duration(seconds: 3), () {
+        _connectivityOverlayEntry?.remove();
+        _connectivityOverlayEntry = null;
+      });
+    }
   }
+
+
+  // Future<void> _shoe = false}) async {
+  //   final context wConnectivitySnackBar(String message, Color bgColor, IconData icon,
+  //   //     {bool autoHid= navigatorKey.currentContext;
+  //   if (context == null) return;
+  //
+  //   // Hide any current snackbar before showing updated one
+  //   ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  //
+  //   final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
+  //     content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
+  //     backgroundColor: bgColor,
+  //     duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
+  //     behavior: SnackBarBehavior.fixed,
+  //   );
+  //
+  //   ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  // }
 
   OverlayEntry? _connectivityOverlayEntry;
   //
@@ -574,7 +635,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
-            home:SplashScreenForGM(),
+            // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
