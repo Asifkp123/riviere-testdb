@@ -8486,6 +8486,7 @@ selectedRouteForVacationCustomer(String route){
   double totalSalesByCardAmount = 0;
   double depositReturnedAmount = 0;
   double finalReceivedAmount = 0;
+  double saleByCouponAmount = 0.0;
   Future<void> fetchManagerSalesReport(String regionId, DateTime startDate, DateTime endDate) async {
     try {
 
@@ -8494,6 +8495,7 @@ selectedRouteForVacationCustomer(String route){
        totalSalesByCardAmount = 0;
        depositReturnedAmount = 0;
        finalReceivedAmount = 0;
+        saleByCouponAmount = 0.0;
 
       final results = await Future.wait([
 
@@ -8533,12 +8535,32 @@ selectedRouteForVacationCustomer(String route){
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
       ]);
+       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+           .collection("BILLS")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("PAYMENT_TYPE", arrayContains: "COUPON")
+           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+           .get();
 
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+       for (var doc in couponSaleBills.docs) {
+         final data = doc.data();
+         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+         final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+         if (couponCount > 0 && unitPrice > 0) {
+           final couponSaleAmount = couponCount * unitPrice;
+           saleByCouponAmount += couponSaleAmount;
+           print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+         }
+       }
+
+
+       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
       totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
       depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
-
+       totalSalesAmount+=saleByCouponAmount;
       double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
        finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
