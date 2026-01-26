@@ -565,7 +565,6 @@ print(" task.selectedChannel");
                           task.callType =="NEW CUSTOMER"?const SizedBox():
                           InkWell(
                           onTap: () {
-
                             handleSearch(context,task.callType =="NEW_CONNECTION"? task.addedCustomerID:task.customerId, carePro, activityLogPro, customerPro, salesProvider);
                           },
                           child: Padding(
@@ -3326,6 +3325,19 @@ Future<void> handleSearch(
     carePro.notifyListeners();
 
     try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return Center(
+            child: Image.asset(
+              'assets/loading.gif',
+              height: 300,
+              width: 300,
+            ),
+          );
+        },
+      );
       var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
       print(customers);
       print("Customers fetched: $customers");
@@ -3376,25 +3388,42 @@ Future<void> handleSearch(
         print(activityLogPro.selectedCustomerRegion);
 
 
-
-        callNext(
-          ExistingCustomer_Details(
-            customer: activityLogPro.selectedCustomerID,
-            region: activityLogPro.selectedCustomerRegion,
-            customers: customers,
-            from: "Customer Care",
-          ),
-          context,
-        );
+        if (context.mounted) {
+          Navigator.of(context)
+              .pop(); // Close loading dialog
+          callNext(
+            ExistingCustomer_Details(
+              customer: activityLogPro.selectedCustomerID,
+              region: activityLogPro.selectedCustomerRegion,
+              customers: customers,
+              from: "Customer Care",
+            ),
+            context,
+          );
+        }
+        // callNext(
+        //   ExistingCustomer_Details(
+        //     customer: activityLogPro.selectedCustomerID,
+        //     region: activityLogPro.selectedCustomerRegion,
+        //     customers: customers,
+        //     from: "Customer Care",
+        //   ),
+        //   context,
+        // );
       } else {
         print("No customers found or fetch failed");
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Colors.red,
-            content: Text('No customers found for the provided data.'),
-            duration: Duration(seconds: 3),
-          ),
-        );
+        if (context.mounted) {
+          Navigator.of(context)
+              .pop(); // Close loading dialog
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('No customers found for the provided data.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+
       }
     } catch (error) {
       print("Error in handleSearch: $error");

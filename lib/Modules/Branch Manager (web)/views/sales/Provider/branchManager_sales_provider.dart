@@ -2118,18 +2118,16 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
       // final regionID = prefs.getString('regionId') ?? '';
 
       if (regionID.isEmpty) {
-        print('⚠️ regionId not found in SharedPreferences');
+        print('⚠regionId not found in SharedPreferences');
         return;
       }
 
       final db = FirebaseFirestore.instance;
 
-      // ✅ Define today's start and end time
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-      // ✅ Query for NEW CUSTOMERS
       final newCustomerFuture = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2137,7 +2135,6 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
 
-      // ✅ Query for ENQUIRIES created today with status SAVED
       final enquiryFuture = db
           .collection('ENQUIRIES')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2154,7 +2151,6 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .get();
 
-      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
       final shortageExcessFuture = db
           .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2198,7 +2194,7 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
 
       notifyListeners();
     } catch (e) {
-      print('❌ Error in getDashBoardCount: $e');
+      print(' Error in getDashBoardCount: $e');
     }
   }
   Future<void> getDashBoardCountRegionWise() async {
@@ -2207,18 +2203,16 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
       final regionID = prefs.getString('regionId') ?? '';
 
       if (regionID.isEmpty) {
-        print('⚠️ regionId not found in SharedPreferences');
+        print('regionId not found in SharedPreferences');
         return;
       }
 
       final db = FirebaseFirestore.instance;
 
-      // ✅ Define today's start and end time
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-      // ✅ Query for NEW CUSTOMERS
       final newCustomerFuture = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2226,7 +2220,6 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
 
-      // ✅ Query for ENQUIRIES created today with status SAVED
       final enquiryFuture = db
           .collection('ENQUIRIES')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2243,7 +2236,6 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .get();
 
-      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
       final shortageExcessFuture = db
           .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionID)
@@ -2284,15 +2276,15 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
       final finalTotalSales = totalSalesWithCoupon  - totalLostAmount - totalDepositAmount;
       print("═══════════════════════════════════════════════");
 
-      print("📊 TOTAL_SALES_AMOUNT (Products): $totalSalesAmount AED");
-      print("📊 COUPON_COUNT: $totalCouponCount");
-      print("📊 COUPON_LEAF_PRICE (Total): $totalCouponPrice AED");
-      print("📊 COUPON_SALE_AMOUNT: $couponSaleAmount AED");
-      print("📊 TOTAL_SALES_WITH_COUPON: $totalSalesWithCoupon AED");
-      print("📊 LOST_AMOUNT: $totalLostAmount AED");
-      print("📊 DEPOSIT_TOTAL: $totalDepositAmount AED");
-      print("✅ FINAL_TOTAL_SALES: $finalTotalSales AED");
-      print("═══════════════════════════════════════════════");
+      // print("📊 TOTAL_SALES_AMOUNT (Products): $totalSalesAmount AED");
+      // print("📊 COUPON_COUNT: $totalCouponCount");
+      // print("📊 COUPON_LEAF_PRICE (Total): $totalCouponPrice AED");
+      // print("📊 COUPON_SALE_AMOUNT: $couponSaleAmount AED");
+      // print("📊 TOTAL_SALES_WITH_COUPON: $totalSalesWithCoupon AED");
+      // print("📊 LOST_AMOUNT: $totalLostAmount AED");
+      // print("📊 DEPOSIT_TOTAL: $totalDepositAmount AED");
+      // print("✅ FINAL_TOTAL_SALES: $finalTotalSales AED");
+      // print("═══════════════════════════════════════════════");
       final results = await Future.wait([
         newCustomerFuture,
         enquiryFuture,

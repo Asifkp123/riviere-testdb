@@ -133,6 +133,19 @@ class NavigationRowWidget extends StatelessWidget {
                           icon: "assets/customer_care/pending_tasks_icon.png",
                           isSelected: selectedPage == "Pending Task",
                           onTap: () async {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (BuildContext context) {
+                                return Center(
+                                  child: Image.asset(
+                                    'assets/loading.gif',
+                                    height: 300,
+                                    width: 300,
+                                  ),
+                                );
+                              },
+                            );
                             // Reset filters
                             pendingTaskPro.isPendingTskFilterActive = false;
                             carePro.fetchAgentsData("",context);
@@ -144,8 +157,13 @@ class NavigationRowWidget extends StatelessWidget {
                             await pendingTaskProNew.selectCategory('All', context);
 
                             // Navigate to dashboard
-                            callNext(const PendingTasksDashboard(), context);
-                          },
+                            if (context.mounted) {
+                              Navigator.of(context)
+                                  .pop(); // Close loading dialog
+                              callNext(
+                                  const PendingTasksDashboard(),
+                                  context);
+                            }                          },
                           showBadge: pendingTaskPro.totalallCount > 0,
                           badgeCount: pendingTaskPro.totalallCount,
                         );
