@@ -276,6 +276,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Map<String, dynamic>> phoneOrderRoutesList = [];
   String? selectedPhoneOrderRouteId;
 
+  /// new loader..............
+  bool _isLoadingRoutes = false;
+  bool _isLoadingSalesManager = false;
+  bool _isLoadingSalesExecutive = false;
+
+  bool get isLoadingRoutes => _isLoadingRoutes;
+  bool get isLoadingSalesManager => _isLoadingSalesManager;
+  bool get isLoadingSalesExecutive => _isLoadingSalesExecutive;
+
+
+
   Future<void> fetchRoutesData(BuildContext context) async {
     try {
       QuerySnapshot snapshot = await db.collection("ROUTES").get();
