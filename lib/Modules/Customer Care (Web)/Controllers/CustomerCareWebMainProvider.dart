@@ -288,7 +288,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedPhoneOrderRegionId;
   String? selectedPhoneOrderRegionName;
 
+  bool routesLoader = false;
+
   Future<void> fetchRoutesData(BuildContext context) async {
+    routesLoader = true;
+    notifyListeners();
     try {
       QuerySnapshot snapshot = await db.collection("ROUTES").get();
       print("📋 Fetched ${snapshot.docs.length} routes from ROUTES collection");
@@ -310,9 +314,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }).toList();
 
       print("📋 Final routes list: $phoneOrderRoutesList");
+      routesLoader = false;
       notifyListeners();
     } catch (e) {
       print('❌ Error fetching routes: $e');
+      routesLoader = false;
+      notifyListeners();
     }
   }
 

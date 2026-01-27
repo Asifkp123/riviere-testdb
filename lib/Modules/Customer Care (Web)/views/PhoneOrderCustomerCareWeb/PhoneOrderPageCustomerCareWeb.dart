@@ -990,7 +990,7 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
                       const SizedBox(height: 10),
                       // Routes List
                       Expanded(
-                        child: provider.phoneOrderRoutesList.isEmpty
+                        child: provider.routesLoader
                             ? const Center(child: CircularProgressIndicator())
                             : sortedRoutes.isEmpty
                             ? const Center(child: Text('No routes found'))
