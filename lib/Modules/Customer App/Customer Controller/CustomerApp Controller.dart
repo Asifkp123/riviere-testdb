@@ -2008,6 +2008,7 @@ class CustomerProvider extends ChangeNotifier {
       final ticketData = {
         'CUSTOMER_ID': forwardedById,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',

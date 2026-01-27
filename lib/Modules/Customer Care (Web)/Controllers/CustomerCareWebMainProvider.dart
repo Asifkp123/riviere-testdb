@@ -12733,6 +12733,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -13787,6 +13788,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -14078,6 +14080,7 @@ print("status");
     briefTheComplaintCT.clear();
     customerMessageForServiceRequestCT.clear();
     selectedServiceImage = null;
+    compressedImage = null;
 
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
