@@ -63,7 +63,8 @@ class TicketModelSm {
   String? shiftedLocation;
   String? shiftedMainRoad;
   String? shiftedBuildingId;
-
+  String? assignedRegion;
+  String? assignedRegionId;
 
 
   TicketModelSm({
@@ -129,7 +130,8 @@ class TicketModelSm {
     this.shiftedLocation,
     this.shiftedMainRoad,
     this.shiftedBuildingId,
-
+    this.assignedRegion,
+    this.assignedRegionId,
 
 
   });
@@ -214,7 +216,8 @@ class TicketModelSm {
       shiftedLocation: map['SHIFTING_LOCATION']?.toString() ?? map['SHIFTED_LOCATION']?.toString(),
       shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
-
+      assignedRegion: map['ASSIGNED_REGION']?.toString(),
+      assignedRegionId: map['ASSIGNED_REGION_ID']?.toString(),
 
     );
   }
@@ -275,7 +278,8 @@ class TicketModelSm {
       'SHIFTED_LOCATION': shiftedLocation,
       'SHIFTED_MAIN_ROAD': shiftedMainRoad,
       'SHIFTED_BUILDING_ID': shiftedBuildingId,
-
+      'ASSIGNED_REGION': assignedRegion,
+      'ASSIGNED_REGION_ID': assignedRegionId,
     };
   }
 }
