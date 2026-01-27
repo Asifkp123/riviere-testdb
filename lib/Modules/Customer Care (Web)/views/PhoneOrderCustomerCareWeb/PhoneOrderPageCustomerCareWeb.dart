@@ -889,7 +889,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
               print(newValue);
               print("newValuenewValuenewValue");
                   provider.selectSingleRolePhoneOrder(index);
-
+              showLoaderDialog(context);
               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
                 await provider.fetchRoutesData(context);
                 // Set initial route if not already set, but allow user to change it in dialog
@@ -897,10 +897,12 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   provider.selectedPhoneOrderRouteId = routeNo;
                   provider.notifyListeners();
                 }
+                hideLoader(context);
                 showRouteSelectionAlert(context, provider);
               }
               else if (provider.fetchPhoneOrderJobRolesList[index].jobRollName == 'Sales Manager') {
                 await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId);
+                hideLoader(context);
                 selectStaffList(context, '');
               }
 
@@ -911,12 +913,12 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                     print(routeNo);
                     await provider.fetchSalesExecitiveData('',context,routeId,routeNo);
                     print("im seletceddddddd1111111111 ");
-
+                    hideLoader(context);
                     selectStaffListPhoneOrderSalesExecutive(context,'');
                   }
-                   // else{
-
-                   // }
+                  else{
+                hideLoader(context);
+                   }
                 },
               );
             }
@@ -932,6 +934,23 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
     );
   }
 }
+
+void showLoaderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(
+      child: CircularProgressIndicator(color: blue3F9D,),
+    ),
+  );
+}
+
+void hideLoader(BuildContext context) {
+  if (Navigator.of(context, rootNavigator: true).canPop()) {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
 
 void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider provider) {
   showDialog(
@@ -965,6 +984,7 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
               }
 
               return AlertDialog(
+                backgroundColor: clFFFFFF,
                 title: const Text('Select Route'),
                 content: Container(
                   width: 300,

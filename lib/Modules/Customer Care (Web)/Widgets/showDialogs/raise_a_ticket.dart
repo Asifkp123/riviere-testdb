@@ -115,20 +115,26 @@ class raise_a_ticket extends StatelessWidget {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      height: height / 23,
-                      width: formElementWidth,
+                      height: height / 21,
+                      width: formElementWidth/1.5,
                       decoration: BoxDecoration(
-                        color: whiteFFFF,
+                        color: blueDBF3,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text_Widget(
-                          text: "Upload Photo",
-                          fontSize: font11,
-                          fontweight: wt400,
-                          color: black1111,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text_Widget(
+                              text: "Upload Photo",
+                              fontSize: font11,
+                              fontweight: wt400,
+                              color: black1111,
+                            ),
+                          ),
+                          Icon(Icons.add_photo_alternate_outlined, color: violet3F9D),
+                        ],
                       ),
                     ),
                   ),
