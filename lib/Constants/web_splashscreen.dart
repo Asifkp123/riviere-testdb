@@ -27,7 +27,6 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     localDB();
 
-    // Use addPostFrameCallback to access MediaQuery after the first frame is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handleSplashLogic();
     });

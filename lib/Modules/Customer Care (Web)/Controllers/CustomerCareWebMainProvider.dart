@@ -13751,6 +13751,9 @@ print("status");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
     try {
+      print(customerId);
+      print(pro.selectedCustomerID);
+      print("pro.selectedCustomerID");
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
       await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
@@ -13799,6 +13802,7 @@ print("status");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -13847,6 +13851,7 @@ print("status");
           .set(ticketData, SetOptions(merge: true));
 
       print("CUSTOMER_CARE_PENDING_TASKS");
+      print(key);
       print(ticketData);
       db
           .collection("SERVICE_REQUEST")
