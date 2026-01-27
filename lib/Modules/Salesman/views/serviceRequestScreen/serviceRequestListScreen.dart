@@ -493,10 +493,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         provider.homeSelectedRoute, region);
                                     // provider.updateIndex('Residence Customer');
                                     // provider.setSelectedCategory('Residence Customer');
-                                    provider.fetchWaterPriceByRegion();
                                     provider.fetchEditEnquiryData(
                                         myTicketModelSm.docId);
-                                      final prefs =
+                                    provider.fetchWaterPriceByRegion();
+
+                                    final prefs =
                                           await SharedPreferences.getInstance();
                                       String jobRole =
                                           prefs.getString('job_role') ?? '';
@@ -505,9 +506,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
                                         if (customerDetailsModel != null) {
-                                          provider.setCustomerWaterPrice(
-                                              customerDetailsModel
-                                                  .customerPrice);
+
                                           provider.initializeControllers(
                                               customerDetailsModel);
 

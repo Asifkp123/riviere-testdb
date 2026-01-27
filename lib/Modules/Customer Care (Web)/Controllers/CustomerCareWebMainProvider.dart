@@ -288,7 +288,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedPhoneOrderRegionId;
   String? selectedPhoneOrderRegionName;
 
+  bool routesLoader = false;
+
   Future<void> fetchRoutesData(BuildContext context) async {
+    routesLoader = true;
+    notifyListeners();
     try {
       QuerySnapshot snapshot = await db.collection("ROUTES").get();
       print("📋 Fetched ${snapshot.docs.length} routes from ROUTES collection");
@@ -310,9 +314,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }).toList();
 
       print("📋 Final routes list: $phoneOrderRoutesList");
+      routesLoader = false;
       notifyListeners();
     } catch (e) {
       print('❌ Error fetching routes: $e');
+      routesLoader = false;
+      notifyListeners();
     }
   }
 
@@ -12726,6 +12733,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -13743,6 +13751,9 @@ print("status");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
 
     try {
+      print(customerId);
+      print(pro.selectedCustomerID);
+      print("pro.selectedCustomerID");
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
       await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
@@ -13780,6 +13791,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -13790,6 +13802,7 @@ print("status");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -13838,6 +13851,7 @@ print("status");
           .set(ticketData, SetOptions(merge: true));
 
       print("CUSTOMER_CARE_PENDING_TASKS");
+      print(key);
       print(ticketData);
       db
           .collection("SERVICE_REQUEST")
@@ -14071,6 +14085,7 @@ print("status");
     briefTheComplaintCT.clear();
     customerMessageForServiceRequestCT.clear();
     selectedServiceImage = null;
+    compressedImage = null;
 
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;

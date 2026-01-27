@@ -651,23 +651,17 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               },
                                             );
                                             // Reset filters
-                                            pendingTaskPro
-                                                    .isPendingTskFilterActive =
-                                                false;
+                                            pendingTaskPro.isPendingTskFilterActive = false;
 
                                             // Parallelize independent operations
                                             await Future.wait([
-                                              carePro.fetchAgentsData(
-                                                  "", context),
-                                              pendingTaskPro
-                                                  .getPendingTasksHeaderCount(),
-                                              pendingTaskPro
-                                                  .fetchAllStatusCounts(), // Fetch all status counts for dashboard
+                                              carePro.fetchAgentsData("", context),
+                                              pendingTaskPro.getPendingTasksHeaderCount(),
+                                              pendingTaskPro.fetchAllStatusCounts(), // Fetch all status counts for dashboard
                                             ]);
 
                                             // Trigger initial data fetch (depends on above operations)
-                                            await pendingTaskProNew
-                                                .selectCategory('All', context);
+                                            await pendingTaskProNew.selectCategory('All', context);
 
                                             // Navigate to dashboard
                                             if (context.mounted) {

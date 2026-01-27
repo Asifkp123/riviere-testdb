@@ -2485,9 +2485,9 @@ print(" task.selectedChannel");
         // Third Row
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -2708,6 +2708,7 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
             Expanded(child:SizedBox()),
             Expanded(child:SizedBox()),
             Expanded(child:SizedBox()),

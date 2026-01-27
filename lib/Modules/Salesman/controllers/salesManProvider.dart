@@ -5594,6 +5594,14 @@ print("here reached");
       String loginUserId = userData["userId"] ?? "";
       print("route id   : $routeIdString");
       removeCustomerFromFilter(customerData.customerId);
+
+      String routeForStockCalculation = customerData.route;
+      if (callType == "PRODUCT RETURN" && ticketData != null) {
+        if (ticketData.assignedRoute != null) {
+          routeForStockCalculation = ticketData.assignedRoute!;
+        }
+      }
+      print("routeForStockCalculation : $routeForStockCalculation");
       // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
       // fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
       if (userData["job_role"] == "Sales Executive") {
@@ -5613,7 +5621,7 @@ print("here reached");
             .doc("${customerData.route}_$key")
             .set(salesMap);
         await decrementInStocks(routeIdString, userData["regionId"] ?? "",
-            customerData.route, "${customerData.route}_$key");
+            routeForStockCalculation, "${customerData.route}_$key");
       }
 
 
@@ -8783,6 +8791,8 @@ print("11111");
       final vacationData = {
         'CUSTOMER_ID': customer.customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -9772,7 +9782,7 @@ print("11111");
       String routeNumber, String billId)
   async {
     if (kDebugMode) {
-      print("Route ID: $routeId, Region ID: $regionId");
+      print("Route IDstockdecrement: $routeId, Region ID: $regionId");
     }
 
     final now = DateTime.now();
@@ -10212,6 +10222,10 @@ print("11111");
       rethrow;
     }
   }
+
+
+
+
 
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
     final addedDate = DateTime.now();
