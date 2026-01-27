@@ -939,9 +939,15 @@ void showLoaderDialog(BuildContext context) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(
-      child: CircularProgressIndicator(color: blue3F9D,),
-    ),
+    builder: (BuildContext context) {
+      return Center(
+        child: Image.asset(
+          'assets/loading.gif',
+          height: 300,
+          width: 300,
+        ),
+      );
+    },
   );
 }
 
