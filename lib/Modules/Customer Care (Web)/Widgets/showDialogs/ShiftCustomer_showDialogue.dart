@@ -422,7 +422,89 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const SizedBox(height: 16),
+                                      sizedBoxHT16,
+
+                                      Row(
+                                        children: [
+                                          RichText(
+                                            text: TextSpan(
+                                              text: 'Building Name',
+                                              style: TextStyle(
+                                                fontSize: font10,
+                                                fontWeight: wt400,
+                                                color: grey9B9B,
+                                              ),
+                                              children: const [
+                                                TextSpan(
+                                                  text: ' *',
+                                                  style: TextStyle(
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Container(
+                                        width: MediaQuery.of(context).size.width * 0.45,
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        height: height / 22,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Autocomplete<BuildingNewModel>(
+                                          displayStringForOption: (option) => option.buildingName,
+
+                                          optionsBuilder: (TextEditingValue value) {
+                                            if (value.text.isEmpty) return provider.buildingList;
+
+                                            return provider.buildingList.where((b) =>
+                                                b.buildingName.toLowerCase().contains(value.text.toLowerCase()));
+                                          },
+
+                                          onSelected: (selected) {
+                                            provider.selectedBuilding = selected;
+
+                                            provider.buildingNameAutoController.text = selected.buildingName;
+                                            provider.buildingNumberAutoController.text = selected.buildingNumber;
+
+                                            provider.buildingNameShiftCustomerController.text =
+                                                selected.buildingName;
+                                            provider.buildingNumberShiftCustomerController.text =
+                                                selected.buildingNumber;
+
+                                            provider.routeController.text = selected.routeNumber;
+                                            provider.routeNo = selected.routeNumber;
+                                          },
+
+                                          fieldViewBuilder: (context, textController, focusNode, _) {
+                                            // 🔥 LINK controllers (THIS IS THE FIX)
+                                            provider.buildingNameAutoController = textController;
+
+                                            return TextFormField(
+                                              controller: textController, // ✅ MUST be this
+                                              focusNode: focusNode,
+                                              decoration: textFieldDecoration,
+
+                                              onChanged: (value) {
+                                                provider.buildingNameShiftCustomerController.text = value;
+
+                                                provider.buildingNumberAutoController.clear();
+                                                provider.buildingNumberShiftCustomerController.clear();
+                                                provider.routeController.clear();
+                                                provider.selectedBuilding = null;
+                                              },
+                                            );
+                                          },
+                                        ),
+
+
+                                      ),
+                                      sizedBoxHT10,
+
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -843,85 +925,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT10,
-                                      Row(
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'Building Name',
-                                              style: TextStyle(
-                                                fontSize: font10,
-                                                fontWeight: wt400,
-                                                color: grey9B9B,
-                                              ),
-                                              children: const [
-                                                TextSpan(
-                                                  text: ' *',
-                                                  style: TextStyle(
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      sizedBoxHT10,
-                                      Container(
-                                        width: MediaQuery.of(context).size.width * 0.45,
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
-                                        height: height / 22,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Autocomplete<BuildingNewModel>(
-                                          displayStringForOption: (option) => option.buildingName,
 
-                                          optionsBuilder: (TextEditingValue value) {
-                                            if (value.text.isEmpty) return provider.buildingList;
-
-                                            return provider.buildingList.where((b) =>
-                                                b.buildingName.toLowerCase().contains(value.text.toLowerCase()));
-                                          },
-
-                                          onSelected: (selected) {
-                                            provider.selectedBuilding = selected;
-
-                                            provider.buildingNameAutoController.text = selected.buildingName;
-                                            provider.buildingNumberAutoController.text = selected.buildingNumber;
-
-                                            provider.buildingNameShiftCustomerController.text =
-                                                selected.buildingName;
-                                            provider.buildingNumberShiftCustomerController.text =
-                                                selected.buildingNumber;
-
-                                            provider.routeController.text = selected.routeNumber;
-                                            provider.routeNo = selected.routeNumber;
-                                          },
-
-                                          fieldViewBuilder: (context, textController, focusNode, _) {
-                                            // 🔥 LINK controllers (THIS IS THE FIX)
-                                            provider.buildingNameAutoController = textController;
-
-                                            return TextFormField(
-                                              controller: textController, // ✅ MUST be this
-                                              focusNode: focusNode,
-                                              decoration: textFieldDecoration,
-
-                                              onChanged: (value) {
-                                                provider.buildingNameShiftCustomerController.text = value;
-
-                                                provider.buildingNumberAutoController.clear();
-                                                provider.buildingNumberShiftCustomerController.clear();
-                                                provider.routeController.clear();
-                                                provider.selectedBuilding = null;
-                                              },
-                                            );
-                                          },
-                                        ),
-
-
-                                      ),
 
                                     ],
                                   ),

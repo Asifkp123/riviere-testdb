@@ -299,7 +299,8 @@ void main() async {
     ChangeNotifierProvider(create: (context) => CRMProvider(),),
     ChangeNotifierProvider(create: (context) => CustomerProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
-    ChangeNotifierProvider(create: (context) => SubscriberProvider(),), ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
+    ChangeNotifierProvider(create: (context) => SubscriberProvider(),),
+        ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceAgreementSEProvider(),),
     ChangeNotifierProvider(create: (context) => GeneralProvider(),),
     ChangeNotifierProvider(create: (context) => DashboardScreenProviderForGM(),),
@@ -663,7 +664,7 @@ class _MyAppState extends State<MyApp> {
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
-            // home:SplashScreenForServiceTechnician(),
+            // home:SplashScreenForServiceT/echnician(),
 
           );
         });
