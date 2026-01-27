@@ -609,6 +609,72 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
                             ),
                             sizedBoxHT10,
                              AssigncheckboxforcustomerPhoneOrder(routeId: widget.routeId,routeNo: widget.routeNo,),
+                            sizedBoxHT10,
+                            // Display selected assignment
+                            Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, provider, child) {
+                                final selectedRole = provider.fetchPhoneOrderJobRolesList.firstWhere(
+                                  (role) => role.isJobRollSelected == true,
+                                  orElse: () => JobRolls(
+                                    isJobRollSelected: false,
+                                    jobRollID: '',
+                                    jobRollName: 'No Role',
+                                  ),
+                                );
+
+                                if (!selectedRole.isJobRollSelected) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                String displayText = '';
+                                if (selectedRole.jobRollName == 'Route') {
+                                  displayText = provider.selectedPhoneOrderRouteId != null && provider.selectedPhoneOrderRouteId!.isNotEmpty
+                                      ? 'Route: ${provider.selectedPhoneOrderRouteId}'
+                                      : 'Route: Not selected';
+                                } else if (selectedRole.jobRollName == 'Sales Manager') {
+                                  if (provider.selectedAgents.isNotEmpty) {
+                                    final names = provider.selectedAgents.map((a) => a.agentName).join(', ');
+                                    displayText = 'Sales Manager: $names';
+                                  } else {
+                                    displayText = 'Sales Manager: Not selected';
+                                  }
+                                } else if (selectedRole.jobRollName == 'Sales Executive') {
+                                  if (provider.selectedExecutive.isNotEmpty) {
+                                    final names = provider.selectedExecutive.map((a) => a.agentName).join(', ');
+                                    displayText = 'Sales Executive: $names';
+                                  } else {
+                                    displayText = 'Sales Executive: Not selected';
+                                  }
+                                }
+
+                                if (displayText.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.check_circle, color: blue3F9D, size: 18),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: displayText,
+                                          fontSize: font12,
+                                          fontweight: wt500,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
@@ -826,8 +892,11 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
                 await provider.fetchRoutesData(context);
-                // Show route selection alert
-                provider.selectedPhoneOrderRouteId = routeNo;
+                // Set initial route if not already set, but allow user to change it in dialog
+                if (provider.selectedPhoneOrderRouteId == null || provider.selectedPhoneOrderRouteId!.isEmpty) {
+                  provider.selectedPhoneOrderRouteId = routeNo;
+                  provider.notifyListeners();
+                }
                 showRouteSelectionAlert(context, provider);
               }
               else if (provider.fetchPhoneOrderJobRolesList[index].jobRollName == 'Sales Manager') {
@@ -872,87 +941,106 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
 
       return StatefulBuilder(
         builder: (context, setState) {
-          // Filter routes based on search query
-          final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
-            final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
-            return routeNumber.contains(searchQuery.toLowerCase());
-          }).toList();
+          return Consumer<CustomerCareWebMainProvider>(
+            builder: (context, provider, child) {
+              // Filter routes based on search query
+              final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
+                final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
+                return routeNumber.contains(searchQuery.toLowerCase());
+              }).toList();
 
-          return AlertDialog(
-            title: const Text('Select Route'),
-            content: Container(
-              width: 300,
-              height: 400,
-              child: Column(
-                children: [
-                  // Search TextField
-                  TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search route...',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+              // Sort routes so selected route appears first
+              final sortedRoutes = List.from(filteredRoutes);
+              if (provider.selectedPhoneOrderRouteId != null && provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                sortedRoutes.sort((a, b) {
+                  final aRouteNumber = a['routeNumber']?.toString() ?? '';
+                  final bRouteNumber = b['routeNumber']?.toString() ?? '';
+                  final aIsSelected = aRouteNumber == provider.selectedPhoneOrderRouteId;
+                  final bIsSelected = bRouteNumber == provider.selectedPhoneOrderRouteId;
+
+                  if (aIsSelected && !bIsSelected) return -1;
+                  if (!aIsSelected && bIsSelected) return 1;
+                  return 0; // Keep original order for non-selected items
+                });
+              }
+
+              return AlertDialog(
+                title: const Text('Select Route'),
+                content: Container(
+                  width: 300,
+                  height: 400,
+                  child: Column(
+                    children: [
+                      // Search TextField
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search route...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
+                        },
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                    ),
-                    onChanged: (value) {
-                      setState(() {
-                        searchQuery = value;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  // Routes List
-                  Expanded(
-                    child: provider.phoneOrderRoutesList.isEmpty
-                        ? const Center(child: CircularProgressIndicator())
-                        : filteredRoutes.isEmpty
-                        ? const Center(child: Text('No routes found'))
-                        : ListView.builder(
-                      itemCount: filteredRoutes.length,
-                      itemBuilder: (context, index) {
-                        final route = filteredRoutes[index];
-                        final routeNumber = route['routeNumber']?.toString() ?? 'N/A';
-                        final isSelected = provider.selectedPhoneOrderRouteId == routeNumber;
+                      const SizedBox(height: 10),
+                      // Routes List
+                      Expanded(
+                        child: provider.phoneOrderRoutesList.isEmpty
+                            ? const Center(child: CircularProgressIndicator())
+                            : sortedRoutes.isEmpty
+                            ? const Center(child: Text('No routes found'))
+                            : ListView.builder(
+                          itemCount: sortedRoutes.length,
+                          itemBuilder: (context, index) {
+                            final route = sortedRoutes[index];
+                            final routeNumber = route['routeNumber']?.toString() ?? 'N/A';
+                            final isSelected = provider.selectedPhoneOrderRouteId == routeNumber;
 
-                        return Container(
-                          margin: const EdgeInsets.symmetric(vertical: 2),
-                          decoration: BoxDecoration(
-                            color: isSelected ? Colors.blue.shade50 : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                            border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
-                          ),
-                          child: ListTile(
-                            title: Text(
-                              'Route: $routeNumber',
-                              style: TextStyle(
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                color: isSelected ? Colors.blue : Colors.black,
+                            return Container(
+                              margin: const EdgeInsets.symmetric(vertical: 2),
+                              decoration: BoxDecoration(
+                                color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                                border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
                               ),
-                            ),
-                            trailing: isSelected
-                                ? const Icon(Icons.check_circle, color: Colors.blue)
-                                : null,
-                            onTap: () {
-                              provider.selectedPhoneOrderRouteId = routeNumber;
-                              provider.selectedPhoneOrderRegionId = route['regionId'] ?? '';
-                              provider.selectedPhoneOrderRegionName = route['regionName'] ?? '';
-                              Navigator.pop(context);
-                            },
-                          ),
-                        );
-                      },
-                    ),
+                              child: ListTile(
+                                title: Text(
+                                  'Route: $routeNumber',
+                                  style: TextStyle(
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    color: isSelected ? Colors.blue : Colors.black,
+                                  ),
+                                ),
+                                trailing: isSelected
+                                    ? const Icon(Icons.check_circle, color: Colors.blue)
+                                    : null,
+                                onTap: () {
+                                  provider.selectedPhoneOrderRouteId = routeNumber;
+                                  provider.notifyListeners(); // Notify listeners to update UI
+                                  setState(() {}); // Update dialog state
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
                   ),
                 ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-            ],
+              );
+            },
           );
         },
       );

@@ -642,11 +642,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       /// -------- OLD PRODUCTS (FOR EDIT) --------
       Map<String, dynamic> oldProducts = {};
+      Map<String, dynamic>? oldDocData;
       if (isEdit) {
         final oldDoc =
         await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+        oldDocData = oldDoc.data();
         oldProducts =
-            (oldDoc.data()?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+            (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+        
+        // Also try to get from CUSTOMER_CARE_LOGS if not found in PHONE_ORDERS
+        if (oldDocData == null || !oldDoc.exists) {
+          final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId).get();
+          if (careLogsDoc.exists) {
+            oldDocData = careLogsDoc.data();
+            oldProducts = (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+          }
+        }
       }
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -781,6 +792,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
         phoneOrderData['ADDED_DATE'] = now;
         phoneOrderData['CALLED_STATUS'] = "Pending";
+      } else {
+        // When editing, preserve CREATED_AT, DATE, TIME, and ADDED_DATE from original document
+        // This is critical for the activities list query which orders by CREATED_AT
+        if (oldDocData != null) {
+          if (oldDocData!['CREATED_AT'] != null) {
+            phoneOrderData['CREATED_AT'] = oldDocData!['CREATED_AT'];
+          } else {
+            // If CREATED_AT doesn't exist, set it to current time to ensure it appears in queries
+            phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+          }
+          
+          if (oldDocData!['DATE'] != null) {
+            phoneOrderData['DATE'] = oldDocData!['DATE'];
+          }
+          
+          if (oldDocData!['TIME'] != null) {
+            phoneOrderData['TIME'] = oldDocData!['TIME'];
+          }
+          
+          if (oldDocData!['ADDED_DATE'] != null) {
+            phoneOrderData['ADDED_DATE'] = oldDocData!['ADDED_DATE'];
+          }
+          
+          // Preserve CALLED_STATUS if it exists
+          if (oldDocData!['CALLED_STATUS'] != null) {
+            phoneOrderData['CALLED_STATUS'] = oldDocData!['CALLED_STATUS'];
+          }
+        } else {
+          // Fallback: if we couldn't fetch old document, set CREATED_AT to ensure query works
+          phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+        }
       }
 
       if (compressedImage != null) {
@@ -821,13 +863,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       await batch.commit();
 
-
+print(phoneOrderId);
+print("phoneOrderId1234");
       final careLogsDoc =
       db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
       // phoneOrderData.remove('PRODUCTS');
       if (isEdit) {
         if (designationID != selectedJobRoll.jobRollID) {
-          await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+          print("here reached");
+          try {
+            print("📝 Attempting to write to CUSTOMER_CARE_LOGS: $phoneOrderId");
+            print("📝 phoneOrderData keys: ${phoneOrderData.keys.toList()}");
+            print("📝 designationID: $designationID, selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS");
+            
+            // Verify the write
+            final verifyDoc = await careLogsDoc.get();
+            if (verifyDoc.exists) {
+              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
+              print("✅ Document data keys: ${verifyDoc.data()?.keys.toList() ?? 'null'}");
+            } else {
+              print("⚠️ WARNING: Document not found after write!");
+            }
+          } catch (e, stackTrace) {
+            print("❌ ERROR writing to CUSTOMER_CARE_LOGS: $e");
+            print("❌ Stack trace: $stackTrace");
+            rethrow; // Re-throw to be caught by outer catch block
+          }
           await carePendingDoc.delete();
         } else {
           await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
@@ -836,7 +899,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
         } else {
-          await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+          try {
+            print("📝 Attempting to write to CUSTOMER_CARE_LOGS (new order): $phoneOrderId");
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+            print("✅ Successfully wrote to CUSTOMER_CARE_LOGS (new order)");
+            
+            // Verify the write
+            final verifyDoc = await careLogsDoc.get();
+            if (verifyDoc.exists) {
+              print("✅ Verified: Document exists in CUSTOMER_CARE_LOGS");
+            } else {
+              print("⚠️ WARNING: Document not found after write!");
+            }
+          } catch (e, stackTrace) {
+            print("❌ ERROR writing to CUSTOMER_CARE_LOGS (new order): $e");
+            print("❌ Stack trace: $stackTrace");
+            rethrow;
+          }
         }
       }
 
@@ -857,7 +936,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           const SnackBar(content: Text('Phone order saved successfully')),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print("❌ ERROR in addCustomerPhoneOrder: $e");
+      print("❌ Stack trace: $stackTrace");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to save phone order: $e')),
