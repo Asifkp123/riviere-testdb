@@ -937,20 +937,20 @@ class CustomerDetailsProvider with ChangeNotifier {
     final pro = Provider.of<CustomerCareWebMainProvider>(
         context, listen: false);
 
-
-    for (var element in pro.fetchPhoneOrderJobRolesList) {
+    // Clear return product job roles (fetchReturnJobRolesList, not fetchPhoneOrderJobRolesList)
+    for (var element in pro.fetchReturnJobRolesList) {
       element.isJobRollSelected = false;
     }
 
+    // Clear related selections
     pro.selectedReturnProductImage = null;
     pro.returnProductDateNew = DateTime.now(); // Set current date as default return date
-    if (pro.fetchPhoneOrderJobRolesList.isNotEmpty) {
-      pro.fetchPhoneOrderJobRolesList[2].isJobRollSelected = false;
-      pro.selectedExecutive.clear();
-      pro.selectSalesExecutiveAll = false;
-      pro.notifyListeners();
-    }
-
+    pro.selectedPreviousRoute = null; // Clear selected route
+    pro.selectedExecutive.clear(); // Clear selected executives
+    pro.selectSalesExecutiveAll = false; // Clear "all executives" selection
+    pro.clearReturnControllers(); // Clear return quantity controllers
+    
+    pro.notifyListeners();
     notifyListeners();
   }
 }

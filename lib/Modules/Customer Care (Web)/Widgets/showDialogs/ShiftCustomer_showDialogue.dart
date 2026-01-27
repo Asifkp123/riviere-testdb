@@ -1873,12 +1873,14 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                   provider.selectedAll = false;
                   provider.notifyListeners();
                   provider.selectSingleRoleShiftLocation(index);
+                  showLoaderDialog(context);
                   if (provider
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Route') {
                     // Fetch routes from ROUTES collection
                     await provider.fetchRoutesData(context);
                     // Show route selection alert
+                    hideLoader(context);
                     showRouteSelectionAlert(context, provider);
                   } else if (provider
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
@@ -1886,8 +1888,11 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     await provider.fetchSalesMangerData(
                         '', context, value.selectedCustomerRouteId);
                     print("im seletceddddddd ");
-
+                    hideLoader(context);
                     selectStaffListShiftLocation(context, '');
+                  }
+                  else{
+                    hideLoader(context);
                   }
 
                   print("vmbjdd " +
