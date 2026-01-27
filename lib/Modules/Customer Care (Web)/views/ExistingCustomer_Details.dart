@@ -105,7 +105,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['ROUTE_NUMBER']??"",
                                               customer['CUSTOMER_PRICE'].toString(),
                                               customer['DSR_BOTTLES']??0,
-
                                             );
                                             careDetailsPro.loadInHandProductData(logsPro.selectedCustomerID);
                                             carePro.fetchLast3ConsumptionHistory(logsPro.selectedCustomerID);
@@ -821,6 +820,8 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                                       if(status != 'PENDING'){
                                                         custDetailsPro.clearReturnProduct(context);
+                                                        // Fetch return job roles to ensure fresh data
+                                                        await ccWebPro.fetchReturnJobRoles();
                                                         custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
                                                         print(value123.selectedCustomerID);
                                                         print(value123.selectedCustomerRouteId);

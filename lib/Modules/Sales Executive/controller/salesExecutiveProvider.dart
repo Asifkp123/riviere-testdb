@@ -1813,8 +1813,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     String enquiryId = "";
     String recentlyAdded = "NO";
-    String newCode = docId.replaceFirst("EN", "");
-    String customerId = "CT$newCode";
+    String customerId = "";
     // final userData = await getUserData();
 
     final prefs = await SharedPreferences.getInstance();
@@ -1828,21 +1827,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     // String? loginRegionId = prefs.getString('regionId');
     String? loginJobRole = prefs.getString('job_role');
 
-    if (fromWhere == "NEW") {
-      enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
-      customerId = "CT$newCode";
-    } else {
-      enquiryId = docId;
-      String newCode = docId.replaceFirst("EN", "");
-      customerId = "CT$newCode";
-    }
-    if (isFromTask && logId == "ENQUIRY") {
-      print(callType);
-      print(logId);
-      print(custId);
-      print("erftghy");
+    // Set enquiryId
+    enquiryId = docId;
+
+    // Determine customerId: Use custId when available (especially for NEW_CONNECTION and task-based flows)
+    if (isFromTask && custId.isNotEmpty) {
+      // ✅ Use actual customer ID when provided (for NEW_CONNECTION, ENQUIRY, etc.)
       customerId = custId;
+      print("Using custId from task: $customerId");
+    } else {
+      // Fallback: derive from docId (for normal cases where docId starts with "EN")
+      String newCode = docId.replaceFirst("EN", "");
+      customerId = "CT$newCode";
     }
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);
