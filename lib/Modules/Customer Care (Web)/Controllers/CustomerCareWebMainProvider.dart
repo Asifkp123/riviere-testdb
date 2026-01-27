@@ -19003,6 +19003,7 @@ print("status");
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
+      notifyListeners();
 
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
@@ -19030,6 +19031,7 @@ print("status");
       );
     } finally {
       isLoadingExecutive = false;
+      notifyListeners();
     }
     notifyListeners();
   }
