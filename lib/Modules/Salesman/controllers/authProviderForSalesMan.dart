@@ -471,7 +471,8 @@ print("SECTION111111111");
     final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
     final salesmanHomeProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-
+    AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+    authProviderForSalesMan.fixedOtpChecking();
     final now = DateTime.now();
     final firstDate = DateTime(now.year, now.month, now.day);
     final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));

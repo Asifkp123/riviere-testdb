@@ -3856,7 +3856,7 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Building Name', activity.buildingNumber)),
+            Expanded(child: _buildDetailItem('Building Number', activity.buildingNumber)),
             const Expanded(child:SizedBox()),
             const Expanded(child:SizedBox()),
             const Expanded(child:SizedBox()),
