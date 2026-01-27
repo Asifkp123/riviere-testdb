@@ -598,6 +598,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               customerData: customerDetailsModel,
                                               fromShiftLocation: "",
                                               taskId: myTicketModelSm.docId,
+                                              task: myTicketModelSm,
                                             ),
                                             context);
                                       }

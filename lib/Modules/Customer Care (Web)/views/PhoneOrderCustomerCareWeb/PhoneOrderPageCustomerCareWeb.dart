@@ -957,7 +957,7 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
                   final bRouteNumber = b['routeNumber']?.toString() ?? '';
                   final aIsSelected = aRouteNumber == provider.selectedPhoneOrderRouteId;
                   final bIsSelected = bRouteNumber == provider.selectedPhoneOrderRouteId;
-                  
+
                   if (aIsSelected && !bIsSelected) return -1;
                   if (!aIsSelected && bIsSelected) return 1;
                   return 0; // Keep original order for non-selected items
