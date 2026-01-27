@@ -197,25 +197,38 @@ class _CustomerSalesDetailsScreenState
                                       keyboardType: TextInputType.number,
                                       onChanged: (value) async {
                                         final int? newVal = int.tryParse(value);
-                                        final prefs =
-                                            await SharedPreferences.getInstance();
-                                        final staffRouteId =
-                                            prefs.getStringList('routeId');
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
                                         final stockId = staffRouteId!.first;
-                                        final productId = provider
-                                            .fiveGallonList.first.productId;
-        
+                                        final productId = provider.fiveGallonList.first.productId;
+
                                         if (newVal != null) {
-                                          await provider.setDepositQuantity(
-                                              context23,
-                                              newVal,
-                                              stockId,
-                                              productId);
-                                          provider.calculateOrderTotal(context23);
+                                          await provider.setDepositQuantity(context, newVal, stockId, productId);
+                                          provider.calculateOrderTotal(context);
                                         } else {
                                           provider.clearDepositQuantity();
-                                          provider.calculateOrderTotal(context23);
+                                          provider.calculateOrderTotal(context);
                                         }
+                                        // final int? newVal = int.tryParse(value);
+                                        // final prefs =
+                                        //     await SharedPreferences.getInstance();
+                                        // final staffRouteId =
+                                        //     prefs.getStringList('routeId');
+                                        // final stockId = staffRouteId!.first;
+                                        // final productId = provider
+                                        //     .fiveGallonList.first.productId;
+                                        //
+                                        // if (newVal != null) {
+                                        //   await provider.setDepositQuantity(
+                                        //       context23,
+                                        //       newVal,
+                                        //       stockId,
+                                        //       productId);
+                                        //   provider.calculateOrderTotal(context23);
+                                        // } else {
+                                        //   provider.clearDepositQuantity();
+                                        //   provider.calculateOrderTotal(context23);
+                                        // }
                                       },
                                       decoration: const InputDecoration(
                                         isDense: true,
@@ -323,19 +336,32 @@ class _CustomerSalesDetailsScreenState
                                     keyboardType: TextInputType.number,
                                     onChanged: (value) async {
                                       final int? newVal = int.tryParse(value);
-                                      final prefs =
-                                          await SharedPreferences.getInstance();
-                                      final staffRouteId =
-                                          prefs.getStringList('routeId');
+                                      final prefs = await SharedPreferences.getInstance();
+                                      final staffRouteId = prefs.getStringList('routeId');
                                       final stockId = staffRouteId!.first;
-                                      final productId =
-                                          provider.fiveGallonList.first.productId;
-        
+                                      final productId = provider.fiveGallonList.first.productId;
+
                                       if (newVal != null) {
-                                        await provider.setFacilityQuantity(
-                                            context, newVal, stockId, productId);
-                                        provider.calculateOrderTotal(context23);
+                                        final selectedId = await PrefsHelper.getSelectedId();
+
+                                        // await provider.setFacilityQuantity(context, newVal, stockId, productId);
+                                        await provider.setFacilityQuantity(context, newVal, selectedId, productId);
+                                        // provider.calculateOrderTotal(context23);
                                       }
+                                      // final int? newVal = int.tryParse(value);
+                                      // final prefs =
+                                      //     await SharedPreferences.getInstance();
+                                      // final staffRouteId =
+                                      //     prefs.getStringList('routeId');
+                                      // final stockId = staffRouteId!.first;
+                                      // final productId =
+                                      //     provider.fiveGallonList.first.productId;
+                                      //
+                                      // if (newVal != null) {
+                                      //   await provider.setFacilityQuantity(
+                                      //       context, newVal, stockId, productId);
+                                      //   provider.calculateOrderTotal(context23);
+                                      // }
                                     },
                                     decoration: const InputDecoration(
                                       isDense: true,
