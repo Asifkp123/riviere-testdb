@@ -11081,6 +11081,9 @@ print("11111");
       String userId,
       )
   async {
+    print(regionId);
+    print(userId);
+    print("userId1111");
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -11138,6 +11141,7 @@ print("11111");
         "NEW CUSTOMER",
         "NEW_CONNECTION",
         "ENQUIRY",
+
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
