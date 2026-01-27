@@ -71,9 +71,10 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider. selectedAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
+                    showLoaderDialog(context);
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-
+                      hideLoader(context);
                       selectStaffList(context,'');
                     }
 
@@ -95,8 +96,11 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
 
                       print("im seletceddddddd1111111111 ");
-
+                      hideLoader(context);
                       selectStaffListShiftLocationSalesExecutive(context,'');
+                    }
+                    else{
+                      hideLoader(context);
                     }
 
                     print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
