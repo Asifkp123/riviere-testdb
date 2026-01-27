@@ -3956,6 +3956,7 @@ resetFocDate(){
 
       if (billSnapshot.docs.isNotEmpty) {
         for (var bill in billSnapshot.docs) {
+          print("Processing bill ID: ${bill.id}");
           final billData = bill.data();
           final billId = bill.id;
 
@@ -3975,8 +3976,10 @@ resetFocDate(){
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;
           // totalPriceAmount += customerPrice * bottleCount;
+          // totalPriceAmount +=fiveGallonVatTotal;
+          final couponLeafSoldTotal = double.tryParse(billData["COUPON_LEAF_ALL_SOLD_TOTAL"]?.toString() ?? '0') ?? 0;
 
-          totalPriceAmount +=fiveGallonVatTotal;
+          totalPriceAmount += fiveGallonVatTotal + couponLeafSoldTotal;
 
           print('Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
           // Step 5: Process Pet Bottles and Accessories

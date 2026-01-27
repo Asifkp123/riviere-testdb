@@ -5621,7 +5621,7 @@ print("here reached");
             .doc("${customerData.route}_$key")
             .set(salesMap);
         await decrementInStocks(routeIdString, userData["regionId"] ?? "",
-            routeForStockCalculation, "${routeForStockCalculation}_$key");
+            routeForStockCalculation, "${customerData.route}_$key");
       }
 
 
