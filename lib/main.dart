@@ -622,7 +622,7 @@ class _MyAppState extends State<MyApp> {
             //Driver
             //Riviere
             //
-            home:SplashScreenForStoreOperator(),
+            // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
