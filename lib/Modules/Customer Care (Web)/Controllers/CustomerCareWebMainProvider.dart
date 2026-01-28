@@ -592,12 +592,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> addCustomerPhoneOrder(
+
       bool isEdit,
       String docID,
       String customerId, // ✅ MUST USE THIS
       BuildContext context,
       String routeId,
-      int cusDsrBottles,
+      int cusDsrBottles,{bool isEditDetails=false}
       ) async {
     if (!context.mounted) return;
 
@@ -937,6 +938,10 @@ print("phoneOrderId1234");
       clearCustomerMessage();
       notifyListeners();
       back(context);
+      if(isEditDetails){
+        back(context);
+
+      }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

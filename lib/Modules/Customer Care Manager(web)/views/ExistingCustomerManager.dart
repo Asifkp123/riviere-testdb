@@ -320,6 +320,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                         cusID: "",
                                           docID: "",
                                           isEdit: false,
+                                          isEditDetails: false,
                                           routeId: '',
                                           cusDsrBottles: 0,
                                           routeNo:"",

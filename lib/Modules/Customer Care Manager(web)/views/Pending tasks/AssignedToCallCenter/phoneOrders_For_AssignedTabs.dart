@@ -1064,6 +1064,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                           cusID: activity.customerId,
                                                                           docID: activity.id,
                                                                           isEdit: true,
+                                                                          isEditDetails: false,
                                                                           routeId: activity.customerRoute,
                                                                           cusDsrBottles: activity.customerDsrBottles,
                                                                           routeNo: activity.customerRoute,
