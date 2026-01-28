@@ -304,6 +304,16 @@ class OtherCallForCustomerCare extends StatelessWidget {
                                 backgroundColor: Colors.red,
                               ),
                             );
+                            return;
+                          }
+                          if (selectedJobRoll.isJobRollSelected&&selectedJobRoll.jobRollName!='Customer Care'&&value19.selectedAgents.isEmpty ) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text( "Please assign at least one ${selectedJobRoll.jobRollName}."),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
                           }
                           // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {

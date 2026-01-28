@@ -235,6 +235,7 @@ class ActivityModel {
   String addedByCustomerType;
   String addedByCustomerName;
   String addedByBuildingName;
+  String addedByBuildingNumber;
   String vacationStatus;
   String complaintStatus;
   String rescheduledDate;
@@ -358,6 +359,7 @@ class ActivityModel {
       this.addedByCustomerType,
       this.addedByCustomerName,
       this.addedByBuildingName,
+      this.addedByBuildingNumber,
       this.vacationStatus,
       this.complaintStatus,
       this.rescheduledDate,
@@ -751,6 +753,7 @@ class ActivityModel {
     String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
     String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
     String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+    String addedByBuildingNumber = map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-";
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
@@ -848,6 +851,7 @@ class ActivityModel {
       addedByCustomerType,
       addedByCustomerName,
       addedByBuildingName,
+      addedByBuildingNumber,
       map["VACATION_STATUS"]?.toString() ??"-",
       map["COMPLAINT_STATUS"]?.toString() ??"-",
       scheduledDate,
