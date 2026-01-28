@@ -49,6 +49,7 @@ class CashierMainHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("routeeeeee Cashier Main Home Screen: $routeNumber");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     HeadCashierDashboardScreenProvider headProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -606,9 +607,13 @@ class CashierMainHomeScreen extends StatelessWidget {
                                             context,
                                           );
 
-                                        } else {
+                                        }
+                                        else {
                                           print('F REOFERJKERF ');
-                                          await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                          String selectedRoute = cashierPro.selectedRouteNumber.isNotEmpty
+                                              ? cashierPro.selectedRouteNumber
+                                              : item.routeNumber.first;
+                                          await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, selectedRoute);
                                           if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                             cashierPro.clearSettlementControllers();
                                             final firstDoc = cashierPro.searchedSalesMansList.first.docId;
@@ -649,7 +654,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 docId: firstDoc,
                                                 fromWhere: 'ROUTE',
                                                 regionId: item.regionId,
-                                                routeNumber: item.routeNumber.first,
+                                                routeNumber: selectedRoute,
                                                 searchedModel:searchModel ,
                                                 queryId: item.queryId,
                                                 cashierId:userId,
