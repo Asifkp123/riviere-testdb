@@ -95,7 +95,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
             onTap: () => runOnce(() async {
-
+print('**********in pending order detail card **********');
           if (salesmanPro.customerDetailsLoading) {
             showCustomLoader(context);
             return;
@@ -126,7 +126,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
-
+                salesmanPro.resetAllProductPrices();
                 var customerDetailsModel =
                 await salesmanPro.getCustomerDetails(widget.items.customerId);
 
@@ -350,6 +350,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
       builder: (context12,salesmanPro,child) {
         return InkWell(
           onTap: () async {
+
             SalesmenHomescreenProvider salesmanHomePro=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     DriverProvider driverPro=Provider.of<DriverProvider>(context,listen: false);
             if (salesmanPro.customerDetailsLoading) {
@@ -569,6 +570,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
           builder: (context12,salesmanPro,salesmanHomePro,child) {
           return InkWell(
             onTap: () async {
+
               if(fromWhere!='BRANCH_MANAGER') {
                 if (salesmanPro.customerDetailsLoading) {
                   showCustomSnackBar(context);

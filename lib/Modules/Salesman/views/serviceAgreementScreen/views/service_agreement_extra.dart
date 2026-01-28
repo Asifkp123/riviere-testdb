@@ -27,6 +27,7 @@ import '../../../controllers/salesManProvider.dart';
           child: Column(children: [
             Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
                 builder: (context23,salesManPro,serviceProvider,child) {
+                  print("selected date extra in extra screen:${serviceProvider.selectDateExtra}");
                 return InkWell(
                   onTap: () {
                     salesManPro.selectDateDialogue(
@@ -72,9 +73,16 @@ import '../../../controllers/salesManProvider.dart';
             sizedBoxHT10,
             Consumer<ServiceAgreementProviderForSalesMan>(
                 builder: (context57, provider, child) {
+                  // var filteredItems = provider.serviceAgreementsBySalesMan
+                  //     .where((item) =>
+                  // item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                  //     (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
+                  // )
+                  //     .toList();
                   var filteredItems = provider.serviceAgreementsBySalesMan
                       .where((item) =>
-                  item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                  item.products.values.any((e) => e.productCategory == "Pet Bottles") ||
+                      item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
                       (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
                   )
                       .toList();
@@ -113,7 +121,9 @@ import '../../../controllers/salesManProvider.dart';
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            item.fiveGallonBottle.deposit!=0?  Row(
+                            item.fiveGallonBottle.deposit!=0?
+                            Row(
+
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
@@ -128,7 +138,8 @@ import '../../../controllers/salesManProvider.dart';
                                     fontweight: wt400,
                                     color: Colors.black),
                               ],
-                            ):const SizedBox.shrink(),
+                            )
+                                :const SizedBox.shrink(),
                             item.fiveGallonBottle.facility!=0?  Padding(
                               padding: const EdgeInsets.only(top: 5),
                               child: Row(
