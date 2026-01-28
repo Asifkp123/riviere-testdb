@@ -2733,7 +2733,14 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
+  void resetAllProductPrices() {
+    print("Resetting all prices to original...");
+    for (var item in petBottlesWithTissueList) {
+      item.price = item.editedPrice;
+      item.priceController.text = item.editedPrice.toString();
+    }
+    notifyListeners();
+  }
   clearPhoneOrderControllers() {
     phoneOrderSelectDate = "";
     selectedDeliveryTime = "";
