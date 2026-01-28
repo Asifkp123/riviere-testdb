@@ -583,7 +583,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       }
                                       break;
                                     case "PRODUCT RETURN":
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return  Center(child: Image.asset('assets/loading.gif', scale:5));
+                                        },
+                                      );
                                       var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                      Navigator.pop(context);
                                       if (customerDetailsModel != null) {
                                         salesmanPro.setReturnAccessoriesList(customerDetailsModel);
                                         salesmanPro.clearReturnControllers();
@@ -601,24 +609,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             ),
                                             context);
                                       }
-                                      // if (customerDetailsModel != null) {
-                                      //   print(
-                                      //       "customer id ........... ${customerDetailsModel.customerId}");
-                                      //   salesmanPro.fetchReturnProducts(
-                                      //       myTicketModelSm.docId);
-                                      //   salesmanPro.setReturnAccessoriesList(
-                                      //       customerDetailsModel);
-                                      //   salesmanPro.notifyAgreementPdf(false);
-                                      //   callNext(
-                                      //       ServiceAgreementForReturnProduct(
-                                      //         addedById: addedById,
-                                      //         addedByName: addedbyName,
-                                      //         addedByPhone: addedbyPhone,
-                                      //         customerData: customerDetailsModel,
-                                      //         taskId: myTicketModelSm.docId,
-                                      //       ),
-                                      //       context);
-                                      // }
+
                                       break;
 
                                     // case "Replacement":

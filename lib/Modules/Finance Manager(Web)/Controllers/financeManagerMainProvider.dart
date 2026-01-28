@@ -4684,7 +4684,7 @@ print("starting the sectoin....................");
       totalSalesCouponCount = 0;
       totalCouponsFromData = 0;
       saleByCouponAmount =0.0;
-
+      totalDepositReturnBottles = 0;
       final results = await Future.wait([
         db
             .collection("BILLS")
