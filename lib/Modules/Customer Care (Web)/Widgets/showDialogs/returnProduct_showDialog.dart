@@ -254,6 +254,30 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 },
                               ),
                               sizedBoxHT15,
+
+                              Row(
+
+                                crossAxisAlignment:
+                                CrossAxisAlignment.center,
+                                children: [
+                                  // const RouteSelector(),
+                                  sizedBoxWT20,
+                                  Text_Widget(
+                                    text: "Previous Route : ",
+                                    fontSize: font11,
+                                    fontweight: wt500,
+                                    color: grey9B9B,
+                                  ),
+                                  Text_Widget(
+                                    text: routeNo,
+                                    fontSize: font12,
+                                    fontweight: wt600,
+                                    color: Colors.black54,
+                                  ),
+                                ],
+                              ),
+
+                              sizedBoxHT15,
                               custPro.inHandProductIsLoading
                                   ? Container(
                                 height: 100,
