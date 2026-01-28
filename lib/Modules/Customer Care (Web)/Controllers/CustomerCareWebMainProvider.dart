@@ -4484,7 +4484,7 @@ void setBuildingRoute(String routeNumber){
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          // map["CUSTOMER_ID"] = connectionAddedBy;
+          map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
