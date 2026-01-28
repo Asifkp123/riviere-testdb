@@ -1835,10 +1835,38 @@ class SalesExecutiveProvider with ChangeNotifier {
       // ✅ Use actual customer ID when provided (for NEW_CONNECTION, ENQUIRY, etc.)
       customerId = custId;
       print("Using custId from task: $customerId");
+    } else if (isFromTask && fromWhere == "NEW_CONNECTION" && logId.isNotEmpty && logId != "ENQUIRY") {
+      // ✅ For NEW_CONNECTION, fetch customer ID from CUSTOMER_CARE_LOGS
+      try {
+        final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(logId).get();
+        if (queryCc.exists && queryCc.data() != null) {
+          final data = queryCc.data()!;
+          customerId = data["NEW_CONNECTION_ADDED_BY"] ?? "";
+          print("Fetched customerId from CUSTOMER_CARE_LOGS: $customerId");
+          if (customerId.isEmpty) {
+            // Fallback if NEW_CONNECTION_ADDED_BY is not found
+            String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
+            customerId = "CT$newCode";
+            print("Fallback customerId: $customerId");
+          }
+        } else {
+          // Fallback if logId document doesn't exist
+          String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
+          customerId = "CT$newCode";
+          print("Fallback customerId (logId not found): $customerId");
+        }
+      } catch (e) {
+        print("Error fetching customerId from CUSTOMER_CARE_LOGS: $e");
+        // Fallback on error
+        String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
+        customerId = "CT$newCode";
+        print("Fallback customerId (error): $customerId");
+      }
     } else {
-      // Fallback: derive from docId (for normal cases where docId starts with "EN")
-      String newCode = docId.replaceFirst("EN", "");
+      // Fallback: derive from docId (for normal cases where docId starts with "EN" or "CCE")
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
       customerId = "CT$newCode";
+      print("Fallback customerId: $customerId");
     }
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);

@@ -4498,7 +4498,7 @@ void setBuildingRoute(String routeNumber){
           pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
       } else {
-        map["CUSTOMER_ID"] = connectionAddedBy;
+        // map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
         await db
             .collection("CUSTOMER_CARE_LOGS")
