@@ -16923,6 +16923,34 @@ print("status");
     }
   }
 
+  Future<void> fetchRegionsForLocation() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ORDER_NO", descending: false)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList
+              .add(RegionModel(doc.id, data['REGION_NAME'] ?? '', false));
+        }
+        if (_selectedShiftedRegion != null) {
+          for (var r in regionList) {
+            r.isSelected = r.regionName == _selectedShiftedRegion;
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+
   ///shib commented
   // void selectRegion(int index) {
   //   print(index);
@@ -17910,9 +17938,9 @@ print("status");
     _routeNo = item.shiftedRoute;
     routeController.text = item.shiftedRoute;
     print(_routeNo + "asdasdasasdassssd");
-    for (var region in _regionsList) {
-      region.isSelected = region.regionName == _selectedShiftedRegion;
-    }
+    // for (var region in _regionsList) {
+    //   region.isSelected = region.regionName == _selectedShiftedRegion;
+    // }
 
     streetNameForShiftCustomerController.text = item.shiftedStreet;
     landmarkShiftCustomerController.text = item.shiftedLandmark;

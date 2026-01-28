@@ -1067,6 +1067,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     print("dddddd-----------+${activity.customerId}");
 
     // Update shift location data in provider
+    provider.fetchRegionsForLocation();
     provider.updateShiftLocation(activity);
     provider.isEditing = true;
     provider.fetchShiftLocationJobRoles();
