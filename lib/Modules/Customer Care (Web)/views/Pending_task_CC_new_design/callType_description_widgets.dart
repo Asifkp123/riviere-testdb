@@ -319,7 +319,7 @@ print(" task.selectedChannel");
                                                       task.calledStatus !="Completed"?
                                                       GestureDetector(
                                                         onTap: () {},
-                                                        child: taskProvider.buildEditButton(task, context),
+                                                        child: taskProvider.buildEditButton(task,true, context),
                                                       ):SizedBox(),
 
                                                     ],

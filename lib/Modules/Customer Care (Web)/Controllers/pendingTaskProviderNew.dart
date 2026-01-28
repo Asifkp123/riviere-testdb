@@ -881,7 +881,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Build edit button with activity parameter for different call type flows
-  Widget buildEditButton(ActivityModel activity, BuildContext context) {
+  Widget buildEditButton(ActivityModel activity,bool isEditDetails, BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider1, child) {
         // Determine button color based on customer status (for new connection)
@@ -907,7 +907,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                     //   _handleTicketEdit(activity, context, value10);
                     //   break;
                       default:
-                        _handleEditFlow(activity, context, value10);
+                        _handleEditFlow(activity, isEditDetails,context, value10);
                     }
                   },
 
@@ -942,7 +942,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Handle different edit flows based on call type
-  void _handleEditFlow(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleEditFlow(ActivityModel activity,bool isEditDetails ,BuildContext context, CustomerCareWebMainProvider provider) {
     print('Handling edit flow for call type: ${activity.callType}');
 
     switch (activity.callType.toUpperCase()) {
@@ -950,7 +950,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         _handleTicketEdit(activity, context, provider);
         break;
       case 'PHONEORDER':
-        _handlePhoneOrderEdit(activity, context, provider);
+        _handlePhoneOrderEdit(activity,isEditDetails, context, provider);
         break;
       case 'SHIFT_LOCATION':
         _handleLocationShiftEdit(activity, context, provider);
@@ -1008,7 +1008,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Phone Order edit flow - using PhoneOrderPage_CustomerCareWeb
-  void _handlePhoneOrderEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handlePhoneOrderEdit(ActivityModel activity,bool isEditDetails, BuildContext context, CustomerCareWebMainProvider provider) async {
     print("🔵 Step 1: Starting phone order edit");
 
     // Update phone order data in provider
@@ -1046,6 +1046,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
+        isEditDetails: isEditDetails,
         region: activity.customerRegion,
         cusID: activity.customerId,
         docID: activity.id,

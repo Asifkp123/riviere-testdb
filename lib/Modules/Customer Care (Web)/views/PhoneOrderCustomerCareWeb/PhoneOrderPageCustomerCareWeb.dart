@@ -22,6 +22,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
   String region, cusID, docID, routeId,routeNo;
   int cusDsrBottles;
   bool isEdit;
+  bool isEditDetails;
 
   PhoneOrderPage_CustomerCareWeb({
     super.key,
@@ -32,6 +33,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
     required this.routeId,
     required this.routeNo,
     required this.cusDsrBottles,
+    required this.isEditDetails,
   });
 
   @override
@@ -789,7 +791,7 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
                                     }
                                     else {
                                       print("isEdit ${widget.isEdit}");
-                                      value.addCustomerPhoneOrder(widget.isEdit, widget.docID, widget.cusID, context, widget.routeId, widget.cusDsrBottles);
+                                      value.addCustomerPhoneOrder(isEditDetails: widget.isEditDetails,widget.isEdit, widget.docID, widget.cusID, context, widget.routeId, widget.cusDsrBottles);
                                     }
                                   }
                                   else{
