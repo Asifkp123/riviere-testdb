@@ -1755,7 +1755,7 @@ class TasksListPanel extends StatelessWidget {
                               // Edit Button - wrapped to prevent InkWell interference
                              ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?const SizedBox():   GestureDetector(
                                 onTap: () {}, // Empty onTap to prevent parent InkWell from handling
-                                child: taskProvider.buildEditButton(task, context),
+                                child: taskProvider.buildEditButton(task,false, context),
 
                               ):SizedBox(),
                             ],
