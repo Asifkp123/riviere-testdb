@@ -600,6 +600,8 @@ class AuthProviderForDriver with ChangeNotifier {
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
+      AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+      authProviderForSalesMan.fixedOtpChecking();
       print("jcnjnusuvbsuhvbshub ");
       // driverProvider.getDamageDataHome();
       driverProvider.loadSalesExecutives(driverRegionId);

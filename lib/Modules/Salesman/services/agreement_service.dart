@@ -58,6 +58,7 @@ class AgreementService {
   async {
 
     if (authPro.fixedOtpList.contains("8590022047")) {
+      print("if section Fixed OTP matched for 8590022047");
       callNextReplacement(
         AgreementOtpVerificationSalesManScreen(
           category: category,
