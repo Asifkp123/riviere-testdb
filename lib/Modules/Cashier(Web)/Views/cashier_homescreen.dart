@@ -147,6 +147,7 @@ class CashierHomeScreen extends StatelessWidget {
     @override
     Widget build(BuildContext context) {
       print("dddddddddddddddddd : $fromWhere");
+      print("routetttttttttttt : $routeNumber");
     final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
