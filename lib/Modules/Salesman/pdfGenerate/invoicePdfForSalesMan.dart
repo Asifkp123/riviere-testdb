@@ -9286,7 +9286,8 @@ class ServiceAgreementsPdfExportInDb {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
-  }) async {
+  })
+  async {
     try {
       final ByteData backImageBytes =
           await rootBundle.load('assets/invoice_backside.png');
@@ -10172,6 +10173,17 @@ class ServiceAgreementsPdfExportInDb {
     //     ]);
     //   }
     // }
+    for (var item in agreementData.products.values) {
+      if (item.productCategory == "Pet Bottles") {
+        tableData.add([
+          item.productName,
+          item.plans ?? "One Time",
+          item.price.toStringAsFixed(2),
+          item.quantity.toString(),
+          (item.price * item.quantity).toStringAsFixed(2),
+        ]);
+      }
+    }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
         double accessoryAmount = 0.0;

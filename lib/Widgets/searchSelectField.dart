@@ -350,6 +350,7 @@ String userId;
                                 else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   String selectedRoute = matchingRoute.isNotEmpty ? matchingRoute : item.routeNumber.first;
+                                  cashierPro.setSelectedRoute(selectedRoute);
                                   await cashierPro.fetchDailyClosingStatusUnified(
                                     regionID: regionId,
                                     from: 'ROUTE',
@@ -391,7 +392,7 @@ String userId;
                                         docId: firstDoc,
                                         fromWhere: 'ROUTE',
                                         regionId: item.regionId,
-                                        routeNumber: item.routeNumber.first,
+                                        routeNumber: selectedRoute,
                                         searchedModel: item, queryId: queryId,cashierId:userId,
                                         staffName: item.staffName,
                                         routeList: item.routeNumber.join(','),staffJobRole: item.staffJobRole,

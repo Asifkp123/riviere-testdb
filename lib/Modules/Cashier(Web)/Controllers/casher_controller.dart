@@ -8938,7 +8938,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       List<dynamic> routeNumber,
       String key,
       double creditLimit,
-      List<String> staffNamesList) async {
+      List<String> staffNamesList)
+  async {
     final prefs = await SharedPreferences.getInstance();
     final region = prefs.getString('region') ?? '';
     final regionId = prefs.getString('regionId') ?? '';
@@ -10892,4 +10893,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     showFilterDate = 'Select Date';
     notifyListeners();
   }
+
+
+  /// for home passing route...........
+
+  String selectedRouteNumber = '';
+  void setSelectedRoute(String route) {
+    selectedRouteNumber = route;
+    notifyListeners();
+  }
+
 }

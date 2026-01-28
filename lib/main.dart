@@ -620,6 +620,7 @@ class _MyAppState extends State<MyApp> {
             //salesmanager
             //servicetechnician
             //Driver
+            //Riviere
             //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
@@ -628,10 +629,10 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-             home: const SplashScreen(),
+            //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
