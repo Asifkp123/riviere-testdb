@@ -1819,7 +1819,9 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
               child: Padding(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: PrimaryButton_Widget(
+                child:  value.isValidating
+                    ? Center(child: Image.asset('assets/loading.gif', scale:5))
+                    : PrimaryButton_Widget(
                   text: 'Continue',
                   onPressed: ()async {
                     final provider = Provider.of<DbProviderForStoreOperator>(
@@ -3849,7 +3851,9 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   /// details page stock transfer
-                  child:  PrimaryButton_Widget(
+                  child:   value.isValidating
+                      ? Center(child: Image.asset('assets/loading.gif', scale:5))
+                      :PrimaryButton_Widget(
                     text: 'Continue',
                     onPressed: () async{
                       final provider = Provider.of<DbProviderForStoreOperator>(
