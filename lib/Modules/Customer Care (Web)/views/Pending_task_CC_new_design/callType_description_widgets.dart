@@ -2834,11 +2834,12 @@ print(" task.selectedChannel");
         // Third Row
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', task.addedCustomerFloorNumber)),
             Expanded(child: _buildDetailItem('Room Number', task.addedCustomerRoomNumber)),
             Expanded(child: SizedBox()),
             Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
+            // Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 12),
