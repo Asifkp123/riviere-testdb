@@ -2834,11 +2834,12 @@ print(" task.selectedChannel");
         // Third Row
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', task.addedCustomerFloorNumber)),
             Expanded(child: _buildDetailItem('Room Number', task.addedCustomerRoomNumber)),
             Expanded(child: SizedBox()),
             Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
+            // Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 12),
@@ -2889,9 +2890,9 @@ print(" task.selectedChannel");
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            const Expanded(child:SizedBox()),
             const Expanded(child:SizedBox()),
             const Expanded(child:SizedBox()),
           ],

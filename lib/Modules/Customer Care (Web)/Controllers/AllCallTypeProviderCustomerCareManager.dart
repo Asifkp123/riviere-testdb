@@ -685,6 +685,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           "-", // addedByCustomerType
           "-", // addedByCustomerName
           "-", // addedByBuildingName
+          "-", // addedByBuildingName
           "-", // vacationStatus
           customerStatus, // complaintStatus
           "-", // rescheduledDate
@@ -1042,6 +1043,8 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_TYPE"] ?? "-",
           map["ADDED_BY_CUSTOMER_NAME"] ?? "-",
           map["ADDED_BY_BUILDING_NAME"] ?? "-",
+          map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
+
           map["VACATION_STATUS"] ?? "-",
           customerStatus,
           formatDateField(map["PHONE_ORDER_SCHEDULED_DATE"]),

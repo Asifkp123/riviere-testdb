@@ -1829,17 +1829,25 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Set enquiryId
     enquiryId = docId;
+    print("Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
 
-    // Determine customerId: Use custId when available (especially for NEW_CONNECTION and task-based flows)
-    if (isFromTask && custId.isNotEmpty) {
-      // ✅ Use actual customer ID when provided (for NEW_CONNECTION, ENQUIRY, etc.)
+    // Determine customerId: For NEW_CONNECTION, CUSTOMER_ID should be same as DOC_ID
+    if (isFromTask && fromWhere == "NEW_CONNECTION") {
+      // ✅ For NEW_CONNECTION, CUSTOMER_ID = DOC_ID (same as docId/enquiryId)
+      customerId = docId;
+      print("NEW_CONNECTION: Setting CUSTOMER_ID = DOC_ID: $customerId");
+    } else if (isFromTask && custId.isNotEmpty) {
+      // ✅ Use actual customer ID when provided (for other task-based flows like ENQUIRY)
       customerId = custId;
       print("Using custId from task: $customerId");
     } else {
-      // Fallback: derive from docId (for normal cases where docId starts with "EN")
-      String newCode = docId.replaceFirst("EN", "");
+      // Fallback: derive from docId (for normal cases where docId starts with "EN" or "CCE")
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
       customerId = "CT$newCode";
+      print("Fallback customerId: $customerId");
     }
+    
+    print("Final customerId: $customerId");
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);
     print("enquiryCustomerFOCBottleCt.text ");
@@ -1980,6 +1988,38 @@ class SalesExecutiveProvider with ChangeNotifier {
         "REMARKS": enquiryCustomerRemarkCt.text,
       };
       enquiryMap["FOLLOWUP_HISTORY"] = FieldValue.arrayUnion([newFollowUp]);
+      
+      // Add ADDED_BY fields for NEW_CONNECTION when isFromTask is true
+      if (isFromTask && fromWhere == "NEW_CONNECTION" && logId.isNotEmpty && logId != "ENQUIRY") {
+        try {
+          final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(logId).get();
+          if (queryCc.exists && queryCc.data() != null) {
+            final data = queryCc.data()!;
+            enquiryMap["ADDED_BY_ADMIN_TYPE"] = data["ADDED_ADMIN_TYPE"] ?? "";
+            enquiryMap["ADDED_BY_BUILDING_LOCATION"] = data["ADDED_BY_BUILDING_LOCATION"] ?? "";
+            enquiryMap["ADDED_BY_BUILDING_NAME"] = data["ADDED_BY_BUILDING_NAME"] ?? "";
+            enquiryMap["ADDED_BY_CUSTOMER_CATEGORY"] = data["ADDED_BY_CUSTOMER_CATEGORY"] ?? "";
+            enquiryMap["ADDED_BY_CUSTOMER_NAME"] = data["ADDED_BY_CUSTOMER_NAME"] ?? "";
+            enquiryMap["ADDED_BY_CUSTOMER_PHONE"] = data["ADDED_BY_CUSTOMER_PHONE"] ?? "";
+            enquiryMap["ADDED_BY_DATE"] = data["ADDED_BY_DATE"] ?? FieldValue.serverTimestamp();
+            enquiryMap["ADDED_BY_DATE_MILLIS"] = data["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch;
+            enquiryMap["ADDED_BY_DSR"] = data["ADDED_BY_DSR"] ?? 0;
+            enquiryMap["ADDED_BY_ID"] = data["ADDED_BY_ID"] ?? "";
+            enquiryMap["ADDED_BY_NAME"] = data["ADDED_BY_NAME"] ?? "";
+            enquiryMap["ADDED_BY_PHONE"] = data["ADDED_BY_PHONE"] ?? "";
+            enquiryMap["ADDED_BY_REGION"] = data["ADDED_BY_REGION"] ?? "";
+            enquiryMap["ADDED_BY_ROOM_NUMBER"] = data["ADDED_BY_ROOM_NUMBER"] ?? "";
+            enquiryMap["ADDED_BY_ROUTE_NUMBER"] = data["ADDED_BY_ROUTE_NUMBER"] ?? "";
+            enquiryMap["ADDED_BY_SERVICE_DAY"] = data["ADDED_BY_SERVICE_DAY"] ?? "";
+            enquiryMap["ADDED_BY_FLOOR_NUMBER"] = data["ADDED_BY_FLOOR_NUMBER"] ?? "";
+            print("✅ Added ADDED_BY fields from CUSTOMER_CARE_LOGS for NEW_CONNECTION");
+          } else {
+            print("⚠️ CUSTOMER_CARE_LOGS document not found for logId: $logId");
+          }
+        } catch (e) {
+          print("Error fetching ADDED_BY fields from CUSTOMER_CARE_LOGS: $e");
+        }
+      }
     } else {
       enquiryMap["EDITED_DATE"] = DateTime.now();
       enquiryMap["EDITED_BY_ID"] = loginUserId!;
@@ -2251,19 +2291,24 @@ class SalesExecutiveProvider with ChangeNotifier {
         logId.isNotEmpty &&
         logId != "ENQUIRY" &&
         fromWhere == "NEW_CONNECTION") {
-      print("sdfghnwedf");
-      print(logId);
+      print("Updating CUSTOMER_CARE_LOGS for NEW_CONNECTION - logId: $logId, customerId: $customerId");
 
       final queryCc =
           await db.collection("CUSTOMER_CARE_LOGS").doc(logId).get();
 
       if (queryCc.exists) {
+        // Update CUSTOMER_CARE_LOGS with CUSTOMER_ID and enquiry data
         await db.collection("CUSTOMER_CARE_LOGS").doc(logId).set(
           {
-            "CALLED_STATUS": "Requested",
+            "CALLED_STATUS": "Completed",
+            "CUSTOMER_ID": customerId, // ✅ Add CUSTOMER_ID
+            ...enquiryMap, // ✅ Merge all enquiry data including ADDED_BY fields
           },
           SetOptions(merge: true),
         );
+        print("✅ Updated CUSTOMER_CARE_LOGS with CUSTOMER_ID: $customerId");
+      } else {
+        print("⚠️ CUSTOMER_CARE_LOGS document not found for logId: $logId");
       }
     }
 

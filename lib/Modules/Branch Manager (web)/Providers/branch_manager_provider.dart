@@ -1129,6 +1129,8 @@ selectedRouteForVacationCustomer(String route){
           addedByCustomerType,
           addedByCustomerName,
           addedByBuildingName,
+          map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
+
           map["VACATION_STATUS"] ?? "",
           map["COMPLAINT_STATUS"] ?? "",
           rescheduledDate,

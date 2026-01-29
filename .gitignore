@@ -1,53 +1,37 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.buildlog/
-.history
-.svn/
-migrate_working_dir/
+# Gradle build folders and wrapper
+.gradle/
+build/
+**/build/
+android/**/*.xml
+android/app/build.gradle
+lib/Modules/gitdemopage.dart
+gradle.properties
+gradle-wrapper.properties
+gradle-wrapper.jar
 
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
+# Flutter-specific
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
-/build/
+generated_plugin_registrant.dart
 
-# Symbolication related
-app.*.symbols
+# IDEs
+.idea/
+.vscode/
+*.iml
 
-# Obfuscation related
-app.*.map.json
+# Captures and local configs
+/captures/
+/local.properties
+GeneratedPluginRegistrant.java
 
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# Keys and sensitive info
+**/*.keystore
+**/*.jks
+../../takatuf_2k25/android/key.properties
 
-# Keystore and signing files (sensitive - never commit!)
-android/key.properties
-android/app/keystore.jks
-*.jks
-*.keystore
-keystore_base64.txt
-
-# Local properties (contains API keys and sensitive data)
-**/android/local.properties
+# Other executables and scripts
+/gradlew
+/gradlew.bat

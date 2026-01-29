@@ -455,7 +455,11 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(12),
                                         ),
-                                        child: Autocomplete<BuildingNewModel>(
+                                        child:
+                                        Autocomplete<BuildingNewModel>(
+                                          initialValue: TextEditingValue(
+                                            text: provider.buildingNameShiftCustomerController.text,
+                                          ),
                                           displayStringForOption: (option) => option.buildingName,
 
                                           optionsBuilder: (TextEditingValue value) {
@@ -568,6 +572,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 borderRadius: BorderRadius.circular(12),
                                               ),
                                               child: Autocomplete<BuildingNewModel>(
+                                                initialValue: TextEditingValue(
+                                                  text: provider.buildingNumberShiftCustomerController.text,
+                                                ),
                                                 displayStringForOption: (option) => option.buildingNumber,
 
                                                 optionsBuilder: (TextEditingValue value) {

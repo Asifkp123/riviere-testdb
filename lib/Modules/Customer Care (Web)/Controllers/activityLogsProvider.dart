@@ -1471,6 +1471,7 @@ int selectedCustomerDsrBottles=0;
           data["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-",
           data["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-",
           data["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-",
+          data["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
           data["VACATION_STATUS"]?.toString() ?? "",
           data["COMPLAINT_STATUS"]?.toString() ?? "",
             rescheduledDate,

@@ -937,11 +937,12 @@ print("phoneOrderId1234");
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
-      back(context);
       if(isEditDetails){
         back(context);
-
       }
+      back(context);
+
+
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4171,6 +4172,7 @@ void setBuildingRoute(String routeNumber){
             customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map["ADDED_BY_BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? "";
         map["ADDED_BY_CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? "";
         map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
         map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
@@ -4484,7 +4486,7 @@ void setBuildingRoute(String routeNumber){
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          // map["CUSTOMER_ID"] = connectionAddedBy;
+          map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
@@ -10350,6 +10352,8 @@ print("status");
           addedByCustomerType,
           addedByCustomerName,
           addedByBuildingName,
+            map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
+
           map["VACATION_STATUS"] ?? "",
           map["COMPLAINT_STATUS"] ?? "",
           rescheduledDate,
@@ -13489,6 +13493,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -16923,6 +16928,34 @@ print("status");
     }
   }
 
+  Future<void> fetchRegionsForLocation() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ORDER_NO", descending: false)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList
+              .add(RegionModel(doc.id, data['REGION_NAME'] ?? '', false));
+        }
+        if (_selectedShiftedRegion != null) {
+          for (var r in regionList) {
+            r.isSelected = r.regionName == _selectedShiftedRegion;
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+
   ///shib commented
   // void selectRegion(int index) {
   //   print(index);
@@ -17910,9 +17943,9 @@ print("status");
     _routeNo = item.shiftedRoute;
     routeController.text = item.shiftedRoute;
     print(_routeNo + "asdasdasasdassssd");
-    for (var region in _regionsList) {
-      region.isSelected = region.regionName == _selectedShiftedRegion;
-    }
+    // for (var region in _regionsList) {
+    //   region.isSelected = region.regionName == _selectedShiftedRegion;
+    // }
 
     streetNameForShiftCustomerController.text = item.shiftedStreet;
     landmarkShiftCustomerController.text = item.shiftedLandmark;
