@@ -300,6 +300,7 @@ String userId;
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                              cashierPro.selectCashierDate(day);
                               cashierPro.clearHomeSearchCt();
                               showDialog(
                                 context: context,
@@ -320,7 +321,6 @@ String userId;
                                   cashierPro.fetchCreditAmount(item.staffId);
                                   cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
-                                  cashierPro.selectCashierDate(day);
                                   await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                   cashierPro.updatePendingAmountAfterFetch();
                                   cashierPro.setSearchFocused(false);

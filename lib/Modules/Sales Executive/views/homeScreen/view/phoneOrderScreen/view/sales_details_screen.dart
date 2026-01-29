@@ -98,12 +98,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Consumer<SalesManProvider>(
               builder: (context34,salesmanPro,child) {
-                print(widget.fromWhere);
-                print(widget.phoneOrderId);
-                print(widget.fromShiftLocation);
-                print(widget.userDesignation);
-                print(widget.addedByPhone);
-                print("widget.fromWhere");
+                // print(widget.fromWhere);
+                // print(widget.phoneOrderId);
+                // print(widget.fromShiftLocation);
+                // print(widget.userDesignation);
+                // print(widget.addedByPhone);
+                // print("widget.fromWhere");
                 return Column(
                   children: [
                     SalesDetailsContainer_Widget(customerData: widget.customerData,addedByName: widget.addedByName,addedById: widget.addedById,addedByPhone: widget.addedByPhone, viewFrom: '',),

@@ -214,15 +214,44 @@ class CustomerDetailsScreen extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-                      Text_Widget(
-                          text: "Building Name",
-                          color: grey9B9B,
-                          fontSize: font12),
-                      sizedBoxHT5,
-        
-                      Text_Widget(
-                          text: data!.buildingName, fontSize: font14),
-        
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            width:width/2.5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Building Name",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+
+                                Text_Widget(
+                                    text: data!.buildingName, fontSize: font14),
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT14,
+                          SizedBox(
+                            width:width/2.5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                    text: "Building Number",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+
+                                Text_Widget(
+                                    text: data!.buildingNumber, fontSize: font14),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
