@@ -671,7 +671,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               } else {
                                                 cashierPro.setDriverSelected(false);
                                               }
-                                              DateTime day = DateTime.now();
+                                              DateTime day = cashierPro.selectedCashierDateTime;
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                               cashierPro.clearSettlementControllers();
@@ -679,7 +679,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                               cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
                                               cashierPro.selectCashierDate(day);
-                                              cashierPro.makeExpandableFalse();
+                                              // cashierPro.makeExpandableFalse();
                                               // Fetch coupon book sales using the selected salesman's ID
                                               cashierPro.fetchCouponBookSales(
                                                 item.staffId,
@@ -736,14 +736,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                       cashierPro.setDriverSelected(true);
                                       cashierPro.setSearchFocused(true);
-                                      DateTime day = DateTime.now();
+                                      DateTime day = cashierPro.selectedCashierDateTime;
                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                       cashierPro.clearSettlementControllers();
                                       cashierPro.fetchCreditAmountRouteWise(widget.routeNumber);
                                       cashierPro.cashSettledOrNotRouteWise(widget.routeNumber,firstDate,endDate);
                                       cashierPro.selectCashierDate(day);
-                                      cashierPro.makeExpandableFalse();
+                                      // cashierPro.makeExpandableFalse();
 
                                       await cashierPro.fetchSeOrRouteAllSalesReport(widget.routeNumber,widget.regionId, firstDate, endDate,isSalesmenRequired: true);
                                       await cashierPro.fetchTodayBillsToGlobalMapByRoute(widget.routeNumber, widget.regionId, firstDate, endDate);

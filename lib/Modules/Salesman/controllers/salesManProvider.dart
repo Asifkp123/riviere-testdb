@@ -5250,6 +5250,11 @@ print("here reached");
         addToCustomerOrders(phoneOrderId,"sold","${customerData.route}_$key");
 
       }
+      if(callType == "PRODUCT RETURN"){
+        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
+          "RETURN_STATUS": "COMPLETED",
+        }, SetOptions(merge: true));
+      }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
 
