@@ -5251,11 +5251,6 @@ print("here reached");
         addToCustomerOrders(phoneOrderId,"sold","${customerData.route}_$key");
 
       }
-      if(callType == "PRODUCT RETURN"){
-        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
-          "RETURN_STATUS": "COMPLETED",
-        }, SetOptions(merge: true));
-      }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
 
@@ -11193,7 +11188,7 @@ print("11111");
     notifyListeners();
   }
 
-  Future<void> updateTaskStatus(String docId) async {
+  Future<void> updateTaskStatus(String docId,String callType) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('userId');
@@ -11211,7 +11206,11 @@ print("11111");
         "COMPLETED_BY_NAME": userName ?? "",
         "COMPLETED_BY_PHONE": userPhone ?? "",
       }, SetOptions(merge: true));
-
+      if(callType == "PRODUCT RETURN"){
+        await db.collection("CUSTOMER_LOGS").doc(docId).set({
+          "RETURN_STATUS": "COMPLETED",
+        }, SetOptions(merge: true));
+      }
       print("Task status updated: $docId");
     } catch (e) {
       print("Error updating task status: $e");
