@@ -65,6 +65,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
   }
   @override
   Widget build(BuildContext context) {
+    print("dddddddddddddddddddddddd");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
 
@@ -130,16 +131,22 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                 ),
                               ],
                             ),
-                            Consumer<SalesExecutiveProvider>(
-                              builder: (context23, provider, child) {
+                            Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                              builder: (context23, provider,salesManPro, child) {
                                 return Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
                                       onTap: () async {
+                                        final productId = salesManPro.fiveGallonProductId;
+                                        print("gggggggggggggggggg"+productId!);
+                                        if (productId == null || productId.isEmpty) {
+                                          showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                          return;
+                                        }
                                         final prefs = await SharedPreferences.getInstance();
                                         final staffRouteId = prefs.getStringList('routeId');
-                                        await   provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
+                                        await   provider.decreaseDepositQuantity(context,staffRouteId!.first,productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -166,11 +173,16 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) async {
+                                          final productId = salesManPro.fiveGallonProductId;
+                                          print("gggggggggggggggggg"+productId!);
+                                          if (productId == null || productId.isEmpty) {
+                                            showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                            return;
+                                          }
                                           final int? newVal = int.tryParse(value);
                                           final prefs = await SharedPreferences.getInstance();
                                           final staffRouteId = prefs.getStringList('routeId');
                                           final stockId = staffRouteId!.first;
-                                          final productId = provider.fiveGallonList.first.productId;
         
                                           if (newVal != null) {
                                             await provider.setDepositQuantity(context, newVal, stockId, productId);
@@ -190,12 +202,18 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                     ),
                                     InkWell(
                                       onTap: () async {
+                                        final productId = salesManPro.fiveGallonProductId;
+                                        print("gggggggggggggggggg"+productId!);
+                                        if (productId == null || productId.isEmpty) {
+                                          showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                          return;
+                                        }
                                         // final prefs = await SharedPreferences.getInstance();
                                         // final staffRouteId = prefs.getStringList('routeId');
                                         final selectedId = await PrefsHelper.getSelectedId();
         
                                         // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
-                                        await   provider.increaseDepositQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                        await   provider.increaseDepositQuantity(context,selectedId,productId);
         
                                         provider.calculateOrderTotal(context);
                                       },
@@ -236,18 +254,24 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                 ),
                               ],
                             ),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context12,provider,child) {
+                            Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                                builder: (context12,provider,salesManPro,child) {
                                   return Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       InkWell(
                                         onTap: () async {
+                                          final productId = salesManPro.fiveGallonProductId;
+                                          print("gggggggggggggggggg"+productId!);
+                                          if (productId == null || productId.isEmpty) {
+                                            showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                            return;
+                                          }
                                           // final prefs = await SharedPreferences.getInstance();
                                           // final staffRouteId = prefs.getStringList('routeId');
                                           final selectedId = await PrefsHelper.getSelectedId();
         
-                                          await    provider.decreaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                          await    provider.decreaseFacilityQuantity(context,selectedId,productId);
                                           // provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
@@ -274,11 +298,16 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                           textAlign: TextAlign.center,
                                           keyboardType: TextInputType.number,
                                           onChanged: (value) async {
+                                            final productId = salesManPro.fiveGallonProductId;
+                                            print("gggggggggggggggggg"+productId!);
+                                            if (productId == null || productId.isEmpty) {
+                                              showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                              return;
+                                            }
                                             final int? newVal = int.tryParse(value);
                                             final prefs = await SharedPreferences.getInstance();
                                             final staffRouteId = prefs.getStringList('routeId');
                                             final stockId = staffRouteId!.first;
-                                            final productId = provider.fiveGallonList.first.productId;
         
                                             if (newVal != null) {
                                               final selectedId = await PrefsHelper.getSelectedId();
@@ -297,11 +326,17 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                       ),
                                       InkWell(
                                         onTap:() async {
+                                          final productId = salesManPro.fiveGallonProductId;
+                                          print("gggggggggggggggggg"+productId!);
+                                          if (productId == null || productId.isEmpty) {
+                                            showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
+                                            return;
+                                          }
                                           // final prefs = await SharedPreferences.getInstance();
                                           // final staffRouteId = prefs.getStringList('routeId');
                                           final selectedId = await PrefsHelper.getSelectedId();
         
-                                          await           provider.increaseFacilityQuantity(context,selectedId,provider.fiveGallonList.first.productId);
+                                          await           provider.increaseFacilityQuantity(context,selectedId,productId);
                                           // provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(

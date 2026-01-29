@@ -22615,6 +22615,7 @@ print("status");
   ///activities ticket raised counts
   int ticketRaised_ResolvedCount = 0;
   int ticketRaised_PendingCount = 0;
+  int ticketRaised_RequestedCount = 0;
 
   ///activities phone orders counts
   int phoneOrders_DeliveredCount = 0;
@@ -22660,21 +22661,28 @@ print("status");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
         .count()
         .get();
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final requestedCount = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED')
         .count()
         .get();
 
     final results =
-    await Future.wait([completedCountFuture, pendingCountFuture]);
+    await Future.wait([completedCountFuture, pendingCountFuture,requestedCount]);
 
     ticketRaised_ResolvedCount = results[0].count ?? 0;
     ticketRaised_PendingCount = results[1].count ?? 0;
+    ticketRaised_RequestedCount = results[2].count ?? 0;
     notifyListeners();
   }
 

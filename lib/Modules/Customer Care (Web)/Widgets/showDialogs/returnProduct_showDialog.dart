@@ -356,7 +356,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               ),
                                               onChanged: (value) {
                                                 double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
-                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0)-1;
+                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
                                                 if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
                                                   provider.fiveGallonReturnController.text = maxQuantity.toStringAsFixed(0);
                                                 }
