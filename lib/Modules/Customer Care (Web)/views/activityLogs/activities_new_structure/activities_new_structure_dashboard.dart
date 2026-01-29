@@ -779,12 +779,20 @@ class TopHeader extends StatelessWidget {
                               // Channel Filter
                               buildDropdownFieldService(
                                 label: 'Channel',
-                                items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
+                                items: const ['Channel', 'Call', 'Wati', 'Mail', 'App', 'Other'],
                                 selectedValueNotifier: ValueNotifier<String>(
-                                  carePro.selectedChannelFilter ?? 'Channel',
+                                  carePro.selectedChannelFilter == "WhatsApp"
+                                      ? "Wati"
+                                      : carePro.selectedChannelFilter ?? 'Channel',
                                 ),
                                 onChanged: (String? value) {
-                                  carePro.setChannelFilter(value == 'Channel' ? null : value);
+                                  carePro.setChannelFilter(
+                                    value == 'Channel'
+                                        ? null
+                                        : value == 'Wati'
+                                        ? 'WhatsApp'
+                                        : value,
+                                  );
                                 },
                                 width: 120,
                                 height: 40,
@@ -1064,6 +1072,38 @@ print("provider.ticketRaised_ResolvedCount");
                 ),
               ),
               sizedBoxWT5,
+              selectedCategory=='Tickets Raised'?Container(
+                height: height/16.5,
+                width: width/5,
+                decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(
+                          child: Text_Widget(
+                            text: "Requested",
+                            fontSize: width/100,
+                            fontweight: FontWeight.w500,
+                          )
+                      ),
+                      sizedBoxWT30,
+                      Text_Widget(
+                        text: counts['requested'].toString(),
+                        fontSize: width/98,
+                        fontweight: FontWeight.w700,
+                        color: blue3F9D,
+                      ),
+                    ],
+                  ),
+                ),
+              ):SizedBox(),
+              sizedBoxWT5,
 
               // Attending Container (if applicable)
               if (counts['showAttending'])
@@ -1270,6 +1310,7 @@ print("provider.ticketRaised_ResolvedCount");
           'attending': 0,
           'showAttending': false,
           'pending': provider.ticketRaised_PendingCount,
+          'requested': provider.ticketRaised_RequestedCount,
           'onVacation': 0,
         };
 
