@@ -3985,7 +3985,7 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Customer ID', activity.addedCustomerID)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.addedCustomerMobileNumber)),
-            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('Service Day', activity.addedCustomerDeliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', activity.addedCustomerDsr.toString())),
             Expanded(child: _buildDetailItem('Building Name', activity.addedByBuildingName)),
           ],
@@ -3995,9 +3995,9 @@ shape: BoxShape.circle
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', activity.addedByBuildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', activity.addedCustomerFloorNumber)),
             Expanded(child: _buildDetailItem('Room Number', activity.addedCustomerRoomNumber)),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
 

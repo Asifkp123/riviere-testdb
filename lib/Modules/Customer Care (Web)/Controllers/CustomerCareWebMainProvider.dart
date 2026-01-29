@@ -937,11 +937,12 @@ print("phoneOrderId1234");
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
-      back(context);
       if(isEditDetails){
         back(context);
-
       }
+      back(context);
+
+
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4171,6 +4172,7 @@ void setBuildingRoute(String routeNumber){
             customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map["ADDED_BY_BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? "";
         map["ADDED_BY_CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? "";
         map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
         map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
@@ -10350,6 +10352,8 @@ print("status");
           addedByCustomerType,
           addedByCustomerName,
           addedByBuildingName,
+            map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
+
           map["VACATION_STATUS"] ?? "",
           map["COMPLAINT_STATUS"] ?? "",
           rescheduledDate,
@@ -13489,6 +13493,7 @@ print("status");
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
