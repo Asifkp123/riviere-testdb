@@ -670,13 +670,13 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
               provider.selectSingleRoleProductReturn(index);
 
-              if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
-                print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                await provider.fetchSalesExecitiveData('',context,"",routeNo);
-                print("im seletceddddddd1111111111 ");
-
-                selectStaffListPhoneOrderSalesExecutive(context,'');
-              }
+              // if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
+              //   print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+              //   await provider.fetchSalesExecitiveData('',context,"",routeNo);
+              //   print("im seletceddddddd1111111111 ");
+              //
+              //   selectStaffListPhoneOrderSalesExecutive(context,'');
+              // }
               if(provider.fetchReturnJobRolesList[index].jobRollName == 'Route'){
                 // await provider.getPreviousRoutes(custId);
                 // selectPreviousRouteFromList(context);
