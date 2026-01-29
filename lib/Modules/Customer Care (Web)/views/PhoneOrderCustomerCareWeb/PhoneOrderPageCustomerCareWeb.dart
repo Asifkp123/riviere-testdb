@@ -1049,7 +1049,11 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
                                     : null,
                                 onTap: () {
                                   provider.selectedPhoneOrderRouteId = routeNumber;
-                                  provider.notifyListeners(); // Notify listeners to update UI
+                                  provider.selectedPhoneOrderRegionId = route['regionId'] ?? '';
+                                  provider.selectedPhoneOrderRegionName = route['regionName'] ?? '';
+                                  print("Selected region ID: ${provider.selectedPhoneOrderRegionId}");
+                                  print("Selected regionid ID: ${provider.selectedPhoneOrderRegionName}");
+                                  provider.notifyListeners();
                                   setState(() {}); // Update dialog state
                                   Navigator.pop(context);
                                 },
