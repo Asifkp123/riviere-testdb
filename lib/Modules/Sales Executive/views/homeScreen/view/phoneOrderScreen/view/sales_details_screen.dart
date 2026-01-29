@@ -633,6 +633,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           // controller: salesManPro.returnDsrCt,
                                           textAlign: TextAlign.center,
                                           keyboardType: TextInputType.number,
+                                          focusNode: salesManPro.fiveGallonFocusNode,
+                                          key: const ValueKey('five_gallon_return_field'),
                                           onChanged: (value) async {
                                             final productId = salesManPro.fiveGallonProductId;
                                             if (productId == null || productId.isEmpty) {
@@ -1219,11 +1221,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               borderRadius: BorderRadius.circular(4),
                                                             ),
                                                             child: TextFormField(
-                                                              key: ValueKey('field_${item.productId}_${item.salesCount}'),
+                                                              // key: ValueKey('field_${item.productId}_${item.salesCount}'),
+                                                              key: ValueKey('field_${item.productId}'),
                                                               initialValue: item.salesCount.toString(),
                                                               textAlign: TextAlign.center,
                                                               keyboardType: TextInputType.number,
                                                               onChanged: (value) async {
+
                                                                 if (value.isEmpty) {
                                                                   return;
                                                                 }
@@ -1250,8 +1254,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                   item.salesCount = newCount;
                                                                   salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                                   salesmanPro.clearPaymentSelections();
-                                                                  salesmanPro.notifyListeners();
-
+                                                                  if (salesmanPro.fiveGallonFocusNode.hasFocus) {
+                                                                    salesmanPro.fiveGallonFocusNode.unfocus();
+                                                                  }
+                                                                  FocusScope.of(context).requestFocus(FocusNode());
                                                                 } else {
                                                                   showWarningSnackBar(
                                                                     context,
@@ -2098,6 +2104,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               ),
                                               child: TextFormField(
                                                 // enabled: salesmanPro.couponNameController.text.isNotEmpty,
+                                                focusNode: salesmanPro.couponAmountFocusNode,
+                                                key: ValueKey('coupon_amount_$payment'),
                                                 enabled: payment == "Coupon"
                                                     ? salesmanPro.couponNameController.text.isNotEmpty
                                                     : true,
@@ -2191,6 +2199,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                       widget.fromWhere,
                                                       0
                                                   );
+                                                  if (provider.fiveGallonFocusNode.hasFocus) {
+                                                    provider.fiveGallonFocusNode.unfocus();
+                                                  }
+                                                  FocusScope.of(context).requestFocus(FocusNode());
                                                 },
                                                 keyboardType: TextInputType.number,
                                                 inputFormatters: [

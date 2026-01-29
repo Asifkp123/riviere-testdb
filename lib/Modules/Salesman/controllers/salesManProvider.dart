@@ -53,7 +53,8 @@ class SalesManProvider extends ChangeNotifier {
     salesExecutiveProvider = newProvider;
     notifyListeners();
   }
-
+  FocusNode fiveGallonFocusNode = FocusNode();
+  final FocusNode couponAmountFocusNode = FocusNode();
   int _parseToInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -9785,25 +9786,18 @@ print("11111");
       print("Error while decrementing stock: $e");
     }
   }
+
   Future<void> decrementInStocks(String routeId, String regionId,
       String routeNumber, String billId)
   async {
     if (kDebugMode) {
-      print("============= DECREMENT STOCK DEBUG START =============");
-      print("📍 Route ID: $routeId");
-      print("📍 Region ID: $regionId");
-      print("📍 Route Number: $routeNumber");
-      print("📍 Bill ID: $billId");
+      print("Route IDstockdecrement: $routeId, Region ID: $regionId");
+      print("Routenumberrrrrrrrrrrr: $routeNumber, Region ID: $regionId");
     }
 
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-    if (kDebugMode) {
-      print("⏰ Today Start: $startOfToday");
-      print("⏰ Tomorrow Start: $startOfTomorrow");
-    }
 
     try {
       // Execute all queries in parallel for maximum speed
@@ -9819,9 +9813,9 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 3: Unloaded transfers
@@ -9832,9 +9826,9 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         db
@@ -9845,9 +9839,9 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 4: Bills for today
@@ -9856,11 +9850,11 @@ print("11111");
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION',
-            whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
+                whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 5: Aggregate filled bottle sales
@@ -9870,9 +9864,9 @@ print("11111");
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -9883,9 +9877,9 @@ print("11111");
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('RETURN_BOTTLES'))
             .get(),
 
@@ -9895,9 +9889,9 @@ print("11111");
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -9907,9 +9901,9 @@ print("11111");
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -9919,9 +9913,9 @@ print("11111");
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
       ]);
@@ -9937,16 +9931,8 @@ print("11111");
       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
 
-      if (kDebugMode) {
-        print("\n📊 QUERY RESULTS:");
-        print("🔹 Loaded Transfers Found: ${transferQuery.docs.length}");
-        print("🔹 Unloaded Transfers Found: ${unloadedTransferQuery.docs.length}");
-        print("🔹 Sent Transfers Found: ${sentTransferQuery.docs.length}");
-        print("🔹 Bills/Sales Found: ${billsSnapshot.docs.length}");
-      }
-
       if (!stockDoc.exists) {
-        print("❌ Stock document not found for route: $routeId");
+        print("Stock document not found for route: $routeId");
         return;
       }
 
@@ -9956,14 +9942,8 @@ print("11111");
       final String emptyFiveGallonId =
           stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-      if (kDebugMode) {
-        print("\n🆔 PRODUCT IDs:");
-        print("🔹 Filled Five Gallon ID: $filledFiveGallonId");
-        print("🔹 Empty Five Gallon ID: $emptyFiveGallonId");
-      }
-
       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
-        print("❌ Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
+        print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
         return;
       }
 
@@ -9972,26 +9952,13 @@ print("11111");
       int totalFilledGallonStock = 0;
       int totalEmptyGallonStock = 0;
 
-      if (kDebugMode) {
-        print("\n🔄 PROCESSING LOADED TRANSFERS:");
-      }
-
       for (var doc in transferQuery.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        int docFilled = (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        int docEmpty = (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-
-        if (kDebugMode) {
-          print("  📦 Doc ID: ${doc.id}");
-          print("     Filled: $docFilled, Empty: $docEmpty");
-          print("     Transfer To Route: ${data['TRANSFER_TO_ROUTE_NUMBER']}");
-          print("     Transfer Status: ${data['TRANSFER_STATUS']}");
-          print("     Region ID: ${data['REGION_ID']}");
-        }
-
-        totalFilledGallonStock += docFilled;
-        totalEmptyGallonStock += docEmpty;
+        totalFilledGallonStock +=
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalEmptyGallonStock +=
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -10008,32 +9975,18 @@ print("11111");
         }
       }
 
-      if (kDebugMode) {
-        print("✅ Total Loaded - Filled: $totalFilledGallonStock, Empty: $totalEmptyGallonStock");
-      }
-
       // Process unloaded transfers - optimized single loop
       Map<String, int> unloadedProductStockMap = {};
       int totalUnloadedFilledGallonStock = 0;
       int totalUnloadedEmptyGallonStock = 0;
 
-      if (kDebugMode) {
-        print("\n🔄 PROCESSING UNLOADED TRANSFERS:");
-      }
-
       for (var doc in unloadedTransferQuery.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        int docFilled = (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        int docEmpty = (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-
-        if (kDebugMode) {
-          print("  📦 Doc ID: ${doc.id}");
-          print("     Filled: $docFilled, Empty: $docEmpty");
-        }
-
-        totalUnloadedFilledGallonStock += docFilled;
-        totalUnloadedEmptyGallonStock += docEmpty;
+        totalUnloadedFilledGallonStock +=
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalUnloadedEmptyGallonStock +=
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -10050,31 +10003,17 @@ print("11111");
         }
       }
 
-      if (kDebugMode) {
-        print("✅ Total Unloaded - Filled: $totalUnloadedFilledGallonStock, Empty: $totalUnloadedEmptyGallonStock");
-      }
-
       Map<String, int> sentProductStockMap = {};
       int totalSentFilledGallonStock = 0;
       int totalSentEmptyGallonStock = 0;
 
-      if (kDebugMode) {
-        print("\n🔄 PROCESSING SENT TRANSFERS (Driver):");
-      }
-
       for (var doc in sentTransferQuery.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        int docFilled = (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        int docEmpty = (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-
-        if (kDebugMode) {
-          print("  📦 Doc ID: ${doc.id}");
-          print("     Filled: $docFilled, Empty: $docEmpty");
-        }
-
-        totalSentFilledGallonStock += docFilled;
-        totalSentEmptyGallonStock += docEmpty;
+        totalSentFilledGallonStock +=
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+        totalSentEmptyGallonStock +=
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -10091,10 +10030,6 @@ print("11111");
         }
       }
 
-      if (kDebugMode) {
-        print("✅ Total Sent - Filled: $totalSentFilledGallonStock, Empty: $totalSentEmptyGallonStock");
-      }
-
       final int actualFilledGallonStock = totalFilledGallonStock -
           totalUnloadedFilledGallonStock -
           totalSentFilledGallonStock;
@@ -10103,11 +10038,13 @@ print("11111");
           totalSentEmptyGallonStock;
 
       if (kDebugMode) {
-        print("\n📐 CALCULATION:");
-        print("Filled: $totalFilledGallonStock - $totalUnloadedFilledGallonStock - $totalSentFilledGallonStock = $actualFilledGallonStock");
-        print("Empty: $totalEmptyGallonStock - $totalUnloadedEmptyGallonStock - $totalSentEmptyGallonStock = $actualEmptyGallonStock");
-        print("\n✅ ACTUAL Filled: $actualFilledGallonStock");
-        print("✅ ACTUAL Empty: $actualEmptyGallonStock");
+        print("filled..................$totalFilledGallonStock");
+        print("empty..................$totalEmptyGallonStock");
+        print(
+            "unloaded filled..................$totalUnloadedFilledGallonStock");
+        print("unloaded empty..................$totalUnloadedEmptyGallonStock");
+        print(
+            "ACTUAL Filled: $actualFilledGallonStock, ACTUAL Empty: $actualEmptyGallonStock");
       }
 
       // Get aggregated sales data (already fetched in parallel)
@@ -10122,43 +10059,17 @@ print("11111");
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-
-      if (kDebugMode) {
-        print("\n📊 SALES & DAMAGE DATA:");
-        print("🔹 Filled Sold: $filledSoldCount");
-        print("🔹 Return Bottles: $returnBottleCount");
-        print("🔹 FOC Bottles: $focBottleCount");
-        print("🔹 Filled Damage: $filledDamage");
-        print("🔹 Empty Damage: $emptyDamage");
-      }
-
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount);
 
-      final int updatedEmptyStock = actualEmptyGallonStock + (returnBottleCount - emptyDamage);
-
-      if (kDebugMode) {
-        print("\n🎯 FINAL STOCK CALCULATION:");
-        print("Updated Filled: $actualFilledGallonStock - ($filledSoldCount + $filledDamage + $focBottleCount) = $updatedFilledStock");
-        print("Updated Empty: $actualEmptyGallonStock + ($returnBottleCount - $emptyDamage) = $updatedEmptyStock");
-      }
+      final int updatedEmptyStock = actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
 
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};
       int couponPlusCoolerQuantity = 0;
 
-      if (kDebugMode) {
-        print("\n🔄 PROCESSING BILLS:");
-      }
-
       for (var doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
-        if (kDebugMode) {
-          print("  📄 Bill ID: ${doc.id}");
-          print("     Route Number: ${data['ROUTE_NUMBER']}");
-          print("     Added By: ${data['ADDED_BY_DESIGNATION']}");
-        }
 
         // Process regular products
         final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
@@ -10172,12 +10083,15 @@ print("11111");
                 ? productData['QUANTITY']
                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
 
+            // if (productId.isNotEmpty && agreementType.isNotEmpty) {
+            //   allBillProducts[productId] = agreementType;
+
             if (productId.isNotEmpty && agreementType.isNotEmpty) {
               String targetProductId = productId;
 
               if ((agreementType == "RETURN" ||
-                  agreementType == "CANCEL" ||
-                  agreementType == "WITH_TECHNICIAN") &&
+                      agreementType == "CANCEL" ||
+                      agreementType == "WITH_TECHNICIAN") &&
                   returnProductId.isNotEmpty) {
                 targetProductId = returnProductId;
               }
@@ -10205,6 +10119,23 @@ print("11111");
         }
 
         // Process coupons
+        // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        // if (couponsMap != null) {
+        //   for (var entry in couponsMap.entries) {
+        //     final couponData = entry.value as Map<String, dynamic>;
+        //     final String couponId = couponData['COUPON_ID'] ?? '';
+        //     final int quantity = (couponData['QUANTITY'] is int)
+        //         ? couponData['QUANTITY']
+        //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+        //
+        //     if (couponId == salesExecutiveProvider.couponPlusCooler) {
+        //       allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
+        //           "NIL";
+        //       couponPlusCoolerQuantity += quantity;
+        //     }
+        //   }
+        // }
+        // Process coupons
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
@@ -10219,6 +10150,7 @@ print("11111");
                 name.contains('U Coupon Cooler - 11')) {
               allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
+              print("bjcubcuuceb enteredddddd " + couponPlusCoolerQuantity.toString());
             }
           }
         }
@@ -10229,18 +10161,12 @@ print("11111");
           .containsKey(salesExecutiveProvider.freshCoolerProductId)) {
         productSalesMap[salesExecutiveProvider.freshCoolerProductId] =
             (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ??
-                0) +
+                    0) +
                 couponPlusCoolerQuantity;
       }
 
       // Prepare all updates for batch write
       final WriteBatch batch = db.batch();
-
-      if (kDebugMode) {
-        print("\n💾 UPDATING STOCK IN DATABASE:");
-        print("🔹 Filled Stock: $updatedFilledStock");
-        print("🔹 Empty Stock: $updatedEmptyStock");
-      }
 
       // Update filled gallon bottle stock
       batch.set(
@@ -10273,10 +10199,6 @@ print("11111");
           SetOptions(merge: true));
 
       // Update other products
-      if (kDebugMode && allBillProducts.isNotEmpty) {
-        print("\n🔄 UPDATING OTHER PRODUCTS:");
-      }
-
       for (String productId in allBillProducts.keys) {
         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
         final int totalUnloadedQuantity =
@@ -10286,16 +10208,6 @@ print("11111");
             totalLoadedQuantity - totalUnloadedQuantity - totalSentQuantity;
         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
-
-        if (kDebugMode) {
-          print("  📦 Product ID: $productId");
-          print("     Loaded: $totalLoadedQuantity");
-          print("     Unloaded: $totalUnloadedQuantity");
-          print("     Sent: $totalSentQuantity");
-          print("     Actual Transfer: $actualTransferQuantity");
-          print("     Sold: $totalSoldQuantity");
-          print("     Remaining: $remainingStock");
-        }
 
         batch.set(
             db
@@ -10310,469 +10222,16 @@ print("11111");
       // Execute all updates in single batch - MUCH FASTER
       await batch.commit();
 
-      if (kDebugMode) {
-        print("\n✅ BATCH COMMIT SUCCESSFUL");
-      }
-
       // Execute final operations in parallel
       await Future.wait([
         lastBillStockUpdateForDsr(routeId, billId),
         Future.sync(() => notifyListeners()),
       ]);
-
-      if (kDebugMode) {
-        print("============= DECREMENT STOCK DEBUG END =============\n");
-      }
     } catch (e) {
-      print("❌ ERROR while decrementing stock: $e");
+      print("Error while decrementing stock: $e");
       rethrow;
     }
   }
-  // Future<void> decrementInStocks(String routeId, String regionId,
-  //     String routeNumber, String billId)
-  // async {
-  //   if (kDebugMode) {
-  //     print("Route IDstockdecrement: $routeId, Region ID: $regionId");
-  //     print("Routenumberrrrrrrrrrrr: $routeNumber, Region ID: $regionId");
-  //   }
-  //
-  //   final now = DateTime.now();
-  //   final startOfToday = DateTime(now.year, now.month, now.day);
-  //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-  //
-  //   try {
-  //     // Execute all queries in parallel for maximum speed
-  //     final futures = await Future.wait([
-  //       // Query 1: Stock document
-  //       db.collection("STOCKS").doc(routeId).get(),
-  //
-  //       // Query 2: Loaded transfers
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .get(),
-  //
-  //       // Query 3: Unloaded transfers
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .get(),
-  //
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('ROUTE_ID', arrayContains: routeId)
-  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .get(),
-  //
-  //       // Query 4: Bills for today
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('ADDED_BY_DESIGNATION',
-  //               whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
-  //           .where('ADDED_BY_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_BY_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .get(),
-  //
-  //       // Query 5: Aggregate filled bottle sales
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-  //           .where('ADDED_BY_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_BY_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-  //           .get(),
-  //
-  //       // Query 6: Aggregate return bottles
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-  //           .where('ADDED_BY_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_BY_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .aggregate(sum('RETURN_BOTTLES'))
-  //           .get(),
-  //
-  //       db
-  //           .collection('MARK_DAMAGE')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-  //           .where('ROUTE_NUMBER', arrayContains: routeNumber)
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-  //           .get(),
-  //
-  //       db
-  //           .collection('MARK_DAMAGE')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-  //           .where('ROUTE_NUMBER', arrayContains: routeNumber)
-  //           .where('ADDED_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
-  //           .get(),
-  //
-  //       db
-  //           .collection('STOCK_TRANSFER')
-  //           .where('REGION_ID', isEqualTo: regionId)
-  //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-  //           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-  //           .where('ADDED_BY_DATE',
-  //               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-  //           .where('ADDED_BY_DATE',
-  //               isLessThan: Timestamp.fromDate(startOfTomorrow))
-  //           .aggregate(sum('FOC_BOTTLES'))
-  //           .get(),
-  //     ]);
-  //
-  //     final stockDoc = futures[0] as DocumentSnapshot;
-  //     final transferQuery = futures[1] as QuerySnapshot;
-  //     final unloadedTransferQuery = futures[2] as QuerySnapshot;
-  //     final sentTransferQuery = futures[3] as QuerySnapshot;
-  //     final billsSnapshot = futures[4] as QuerySnapshot;
-  //     final filledBottleQuery = futures[5] as AggregateQuerySnapshot;
-  //     final returnQuery = futures[6] as AggregateQuerySnapshot;
-  //     final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
-  //     final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
-  //     final focBottleQuery = futures[9] as AggregateQuerySnapshot;
-  //
-  //     if (!stockDoc.exists) {
-  //       print("Stock document not found for route: $routeId");
-  //       return;
-  //     }
-  //
-  //     final stockData = stockDoc.data()! as Map<String, dynamic>;
-  //     final String filledFiveGallonId =
-  //         stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-  //     final String emptyFiveGallonId =
-  //         stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
-  //
-  //     if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
-  //       print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
-  //       return;
-  //     }
-  //
-  //     // Process loaded transfers - optimized single loop
-  //     Map<String, int> productStockMap = {};
-  //     int totalFilledGallonStock = 0;
-  //     int totalEmptyGallonStock = 0;
-  //
-  //     for (var doc in transferQuery.docs) {
-  //       final data = doc.data() as Map<String, dynamic>;
-  //
-  //       totalFilledGallonStock +=
-  //           (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //       totalEmptyGallonStock +=
-  //           (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //
-  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-  //       if (otherProducts != null) {
-  //         for (var productData in otherProducts) {
-  //           final productMap = productData as Map<String, dynamic>;
-  //           final String productId = productMap['productId'] ?? '';
-  //           final int quantity = productMap['quantity'] ?? 0;
-  //
-  //           if (productId.isNotEmpty) {
-  //             productStockMap[productId] =
-  //                 (productStockMap[productId] ?? 0) + quantity;
-  //           }
-  //         }
-  //       }
-  //     }
-  //
-  //     // Process unloaded transfers - optimized single loop
-  //     Map<String, int> unloadedProductStockMap = {};
-  //     int totalUnloadedFilledGallonStock = 0;
-  //     int totalUnloadedEmptyGallonStock = 0;
-  //
-  //     for (var doc in unloadedTransferQuery.docs) {
-  //       final data = doc.data() as Map<String, dynamic>;
-  //
-  //       totalUnloadedFilledGallonStock +=
-  //           (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //       totalUnloadedEmptyGallonStock +=
-  //           (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //
-  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-  //       if (otherProducts != null) {
-  //         for (var productData in otherProducts) {
-  //           final productMap = productData as Map<String, dynamic>;
-  //           final String productId = productMap['productId'] ?? '';
-  //           final int quantity = productMap['quantity'] ?? 0;
-  //
-  //           if (productId.isNotEmpty) {
-  //             unloadedProductStockMap[productId] =
-  //                 (unloadedProductStockMap[productId] ?? 0) + quantity;
-  //           }
-  //         }
-  //       }
-  //     }
-  //
-  //     Map<String, int> sentProductStockMap = {};
-  //     int totalSentFilledGallonStock = 0;
-  //     int totalSentEmptyGallonStock = 0;
-  //
-  //     for (var doc in sentTransferQuery.docs) {
-  //       final data = doc.data() as Map<String, dynamic>;
-  //
-  //       totalSentFilledGallonStock +=
-  //           (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //       totalSentEmptyGallonStock +=
-  //           (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-  //
-  //       final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-  //       if (otherProducts != null) {
-  //         for (var productData in otherProducts) {
-  //           final productMap = productData as Map<String, dynamic>;
-  //           final String productId = productMap['productId'] ?? '';
-  //           final int quantity = productMap['quantity'] ?? 0;
-  //
-  //           if (productId.isNotEmpty) {
-  //             sentProductStockMap[productId] =
-  //                 (sentProductStockMap[productId] ?? 0) + quantity;
-  //           }
-  //         }
-  //       }
-  //     }
-  //
-  //     final int actualFilledGallonStock = totalFilledGallonStock -
-  //         totalUnloadedFilledGallonStock -
-  //         totalSentFilledGallonStock;
-  //     final int actualEmptyGallonStock = totalEmptyGallonStock -
-  //         totalUnloadedEmptyGallonStock -
-  //         totalSentEmptyGallonStock;
-  //
-  //     if (kDebugMode) {
-  //       print("filled..................$totalFilledGallonStock");
-  //       print("empty..................$totalEmptyGallonStock");
-  //       print(
-  //           "unloaded filled..................$totalUnloadedFilledGallonStock");
-  //       print("unloaded empty..................$totalUnloadedEmptyGallonStock");
-  //       print(
-  //           "ACTUAL Filled: $actualFilledGallonStock, ACTUAL Empty: $actualEmptyGallonStock");
-  //     }
-  //
-  //     // Get aggregated sales data (already fetched in parallel)
-  //     final int filledSoldCount =
-  //         filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-  //     final int returnBottleCount =
-  //         returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
-  //     final int focBottleCount =
-  //         focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
-  //
-  //     final int filledDamage =
-  //         damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-  //     final int emptyDamage =
-  //         damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-  //     final int updatedFilledStock = actualFilledGallonStock -
-  //         (filledSoldCount + filledDamage + focBottleCount);
-  //
-  //     final int updatedEmptyStock = actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
-  //
-  //     Map<String, String> allBillProducts = {};
-  //     Map<String, int> productSalesMap = {};
-  //     int couponPlusCoolerQuantity = 0;
-  //
-  //     for (var doc in billsSnapshot.docs) {
-  //       final data = doc.data() as Map<String, dynamic>;
-  //
-  //       // Process regular products
-  //       final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
-  //       if (productsMap != null) {
-  //         for (var entry in productsMap.entries) {
-  //           final productData = entry.value as Map<String, dynamic>;
-  //           final String productId = productData['PRODUCT_ID'] ?? '';
-  //           final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
-  //           final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
-  //           final int quantity = (productData['QUANTITY'] is int)
-  //               ? productData['QUANTITY']
-  //               : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
-  //
-  //           // if (productId.isNotEmpty && agreementType.isNotEmpty) {
-  //           //   allBillProducts[productId] = agreementType;
-  //
-  //           if (productId.isNotEmpty && agreementType.isNotEmpty) {
-  //             String targetProductId = productId;
-  //
-  //             if ((agreementType == "RETURN" ||
-  //                     agreementType == "CANCEL" ||
-  //                     agreementType == "WITH_TECHNICIAN") &&
-  //                 returnProductId.isNotEmpty) {
-  //               targetProductId = returnProductId;
-  //             }
-  //             allBillProducts[targetProductId] = agreementType;
-  //
-  //             // Calculate sales in same loop
-  //             final int currentSales = productSalesMap[targetProductId] ?? 0;
-  //             switch (agreementType) {
-  //               case "RETURN":
-  //               case "CANCEL":
-  //               case "WITH_TECHNICIAN":
-  //                 productSalesMap[targetProductId] = currentSales - quantity;
-  //                 if (agreementType == "WITH_TECHNICIAN") {
-  //                   productSalesMap[targetProductId] = currentSales + quantity;
-  //                 }
-  //                 break;
-  //               case "EXTRA":
-  //               case "NIL":
-  //               case "NEW":
-  //                 productSalesMap[targetProductId] = currentSales + quantity;
-  //                 break;
-  //             }
-  //           }
-  //         }
-  //       }
-  //
-  //       // Process coupons
-  //       // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
-  //       // if (couponsMap != null) {
-  //       //   for (var entry in couponsMap.entries) {
-  //       //     final couponData = entry.value as Map<String, dynamic>;
-  //       //     final String couponId = couponData['COUPON_ID'] ?? '';
-  //       //     final int quantity = (couponData['QUANTITY'] is int)
-  //       //         ? couponData['QUANTITY']
-  //       //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-  //       //
-  //       //     if (couponId == salesExecutiveProvider.couponPlusCooler) {
-  //       //       allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
-  //       //           "NIL";
-  //       //       couponPlusCoolerQuantity += quantity;
-  //       //     }
-  //       //   }
-  //       // }
-  //       // Process coupons
-  //       final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
-  //       if (couponsMap != null) {
-  //         for (var entry in couponsMap.entries) {
-  //           final couponData = entry.value as Map<String, dynamic>;
-  //           final String couponId = couponData['COUPON_ID'] ?? '';
-  //           final String name = couponData['NAME'] ?? '';
-  //
-  //           final int quantity = (couponData['QUANTITY'] is int)
-  //               ? couponData['QUANTITY']
-  //               : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-  //           if (name.contains('J Coupon- 28+Cooler') ||
-  //               name.contains('U Coupon Cooler - 11')) {
-  //             allBillProducts[salesExecutiveProvider.freshCoolerProductId] = "NIL";
-  //             couponPlusCoolerQuantity += quantity;
-  //             print("bjcubcuuceb enteredddddd " + couponPlusCoolerQuantity.toString());
-  //           }
-  //         }
-  //       }
-  //     }
-  //
-  //     // Add coupon quantity for specific product
-  //     if (allBillProducts
-  //         .containsKey(salesExecutiveProvider.freshCoolerProductId)) {
-  //       productSalesMap[salesExecutiveProvider.freshCoolerProductId] =
-  //           (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ??
-  //                   0) +
-  //               couponPlusCoolerQuantity;
-  //     }
-  //
-  //     // Prepare all updates for batch write
-  //     final WriteBatch batch = db.batch();
-  //
-  //     // Update filled gallon bottle stock
-  //     batch.set(
-  //         db
-  //             .collection("STOCKS")
-  //             .doc(routeId)
-  //             .collection("PRODUCTS")
-  //             .doc(filledFiveGallonId),
-  //         {"STOCK": updatedFilledStock},
-  //         SetOptions(merge: true));
-  //
-  //     batch.set(
-  //         db.collection("STOCKS").doc(routeId),
-  //         {"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock},
-  //         SetOptions(merge: true));
-  //
-  //     // Update empty gallon bottle stock
-  //     batch.set(
-  //         db
-  //             .collection("STOCKS")
-  //             .doc(routeId)
-  //             .collection("PRODUCTS")
-  //             .doc(emptyFiveGallonId),
-  //         {"STOCK": updatedEmptyStock},
-  //         SetOptions(merge: true));
-  //
-  //     batch.set(
-  //         db.collection("STOCKS").doc(routeId),
-  //         {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
-  //         SetOptions(merge: true));
-  //
-  //     // Update other products
-  //     for (String productId in allBillProducts.keys) {
-  //       final int totalLoadedQuantity = productStockMap[productId] ?? 0;
-  //       final int totalUnloadedQuantity =
-  //           unloadedProductStockMap[productId] ?? 0;
-  //       final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
-  //       final int actualTransferQuantity =
-  //           totalLoadedQuantity - totalUnloadedQuantity - totalSentQuantity;
-  //       final int totalSoldQuantity = productSalesMap[productId] ?? 0;
-  //       final int remainingStock = actualTransferQuantity - totalSoldQuantity;
-  //
-  //       batch.set(
-  //           db
-  //               .collection("STOCKS")
-  //               .doc(routeId)
-  //               .collection("PRODUCTS")
-  //               .doc(productId),
-  //           {"STOCK": remainingStock},
-  //           SetOptions(merge: true));
-  //     }
-  //
-  //     // Execute all updates in single batch - MUCH FASTER
-  //     await batch.commit();
-  //
-  //     // Execute final operations in parallel
-  //     await Future.wait([
-  //       lastBillStockUpdateForDsr(routeId, billId),
-  //       Future.sync(() => notifyListeners()),
-  //     ]);
-  //   } catch (e) {
-  //     print("Error while decrementing stock: $e");
-  //     rethrow;
-  //   }
-  // }
 
 
 
