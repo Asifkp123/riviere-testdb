@@ -180,15 +180,22 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                       provider. selectedAll = false;
                       provider.notifyListeners();
                       provider.selectOtherCallSingleRole(index);
-
+                      showLoaderDialog(context);
                       if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route') {
+
                         await provider.fetchRoutesData(context);
                         // Show route selection alert
+
+
+                        hideLoader(context);
+
                         showRouteSelectionAlert(context, provider);
+
                       }
 
                         if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
                         await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                        hideLoader(context);
 
                         selectStaffList(context,'');
                       }
@@ -208,9 +215,13 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
 
                         print("im seletceddddddd1111111111 ");
+                        hideLoader(context);
 
                         selectStaffListShiftLocationSalesExecutive(context,'');
-                      }
+                      }   else{
+                          hideLoader(context);
+                        }
+
 
 
 

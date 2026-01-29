@@ -2978,6 +2978,8 @@ print("pro.selectedComplaintType");
         addedByCustomerType,
         addedByCustomerName,
         addedByBuildingName,
+        map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
+
         map["VACATION_STATUS"]?.toString() ?? "",
         map["COMPLAINT_STATUS"]?.toString() ?? "",
         scheduledDate,
