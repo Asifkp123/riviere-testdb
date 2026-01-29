@@ -900,7 +900,9 @@ print(" task.selectedChannel");
              Row(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
-                const Expanded(child: SizedBox()), // Empty space
+                Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.shiftedBuildingNumber))),
+
+                // const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
@@ -2598,7 +2600,8 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
+            // const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

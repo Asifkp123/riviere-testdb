@@ -53,7 +53,8 @@ class SalesManProvider extends ChangeNotifier {
     salesExecutiveProvider = newProvider;
     notifyListeners();
   }
-
+  FocusNode fiveGallonFocusNode = FocusNode();
+  final FocusNode couponAmountFocusNode = FocusNode();
   int _parseToInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -5250,6 +5251,11 @@ print("here reached");
         addToCustomerOrders(phoneOrderId,"sold","${customerData.route}_$key");
 
       }
+      if(callType == "PRODUCT RETURN"){
+        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
+          "RETURN_STATUS": "COMPLETED",
+        }, SetOptions(merge: true));
+      }
       if (fromShiftLocation == "YES") {
         addOtherCallCompletedStatus(phoneOrderId);
 
@@ -5627,6 +5633,7 @@ print("here reached");
             .collection("STOCK_TRANSFER")
             .doc("${customerData.route}_$key")
             .set(salesMap);
+
         await decrementInStocks(routeIdString, userData["regionId"] ?? "",
             routeForStockCalculation, "${customerData.route}_$key");
       }
@@ -9790,6 +9797,7 @@ print("11111");
   async {
     if (kDebugMode) {
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
+      print("Routenumberrrrrrrrrrrr: $routeNumber, Region ID: $regionId");
     }
 
     final now = DateTime.now();

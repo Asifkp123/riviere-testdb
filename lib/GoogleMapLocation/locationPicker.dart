@@ -61,14 +61,15 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       }
 
       Position position = await Geolocator.getCurrentPosition(
-        locationSettings: AndroidSettings(accuracy:LocationAccuracy.bestForNavigation),
-        desiredAccuracy: LocationAccuracy.bestForNavigation,
+        locationSettings: AndroidSettings(accuracy:LocationAccuracy.high),
+        desiredAccuracy: LocationAccuracy.high,
 
       );
 
       final LatLng location = LatLng(position.latitude, position.longitude);
       _updateSelectedLocation(location);
-      _mapController?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
+      // Use moveCamera instead of animateCamera for better performance (no animation)
+      _mapController?.moveCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
       // _showSnackBar('Error getting location: $e');
       _showSnackBar('Error getting location',context);
@@ -125,7 +126,8 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
           locations.first.longitude,
         );
         _updateSelectedLocation(location);
-        _mapController?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
+        // Use moveCamera instead of animateCamera for better performance (no animation)
+        _mapController?.moveCamera(CameraUpdate.newLatLngZoom(location, 15));
       }
     } catch (e) {
       _showSnackBar('Error searching location: $e',context);
