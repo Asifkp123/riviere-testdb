@@ -954,7 +954,7 @@ Widget routeWiseDropdown(String hint, BuildContext context,String regionId,Strin
 
               headMainPro.setSelectedRoute(value);
               headMainPro.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate,headMainPro.selectedSalesReportRoute);
-              headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!, regionId,headMainPro.selectedSalesReportRoute);
+              headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!, regionId,);
               headMainPro.fetchCouponSalesForHeadCashierNew(regionId, firstDate, endDate,headMainPro.selectedSalesReportRoute);
 
               headMainPro.fetchCouponSalesForHeadCashier(regionId,headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!,headMainPro.selectedSalesReportRoute);

@@ -147,7 +147,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                               await headMainPro.fetchSeOrRouteSalesReportForCashier(widget.adminRegionId,startOfDay,endOfDay,headMainPro.selectedSalesReportRoute);
                               // headDashPro.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
                               // headDashPro.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-                              headDashPro.fetchSettlementCountForDateForCash(startOfDay,endOfDay, widget.adminRegionId,headMainPro.selectedSalesReportRoute);
+                              headDashPro.fetchSettlementCountForDateForCash(startOfDay,endOfDay, widget.adminRegionId);
                               headMainPro.fetchCouponSalesForHeadCashier(widget.adminRegionId,startOfDay,endOfDay,headMainPro.selectedSalesReportRoute);
                             },
                             onCancel: () async {
@@ -222,7 +222,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                           await headDashPro.clearDateAndSetTodayForRegionReport();
                           headDashPro.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
                           headDashPro.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-                          headDashPro.fetchSettlementCountForDateForCash(firstDate, endDate, widget.adminRegionId,null);
+                          headDashPro.fetchSettlementCountForDateForCash(firstDate, endDate, widget.adminRegionId);
                           headMainPro.fetchCouponSalesForHeadCashier(widget.adminRegionId,firstDate, endDate,null);
                           await headMainPro.fetchSeOrRouteSalesReportForCashier(widget.adminRegionId,firstDate, endDate,null);
 
@@ -946,7 +946,7 @@ Widget routeWiseDropdown(String hint, BuildContext context,String regionId,Strin
 
               headMainPro.setSelectedRoute(value!);
               await headMainPro.fetchSeOrRouteSalesReportForCashier(regionId,headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!,headMainPro.selectedSalesReportRoute);
-              headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!, regionId,headMainPro.selectedSalesReportRoute!);
+              headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!, regionId,);
               headMainPro.fetchCouponSalesForHeadCashier(regionId,headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!,headMainPro.selectedSalesReportRoute);
             },
             isExpanded: true,
