@@ -119,7 +119,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                 Material(
                     color: Colors.transparent,
                     child: Container(
-                        width: context.width/5,
+                        width: context.width/7,
                         color: clFFFFFF,
                         child: routeWiseDropdown("Routes",context,widget.adminRegionId,widget.regionName,widget.routeNumber))),
                   sizedBoxWT10,

@@ -3627,7 +3627,7 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate,String routeNumber)
+  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate)
   async {
     if (isFetchingSalesReport) {
       return;
@@ -3663,35 +3663,13 @@ DateTime selectedDateForCashier=DateTime.now();
       newcouponCount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
-      Query<Map<String, dynamic>> buildBillsQuery({
-        required String regionId,
-        required String cashierId,
-        required DateTime startDate,
-        required DateTime endDate,
-        String? routeNumber,
-      }) {
-        Query<Map<String, dynamic>> query = db
+      final results = await Future.wait([
+        db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
-
-        if (routeNumber != null && routeNumber.trim().isNotEmpty) {
-          query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-        }
-
-        return query;
-      }
-
-      final results = await Future.wait([
-        buildBillsQuery(
-          regionId: regionId,
-          cashierId: cashierId!,
-          startDate: startDate,
-          endDate: endDate,
-          routeNumber: routeNumber,
-        )
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
