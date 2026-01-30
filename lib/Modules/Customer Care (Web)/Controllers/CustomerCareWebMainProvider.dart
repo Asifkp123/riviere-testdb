@@ -14360,8 +14360,8 @@ print("status");
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Executive") {
+            if (jobRollTitle == "Customer Care") {
+                // jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
