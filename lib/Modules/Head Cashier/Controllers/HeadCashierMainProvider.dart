@@ -3198,6 +3198,35 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
+  List<String> routeList = [];
+  String? selectedSalesReportRoute;
+
+  Future<void>setSelectedRoute(String? value) async{
+    selectedSalesReportRoute = value;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchRoutesByRegion(String regionId) async {
+
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionId: $e");
+    }
+  }
+
+
   bool isFetchingSalesReport = false;
   double totalSalesAmount = 0;
   int totalStaffCount = 0;
@@ -3603,6 +3632,8 @@ DateTime selectedDateForCashier=DateTime.now();
     if (isFetchingSalesReport) {
       return;
     }
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? cashierId = prefs.getString("userId");
     print("staring.............${regionId} ${startDate} ${endDate}");
     try {
       cashierSalesReportAmountList.clear();
@@ -3636,6 +3667,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
@@ -3643,6 +3675,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3651,6 +3684,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CARD", isGreaterThan: 0)
@@ -3659,6 +3693,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3667,6 +3702,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3675,6 +3711,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
@@ -3682,6 +3719,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CASH", isGreaterThan: 0)
@@ -3690,6 +3728,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3697,6 +3736,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3709,6 +3749,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("CASHIER_SETTLEMENT")
             .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -3716,6 +3757,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
@@ -3724,6 +3766,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db.collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
@@ -3734,6 +3777,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3743,6 +3787,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3754,6 +3799,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("COUPON_AMOUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3764,6 +3810,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3773,6 +3820,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
@@ -3782,6 +3830,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .get(),
         db  .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3795,6 +3844,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", isEqualTo:"PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3817,6 +3867,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("TYPE", isEqualTo: "Excess")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -3843,6 +3894,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3865,6 +3917,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
@@ -4040,6 +4093,8 @@ DateTime selectedDateForCashier=DateTime.now();
   List<SalesReportModelForSe> couponReportListForHC = [];
 
   Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? cashierId = prefs.getString("userId");
     try {
       couponReportListForHC.clear();
       totalSalesCouponCount = 0;
@@ -4049,6 +4104,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
       final snapshot = await db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)

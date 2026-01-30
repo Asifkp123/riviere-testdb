@@ -50,6 +50,7 @@ class CashierMainHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print("routeeeeee Cashier Main Home Screen: $routeNumber");
+    print("Cashieriddddddddddddddddd: $userId");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     HeadCashierDashboardScreenProvider headProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -314,8 +315,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                       const SizedBox(
                         width: 40,
                       ),
-                      Consumer<HeadCashierDashboardScreenProvider>(
-                        builder: (contextd,val,childd) {
+                      Consumer2<HeadCashierDashboardScreenProvider,CashierProvider>(
+                        builder: (contextd,val,cashierPro,childd) {
                           return
 
                             value.isFetchingSalesReport?
@@ -325,41 +326,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   color: Colors.blue,
                                 )))):
                             InkWell(
-                              // onTap: () async {
-                              //   headProvider.buttonLoaderOn();
-                              //
-                              //   DateTime firstDate = DateTime(
-                              //     dateProvider.selectedDate.year,
-                              //     dateProvider.selectedDate.month,
-                              //     dateProvider.selectedDate.day,
-                              //   );
-                              //   DateTime endDate = DateTime(
-                              //     dateProvider.selectedDate.year,
-                              //     dateProvider.selectedDate.month,
-                              //     dateProvider.selectedDate.day,
-                              //     23, 59, 59, 999,
-                              //   );
-                              //
-                              //   print("Fetching counts for date: $firstDate");
-                              //
-                              //   // Fetch data BEFORE navigating
-                              //   await Future.wait([
-                              //     headProvider.fetchHeadCashierRoutesByRegion(),
-                              //     headProvider.fetchExecutiveDetailsByRegion(),
-                              //     value.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate),
-                              //     value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate),
-                              //     // headProvider.fetchSettlementCountForDate(firstDate, endDate),
-                              //   ]);
-                              //   headProvider.buttonLoaderOff();
-                              //   // Navigate AFTER data is fetched
-                              //   if (context.mounted) {
-                              //     callNext(
-                              //       DashboardScreenForHeadCashier(adminRegionId: regionId,fromWhere: 'CashierReport',),
-                              //       context,
-                              //     );
-                              //   }
-                              // },
                               onTap: () async {
+                                  await value.setSelectedRoute(null);
                                   await headProvider.clearDateAndSetTodayForRegionReport();
                                   // DateTime firstDate = DateTime(
                                   //   dateProvider.selectedDate.year,
@@ -372,11 +340,14 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   //   dateProvider.selectedDate.day,
                                   //   23, 59, 59, 999,
                                   // );
+                                  DateTime day = cashierPro.selectedCashierDateTime;
                                 headProvider.fetchHeadCashierRoutesByRegionForCash(regionName);
                                     headProvider.fetchExecutiveDetailsByRegionForCash(regionName);
+                                    value.fetchRoutesByRegion(regionId);
                                      headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
                                   value.fetchCouponSalesForHeadCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
                                   await value.fetchSeOrRouteSalesReportForCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
+                                  await cashierPro.fetchSettlementDetails(userId, day);
                                callNext(RegionsalesReport(adminRegionId: regionId,routeNumber: routeNumber,regionName: regionName,), context);
                               },
                             child: Container(

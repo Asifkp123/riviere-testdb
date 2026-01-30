@@ -860,11 +860,14 @@ print("regioniddddddddddddddddd"+region);
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
+SharedPreferences prefs = await SharedPreferences.getInstance();
+String? cashierId = prefs.getString("userId");
 
     try {
       final querySnapshot = await db
           .collection("CASHIER_SETTLEMENT")
           .where("REGION", isEqualTo: region)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
