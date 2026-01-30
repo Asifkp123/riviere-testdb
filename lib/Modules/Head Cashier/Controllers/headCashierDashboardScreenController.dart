@@ -707,6 +707,39 @@ String regionId="";
   }
 
 
+  DateTime? _startDateForRegionSalesReport;
+  DateTime? _endDateForRegionSalesReport;
+
+  DateTime? get startDateForRegionSalesReport => _startDateForRegionSalesReport;
+  DateTime? get endDateForRegionSalesReport => _endDateForRegionSalesReport;
+
+  String selectedDateRangeText = '';
+
+  Future <void> setDateRange(DateTime start, DateTime end)async{
+    _startDateForRegionSalesReport = start;
+    _endDateForRegionSalesReport = end;
+    selectedDateRangeText =
+    "${start.day}/${start.month}/${start.year}"
+        " - "
+        "${end.day}/${end.month}/${end.year}";
+
+    notifyListeners();
+  }
+
+  Future <void> clearDateAndSetTodayForRegionReport() async{
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    selectedDateRangeText =
+    "${todayStart.day}/${todayStart.month}/${todayStart.year}"
+        " - "
+        "${todayEnd.day}/${todayEnd.month}/${todayEnd.year}";
+    _startDateForRegionSalesReport = todayStart;
+    _endDateForRegionSalesReport = todayEnd;
+  }
+
+
+
 
 
   int _completedSettlementCount = 0;
@@ -827,11 +860,14 @@ print("regioniddddddddddddddddd"+region);
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
+SharedPreferences prefs = await SharedPreferences.getInstance();
+String? cashierId = prefs.getString("userId");
 
     try {
       final querySnapshot = await db
           .collection("CASHIER_SETTLEMENT")
           .where("REGION", isEqualTo: region)
+          .where("SETTLED_BY", isEqualTo: cashierId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();

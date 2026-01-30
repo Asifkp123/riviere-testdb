@@ -327,26 +327,28 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 )))):
                             InkWell(
                               onTap: () async {
-
-                                  DateTime firstDate = DateTime(
-                                    dateProvider.selectedDate.year,
-                                    dateProvider.selectedDate.month,
-                                    dateProvider.selectedDate.day,
-                                  );
-                                  DateTime endDate = DateTime(
-                                    dateProvider.selectedDate.year,
-                                    dateProvider.selectedDate.month,
-                                    dateProvider.selectedDate.day,
-                                    23, 59, 59, 999,
-                                  );
+                                  await value.setSelectedRoute(null);
+                                  await headProvider.clearDateAndSetTodayForRegionReport();
+                                  // DateTime firstDate = DateTime(
+                                  //   dateProvider.selectedDate.year,
+                                  //   dateProvider.selectedDate.month,
+                                  //   dateProvider.selectedDate.day,
+                                  // );
+                                  // DateTime endDate = DateTime(
+                                  //   dateProvider.selectedDate.year,
+                                  //   dateProvider.selectedDate.month,
+                                  //   dateProvider.selectedDate.day,
+                                  //   23, 59, 59, 999,
+                                  // );
                                   DateTime day = cashierPro.selectedCashierDateTime;
                                 headProvider.fetchHeadCashierRoutesByRegionForCash(regionName);
                                     headProvider.fetchExecutiveDetailsByRegionForCash(regionName);
-                                     headProvider.fetchSettlementCountForDateForCash(firstDate, endDate, regionId);
-                                  value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate);
-                                  await value.fetchSeOrRouteSalesReportForCashier(regionId, firstDate, endDate);
+                                    value.fetchRoutesByRegion(regionId);
+                                     headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
+                                  value.fetchCouponSalesForHeadCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
+                                  await value.fetchSeOrRouteSalesReportForCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
                                   await cashierPro.fetchSettlementDetails(userId, day);
-                               callNext(RegionsalesReport(adminRegionId: regionId,routeNumber: routeNumber,), context);
+                               callNext(RegionsalesReport(adminRegionId: regionId,routeNumber: routeNumber,regionName: regionName,), context);
                               },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(
