@@ -7,6 +7,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:table_calendar/table_calendar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
@@ -209,6 +210,96 @@ Future<void> selectDateDialogue({
   }
   return;
 }
+
+Future<void> showCalendarRangeAlert({
+  required BuildContext context,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  required DateTime initialStartDate,
+  required DateTime initialEndDate,
+  required Function(DateTime start, DateTime end) onConfirm,
+  required Function() onCancel,
+}) async {
+  DateTime? rangeStart = initialStartDate;
+  DateTime? rangeEnd = initialEndDate;
+  DateTime focusedDay = initialStartDate;
+
+  await showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text("Select Date Range"),
+            content: SizedBox(
+              width: 360,
+              height: context.height/2,
+              child: TableCalendar(
+                firstDay: firstDate,
+                lastDay: lastDate,
+                focusedDay: focusedDay,
+                rangeSelectionMode: RangeSelectionMode.toggledOn,
+                rangeStartDay: rangeStart,
+                rangeEndDay: rangeEnd,
+                onDaySelected: (selectedDay, focused) {
+                  setState(() {
+                    focusedDay = focused;
+                  });
+                },
+                onRangeSelected: (start, end, focused) {
+                  setState(() {
+                    rangeStart = start;
+                    rangeEnd = end;
+                    focusedDay = focused;
+                  });
+                },
+                calendarStyle: CalendarStyle(
+                  rangeHighlightColor: Colors.blue.withOpacity(0.15),
+                  rangeStartDecoration: const BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
+                  ),
+                  rangeEndDecoration: const BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
+                  ),
+                  todayDecoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.3),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: (){
+                  Navigator.pop(context);
+                  onCancel();
+                  },
+                child: const Text("CANCEL"),
+              ),
+              ElevatedButton(
+                onPressed: rangeStart != null && rangeEnd != null
+                    ? () {
+                  Navigator.pop(context);
+                  onConfirm(rangeStart!, rangeEnd!);
+                }
+                    : null,
+                child: const Text("APPLY"),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
+String _fmt(DateTime d) =>
+    "${d.day.toString().padLeft(2, '0')}/"
+        "${d.month.toString().padLeft(2, '0')}/"
+        "${d.year}";
+
 
 Widget buildHorizontalCalendarGM({
   required BuildContext context,

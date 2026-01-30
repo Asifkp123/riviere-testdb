@@ -593,10 +593,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                       Navigator.pop(context);
                                       if (customerDetailsModel != null) {
+                                        salesmanPro.clearProducts();
+                                        salesmanPro.clearSaleDetailsControllers();
+                                        salesmanPro.clearExtraAgreementControllers();
+                                        salesmanPro.clearLostControllers();
+                                        salesmanPro.clearCancelAgreement();
+                                        salesmanPro.notifyAgreementPdf(false);
                                         salesmanPro.setReturnAccessoriesList(customerDetailsModel);
                                         salesmanPro.clearReturnControllers();
                                         salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
-                                        // salesmanPro.clearAgreements();
+                                        salesmanPro.clearAgreements();
                                         // salesmanPro.clearInHandControllers();
                                         // salesmanPro.clearCouponSelection();
                                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
