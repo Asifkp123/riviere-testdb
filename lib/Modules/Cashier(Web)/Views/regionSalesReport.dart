@@ -404,9 +404,6 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
             Consumer<CashierProvider>(
               builder: (context25, cashierPro, child) {
                 return Visibility(
-                  visible: cashierPro.isSettlementDataLoaded &&
-                      cashierPro.isCashSettled &&
-                      cashierPro.isRouteReportSelected,
                   child: Container(
                     width: width * 0.25,
                     padding: const EdgeInsets.all(20),
