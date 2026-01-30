@@ -558,61 +558,18 @@ String regionId="";
       totalExecutiveCount = executiveQuery.docs.length;
 
       if (totalExecutiveCount == 0) {
-        executiveClosedCount = 0;
-        executivePendingCount = 0;
+        // Note: Don't reset executiveClosedCount and executivePendingCount here
+        // They are set by fetchSettlementCountsByRegionAndDate from DAILY_CLOSING
         isExecutiveLoading = false;
         notifyListeners();
         return;
       }
 
-      List<String> staffIds = executiveQuery.docs
-          .map((doc) => (doc.data() as Map<String, dynamic>)["STAFF_ID"] as String? ?? "")
-          .where((id) => id.isNotEmpty)
-          .toList();
-      List<Future<QuerySnapshot>> settlementQueries = [];
-
-      for (int i = 0; i < staffIds.length; i += 10) {
-        int end = (i + 10 < staffIds.length) ? i + 10 : staffIds.length;
-        List<String> batch = staffIds.sublist(i, end);
-
-        settlementQueries.add(
-            db.collection("CASHIER_SETTLEMENT")
-                .where("STAFF_ID", whereIn: batch)
-                .where("REGION", isEqualTo: region.toString())
-                .get()
-        );
-      }
-      final settlementResults = await Future.wait(settlementQueries);
-
-      Map<String, Map<String, dynamic>> settlementMap = {};
-      for (var queryResult in settlementResults) {
-        for (var doc in queryResult.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          String staffId = data["STAFF_ID"] ?? "";
-          if (staffId.isNotEmpty) {
-            settlementMap[staffId] = data;
-          }
-        }
-      }
-
-      executiveClosedCount = 0;
-      executivePendingCount = 0;
-
-      for (String staffId in staffIds) {
-        if (settlementMap.containsKey(staffId)) {
-          var settlement = settlementMap[staffId]!;
-          String status = settlement["STATUS"] ?? "";
-          double pendingAmount = _toDouble(settlement["PENDING_AMOUNT"]);
-
-          if (status == "Closed" || pendingAmount == 0) {
-            executiveClosedCount++;
-          } else {
-            executivePendingCount++;
-          }
-        } else {
-          executivePendingCount++;
-        }
-      }
+      // Note: executiveClosedCount and executivePendingCount are now set by 
+      // fetchSettlementCountsByRegionAndDate from DAILY_CLOSING collection
+      // So we only update totalExecutiveCount here, not the closed/pending counts
+      // Removed the code that was overwriting executiveClosedCount and executivePendingCount
+      // These counts should come from DAILY_CLOSING collection via fetchSettlementCountsByRegionAndDate
 
     } catch (e) {
       print("Error fetching executive details: $e");
@@ -642,61 +599,18 @@ String regionId="";
       totalExecutiveCount = executiveQuery.docs.length;
 
       if (totalExecutiveCount == 0) {
-        executiveClosedCount = 0;
-        executivePendingCount = 0;
+        // Note: Don't reset executiveClosedCount and executivePendingCount here
+        // They are set by fetchSettlementCountsByRegionAndDateForCash from DAILY_CLOSING
         isExecutiveLoading = false;
         notifyListeners();
         return;
       }
 
-      List<String> staffIds = executiveQuery.docs
-          .map((doc) => (doc.data() as Map<String, dynamic>)["STAFF_ID"] as String? ?? "")
-          .where((id) => id.isNotEmpty)
-          .toList();
-      List<Future<QuerySnapshot>> settlementQueries = [];
-
-      for (int i = 0; i < staffIds.length; i += 10) {
-        int end = (i + 10 < staffIds.length) ? i + 10 : staffIds.length;
-        List<String> batch = staffIds.sublist(i, end);
-
-        settlementQueries.add(
-            db.collection("CASHIER_SETTLEMENT")
-                .where("STAFF_ID", whereIn: batch)
-                .where("REGION", isEqualTo: region.toString())
-                .get()
-        );
-      }
-      final settlementResults = await Future.wait(settlementQueries);
-
-      Map<String, Map<String, dynamic>> settlementMap = {};
-      for (var queryResult in settlementResults) {
-        for (var doc in queryResult.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          String staffId = data["STAFF_ID"] ?? "";
-          if (staffId.isNotEmpty) {
-            settlementMap[staffId] = data;
-          }
-        }
-      }
-
-      executiveClosedCount = 0;
-      executivePendingCount = 0;
-
-      for (String staffId in staffIds) {
-        if (settlementMap.containsKey(staffId)) {
-          var settlement = settlementMap[staffId]!;
-          String status = settlement["STATUS"] ?? "";
-          double pendingAmount = _toDouble(settlement["PENDING_AMOUNT"]);
-
-          if (status == "Closed" || pendingAmount == 0) {
-            executiveClosedCount++;
-          } else {
-            executivePendingCount++;
-          }
-        } else {
-          executivePendingCount++;
-        }
-      }
+      // Note: executiveClosedCount and executivePendingCount are now set by 
+      // fetchSettlementCountsByRegionAndDateForCash from DAILY_CLOSING collection
+      // So we only update totalExecutiveCount here, not the closed/pending counts
+      // Removed the code that was overwriting executiveClosedCount and executivePendingCount
+      // These counts should come from DAILY_CLOSING collection via fetchSettlementCountsByRegionAndDateForCash
 
     } catch (e) {
       print("Error fetching executive details: $e");
@@ -763,15 +677,21 @@ String regionId="";
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
+      executiveClosedCount = result['executiveClosedCount'] ?? 0;
+      executivePendingCount = result['executivePendingCount'] ?? 0;
 
       print("Updated completedSettlementCount: $_completedSettlementCount");
       print("Updated pendingSettlementCount: $_pendingSettlementCount");
+      print("Updated executiveClosedCount: $executiveClosedCount");
+      print("Updated executivePendingCount: $executivePendingCount");
 
       notifyListeners();
     } catch (e) {
       print("Error in fetchSettlementCountForDate: $e");
       _completedSettlementCount = 0;
       _pendingSettlementCount = 0;
+      executiveClosedCount = 0;
+      executivePendingCount = 0;
       notifyListeners();
     }
   }
@@ -789,16 +709,22 @@ String regionId="";
 
       _completedSettlementCount = result['settlementCount']!;
       _pendingSettlementCount = result['pendingSettlementCount']!;
+      executiveClosedCount = result['executiveClosedCount'] ?? 0;
+      executivePendingCount = result['executivePendingCount'] ?? 0;
       print("Updated completedSettlementCount:2312222222222222222");
 
       print("Updated completedSettlementCount: $_completedSettlementCount");
       print("Updated pendingSettlementCount: $_pendingSettlementCount");
+      print("Updated executiveClosedCount: $executiveClosedCount");
+      print("Updated executivePendingCount: $executivePendingCount");
 
       notifyListeners();
     } catch (e) {
       print("Error in fetchSettlementCountForDate: $e");
       _completedSettlementCount = 0;
       _pendingSettlementCount = 0;
+      executiveClosedCount = 0;
+      executivePendingCount = 0;
       notifyListeners();
     }
   }
@@ -810,97 +736,221 @@ String regionId="";
   async {
     print("fucntion called");
     final prefs = await SharedPreferences.getInstance();
-    String? region = prefs.getString('staffRegion');
+    String? region = prefs.getString('staffRegionId');
     print(region);
     print("region123");
     if (region == null || region.isEmpty) {
-      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+      return {
+        'settlementCount': 0,
+        'pendingSettlementCount': 0,
+        'executiveClosedCount': 0,
+        'executivePendingCount': 0,
+      };
     }
 
     try {
       print("jakakaiaiow");
       final querySnapshot = await db
-          .collection("CASHIER_SETTLEMENT")
-          .where("REGION", isEqualTo: region)
+          .collection("DAILY_CLOSING")
+          .where("ADDED_BY_REGION_ID", isEqualTo: region)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-      final uniqueRouteNumbers = <dynamic>{};
+
+      // Separate counts for routes and executives
+      int closedRouteCount = 0;
+      int pendingRouteCount = 0;
+      int executiveClosedCount = 0;
+      int executivePendingCount = 0;
+
+      print("Total documents fetched: ${querySnapshot.docs.length}");
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
-        final routeField = data['ROUTE_NUMBER'];
-        if (routeField != null) {
-          if (routeField is List) {
-            uniqueRouteNumbers.addAll(routeField);
-          } else {
-            uniqueRouteNumbers.add(routeField);
+        final status = (data['STATUS']?.toString() ?? '').trim();
+        final executiveId = data['ADDED_EXECUTIVE_ID'];
+        final routeId = data['ADDED_ROUTE_ID'];
+        final hasExecutiveId = executiveId != null && executiveId.toString().trim().isNotEmpty;
+        final hasRouteId = routeId != null && routeId.toString().trim().isNotEmpty;
+
+        print("Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
+
+        // Count routes separately - only if document has ADDED_ROUTE_ID
+        if (hasRouteId) {
+          if (status.toLowerCase() == "pending") {
+            pendingRouteCount++;
+            print("  -> Counted as Pending Route");
+          } else if (status.toLowerCase() == "closed") {
+            closedRouteCount++;
+            print("  -> Counted as Closed Route");
+          }
+        }
+
+        // Count executives separately - only if document has ADDED_EXECUTIVE_ID
+        if (hasExecutiveId) {
+          if (status.toLowerCase() == "pending") {
+            executivePendingCount++;
+            print("  -> Counted as Pending Executive");
+          } else if (status.toLowerCase() == "closed") {
+            executiveClosedCount++;
+            print("  -> Counted as Closed Executive");
           }
         }
       }
 
-      int settlementCount = uniqueRouteNumbers.length;
-      int pendingSettlementCount = totalRouteCount - settlementCount;
+      print("Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
+      print("Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+
       return {
-        'settlementCount': settlementCount,
-        'pendingSettlementCount': pendingSettlementCount,
+        'settlementCount': closedRouteCount,
+        'pendingSettlementCount': pendingRouteCount,
+        'executiveClosedCount': executiveClosedCount,
+        'executivePendingCount': executivePendingCount,
       };
     } catch (e) {
       print("Error fetching settlement counts for region $region: $e");
-      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+      return {
+        'settlementCount': 0,
+        'pendingSettlementCount': 0,
+        'executiveClosedCount': 0,
+        'executivePendingCount': 0,
+      };
     }
   }
+
+//   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
+//     required DateTime startDate,
+//     required DateTime endDate,required String region,
+//   })
+//   async {
+// print("regioniddddddddddddddddd"+region);
+//     if (region == null || region.isEmpty) {
+//       return {'settlementCount': 0, 'pendingSettlementCount': 0};
+//     }
+// SharedPreferences prefs = await SharedPreferences.getInstance();
+// String? cashierId = prefs.getString("userId");
+//
+//     try {
+//       final querySnapshot = await db
+//           .collection("CASHIER_SETTLEMENT")
+//           .where("REGION", isEqualTo: region)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+//           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+//           .get();
+//       final uniqueRouteNumbers = <dynamic>{};
+//
+//       for (var doc in querySnapshot.docs) {
+//         print("ID...................."+doc.id);
+//         final data = doc.data();
+//         final routeField = data['ROUTE_NUMBER'];
+//         if (routeField != null) {
+//           if (routeField is List) {
+//             uniqueRouteNumbers.addAll(routeField);
+//           } else {
+//             uniqueRouteNumbers.add(routeField);
+//           }
+//         }
+//       }
+//
+//       int settlementCount = uniqueRouteNumbers.length;
+//       print(settlementCount);
+//       print("settlementCount12312");
+//       int pendingSettlementCount = totalRouteCount - settlementCount;
+//       return {
+//         'settlementCount': settlementCount,
+//         'pendingSettlementCount': pendingSettlementCount,
+//       };
+//     } catch (e) {
+//       print("Error fetching settlement counts for region $region: $e");
+//       return {'settlementCount': 0, 'pendingSettlementCount': 0};
+//     }
+//   }
+
 
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
     required DateTime startDate,
     required DateTime endDate,required String region,
   })
   async {
-print("regioniddddddddddddddddd"+region);
-    if (region == null || region.isEmpty) {
-      return {'settlementCount': 0, 'pendingSettlementCount': 0};
-    }
-SharedPreferences prefs = await SharedPreferences.getInstance();
-String? cashierId = prefs.getString("userId");
+    print("fucntion called");
+    // final prefs = await SharedPreferences.getInstance();
+    // String? region = prefs.getString('staffRegion');
+    // print(region);
+    // print("region123");
+    // if (region == null || region.isEmpty) {
+    //   return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    // }
 
     try {
+      print("jakakaiaiow");
       final querySnapshot = await db
-          .collection("CASHIER_SETTLEMENT")
-          .where("REGION", isEqualTo: region)
-          .where("SETTLED_BY", isEqualTo: cashierId)
+          .collection("DAILY_CLOSING")
+          .where("ADDED_BY_REGION_ID", isEqualTo: region)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-      final uniqueRouteNumbers = <dynamic>{};
+
+      // Separate counts for routes and executives
+      int closedRouteCount = 0;
+      int pendingRouteCount = 0;
+      int executiveClosedCount = 0;
+      int executivePendingCount = 0;
+
+      print("Total documents fetched: ${querySnapshot.docs.length}");
 
       for (var doc in querySnapshot.docs) {
-        print("ID...................."+doc.id);
         final data = doc.data();
-        final routeField = data['ROUTE_NUMBER'];
-        if (routeField != null) {
-          if (routeField is List) {
-            uniqueRouteNumbers.addAll(routeField);
-          } else {
-            uniqueRouteNumbers.add(routeField);
+        final status = (data['STATUS']?.toString() ?? '').trim();
+        final executiveId = data['ADDED_EXECUTIVE_ID'];
+        final routeId = data['ADDED_ROUTE_ID'];
+        final hasExecutiveId = executiveId != null && executiveId.toString().trim().isNotEmpty;
+        final hasRouteId = routeId != null && routeId.toString().trim().isNotEmpty;
+
+        print("Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
+
+        // Count routes separately - only if document has ADDED_ROUTE_ID
+        if (hasRouteId) {
+          if (status.toLowerCase() == "pending") {
+            pendingRouteCount++;
+            print("  -> Counted as Pending Route");
+          } else if (status.toLowerCase() == "closed") {
+            closedRouteCount++;
+            print("  -> Counted as Closed Route");
+          }
+        }
+
+        // Count executives separately - only if document has ADDED_EXECUTIVE_ID
+        if (hasExecutiveId) {
+          if (status.toLowerCase() == "pending") {
+            executivePendingCount++;
+            print("  -> Counted as Pending Executive");
+          } else if (status.toLowerCase() == "closed") {
+            executiveClosedCount++;
+            print("  -> Counted as Closed Executive");
           }
         }
       }
 
-      int settlementCount = uniqueRouteNumbers.length;
-      print(settlementCount);
-      print("settlementCount12312");
-      int pendingSettlementCount = totalRouteCount - settlementCount;
+      print("Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
+      print("Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+
       return {
-        'settlementCount': settlementCount,
-        'pendingSettlementCount': pendingSettlementCount,
+        'settlementCount': closedRouteCount,
+        'pendingSettlementCount': pendingRouteCount,
+        'executiveClosedCount': executiveClosedCount,
+        'executivePendingCount': executivePendingCount,
       };
     } catch (e) {
       print("Error fetching settlement counts for region $region: $e");
-      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+      return {
+        'settlementCount': 0,
+        'pendingSettlementCount': 0,
+        'executiveClosedCount': 0,
+        'executivePendingCount': 0,
+      };
     }
   }
-
-
 
 
   TextEditingController searchRouteCT = TextEditingController();
