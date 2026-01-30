@@ -9271,7 +9271,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
   /// fetch shortage and excess........
   Future<void> fetchShortageOrExcessByRoute(
-      String routeId, regionId, String type) async {
+      String routeId, regionId, String type)
+  async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
     DateTime day = DateTime.now();
@@ -9284,7 +9285,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
           .collection('SHORTAGE_OR_EXCESS')
-          .where("ROUTE_NUMBER", whereIn: [routeId])
+          .where("ROUTE_NUMBER", arrayContains:routeId)
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: type)
           // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
@@ -9302,8 +9303,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         String routeNumbers =
             (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
-        print(
-            "Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
 
         for (var product in otherProducts) {
           int quantity = product["quantity"] ?? 0;
@@ -9712,9 +9712,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
-      .where("ROUTE_NUMBER", arrayContains: routeID)
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-
+          .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where('ADDED_BY_TYPE', whereIn: ["Sales Executive",'Driver'])
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -9736,9 +9735,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("REGION_ID", isEqualTo: regionId)
-      .where("ROUTE_NUMBER", arrayContains: routeID)
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-
+          .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where('ADDED_BY_TYPE', whereIn: ["Sales Executive",'Driver'])
           .where("TYPE", isEqualTo: "Excess")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)

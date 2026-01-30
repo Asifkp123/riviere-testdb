@@ -730,6 +730,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   ),
                                   child: ElevatedButton(
                                     onPressed: () async {
+                                      print(cashierPro.isRouteReportSelected);
+                                      print("ffffffffffffffffffffffffffff");
                                       if (cashierPro.isFetchingSalesReport) return;
                                       cashierPro.setRouteWiseSelected();
                                       if(widget.fromWhere=='SALES_EXECUTIVE'){
@@ -1916,8 +1918,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     Consumer<CashierProvider>(
                       builder: (context25, cashierPro, child) {
                         return Visibility(
-                          visible: cashierPro.isSettlementDataLoaded &&
-                              cashierPro.isCashSettled &&
+                          visible:
                               cashierPro.isRouteReportSelected,
                           child: Container(
                             width: width * 0.25,

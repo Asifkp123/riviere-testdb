@@ -142,6 +142,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                               final endOfDay   = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
 
                               await headDashPro.setDateRange(startOfDay,endOfDay,);
+                              // headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
+
                               await headMainPro.fetchSeOrRouteSalesReportForCashier(widget.adminRegionId,startOfDay,endOfDay,headMainPro.selectedSalesReportRoute);
                               // headDashPro.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
                               // headDashPro.fetchExecutiveDetailsByRegionForCash(widget.regionName);

@@ -371,7 +371,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                       width: 5,
                                     ),
                                     Text(
-                                      "Region Sales Report",
+                                      "Region Sales Reports",
                                       style: GoogleFonts.poppins(
                                         fontWeight: FontWeight.w500,
                                         fontSize: 14,
