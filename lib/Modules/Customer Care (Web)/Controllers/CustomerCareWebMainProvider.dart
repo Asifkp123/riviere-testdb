@@ -9767,8 +9767,9 @@ print("status");
         // }
 
         if (map['DSR_BOTTLES'] != null) {
-          dsrCount = map['DSR_BOTTLES'].toString();
-        }
+          dsrCount = (map["DSR_BOTTLES"] ?? 0).toString();
+
+    }
 
         String callType =
             map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
@@ -11956,6 +11957,17 @@ print("status");
 
       Map<String, dynamic> updatedData = {
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+
+        'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList(),
+
         'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
         'MAIN_ISSUE': mainIssue,
@@ -11999,10 +12011,10 @@ print("status");
         final pendingData = pendingDoc.data() ?? {};
 
         // Transfer full pendingData to CUSTOMER_CARE_LOGS
-        // await db
-        //     .collection("CUSTOMER_CARE_LOGS")
-        //     .doc(id)
-        //     .set(pendingData, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(id)
+            .set(pendingData, SetOptions(merge: true));
 
         // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
