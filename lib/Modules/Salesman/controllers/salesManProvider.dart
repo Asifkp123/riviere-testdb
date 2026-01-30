@@ -5531,7 +5531,20 @@ print("here reached");
       String regionIdForBill = customerData.regionId;
       String regionNameForBill = customerData.region;
 
-      if (ticketData != null) {
+      if (callType == "PRODUCT RETURN" && ticketData != null) {
+        if (ticketData.assignedRoute != null) {
+          routeNumberForBill = ticketData.assignedRoute!;
+          print("Using PRODUCT RETURN assigned route for bill: $routeNumberForBill");
+        }
+        if (ticketData.assignedRegionId != null) {
+          regionIdForBill = ticketData.assignedRegionId!;
+          print("Using PRODUCT RETURN assigned region ID: $regionIdForBill");
+        }
+        if (ticketData.assignedRegion != null) {
+          regionNameForBill = ticketData.assignedRegion!;
+          print("Using PRODUCT RETURN assigned region name: $regionNameForBill");
+        }
+      } else if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
           if (ticketData.shiftedRoute != null) {
             routeNumberForBill = ticketData.shiftedRoute!;
