@@ -694,6 +694,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
+                                              await cashierPro.fetchSettlementDetails(item.staffId, day);
                                             },
                                             child: Container(
                                               alignment: Alignment.center,
@@ -747,7 +748,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                       await cashierPro.fetchSeOrRouteAllSalesReport(widget.routeNumber,widget.regionId, firstDate, endDate,isSalesmenRequired: true);
                                       await cashierPro.fetchTodayBillsToGlobalMapByRoute(widget.routeNumber, widget.regionId, firstDate, endDate);
-
+                                      await cashierPro.fetchSettlementDetails(
+                                        '',
+                                        day,
+                                        isRoute: true,
+                                        regionId: widget.regionId,
+                                        routeNumber: widget.routeNumber,
+                                      );
                                       FocusScope.of(context).unfocus();
                                     },
                                     style: ElevatedButton.styleFrom(
@@ -1124,140 +1131,141 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ),
                     ),
 
-                    Consumer<CashierProvider>(
-                      builder: (context, cashierPro, child) {
-                        // Determine the button's appearance based on the expansion state
-                        final isExpanded = cashierPro.isExpanded;
-                        final buttonText = isExpanded ? "Hide Report" : "Report";
+                        Consumer<CashierProvider>(
+                          builder: (context, cashierPro, child) {
+                            // Determine the button's appearance based on the expansion state
+                            final isExpanded = cashierPro.isExpanded;
+                            final buttonText = isExpanded ? "Hide Report" : "Report";
 
-                        // Define colors based on the state
-                        final Color backgroundColor = isExpanded ? Colors.grey[400]! : Colors.blueAccent;
-                        final Color foregroundColor = isExpanded ? Colors.black87 : Colors.white;
+                            // Define colors based on the state
+                            final Color backgroundColor = isExpanded ? Colors.grey[400]! : Colors.blueAccent;
+                            final Color foregroundColor = isExpanded ? Colors.black87 : Colors.white;
 
-                        return Container(
-                          // Optional: Add a slight margin around the button for better spacing
-                          margin: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              // 1. Color: Use state-based colors
-                              foregroundColor: foregroundColor,
-                              backgroundColor: backgroundColor,
+                            return Container(
+                              // Optional: Add a slight margin around the button for better spacing
+                              margin: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  // 1. Color: Use state-based colors
+                                  foregroundColor: foregroundColor,
+                                  backgroundColor: backgroundColor,
 
-                              // 2. Shape: Rounded corners for a modern look
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10.0),
-                              ),
-
-                              // 3. Padding: Ensure ample space
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-
-                              // 4. Elevation/Shadow: Give it a nice lift
-                              elevation: 5,
-                              shadowColor: Colors.black45,
-                            ),
-                            onPressed: () async {
-
-                              if(widget.fromWhere!='SALES_EXECUTIVE') {
-                                String? currentlySelectedStaffId;
-
-                                if (cashierPro.searchedSalesMansList
-                                    .isNotEmpty) {
-                                  try {
-                                    // Ensure we are accessing the correct CashierProvider instance (cashierPro)
-                                    var selectedSalesman = cashierPro
-                                        .searchedSalesMansList
-                                        .firstWhere((item) => item.isSelected);
-                                    currentlySelectedStaffId =
-                                        selectedSalesman.staffId;
-                                  } catch (e) {
-                                    // If no item is selected, staffId remains null
-                                    currentlySelectedStaffId = null;
-                                  }
-                                }
-
-                                final startOfDay = DateTime(
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .year,
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .month,
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .day);
-                                final endOfDay = startOfDay.add(
-                                    const Duration(days: 1));
-
-                                // IMPORTANT: Check if route-wise report is selected
-                                if (cashierPro.isRouteReportSelected) {
-                                  // Route-wise fetching
-                                  await cashierPro
-                                      .fetchTodayBillsToGlobalMapByRoute(
-                                      widget.routeNumber, widget.regionId, startOfDay,
-                                      endOfDay);
-                                } else if (currentlySelectedStaffId != null) {
-                                  cashierPro.fetchTodayBillsToGlobalMap(
-                                      currentlySelectedStaffId, startOfDay,
-                                      endOfDay);
-                                } else {
-                                  // Handle the case where no StaffId is selected
-                                  try {
-                                    cashierPro.fetchTodayBillsToGlobalMap(
-                                        currentlySelectedStaffId!, startOfDay,
-                                        endOfDay);
-                                  } catch (e) {
-                                    // Handle the exception if the forced non-null fails
-                                    print(
-                                        "Error: currentlySelectedStaffId is null.");
-                                  }
-                                }
-                              }else{
-                                final startOfDay = DateTime(
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .year,
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .month,
-                                    cashierPro.cashierModeOfsaleDateFilterTime
-                                        .day);
-                                final endOfDay = startOfDay.add(
-                                    const Duration(days: 1));
-
-                                // IMPORTANT: Check if route-wise report is selected
-                                if (cashierPro.isRouteReportSelected) {
-                                  // Route-wise fetching
-                                  await cashierPro
-                                      .fetchTodayBillsToGlobalMapByRoute(
-                                      widget.routeNumber, widget.regionId, startOfDay,
-                                      endOfDay);
-                                } else if (widget.docId != '') {
-                                  cashierPro.fetchTodayBillsToGlobalMap(
-                                      widget.docId, startOfDay,
-                                      endOfDay);
-                                }
-                              }
-
-                              // Toggle the expansion using the correct provider instance
-                              cashierPro.toggleExpand();
-                            },
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  buttonText,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                  // 2. Shape: Rounded corners for a modern look
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
                                   ),
+
+                                  // 3. Padding: Ensure ample space
+                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+
+                                  // 4. Elevation/Shadow: Give it a nice lift
+                                  elevation: 5,
+                                  shadowColor: Colors.black45,
                                 ),
-                                const SizedBox(width: 8),
-                                Icon(
-                                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                  size: 20,
-                                  color:isExpanded ? Colors.black: Colors.white,
+                                onPressed: () async {
+
+                                  if(widget.fromWhere!='SALES_EXECUTIVE') {
+                                    String? currentlySelectedStaffId;
+
+                                    if (cashierPro.searchedSalesMansList
+                                        .isNotEmpty) {
+                                      try {
+                                        // Ensure we are accessing the correct CashierProvider instance (cashierPro)
+                                        var selectedSalesman = cashierPro
+                                            .searchedSalesMansList
+                                            .firstWhere((item) => item.isSelected);
+                                        currentlySelectedStaffId =
+                                            selectedSalesman.staffId;
+                                      } catch (e) {
+                                        // If no item is selected, staffId remains null
+                                        currentlySelectedStaffId = null;
+                                      }
+                                    }
+
+                                    final startOfDay = DateTime(
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .year,
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .month,
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .day);
+                                    final endOfDay = startOfDay.add(
+                                        const Duration(days: 1));
+
+                                    // IMPORTANT: Check if route-wise report is selected
+                                    if (cashierPro.isRouteReportSelected) {
+                                      // Route-wise fetching
+                                      await cashierPro
+                                          .fetchTodayBillsToGlobalMapByRoute(
+                                          widget.routeNumber, widget.regionId, startOfDay,
+                                          endOfDay);
+                                    } else if (currentlySelectedStaffId != null) {
+                                      cashierPro.fetchTodayBillsToGlobalMap(
+                                          currentlySelectedStaffId, startOfDay,
+                                          endOfDay);
+                                    } else {
+                                      // Handle the case where no StaffId is selected
+                                      try {
+                                        cashierPro.fetchTodayBillsToGlobalMap(
+                                            currentlySelectedStaffId!, startOfDay,
+                                            endOfDay);
+                                      } catch (e) {
+                                        // Handle the exception if the forced non-null fails
+                                        print(
+                                            "Error: currentlySelectedStaffId is null.");
+                                      }
+                                    }
+                                  }else{
+                                    final startOfDay = DateTime(
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .year,
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .month,
+                                        cashierPro.cashierModeOfsaleDateFilterTime
+                                            .day);
+                                    final endOfDay = startOfDay.add(
+                                        const Duration(days: 1));
+
+                                    // IMPORTANT: Check if route-wise report is selected
+                                    if (cashierPro.isRouteReportSelected) {
+                                      // Route-wise fetching
+                                      await cashierPro
+                                          .fetchTodayBillsToGlobalMapByRoute(
+                                          widget.routeNumber, widget.regionId, startOfDay,
+                                          endOfDay);
+                                    } else if (widget.docId != '') {
+                                      cashierPro.fetchTodayBillsToGlobalMap(
+                                          widget.docId, startOfDay,
+                                          endOfDay);
+                                    }
+                                  }
+
+                                  // Toggle the expansion using the correct provider instance
+                                  cashierPro.toggleExpand();
+                                },
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      buttonText,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      size: 20,
+                                      color:isExpanded ? Colors.black: Colors.white,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                              ),
+                            );
+                          },
+                        ),
+
                     const SizedBox(height: 10),
                     Consumer<CashierProvider>(
                       builder: (context, value, child) {
@@ -1487,204 +1495,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               );
                             }
 
-                            // return InkWell(
-                            //   onTap:
-                            //
-                            //   cashierPro.isRouteReportSelected? () async {
-                            //     if (_isTapping) return;
-                            //     _isTapping = true;
-                            //
-                            //     showDialog(
-                            //       context: context,
-                            //       barrierDismissible: false,
-                            //       builder: (context) => const Center(
-                            //         child: CircularProgressIndicator(color: blue2C3F),
-                            //       ),
-                            //     );
-                            //     DateTime day = cashierPro.selectedCashierDateTime;
-                            //     DateTime startDate = DateTime(day.year, day.month, day.day);
-                            //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                            //     if (index == 0) {
-                            //       await cashierPro.fetchTotalProductsByRouteFromTotalSales(widget.routeNumber,widget.regionId);
-                            //       Navigator.pop(context);
-                            //       callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER'), context);
-                            //     } else if (index == 1) {
-                            //       print("khnvknvkjnvkj");
-                            //       await cashierPro.fetchCustomersByRouteCashReceived(widget.routeNumber,widget.regionId, startDate, endDate);
-                            //       Navigator.pop(context);
-                            //       callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER'), context);
-                            //     } else if (index == 2) {
-                            //       print("khnvknvkjnvkj2");
-                            //       print(widget.routeNumber);
-                            //       print(widget.regionId);
-                            //       await cashierPro.fetchCustomersByRoute(widget.routeNumber,'CASH',widget.regionId, );
-                            //       Navigator.pop(context);
-                            //       callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 3) {
-                            //       print("khnvknvkjnvkj333");
-                            //       await cashierPro.fetchCustomersByRoute(widget.routeNumber, 'CARD',widget.regionId,);
-                            //       Navigator.pop(context);
-                            //       callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 4) {
-                            //       print("jnfkjrnenferf");
-                            //       await cashierPro.fetchCustomersByRoute(widget.routeNumber, 'CREDIT',widget.regionId,);
-                            //       callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 5 ) {
-                            //       print("khnvknvkjnvkj5555");
-                            //       await cashierPro.fetchCustomersByRouteCredit(widget.routeNumber,widget.regionId, startDate, endDate);
-                            //       callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 7) {
-                            //       print("DKEMKLMLRF");
-                            //       await cashierPro.fetchCustomersByRoute(widget.routeNumber, 'LOST',widget.regionId);
-                            //       callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index  == 6) {
-                            //       print("DEMKFLMRFLRFASASASASASA");
-                            //       print("111111111111111111111");
-                            //
-                            //       DateTime now = DateTime.now();
-                            //       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                            //       DateTime endOfDay = startOfDay.add(const Duration(days: 1));
-                            //       cashierPro.fetchCouponReportsForRoutes(widget.routeNumber,widget.regionId,startOfDay, endOfDay,);
-                            //       cashierPro.resetDateFiltertext();
-                            //       // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
-                            //       Navigator.pop(context);
-                            //       callNext( CouponSaleForCashier(fromWhere: 'CASHIER',routeSelected: true,), context);
-                            //     } else if  (index  == 8) {
-                            //       print("FLKMKLREMLF ");
-                            //       await cashierPro.fetchShortageOrExcessByRoute(widget.routeNumber,widget.regionId, 'Shortage',);
-                            //       callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
-                            //     }
-                            //     else if (index == 9) {
-                            //       print("N KFKJERFNERFN  ");
-                            //       await cashierPro.fetchDepositReturnsByRoute(widget.routeNumber,widget.regionId,'');
-                            //       callNext(DepositReturn(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 10) {
-                            //       print(widget.fromWhere);
-                            //       // final isRouteSelection = fromWhere == 'ROUTE';
-                            //       final isRouteSelection = widget.fromWhere == 'ROUTE';
-                            //
-                            //       final String targetId = isRouteSelection
-                            //           ? (() {
-                            //         final dynamic routeValue = cashierPro.searchStaffId;
-                            //         if (routeValue is List &&
-                            //             routeValue.isNotEmpty) {
-                            //           return routeValue.first.toString();
-                            //         }
-                            //         return routeValue.toString();
-                            //       })()
-                            //           : cashierPro.searchStaffId;
-                            //       await cashierPro.fetchCouponBookSales(
-                            //         cashierPro.searchStaffId,
-                            //         startDate,
-                            //         endDate,
-                            //         isRoute: cashierPro.isRouteReportSelected,
-                            //       );
-                            //       callNext(const CouponBookSaleForCashier(
-                            //           // fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
-                            //             fromWhere: 'CASHIER'), context,
-                            //       );
-                            //     }
-                            //   }:
-                            //       () async {
-                            //     print(index.toString()+' INDEXXX 1212121221');
-                            //     DateTime day = cashierPro.selectedCashierDateTime;
-                            //     DateTime startDate = DateTime(day.year, day.month, day.day);
-                            //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                            //     if (index == 0) {
-                            //       await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId);
-                            //       callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER'), context);
-                            //     } else if (index == 1) {
-                            //       print("khnvknvkjnvkj");
-                            //
-                            //       await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId, startDate, endDate);
-                            //       callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER'), context);
-                            //     } else if (index == 2) {
-                            //       print("khnvknvkjnvkj2");
-                            //       await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CASH');
-                            //       callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 3) {
-                            //       print("khnvknvkjnvkj333");
-                            //       await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CARD');
-                            //       callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 4) {
-                            //       print("jnfkjrnenferf");
-                            //       await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
-                            //       callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 5 ) {
-                            //       print("khnvknvkjnvkj5555");
-                            //       await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
-                            //       callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 7) {
-                            //       print("DKEMKLMLRF");
-                            //       await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
-                            //       callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index  == 6) {
-                            //       print("DEMKFLMRFLRF");
-                            //
-                            //       DateTime now = DateTime.now();
-                            //       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                            //       DateTime endOfDay = startOfDay.add(const Duration(days: 1));
-                            //       cashierPro.fetchCouponReportsByRoute(widget.routeNumber,startOfDay, endOfDay,cashierPro.searchStaffId);
-                            //       cashierPro.resetDateFiltertext();
-                            //       // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
-                            //       callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
-                            //     } else if  (index  == 8) {
-                            //       print("FLKMKLREMLF ");
-                            //       await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
-                            //       callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
-                            //     }
-                            //     else if (index == 9) {
-                            //       print("N KFKJERFNERFN  ");
-                            //       await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
-                            //       callNext(DepositReturn(fromWhere: 'CASHIER'), context);
-                            //     }
-                            //     else if (index == 10) {
-                            //       // final isRouteSelection = fromWhere == 'ROUTE';
-                            //       final isRouteSelection = widget.fromWhere == 'ROUTE';
-                            //
-                            //       final String targetId = isRouteSelection
-                            //           ? (() {
-                            //               final dynamic routeValue = cashierPro.searchStaffId;
-                            //               if (routeValue is List &&
-                            //                   routeValue.isNotEmpty) {
-                            //                 return routeValue.first.toString();
-                            //               }
-                            //               return routeValue.toString();
-                            //             })()
-                            //           : cashierPro.searchStaffId;
-                            //       await cashierPro.fetchCouponBookSales(
-                            //         cashierPro.searchStaffId,
-                            //         startDate,
-                            //         endDate,
-                            //         isRoute: false,
-                            //       );
-                            //       callNext(
-                            //         const CouponBookSaleForCashier(
-                            //             // fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
-                            //             fromWhere: 'CASHIER'),
-                            //         context,
-                            //       );
-                            //     }
-                            //
-                            //     // else if (index == 10) {
-                            //     //
-                            //     // } else if (index == 11) {
-                            //     //   callNext(const MaintenancechargeCashierscreen(), context);
-                            //     // } else if (index == 12) {
-                            //     //   callNext(const CouponBookSaleForCashier(), context);
-                            //     // }
-                            //   },
 
                             return InkWell(
                               onTap: cashierPro.isRouteReportSelected
@@ -2099,6 +1909,67 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         ):const CircularProgressIndicator(color: blue2C3F,);
                       }
                     ),
+                    SizedBox(
+                      height: height / 20,
+                    ),
+                    cashierProvider.isRouteReportSelected?
+                    Consumer<CashierProvider>(
+                      builder: (context25, cashierPro, child) {
+                        return Visibility(
+                          visible: cashierPro.isSettlementDataLoaded &&
+                              cashierPro.isCashSettled &&
+                              cashierPro.isRouteReportSelected,
+                          child: Container(
+                            width: width * 0.25,
+                            padding: const EdgeInsets.all(20),
+                            margin: const EdgeInsets.only(right: 20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.blue[200]!),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 8,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Settlement Summary',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.blue[800],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                _buildSettlementRow(
+                                  'Total Receivable',
+                                  '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                                  Colors.blue[700]!,
+                                ),
+                                const Divider(height: 24),
+                                _buildSettlementRow(
+                                  'Received',
+                                  '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                                  Colors.green[700]!,
+                                ),
+                                const Divider(height: 24),
+                                _buildSettlementRow(
+                                  'Credit',
+                                  '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                                  Colors.orange[700]!,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ):SizedBox(),
                     SizedBox(
                       height: height / 40,
                     ),
@@ -2957,27 +2828,85 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         // :const Expanded(child: SizedBox.shrink());
                                 }
                               ),
+
                               Consumer<CashierProvider>(
                                   builder: (context25,cashierPro,child) {
-                                    return Visibility(visible:
-                                    cashierPro.isCashSettled,
-                                        child: Container(
-                                          height: 200,
-                                          width: width*0.4,
-                                          // color: Colors.green,
+                                    return Row(
+                                      children: [
+                                        if (cashierPro.isSettlementDataLoaded && cashierPro.isCashSettled)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 40),
+                                            child: Container(
+                                              width: width * 0.25,
+                                              padding: const EdgeInsets.all(20),
+                                              margin: const EdgeInsets.only(right: 20),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.blue[200]!),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black.withOpacity(0.1),
+                                                    blurRadius: 8,
+                                                    spreadRadius: 2,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    'Settlement Summary',
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Colors.blue[800],
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 16),
+                                                  _buildSettlementRow(
+                                                    'Total Receivable',
+                                                    '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                                                    Colors.blue[700]!,
+                                                  ),
+                                                  const Divider(height: 24),
+                                                  _buildSettlementRow(
+                                                    'Received',
+                                                    '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                                                    Colors.green[700]!,
+                                                  ),
+                                                  const Divider(height: 24),
+                                                  _buildSettlementRow(
+                                                    'Credit',
+                                                    '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                                                    Colors.orange[700]!,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
 
-                                        child: const Column(mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text('Cash received by cashier and settled.',
-                                              style: TextStyle(
-                                                fontSize: 17,
-                                                color: Colors.green,
-                                                fontWeight: FontWeight.w600,
-                                              ),),
-                                            SizedBox(height: 10,),
-                                          ],
+                                        Visibility(visible:
+                                        cashierPro.isCashSettled,
+                                            child: Container(
+                                              height: 200,
+                                              width: width*0.30,
+                                              // color: Colors.green,
+
+                                            child: const Column(mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text('Cash received by cashier and settled.',
+                                                  style: TextStyle(
+                                                    fontSize: 17,
+                                                    color: Colors.green,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),),
+                                                SizedBox(height: 10,),
+                                              ],
+                                            ),
+                                            ),
                                         ),
-                                        ),
+                                      ],
                                     );
                                   }
                               )
@@ -3255,6 +3184,29 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
     );
   }}
 
+Widget _buildSettlementRow(String label, String value, Color valueColor) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(
+        label,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.grey[700],
+        ),
+      ),
+      Text(
+        value,
+        style: GoogleFonts.poppins(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: valueColor,
+        ),
+      ),
+    ],
+  );
+}
 Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic> todayLostMap,) {
   // Grouped data: key = itemName-modeOfSale-price
   final Map<String, Map<String, dynamic>> groupedData = {};

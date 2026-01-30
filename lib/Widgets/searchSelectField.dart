@@ -327,6 +327,11 @@ String userId;
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(
                                     item.regionId, '',item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
+                                  await cashierPro.fetchSettlementDetails(
+                                    item.staffId,
+                                    day,
+                                    isRoute: false,
+                                  );
                                   Navigator.of(context).pop(); // Close loading dialog
                                   cashierPro.setSearchStaffDetails(
                                       item.staffJobRole,item.staffName,item.staffId,item.staffPhone, item.searchType,
@@ -371,6 +376,7 @@ String userId;
                                     cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
                                     cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                    print("idddddddddddddddd"+firstDoc);
                                     // cashierPro.setDriverSelected(true);
                                     await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                     cashierPro.setSearchFocused(false);
@@ -378,6 +384,11 @@ String userId;
                                     FocusScope.of(context).unfocus();
                                     await cashierPro.fetchStoreStatusForCashier(
                                       item.regionId, item.routeNumber.first, item.docId, 'ROUTE', firstDate, endDate,
+                                    );
+                                    await cashierPro.fetchSettlementDetails(
+                                      firstDoc,
+                                      day,
+                                      isRoute: false,
                                     );
                                     cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
                                         cashierPro.searchedSalesMansList.first.staffName,
