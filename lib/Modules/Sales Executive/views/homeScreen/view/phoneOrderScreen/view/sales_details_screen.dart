@@ -3165,7 +3165,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(widget.customerData, key, widget.fromWhere, widget.phoneOrderId, widget.fromShiftLocation, ticketData: widget.ticketData);
+    salesmanPro.addDailySales(widget.customerData, key, widget.fromWhere, widget.phoneOrderId, widget.fromShiftLocation, ticketData: widget.ticketData,);
 
     if(salesExPro.localSerialNumbers.isNotEmpty){
       await salesExPro.allSerialNumbersAdd(

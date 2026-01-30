@@ -5158,6 +5158,7 @@ print("here reached");
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
       String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType, TicketModelSm? ticketData,})
   async {
+
     try {
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
@@ -5525,6 +5526,49 @@ print("here reached");
       }
 
       print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
+
+      String routeNumberForBill = customerData.route;
+      String regionIdForBill = customerData.regionId;
+      String regionNameForBill = customerData.region;
+
+      if (ticketData != null) {
+        if (ticketData.callType == "SHIFT_LOCATION") {
+          if (ticketData.shiftedRoute != null) {
+            routeNumberForBill = ticketData.shiftedRoute!;
+            print("Using SHIFT_LOCATION shifted route for bill: $routeNumberForBill");
+          }
+          if (ticketData.shiftedRegionId != null) {
+            regionIdForBill = ticketData.shiftedRegionId!;
+            print("Using SHIFT_LOCATION shifted region ID: $regionIdForBill");
+          }
+          if (ticketData.shiftedRegion != null) {
+            regionNameForBill = ticketData.shiftedRegion!;
+            print("Using SHIFT_LOCATION shifted region name: $regionNameForBill");
+          }
+        } else if (ticketData.callType == "NEW_CONNECTION") {
+          if (ticketData.routeNumber != null) {
+            routeNumberForBill = ticketData.routeNumber!;
+            print("Using NEW_CONNECTION route for bill: $routeNumberForBill");
+          }
+          if (ticketData.regionId != null) {
+            regionIdForBill = ticketData.regionId!;
+            print("Using NEW_CONNECTION region ID: $regionIdForBill");
+          }
+          if (ticketData.region != null) {
+            regionNameForBill = ticketData.region!;
+            print("Using NEW_CONNECTION region name: $regionNameForBill");
+          }
+        }
+      }
+
+
+      salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      salesMap["REGION_ID"] = regionIdForBill;
+      salesMap["REGION"] = regionNameForBill;
+
+
+
+      salesMap["ROUTE_NUMBER"] = routeNumberForBill;
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -5604,11 +5648,31 @@ print("here reached");
       removeCustomerFromFilter(customerData.customerId);
 
       String routeForStockCalculation = customerData.route;
+
+
       if (callType == "PRODUCT RETURN" && ticketData != null) {
         if (ticketData.assignedRoute != null) {
           routeForStockCalculation = ticketData.assignedRoute!;
         }
       }
+      if (ticketData != null) {
+        if (ticketData.callType == "SHIFT_LOCATION") {
+          if (ticketData.shiftedRoute != null) {
+            print("11111");
+            print(ticketData.shiftedRoute);
+            print(ticketData.callType);
+            routeForStockCalculation = ticketData.shiftedRoute!;
+          }
+        } else if (ticketData.callType == "NEW_CONNECTION") {
+          if (ticketData.routeNumber != null) {
+            print("2222222222");
+            print(ticketData.routeNumber);
+            print(ticketData.callType);
+            routeForStockCalculation = ticketData.routeNumber!;
+          }
+        }
+      }
+
       print("routeForStockCalculation : $routeForStockCalculation");
       // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
       // fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
@@ -5629,8 +5693,7 @@ print("here reached");
             .doc("${customerData.route}_$key")
             .set(salesMap);
 
-        await decrementInStocks(routeIdString, userData["regionId"] ?? "",
-            routeForStockCalculation, "${customerData.route}_$key");
+        await decrementInStocks(routeIdString, userData["regionId"] ?? "", routeForStockCalculation, "${customerData.route}_$key");
       }
 
 
