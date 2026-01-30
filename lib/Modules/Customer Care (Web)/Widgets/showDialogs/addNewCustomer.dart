@@ -1003,6 +1003,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             children: [
                                               const SizedBox(height: 33,),
                                               buildFormField(
+                                                isNumeric: true,
+                                                  maxLength: 13,
                                                   controller: log
                                                       .whatsAppNumberController,
                                                   label: 'WhatsApp Number',
@@ -1439,6 +1441,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           children: [
                                             sizedBoxHT30,
                                             buildFormField(
+                                              maxLength: 13,
+                                              isNumeric: true,
                                               controller:
                                                   log.whatsAppNumberController,
                                               label: 'WhatsApp Number',
@@ -2111,6 +2115,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             ? Column(
                                               children: [
                                                 buildFormField(
+                                                  maxLength: 13,
+                                                    isNumeric: true,
                                                     controller: log.whatsAppNumberController,
                                                     label: 'WhatsApp Number',
                                                     hint: 'Enter WhatsApp number',
@@ -2145,6 +2151,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         children: [
                                           SizedBox(height: 5,),
                                           buildFormField(
+                                            isNumeric: true,
+                                              maxLength: 13,
                                               controller:
                                                   log.whatsAppNumberController,
                                               label: 'WhatsApp Number',
@@ -3508,7 +3516,7 @@ class MobileNumberForm extends StatelessWidget {
                   // if (controller.text.isNotEmpty) {
                   //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
                   // }
-                  if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
+                  if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length <=13){
                     context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
 
                     provider.addMobileNumberOnlyOne(provider.mobileController.text);
@@ -3574,7 +3582,7 @@ class MobileNumberForm extends StatelessWidget {
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
-                    LengthLimitingTextInputFormatter(10),
+                    LengthLimitingTextInputFormatter(13),
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   onChanged: onChanged,
@@ -3852,34 +3860,77 @@ Map<String, dynamic> validateForm(
     validationResult['errors']['customerName'] =
         'Customer name must be at least 2 characters long';
   }
+  final RegExp digitOnly = RegExp(r'^\d+$');
 
-  // Validate Mobile Numbers
+// Validate Mobile Numbers
   if (mobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['mobileNumber'] =
-        'At least one mobile number is required';
+    'At least one mobile number is required';
   } else {
     for (String number in mobileNumbers) {
-      if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {
+      if (!digitOnly.hasMatch(number)) {
         validationResult['isValid'] = false;
         validationResult['errors']['mobileNumber'] =
-            'Mobile number must be a valid 10-digit number';
+        'Mobile number should contain only digits';
         break;
       }
     }
   }
 
   // Validate WhatsApp Numbers
+  // Validate WhatsApp Numbers
+  // if (whatsappNumbers.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['whatsappNumber'] =
+  //   'At least one WhatsApp number is required';
+  // } else {
+  //
+  //   final String number = whatsappNumbers.first.trim();
+  //
+  //   if (!digitOnly.hasMatch(number)) {
+  //     validationResult['isValid'] = false;
+  //     validationResult['errors']['whatsappNumber'] =
+  //     'WhatsApp number should contain only digits';
+  //   } else if (number.length > 13) {
+  //     validationResult['isValid'] = false;
+  //     validationResult['errors']['whatsappNumber'] =
+  //     'WhatsApp number cannot exceed 13 digits';
+  //   }
+  // }
+  // // Validate Mobile Numbers
+  // if (mobileNumbers.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['mobileNumber'] =
+  //       'At least one mobile number is required';
+  // } else {
+  //   for (String number in mobileNumbers) {
+  //     if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {
+  //       validationResult['isValid'] = false;
+  //       validationResult['errors']['mobileNumber'] =
+  //           'Mobile number must be a valid 10-digit number';
+  //       break;
+  //     }
+  //   }
+  // }
+  //
+  // // Validate WhatsApp Numbers
   if (whatsappNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['whatsappNumber'] =
         'Exactly one WhatsApp number is required';
   } else {
     String number = whatsappNumbers[0];
-    if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {
+
+
+
+    if (number.length >13 ) {
+      // validationResult['isValid'] = false;
+      // validationResult['errors']['whatsappNumber'] =
+      //     'WhatsApp number must be a valid 10-digit number';
       validationResult['isValid'] = false;
       validationResult['errors']['whatsappNumber'] =
-          'WhatsApp number must be a valid 10-digit number';
+      'WhatsApp number cannot exceed 13 digits';
     }
   }
 
