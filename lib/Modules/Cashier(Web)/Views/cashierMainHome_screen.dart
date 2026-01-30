@@ -347,7 +347,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                      headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
                                   value.fetchCouponSalesForHeadCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
                                   await value.fetchSeOrRouteSalesReportForCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
-                                  await cashierPro.fetchSettlementDetails(userId, day);
+                                  await cashierPro.fetchSettlementDetailsForRegion(userId, day);
                                callNext(RegionsalesReport(adminRegionId: regionId,routeNumber: routeNumber,regionName: regionName,), context);
                               },
                             child: Container(
