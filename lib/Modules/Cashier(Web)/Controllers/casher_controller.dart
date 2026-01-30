@@ -9303,8 +9303,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         String routeNumbers =
             (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
-        print(
-            "Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
 
         for (var product in otherProducts) {
           int quantity = product["quantity"] ?? 0;
