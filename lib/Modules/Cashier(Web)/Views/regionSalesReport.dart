@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -53,6 +54,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Container(
       height: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -392,20 +395,98 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
               color: greyF3F3,
             ),
             const SizedBox(height: 16),
-            // WRAP THE PROBLEMATIC WIDGET WITH MATERIAL
             Material(
               color: Colors.transparent,
               child:
                   StatsGridForHeadCashier(adminRegionId: widget.adminRegionId),
             ),
             const SizedBox(height: 16),
+            Consumer<CashierProvider>(
+              builder: (context25, cashierPro, child) {
+                return Visibility(
+                  visible: cashierPro.isSettlementDataLoaded &&
+                      cashierPro.isCashSettled &&
+                      cashierPro.isRouteReportSelected,
+                  child: Container(
+                    width: width * 0.25,
+                    padding: const EdgeInsets.all(20),
+                    margin: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.blue[200]!),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Settlement Summary',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.blue[800],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildSettlementRow(
+                          'Total Receivable',
+                          '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                          Colors.blue[700]!,
+                        ),
+                        const Divider(height: 24),
+                        _buildSettlementRow(
+                          'Received',
+                          '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                          Colors.green[700]!,
+                        ),
+                        const Divider(height: 24),
+                        _buildSettlementRow(
+                          'Credit',
+                          '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                          Colors.orange[700]!,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
           ],
         ),
       ),
     );
   }
 }
-
+Widget _buildSettlementRow(String label, String value, Color valueColor) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(
+        label,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.grey[700],
+        ),
+      ),
+      Text(
+        value,
+        style: GoogleFonts.poppins(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: valueColor,
+        ),
+      ),
+    ],
+  );
+}
 class StatsGridForHeadCashier extends StatelessWidget {
   String adminRegionId;
   StatsGridForHeadCashier({super.key, required this.adminRegionId});

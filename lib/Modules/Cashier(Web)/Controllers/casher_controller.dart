@@ -4278,7 +4278,8 @@ class CashierProvider with ChangeNotifier {
 
 
 
-      ) async {
+      )
+  async {
     try {
       notifyLoader(true);
       final currentDate = DateFormat('dd/MM/yyyy').format(now);
@@ -4385,7 +4386,7 @@ class CashierProvider with ChangeNotifier {
         cashierName: cashierName,
         settlementDate: now,
       );
-
+      await fetchSettlementDetails(searchStaffId, now);
       notifyLoader(false);
       finish(context);
       finish(context);
@@ -10812,6 +10813,109 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   void setSelectedRoute(String route) {
     selectedRouteNumber = route;
     notifyListeners();
+  }
+
+  /// for cards ......
+
+  double settlementReceivableAmount = 0.0;
+  double settlementCashReceived = 0.0;
+  double settlementCredit = 0.0;
+  bool isSettlementDataLoaded = false;
+
+  Future<void> fetchSettlementDetails(String staffId, DateTime date,
+      {bool isRoute = false, String? regionId, String? routeNumber})
+  async {
+    try {
+      DateTime startOfDay = DateTime(date.year, date.month, date.day);
+      DateTime endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+
+      Query query = FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .where('CREATED_AT', isGreaterThanOrEqualTo: startOfDay)
+          .where('CREATED_AT', isLessThanOrEqualTo: endOfDay)
+          .where('STATUS', isEqualTo: 'Closed');
+
+      if (isRoute && regionId != null && routeNumber != null) {
+        query = query
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STAFF_JOB_ROLE', whereIn: ["Salesman","Driver"])
+            .where('ROUTE_NUMBER', arrayContains: routeNumber);
+      } else {
+        query = query.where('STAFF_ID', isEqualTo: staffId);
+      }
+
+      QuerySnapshot snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        settlementReceivableAmount = 0.0;
+        settlementCashReceived = 0.0;
+        settlementCredit = 0.0;
+
+        for (var doc in snapshot.docs) {
+          var data = doc.data() as Map<String, dynamic>;
+          settlementReceivableAmount += (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
+          settlementCashReceived += (data['CASH_RECEIVED']?.toDouble() ?? 0.0);
+          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0);
+        }
+
+        isSettlementDataLoaded = true;
+      } else {
+        isSettlementDataLoaded = false;
+        settlementReceivableAmount = 0.0;
+        settlementCashReceived = 0.0;
+        settlementCredit = 0.0;
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching settlement details: $e');
+      isSettlementDataLoaded = false;
+      settlementReceivableAmount = 0.0;
+      settlementCashReceived = 0.0;
+      settlementCredit = 0.0;
+      notifyListeners();
+    }
+  }
+
+/// for region..........
+
+  Future<void> fetchSettlementDetailsForRegion(String staffId, DateTime date) async {
+    try {
+      DateTime startOfDay = DateTime(date.year, date.month, date.day);
+      DateTime endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .where('CASHIER_ID', isEqualTo: staffId)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: startOfDay)
+          .where('CREATED_AT', isLessThanOrEqualTo: endOfDay)
+          .where('STATUS', isEqualTo: 'Closed')
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        settlementReceivableAmount = 0.0;
+        settlementCashReceived = 0.0;
+        settlementCredit = 0.0;
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          settlementReceivableAmount += data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
+          settlementCashReceived += data['CASH_RECEIVED']?.toDouble() ?? 0.0;
+          settlementCredit += data['PENDING_AMOUNT']?.toDouble() ?? 0.0;
+        }
+
+        isSettlementDataLoaded = true;
+      } else {
+        isSettlementDataLoaded = false;
+        settlementReceivableAmount = 0.0;
+        settlementCashReceived = 0.0;
+        settlementCredit = 0.0;
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching settlement details: $e');
+      isSettlementDataLoaded = false;
+      notifyListeners();
+    }
   }
 
 }
