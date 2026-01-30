@@ -3220,7 +3220,7 @@ DateTime selectedDateForCashier=DateTime.now();
         String routeNo = doc.data()["ROUTE_NO"];
         routeList.add(routeNo);
       }
-      notifyListeners(); // Update the UI
+      notifyListeners();
     } catch (e) {
       print("Error fetching routes for region $regionId: $e");
     }
@@ -3627,7 +3627,7 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate)
+  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate,String routeNumber)
   async {
     if (isFetchingSalesReport) {
       return;
@@ -3663,13 +3663,35 @@ DateTime selectedDateForCashier=DateTime.now();
       newcouponCount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
-      final results = await Future.wait([
-        db
+      Query<Map<String, dynamic>> buildBillsQuery({
+        required String regionId,
+        required String cashierId,
+        required DateTime startDate,
+        required DateTime endDate,
+        String? routeNumber,
+      }) {
+        Query<Map<String, dynamic>> query = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.trim().isNotEmpty) {
+          query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+
+        return query;
+      }
+
+      final results = await Future.wait([
+        buildBillsQuery(
+          regionId: regionId,
+          cashierId: cashierId!,
+          startDate: startDate,
+          endDate: endDate,
+          routeNumber: routeNumber,
+        )
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
