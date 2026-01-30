@@ -356,7 +356,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               ),
                                               onChanged: (value) {
                                                 double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
-                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0)-1;
+                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
                                                 if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
                                                   provider.fiveGallonReturnController.text = maxQuantity.toStringAsFixed(0);
                                                 }
@@ -670,13 +670,13 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
               provider.selectSingleRoleProductReturn(index);
 
-              if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
-                print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                await provider.fetchSalesExecitiveData('',context,"",routeNo);
-                print("im seletceddddddd1111111111 ");
-
-                selectStaffListPhoneOrderSalesExecutive(context,'');
-              }
+              // if(provider.fetchReturnJobRolesList[index].jobRollName=='Sales Executive'){
+              //   print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+              //   await provider.fetchSalesExecitiveData('',context,"",routeNo);
+              //   print("im seletceddddddd1111111111 ");
+              //
+              //   selectStaffListPhoneOrderSalesExecutive(context,'');
+              // }
               if(provider.fetchReturnJobRolesList[index].jobRollName == 'Route'){
                 // await provider.getPreviousRoutes(custId);
                 // selectPreviousRouteFromList(context);

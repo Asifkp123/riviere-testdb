@@ -2016,7 +2016,7 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
       ticketData: widget.task,
     );
     if (widget.taskId != null && widget.taskId!.isNotEmpty) {
-      await salesmanPro.updateTaskStatus(widget.taskId!);
+      await salesmanPro.updateTaskStatus(widget.taskId!,widget.task.callType,);
       salesmanPro.removeTaskFromList(widget.taskId!);
       await salesmanPro.fetchAssignedPendingTasks(
         regionId!,

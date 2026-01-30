@@ -731,7 +731,7 @@ class CustomerDetailsModel {
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? "",
       customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
-      classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
+      classification:map["CUSTOMER_CATEGORY"]=="Residence" ?"Residence Customer":map["CUSTOMER_CATEGORY"]=="shop" ?"Shop":map["CUSTOMER_CATEGORY"]??'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',

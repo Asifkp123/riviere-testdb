@@ -1734,7 +1734,8 @@ class TicketCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: ticket.customerCategory,
+                        text: ticket.customerCategory=="Residence"?"Residence Customer":ticket.customerCategory==
+                            "shop"?"Shop":ticket.customerCategory,
                         fontSize: font11,
                         color: blue3F9D,
                       ),

@@ -9767,8 +9767,9 @@ print("status");
         // }
 
         if (map['DSR_BOTTLES'] != null) {
-          dsrCount = map['DSR_BOTTLES'].toString();
-        }
+          dsrCount = (map["DSR_BOTTLES"] ?? 0).toString();
+
+    }
 
         String callType =
             map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
@@ -11956,6 +11957,17 @@ print("status");
 
       Map<String, dynamic> updatedData = {
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+
+        'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList(),
+
         'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
         'MAIN_ISSUE': mainIssue,
@@ -11999,10 +12011,10 @@ print("status");
         final pendingData = pendingDoc.data() ?? {};
 
         // Transfer full pendingData to CUSTOMER_CARE_LOGS
-        // await db
-        //     .collection("CUSTOMER_CARE_LOGS")
-        //     .doc(id)
-        //     .set(pendingData, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(id)
+            .set(pendingData, SetOptions(merge: true));
 
         // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
@@ -14348,8 +14360,8 @@ print("status");
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Executive") {
+            if (jobRollTitle == "Customer Care") {
+                // jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -22615,6 +22627,7 @@ print("status");
   ///activities ticket raised counts
   int ticketRaised_ResolvedCount = 0;
   int ticketRaised_PendingCount = 0;
+  int ticketRaised_RequestedCount = 0;
 
   ///activities phone orders counts
   int phoneOrders_DeliveredCount = 0;
@@ -22660,21 +22673,28 @@ print("status");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
         .count()
         .get();
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final requestedCount = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED')
         .count()
         .get();
 
     final results =
-    await Future.wait([completedCountFuture, pendingCountFuture]);
+    await Future.wait([completedCountFuture, pendingCountFuture,requestedCount]);
 
     ticketRaised_ResolvedCount = results[0].count ?? 0;
     ticketRaised_PendingCount = results[1].count ?? 0;
+    ticketRaised_RequestedCount = results[2].count ?? 0;
     notifyListeners();
   }
 
