@@ -18274,8 +18274,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerMainRoadCt.text = data['MAIN_ROAD'] ?? '';
     enquiryCustomerLandmarkCt.text =
         data['LAND_MARK'] ?? data['LANDMARK'] ?? '';
-    selectedCustomerCategory = data["CUSTOMER_CATEGORY"] ?? '';
-    selectedCustomerCategory = data["CUSTOMER_CATEGORY"] ?? '';
+    selectedCustomerCategory = data["CUSTOMER_CATEGORY"]=="Residence" ?"Residence Customer":data["CUSTOMER_CATEGORY"]=="shop" ?"Shop":data["CUSTOMER_CATEGORY"]?? '';
+
     // === Credit Customer Fields ===
     if (isCreditCustomer) {
       enquiryCustomerCreditLimitCt.text =
