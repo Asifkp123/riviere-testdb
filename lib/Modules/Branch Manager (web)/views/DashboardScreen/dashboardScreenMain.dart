@@ -223,7 +223,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         hcDash.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
         hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionName);
+        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionName,null);
         break;
       // case 21:
       //   DateTime day = DateTime.now();

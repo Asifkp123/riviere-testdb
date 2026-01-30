@@ -778,12 +778,12 @@ String regionId="";
 
   Future<void> fetchSettlementCountForDateForCash(
       DateTime startDate,
-      DateTime endDate,String regionId )
+      DateTime endDate,String regionId,String? routeNumber )
   async {
     try {
       final result = await fetchSettlementCountsByRegionAndDateForCash(
         startDate: startDate,
-        endDate: endDate,region: regionId
+        endDate: endDate,region: regionId,routeNumber: routeNumber
 
       );
 
@@ -851,29 +851,83 @@ String regionId="";
     }
   }
 
+//   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
+//     required DateTime startDate,
+//     required DateTime endDate,required String region,required String routeNumber,
+//   })
+//   async {
+// print("regioniddddddddddddddddd"+region);
+//     if (region == null || region.isEmpty) {
+//       return {'settlementCount': 0, 'pendingSettlementCount': 0};
+//     }
+// SharedPreferences prefs = await SharedPreferences.getInstance();
+// String? cashierId = prefs.getString("userId");
+//
+//     try {
+//       final querySnapshot = await db
+//           .collection("CASHIER_SETTLEMENT")
+//           .where("REGION", isEqualTo: region)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+//           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+//           .get();
+//       final uniqueRouteNumbers = <dynamic>{};
+//
+//       for (var doc in querySnapshot.docs) {
+//         print("ID...................."+doc.id);
+//         final data = doc.data();
+//         final routeField = data['ROUTE_NUMBER'];
+//         if (routeField != null) {
+//           if (routeField is List) {
+//             uniqueRouteNumbers.addAll(routeField);
+//           } else {
+//             uniqueRouteNumbers.add(routeField);
+//           }
+//         }
+//       }
+//
+//       int settlementCount = uniqueRouteNumbers.length;
+//       print(settlementCount);
+//       print("settlementCount12312");
+//       int pendingSettlementCount = totalRouteCount - settlementCount;
+//       return {
+//         'settlementCount': settlementCount,
+//         'pendingSettlementCount': pendingSettlementCount,
+//       };
+//     } catch (e) {
+//       print("Error fetching settlement counts for region $region: $e");
+//       return {'settlementCount': 0, 'pendingSettlementCount': 0};
+//     }
+//   }
+
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
     required DateTime startDate,
-    required DateTime endDate,required String region,
+    required DateTime endDate,required String region,required String? routeNumber,
   })
   async {
-print("regioniddddddddddddddddd"+region);
+    print("regioniddddddddddddddddd"+region);
     if (region == null || region.isEmpty) {
       return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
-SharedPreferences prefs = await SharedPreferences.getInstance();
-String? cashierId = prefs.getString("userId");
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? cashierId = prefs.getString("userId");
 
     try {
-      final querySnapshot = await db
+      Query<Map<String, dynamic>> query = db
           .collection("CASHIER_SETTLEMENT")
           .where("REGION", isEqualTo: region)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+
+      if (routeNumber != null) {
+        query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
       final uniqueRouteNumbers = <dynamic>{};
 
-      for (var doc in querySnapshot.docs) {
+      for (var doc in snapshot.docs) {
         print("ID...................."+doc.id);
         final data = doc.data();
         final routeField = data['ROUTE_NUMBER'];
