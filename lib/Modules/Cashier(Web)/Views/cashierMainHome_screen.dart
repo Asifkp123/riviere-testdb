@@ -360,6 +360,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               //   }
                               // },
                               onTap: () async {
+                                  await value.setSelectedRoute(null);
                                   await headProvider.clearDateAndSetTodayForRegionReport();
                                   // DateTime firstDate = DateTime(
                                   //   dateProvider.selectedDate.year,
@@ -374,6 +375,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   // );
                                 headProvider.fetchHeadCashierRoutesByRegionForCash(regionName);
                                     headProvider.fetchExecutiveDetailsByRegionForCash(regionName);
+                                    value.fetchRoutesByRegion(regionId);
                                      headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
                                   value.fetchCouponSalesForHeadCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
                                   await value.fetchSeOrRouteSalesReportForCashier(regionId, headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!);
