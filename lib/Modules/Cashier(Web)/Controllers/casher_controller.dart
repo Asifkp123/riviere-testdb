@@ -4678,6 +4678,7 @@ class CashierProvider with ChangeNotifier {
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -4943,6 +4944,7 @@ class CashierProvider with ChangeNotifier {
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -5362,6 +5364,14 @@ class CashierProvider with ChangeNotifier {
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+            ///  SKIP CONDITIONS
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
 
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
@@ -5459,6 +5469,15 @@ class CashierProvider with ChangeNotifier {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final category = product["CATEGORY"] ?? "";
+            final plan = product["PLAN"] ?? "";
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+            ///  SKIP CONDITIONS
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
+
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -5617,6 +5636,13 @@ class CashierProvider with ChangeNotifier {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
+          final category = product["CATEGORY"] ?? "";
+          final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+          ///  SKIP CONDITIONS
+          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            return;
+          }
 
           productsList.add({
             'productName': product["NAME"] ?? "",
@@ -6063,7 +6089,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
 
+            ///  SKIP CONDITIONS
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               productsList.add({
@@ -6160,6 +6193,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+            ///  SKIP CONDITIONS
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -6317,7 +6358,13 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
+          final category = product["CATEGORY"] ?? "";
+          final agreementType = product["AGREEMENT_TYPE"] ?? "";
 
+          ///  SKIP CONDITIONS
+          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -8000,7 +8047,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               final product = Map<String, dynamic>.from(value);
 
               double productPrice = (product["PRICE"] ?? 0).toDouble();
-              String plan = product["PLAN"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+              final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+              ///  SKIP CONDITIONS
+              if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+                return;
+              }
 
               if (plan.toLowerCase() == "facility") {
                 productPrice = 0.0;
@@ -8173,8 +8227,14 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               double productPrice = (product["PRICE"] ?? 0).toDouble();
-              String plan = product["PLAN"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+              final agreementType = product["AGREEMENT_TYPE"] ?? "";
 
+              ///  SKIP CONDITIONS
+              if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+                return;
+              }
               if (plan.toLowerCase() == "facility") {
                 productPrice = 0.0;
               }
