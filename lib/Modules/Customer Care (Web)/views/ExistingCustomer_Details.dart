@@ -1063,6 +1063,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 value. remarkForCallOtherCT.clear();
                                                 value. selectedAll = false;
                                                 value. selectedOtherCallImage = null;
+                                                value.fetchPhoneOrderJobRoles();
                                                 value.fetchOtherCallJobRoles();
                                                 showDialog(
                                                   context: context,
