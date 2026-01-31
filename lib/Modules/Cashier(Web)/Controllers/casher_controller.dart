@@ -6663,7 +6663,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
 
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -6788,6 +6792,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
                 final product = Map<String, dynamic>.from(value);
                 final plan = product["PLAN"] ?? "";
                 final productName = product["NAME"] ?? "";
+                final category = product["CATEGORY"] ?? "";
+
+                if (category == "Accessories" && plan == "Facility") {
+                  return;
+                }
                 existingProducts.add({
                   'productName': "$productName(Lost)",
                   'category': product["CATEGORY"] ?? "",
@@ -6836,6 +6845,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final productName = product["NAME"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': "$productName(Lost)",
                 'category': product["CATEGORY"] ?? "",
@@ -6905,6 +6920,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -6976,7 +6997,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
 
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -7131,7 +7156,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
             final productName = product["NAME"] ?? "";
+            final category = product["CATEGORY"] ?? "";
 
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             final displayName = agreementType == "CANCEL"
                 ? "$productName(cancel)"
                 : agreementType == "LOST"
@@ -7408,7 +7437,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
 
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -7505,6 +7538,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final productName = product["NAME"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': "$productName(Lost)",
                 'category': product["CATEGORY"] ?? "",
@@ -7573,6 +7612,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -7643,7 +7688,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
 
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -7804,7 +7853,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
+            final category = product["CATEGORY"] ?? "";
 
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
