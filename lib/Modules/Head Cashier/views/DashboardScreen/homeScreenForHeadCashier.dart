@@ -95,10 +95,12 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
       print("Fetching counts for date: $firstDate");
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        value.setSelectedRoute(null);
         sidebarProvider.fetchHeadCashierRoutesByRegion();
         sidebarProvider.fetchExecutiveDetailsByRegion();
-        value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
-        value.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+        value.fetchRoutesByRegion(adminRegionId);
+        value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate,null);
+        value.fetchCouponSalesForHeadCashierNew(adminRegionId, firstDate, endDate,null);
         cashPro.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,adminRegionId,'CASHIER');
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
       });
@@ -265,6 +267,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 12.0),
                         child: StatusDropDown(),
                       ),
+                      sidebarProvider.selectedIndex == 0?SizedBox(width: 10,):SizedBox.shrink(),
+                      sidebarProvider.selectedIndex == 0?Material(
+                          color: Colors.transparent,
+                          child: Container(
+                              width: context.width/7,
+                              color: clFFFFFF,
+                              child: routeWiseDropdown("Routes",context,adminRegionId,adminRegion))):SizedBox.shrink(),
                       sidebarProvider.selectedIndex == 1 || sidebarProvider.selectedIndex==2
                           ? SizedBox.shrink()
                           :      sidebarProvider.selectedIndex!=3&&
@@ -322,7 +331,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                   break;
                                 case 0:
                                   print("dashboardscreen");
-                                  value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+                                  value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate,value.selectedSalesReportRoute);
                                   sidebarProvider.fetchSettlementCountForDate(firstDate, endDate); // Update completedSettlementCount
                                   if (sidebarProvider.showSalesByCash == true) {
                                     print("showSalesByCash");
@@ -904,5 +913,60 @@ void showHeadCashierProfileDialog(BuildContext context, String name) {
         ],
       ),
     ),
+  );
+}
+Widget routeWiseDropdown(String hint, BuildContext context,String regionId,String regionName) {
+  return  Consumer2<HeadCashierDashboardScreenProvider,
+      HeadCashierMainProvider>(
+    builder: (context1, headDashPro, headMainPro, _) {
+      return Container(
+        height: 50,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: headMainPro.selectedSalesReportRoute?.isEmpty ?? true
+                ? null:headMainPro.selectedSalesReportRoute,
+            hint: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text(
+                hint,
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            items: headMainPro.routeList.map((executive) {
+              return DropdownMenuItem<String>(
+                value: executive,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Text(executive),
+                ),
+              );
+            }).toList(),
+            onChanged: (value) async {
+              final firstDate = DateTime(headDashPro.selectedDate.year, headDashPro.selectedDate.month, headDashPro.selectedDate.day, 0, 0, 0);
+              final endDate   = DateTime(headDashPro.selectedDate.year, headDashPro.selectedDate.month, headDashPro.selectedDate.day, 23, 59, 59, 999);
+
+              headMainPro.setSelectedRoute(value);
+              headMainPro.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate,headMainPro.selectedSalesReportRoute);
+              headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!, regionId,);
+              headMainPro.fetchCouponSalesForHeadCashierNew(regionId, firstDate, endDate,headMainPro.selectedSalesReportRoute);
+
+              headMainPro.fetchCouponSalesForHeadCashier(regionId,headDashPro.startDateForRegionSalesReport!, headDashPro.endDateForRegionSalesReport!,headMainPro.selectedSalesReportRoute);
+            },
+            isExpanded: true,
+            icon: const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            ),
+          ),
+        ),
+      );
+    },
   );
 }

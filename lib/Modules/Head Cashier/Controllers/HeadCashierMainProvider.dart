@@ -3220,7 +3220,7 @@ DateTime selectedDateForCashier=DateTime.now();
         String routeNo = doc.data()["ROUTE_NO"];
         routeList.add(routeNo);
       }
-      notifyListeners(); // Update the UI
+      notifyListeners();
     } catch (e) {
       print("Error fetching routes for region $regionId: $e");
     }
@@ -3254,7 +3254,380 @@ DateTime selectedDateForCashier=DateTime.now();
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate)
+  // Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate)
+//   async {
+//     if (isFetchingSalesReport) {
+//       return;
+//     }
+//     print("staring.............${regionId} ${startDate} ${endDate}");
+//     try {
+//       cashierSalesReportAmountList.clear();
+//       cashierSalesReportCountList.clear();
+//       isFetchingSalesReport = true;
+//       totalSalesAmount = 0;
+//       depositReturnedAmount=0;
+//       totalSalesByCardAmount = 0;
+//       totalSalesByCashAmount = 0;
+//       totalSalesByCashAmountCount = 0;
+//       totalSalesByCorporateCustomers = 0;
+//       totalSalesByCorporateCustomersCount = 0;
+//       totalPenalty = 0;
+//       totalPenaltyCount = 0;
+//       totalCouponBookSaleAmount = 0;
+//       totalCouponBookSaleCount = 0;
+//       totalSalesCouponAmount = 0;
+//       totalSalesCouponCount = 0;
+//       totalStaffCount = 0;
+//       totalCompletedStaffCount = 0;
+//       shortageAmount=0;
+//       shortageCount=0;
+//       excessCount=0;
+//       excessAmount=0;
+//       totalLostAmount =0;
+//       totalDepositReturnBottles =0;
+//       saleByCouponAmount =0;
+// // print(totalSalesAmount);
+// // print("totalSalesAmounttotalSalesAmount");
+//       final results = await Future.wait([
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("PAYMENT_TYPE", arrayContains: "CARD")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CARD'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("CARD", isGreaterThan: 0)
+//             .count()
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('GRAND_TOTAL'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+//             .where("GRAND_TOTAL", isNotEqualTo: 0)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CASH'))
+//             .get(),
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("CASH", isGreaterThan: 0)
+//             .count()
+//             .get(),
+//         db
+//             .collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('TOTAL_PRICE'))
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("STAFF_DETAILS")
+//             .where("STAFF_REGION_ID", isEqualTo: regionId)
+//             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+//             .count()
+//             .get(),
+//         db.collection("CASHIER_SETTLEMENT")
+//             .where("STAFF_REGION_ID", isEqualTo: regionId)
+//             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+//             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .aggregate(sum('RETURN_AMOUNT'))
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .aggregate(sum('RETURN_AMOUNT'))
+//             .count()
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CREDIT'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//
+//
+//   db
+//         .collection("BILLS")
+//         .where("REGION_ID", isEqualTo: regionId)
+//         .where("STATUS", isEqualTo: "COMPLETED")
+//         .where("COUPON_AMOUNT", isGreaterThan: 0)
+//         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//         .count()
+//         .get(),
+//
+//      db
+//         .collection("BILLS")
+//         .where("REGION_ID", isEqualTo: regionId)
+//         .where("STATUS", isEqualTo: "COMPLETED")
+//         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//         .aggregate(sum('COUPON_AMOUNT'))
+//         .get(),
+//
+//          db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('LOST_AMOUNT'))
+//             .get(),
+//
+//     ]);
+//
+//       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+//           .collection("BILLS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("PAYMENT_TYPE", arrayContains: "COUPON")
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       for (var doc in couponSaleBills.docs) {
+//         final data = doc.data();
+//         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+//         final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+//
+//         if (couponCount > 0 && unitPrice > 0) {
+//           final couponSaleAmount = couponCount * unitPrice;
+//           saleByCouponAmount += couponSaleAmount;
+//           print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+//         }
+//       }
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+//           .collection("SHORTAGE_OR_EXCESS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("TYPE", isEqualTo: "Shortage")
+//           .where("APPROVAL_STATUS", isEqualTo:"PENDING")
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       for (var doc in shortageSnapshot.docs) {
+//         final data = doc.data();
+//         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+//
+//         for (var product in otherProducts) {
+//           int qty = product["quantity"] ?? 0;
+//           double price = (product["PRICE"] ?? 0.0).toDouble();
+//           shortageAmount += price * qty;
+//           shortageCount += qty;
+//         }
+//       }
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+//           .collection("SHORTAGE_OR_EXCESS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("TYPE", isEqualTo: "Excess")
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       for (var doc in excessSnapshot.docs) {
+//         final data = doc.data();
+//         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+//
+//         for (var product in otherProducts) {
+//           int qty = product["quantity"] ?? 0;
+//           double price = (product["PRICE"] ?? 0.0).toDouble();
+//           excessAmount += price * qty;
+//           excessCount += qty;
+//         }
+//       }
+//       debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
+//       debugPrint("Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
+//       debugPrint("Lost Amount Count: ${results[8].count}");
+//       debugPrint("Assigned totalPenalty: $totalPenalty");
+//       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
+//
+// // Debug: Fetch and print actual documents
+//       QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
+//           .collection("BILLS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       debugPrint("------------------------------------------");
+//       debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
+//
+//       for (var doc in lostDocsSnapshot.docs) {
+//         final data = doc.data();
+//         debugPrint("------------------------------------------");
+//         debugPrint("Document ID: ${doc.id}");
+//         debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
+//         debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
+//         debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
+//         debugPrint("REGION_ID: ${data['REGION_ID']}");
+//       }
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+//           .collection("SERVICE_AGREEMENTS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+//           .where("RETURN_AMOUNT", isLessThan: 0)
+//           .get();
+//       for (var doc in depositReturnSnapshot.docs) {
+//         final data = doc.data();
+//
+//         int bottleCount = 0;
+//
+//         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+//           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+//           bottleCount = depositValue is int ? depositValue :
+//           (depositValue is double ? depositValue.toInt() :
+//           int.tryParse(depositValue.toString()) ?? 0);
+//         } else {
+//           var dsrValue = data["DSR_BOTTLES"];
+//           bottleCount = dsrValue is int ? dsrValue :
+//           (dsrValue is double ? dsrValue.toInt() :
+//           int.tryParse(dsrValue.toString()) ?? 0);
+//         }
+//
+//         totalDepositReturnBottles += 20.0 * bottleCount;
+//       }
+//
+//
+//       debugPrint("====================================");
+//
+//       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+//       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
+//       totalCountByCard = results[2].count ?? 0;
+//       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
+//       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+//       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
+//       totalSalesByCashAmountCount = results[6].count ?? 0;
+//       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+//       totalPenaltyCount = results[8].count ?? 0;
+//       totalStaffCount = results[9].count ?? 0;
+//       totalCompletedStaffCount = results[10].count ?? 0;
+//       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+//       depositReturnedCount  = results[12].count ?? 0;
+//       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
+//       salesByCreditCountInfo = results[14].count ?? 0;
+//       totalCouponBookSaleCount = results[15].count ?? 0;
+//       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
+//       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
+//       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+//       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
+//       print("🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
+//
+//       totalSalesCouponCount = totalCouponBookSaleCount;
+//       totalSalesCouponAmount = totalCouponBookSaleAmount;
+//       print("📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
+//
+//
+//       cashierSalesReportAmountList = [
+//         totalSalesAmount,
+//         (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+//         totalSalesByCashAmount,
+//         totalSalesByCardAmount,
+//         totalPenalty,
+//         totalSalesByCorporateCustomers,
+//       ];
+//       cashierSalesReportCountList = [
+//         0,
+//         0,
+//         totalSalesByCashAmountCount,
+//         totalCountByCard,
+//         totalPenaltyCount,
+//         totalSalesByCorporateCustomersCount,
+//       ];
+//
+//
+//       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+//
+//       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+//       debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+//       debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+//       debugPrint("shortageAmount: $shortageAmount");
+//       debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+//       debugPrint("------------------------------------------");
+//       debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+//       debugPrint("==========================================");
+//
+//       notifyListeners();
+//     }catch(e){
+//       debugPrint("djjjjjjjjjjjj : "+e.toString());
+//     }
+//     finally {
+//
+//       isFetchingSalesReport = false;
+//     }
+//   }
+
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate,String? routeNumber)
   async {
     if (isFetchingSalesReport) {
       return;
@@ -3288,74 +3661,101 @@ DateTime selectedDateForCashier=DateTime.now();
       saleByCouponAmount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
-      final results = await Future.wait([
-        db
+
+      Query<Map<String, dynamic>> billsQuery() {
+        Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        return q;
+      }
+
+      Query<Map<String, dynamic>> serviceAgreementQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        return q;
+      }
+
+      Query<Map<String, dynamic>> shortageExcessQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("SHORTAGE_OR_EXCESS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+        return q;
+      }
+      Query<Map<String, dynamic>> cashierSettlementQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("CASHIER_SETTLEMENT")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+
+        return q;
+      }
+
+      final results = await Future.wait([
+        billsQuery()
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("PAYMENT_TYPE", arrayContains: "CARD")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CARD'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        billsQuery()
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        billsQuery()
             .aggregate(sum('CASH'))
             .get(),
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        billsQuery()
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
-        db
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
         db.collection("STAFF_DETAILS")
@@ -3363,88 +3763,61 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
             .count()
             .get(),
-        db.collection("CASHIER_SETTLEMENT")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
+
+        cashierSettlementQuery()
             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CREDIT'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
 
 
-  db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .where("COUPON_AMOUNT", isGreaterThan: 0)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .count()
-        .get(),
+        billsQuery()
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
 
-     db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .aggregate(sum('COUPON_AMOUNT'))
-        .get(),
+        billsQuery()
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
 
-         db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
 
-    ]);
+      ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills =
+      await billsQuery()
           .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var doc in couponSaleBills.docs) {
@@ -3460,13 +3833,10 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
-          .collection("SHORTAGE_OR_EXCESS")
-          .where("REGION_ID", isEqualTo: regionId)
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
+      await shortageExcessQuery()
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", isEqualTo:"PENDING")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var doc in shortageSnapshot.docs) {
@@ -3482,12 +3852,9 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
-          .collection("SHORTAGE_OR_EXCESS")
-          .where("REGION_ID", isEqualTo: regionId)
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
+      await shortageExcessQuery()
           .where("TYPE", isEqualTo: "Excess")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var doc in excessSnapshot.docs) {
@@ -3508,12 +3875,9 @@ DateTime selectedDateForCashier=DateTime.now();
       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
 
 // Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
+      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await
+      billsQuery()
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       debugPrint("------------------------------------------");
@@ -3530,11 +3894,8 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
-          .collection("SERVICE_AGREEMENTS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
+      await serviceAgreementQuery()
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
@@ -3627,7 +3988,394 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate)
+//
+//   Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate)
+//   async {
+//     if (isFetchingSalesReport) {
+//       return;
+//     }
+//     SharedPreferences prefs = await SharedPreferences.getInstance();
+//     String? cashierId = prefs.getString("userId");
+//     print("staring.............${regionId} ${startDate} ${endDate}");
+//     try {
+//       cashierSalesReportAmountList.clear();
+//       cashierSalesReportCountList.clear();
+//       isFetchingSalesReport = true;
+//       totalSalesAmount = 0;
+//       depositReturnedAmount=0;
+//       totalSalesByCardAmount = 0;
+//       totalSalesByCashAmount = 0;
+//       totalSalesByCashAmountCount = 0;
+//       totalSalesByCorporateCustomers = 0;
+//       totalSalesByCorporateCustomersCount = 0;
+//       totalPenalty = 0;
+//       totalPenaltyCount = 0;
+//       totalCouponBookSaleAmount = 0;
+//       totalCouponBookSaleCount = 0;
+//       totalSalesCouponAmount = 0;
+//       totalSalesCouponCount = 0;
+//       totalStaffCount = 0;
+//       totalCompletedStaffCount = 0;
+//       shortageAmount=0;
+//       shortageCount=0;
+//       excessCount=0;
+//       excessAmount=0;
+//       totalLostAmount =0;
+//       totalDepositReturnBottles =0;
+//       newcouponCount =0;
+// // print(totalSalesAmount);
+// // print("totalSalesAmounttotalSalesAmount");
+//       final results = await Future.wait([
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("PAYMENT_TYPE", arrayContains: "CARD")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CARD'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("CARD", isGreaterThan: 0)
+//             .count()
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('GRAND_TOTAL'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+//             .where("GRAND_TOTAL", isNotEqualTo: 0)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CASH'))
+//             .get(),
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("CASH", isGreaterThan: 0)
+//             .count()
+//             .get(),
+//         db
+//             .collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('TOTAL_PRICE'))
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("STAFF_DETAILS")
+//             .where("STAFF_REGION_ID", isEqualTo: regionId)
+//             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+//             .count()
+//             .get(),
+//         db.collection("CASHIER_SETTLEMENT")
+//             .where("STAFF_REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+//             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .aggregate(sum('RETURN_AMOUNT'))
+//             .get(),
+//         db.collection("SERVICE_AGREEMENTS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .aggregate(sum('RETURN_AMOUNT'))
+//             .count()
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('CREDIT'))
+//             .get(),
+//
+//         db.collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//
+//
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("STATUS", isEqualTo: "COMPLETED")
+//             .where("COUPON_AMOUNT", isGreaterThan: 0)
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .count()
+//             .get(),
+//
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("STATUS", isEqualTo: "COMPLETED")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('COUPON_AMOUNT'))
+//             .get(),
+//
+//         db
+//             .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//             .aggregate(sum('LOST_AMOUNT'))
+//             .get(),
+//         db  .collection("BILLS")
+//             .where("REGION_ID", isEqualTo: regionId)
+//             .where("SETTLED_BY", isEqualTo: cashierId)
+//         .where("STATUS", isEqualTo: "COMPLETED")
+//         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//         .where("COUPON", isGreaterThan: 0)
+//         .count()
+//         .get(),
+//
+//       ]);
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+//           .collection("SHORTAGE_OR_EXCESS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("TYPE", isEqualTo: "Shortage")
+//           .where("APPROVAL_STATUS", isEqualTo:"PENDING")
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       for (var doc in shortageSnapshot.docs) {
+//         final data = doc.data();
+//         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+//
+//         for (var product in otherProducts) {
+//           int qty = product["quantity"] ?? 0;
+//           double price = (product["PRICE"] ?? 0.0).toDouble();
+//           shortageAmount += price * qty;
+//           shortageCount += qty;
+//         }
+//       }
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+//           .collection("SHORTAGE_OR_EXCESS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("TYPE", isEqualTo: "Excess")
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       for (var doc in excessSnapshot.docs) {
+//         final data = doc.data();
+//         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+//
+//         for (var product in otherProducts) {
+//           int qty = product["quantity"] ?? 0;
+//           double price = (product["PRICE"] ?? 0.0).toDouble();
+//           excessAmount += price * qty;
+//           excessCount += qty;
+//         }
+//       }
+//       debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
+//       debugPrint("Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
+//       debugPrint("Lost Amount Count: ${results[8].count}");
+//       debugPrint("Assigned totalPenalty: $totalPenalty");
+//       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
+//
+// // Debug: Fetch and print actual documents
+//       QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
+//           .collection("BILLS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       debugPrint("------------------------------------------");
+//       debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
+//
+//       for (var doc in lostDocsSnapshot.docs) {
+//         final data = doc.data();
+//         debugPrint("------------------------------------------");
+//         debugPrint("Document ID: ${doc.id}");
+//         debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
+//         debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
+//         debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
+//         debugPrint("REGION_ID: ${data['REGION_ID']}");
+//       }
+//
+//
+//       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+//           .collection("SERVICE_AGREEMENTS")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("SETTLED_BY", isEqualTo: cashierId)
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+//           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+//           .where("RETURN_AMOUNT", isLessThan: 0)
+//           .get();
+//       for (var doc in depositReturnSnapshot.docs) {
+//         final data = doc.data();
+//
+//         int bottleCount = 0;
+//
+//         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+//           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+//           bottleCount = depositValue is int ? depositValue :
+//           (depositValue is double ? depositValue.toInt() :
+//           int.tryParse(depositValue.toString()) ?? 0);
+//         } else {
+//           var dsrValue = data["DSR_BOTTLES"];
+//           bottleCount = dsrValue is int ? dsrValue :
+//           (dsrValue is double ? dsrValue.toInt() :
+//           int.tryParse(dsrValue.toString()) ?? 0);
+//         }
+//
+//         totalDepositReturnBottles += 20.0 * bottleCount;
+//       }
+//
+//
+//       debugPrint("====================================");
+//
+//       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+//       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
+//       totalCountByCard = results[2].count ?? 0;
+//       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
+//       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+//       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
+//       totalSalesByCashAmountCount = results[6].count ?? 0;
+//       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+//       totalPenaltyCount = results[8].count ?? 0;
+//       totalStaffCount = results[9].count ?? 0;
+//       totalCompletedStaffCount = results[10].count ?? 0;
+//       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+//       depositReturnedCount  = results[12].count ?? 0;
+//       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
+//       salesByCreditCountInfo = results[14].count ?? 0;
+//       totalCouponBookSaleCount = results[15].count ?? 0;
+//       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
+//       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
+//       newcouponCount = results[18].count ?? 0;
+//       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+//       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
+//
+//       totalSalesCouponCount = totalCouponBookSaleCount;
+//       totalSalesCouponAmount = totalCouponBookSaleAmount;
+//
+//
+//
+//       cashierSalesReportAmountList = [
+//         totalSalesAmount,
+//         (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+//         totalSalesByCashAmount,
+//         totalSalesByCardAmount,
+//         totalPenalty,
+//         totalSalesByCorporateCustomers,
+//       ];
+//       cashierSalesReportCountList = [
+//         0,
+//         0,
+//         totalSalesByCashAmountCount,
+//         totalCountByCard,
+//         totalPenaltyCount,
+//         totalSalesByCorporateCustomersCount,
+//       ];
+//
+//
+//       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+//
+//       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
+//       debugPrint("totalSalesByCashAmount: $totalSalesAmount");
+//       debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
+//       debugPrint("shortageAmount: $shortageAmount");
+//       debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
+//       debugPrint("------------------------------------------");
+//       debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
+//       debugPrint("==========================================");
+//
+//       notifyListeners();
+//     }catch(e){
+//       debugPrint("djjjjjjjjjjjj : "+e.toString());
+//     }
+//     finally {
+//
+//       isFetchingSalesReport = false;
+//     }
+//   }
+
+
+  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate,String? routeNumber)
   async {
     if (isFetchingSalesReport) {
       return;
@@ -3661,85 +4409,107 @@ DateTime selectedDateForCashier=DateTime.now();
       totalLostAmount =0;
       totalDepositReturnBottles =0;
       newcouponCount =0;
-// print(totalSalesAmount);
-// print("totalSalesAmounttotalSalesAmount");
-      final results = await Future.wait([
-        db
+
+      Query<Map<String, dynamic>> billsQuery() {
+        Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        return q;
+      }
+
+      Query<Map<String, dynamic>> serviceAgreementQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        return q;
+      }
+
+      Query<Map<String, dynamic>> shortageExcessQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("SHORTAGE_OR_EXCESS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+        return q;
+      }
+      Query<Map<String, dynamic>> cashierSettlementQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("CASHIER_SETTLEMENT")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("SETTLED_BY", isEqualTo: cashierId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        // 🔥 apply only if routeNumber exists
+        if (routeNumber != null && routeNumber.isNotEmpty) {
+          q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+
+        return q;
+      }
+
+
+      final results = await Future.wait([
+        billsQuery()
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("PAYMENT_TYPE", arrayContains: "CARD")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CARD'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        billsQuery()
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        billsQuery()
             .aggregate(sum('CASH'))
             .get(),
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        billsQuery()
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
-        db
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
         db.collection("STAFF_DETAILS")
@@ -3747,93 +4517,58 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
             .count()
             .get(),
-        db.collection("CASHIER_SETTLEMENT")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+
+        cashierSettlementQuery()
             .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
-        db.collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+
+        serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CREDIT'))
             .get(),
 
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
 
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("COUPON_AMOUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('COUPON_AMOUNT'))
             .get(),
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+        billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
-        db  .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("SETTLED_BY", isEqualTo: cashierId)
+
+        billsQuery()
         .where("STATUS", isEqualTo: "COMPLETED")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .where("COUPON", isGreaterThan: 0)
         .count()
         .get(),
@@ -3841,14 +4576,10 @@ DateTime selectedDateForCashier=DateTime.now();
       ]);
 
 
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
-          .collection("SHORTAGE_OR_EXCESS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
+      await shortageExcessQuery()
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", isEqualTo:"PENDING")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var doc in shortageSnapshot.docs) {
@@ -3864,13 +4595,9 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
-          .collection("SHORTAGE_OR_EXCESS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
+       await shortageExcessQuery()
           .where("TYPE", isEqualTo: "Excess")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var doc in excessSnapshot.docs) {
@@ -3891,13 +4618,10 @@ DateTime selectedDateForCashier=DateTime.now();
       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
 
 // Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
+      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
+      await
+      billsQuery()
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       debugPrint("------------------------------------------");
@@ -3914,12 +4638,8 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
 
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
-          .collection("SERVICE_AGREEMENTS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await
+      serviceAgreementQuery()
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
@@ -4012,6 +4732,8 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
+
+
   Future<void> fetchShortageOrExcessForHeadCashier(String regionId, String type) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
@@ -4092,7 +4814,47 @@ DateTime selectedDateForCashier=DateTime.now();
   double totalSalesCouponAmount = 0;
   List<SalesReportModelForSe> couponReportListForHC = [];
 
-  Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate) async {
+  // Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate) async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? cashierId = prefs.getString("userId");
+  //   try {
+  //     couponReportListForHC.clear();
+  //     totalSalesCouponCount = 0;
+  //     totalSalesCouponAmount = 0;
+  //     totalCouponBookSaleCount = 0;
+  //     totalCouponBookSaleAmount = 0;
+  //
+  //     final snapshot = await db.collection("BILLS")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var element in snapshot.docs) {
+  //         print('${element.id} JJKKKKDKDJ ');
+  //         Map<String, dynamic> map = element.data();
+  //         couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
+  //         final double couponAmount = (map['GRAND_TOTAL'] ?? 0.0).toDouble();
+  //         totalCouponBookSaleAmount += couponAmount;
+  //         totalCouponBookSaleCount++;
+  //       }
+  //     }
+  //
+  //     totalSalesCouponAmount = totalCouponBookSaleAmount;
+  //     totalSalesCouponCount = totalCouponBookSaleCount;
+  //
+  //     notifyListeners();
+  //     print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+  //   } catch (e) {
+  //     debugPrint("Error fetching coupon sales for Head Cashier: $e");
+  //   }
+  // }
+
+  Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate,String? routeNumber) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -4102,14 +4864,20 @@ DateTime selectedDateForCashier=DateTime.now();
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
-      final snapshot = await db.collection("BILLS")
+      Query<Map<String, dynamic>> query = db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      // Fetch documents
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
@@ -4131,6 +4899,52 @@ DateTime selectedDateForCashier=DateTime.now();
       debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
   }
+
+  Future<void> fetchCouponSalesForHeadCashierNew(String regionId, DateTime startDate, DateTime endDate,String? routeNumber) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? cashierId = prefs.getString("userId");
+    try {
+      couponReportListForHC.clear();
+      totalSalesCouponCount = 0;
+      totalSalesCouponAmount = 0;
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
+
+      Query<Map<String, dynamic>> query = db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      // Fetch documents
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          print('${element.id} JJKKKKDKDJ ');
+          Map<String, dynamic> map = element.data();
+          couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
+          final double couponAmount = (map['GRAND_TOTAL'] ?? 0.0).toDouble();
+          totalCouponBookSaleAmount += couponAmount;
+          totalCouponBookSaleCount++;
+        }
+      }
+
+      totalSalesCouponAmount = totalCouponBookSaleAmount;
+      totalSalesCouponCount = totalCouponBookSaleCount;
+
+      notifyListeners();
+      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+    } catch (e) {
+      debugPrint("Error fetching coupon sales for Head Cashier: $e");
+    }
+  }
+
 
   // String selectedCashierDate = '';
   // DateTime selectedCashierDateTime=DateTime.now();
