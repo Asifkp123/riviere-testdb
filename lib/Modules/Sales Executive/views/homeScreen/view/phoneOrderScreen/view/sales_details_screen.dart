@@ -2104,7 +2104,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               ),
                                               child: TextFormField(
                                                 // enabled: salesmanPro.couponNameController.text.isNotEmpty,
-                                                focusNode: salesmanPro.couponAmountFocusNode,
+                                                focusNode: payment == "Coupon" 
+                                                    ? salesmanPro.couponAmountFocusNode 
+                                                    : null,
                                                 key: ValueKey('coupon_amount_$payment'),
                                                 enabled: payment == "Coupon"
                                                     ? salesmanPro.couponNameController.text.isNotEmpty
