@@ -730,6 +730,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   ),
                                   child: ElevatedButton(
                                     onPressed: () async {
+                                      print(cashierPro.isRouteReportSelected);
+                                      print("ffffffffffffffffffffffffffff");
                                       if (cashierPro.isFetchingSalesReport) return;
                                       cashierPro.setRouteWiseSelected();
                                       if(widget.fromWhere=='SALES_EXECUTIVE'){
@@ -879,86 +881,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             const SizedBox(
                               width: 30,
                             ),
-                            // Consumer<CashierProvider>(
-                            // builder: (context58, cashierPro,child){
-                            //     return InkWell(
-                            //       onTap: (){
-                            //         selectDateDialogue(
-                            //           context: context,
-                            //           lastDate: DateTime.now(),
-                            //           firstDate: DateTime(2015),
-                            //           initialDate:DateTime.now() ,
-                            //           iconColor: blue3F9D,
-                            //           onDateSelected: (DateTime selectedDate) async {
-                            //             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                            //             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                            //             cashierPro.selectCashierDate(selectedDate);
-                            //             await cashierPro.fetchSeOrRouteSalesReport(docId,firstDate,endDate);
-                            //
-                            //             if(fromWhere!="ROUTE"){
-                            //               cashierPro.selectCashierDate(selectedDate);
-                            //               await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
-                            //               cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'','SALES_EXECUTIVE',firstDate,endDate);
-                            //             }
-                            //             else{
-                            //               await cashierPro.checkSalesmanExistOrNotInRoute(regionId,routeNumber);
-                            //               if(cashierPro.searchedSalesMansList.isNotEmpty){
-                            //                 String? selectedDocId;
-                            //                 try {
-                            //                   selectedDocId = cashierPro.searchedSalesMansList
-                            //                       .firstWhere((item) => item.isSelected)
-                            //                       .docId;
-                            //                 } catch (e) {
-                            //                   selectedDocId = null;
-                            //                 }
-                            //                 await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
-                            //                 cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'ROUTE',selectedDocId!,firstDate,endDate);
-                            //
-                            //               }
-                            //
-                            //             }
-                            //             cashierPro.checkSettlementStatus(docId,firstDate,endDate);
-                            //           },
-                            //         );
-                            //       },
-                            //       child: Container(
-                            //         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            //         decoration: BoxDecoration(
-                            //           color: Colors.white,
-                            //           borderRadius: BorderRadius.circular(30),
-                            //           border: Border.all(color: Colors.grey),
-                            //           boxShadow: [
-                            //             BoxShadow(
-                            //               color: Colors.black.withOpacity(0.1),
-                            //               offset: const Offset(0, 4),
-                            //               blurRadius: 8,
-                            //               spreadRadius: -2,
-                            //             ),
-                            //           ],
-                            //         ),
-                            //         child: Row(
-                            //           mainAxisSize: MainAxisSize.min,
-                            //           children: [
-                            //             Consumer<CashierProvider>(
-                            //                 builder: (context33, cashierPro, child) {
-                            //                   return Text(
-                            //                     cashierPro.selectedCashierDate.isEmpty
-                            //                         ? 'Select Date'
-                            //                         : cashierPro.selectedCashierDate,
-                            //                     style: const TextStyle(fontSize: 14),
-                            //                   );
-                            //                 }
-                            //             ),
-                            //             const SizedBox(width: 5),
-                            //             Container(color: Colors.grey, width: 1, height: 20),
-                            //             const SizedBox(width: 5),
-                            //             const Icon(Icons.calendar_month),
-                            //           ],
-                            //         ),
-                            //       ),
-                            //     );
-                            //   }
-                            // ),
+
                             Consumer<CashierProvider>(
                                 builder: (context58, cashierPro, child) {
                                   return InkWell(
@@ -994,8 +917,21 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             await cashierPro.fetchTodayBillsToGlobalMapByRoute(widget.routeNumber, widget.regionId, firstDate, endDate);
                                             await cashierPro.fetchSeOrRouteAllSalesReport(widget.routeNumber, widget.regionId,firstDate, endDate, isSalesmenRequired: true);
                                             cashierPro.cashSettledOrNotRouteWise(widget.routeNumber, firstDate, endDate);
-                                          } else if (currentlySelectedStaffId != null) {
+                                            await cashierPro.fetchSettlementDetails(
+                                              '',
+                                              selectedDate,
+                                              isRoute: true,
+                                              regionId: widget.regionId,
+                                              routeNumber: widget.routeNumber,
+                                            );
+                                          }
+                                          else if (currentlySelectedStaffId != null) {
                                             cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId, firstDate, endDate);
+                                            await cashierPro.fetchSettlementDetails(
+                                              currentlySelectedStaffId,
+                                              selectedDate,
+                                              isRoute: false,
+                                            );
                                           } else {
                                             try {
                                               cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId!, firstDate, endDate);
@@ -1009,6 +945,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             if (widget.fromWhere != "ROUTE") {
                                               await cashierPro.fetchSeOrRouteSalesReport(widget.docId, firstDate, endDate);
                                               cashierPro.fetchStoreStatusForCashier(widget.regionId, widget.routeNumber, '', 'SALES_EXECUTIVE', firstDate, endDate);
+                                              await cashierPro.fetchSettlementDetails(
+                                                widget.docId,
+                                                selectedDate,
+                                                isRoute: false,
+                                              );
                                             } else {
                                               await cashierPro.checkSalesmanExistOrNotInRoute(widget.regionId, widget.routeNumber);
                                               if (cashierPro.searchedSalesMansList.isNotEmpty) {
@@ -1030,6 +971,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                                 await cashierPro.fetchSeOrRouteSalesReport(staffIdToUse, firstDate, endDate,isSalesmenRequired: true);
                                                 cashierPro.fetchStoreStatusForCashier(widget.regionId, widget.routeNumber, 'ROUTE', docIdToUse, firstDate, endDate);
+                                                await cashierPro.fetchSettlementDetails(
+                                                  staffIdToUse,
+                                                  selectedDate,
+                                                  isRoute: false,
+                                                );
                                               }
                                             }
                                           }
@@ -1916,8 +1862,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     Consumer<CashierProvider>(
                       builder: (context25, cashierPro, child) {
                         return Visibility(
-                          visible: cashierPro.isSettlementDataLoaded &&
-                              cashierPro.isCashSettled &&
+                          visible:
                               cashierPro.isRouteReportSelected,
                           child: Container(
                             width: width * 0.25,

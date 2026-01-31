@@ -882,6 +882,21 @@ String regionId="";
     //   return {'settlementCount': 0, 'pendingSettlementCount': 0};
     // }
 
+    // Query<Map<String, dynamic>> query = db
+    //     .collection("CASHIER_SETTLEMENT")
+    //     .where("REGION", isEqualTo: region)
+    //     .where("SETTLED_BY", isEqualTo: cashierId)
+    //     .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+    //     .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+    //
+    // if (routeNumber != null) {
+    //   query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
+    // }
+    //
+    // QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+    // final uniqueRouteNumbers = <dynamic>{};
+
+
     try {
       print("jakakaiaiow");
       final querySnapshot = await db
