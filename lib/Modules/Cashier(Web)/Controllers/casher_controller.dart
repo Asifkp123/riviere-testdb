@@ -2917,7 +2917,8 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
         totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
@@ -2976,7 +2977,9 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
+
         totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
@@ -3035,7 +3038,8 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
         totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
