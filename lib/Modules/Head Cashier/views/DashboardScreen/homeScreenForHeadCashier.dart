@@ -276,7 +276,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               child: routeWiseDropdown("Routes",context,adminRegionId,adminRegion))):SizedBox.shrink(),
                       sidebarProvider.selectedIndex == 1 || sidebarProvider.selectedIndex==2
                           ? SizedBox.shrink()
-                          :      sidebarProvider.selectedIndex!=3&&
+                          :
+                      sidebarProvider.selectedIndex!=3&&
                           sidebarProvider.showCorporateRequestsScreen != true&&
                           sidebarProvider.showCorporateCustomer2DetailScreen != true&&
                           sidebarProvider.showCorporateCustomerInvoiceScreen != true
@@ -401,7 +402,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ):SizedBox(),
+                      )
+                          :SizedBox(),
                       sidebarProvider.selectedIndex==2 ||
                       sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.selectedIndex == 1||
