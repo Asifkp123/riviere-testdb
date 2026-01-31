@@ -2204,7 +2204,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   if (provider.fiveGallonFocusNode.hasFocus) {
                                                     provider.fiveGallonFocusNode.unfocus();
                                                   }
-                                                  FocusScope.of(context).requestFocus(FocusNode());
+                                                  // Removed: FocusScope.of(context).requestFocus(FocusNode());
+                                                  // This was causing focus loss after each keystroke
                                                 },
                                                 keyboardType: TextInputType.number,
                                                 inputFormatters: [
