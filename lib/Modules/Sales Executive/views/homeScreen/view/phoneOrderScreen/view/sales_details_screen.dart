@@ -1221,8 +1221,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               borderRadius: BorderRadius.circular(4),
                                                             ),
                                                             child: TextFormField(
-                                                              // key: ValueKey('field_${item.productId}_${item.salesCount}'),
-                                                              key: ValueKey('field_${item.productId}'),
+                                                              key: ValueKey('field_${item.productId}_${item.salesCount}'),
+                                                              // key: ValueKey('field_${item.productId}'),
                                                               initialValue: item.salesCount.toString(),
                                                               textAlign: TextAlign.center,
                                                               keyboardType: TextInputType.number,
