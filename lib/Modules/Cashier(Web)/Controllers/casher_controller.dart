@@ -265,6 +265,13 @@ class CashierProvider with ChangeNotifier {
       if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG_HC: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
 
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
@@ -278,6 +285,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -438,13 +446,15 @@ class CashierProvider with ChangeNotifier {
     final Map<String, Map<String, dynamic>> grouped = {};
 
     for (var d in details) {
-      final priceKey = (d['unitPrice'] ?? 0).toString();
+      final String couponName = (d['couponName'] ?? "").toString();
+      final priceKey = "${(d['unitPrice'] ?? 0).toString()}_$couponName";
 
       if (!grouped.containsKey(priceKey)) {
         grouped[priceKey] = {
           'unitPrice': d['unitPrice'],
           'quantity': 0.0,
           'amount': 0.0,
+          'couponName': couponName,
         };
       }
 
@@ -4554,6 +4564,13 @@ class CashierProvider with ChangeNotifier {
       if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName', DB_Name: '${data["COUPON_NAME"]}'");
 
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
@@ -4567,6 +4584,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName, 
           });
         }
       }
@@ -4821,6 +4839,13 @@ class CashierProvider with ChangeNotifier {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG_ROUTE: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -4833,6 +4858,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }

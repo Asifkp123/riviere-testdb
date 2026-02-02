@@ -5832,6 +5832,12 @@ print("starting the sectoin....................");
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+          couponName = "Coupon";
+        }
+        print("DEBUG_BM: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -5844,6 +5850,7 @@ print("starting the sectoin....................");
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -5990,6 +5997,7 @@ print("starting the sectoin....................");
       'category': 'Total',
       'details': []
     });
+    print("offfffffffffffffff  ${totalSalesProductsHistory.length}");
     notifyListeners();
   }
   Future<void> fetchTotalProductsFromTotalSalesForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
@@ -6138,13 +6146,15 @@ print("starting the sectoin....................");
     final Map<String, Map<String, dynamic>> grouped = {};
 
     for (var d in details) {
-      final priceKey = (d['unitPrice'] ?? 0).toString();
+      final String couponName = (d['couponName'] ?? "").toString();
+      final priceKey = "${(d['unitPrice'] ?? 0).toString()}_$couponName";
 
       if (!grouped.containsKey(priceKey)) {
         grouped[priceKey] = {
           'unitPrice': d['unitPrice'],
           'quantity': 0.0,
           'amount': 0.0,
+          'couponName': couponName,
         };
       }
 
@@ -6239,6 +6249,12 @@ print("starting the sectoin....................");
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+          couponName = "Coupon";
+        }
+        print("DEBUG_BM: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -6251,6 +6267,7 @@ print("starting the sectoin....................");
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -6482,6 +6499,33 @@ print("starting the sectoin....................");
           'unitPrice': 0,
           'amount': 0,
         });
+      }
+      
+      // ADDED MISSING COUPON LOGIC FOR BM CASHIER
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; 
+        }
+
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+            'couponName': couponName,
+          });
+        }
       }
 
       // ----------------------------------------------------------
