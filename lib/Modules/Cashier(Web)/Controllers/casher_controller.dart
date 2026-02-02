@@ -306,6 +306,7 @@ class CashierProvider with ChangeNotifier {
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -1394,7 +1395,10 @@ class CashierProvider with ChangeNotifier {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -1493,6 +1497,11 @@ class CashierProvider with ChangeNotifier {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final productName = product["NAME"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': "$productName(Lost)",
                 'category': product["CATEGORY"] ?? "",
@@ -1562,6 +1571,11 @@ class CashierProvider with ChangeNotifier {
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
+              final plan = product["PLAN"] ?? "";
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -1632,7 +1646,10 @@ class CashierProvider with ChangeNotifier {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
-
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -1795,7 +1812,10 @@ class CashierProvider with ChangeNotifier {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -2358,8 +2378,8 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
 
         /// coupon book sale
@@ -2409,7 +2429,7 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
+            // .where("RETURN_AMOUNT", isLessThan: 0)
             .count()
             .get(),
 
@@ -2542,7 +2562,7 @@ class CashierProvider with ChangeNotifier {
       totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
@@ -2565,7 +2585,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
@@ -2828,7 +2848,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -2888,7 +2908,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -2900,6 +2920,7 @@ class CashierProvider with ChangeNotifier {
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
 
         totalDepositReturnAmount += amount;
+        print("amounttttttttttttttttttt"+amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
@@ -2949,7 +2970,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -9584,8 +9605,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
 
         /// coupon book sale
@@ -9794,7 +9815,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
