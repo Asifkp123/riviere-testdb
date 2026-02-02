@@ -3777,8 +3777,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('TOTAL_PRICE'))
             .count()
             .get(),
 
@@ -3897,7 +3897,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
       await serviceAgreementQuery()
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();

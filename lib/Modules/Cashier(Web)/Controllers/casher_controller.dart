@@ -2348,8 +2348,8 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            // .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('TOTAL_PRICE'))
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
             .get(),
 
         /// coupon book sale
@@ -2532,7 +2532,7 @@ class CashierProvider with ChangeNotifier {
       totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
@@ -10105,7 +10105,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Future<void> fetchTodayBillsToGlobalMapByRoute(String routeNumber,
-      String regionId, DateTime startOfDay, DateTime endOfDay) async {
+      String regionId, DateTime startOfDay, DateTime endOfDay)
+  async {
     print('Fetching bills for route: $routeNumber, region: $regionId');
     try {
       loaderBool = true;
