@@ -6722,12 +6722,21 @@ print("starting the sectoin....................");
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      final billType = data["BILL_TYPE"] ?? "";
+      // if ((isCouponOnlySale && agreementType != "RETURN") ||
+      //     agreementType == "CANCEL" ||
+      //     (isCancelled && isLost)) {
+      //   continue;
+      // }
 
-      if ((isCouponOnlySale && agreementType != "RETURN") ||
-          agreementType == "CANCEL" ||
-          (isCancelled && isLost)) {
-        continue;
+      if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+        if ((isCouponOnlySale && agreementType != "RETURN") ||
+            agreementType == "CANCEL" ||
+            (isCancelled && isLost)) {
+          continue;
+        }
       }
+
       // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
       //   continue;
       // }
@@ -6951,6 +6960,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -7026,6 +7036,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7100,6 +7111,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7178,6 +7190,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': totalPrice,
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7343,6 +7356,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -7394,12 +7408,20 @@ print("starting the sectoin....................");
           : [];
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
-
+      final billType = data["BILL_TYPE"] ?? "";
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      if ((isCouponOnlySale && agreementType != "RETURN") ||
-          agreementType == "CANCEL" ||
-          (isCancelled && isLost)) {
-        continue;
+      // if ((isCouponOnlySale && agreementType != "RETURN") ||
+      //     agreementType == "CANCEL" ||
+      //     (isCancelled && isLost)) {
+      //   continue;
+      // }
+
+      if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+        if ((isCouponOnlySale && agreementType != "RETURN") ||
+            agreementType == "CANCEL" ||
+            (isCancelled && isLost)) {
+          continue;
+        }
       }
 
       // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
@@ -7624,6 +7646,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -7699,6 +7722,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7772,6 +7796,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7849,6 +7874,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': totalPrice,
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -8013,6 +8039,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
