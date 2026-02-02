@@ -2322,6 +2322,7 @@ class AdminWebProvider with ChangeNotifier {
             data["BUILDING_NUMBER"] ?? "",
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
+            data["LOCATION"] ?? "",
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
