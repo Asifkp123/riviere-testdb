@@ -6507,12 +6507,22 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
+        final billType = data["BILL_TYPE"] ?? "";
 
-        if ((isCouponOnlySale && agreementType != "RETURN") ||
-            agreementType == "CANCEL" ||
-            (isCancelled && isLost)) {
-          continue;
+        // if ((isCouponOnlySale && agreementType != "RETURN") ||
+        //     agreementType == "CANCEL" ||
+        //     (isCancelled && isLost)) {
+        //   continue;
+        // }
+
+        if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+          if ((isCouponOnlySale && agreementType != "RETURN") ||
+              agreementType == "CANCEL" ||
+              (isCancelled && isLost)) {
+            continue;
+          }
         }
+
         // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
         //   continue;
         // }
@@ -6737,6 +6747,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -6892,6 +6903,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -6967,6 +6979,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7046,6 +7059,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7208,6 +7222,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7236,7 +7251,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     DateTime endDate,
   ) async {
     customersByCashReceivedList.clear();
-
     try {
       final billsSnapshot = await db
           .collection('BILLS')
@@ -7252,6 +7266,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         "Corporate Customer",
         "Shop"
       ]).get();
+
+      print(billsSnapshot.size);
+      print("dsbhfhbdfhb");
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
@@ -7280,12 +7297,22 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
+        final billType = data["BILL_TYPE"] ?? "";
 
-        if ((isCouponOnlySale && agreementType != "RETURN") ||
-            agreementType == "CANCEL" ||
-            (isCancelled && isLost)) {
-          continue;
+        // if ((isCouponOnlySale && agreementType != "RETURN") ||
+        //     agreementType == "CANCEL" ||
+        //     (isCancelled && isLost)) {
+        //   continue;
+        // }
+
+        if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+          if ((isCouponOnlySale && agreementType != "RETURN") ||
+              agreementType == "CANCEL" ||
+              (isCancelled && isLost)) {
+            continue;
+          }
         }
+
 
         // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
         //   continue;
@@ -7511,6 +7538,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7585,6 +7613,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7659,6 +7688,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7737,6 +7767,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7901,6 +7932,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': 0.0  ,
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()

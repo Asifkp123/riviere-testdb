@@ -352,6 +352,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Qty',
       'Cash',
       'Card',
+      'Coupon',
       'Total',
       'Time'
     ];
@@ -367,6 +368,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Qty': 0.9,
       'Cash': 1.1,
       'Card': 1.1,
+      'Coupon': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -423,6 +425,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Qty': 0.9,
       'Cash': 1.1,
       'Card': 1.1,
+      'Coupon': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -445,6 +448,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         double cardShare = productsGrandTotal > 0
             ? ((row['by card'] ?? 0) * (productTotal / productsGrandTotal))
             : 0.0;
+        double couponShare = (row['by coupon'] ?? 0);
 
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -485,6 +489,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00',
                 flexMap['Card']!,
               ),
+              _buildCell(
+                couponShare > 0
+                    ? '${couponShare.toStringAsFixed(2)} AED'
+                    : '0.00',
+                flexMap['Coupon']!,
+              ),
+
 
               _buildCell(
                   i == 0
