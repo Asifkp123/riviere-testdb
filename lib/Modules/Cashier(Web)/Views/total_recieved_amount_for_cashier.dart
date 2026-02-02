@@ -430,6 +430,21 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
+        final double productsGrandTotal = productList.fold(
+          0.0,
+              (sum, p) => sum + ((p['price'] ?? 0) * (p['qty'] ?? 0)),
+        );
+
+        double productTotal =
+            (product['price'] ?? 0) * (product['qty'] ?? 0);
+
+        double cashShare = productsGrandTotal > 0
+            ? ((row['by cash'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
+
+        double cardShare = productsGrandTotal > 0
+            ? ((row['by card'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
 
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -451,16 +466,26 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell((product['price'] ?? 0).toStringAsFixed(2),
                   flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+              // _buildCell(
+              //     i == 0
+              //         ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
+              //         : '',
+              //     flexMap['Cash']!),
               _buildCell(
-                  i == 0
-                      ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
-                      : '',
-                  flexMap['Cash']!),
+                cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['Cash']!,
+              ),
+
+              // _buildCell(
+              //     i == 0
+              //         ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
+              //         : '',
+              //     flexMap['Card']!),
               _buildCell(
-                  i == 0
-                      ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
-                      : '',
-                  flexMap['Card']!),
+                cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['Card']!,
+              ),
+
               _buildCell(
                   i == 0
                       ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'

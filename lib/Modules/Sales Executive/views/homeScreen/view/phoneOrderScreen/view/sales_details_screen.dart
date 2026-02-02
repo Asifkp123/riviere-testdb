@@ -1221,8 +1221,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                               borderRadius: BorderRadius.circular(4),
                                                             ),
                                                             child: TextFormField(
-                                                              // key: ValueKey('field_${item.productId}_${item.salesCount}'),
-                                                              key: ValueKey('field_${item.productId}'),
+                                                              key: ValueKey('field_${item.productId}_${item.salesCount}'),
+                                                              // key: ValueKey('field_${item.productId}'),
                                                               initialValue: item.salesCount.toString(),
                                                               textAlign: TextAlign.center,
                                                               keyboardType: TextInputType.number,
@@ -2104,7 +2104,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               ),
                                               child: TextFormField(
                                                 // enabled: salesmanPro.couponNameController.text.isNotEmpty,
-                                                focusNode: salesmanPro.couponAmountFocusNode,
+                                                focusNode: payment == "Coupon" 
+                                                    ? salesmanPro.couponAmountFocusNode 
+                                                    : null,
                                                 key: ValueKey('coupon_amount_$payment'),
                                                 enabled: payment == "Coupon"
                                                     ? salesmanPro.couponNameController.text.isNotEmpty
@@ -2202,7 +2204,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   if (provider.fiveGallonFocusNode.hasFocus) {
                                                     provider.fiveGallonFocusNode.unfocus();
                                                   }
-                                                  FocusScope.of(context).requestFocus(FocusNode());
+                                                  // Removed: FocusScope.of(context).requestFocus(FocusNode());
+                                                  // This was causing focus loss after each keystroke
                                                 },
                                                 keyboardType: TextInputType.number,
                                                 inputFormatters: [
