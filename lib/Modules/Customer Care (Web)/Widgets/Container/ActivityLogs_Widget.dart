@@ -1009,7 +1009,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                   width: width / 15,
                   decoration: BoxDecoration(
                     // color: greenC759.withAlpha(15),
-                    color: (title == "Ticket Raised" ? log.otherCallStatus.trim().toLowerCase():log.phoneOrderDeliveryStatus.trim().toLowerCase()) ==
+                    color: (title == "Ticket Raised" ? log.otherCallStatus.trim().toLowerCase()
+                        :log.phoneOrderDeliveryStatus.trim().toLowerCase()) ==
                             "completed"
                         ? Color(0XFFB4FFC7)
                         : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
@@ -1029,7 +1030,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                                                 .trim()
                                                 .toLowerCase() ==
                                             "rescheduled"
-                                        ? Color(0xffFFAFDDF3)
+                                        ? Color(0xffFFAFDDF3):log.customerStatus
+                        .trim()
+                        .toLowerCase() ==
+                        "active"
+                        ? Color(0XFFB4FFC7)
                                         : Color(0xffC3ECFF),
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -1042,7 +1047,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                               : title == "Call Back"
                                   ? log.calledStatus == "Pending"
                                       ? "PENDING"
-                                      : log.calledStatus
+                                      : log.calledStatus: title == "New Connection"
+                                  ? log.customerStatus=="PENDING"?'pending':'completed'
                                   : title == "Other Call"
                                       ? log.calledStatus == "Pending"
                                           ? "PENDING"

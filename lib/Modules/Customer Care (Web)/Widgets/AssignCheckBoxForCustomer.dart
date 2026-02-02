@@ -132,6 +132,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
+
         if (provider.isLoadingJobRoles) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -147,6 +148,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
             for (int i = 0; i < provider.fetchOtherCallJobRolesList.length; i += 4)
               Row(
                 children: [
+          !provider.showRouteDropdown? SizedBox():routeSelectionDropdown(context, provider),
                   for (int j = 0; j < 4 && (i + j) < provider.fetchOtherCallJobRolesList.length; j++) ...[
                     _buildCheckbox(context, provider, i + j,from,routeId,routeNo),
                     if (j < 4 && (i + j + 1) < provider.fetchOtherCallJobRolesList.length) sizedBoxWT25,
@@ -181,15 +183,15 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                       provider.notifyListeners();
                       provider.selectOtherCallSingleRole(index);
                       showLoaderDialog(context);
-                      if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route') {
-
+                      if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
                         await provider.fetchRoutesData(context);
-                        // Show route selection alert
-
-
+                        // Set initial route if not already set, but allow user to change it in dialog
+                        if (provider.selectedPhoneOrderRouteId == null || provider.selectedPhoneOrderRouteId!.isEmpty) {
+                          provider.selectedPhoneOrderRouteId = routeNo;
+                          provider.notifyListeners();
+                        }
                         hideLoader(context);
-
-                        showRouteSelectionAlert(context, provider);
+                        provider.toggleRouteDropdown(true);
 
                       }
 
@@ -243,6 +245,96 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
     );
   }
 }
+Widget routeSelectionDropdown(
+    BuildContext context,
+    CustomerCareWebMainProvider provider,
+    ) {
+  String searchQuery = '';
+
+  return StatefulBuilder(
+    builder: (context, setState) {
+      final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
+        final routeNumber =
+            route['routeNumber']?.toString().toLowerCase() ?? '';
+        return routeNumber.contains(searchQuery.toLowerCase());
+      }).toList();
+
+      return Container(
+        width: 300,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade400),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+
+            // 🔍 SEARCH
+            TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search route',
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (v) => setState(() => searchQuery = v),
+            ),
+
+            const SizedBox(height: 8),
+
+            provider.routesLoader
+                ? const CircularProgressIndicator()
+                : SizedBox(
+              height: 200,
+              child: ListView.builder(
+                itemCount: filteredRoutes.length,
+                itemBuilder: (context, index) {
+                  final route = filteredRoutes[index];
+                  final routeNo =
+                  route['routeNumber'].toString();
+
+                  final isSelected =
+                      provider.selectedPhoneOrderRouteId == routeNo;
+
+                  return InkWell(
+                    onTap: () {
+                      provider.selectedPhoneOrderRouteId = routeNo;
+                      provider.selectedPhoneOrderRegionId =
+                          route['regionId'] ?? '';
+                      provider.selectedPhoneOrderRegionName =
+                          route['regionName'] ?? '';
+
+                      provider.toggleRouteDropdown(false);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      margin: const EdgeInsets.symmetric(vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? Colors.blue.shade50
+                            : null,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        "Route : $routeNo",
+                        style: TextStyle(
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 
 class AssignCheckBoxForRaiseTicket extends StatelessWidget {
   String from;

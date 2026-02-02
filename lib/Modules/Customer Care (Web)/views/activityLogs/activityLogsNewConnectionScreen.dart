@@ -784,7 +784,7 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.customerStatus?.trim().toLowerCase() == "pending" ? webFC7 : webBC8,
+                                                          color: activity.customerStatus?.trim().toLowerCase() == "pending" ? webBC8:webFC7 ,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(

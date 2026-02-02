@@ -486,6 +486,30 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ],
                         ),
                       ),
+                      widget.fromWhere == "SALES_EXECUTIVE"
+                          ? Flexible(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Sales Executive : ${widget.staffName}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ) :
+                      widget.fromWhere == "ROUTE"?Text(
+                        'Route No : ${widget.routeNumber}',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ):const SizedBox(),
                       Row(
                         children: [
                           // Visibility(visible:fromWhere != 'BRANCH_MANAGER',
@@ -1914,7 +1938,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ),
                         );
                       },
-                    ):SizedBox(),
+                    ):const SizedBox(),
                     SizedBox(
                       height: height / 40,
                     ),

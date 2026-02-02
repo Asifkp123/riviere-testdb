@@ -2518,29 +2518,30 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
   }
 
   void _filterOptions() {
-    if (mounted) {
-      setState(() {
-        if (_controller.text.isEmpty) {
-          _filteredOptions = List.from(widget.options);
-          print("Empty text, _filteredOptions length: ${_filteredOptions.length}");
-        } else {
-          _filteredOptions = widget.options
-              .where((option) => option.buildingName // Adjust to the appropriate property
-              .toLowerCase()
-              .contains(_controller.text.toLowerCase()))
-              .toList();
-          print(
-              "Filtered text: ${_controller.text}, _filteredOptions length: ${_filteredOptions.length}");
-        }
+    if (!mounted) return;
+
+    final provider =
+    context.read<CustomerCareWebMainProvider>();
+
+    setState(() {
+      if (_controller.text.isEmpty) {
+        _filteredOptions = List.from(widget.options);
+        _isDropdownOpen = false;
         _selectedIndex = 0;
-        // Keep dropdown open if user is typing, even if no matches found
-        // This allows manual typing when no buildings are listed
-        if (_controller.text.isNotEmpty && _filteredOptions.isEmpty) {
-          _isDropdownOpen = false; // Close dropdown when no matches, but allow typing
-        }
-      });
-    }
+
+        // ✅ CLEAR PROVIDER DATA HERE
+        provider.buildingDataClear();
+      } else {
+        _filteredOptions = widget.options
+            .where((option) =>
+            option.buildingName
+                .toLowerCase()
+                .contains(_controller.text.toLowerCase()))
+            .toList();
+      }
+    });
   }
+
 
   void _scrollToIndex(int index) {
     if (_filteredOptions.isEmpty) return;
@@ -2642,76 +2643,82 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
             ),
             child: Column(
               children: [
-                TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  enabled: widget.enabled,
-                  decoration: InputDecoration(
-                    hintText: widget.hint,
-                    hintStyle: TextStyle(
-                      fontSize: 13, // Use fontSize.font13 if defined
-                      color: Colors.grey[400], // Use myColors.grey5454 if defined
-                      fontFamily: 'Google Poppins',
-                    ),
-                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                    suffixIcon: _controller.text.isNotEmpty
-                        ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        if (mounted) {
-                          setState(() {
-                            _controller.clear();
-                            _filteredOptions = List.from(widget.options);
-                            _isDropdownOpen = false;
-                            _selectedIndex = 0;
-                            _focusNode.unfocus();
-                            print("Clear pressed: Options reset, dropdown closed");
-                          });
-                        }
-                      },
-                    )
-                        : IconButton(
-                      icon: Icon(
-                        _isDropdownOpen
-                            ? Icons.arrow_drop_up
-                            : Icons.arrow_drop_down,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () {
-                        if (mounted) {
-                          setState(() {
-                            _isDropdownOpen = !_isDropdownOpen;
-                            if (_isDropdownOpen) {
-                              _focusNode.requestFocus();
-                            } else {
-                              _focusNode.unfocus();
+                Consumer
+                  <CustomerCareWebMainProvider>(
+                  builder: (ctx,v,child) {
+                    return TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      decoration: InputDecoration(
+                        hintText: widget.hint,
+                        hintStyle: TextStyle(
+                          fontSize: 13, // Use fontSize.font13 if defined
+                          color: Colors.grey[400], // Use myColors.grey5454 if defined
+                          fontFamily: 'Google Poppins',
+                        ),
+                        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                        suffixIcon: _controller.text.isNotEmpty
+                            ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            if (mounted) {
+                              setState(() {
+                                _controller.clear();
+                                v.buildingDataClear();
+                                _filteredOptions = List.from(widget.options);
+                                _isDropdownOpen = false;
+                                _selectedIndex = 0;
+                                _focusNode.unfocus();
+                                print("Clear pressed: Options reset, dropdown closed");
+                              });
                             }
-                            print("Dropdown toggled: _isDropdownOpen = $_isDropdownOpen");
+                          },
+                        )
+                            : IconButton(
+                          icon: Icon(
+                            _isDropdownOpen
+                                ? Icons.arrow_drop_up
+                                : Icons.arrow_drop_down,
+                            color: Colors.grey,
+                          ),
+                          onPressed: () {
+                            if (mounted) {
+                              setState(() {
+                                _isDropdownOpen = !_isDropdownOpen;
+                                if (_isDropdownOpen) {
+                                  _focusNode.requestFocus();
+                                } else {
+                                  _focusNode.unfocus();
+                                }
+                                print("Dropdown toggled: _isDropdownOpen = $_isDropdownOpen");
+                              });
+                            }
+                            if (_isDropdownOpen && widget.onTap != null) {
+                              widget.onTap!();
+                            }
+                          },
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding:  EdgeInsets.symmetric(
+                            vertical: 16.0, horizontal: 16.0),
+                      ),
+                      onTap: () {
+                        if (mounted) {
+                          setState(() {
+                            _isDropdownOpen = true;
+                            print("TextField tapped: Dropdown opened");
                           });
                         }
-                        if (_isDropdownOpen && widget.onTap != null) {
+                        if (widget.onTap != null) {
                           widget.onTap!();
                         }
                       },
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding:  EdgeInsets.symmetric(
-                        vertical: 16.0, horizontal: 16.0),
-                  ),
-                  onTap: () {
-                    if (mounted) {
-                      setState(() {
-                        _isDropdownOpen = true;
-                        print("TextField tapped: Dropdown opened");
-                      });
-                    }
-                    if (widget.onTap != null) {
-                      widget.onTap!();
-                    }
-                  },
+                    );
+                  }
                 ),
                 if (_isDropdownOpen)
                   Container(
