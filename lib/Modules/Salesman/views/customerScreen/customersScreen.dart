@@ -23,119 +23,121 @@ class CustomersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      floatingActionButton: Visibility(visible: fromWhere!='BRANCH_MANAGER',
-        child: Consumer<SalesManProvider>(
-            builder: (context2,salesManPro,child) {
-            return salesManPro.selectedCategory=="Enquiries"?
-              FloatingActionButton(
-              onPressed: () {
-                SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                if(provider.selectedRoute.isEmpty){
-                  provider.selectedRoute=route;
-                }
-                salesManPro.checkStockAvailable(route);
-                // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-                provider.clearAddEnquiryControllers();
-                provider.fetchPetBottlesAndAccessories(region);
-                provider.fetchLocation(provider.selectedRoute,region);
-                provider.fetchSuppliers();
-                provider.setSalesManEnquiryRoute(route);
-                callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                  regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
-
-              },
-              backgroundColor: blue3F9D,
-              shape: const CircleBorder(),
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-                size: 20,
-              ),
-            ):const SizedBox.shrink();
-          }
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        floatingActionButton: Visibility(visible: fromWhere!='BRANCH_MANAGER',
+          child: Consumer<SalesManProvider>(
+              builder: (context2,salesManPro,child) {
+              return salesManPro.selectedCategory=="Enquiries"?
+                FloatingActionButton(
+                onPressed: () {
+                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                  if(provider.selectedRoute.isEmpty){
+                    provider.selectedRoute=route;
+                  }
+                  salesManPro.checkStockAvailable(route);
+                  // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+                  provider.clearAddEnquiryControllers();
+                  provider.fetchPetBottlesAndAccessories(region);
+                  provider.fetchLocation(provider.selectedRoute,region);
+                  provider.fetchSuppliers();
+                  provider.setSalesManEnquiryRoute(route);
+                  callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                    regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
+      
+                },
+                backgroundColor: blue3F9D,
+                shape: const CircleBorder(),
+                child: const Icon(
+                  Icons.add,
+                  color: whiteFFFF,
+                  size: 20,
+                ),
+              ):const SizedBox.shrink();
+            }
+          ),
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Consumer<CustomerDetailsProvider>(
-          builder: (context25,value,child) {
-            return Column(
-              children: [
-              Row(
+        body: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Consumer<CustomerDetailsProvider>(
+            builder: (context25,value,child) {
+              return Column(
                 children: [
-                  if (kIsWeb)
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  Expanded(
-                    child: Consumer<SalesExecutiveProvider>(
-                      builder: (context54,salesExPro,child) {
-                        return CustomerScreenTabBar(
-                          fromWhere: fromWhere,
-                        selectedCategory: salesPro.selectedCategory,
-                        onCategorySelected: (category) {
-                          SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                          SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
-                          salesExPro.clearCustomerSearch();
-                         salesPro.categorySelection(category);
-                         switch(category){
-                           case 'Enquiries':
-                             salesExPro.clearCalenderVariables();
-                             DateTime day = DateTime.now();
-                             DateTime firstDate = DateTime(day.year, day.month, day.day);
-                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                             salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
-                             break;
-                             case 'Sales':
-                               salesExPro.clearCalenderVariables();
-                               DateTime day = DateTime.now();
-                               DateTime firstDate = DateTime(day.year, day.month, day.day);
-                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                               salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
-                             break;
-                             case 'Follow-Up':
-                               salesExPro.clearCalenderVariables();
-
-                               // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                               // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-
-
-                               DateTime day = DateTime.now();
-                               DateTime firstDate = DateTime(day.year, day.month, day.day);
-                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                               salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
-                             break;
-                             default:
-                               salesExPro.clearCalenderVariables();
-                             break;
-
-                         }
+                Row(
+                  children: [
+                    if (kIsWeb)
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+                        onPressed: () {
+                          Navigator.pop(context);
                         },
-                        CustomerCount: salesExPro.searchAllCustomersList.length,
-                        EnqiriesCount: salesExPro.filterEnquiriesList.length,
-                        SalesCount: salesExPro.filterEnquiriesList.length,
-                        Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
-                      }
+                      ),
+                    Expanded(
+                      child: Consumer<SalesExecutiveProvider>(
+                        builder: (context54,salesExPro,child) {
+                          return CustomerScreenTabBar(
+                            fromWhere: fromWhere,
+                          selectedCategory: salesPro.selectedCategory,
+                          onCategorySelected: (category) {
+                            SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                            SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
+                            salesExPro.clearCustomerSearch();
+                           salesPro.categorySelection(category);
+                           switch(category){
+                             case 'Enquiries':
+                               salesExPro.clearCalenderVariables();
+                               DateTime day = DateTime.now();
+                               DateTime firstDate = DateTime(day.year, day.month, day.day);
+                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                               salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
+                               break;
+                               case 'Sales':
+                                 salesExPro.clearCalenderVariables();
+                                 DateTime day = DateTime.now();
+                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                 salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
+                               break;
+                               case 'Follow-Up':
+                                 salesExPro.clearCalenderVariables();
+      
+                                 // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                                 // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+      
+      
+                                 DateTime day = DateTime.now();
+                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                 salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
+                               break;
+                               default:
+                                 salesExPro.clearCalenderVariables();
+                               break;
+      
+                           }
+                          },
+                          CustomerCount: salesExPro.searchAllCustomersList.length,
+                          EnqiriesCount: salesExPro.filterEnquiriesList.length,
+                          SalesCount: salesExPro.filterEnquiriesList.length,
+                          Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
+                        }
+                      ),
                     ),
-                  ),
+                  ],
+                ),
+      
+                  sizedBoxHT10,
+                  Expanded(
+                      child: Consumer<SalesManProvider>(
+                          builder: (context54,salesPro,child) {
+                          return getContentForSelectedCategory(salesPro.selectedCategory,region,regionId,route,userId,userName,userPhone,fromWhere);
+                        }
+                      )),
                 ],
-              ),
-
-                sizedBoxHT10,
-                Expanded(
-                    child: Consumer<SalesManProvider>(
-                        builder: (context54,salesPro,child) {
-                        return getContentForSelectedCategory(salesPro.selectedCategory,region,regionId,route,userId,userName,userPhone,fromWhere);
-                      }
-                    )),
-              ],
-            );
-          }
+              );
+            }
+          ),
         ),
       ),
     );
@@ -151,8 +153,6 @@ class CustomersScreen extends StatelessWidget {
       String userPhone,
       String fromWhere, // 👈 new parameter
       ) {
-    print(fromWhere);
-    print('fromWhere2222222');
     switch (category) {
       case "Customers":
       // // 👇 Hide Customers tab content for BRANCH_MANAGER

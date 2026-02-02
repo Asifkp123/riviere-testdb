@@ -19,6 +19,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../Salesman/views/customerScreen/customersScreen.dart';
 import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
@@ -47,7 +48,7 @@ class NavBarScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("userid $userId");
+    print("userid $userId $userDesignation");
 
     final List<Widget> _pages = [
       HomeScreen_Driver(
@@ -218,6 +219,23 @@ class NavBarScreen_Driver extends StatelessWidget {
               //   ],
               // )
               //
+              InkWell(
+                onTap: (){
+                  callNext(CustomersScreen(
+                      regionId: userRegionId,
+                      region: userRegion,
+                      userName: userName,
+                      route:userRouteNumber,
+                      userId: userId,
+                      userPhone: userPhone,
+                      fromWhere:'DRIVER'
+                  ), context);
+                },
+                child: Icon(Icons.people,
+                  size: 30,
+                  color: blue3F9D,),
+              ),
+              sizedBoxWT10,
               Consumer<DriverProvider>(
                   builder: (context4,value4,child) {
                     return Stack(
@@ -265,7 +283,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxWT10,
+              sizedBoxWT5,
               IconButton(
                   onPressed: () {
                     Navigator.push(
