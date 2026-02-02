@@ -1263,6 +1263,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                                         // Proceed with the selection logic
                                         nValue.setBuildingNAme(selection);
+                                        nValue.setLocationSelection(selection.location);
                                         nValue.setBuildingNameSelection(
                                             selection.buildingName);
                                         nValue.setSectionNo(selection.section);
@@ -1494,41 +1495,41 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       focusNode:
                                           _customerFormData.locationFocus,
                                       onTap: () {
-                                        if (!isRouteSelected) {
-                                          // Show SnackBar and prevent interaction if no route is selected
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              backgroundColor: Colors.red,
-                                              content: Text(
-                                                  'Please select a route first.'),
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                          // Prevent the field from gaining focus
-                                          _customerFormData.locationFocus
-                                              .unfocus();
-                                          return;
-                                        }
+                                        // if (!isRouteSelected) {
+                                        //   // Show SnackBar and prevent interaction if no route is selected
+                                        //   ScaffoldMessenger.of(context)
+                                        //       .showSnackBar(
+                                        //     const SnackBar(
+                                        //       backgroundColor: Colors.red,
+                                        //       content: Text(
+                                        //           'Please select a route first.'),
+                                        //       duration: Duration(seconds: 2),
+                                        //     ),
+                                        //   );
+                                        //   // Prevent the field from gaining focus
+                                        //   _customerFormData.locationFocus
+                                        //       .unfocus();
+                                        //   return;
+                                        // }
                                         // Allow interaction if a route is selected
                                         _customerFormData.locationFocus
                                             .requestFocus();
                                       },
                                       onOptionSelected:
                                           (String selection) async {
-                                        if (!isRouteSelected) {
-                                          // Prevent selection if no route is selected
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              backgroundColor: Colors.red,
-                                              content: Text(
-                                                  'Please select a route first.'),
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                          return;
-                                        }
+                                        // if (!isRouteSelected) {
+                                        //   // Prevent selection if no route is selected
+                                        //   ScaffoldMessenger.of(context)
+                                        //       .showSnackBar(
+                                        //     const SnackBar(
+                                        //       backgroundColor: Colors.red,
+                                        //       content: Text(
+                                        //           'Please select a route first.'),
+                                        //       duration: Duration(seconds: 2),
+                                        //     ),
+                                        //   );
+                                        //   return;
+                                        // }
 
                                         // Proceed with the selection logic if a route is selected
                                         // locValue.setBuildingNAme(selection.buildingName);

@@ -3492,12 +3492,26 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(newCode)
           .set(enquiryMap, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(newCode)
+          .set(enquiryMap, SetOptions(merge: true)); await db
+          .collection("CUSTOMER_LOGS")
+          .doc(newCode)
+          .set(enquiryMap, SetOptions(merge: true));
     } else {
       print(oldAdminType);
       print(newCode);
       print("aqwerty");
       await db
           .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(enquiryMap, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(customerId)
+          .set(enquiryMap, SetOptions(merge: true));  await db
+          .collection("CUSTOMER_LOGS")
           .doc(customerId)
           .set(enquiryMap, SetOptions(merge: true));
     }
@@ -5145,6 +5159,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["BUILDING_NUMBER"] ?? "",
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
+            data["LOCATION"] ?? "",
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
@@ -5232,6 +5247,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryCustomerBuildingNumberCt.text,
         route,
         enquiryCustomerBuildingLocationCt.text,
+        enquiryCustomerLocationCt.text,
         enquiryCustomerDeliveryDayCt.text,
         region,
         regionId,
