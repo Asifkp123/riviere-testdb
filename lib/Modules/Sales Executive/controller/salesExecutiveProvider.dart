@@ -3492,12 +3492,26 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(newCode)
           .set(enquiryMap, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(newCode)
+          .set(enquiryMap, SetOptions(merge: true)); await db
+          .collection("CUSTOMER_LOGS")
+          .doc(newCode)
+          .set(enquiryMap, SetOptions(merge: true));
     } else {
       print(oldAdminType);
       print(newCode);
       print("aqwerty");
       await db
           .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(enquiryMap, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(customerId)
+          .set(enquiryMap, SetOptions(merge: true));  await db
+          .collection("CUSTOMER_LOGS")
           .doc(customerId)
           .set(enquiryMap, SetOptions(merge: true));
     }
