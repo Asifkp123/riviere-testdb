@@ -441,7 +441,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                          serviceProvider.fetchServiceAgreementsForSalesMan(userId, "EXTRA", firstDate, endDate);
+                          serviceProvider.fetchServiceAgreementsForSalesMan(userId, "NEW", firstDate, endDate);
                           serviceProvider.updateSelectDateExtra(day);
                           break;
                         case 4:
