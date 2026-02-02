@@ -374,7 +374,7 @@ class ServiceScreenTabbarDriver extends StatefulWidget {
 }
 
 class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
-  String selectedCategory = "Extra";
+  String selectedCategory = "New";
 
   void selectCategory(String category) {
     setState(() {
@@ -398,61 +398,61 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            // InkWell(
-            //   onTap: () => selectCategory("New"),
-            //   child: Container(
-            //     padding: const EdgeInsets.symmetric(horizontal: 15),
-            //     height: 27,
-            //     decoration: BoxDecoration(
-            //       borderRadius: BorderRadius.circular(7),
-            //       color: selectedCategory == "New"
-            //           ? blue3F9D // Change to your desired selected background color
-            //           : greyF3F3,
-            //     ),
-            //     child: Center(
-            //         child: Row(
-            //           children: [
-            //             Text_Widget(
-            //               text: "New",
-            //               fontSize: 12,
-            //               fontweight: FontWeight.w400,
-            //               color: selectedCategory == "New"
-            //                   ? Colors.white
-            //                   : Colors.black,
-            //             ),
-            //             Visibility(
-            //               visible:
-            //               selectedCategory == "New" && widget.ServiceNew > 0,
-            //               child: Row(
-            //                 children: [
-            //                   sizedBoxWT10,
-            //                   Container(
-            //                     height: 20,
-            //                     padding: const EdgeInsets.symmetric(
-            //                       horizontal: 10,
-            //                     ),
-            //                     decoration: BoxDecoration(
-            //                         color: const Color.fromARGB(29, 255, 255, 255),
-            //                         borderRadius: BorderRadius.circular(10)),
-            //                     child: Center(
-            //                       child: Text_Widget(
-            //                         text: widget.ServiceNew.toString(),
-            //                         fontSize: 12,
-            //                         fontweight: FontWeight.w400,
-            //                         color: selectedCategory == "New"
-            //                             ? Colors
-            //                             .white // Change to your desired selected text color
-            //                             : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 ],
-            //               ),
-            //             ),
-            //           ],
-            //         )),
-            //   ),
-            // ),
+            InkWell(
+              onTap: () => selectCategory("New"),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                height: 27,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(7),
+                  color: selectedCategory == "New"
+                      ? blue3F9D // Change to your desired selected background color
+                      : greyF3F3,
+                ),
+                child: Center(
+                    child: Row(
+                      children: [
+                        Text_Widget(
+                          text: "New",
+                          fontSize: 12,
+                          fontweight: FontWeight.w400,
+                          color: selectedCategory == "New"
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                        Visibility(
+                          visible:
+                          selectedCategory == "New" && widget.ServiceNew > 0,
+                          child: Row(
+                            children: [
+                              sizedBoxWT10,
+                              Container(
+                                height: 20,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                    color: const Color.fromARGB(29, 255, 255, 255),
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: widget.ServiceNew.toString(),
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: selectedCategory == "New"
+                                        ? Colors
+                                        .white // Change to your desired selected text color
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )),
+              ),
+            ),
             sizedBoxWT20,
             InkWell(
               onTap: () => selectCategory("Extra"),

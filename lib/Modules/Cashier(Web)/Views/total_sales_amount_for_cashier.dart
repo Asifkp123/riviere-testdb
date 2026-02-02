@@ -487,6 +487,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
 
 
   Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC) {
+
     List details = (row['details'] ?? []).where((d) {
       final qty = (d['quantity'] ?? d['deposit'] ?? 0);
       final amount = (d['amount'] ?? 0);
@@ -532,6 +533,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
 
           // DETAILS LIST
           ...details.asMap().entries.map((entry) {
+            print("ENTRYssss = ${entry.value}");
             int index = entry.key + 1;
             var d = entry.value;
 
@@ -540,7 +542,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
               child: Row(
                 children: [
                   Expanded(flex: 1, child: Text(index.toString())),
-                  Expanded(flex: 1, child: Text('${d['quantity'] ?? d['deposit'] ?? "-"}')),
+                  Expanded(flex: 1, child: Text(d['couponName']!=null&&d['couponName'].toString().isNotEmpty?
+                  '${d['quantity'] ?? d['deposit'] ?? "-"} (${d['couponName']})':'${d['quantity'] ?? d['deposit'] ?? "-"}')),
                   Expanded(
                       flex: 1,
                       child: Text(

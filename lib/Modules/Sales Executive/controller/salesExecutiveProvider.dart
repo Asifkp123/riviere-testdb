@@ -2183,11 +2183,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
       final oldData = queryCc.data();
       final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
-
+      print('$customerId New Customer Doc ID ');
       if (oldAdminType == "Customer Care") {
         // 🚨 BLOCK ownership change
         customerMap["ADDED_ADMIN_TYPE"] = "Customer Care";
-
         await db
             .collection("CUSTOMERS")
             .doc(docId)
@@ -2282,6 +2281,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
     }
+    print('$enquiryId Enquiry IDDD ');
     await db
         .collection("ENQUIRIES")
         .doc(enquiryId)
