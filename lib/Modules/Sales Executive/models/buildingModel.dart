@@ -8,6 +8,7 @@ class BuildingModel {
   String buildingNumber;
   String buildingRoute;
   String buildingLocation;
+  String location;
   String deliveryDay;
   String region;
   String regionId;
@@ -20,6 +21,7 @@ class BuildingModel {
       this.buildingNumber,
       this.buildingRoute,
       this.buildingLocation,
+      this.location,
       this.deliveryDay,
       this.region,
       this.regionId,

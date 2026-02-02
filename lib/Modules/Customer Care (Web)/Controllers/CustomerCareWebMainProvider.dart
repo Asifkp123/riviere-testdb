@@ -193,6 +193,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isUrgentOrderSelected = !isUrgentOrderSelected;
     notifyListeners();
   }
+  bool showRouteDropdown = false;
+
+
+  void toggleRouteDropdown(bool value) {
+    showRouteDropdown = value;
+    notifyListeners();
+  }
 
   // Reschedule date picker...........
 
@@ -1670,12 +1677,23 @@ print("phoneOrderId1234");
     routeController.clear();
     buildingNameController.clear();
     buildingNumberController.clear();
+    locationController.clear();
+    _selectedLocations=null;
     _routeNo = '';
     _routeID = '';
 
     notifyListeners();
   }
-
+void buildingDataClear(){
+  routeController.clear();
+  buildingNameController.clear();
+  buildingNumberController.clear();
+  locationController.clear();
+  _selectedLocations=null;
+  _routeNo = '';
+  _routeID = '';
+  notifyListeners();
+}
   void setRoute(String route, routeId) {
     _routeNo = route;
     _routeID = routeId; // keep old if exists
@@ -1860,7 +1878,13 @@ void setBuildingRoute(String routeNumber){
   void setBuildingNAme(BuildingModel building) {
     _buildingName = building.buildingName;
     buildingNameController.text = building.buildingName;
-    buildingNumberController.text = building.buildingNumber;
+    if(building.buildingNumber.isNotEmpty){
+      buildingNumberController.text = building.buildingNumber;
+
+    }else{
+      buildingsList.clear();
+      buildingNumberController.clear();
+    }
     notifyListeners();
   }
 
@@ -1960,6 +1984,7 @@ void setBuildingRoute(String routeNumber){
             data["BUILDING_NUMBER"] ?? "",
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
+            data["LOCATION"] ?? "",
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
@@ -2083,7 +2108,11 @@ void setBuildingRoute(String routeNumber){
 
   void cleardata() {
     print("SDdssdsd");
-
+    selectedDeliveryDays.clear();
+    _selectedDeliveryDay = null;
+    _selectedDeliveryDays.clear();
+    customerDeliveryDayNameController.text = '';
+    customerBuildingLocation.clear();
     selectedNewConnectionImage = null;
     compressedImage = null;
     routeController.clear();
@@ -5167,6 +5196,10 @@ void setBuildingRoute(String routeNumber){
     buildingNumberController.clear();
     floorController.clear();
     roomController.clear();
+    selectedDeliveryDays.clear();
+    _selectedDeliveryDay = null;
+    _selectedDeliveryDays.clear();
+    customerDeliveryDayNameController.text = '';
     customerBuildingLocation.clear();
     buildingLocationController.clear();
     // Reset selection values

@@ -959,6 +959,103 @@ void hideLoader(BuildContext context) {
   }
 }
 
+Widget showRouteNewSelectionAlert(
+    BuildContext routeDialogContext,
+    CustomerCareWebMainProvider provider,
+    ) {
+  String searchQuery = '';
+
+  return StatefulBuilder(
+    builder: (context, setState) {
+      final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
+        final routeNumber =
+            route['routeNumber']?.toString().toLowerCase() ?? '';
+        return routeNumber.contains(searchQuery.toLowerCase());
+      }).toList();
+
+      return Material(
+        color: Colors.transparent,
+        child: Align(
+          alignment: Alignment.topCenter, // 👈 dropdown feel
+          child: Container(
+            width: 300,
+            height: 380,
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: clFFFFFF,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                /// 🔍 Search
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search route...',
+                    prefixIcon: const Icon(Icons.search),
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() => searchQuery = value);
+                  },
+                ),
+
+                const SizedBox(height: 8),
+
+                /// 📋 List
+                Expanded(
+                  child: filteredRoutes.isEmpty
+                      ? const Center(child: Text('No routes found'))
+                      : ListView.builder(
+                    itemCount: filteredRoutes.length,
+                    itemBuilder: (context, index) {
+                      final route = filteredRoutes[index];
+                      final routeNumber =
+                          route['routeNumber'] ?? '';
+
+                      return InkWell(
+                        onTap: () {
+                          provider.selectedPhoneOrderRouteId =
+                              routeNumber;
+                          provider.selectedPhoneOrderRegionId =
+                              route['regionId'] ?? '';
+                          provider.selectedPhoneOrderRegionName =
+                              route['regionName'] ?? '';
+                          provider.notifyListeners();
+
+                          /// ✅ Close ONLY dropdown
+                          Navigator.pop(routeDialogContext);
+                        },
+                        child: Padding(
+                          padding:
+                          const EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            'Route: $routeNumber',
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
 
 void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider provider) {
   showDialog(
@@ -969,7 +1066,7 @@ void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider p
       return StatefulBuilder(
         builder: (context, setState) {
           return Consumer<CustomerCareWebMainProvider>(
-            builder: (context, provider, child) {
+            builder: (context3, provider, child) {
               // Filter routes based on search query
               final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
                 final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
