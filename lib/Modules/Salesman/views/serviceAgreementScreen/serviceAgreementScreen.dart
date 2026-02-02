@@ -119,7 +119,8 @@ class ServiceAgreementScreenForSalesManDriver extends StatelessWidget {
                   // ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
                   // ServiceNew: categoryProvider.serviceAgreementsBySalesMan
                   //     .where((item) => item.agreementType == "NEW").length,
-                  ServiceNew: 0,
+                  ServiceNew :categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "NEW").length,
                   SerivceExtra: categoryProvider.serviceAgreementsBySalesMan
                       .where((item) => item.agreementType == "EXTRA").length,
                   ServiceReturn: categoryProvider.serviceAgreementsBySalesMan
