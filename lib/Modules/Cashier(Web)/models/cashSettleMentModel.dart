@@ -131,3 +131,31 @@ class CashierSettlement {
     );
   }
 }
+
+
+
+class CreditSheetModel {
+  final String staffId;
+  final String staffName;
+  final String routes;
+  final double amount;
+
+  CreditSheetModel({
+    required this.staffId,
+    required this.staffName,
+    required this.routes,
+    required this.amount,
+  });
+
+  factory CreditSheetModel.fromMap(Map<String, dynamic> data, String id, double pendingAmount) {
+    final routeList = data['STAFF_ROUTE'] as List<dynamic>? ?? [];
+    final routesString = routeList.join(', ');
+
+    return CreditSheetModel(
+      staffId: id,
+      staffName: data['STAFF_NAME'] as String? ?? '',
+      routes: routesString,
+      amount: pendingAmount,
+    );
+  }
+}

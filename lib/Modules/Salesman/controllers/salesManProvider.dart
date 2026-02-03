@@ -10707,6 +10707,56 @@ print("11111");
     }
   }
 
+  num totalSold = 0;
+  Future<void> fetchDashboardData(String regionId, String routeNumber, String staffId) async {
+    totalSold = 0;
+    notifyListeners();
+
+    final DateTime now = DateTime.now();
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+    try {
+      final futures = await Future.wait([
+        /// Sold bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        ///FOC bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FOC_BOTTLES'))
+            .get(),
+      ]);
+
+      final num sold =
+          futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      final num foc =
+          futures[1].getSum('FOC_BOTTLES') ?? 0;
+
+      totalSold = sold + foc;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching dashboard data: $e');
+    }
+  }
+
   void selectCoupon(String couponId) {
     selectedPaymentTypes.clear();
     for (var coupon in couponsDataList) {

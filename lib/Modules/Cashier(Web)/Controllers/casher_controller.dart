@@ -22,6 +22,7 @@ import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/CouponReportModel.dart';
+import '../models/cashSettleMentModel.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
@@ -12523,6 +12524,94 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       isSettlementDataLoaded = false;
       notifyListeners();
     }
+  }
+
+
+
+  /// for credit sheet............
+
+  List<CreditSheetModel> _creditSheetList = [];
+  bool _isLoadingCreditSheet = false;
+
+  List<CreditSheetModel> get creditSheetList => _creditSheetList;
+  bool get isLoadingCreditSheet => _isLoadingCreditSheet;
+
+  Future<void> fetchCreditSheetData(String regionId) async {
+    _isLoadingCreditSheet = true;
+    notifyListeners();
+
+    try {
+      final List<CreditSheetModel> tempList = [];
+
+      final String todayDate = DateFormat('dd/MM/yyyy').format(DateTime.now());
+      final staffSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', whereIn: ["Sales Executive","Driver","Salesman"])
+          .get();
+
+      if (staffSnapshot.docs.isEmpty) {
+        _creditSheetList = [];
+        _isLoadingCreditSheet = false;
+        notifyListeners();
+        return;
+      }
+
+      final List<String> staffIds = staffSnapshot.docs.map((doc) => doc.id).toList();
+
+      final Map<String, double> pendingAmountMap = {};
+
+      for (int i = 0; i < staffIds.length; i += 10) {
+        final chunk = staffIds.skip(i).take(10).toList();
+
+        final settlementSnapshot = await FirebaseFirestore.instance
+            .collection('CASHIER_SETTLEMENT')
+            .where('STAFF_ID', whereIn: chunk)
+            .where('DATE', isEqualTo: todayDate)
+            .get();
+
+        for (var doc in settlementSnapshot.docs) {
+          final staffId = doc['STAFF_ID'] as String?;
+          final pending = (doc['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+
+          if (staffId != null) {
+            pendingAmountMap[staffId] = (pendingAmountMap[staffId] ?? 0.0) + pending;
+          }
+        }
+      }
+
+      for (var staffDoc in staffSnapshot.docs) {
+        final staffId = staffDoc.id;
+        final pendingAmount = pendingAmountMap[staffId] ?? 0.0;
+
+        tempList.add(
+          CreditSheetModel.fromMap(
+            staffDoc.data(),
+            staffId,
+            pendingAmount,
+          ),
+        );
+      }
+
+      _creditSheetList = tempList;
+
+    } catch (e) {
+      print('Error fetching credit sheet: $e');
+      _creditSheetList = [];
+    } finally {
+      _isLoadingCreditSheet = false;
+      notifyListeners();
+    }
+  }
+
+  double getTotalCreditAmount() {
+    return _creditSheetList.fold(0.0, (sum, item) => sum + item.amount);
+  }
+
+
+  void clearCreditSheetData() {
+    _creditSheetList = [];
+    notifyListeners();
   }
 
 }

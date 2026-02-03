@@ -524,9 +524,9 @@ class StatsGridForHeadCashier extends StatelessWidget {
             builder: (context58, mainPro, cashierPro, child) {
           return InkWell(
             onTap: () async {
-              print(mainPro.totalSalesAmount);
-              print(mainPro.saleByCouponAmount);
-              print("mainPro.totalSalesAmount + mainPro.saleByCouponAmount");
+              // print(mainPro.totalSalesAmount);
+              // print(mainPro.saleByCouponAmount);
+              // print("mainPro.totalSalesAmount + mainPro.saleByCouponAmount");
 
               // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
               await cashierPro.fetchTotalProductsFromTotalSalesForCashier(
