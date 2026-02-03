@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -1032,53 +1033,65 @@ class CreditSettlementScreen extends StatelessWidget {
         ),
         toolbarHeight: 75,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: PrimaryButton_Widget(
-              text: "New Settlement",
-              // onPressed: () {
-              //   showShiftLocationDialog(context, regionid!);
-              // },
-              // onPressed: () {
-              //   if (isSelectedStaff && staffId != null) {
-              //     final provider = Provider.of<CashierProvider>(context, listen: false);
-              //     provider.loadStaffCreditInfo(staffId??'').then((_) {
-              //       provider.calculateSalesmanCreditsForSelectedStaff(staffId??'');
-              //       showStaffCreditSettlementDialog(context, staffId!);
-              //
-              //     });
-              //   } else {
-              //     showShiftLocationDialog(context, regionid!);
-              //   }
-              // },
-              onPressed: () async {
-                if (isSelectedStaff && staffId != null) {
-                  final provider =
-                      Provider.of<CashierProvider>(context, listen: false);
+          Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 20),
+                child: PrimaryButton_Widget(
+                  text: "New Settlement",
+                  // onPressed: () {
+                  //   showShiftLocationDialog(context, regionid!);
+                  // },
+                  // onPressed: () {
+                  //   if (isSelectedStaff && staffId != null) {
+                  //     final provider = Provider.of<CashierProvider>(context, listen: false);
+                  //     provider.loadStaffCreditInfo(staffId??'').then((_) {
+                  //       provider.calculateSalesmanCreditsForSelectedStaff(staffId??'');
+                  //       showStaffCreditSettlementDialog(context, staffId!);
+                  //
+                  //     });
+                  //   } else {
+                  //     showShiftLocationDialog(context, regionid!);
+                  //   }
+                  // },
+                  onPressed: () async {
+                    if (isSelectedStaff && staffId != null) {
+                      final provider =
+                          Provider.of<CashierProvider>(context, listen: false);
 
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (BuildContext context) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        },
                       );
-                    },
-                  );
 
-                  await provider.loadStaffCreditInfo(staffId ?? '');
-                  // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
+                      await provider.loadStaffCreditInfo(staffId ?? '');
+                      // await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '',);
 
-                  Navigator.pop(context);
-                  if (context.mounted) {
-                    showStaffCreditSettlementDialog(
-                        context, staffId!, staffName!,route??"",staffJobRole??"");
-                  }
-                } else {
-                  searchStaffCreditSettleDialog(context, regionid!);
-                }
-              },
-            ),
+                      Navigator.pop(context);
+                      if (context.mounted) {
+                        showStaffCreditSettlementDialog(
+                            context, staffId!, staffName!,route??"",staffJobRole??"");
+                      }
+                    } else {
+                      searchStaffCreditSettleDialog(context, regionid!);
+                    }
+                  },
+                ),
+              ),
+              PrimaryButton_Widget(
+                text: "Credit Sheet",
+                onPressed: () {
+                 callNext(CreditSheet(regionId: regionid ?? ''), context);
+                },
+              ),
+
+              const SizedBox(width: 12),
+            ],
           )
         ],
       ),
@@ -3233,6 +3246,322 @@ class CreditSettlementScreen extends StatelessWidget {
     );
   }
 }
+
+
+
+class CreditSheet extends StatefulWidget {
+  final String regionId;
+  const CreditSheet({super.key, required this.regionId});
+
+  @override
+  State<CreditSheet> createState() => _CreditSheetState();
+}
+
+class _CreditSheetState extends State<CreditSheet> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadData();
+    });
+  }
+
+  Future<void> _loadData() async {
+    if (widget.regionId.isNotEmpty && mounted) {
+      await context.read<CashierProvider>().fetchCreditSheetData(widget.regionId);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: whiteFFFF,
+        leading: InkWell(
+          onTap: () => Navigator.pop(context),
+          child: const Icon(Icons.keyboard_arrow_left_sharp),
+        ),
+        title: Text(
+          "Credit Sheet",
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w500,
+            fontSize: 18,
+            color: black1111,
+          ),
+        ),
+        toolbarHeight: 75,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: black1111),
+            onPressed: () async {
+              // Show loading dialog
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                },
+              );
+
+              // Fetch data
+              await _loadData();
+
+              // Close loading dialog
+              if (mounted) {
+                Navigator.pop(context);
+              }
+            },
+            tooltip: 'Refresh',
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      backgroundColor: whiteF4F4,
+      body: Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          // Show loading indicator during initial load
+          if (provider.isLoadingCreditSheet && provider.creditSheetList.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Loading credit sheet...',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          // Show empty state
+          if (provider.creditSheetList.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 80,
+                    color: Colors.grey[400],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No credit data available',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'No pending credits for today',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey[500],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          // Show table with data
+          return RefreshIndicator(
+            onRefresh: _loadData,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        // Table Header
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            border: Border.all(color: Colors.grey[300]!),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(8),
+                              topRight: Radius.circular(8),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildHeaderCell('SL NO', flex: 1),
+                              _buildHeaderCell('ROUTE', flex: 2),
+                              _buildHeaderCell('NAME', flex: 3),
+                              _buildHeaderCell('AMOUNT', flex: 2),
+                            ],
+                          ),
+                        ),
+
+                        // Table Body
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: provider.creditSheetList.length,
+                            itemBuilder: (context, index) {
+                              final item = provider.creditSheetList[index];
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: index % 2 == 0 ? Colors.white : Colors.grey[50],
+                                  border: Border(
+                                    bottom: BorderSide(color: Colors.grey[300]!),
+                                    left: BorderSide(color: Colors.grey[300]!),
+                                    right: BorderSide(color: Colors.grey[300]!),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    _buildDataCell((index + 1).toString(), flex: 1),
+                                    _buildDataCell(item.routes, flex: 2),
+                                    _buildDataCell(
+                                      item.staffName,
+                                      flex: 3,
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                    _buildDataCell(
+                                      item.amount > 0
+                                          ? 'AED ${item.amount.toStringAsFixed(2)}'
+                                          : '-',
+                                      flex: 2,
+                                      textAlign: TextAlign.right,
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w600,
+                                        color: item.amount > 0 ? Colors.red[700] : Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+
+                        // Total Row
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.blue[50],
+                            border: Border.all(color: Colors.grey[300]!),
+                            borderRadius: const BorderRadius.only(
+                              bottomLeft: Radius.circular(8),
+                              bottomRight: Radius.circular(8),
+                            ),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                'Total Credit: ',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                  color: black1111,
+                                ),
+                              ),
+                              Text(
+                                'AED ${provider.getTotalCreditAmount().toStringAsFixed(2)}',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  color: Colors.red[700],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                if (provider.isLoadingCreditSheet && provider.creditSheetList.isNotEmpty)
+                  Container(
+                    color: Colors.black.withOpacity(0.3),
+                    child: const Center(
+                      child: Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(),
+                              SizedBox(height: 12),
+                              Text('Refreshing...'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHeaderCell(String text, {int flex = 1}) {
+    return Expanded(
+      flex: flex,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            color: Colors.black87,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDataCell(
+      String text, {
+        int flex = 1,
+        TextAlign textAlign = TextAlign.center,
+        TextStyle? style,
+      }) {
+    return Expanded(
+      flex: flex,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          text,
+          style: style ??
+              GoogleFonts.poppins(
+                fontSize: 13,
+                color: Colors.black87,
+              ),
+          textAlign: textAlign,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
 
 class PaginationWidget extends StatelessWidget {
   final int currentPage;
