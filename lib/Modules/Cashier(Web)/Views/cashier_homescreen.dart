@@ -1816,7 +1816,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   ),
                                                 ],
                                               ),
-                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 20), // ⬅️ width ചെറുതാക്കി
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 20),
                                               label == "Sales By Coupon" ? const SizedBox.shrink() :
                                               Expanded(
                                                 child: Column(

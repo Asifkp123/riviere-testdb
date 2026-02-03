@@ -76,7 +76,6 @@ import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
-import 'Constants/myColors.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -442,14 +441,14 @@ class _MyAppState extends State<MyApp> {
     } else {
       await _showConnectivityOverlay(
         "Back online",
-        blue2C3F,
+        Colors.green.shade800,
         Icons.wifi,
         autoHide: true,
       );
     }
   }
 
-  Future<void>  _showConnectivityOverlay(
+  Future<void> _showConnectivityOverlay(
       String message,
       Color bgColor,
       IconData icon, {
@@ -630,16 +629,15 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager(),
+              home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
