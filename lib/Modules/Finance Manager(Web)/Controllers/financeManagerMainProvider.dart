@@ -4387,8 +4387,8 @@ print("starting the sectoin....................");
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            // .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
 
@@ -4504,26 +4504,25 @@ print("starting the sectoin....................");
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
-
+        print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           bottleCount = depositValue is int ? depositValue :
           (depositValue is double ? depositValue.toInt() :
           int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
         }
 
+
         totalDepositReturnBottles += 20.0 * bottleCount;
+        print(totalDepositReturnBottles);
+        print("routebasedddddddddddddddddddd");
       }
       final couponBookCountSnapshot = await db
           .collection("BILLS")
@@ -4777,8 +4776,8 @@ print("starting the sectoin....................");
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            // .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
 
@@ -4883,26 +4882,25 @@ print("starting the sectoin....................");
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
-
+        print("ddaaaaaaaaaaaaaaad: ${doc.id}");
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           bottleCount = depositValue is int ? depositValue :
           (depositValue is double ? depositValue.toInt() :
           int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
         }
 
+
         totalDepositReturnBottles += 20.0 * bottleCount;
+        print(totalDepositReturnBottles);
+        print("corectvaluessssssssssssssssssss");
       }
 
       final couponBookCountSnapshot = await db
@@ -5415,8 +5413,8 @@ print("starting the sectoin....................");
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            // .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
 
@@ -11010,17 +11008,17 @@ notifyListeners();
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      // totalDepositReturnAmount = 0;
       totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
         // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-        totalDepositReturnAmount += amount;
+        // totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
@@ -11094,17 +11092,17 @@ notifyListeners();
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      // totalDepositReturnAmount = 0;
       totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
         // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-        totalDepositReturnAmount += amount;
+        // totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {

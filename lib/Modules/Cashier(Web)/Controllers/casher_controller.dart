@@ -2601,26 +2601,25 @@ class CashierProvider with ChangeNotifier {
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
+
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
-
+        print("ddaaaaaaaaaaaaaaad: ${doc.id}");
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           bottleCount = depositValue is int ? depositValue :
           (depositValue is double ? depositValue.toInt() :
           int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
         }
 
-        totalDepositReturnBottles += 20.0 * bottleCount;
-      }
 
+        totalDepositReturnBottles += 20.0 * bottleCount;
+        print(totalDepositReturnBottles);
+        print("corectvaluessssssssssssssssssss");
+      }
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;
@@ -2865,14 +2864,14 @@ class CashierProvider with ChangeNotifier {
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      // totalDepositReturnAmount = 0;
       totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
         // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-        totalDepositReturnAmount += amount;
+        // totalDepositReturnAmount += amount;
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
@@ -2925,7 +2924,7 @@ class CashierProvider with ChangeNotifier {
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      // totalDepositReturnAmount = 0;
       totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
@@ -2933,7 +2932,7 @@ class CashierProvider with ChangeNotifier {
         // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
 
-        totalDepositReturnAmount += amount;
+        // totalDepositReturnAmount += amount;
         print("amounttttttttttttttttttt"+amount.toString());
         int bottleCount = 0;
 
@@ -9484,7 +9483,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       String routeID, regionId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false}) async {
     print(
-        "fetchSeOrRouteSalesReport called with ROUTE : $routeID, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
+        "fetchSeOrRouteSalesReport called with ROUTE : $routeID$regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
       return;
     }
@@ -9651,8 +9650,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            // .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('TOTAL_PRICE'))
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
             .get(),
 
         /// coupon book sale
@@ -9712,7 +9711,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
+            // .where("RETURN_AMOUNT", isLessThan: 0)
             .count()
             .get(),
 
@@ -9861,7 +9860,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
@@ -9871,44 +9870,43 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal= results[21].getSum('RETURN_AMOUNT') ?? 0;
-      print('${returnTotal} mkmknkref ');
+      print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print('${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
       totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
 
 
-
+      print("coming......");
+      totalDepositReturnBottles = 0.0;
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: regionId)
-      .where("ROUTE_NUMBER", isEqualTo: routeID)
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          // .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
+
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
-
+        print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           bottleCount = depositValue is int ? depositValue :
           (depositValue is double ? depositValue.toInt() :
           int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
         }
 
-        totalDepositReturnBottles += 20.0 * bottleCount;
-      }
 
+        totalDepositReturnBottles += 20.0 * bottleCount;
+        print(totalDepositReturnBottles);
+        print("routebasedddddddddddddddddddd");
+      }
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;

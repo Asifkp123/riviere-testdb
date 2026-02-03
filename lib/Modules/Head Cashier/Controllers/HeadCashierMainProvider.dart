@@ -3901,22 +3901,21 @@ DateTime selectedDateForCashier=DateTime.now();
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
-
+        print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           bottleCount = depositValue is int ? depositValue :
           (depositValue is double ? depositValue.toInt() :
           int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
         }
 
+
         totalDepositReturnBottles += 20.0 * bottleCount;
+        print(totalDepositReturnBottles);
+        print("routebasedddddddddddddddddddd");
       }
 
 
