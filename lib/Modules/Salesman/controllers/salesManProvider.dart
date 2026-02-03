@@ -14377,6 +14377,13 @@ TextEditingController serviceDayCt =TextEditingController();
 
     int page = 0,
   }) async {
+    print(location);
+    print(serviceDayQuery);
+    print(buildingName);
+    print(buildingNumber);
+    print(floor);
+    print(room);
+
     try {
       final filterableFields = {
         // Service Day
@@ -14396,9 +14403,7 @@ TextEditingController serviceDayCt =TextEditingController();
         'ROOM_NUMBER': (room == null || room.trim().isEmpty)
             ? null
             : room,
-        'LOCATION': (location == null || location.trim().isEmpty)
-            ? null
-            : location,
+        // REMOVED 'LOCATION' from strict filters to allow fuzzy search
       };
 
       List<String> filtersList = [];
@@ -14406,22 +14411,30 @@ TextEditingController serviceDayCt =TextEditingController();
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
+          print(filtersList);
+          print("filtersList");
         }
       });
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null) {
+      // Use locationQuery text if available, otherwise empty
+      final String searchQuery = (location != null && location.trim().isNotEmpty)
+          ? location.trim()
+          : "";
+
+      if (filters == null && searchQuery.isEmpty) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
 
+      print("📌 Final Query: '$searchQuery'");
       print("📌 Final Filters sent to Algolia: $filters");
 
       // Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: "",
+        query: searchQuery, // Using location for fuzzy search
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
@@ -14485,6 +14498,12 @@ TextEditingController serviceDayCt =TextEditingController();
     String? floor,
     String? room,
   }) async {
+print(location);
+print(serviceDayQuery);
+print(buildingName);
+print(buildingNumber);
+print(floor);
+print(room);
 
     isLoadingCustomers = true;
     isLoadingMoreCustomers = true;
