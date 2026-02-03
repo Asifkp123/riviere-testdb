@@ -446,6 +446,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   .customerPrice);
                                           provider.initializeControllers(
                                               customerDetailsModel);
+                                          provider.fetchBuildings(customerDetailsModel.region,customerDetailsModel.route,'',fromLoc: true);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -509,6 +510,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                           provider.initializeControllers(
                                               customerDetailsModel);
+                                          provider.fetchBuildings(customerDetailsModel.region,customerDetailsModel.route,'',fromLoc: true);
 
                                           callNext(
                                             EnquiryButtonTabScreen(

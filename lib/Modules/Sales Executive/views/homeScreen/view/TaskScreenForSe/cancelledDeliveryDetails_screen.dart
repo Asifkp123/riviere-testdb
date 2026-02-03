@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -178,7 +179,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
-                          Row(
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,6 +192,29 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                   Text_Widget(text: customerData.dsrBottles.toString(), fontSize: font14),
                                 ],
                               ),
+                              Row(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      whatsappLaunch(number: customerData.customerPhone, message: '');
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.5,
+                                    ),
+                                  ),
+                                  sizedBoxWT20,
+                                  InkWell(
+                                    onTap: () {
+                                      launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.3,
+                                    ),
+                                  ),
+                                ],
+                              )
                               // Expanded(
                               //   child: Row(
                               //     mainAxisAlignment: MainAxisAlignment.end,
