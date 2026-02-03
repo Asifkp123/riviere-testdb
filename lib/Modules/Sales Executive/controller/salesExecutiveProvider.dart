@@ -5393,38 +5393,60 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   void setSelectedBuildingNameOrNumber({required String from}) {
-    final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
-    final numberQuery = enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+    final nameQuery =
+    enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+    final numberQuery =
+    enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
 
     BuildingModel? matchedBuilding;
 
-    if (from == "NAME" && nameQuery.isNotEmpty) {
-      matchedBuilding = buildingsList.firstWhere(
-            (b) => b.buildingName.toLowerCase() == nameQuery,
-        // orElse: () => null,
-      );
+    if (from == "NAME") {
+      // 1️⃣ Try by NAME
+      if (nameQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingName.toLowerCase() == nameQuery,
+          // orElse: () => null,
+        );
+      }
+
+      // 2️⃣ FALLBACK → use NUMBER
+      if (matchedBuilding == null && numberQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingNumber.toLowerCase() == numberQuery,
+          // orElse: () => null,
+        );
+      }
     }
 
-    if (from == "NUMBER" && numberQuery.isNotEmpty) {
-      matchedBuilding = buildingsList.firstWhere(
-            (b) => b.buildingNumber.toLowerCase() == numberQuery,
-        // orElse: () => null,
-      );
+    if (from == "NUMBER") {
+      // 1️⃣ Try by NUMBER
+      if (numberQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingNumber.toLowerCase() == numberQuery,
+          // orElse: () => null,
+        );
+      }
+
+      // 2️⃣ FALLBACK → use NAME
+      if (matchedBuilding == null && nameQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingName.toLowerCase() == nameQuery,
+          // orElse: () => null,
+        );
+      }
     }
 
     if (matchedBuilding != null) {
-      enquiryCustomerBuildingNameCt.text =
-          matchedBuilding.buildingName;
-      enquiryCustomerBuildingNumberCt.text =
-          matchedBuilding.buildingNumber;
-      enquiryCustomerLocationCt.text =
-          matchedBuilding.location;
+      enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
+      enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
+      enquiryCustomerLocationCt.text = matchedBuilding.location;
     } else {
       enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
   }
+
 
   setSelectedCurrentSupplier() {
     debugPrint("dddddddddddddd ${enquiryCustomerCurrentSupplierCt.text}");
