@@ -3609,9 +3609,15 @@ print("userId");
     // Keep everything as a List<QueryDocumentSnapshot>
     List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
 
+    print("Fetching Phone Orders...");
+    print("Region ID: $regionId");
+    print("User ID: $userId");
+    print("Job Role: $jobRole");
+    print("Date Range: $firstDate to $endDate");
+
     switch (orderStatus) {
       case "PENDING":
-        if (jobRole == "Sales Executive") {
+        if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
           // If you actually need BOTH Pending + Rescheduled
           final pendingQuery = await db
               .collection("PHONE_ORDERS")
