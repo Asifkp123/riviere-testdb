@@ -425,6 +425,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           region);
                                       provider.fetchLocation(
                                           provider.homeSelectedRoute, region);
+                                       provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+
                                       provider
                                           .updateIndex('Residence Customer');
                                       provider.setSelectedCategory(
@@ -446,7 +448,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   .customerPrice);
                                           provider.initializeControllers(
                                               customerDetailsModel);
-                                          provider.fetchBuildings(customerDetailsModel.region,customerDetailsModel.route,'',fromLoc: true);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -492,6 +493,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         region);
                                     provider.fetchLocation(
                                         provider.homeSelectedRoute, region);
+                                     provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+
                                     // provider.updateIndex('Residence Customer');
                                     // provider.setSelectedCategory('Residence Customer');
                                     provider.fetchEditEnquiryData(
@@ -510,7 +513,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                           provider.initializeControllers(
                                               customerDetailsModel);
-                                          provider.fetchBuildings(customerDetailsModel.region,customerDetailsModel.route,'',fromLoc: true);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
