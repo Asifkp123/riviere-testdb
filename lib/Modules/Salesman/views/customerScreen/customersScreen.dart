@@ -41,6 +41,7 @@ class CustomersScreen extends StatelessWidget {
                   provider.clearAddEnquiryControllers();
                   provider.fetchPetBottlesAndAccessories(region);
                   provider.fetchLocation(provider.selectedRoute,region);
+                  provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
                   provider.fetchSuppliers();
                   provider.setSalesManEnquiryRoute(route);
                   callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,

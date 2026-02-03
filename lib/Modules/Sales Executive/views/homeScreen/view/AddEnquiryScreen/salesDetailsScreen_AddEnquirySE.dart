@@ -144,9 +144,11 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                           showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                           return;
                                         }
-                                        final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        await   provider.decreaseDepositQuantity(context,staffRouteId!.first,productId);
+                                        // final prefs = await SharedPreferences.getInstance();
+                                        // final staffRouteId = prefs.getStringList('routeId');
+                                        final selectedId = await PrefsHelper.getSelectedId();
+                                        print("routeeeeeeeeeeeedecrement"+selectedId);
+                                        await   provider.decreaseDepositQuantity(context,selectedId,productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -180,12 +182,11 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                             return;
                                           }
                                           final int? newVal = int.tryParse(value);
-                                          final prefs = await SharedPreferences.getInstance();
-                                          final staffRouteId = prefs.getStringList('routeId');
-                                          final stockId = staffRouteId!.first;
-        
+                                          final selectedId = await PrefsHelper.getSelectedId();
+                                          print("routeeeeeeeeeeeedecrement"+selectedId);
+                                           print("depositrote"+selectedId!);
                                           if (newVal != null) {
-                                            await provider.setDepositQuantity(context, newVal, stockId, productId);
+                                            await provider.setDepositQuantity(context, newVal, selectedId, productId);
                                             provider.calculateOrderTotal(context);
                                           } else {
                                             provider.clearDepositQuantity();
@@ -211,7 +212,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         // final prefs = await SharedPreferences.getInstance();
                                         // final staffRouteId = prefs.getStringList('routeId');
                                         final selectedId = await PrefsHelper.getSelectedId();
-        
+                                         print("incrementroute........."+selectedId);
                                         // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                         await   provider.increaseDepositQuantity(context,selectedId,productId);
         
@@ -267,7 +268,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                             showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                             return;
                                           }
-                                          // final prefs = await SharedPreferences.getInstance();
+                                          final prefs = await SharedPreferences.getInstance();
                                           // final staffRouteId = prefs.getStringList('routeId');
                                           final selectedId = await PrefsHelper.getSelectedId();
         
@@ -306,8 +307,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                             }
                                             final int? newVal = int.tryParse(value);
                                             final prefs = await SharedPreferences.getInstance();
-                                            final staffRouteId = prefs.getStringList('routeId');
-                                            final stockId = staffRouteId!.first;
+
         
                                             if (newVal != null) {
                                               final selectedId = await PrefsHelper.getSelectedId();
