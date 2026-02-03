@@ -3294,24 +3294,8 @@ class _CreditSheetState extends State<CreditSheet> {
           IconButton(
             icon: const Icon(Icons.refresh, color: black1111),
             onPressed: () async {
-              // Show loading dialog
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (BuildContext context) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                },
-              );
-
-              // Fetch data
               await _loadData();
 
-              // Close loading dialog
-              if (mounted) {
-                Navigator.pop(context);
-              }
             },
             tooltip: 'Refresh',
           ),
@@ -3321,7 +3305,6 @@ class _CreditSheetState extends State<CreditSheet> {
       backgroundColor: whiteF4F4,
       body: Consumer<CashierProvider>(
         builder: (context, provider, child) {
-          // Show loading indicator during initial load
           if (provider.isLoadingCreditSheet && provider.creditSheetList.isEmpty) {
             return Center(
               child: Column(
@@ -3341,7 +3324,6 @@ class _CreditSheetState extends State<CreditSheet> {
             );
           }
 
-          // Show empty state
           if (provider.creditSheetList.isEmpty) {
             return Center(
               child: Column(
@@ -3361,54 +3343,42 @@ class _CreditSheetState extends State<CreditSheet> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'No pending credits for today',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: Colors.grey[500],
-                    ),
-                  ),
                 ],
               ),
             );
           }
 
-          // Show table with data
           return RefreshIndicator(
             onRefresh: _loadData,
             child: Stack(
               children: [
                 Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.black, width: 2),
+                      color: Colors.white,
                     ),
                     child: Column(
                       children: [
-                        // Table Header
+                        // Header Row
                         Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
-                            border: Border.all(color: Colors.grey[300]!),
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(8),
-                              topRight: Radius.circular(8),
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(color: Colors.black, width: 2),
                             ),
                           ),
                           child: Row(
                             children: [
-                              _buildHeaderCell('SL NO', flex: 1),
+                              _buildHeaderCell('SL\nNO', flex: 1),
                               _buildHeaderCell('ROUTE', flex: 2),
-                              _buildHeaderCell('NAME', flex: 3),
-                              _buildHeaderCell('AMOUNT', flex: 2),
+                              _buildHeaderCell('NAME', flex: 5),
+                              _buildHeaderCell('AMOUNT', flex: 3),
                             ],
                           ),
                         ),
 
-                        // Table Body
+                        // Data Rows
                         Expanded(
                           child: ListView.builder(
                             itemCount: provider.creditSheetList.length,
@@ -3416,35 +3386,36 @@ class _CreditSheetState extends State<CreditSheet> {
                               final item = provider.creditSheetList[index];
                               return Container(
                                 decoration: BoxDecoration(
-                                  color: index % 2 == 0 ? Colors.white : Colors.grey[50],
                                   border: Border(
-                                    bottom: BorderSide(color: Colors.grey[300]!),
-                                    left: BorderSide(color: Colors.grey[300]!),
-                                    right: BorderSide(color: Colors.grey[300]!),
+                                    bottom: BorderSide(
+                                      color: Colors.black,
+                                      width: index == provider.creditSheetList.length - 1 ? 2 : 1,
+                                    ),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    _buildDataCell((index + 1).toString(), flex: 1),
-                                    _buildDataCell(item.routes, flex: 2),
                                     _buildDataCell(
-                                      item.staffName,
-                                      flex: 3,
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
+                                      (index + 1).toString(),
+                                      flex: 1,
+                                      isNumber: true,
+                                    ),
+                                    _buildDataCell(
+                                      item.routes,
+                                      flex: 2,
+                                      isNumber: true,
+                                    ),
+                                    _buildDataCell(
+                                      item.staffName.toUpperCase(),
+                                      flex: 5,
+                                      isName: true,
                                     ),
                                     _buildDataCell(
                                       item.amount > 0
-                                          ? 'AED ${item.amount.toStringAsFixed(2)}'
-                                          : '-',
-                                      flex: 2,
-                                      textAlign: TextAlign.right,
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w600,
-                                        color: item.amount > 0 ? Colors.red[700] : Colors.black87,
-                                      ),
+                                          ? 'AED                ${item.amount.toStringAsFixed(2)}'
+                                          : 'AED                         -',
+                                      flex: 3,
+                                      isAmount: true,
                                     ),
                                   ],
                                 ),
@@ -3455,32 +3426,38 @@ class _CreditSheetState extends State<CreditSheet> {
 
                         // Total Row
                         Container(
-                          decoration: BoxDecoration(
-                            color: Colors.blue[50],
-                            border: Border.all(color: Colors.grey[300]!),
-                            borderRadius: const BorderRadius.only(
-                              bottomLeft: Radius.circular(8),
-                              bottomRight: Radius.circular(8),
-                            ),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFD9E7F3), // Light blue
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Text(
-                                'Total Credit: ',
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                  color: black1111,
+                              Expanded(
+                                flex: 8,
+                                child: Center(
+                                  child: Text(
+                                    'Total',
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16,
+                                      color: Colors.black,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              Text(
-                                'AED ${provider.getTotalCreditAmount().toStringAsFixed(2)}',
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: Colors.red[700],
+                              Expanded(
+                                flex: 3,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Text(
+                                    'AED     ${provider.getTotalCreditAmount().toStringAsFixed(2)}',
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16,
+                                      color: Colors.black,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -3491,6 +3468,7 @@ class _CreditSheetState extends State<CreditSheet> {
                   ),
                 ),
 
+                // Loading overlay
                 if (provider.isLoadingCreditSheet && provider.creditSheetList.isNotEmpty)
                   Container(
                     color: Colors.black.withOpacity(0.3),
@@ -3522,13 +3500,18 @@ class _CreditSheetState extends State<CreditSheet> {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: const BoxDecoration(
+          border: Border(
+            right: BorderSide(color: Colors.black, width: 1),
+          ),
+        ),
         child: Text(
           text,
           style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
-            color: Colors.black87,
+            color: Colors.black,
           ),
           textAlign: TextAlign.center,
         ),
@@ -3539,21 +3522,28 @@ class _CreditSheetState extends State<CreditSheet> {
   Widget _buildDataCell(
       String text, {
         int flex = 1,
-        TextAlign textAlign = TextAlign.center,
-        TextStyle? style,
+        bool isNumber = false,
+        bool isName = false,
+        bool isAmount = false,
       }) {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: const BoxDecoration(
+          border: Border(
+            right: BorderSide(color: Colors.black, width: 1),
+          ),
+        ),
         child: Text(
           text,
-          style: style ??
-              GoogleFonts.poppins(
-                fontSize: 13,
-                color: Colors.black87,
-              ),
-          textAlign: textAlign,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            color: Colors.black,
+            fontWeight: isName ? FontWeight.w600 : FontWeight.w400,
+            fontStyle: isName ? FontStyle.italic : FontStyle.normal,
+          ),
+          textAlign: isNumber ? TextAlign.center : TextAlign.left,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
