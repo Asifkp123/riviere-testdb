@@ -223,7 +223,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         hcDash.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
         hcDash.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId);
+        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId,'');
         break;
       // case 21:
       //   DateTime day = DateTime.now();
@@ -249,7 +249,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
        await branchProvider.setSettlementFromDate(formatted);
-        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId);
+        hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId,'');
 
         branchProvider.fetchInitialSettlementsReport(
             regionId: userRegion,

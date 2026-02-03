@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -289,6 +290,27 @@ class CurrentStatusScreen extends StatelessWidget {
                               ],
                             ),
                           ),
+                          const SizedBox(
+                            height: 13,
+                          ),
+                          Consumer<SalesManProvider>(
+                              builder: (context,salesPro,_) {
+                                return Container(
+                                  width: width,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text("Total Sales : ${salesPro.totalSold.toStringAsFixed(0)}",
+                                      style: GoogleFonts.poppins(
+                                        textStyle: GoogleFonts.poppins(
+                                            color: blue3F9D,
+                                            fontWeight:FontWeight.w500,
+                                            fontSize: 15),
+                                      ),));
+                              }
+                          ),
                           sizedBoxHT16,
                           Consumer2<SaleReportScreenProvider,SalesManProvider>(
                               builder: (context13,salesReportPro,salesmanPro,child) {
@@ -546,8 +568,6 @@ class CurrentStatusScreen extends StatelessWidget {
                     }
                   ),
                   ///5 Gallon Bottles - 50
-
-
 
                   // if (_showSpecialOrderSection) SpecialOrderSection(),
                   // SizedBox(
