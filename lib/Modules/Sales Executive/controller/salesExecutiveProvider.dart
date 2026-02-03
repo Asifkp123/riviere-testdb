@@ -5119,38 +5119,45 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
 
-  fetchBuildings(String region, String route, String location) async {
-    print("fnhfusnufnsuyfbu $location");
+  Future<void> fetchBuildings(
+      String region,
+      String route,
+      String location, {
+        bool fromLoc = false,
+      }) async {
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
-      final QuerySnapshot querySnapshot = await db
+
+      Query query = db
           .collection("BUILDINGS")
           .where("REGION", isEqualTo: region)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where("LOCATION", isEqualTo: location)
-          .get();
+          .where("ROUTE_NUMBER", isEqualTo: route);
+
+      // 🔥 APPLY location filter ONLY when fromLoc == false
+      if (!fromLoc) {
+        query = query.where("LOCATION", isEqualTo: location);
+      }
+
+      final QuerySnapshot querySnapshot = await query.get();
+
       if (querySnapshot.docs.isNotEmpty) {
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          // Safe conversion for latitude and longitude
+
           double latitude = 0.0;
           double longitude = 0.0;
 
           if (data["LATITUDE"] != null) {
-            if (data["LATITUDE"] is num) {
-              latitude = (data["LATITUDE"] as num).toDouble();
-            } else if (data["LATITUDE"] is String) {
-              latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
-            }
+            latitude = data["LATITUDE"] is num
+                ? (data["LATITUDE"] as num).toDouble()
+                : double.tryParse(data["LATITUDE"].toString()) ?? 0.0;
           }
 
           if (data["LONGITUDE"] != null) {
-            if (data["LONGITUDE"] is num) {
-              longitude = (data["LONGITUDE"] as num).toDouble();
-            } else if (data["LONGITUDE"] is String) {
-              longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
-            }
+            longitude = data["LONGITUDE"] is num
+                ? (data["LONGITUDE"] as num).toDouble()
+                : double.tryParse(data["LONGITUDE"].toString()) ?? 0.0;
           }
 
           return BuildingModel(
@@ -5168,19 +5175,16 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["SECTION"] ?? "",
           );
         }).toList();
-        filteredBuildingsList = buildingsList;
-        debugPrint(
-            "fetching buildings length: ${filteredBuildingsList.length}");
 
-        notifyListeners();
-      } else {
-        filteredBuildingsList.clear();
-        buildingsList.clear();
+        filteredBuildingsList = List.from(buildingsList);
       }
-    } catch (error) {
-      debugPrint("Error fetching buildings: $error");
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching buildings: $e");
     }
   }
+
 
   List<SupplierModel> currentSupplierList = [];
   List<SupplierModel> filteredCurrentSupplierList = [];
@@ -5321,12 +5325,29 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   /// set building name
-  setBuildingName(String buildingName, String buildingId, String buildingNo,
-      String buildingSection) {
+  void setBuildingName(
+      String buildingName,
+      String buildingId,
+      String buildingNo,
+      String buildingSection,
+      ) {
     enquiryCustomerBuildingNameCt.text = buildingName;
     enquiryCustomerBuildingIdCt.text = buildingId;
     enquiryCustomerBuildingNumberCt.text = buildingNo;
     enquiryCustomerBuildingSectionCt.text = buildingSection;
+
+    // 🔥 Auto fetch LOCATION
+    final matchedBuilding = buildingsList.firstWhere(
+          (b) => b.buildingId == buildingId,
+      // orElse: () => null,
+    );
+
+    if (matchedBuilding != null) {
+      enquiryCustomerLocationCt.text = matchedBuilding.location;
+    } else {
+      enquiryCustomerLocationCt.clear();
+    }
+
     notifyListeners();
   }
 
@@ -5347,13 +5368,61 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  setSelectedBuildingName() {
-    debugPrint("dddddddddddddd ${enquiryCustomerBuildingNameCt.text}");
-    filteredBuildingsList = buildingsList
-        .where((location) => location.buildingName
-            .toLowerCase()
-            .contains(enquiryCustomerBuildingNameCt.text.toLowerCase()))
-        .toList();
+  void setSelectedBuildingName() {
+    final query = enquiryCustomerBuildingNameCt.text.toLowerCase();
+
+    if (query.isEmpty) {
+      enquiryCustomerLocationCt.clear();
+      notifyListeners();
+      return;
+    }
+
+    final matchedBuilding = buildingsList.firstWhere(
+          (b) =>
+      b.buildingName.toLowerCase() == query ||
+          b.buildingNumber.toLowerCase() == query,
+    );
+
+    if (matchedBuilding != null) {
+      enquiryCustomerLocationCt.text = matchedBuilding.location;
+    } else {
+      enquiryCustomerLocationCt.clear();
+    }
+
+    notifyListeners();
+  }
+
+  void setSelectedBuildingNameOrNumber({required String from}) {
+    final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+    final numberQuery = enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+
+    BuildingModel? matchedBuilding;
+
+    if (from == "NAME" && nameQuery.isNotEmpty) {
+      matchedBuilding = buildingsList.firstWhere(
+            (b) => b.buildingName.toLowerCase() == nameQuery,
+        // orElse: () => null,
+      );
+    }
+
+    if (from == "NUMBER" && numberQuery.isNotEmpty) {
+      matchedBuilding = buildingsList.firstWhere(
+            (b) => b.buildingNumber.toLowerCase() == numberQuery,
+        // orElse: () => null,
+      );
+    }
+
+    if (matchedBuilding != null) {
+      enquiryCustomerBuildingNameCt.text =
+          matchedBuilding.buildingName;
+      enquiryCustomerBuildingNumberCt.text =
+          matchedBuilding.buildingNumber;
+      enquiryCustomerLocationCt.text =
+          matchedBuilding.location;
+    } else {
+      enquiryCustomerLocationCt.clear();
+    }
+
     notifyListeners();
   }
 

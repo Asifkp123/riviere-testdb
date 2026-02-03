@@ -445,24 +445,26 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: TextFormField2_Widget(
-                    controller: provider.enquiryCustomerBuildingNumberCt,
-                    showMandatoryIcon: false,
-                    readOnly:
-                        provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty
-                            ? true
-                            : false,
-                    title: "Building Number",
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
-                    ],
-                    validator: (value) {
-                      // if (value == null || value.isEmpty) {
-                      //   return 'Please enter your Building Number';
-                      // }
-                      return null;
-                    },
-                  ),
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context12, provider, child) {
+                        return TextFormField_Widget(
+                          onPressed: () {
+                            provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
+                            showBuildingNumberBottomSheet(
+                              context,
+                              provider.selectedRoute,
+                              region,
+                              provider.enquiryCustomerBuildingNumberCt.text,
+                              formKeyBottomSheet,
+                            );
+                          },
+                          readOnly: true,
+                          controller: provider.enquiryCustomerBuildingNumberCt,
+                          showMandatoryIcon: false,
+                          title: "Building Number",
+                          validator: (_) => null,
+                        );
+                      }),
                 ),
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12, provider, child) {
