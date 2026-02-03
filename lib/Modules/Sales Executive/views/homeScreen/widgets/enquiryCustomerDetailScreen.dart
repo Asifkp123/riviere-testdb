@@ -197,13 +197,15 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           provider.clearAddEnquiryControllers();
                                           provider.setCustomerWaterPrice(customerData.customerPrice);
                                           await provider.fetchLocation(provider.selectedRoute,region);
+                                          print("fffffff");
+                                          await provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
                                           provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
-                                              provider.fetchBuildings(customerData.region,customerData.route,'',fromLoc: true);
+
 
                                               callNext(
                                                 EnquiryButtonTabScreen(
