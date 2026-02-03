@@ -322,6 +322,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print("📋 Final routes list: $phoneOrderRoutesList");
       routesLoader = false;
+
       notifyListeners();
     } catch (e) {
       print('❌ Error fetching routes: $e');

@@ -116,50 +116,80 @@ class CustomerUnavailableWidget extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, right: 16),
       child: Column(
         children: [
-          Column(
-            children: [
-              _buildRadioRow(
-                context,
-                "Call Is Not Answered",
-                'Call Is Not Answered',
-                height,
-                width,
-              ),
-              _divider(height, width),
-              _buildRadioRow(
-                context,
-                "Door Closed",
-                'Door Closed',
-                height,
-                width,
-              ),
-              _divider(height, width),
-              _buildRadioRow(
-                context,
-                "Gated Community / Building With No Access",
-                'Gated Community / Building With No Access',
-                height,
-                width,
-              ),
-              _divider(height, width),
-              _buildRadioRow(
-                context,
-                "Shift location",
-                "Shift location",
-                height,
-                width,
-              ),
-              _divider(height, width),
-              _buildRadioRow(
-                context,
-                "Other Reason",
-                'Other Reason',
-                height,
-                width,
-              ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildRadioRow(
+                    context,
+                    "Call Is Not Answered",
+                    'Call Is Not Answered',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+                  _buildRadioRow(
+                    context,
+                    "Switch Off",
+                    'Switch Off',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+                  _buildRadioRow(
+                    context,
+                    "Gated Community / Building With No Access",
+                    'Gated Community / Building With No Access',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+                  _buildRadioRow(
+                    context,
+                    "Shift location",
+                    "Shift location",
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+                  _buildRadioRow(
+                    context,
+                    "Other Reason",
+                    'Other Reason',
+                    height,
+                    width,
+                  ),
 
-              _divider(height, width),
-            ],
+                  _divider(height, width),
+                  _buildRadioRow(
+                    context,
+                    "Not Available",
+                    'Not Available',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+
+                  _buildRadioRow(
+                    context,
+                    "Wrong Number",
+                    'Wrong Number',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+
+                  _buildRadioRow(
+                    context,
+                    "Bottle Loss",
+                    'Bottle Loss',
+                    height,
+                    width,
+                  ),
+                  _divider(height, width),
+                ],
+              ),
+            ),
           ),
         ],
       ),

@@ -1716,7 +1716,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<String> paymentTermsList = [
     '30 days',
     '60 days',
-    '90 days',
+    '3 Month',
+    '4 Month',
   ];
 
   /// add enquiry
