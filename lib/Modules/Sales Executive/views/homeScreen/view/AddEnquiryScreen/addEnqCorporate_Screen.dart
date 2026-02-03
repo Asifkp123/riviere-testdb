@@ -403,7 +403,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
               controller: provider.enquiryTrnNumberController,
-              showMandatoryIcon: false,
+              showMandatoryIcon: provider.isCreditCustomer ?true:false,
               title: "TR Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
