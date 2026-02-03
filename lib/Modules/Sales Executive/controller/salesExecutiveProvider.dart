@@ -5368,22 +5368,77 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedBuildingName() {
-    final query = enquiryCustomerBuildingNameCt.text.toLowerCase();
+  // void setSelectedBuildingName() {
+  //   final query = enquiryCustomerBuildingNameCt.text.toLowerCase();
+  //
+  //   if (query.isEmpty) {
+  //     enquiryCustomerLocationCt.clear();
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   final matchedBuilding = buildingsList.firstWhere(
+  //         (b) =>
+  //     b.buildingName.toLowerCase() == query ||
+  //         b.buildingNumber.toLowerCase() == query,
+  //   );
+  //
+  //   if (matchedBuilding != null) {
+  //     enquiryCustomerLocationCt.text = matchedBuilding.location;
+  //   } else {
+  //     enquiryCustomerLocationCt.clear();
+  //   }
+  //
+  //   notifyListeners();
+  // }
 
-    if (query.isEmpty) {
-      enquiryCustomerLocationCt.clear();
-      notifyListeners();
-      return;
+  void setSelectedBuildingNameOrNumber({required String from}) {
+    final nameQuery =
+    enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+    final numberQuery =
+    enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+
+    BuildingModel? matchedBuilding;
+
+    if (from == "NAME") {
+      // 1️⃣ Try by NAME
+      if (nameQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingName.toLowerCase() == nameQuery,
+          // orElse: () => null,
+        );
+      }
+
+      // 2️⃣ FALLBACK → use NUMBER
+      if (matchedBuilding == null && numberQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingNumber.toLowerCase() == numberQuery,
+          // orElse: () => null,
+        );
+      }
     }
 
-    final matchedBuilding = buildingsList.firstWhere(
-          (b) =>
-      b.buildingName.toLowerCase() == query ||
-          b.buildingNumber.toLowerCase() == query,
-    );
+    if (from == "NUMBER") {
+      // 1️⃣ Try by NUMBER
+      if (numberQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingNumber.toLowerCase() == numberQuery,
+          // orElse: () => null,
+        );
+      }
+
+      // 2️⃣ FALLBACK → use NAME
+      if (matchedBuilding == null && nameQuery.isNotEmpty) {
+        matchedBuilding = buildingsList.firstWhere(
+              (b) => b.buildingName.toLowerCase() == nameQuery,
+          // orElse: () => null,
+        );
+      }
+    }
 
     if (matchedBuilding != null) {
+      enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
+      enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
       enquiryCustomerLocationCt.text = matchedBuilding.location;
     } else {
       enquiryCustomerLocationCt.clear();
@@ -5392,39 +5447,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedBuildingNameOrNumber({required String from}) {
-    final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
-    final numberQuery = enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
-
-    BuildingModel? matchedBuilding;
-
-    if (from == "NAME" && nameQuery.isNotEmpty) {
-      matchedBuilding = buildingsList.firstWhere(
-            (b) => b.buildingName.toLowerCase() == nameQuery,
-        // orElse: () => null,
-      );
-    }
-
-    if (from == "NUMBER" && numberQuery.isNotEmpty) {
-      matchedBuilding = buildingsList.firstWhere(
-            (b) => b.buildingNumber.toLowerCase() == numberQuery,
-        // orElse: () => null,
-      );
-    }
-
-    if (matchedBuilding != null) {
-      enquiryCustomerBuildingNameCt.text =
-          matchedBuilding.buildingName;
-      enquiryCustomerBuildingNumberCt.text =
-          matchedBuilding.buildingNumber;
-      enquiryCustomerLocationCt.text =
-          matchedBuilding.location;
-    } else {
-      enquiryCustomerLocationCt.clear();
-    }
-
-    notifyListeners();
-  }
 
   setSelectedCurrentSupplier() {
     debugPrint("dddddddddddddd ${enquiryCustomerCurrentSupplierCt.text}");

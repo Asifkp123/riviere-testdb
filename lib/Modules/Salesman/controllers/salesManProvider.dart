@@ -1153,12 +1153,17 @@ class SalesManProvider extends ChangeNotifier {
       String regionId,
       String section)
   async {
+    print(routeNumber);
+    print(regionId);
+    print(section);
     isBuildingLoad = true;
     filterSalesBuildingsData = null;
     salesBuildingsData = null;
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
+    print(today);
+    print("aaaaaaaaaaaaaaaaaaa111111111");
     DateTime currentDate = DateTime.now();
     DateTime todayDate =
         DateTime(currentDate.year, currentDate.month, currentDate.day);
