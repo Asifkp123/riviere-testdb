@@ -3193,6 +3193,8 @@ print("here reached");
     String addedByPhone,
     String fromWhere,
   ) async {
+    print(fromWhere);
+    print("fromWhere");
     HashMap<String, Object> phoneMap = HashMap();
     String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
 
@@ -3331,6 +3333,10 @@ print("here reached");
         "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
         "SM_SECTION": smData["SM_section"] ?? "",
       });
+    }
+
+    if (fromWhere == "Sales Executive"||fromWhere == "SALES_EXECUTIVE") {
+      phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
     }
 
     // 🔹 Save into Collections
@@ -3596,18 +3602,10 @@ print("here reached");
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
 
-    print(regionId +
-        ' ' +
-        jobRole +
-        '  ' +
-        routeNumber +
-        ' KFRLKFRF ' +
-        orderStatus +
-        ' FRNRJKFR ' +
-        firstDate.toString());
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
-
+print(userId);
+print("userId");
     // Keep everything as a List<QueryDocumentSnapshot>
     List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
 
