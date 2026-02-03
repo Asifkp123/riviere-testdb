@@ -10707,6 +10707,56 @@ print("11111");
     }
   }
 
+  num totalSold = 0;
+  Future<void> fetchDashboardData(String regionId, String routeNumber, String staffId) async {
+    totalSold = 0;
+    notifyListeners();
+
+    final DateTime now = DateTime.now();
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+    try {
+      final futures = await Future.wait([
+        /// Sold bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        ///FOC bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FOC_BOTTLES'))
+            .get(),
+      ]);
+
+      final num sold =
+          futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      final num foc =
+          futures[1].getSum('FOC_BOTTLES') ?? 0;
+
+      totalSold = sold + foc;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching dashboard data: $e');
+    }
+  }
+
   void selectCoupon(String couponId) {
     selectedPaymentTypes.clear();
     for (var coupon in couponsDataList) {
@@ -14377,6 +14427,13 @@ TextEditingController serviceDayCt =TextEditingController();
 
     int page = 0,
   }) async {
+    print(location);
+    print(serviceDayQuery);
+    print(buildingName);
+    print(buildingNumber);
+    print(floor);
+    print(room);
+
     try {
       final filterableFields = {
         // Service Day
@@ -14396,9 +14453,7 @@ TextEditingController serviceDayCt =TextEditingController();
         'ROOM_NUMBER': (room == null || room.trim().isEmpty)
             ? null
             : room,
-        'LOCATION': (location == null || location.trim().isEmpty)
-            ? null
-            : location,
+        // REMOVED 'LOCATION' from strict filters to allow fuzzy search
       };
 
       List<String> filtersList = [];
@@ -14406,22 +14461,30 @@ TextEditingController serviceDayCt =TextEditingController();
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
+          print(filtersList);
+          print("filtersList");
         }
       });
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null) {
+      // Use locationQuery text if available, otherwise empty
+      final String searchQuery = (location != null && location.trim().isNotEmpty)
+          ? location.trim()
+          : "";
+
+      if (filters == null && searchQuery.isEmpty) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
 
+      print("📌 Final Query: '$searchQuery'");
       print("📌 Final Filters sent to Algolia: $filters");
 
       // Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: "",
+        query: searchQuery, // Using location for fuzzy search
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
@@ -14485,6 +14548,12 @@ TextEditingController serviceDayCt =TextEditingController();
     String? floor,
     String? room,
   }) async {
+print(location);
+print(serviceDayQuery);
+print(buildingName);
+print(buildingNumber);
+print(floor);
+print(room);
 
     isLoadingCustomers = true;
     isLoadingMoreCustomers = true;

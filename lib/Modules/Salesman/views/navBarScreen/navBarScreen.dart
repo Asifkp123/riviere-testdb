@@ -438,6 +438,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         driverProvider.getDamageDataHome();
                         driverProvider.fetchDriverStatus(widget.routeId);
                         salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
+                        salesManPro.fetchDashboardData(widget.regionId,widget.route,widget.userId);
                         break;
                       case 3:
                         DateTime day = DateTime.now();
