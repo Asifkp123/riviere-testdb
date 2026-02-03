@@ -148,7 +148,8 @@ class SalesmanCustomersList extends StatelessWidget {
 
               Consumer2<SalesExecutiveProvider,MainProvider>(
                   builder: (context23,salesExPro,mainPro,child) {
-                  return salesExPro.isHomeListLoading?
+                  return salesExPro.isLoadingCustomers?
+                  // return salesExPro.isHomeListLoading?
                   Image.asset('assets/loading.gif', scale: 4.5,):
                  salesExPro.searchAllCustomersList.isEmpty?SizedBox(
                     height: height/2,

@@ -5832,6 +5832,12 @@ print("starting the sectoin....................");
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+          couponName = "Coupon";
+        }
+        print("DEBUG_BM: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -5844,6 +5850,7 @@ print("starting the sectoin....................");
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -5861,6 +5868,7 @@ print("starting the sectoin....................");
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -5990,6 +5998,7 @@ print("starting the sectoin....................");
       'category': 'Total',
       'details': []
     });
+    print("offfffffffffffffff  ${totalSalesProductsHistory.length}");
     notifyListeners();
   }
   Future<void> fetchTotalProductsFromTotalSalesForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
@@ -6138,13 +6147,15 @@ print("starting the sectoin....................");
     final Map<String, Map<String, dynamic>> grouped = {};
 
     for (var d in details) {
-      final priceKey = (d['unitPrice'] ?? 0).toString();
+      final String couponName = (d['couponName'] ?? "").toString();
+      final priceKey = "${(d['unitPrice'] ?? 0).toString()}_$couponName";
 
       if (!grouped.containsKey(priceKey)) {
         grouped[priceKey] = {
           'unitPrice': d['unitPrice'],
           'quantity': 0.0,
           'amount': 0.0,
+          'couponName': couponName,
         };
       }
 
@@ -6239,6 +6250,12 @@ print("starting the sectoin....................");
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+          couponName = "Coupon";
+        }
+        print("DEBUG_BM: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -6251,6 +6268,7 @@ print("starting the sectoin....................");
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -6268,6 +6286,7 @@ print("starting the sectoin....................");
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -6483,6 +6502,33 @@ print("starting the sectoin....................");
           'amount': 0,
         });
       }
+      
+      // ADDED MISSING COUPON LOGIC FOR BM CASHIER
+      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; 
+        }
+
+        if (couponCount > 0) {
+          final couponWaterAmount = couponCount * unitPrice;
+
+          productMap["Water"]!['count'] += couponCount;
+          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+
+          productMap["Water"]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': couponCount,
+            'unitPrice': unitPrice,
+            'amount': couponWaterAmount,
+            'couponName': couponName,
+          });
+        }
+      }
 
       // ----------------------------------------------------------
       // PRODUCTS
@@ -6676,12 +6722,21 @@ print("starting the sectoin....................");
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+      final billType = data["BILL_TYPE"] ?? "";
+      // if ((isCouponOnlySale && agreementType != "RETURN") ||
+      //     agreementType == "CANCEL" ||
+      //     (isCancelled && isLost)) {
+      //   continue;
+      // }
 
-      if ((isCouponOnlySale && agreementType != "RETURN") ||
-          agreementType == "CANCEL" ||
-          (isCancelled && isLost)) {
-        continue;
+      if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+        if ((isCouponOnlySale && agreementType != "RETURN") ||
+            agreementType == "CANCEL" ||
+            (isCancelled && isLost)) {
+          continue;
+        }
       }
+
       // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
       //   continue;
       // }
@@ -6852,8 +6907,11 @@ print("starting the sectoin....................");
       productsMap.forEach((key, value) {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
-          final plan = product["PLAN"] ?? "";
-
+          final plan = (product["PLAN"] ?? "").toString();
+          final category = (product["CATEGORY"] ?? "").toString();
+          if (category == "Accessories" && plan == "Facility") {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -6902,6 +6960,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -6952,6 +7011,11 @@ print("starting the sectoin....................");
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -6972,6 +7036,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7021,6 +7086,11 @@ print("starting the sectoin....................");
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -7041,6 +7111,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7092,7 +7163,10 @@ print("starting the sectoin....................");
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -7116,6 +7190,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': totalPrice,
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7255,7 +7330,10 @@ print("starting the sectoin....................");
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-
+          final category = (product["CATEGORY"] ?? "").toString();
+          if (category == "Accessories" && plan == "Facility") {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -7278,6 +7356,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -7329,12 +7408,20 @@ print("starting the sectoin....................");
           : [];
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
-
+      final billType = data["BILL_TYPE"] ?? "";
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      if ((isCouponOnlySale && agreementType != "RETURN") ||
-          agreementType == "CANCEL" ||
-          (isCancelled && isLost)) {
-        continue;
+      // if ((isCouponOnlySale && agreementType != "RETURN") ||
+      //     agreementType == "CANCEL" ||
+      //     (isCancelled && isLost)) {
+      //   continue;
+      // }
+
+      if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+        if ((isCouponOnlySale && agreementType != "RETURN") ||
+            agreementType == "CANCEL" ||
+            (isCancelled && isLost)) {
+          continue;
+        }
       }
 
       // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
@@ -7508,8 +7595,10 @@ print("starting the sectoin....................");
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-
-          productsList.add({
+          final category = (product["CATEGORY"] ?? "").toString();
+          if (category == "Accessories" && plan == "Facility") {
+            return;
+          }          productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
             'price': data["AGREEMENT_TYPE"] == "LOST"
@@ -7557,6 +7646,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -7607,6 +7697,11 @@ print("starting the sectoin....................");
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -7627,6 +7722,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7675,6 +7771,11 @@ print("starting the sectoin....................");
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -7695,6 +7796,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7744,8 +7846,11 @@ print("starting the sectoin....................");
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
-            final plan = product["PLAN"] ?? "";
-
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -7769,6 +7874,7 @@ print("starting the sectoin....................");
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
+          'by coupon': 0.0,
           'totalAmount': totalPrice,
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7906,8 +8012,11 @@ print("starting the sectoin....................");
       productsMap.forEach((key, value) {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
-          final plan = product["PLAN"] ?? "";
-
+          final plan = (product["PLAN"] ?? "").toString();
+          final category = (product["CATEGORY"] ?? "").toString();
+          if (category == "Accessories" && plan == "Facility") {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -7930,6 +8039,7 @@ print("starting the sectoin....................");
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
+        'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -8778,7 +8888,11 @@ print("starting the sectoin....................");
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
         Map<String, dynamic>.from(data["PRODUCTS"]);
-
+        final plan = (productsMap["PLAN"] ?? "").toString();
+        final category = (productsMap["CATEGORY"] ?? "").toString();
+        if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+          return;
+        }
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
@@ -8879,6 +8993,11 @@ print("starting the sectoin....................");
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -9036,7 +9155,10 @@ print("starting the sectoin....................");
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-
+          final category = (product["CATEGORY"] ?? "").toString();
+          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -9538,7 +9660,11 @@ print("starting the sectoin....................");
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
-
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               productsList.add({
@@ -9635,6 +9761,11 @@ print("starting the sectoin....................");
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = (product["PLAN"] ?? "").toString();
+            final category = (product["CATEGORY"] ?? "").toString();
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -9792,7 +9923,10 @@ print("starting the sectoin....................");
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-
+          final category = (product["CATEGORY"] ?? "").toString();
+          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",

@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/pdfGenerate.dart';
 import '../../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
+import '../../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../Salesman/views/homeScreen/views/InvoiceScreen.dart';
@@ -3084,6 +3085,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                           text: "Home",
                           onPressed: () async {
                             final userData = await salesmanPro.getUserData();
+                            print('${userData["job_role"]} JOB ROLE ');
                             if (userData["job_role"] == "Sales Executive") {
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -3096,6 +3098,16 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                     userPhone: widget.userPhone,
                                     region: widget.region,
                                     regionId: widget.regionId,
+                                  ),
+                                  context);
+                            }else if (userData["job_role"] == "Driver") {
+                              pushAndRemoveUntil(
+                                  NavBarScreen_Driver(
+                                    userPhone: widget.userPhone,
+                                    userId: widget.userId,
+                                    userName: widget.userName, userRouteNumber:salesExPro.selectedRoute,
+                                    userRegionId: widget.regionId, userRegion: widget.region,
+                                    userDesignation: 'Driver', userRouteId:userData["routeId"]??"" ,
                                   ),
                                   context);
                             } else {

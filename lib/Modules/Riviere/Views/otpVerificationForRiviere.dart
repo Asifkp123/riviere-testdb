@@ -149,6 +149,7 @@ class _OtpVerificationScreenRiviereState extends State<OtpVerificationScreenRivi
                           return Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Pinput(
+                              autofocus:true,
                               length: 6,
                               defaultPinTheme: defaultPinTheme,
                               focusedPinTheme: focusedPinTheme,

@@ -3777,8 +3777,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('TOTAL_PRICE'))
             .count()
             .get(),
 
@@ -3897,7 +3897,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
       await serviceAgreementQuery()
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
@@ -5331,7 +5331,11 @@ DateTime selectedDateForCashier=DateTime.now();
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
-
+            final plan = product["PLAN"] ?? "";
+            final category = (product["CATEGORY"] ?? "").toString();
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               productsList.add({
@@ -5428,6 +5432,11 @@ DateTime selectedDateForCashier=DateTime.now();
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final plan = product["PLAN"] ?? "";
+            final category = (product["CATEGORY"] ?? "").toString();
+            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+              return;
+            }
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -5585,7 +5594,10 @@ DateTime selectedDateForCashier=DateTime.now();
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-
+          final category = (product["CATEGORY"] ?? "").toString();
+          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            return;
+          }
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",

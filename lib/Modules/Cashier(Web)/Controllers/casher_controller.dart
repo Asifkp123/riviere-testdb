@@ -265,6 +265,13 @@ class CashierProvider with ChangeNotifier {
       if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG_HC: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
 
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
@@ -278,6 +285,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -298,6 +306,7 @@ class CashierProvider with ChangeNotifier {
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
+          if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
 
@@ -438,13 +447,15 @@ class CashierProvider with ChangeNotifier {
     final Map<String, Map<String, dynamic>> grouped = {};
 
     for (var d in details) {
-      final priceKey = (d['unitPrice'] ?? 0).toString();
+      final String couponName = (d['couponName'] ?? "").toString();
+      final priceKey = "${(d['unitPrice'] ?? 0).toString()}_$couponName";
 
       if (!grouped.containsKey(priceKey)) {
         grouped[priceKey] = {
           'unitPrice': d['unitPrice'],
           'quantity': 0.0,
           'amount': 0.0,
+          'couponName': couponName,
         };
       }
 
@@ -1206,10 +1217,19 @@ class CashierProvider with ChangeNotifier {
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
-        if ((isCouponOnlySale && agreementType != "RETURN") ||
-            agreementType == "CANCEL" ||
-            (isCancelled && isLost)) {
-          continue;
+        // if ((isCouponOnlySale && agreementType != "RETURN") ||
+        //     agreementType == "CANCEL" ||
+        //     (isCancelled && isLost)) {
+        //   continue;
+        // }
+
+        final billType = data["BILL_TYPE"] ?? "";
+        if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+          if ((isCouponOnlySale && agreementType != "RETURN") ||
+              agreementType == "CANCEL" ||
+              (isCancelled && isLost)) {
+            continue;
+          }
         }
 
         // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
@@ -1384,7 +1404,10 @@ class CashierProvider with ChangeNotifier {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -1433,6 +1456,7 @@ class CashierProvider with ChangeNotifier {
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -1483,6 +1507,11 @@ class CashierProvider with ChangeNotifier {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final productName = product["NAME"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': "$productName(Lost)",
                 'category': product["CATEGORY"] ?? "",
@@ -1503,6 +1532,7 @@ class CashierProvider with ChangeNotifier {
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -1552,6 +1582,11 @@ class CashierProvider with ChangeNotifier {
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
+              final plan = product["PLAN"] ?? "";
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -1572,6 +1607,7 @@ class CashierProvider with ChangeNotifier {
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -1622,7 +1658,10 @@ class CashierProvider with ChangeNotifier {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
-
+              final category = (product["CATEGORY"] ?? "").toString();
+              if (category == "Accessories" && plan == "Facility") {
+                return;
+              }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -1646,6 +1685,7 @@ class CashierProvider with ChangeNotifier {
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -1785,7 +1825,10 @@ class CashierProvider with ChangeNotifier {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-
+            final category = (product["CATEGORY"] ?? "").toString();
+            if (category == "Accessories" && plan == "Facility") {
+              return;
+            }
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -1808,6 +1851,7 @@ class CashierProvider with ChangeNotifier {
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -2399,7 +2443,7 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
+            // .where("RETURN_AMOUNT", isLessThan: 0)
             .count()
             .get(),
 
@@ -2555,7 +2599,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
@@ -2818,7 +2862,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -2878,7 +2922,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -2890,6 +2934,7 @@ class CashierProvider with ChangeNotifier {
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
 
         totalDepositReturnAmount += amount;
+        print("amounttttttttttttttttttt"+amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
@@ -2939,7 +2984,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
+          // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
       totalDepositReturnAmount = 0;
@@ -4554,6 +4599,13 @@ class CashierProvider with ChangeNotifier {
       if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName', DB_Name: '${data["COUPON_NAME"]}'");
 
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
@@ -4567,6 +4619,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName, 
           });
         }
       }
@@ -4821,6 +4874,13 @@ class CashierProvider with ChangeNotifier {
         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
         final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
+        String couponName = (data["COUPON_NAME"] ?? "").toString();
+        if (couponName.isEmpty && couponCount > 0) {
+           couponName = "Coupon"; // Fallback if name is missing
+        }
+        
+        print("DEBUG_ROUTE: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+
         if (couponCount > 0) {
           final couponWaterAmount = couponCount * unitPrice;
 
@@ -4833,6 +4893,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': couponCount,
             'unitPrice': unitPrice,
             'amount': couponWaterAmount,
+            'couponName': couponName,
           });
         }
       }
@@ -6486,12 +6547,22 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
+        final billType = data["BILL_TYPE"] ?? "";
 
-        if ((isCouponOnlySale && agreementType != "RETURN") ||
-            agreementType == "CANCEL" ||
-            (isCancelled && isLost)) {
-          continue;
+        // if ((isCouponOnlySale && agreementType != "RETURN") ||
+        //     agreementType == "CANCEL" ||
+        //     (isCancelled && isLost)) {
+        //   continue;
+        // }
+
+        if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+          if ((isCouponOnlySale && agreementType != "RETURN") ||
+              agreementType == "CANCEL" ||
+              (isCancelled && isLost)) {
+            continue;
+          }
         }
+
         // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
         //   continue;
         // }
@@ -6716,6 +6787,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -6871,6 +6943,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -6946,6 +7019,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7025,6 +7099,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7187,6 +7262,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': 0.0,
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7215,7 +7291,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     DateTime endDate,
   ) async {
     customersByCashReceivedList.clear();
-
     try {
       final billsSnapshot = await db
           .collection('BILLS')
@@ -7231,6 +7306,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         "Corporate Customer",
         "Shop"
       ]).get();
+
+      print(billsSnapshot.size);
+      print("dsbhfhbdfhb");
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
@@ -7259,12 +7337,22 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
+        final billType = data["BILL_TYPE"] ?? "";
 
-        if ((isCouponOnlySale && agreementType != "RETURN") ||
-            agreementType == "CANCEL" ||
-            (isCancelled && isLost)) {
-          continue;
+        // if ((isCouponOnlySale && agreementType != "RETURN") ||
+        //     agreementType == "CANCEL" ||
+        //     (isCancelled && isLost)) {
+        //   continue;
+        // }
+
+        if (agreementType != "NEW" && agreementType != "EXTRA"&& billType != "SALE") {
+          if ((isCouponOnlySale && agreementType != "RETURN") ||
+              agreementType == "CANCEL" ||
+              (isCancelled && isLost)) {
+            continue;
+          }
         }
+
 
         // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
         //   continue;
@@ -7490,6 +7578,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -7564,6 +7653,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7638,6 +7728,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7716,6 +7807,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'customer id': data["CUSTOMER_ID"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
+            'by coupon': 0.0,
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -7880,6 +7972,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
+          'by coupon': 0.0  ,
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -9558,8 +9651,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
+            // .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
 
         /// coupon book sale
@@ -9768,7 +9861,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       totalSaleCreditCount = results[8].count ?? 0;
       totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[13].count ?? 0;
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
@@ -10104,7 +10197,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
   Future<void> fetchTodayBillsToGlobalMapByRoute(String routeNumber,
-      String regionId, DateTime startOfDay, DateTime endOfDay) async {
+      String regionId, DateTime startOfDay, DateTime endOfDay)
+  async {
     print('Fetching bills for route: $routeNumber, region: $regionId');
     try {
       loaderBool = true;

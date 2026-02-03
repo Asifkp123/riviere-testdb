@@ -1816,47 +1816,46 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   ),
                                                 ],
                                               ),
-                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 16),
-                                              label == "Sales By Coupon"
-                                                  ? const SizedBox.shrink()
-                                                  : Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Row(
-                                                          children: [
-                                                            Text_Widget(
-                                                              text: "${amount.toStringAsFixed(2)} AED",
-                                                              fontSize: 24,
-                                                              fontweight: wt600,
-                                                              color: _amountColorAt(index),
-                                                            ),
-                                                            // Text_Widget(
-                                                            //   text: "AED",
-                                                            //   fontSize: 16,
-                                                            //   fontweight: wt600,
-                                                            //   color: grey5454,
-                                                            // ),
-                                                          ],
-                                                        ),
-                                                        Text_Widget(
-                                                          text: "Payments",
-                                                          fontSize: 15,
-                                                          fontweight: wt500,
-                                                          color: grey5454,
-                                                        ),
-                                                      ],
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 20), // ⬅️ width ചെറുതാക്കി
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() :
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text_Widget(
+                                                        text: "${amount.toStringAsFixed(2)} AED",
+                                                        fontSize: 24,
+                                                        fontweight: wt600,
+                                                        color: _amountColorAt(index),
+                                                      ),
                                                     ),
+                                                    Text_Widget(
+                                                      text: "Payments",
+                                                      fontSize: 15,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                               if (label == "Deposit Returned") ...[
-                                                SizedBox(width: width / 16),
+                                                SizedBox(width: width / 20),
                                                 Expanded(
                                                   child: Column(
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
-                                                      Text_Widget(
-                                                        text: "${cashierPro.totalDepositReturnBottles}",
-                                                        fontSize: 24,
-                                                        fontweight: wt600,
-                                                        color: Colors.blue,
+                                                      FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        alignment: Alignment.centerLeft,
+                                                        child: Text_Widget(
+                                                          text: cashierPro.totalDepositReturnBottles.toStringAsFixed(2),
+                                                          fontSize: 24,
+                                                          fontweight: wt600,
+                                                          color: Colors.blue,
+                                                        ),
                                                       ),
                                                       Text_Widget(
                                                         text: "Total Amount",
@@ -2475,11 +2474,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     const SizedBox(height: 5,),
                                                     Consumer<CashierProvider>(
                                                       builder: (context25,cashierPro,child) {
-                                                        // reportPro.totalReturnSalesAmount+reportPro.totalCancelledSalesAmount
-                                                        // print("Total Sales by Cash: ${cashierPro.totalSalesByCashAmount}");
-                                                        // print(" Deposit Returned Amount: ${cashierPro.depositReturnedAmount.abs()}");
-                                                        // print("Shortage Amount: ${cashierPro.shortageAmount}");
-                                                        // print(" Excess Amount: ${cashierPro.excessAmount}");
                                                           return Text_Widget(
                                                             text: "${((cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount)
                                                                 - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
@@ -2547,6 +2541,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                     return SizedBox(
                                                                       width: 125, // Adjust width as needed
                                                                       child: TextFormField(
+                                                                          enabled: cashierPro.totalSalesByCashAmount > 0,
                                                                         controller: cashierPro.receiveAmountCt,
                                                                         // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
                                                                         style: GoogleFonts.poppins(
@@ -2563,10 +2558,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                           isDense: true,
                                                                           contentPadding: EdgeInsets.zero,
                                                                           border: InputBorder.none,
-                                                                          hintText: "Enter amount",
+                                                                          hintText: cashierPro.totalSalesByCashAmount == 0
+                                                                              ? "No cash to receive"
+                                                                              : "Enter amount",
                                                                           hintStyle: GoogleFonts.poppins(
                                                                             fontSize: 14,
-                                                                            color: black1111,
+                                                                            color: cashierPro.totalSalesByCashAmount == 0
+                                                                                ? grey5454.withOpacity(0.5)
+                                                                                : black1111,
                                                                             fontWeight: FontWeight.w500,
                                                                           ),
                                                                           suffixText: " | ",
@@ -2687,52 +2686,49 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               Consumer<CashierProvider>(
                                                   builder: (context25,cashierPro,child) {
                                                     return InkWell(
-                                                      // onTap:cashierPro.isLoadingDailySettlement?null: () {
-                                                      //   if(cashierPro.receiveAmountCt.text.isNotEmpty){
-                                                      //     cashierPro.addDailySettlement(
-                                                      //       context,
-                                                      //       searchedModel,
-                                                      //       cashierPro.totalSalesByCashAmount,
-                                                      //       cashierPro.totalSalesByCardAmount,
-                                                      //       cashierPro.totalPenalty,
-                                                      //       cashierPro.totalSalesByCashAmountCount,
-                                                      //       cashierPro.totalCountByCard,
-                                                      //       cashierPro.totalPenaltyCount,
-                                                      //       double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                                      //     );
-                                                      //   }else{
-                                                      //     showSnackbar(context, "Please enter amount");
-                                                      //   }
-                                                      //
-                                                      // },
-                                                        onTap: cashierPro.isLoadingDailySettlement ? null : () {
-                                                          if (cashierPro.totalSalesByCashAmount == 0) {
-                                                            showSnackbar(context, "Your receivable amount is empty");
-                                                          } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                            if(cashierPro.dialyClosingStatus=='Closed'){
-                                                              showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                                  cashierPro.salesPendingAmount.toStringAsFixed(2));
-                                                            }else{
+
+                                                        // onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                        //   if (cashierPro.totalSalesByCashAmount == 0) {
+                                                        //     showSnackbar(context, "Your receivable amount is empty");
+                                                        //   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
+                                                        //     if(cashierPro.dialyClosingStatus=='Closed'){
+                                                        //       showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                        //           cashierPro.salesPendingAmount.toStringAsFixed(2));
+                                                        //     }else{
+                                                        //       showSnackbar(context, "Daily Closing Not Done Yet");
+                                                        //     }
+                                                        //   } else {
+                                                        //     showSnackbar(context, "Please enter amount");
+                                                        //   }
+                                                        // },
+                                                      onTap: cashierPro.isLoadingDailySettlement ? null : () {
+
+                                                        if (cashierPro.totalSalesByCashAmount == 0) {
+                                                          double totalSales = cashierPro.totalSalesAmount + cashierPro.saleByCouponAmount;
+
+                                                          if (totalSales > 0) {
+
+                                                            if(cashierPro.dialyClosingStatus == 'Closed') {
+                                                              showSalesSubmitDialog(context, "0", "0");
+                                                            } else {
                                                               showSnackbar(context, "Daily Closing Not Done Yet");
                                                             }
-
-
-                                                            // cashierPro.addDailySettlement(
-                                                            //   context,
-                                                            //   searchedModel,
-                                                            //   cashierPro.totalSalesByCashAmount,
-                                                            //   cashierPro.totalSalesByCardAmount,
-                                                            //   cashierPro.totalPenalty,
-                                                            //   cashierPro.totalSalesByCashAmountCount,
-                                                            //   cashierPro.totalCountByCard,
-                                                            //   cashierPro.totalPenaltyCount,
-                                                            //   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                                            // );
                                                           } else {
-                                                            showSnackbar(context, "Please enter amount");
+                                                            showSnackbar(context, "No sales to submit");
                                                           }
-                                                        },
+                                                        }
 
+                                                        else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
+                                                          if(cashierPro.dialyClosingStatus == 'Closed') {
+                                                            showSalesSubmitDialog(context, cashierPro.receiveAmountCt.text.toString(),
+                                                                cashierPro.salesPendingAmount.toStringAsFixed(2));
+                                                          } else {
+                                                            showSnackbar(context, "Daily Closing Not Done Yet");
+                                                          }
+                                                        } else {
+                                                          showSnackbar(context, "Please enter amount");
+                                                        }
+                                                      },
                                                         child: Container(
                                                     width: double.infinity,
                                                     padding:
@@ -2976,7 +2972,38 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
+                Consumer<CashierProvider>(
+                    builder: (context, cashierPro, child) {
+                      if (cashierPro.totalSalesByCashAmount == 0) {
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.blue[50],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.blue[200]!),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  "All payments received via online payment. No cash received.",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.blue[900],
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    }
+                ),
                 // Amount Display Cards
                 Consumer<CashierProvider>(
                     builder: (context25, cashierPro, child) {
@@ -3956,6 +3983,77 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
   }
 
   final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
+
+  int _getCategoryOrder(String itemName) {
+    String upperItem = itemName.toUpperCase().replaceAll(' ', '_');
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY')) {
+      return 1;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT')) {
+      return 2;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') &&
+        !upperItem.contains('FACILITY') &&
+        !upperItem.contains('DEPOSIT') &&
+        !upperItem.contains('FOC')) {
+      return 3;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) {
+      return 4;
+    }
+
+    if (itemName.contains('ml') || itemName.contains('ML') ||
+        itemName.contains('pcs') || itemName.contains('Pcs')) {
+      return 5;
+    }
+
+    return 6;
+  }
+
+  int _getModeOrder(String mode) {
+    switch (mode.toUpperCase()) {
+      case 'CASH':
+        return 1;
+      case 'CARD':
+        return 2;
+      case 'COUPON':
+        return 3;
+      case 'CREDIT':
+        return 4;
+      case 'FOC':
+        return 5;
+      case 'FACILITY':
+        return 6;
+      default:
+        return 7;
+    }
+  }
+
+  itemDetails.sort((a, b) {
+    int categoryA = _getCategoryOrder(a['item']);
+    int categoryB = _getCategoryOrder(b['item']);
+
+    if (categoryA != categoryB) {
+      return categoryA.compareTo(categoryB);
+    }
+
+    String itemNameA = a['item'] as String;
+    String itemNameB = b['item'] as String;
+    int nameComparison = itemNameA.compareTo(itemNameB);
+
+    if (nameComparison != 0) {
+      return nameComparison;
+    }
+
+    int modeA = _getModeOrder(a['mode']);
+    int modeB = _getModeOrder(b['mode']);
+
+    return modeA.compareTo(modeB);
+  });
 
   // Calculate the total net amount
   double totalNetAmount = 0;
