@@ -336,7 +336,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
               onPressed: () {
-                provider.setSelectedBuildingName();
+                provider.setSelectedBuildingNameOrNumber(from: "NAME");
+
                 showBuildingNameBottomSheet(
                     context,
                     provider.selectedRoute,
@@ -363,24 +364,44 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               children: [
                 Expanded(
                   flex: 1,
-                  child: TextFormField2_Widget(
-                    readOnly:
-                        provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty
-                            ? true
-                            : false,
-                    controller: provider.enquiryCustomerBuildingNumberCt,
-                    showMandatoryIcon: false,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
-                    ],
-                    title: "Building Number",
-                    validator: (value) {
-                      // if (value == null || value.isEmpty) {
-                      //   return 'Please enter your Building Number';
-                      // }
-                      return null;
-                    },
-                  ),
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context12, provider, child) {
+                        return TextFormField_Widget(
+                          onPressed: () {
+                            provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
+                            showBuildingNumberBottomSheet(
+                              context,
+                              provider.selectedRoute,
+                              region,
+                              provider.enquiryCustomerBuildingNumberCt.text,
+                              formKeyBottomSheet,
+                            );
+                          },
+                          readOnly: true,
+                          controller: provider.enquiryCustomerBuildingNumberCt,
+                          showMandatoryIcon: false,
+                          title: "Building Number",
+                          validator: (_) => null,
+                        );
+                      }),
+                  // TextFormField2_Widget(
+                  //   readOnly:
+                  //       provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty
+                  //           ? true
+                  //           : false,
+                  //   controller: provider.enquiryCustomerBuildingNumberCt,
+                  //   showMandatoryIcon: false,
+                  //   inputFormatters: [
+                  //     LengthLimitingTextInputFormatter(10),
+                  //   ],
+                  //   title: "Building Number",
+                  //   validator: (value) {
+                  //     // if (value == null || value.isEmpty) {
+                  //     //   return 'Please enter your Building Number';
+                  //     // }
+                  //     return null;
+                  //   },
+                  // ),
                 ),
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12, provider, child) {

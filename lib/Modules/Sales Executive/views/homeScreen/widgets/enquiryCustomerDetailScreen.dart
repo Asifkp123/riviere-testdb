@@ -203,7 +203,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
-        
+                                              provider.fetchBuildings(customerData.region,customerData.route,'',fromLoc: true);
+
                                               callNext(
                                                 EnquiryButtonTabScreen(
                                                   callType: callType ,

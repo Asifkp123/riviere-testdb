@@ -1816,47 +1816,46 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   ),
                                                 ],
                                               ),
-                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 16),
-                                              label == "Sales By Coupon"
-                                                  ? const SizedBox.shrink()
-                                                  : Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Row(
-                                                          children: [
-                                                            Text_Widget(
-                                                              text: "${amount.toStringAsFixed(2)} AED",
-                                                              fontSize: 24,
-                                                              fontweight: wt600,
-                                                              color: _amountColorAt(index),
-                                                            ),
-                                                            // Text_Widget(
-                                                            //   text: "AED",
-                                                            //   fontSize: 16,
-                                                            //   fontweight: wt600,
-                                                            //   color: grey5454,
-                                                            // ),
-                                                          ],
-                                                        ),
-                                                        Text_Widget(
-                                                          text: "Payments",
-                                                          fontSize: 15,
-                                                          fontweight: wt500,
-                                                          color: grey5454,
-                                                        ),
-                                                      ],
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 20), // ⬅️ width ചെറുതാക്കി
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() :
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text_Widget(
+                                                        text: "${amount.toStringAsFixed(2)} AED",
+                                                        fontSize: 24,
+                                                        fontweight: wt600,
+                                                        color: _amountColorAt(index),
+                                                      ),
                                                     ),
+                                                    Text_Widget(
+                                                      text: "Payments",
+                                                      fontSize: 15,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                               if (label == "Deposit Returned") ...[
-                                                SizedBox(width: width / 16),
+                                                SizedBox(width: width / 20),
                                                 Expanded(
                                                   child: Column(
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
-                                                      Text_Widget(
-                                                        text: "${cashierPro.totalDepositReturnBottles}",
-                                                        fontSize: 24,
-                                                        fontweight: wt600,
-                                                        color: Colors.blue,
+                                                      FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        alignment: Alignment.centerLeft,
+                                                        child: Text_Widget(
+                                                          text: cashierPro.totalDepositReturnBottles.toStringAsFixed(2),
+                                                          fontSize: 24,
+                                                          fontweight: wt600,
+                                                          color: Colors.blue,
+                                                        ),
                                                       ),
                                                       Text_Widget(
                                                         text: "Total Amount",
@@ -3984,6 +3983,77 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
   }
 
   final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
+
+  int _getCategoryOrder(String itemName) {
+    String upperItem = itemName.toUpperCase().replaceAll(' ', '_');
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY')) {
+      return 1;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT')) {
+      return 2;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') &&
+        !upperItem.contains('FACILITY') &&
+        !upperItem.contains('DEPOSIT') &&
+        !upperItem.contains('FOC')) {
+      return 3;
+    }
+
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) {
+      return 4;
+    }
+
+    if (itemName.contains('ml') || itemName.contains('ML') ||
+        itemName.contains('pcs') || itemName.contains('Pcs')) {
+      return 5;
+    }
+
+    return 6;
+  }
+
+  int _getModeOrder(String mode) {
+    switch (mode.toUpperCase()) {
+      case 'CASH':
+        return 1;
+      case 'CARD':
+        return 2;
+      case 'COUPON':
+        return 3;
+      case 'CREDIT':
+        return 4;
+      case 'FOC':
+        return 5;
+      case 'FACILITY':
+        return 6;
+      default:
+        return 7;
+    }
+  }
+
+  itemDetails.sort((a, b) {
+    int categoryA = _getCategoryOrder(a['item']);
+    int categoryB = _getCategoryOrder(b['item']);
+
+    if (categoryA != categoryB) {
+      return categoryA.compareTo(categoryB);
+    }
+
+    String itemNameA = a['item'] as String;
+    String itemNameB = b['item'] as String;
+    int nameComparison = itemNameA.compareTo(itemNameB);
+
+    if (nameComparison != 0) {
+      return nameComparison;
+    }
+
+    int modeA = _getModeOrder(a['mode']);
+    int modeB = _getModeOrder(b['mode']);
+
+    return modeA.compareTo(modeB);
+  });
 
   // Calculate the total net amount
   double totalNetAmount = 0;
