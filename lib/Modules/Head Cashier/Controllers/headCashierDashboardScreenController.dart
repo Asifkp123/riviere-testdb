@@ -699,12 +699,12 @@ String regionId="";
 
   Future<void> fetchSettlementCountForDateForCash(
       DateTime startDate,
-      DateTime endDate,String regionId )
+      DateTime endDate,String regionId,String routeNumber )
   async {
     try {
       final result = await fetchSettlementCountsByRegionAndDateForCash(
         startDate: startDate,
-        endDate: endDate,region: regionId
+        endDate: endDate,region: regionId,routeNumber: routeNumber,
 
       );
 
@@ -871,7 +871,7 @@ String regionId="";
 
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
     required DateTime startDate,
-    required DateTime endDate,required String region,
+    required DateTime endDate,required String region,required String routeNumber,
   })
   async {
     print("fucntion called");
@@ -900,12 +900,17 @@ String regionId="";
 
     try {
       print("jakakaiaiow");
-      final querySnapshot = await db
+      var query =  db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+
+      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+        query = query.where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      final querySnapshot = await query.get();
 
       // Separate counts for routes and executives
       int closedRouteCount = 0;
