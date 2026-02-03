@@ -5368,29 +5368,29 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedBuildingName() {
-    final query = enquiryCustomerBuildingNameCt.text.toLowerCase();
-
-    if (query.isEmpty) {
-      enquiryCustomerLocationCt.clear();
-      notifyListeners();
-      return;
-    }
-
-    final matchedBuilding = buildingsList.firstWhere(
-          (b) =>
-      b.buildingName.toLowerCase() == query ||
-          b.buildingNumber.toLowerCase() == query,
-    );
-
-    if (matchedBuilding != null) {
-      enquiryCustomerLocationCt.text = matchedBuilding.location;
-    } else {
-      enquiryCustomerLocationCt.clear();
-    }
-
-    notifyListeners();
-  }
+  // void setSelectedBuildingName() {
+  //   final query = enquiryCustomerBuildingNameCt.text.toLowerCase();
+  //
+  //   if (query.isEmpty) {
+  //     enquiryCustomerLocationCt.clear();
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   final matchedBuilding = buildingsList.firstWhere(
+  //         (b) =>
+  //     b.buildingName.toLowerCase() == query ||
+  //         b.buildingNumber.toLowerCase() == query,
+  //   );
+  //
+  //   if (matchedBuilding != null) {
+  //     enquiryCustomerLocationCt.text = matchedBuilding.location;
+  //   } else {
+  //     enquiryCustomerLocationCt.clear();
+  //   }
+  //
+  //   notifyListeners();
+  // }
 
   void setSelectedBuildingNameOrNumber({required String from}) {
     final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();

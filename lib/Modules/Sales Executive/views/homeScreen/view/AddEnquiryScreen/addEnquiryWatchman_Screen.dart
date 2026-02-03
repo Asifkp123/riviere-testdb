@@ -363,7 +363,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
               onPressed: () {
-                provider.setSelectedBuildingName();
+                provider.setSelectedBuildingNameOrNumber(from: "NAME");
                 showBuildingNameBottomSheet(
                     context,
                     provider.selectedRoute,
