@@ -879,6 +879,64 @@ LoginProvider(){
       print("OTP ERROR: $e");
     }
   }
+  Future<void> checkValueForKeyForAdmin(
+      String targetKey,
+      String pin,
+      BuildContext context,
+      ) async {
+    otpLoader = true;
+    notifyListeners();
+
+    try {
+      final event =
+      await mRootReference.child("FIXED_OTP").once();
+
+      if (!event.snapshot.exists) {
+        otpLoader = false;
+        notifyListeners();
+        return;
+      }
+
+      final map = Map<String, dynamic>.from(
+          event.snapshot.value as Map);
+
+      if (!map.containsKey(targetKey)) {
+        otpLoader = false;
+        notifyListeners();
+        return;
+      }
+
+      final valueControllerValue = map[targetKey].toString();
+
+      if (valueControllerValue == pin) {
+        // otpLoader = false;
+        notifyListeners();
+
+        await adminAuthorized(targetKey, context);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.green,
+            content: Text("Login Success"),
+          ),
+        );
+      } else {
+        otpLoader = false;
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Invalid OTP"),
+          ),
+        );
+      }
+    } catch (e) {
+      otpLoader = false;
+      notifyListeners();
+      print("OTP ERROR: $e");
+    }
+  }
   void firbaseOtpHeader() {
     print("fvkjfnvjkfv");
     mRootReference.child('0').child('CURRENT_OTP').onValue.listen((event) {

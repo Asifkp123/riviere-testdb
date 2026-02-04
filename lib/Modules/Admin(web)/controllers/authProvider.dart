@@ -98,9 +98,9 @@ class AuthProviderForAdmin with ChangeNotifier {
     }
 
     final QuerySnapshot adminSnapshot = await db
-        .collection("AdminUsers")
-        .where("PHONE_NUMBER", isEqualTo: _mobileNumber)
-        .where("DESIGNATION", isEqualTo: "Admin")
+        .collection("ADMINS")
+        .where("ADMIN_PHONE", isEqualTo: _mobileNumber)
+        // .where("DESIGNATION", isEqualTo: "Admin")
         .get();
 
     if (adminSnapshot.docs.isEmpty) {
@@ -205,9 +205,8 @@ print("phoneNumberphoneNumber");
     // final adWebPro = Provider.of<AdminWebProvider>(context);
 
     final QuerySnapshot staffSnapshot = await db
-        .collection("AdminUsers")
-        .where("PHONE_NUMBER", isEqualTo: phoneNumber)
-        .where("DESIGNATION", isEqualTo: "Admin")
+        .collection("ADMINS")
+        .where("ADMIN_PHONE", isEqualTo: phoneNumber)
         .get();
 
     if (staffSnapshot.docs.isNotEmpty) {
@@ -216,15 +215,13 @@ print("phoneNumberphoneNumber");
       final Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setString("PHONE_NUMBER", phoneNumber);
-      String staffName = map["NAME"] ?? "";
-      String staffPhone = map["PHONE_NUMBER"] ?? "";
+      prefs.setString("ADMIN_PHONE", phoneNumber);
+      String staffName = map["ADMIN_NAME"] ?? "";
+      String staffPhone = map["ADMIN_PHONE"] ?? "";
       String adminDocId = doc.id;
-      String staffJobRole = map["DESIGNATION"] ?? "";
 
       await prefs.setString('adminName', staffName);
       await prefs.setString('mobileNumber', staffPhone);
-      await prefs.setString('adminType', staffJobRole);
       await prefs.setString('adminDocId', adminDocId);
       // adWebPro.fetchInitialEnquiries(
       //   DateTime.now().subtract(Duration(
@@ -271,9 +268,8 @@ print("phoneNumberphoneNumber");
     if (enteredOTP == _otp) {
       try {
         final QuerySnapshot adminSnapshot = await db
-            .collection("AdminUsers")
-            .where("PHONE_NUMBER", isEqualTo: _mobileNumber)
-            .where("DESIGNATION", isEqualTo: "Admin")
+            .collection("ADMINS")
+            .where("ADMIN_PHONE", isEqualTo: _mobileNumber)
             .get();
 
         if (adminSnapshot.docs.isEmpty) {
@@ -289,7 +285,7 @@ print("phoneNumberphoneNumber");
         final doc = adminSnapshot.docs.first;
         final data = doc.data() as Map<String, dynamic>;
         String adminDocId = doc.id;
-        String adminName = data['NAME'] ?? 'Unknown';
+        String adminName = data['ADMIN_NAME'] ?? 'Unknown';
 
         await db.collection("LOGIN_LOGS").doc(adminId).set(
           {

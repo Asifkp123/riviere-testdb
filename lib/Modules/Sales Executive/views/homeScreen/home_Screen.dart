@@ -827,12 +827,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
                       // provider.fetchPetBottlesAndAccessories(region);
                       provider.fetchPetBottlesAndAccessories(region);
-                      provider.fetchLocation(
-                          provider.homeSelectedRoute, region);
+                      provider.fetchLocation(provider.homeSelectedRoute, region);
                       provider.updateIndex('Residence Customer');
                       provider.setSelectedCategory('Residence Customer');
                       provider.fetchWaterPriceByRegion();
-                      provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+                       provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+
                       print(provider.homeSelectedRoute);
                       print("dddddddddd");
                       callNext(
