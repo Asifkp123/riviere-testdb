@@ -1652,28 +1652,71 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  shareToDriverSalesBuildings(
+  Future<String> shareToDriverSalesBuildings(
       String buildingId, String buildingName, String section) async {
-    HashMap<String, Object> shareMap = HashMap();
     final userData = await getUserData();
-    String key = "DS${DateTime.now().millisecondsSinceEpoch}";
-    shareMap["ADDED_DATE"] = DateTime.now();
-    shareMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
-    shareMap["ADDED_BY_ID"] = userData["userId"] ?? "";
-    shareMap["ADDED_BY_NAME"] = userData["userName"] ?? "";
-    shareMap["ADDED_BY_PHONE"] = userData["phoneNumber"] ?? "";
-    shareMap["ADDED_BY_DESIGNATION"] =
-        (userData["job_role"] ?? "").toUpperCase();
-    shareMap["ROUTE_NUMBER"] = userData["route"] ?? "";
-    shareMap["REGION"] = userData["region"] ?? "";
-    shareMap["REGION_ID"] = userData["regionId"] ?? "";
-    shareMap["BUILDING_ID"] = buildingId;
-    shareMap["BUILDING_NAME"] = buildingName;
-    shareMap["SECTION"] = section;
 
-    shareMap["SHARE_TYPE"] = "FULL";
+    // 🔥 CHECK IF EXISTING DRIVER_SALES ENTRY EXISTS FOR TODAY
+    final startDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    print('$buildingId $startDate $endDate FMRFRMFRFKRFM ');
+    final existing = await db.collection("DRIVER_SALES")
+        .where("BUILDING_ID", isEqualTo: buildingId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+        .get();
 
-    await db.collection("DRIVER_SALES").doc(key).set(shareMap);
+    String docId;
+
+    // If exists → reuse original ID and UPDATE to FULL
+    if (existing.docs.isNotEmpty) {
+      docId = existing.docs.first.id;
+      print('🔄 Reusing existing DRIVER_SALES doc: $docId');
+
+      // Update existing doc to FULL (this will override PARTIAL if it was partial)
+      await db.collection("DRIVER_SALES").doc(docId).update({
+        "SHARE_TYPE": "FULL",
+        "UPDATED_DATE": DateTime.now(),
+        "UPDATED_BY_ID": userData["userId"] ?? "",
+        "UPDATED_BY_NAME": userData["userName"] ?? "",
+      });
+
+      // 🔥 IMPORTANT: Delete SELECTED_CUSTOMERS subcollection since it's now FULL
+      final selectedCustomersSnap = await db
+          .collection("DRIVER_SALES")
+          .doc(docId)
+          .collection("SELECTED_CUSTOMERS")
+          .get();
+
+      for (var doc in selectedCustomersSnap.docs) {
+        await doc.reference.delete();
+      }
+      print('🗑️ Deleted ${selectedCustomersSnap.docs.length} selected customers (now FULL)');
+
+    } else {
+      // Else create new doc
+      docId = "DS${DateTime.now().millisecondsSinceEpoch}";
+      print('✨ Creating new DRIVER_SALES doc: $docId');
+
+      HashMap<String, Object> shareMap = HashMap();
+      shareMap["ADDED_DATE"] = DateTime.now();
+      shareMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+      shareMap["ADDED_BY_ID"] = userData["userId"] ?? "";
+      shareMap["ADDED_BY_NAME"] = userData["userName"] ?? "";
+      shareMap["ADDED_BY_PHONE"] = userData["phoneNumber"] ?? "";
+      shareMap["ADDED_BY_DESIGNATION"] = (userData["job_role"] ?? "").toUpperCase();
+      shareMap["ROUTE_NUMBER"] = userData["route"] ?? "";
+      shareMap["REGION"] = userData["region"] ?? "";
+      shareMap["REGION_ID"] = userData["regionId"] ?? "";
+      shareMap["BUILDING_ID"] = buildingId;
+      shareMap["BUILDING_NAME"] = buildingName;
+      shareMap["SECTION"] = section;
+      shareMap["SHARE_TYPE"] = "FULL";
+
+      await db.collection("DRIVER_SALES").doc(docId).set(shareMap);
+    }
+
+    return docId;
   }
 
   TextEditingController dateController = TextEditingController(
@@ -5832,7 +5875,7 @@ print("userId");
             .collection("STOCK_TRANSFER")
             .doc("${customerData.route}_$key")
             .set(salesMap);
-
+        print('$routeIdString --- ${userData["regionId"]} ---gggggggllllll-- ${routeForStockCalculation} ${customerData.route}_$key');
         await decrementInStocks(routeIdString, userData["regionId"] ?? "", routeForStockCalculation, "${customerData.route}_$key");
       }
 
