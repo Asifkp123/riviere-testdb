@@ -3258,18 +3258,139 @@ class CreditSheet extends StatefulWidget {
 }
 
 class _CreditSheetState extends State<CreditSheet> {
+  DateTime? fromDate;
+  DateTime? toDate;
+
   @override
   void initState() {
     super.initState();
+    fromDate = DateTime.now();
+    toDate = DateTime.now();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
     });
   }
 
   Future<void> _loadData() async {
-    if (widget.regionId.isNotEmpty && mounted) {
-      await context.read<CashierProvider>().fetchCreditSheetData(widget.regionId);
+    if (widget.regionId.isNotEmpty && fromDate != null && toDate != null && mounted) {
+      await context.read<CashierProvider>().fetchCreditSheetData(
+        widget.regionId,
+        fromDate!,
+        toDate!,
+      );
     }
+  }
+
+  Future<void> _selectDateRange(BuildContext context) async {
+    PickerDateRange? pickedRange;
+
+    await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(
+                "Select Date Range",
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              content: SizedBox(
+                width: 300,
+                height: 350,
+                child: SfDateRangePicker(
+                  headerStyle: DateRangePickerHeaderStyle(
+                    textStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  monthCellStyle: DateRangePickerMonthCellStyle(
+                    blackoutDateTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    disabledDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    leadingDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    weekendTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    todayTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    trailingDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    specialDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                  todayHighlightColor: blue3F9D,
+                  selectionColor: blue3F9D,
+                  startRangeSelectionColor: blue3F9D,
+                  endRangeSelectionColor: blue3F9D,
+                  rangeTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  initialSelectedRange: fromDate != null && toDate != null
+                      ? PickerDateRange(fromDate!, toDate!)
+                      : null,
+                  minDate: DateTime(2020),
+                  maxDate: DateTime.now(),
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setState(() {
+                      pickedRange = args.value;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    "Cancel",
+                    style: GoogleFonts.poppins(color: blue3F9D),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: blue3F9D,
+                  ),
+                  onPressed: (pickedRange != null &&
+                      pickedRange!.startDate != null &&
+                      pickedRange!.endDate != null)
+                      ? () {
+                    if (pickedRange != null) {
+                      setState(() {
+                        fromDate = pickedRange!.startDate!;
+                        toDate = pickedRange!.endDate ?? pickedRange!.startDate!;
+                      });
+                    }
+                    Navigator.pop(context);
+                    _loadData();
+                  }
+                      : null,
+                  child: Text(
+                    "OK",
+                    style: GoogleFonts.poppins(color: Colors.white),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -3291,11 +3412,51 @@ class _CreditSheetState extends State<CreditSheet> {
         ),
         toolbarHeight: 75,
         actions: [
+          // Date Range Picker Button
+          InkWell(
+            onTap: () => _selectDateRange(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey[400]!),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.date_range, size: 18, color: black1111),
+                  const SizedBox(width: 8),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        fromDate != null && toDate != null
+                            ? '${DateFormat('dd/MM/yy').format(fromDate!)} - ${DateFormat('dd/MM/yy').format(toDate!)}'
+                            : 'Select Date',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: black1111,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // Refresh Button
           IconButton(
             icon: const Icon(Icons.refresh, color: black1111),
             onPressed: () async {
+              setState(() {
+                fromDate = DateTime.now();
+                toDate = DateTime.now();
+              });
               await _loadData();
-
             },
             tooltip: 'Refresh',
           ),
@@ -3343,6 +3504,16 @@ class _CreditSheetState extends State<CreditSheet> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
+                  if (fromDate != null && toDate != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'from ${DateFormat('dd/MM/yyyy').format(fromDate!)} to ${DateFormat('dd/MM/yyyy').format(toDate!)}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.grey[500],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -3551,6 +3722,9 @@ class _CreditSheetState extends State<CreditSheet> {
     );
   }
 }
+
+
+
 
 
 class PaginationWidget extends StatelessWidget {

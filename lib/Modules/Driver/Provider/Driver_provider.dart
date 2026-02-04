@@ -7227,7 +7227,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
-    return BuildingsData.fromEnquiries(allCustomers, buildingIds);
+    return BuildingsData.fromEnquiries(allCustomers, buildingIds,{},{});
   }
 
   // Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
@@ -7373,7 +7373,7 @@ class DriverProvider with ChangeNotifier {
       DateTime startDate,
       DateTime endDate,
       String routeNumber,
-      String regionId
+      String regionId,
       ) async {
 
     isBuildingLoad = true;
@@ -7384,22 +7384,21 @@ class DriverProvider with ChangeNotifier {
       print("🚀 Starting ultra-fast fetch for route: $routeNumber");
       print("🚀 $today : $startDate");
 
-      // 1. PARALLEL FETCH - Get both DRIVER_SALES and BILLS simultaneously
-      final Future<QuerySnapshot> driverSalesFuture = db.collection("DRIVER_SALES")
+      // 1. PARALLEL FETCH - DRIVER_SALES + BILLS
+      final driverSalesFuture = db.collection("DRIVER_SALES")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      final Future<QuerySnapshot> billsFuture = db.collection("BILLS")
+      final billsFuture = db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      // Execute both queries in parallel
       final results = await Future.wait([driverSalesFuture, billsFuture]);
       final driverSalesSnapshot = results[0];
       final billSnapshot = results[1];
@@ -7409,12 +7408,18 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      // 2. FAST PROCESSING - Extract data efficiently
+      // Extract building & section
       Set<String> buildingIdsSet = {};
       Set<String> sectionsSet = {};
       Set<String> billedCustomerIds = {};
 
-      // Process driver sales data
+      // 🔥 New: Map of DS docId → SHARE_TYPE
+      Map<String, String> dsShareTypeMap = {};
+
+      // 🔥 New: Map DS_ID → list of selected customer IDs
+      Map<String, List<String>> dsSelectedMap = {};
+
+      // ---------- PROCESS DRIVER_SALES ----------
       for (var doc in driverSalesSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final buildingId = data["BUILDING_ID"]?.toString().trim();
@@ -7422,9 +7427,13 @@ class DriverProvider with ChangeNotifier {
 
         if (buildingId?.isNotEmpty == true) buildingIdsSet.add(buildingId!);
         if (section?.isNotEmpty == true) sectionsSet.add(section!);
+
+        // NEW: READ SHARE_TYPE
+        final shareType = data["SHARE_TYPE"]?.toString().trim() ?? "FULL";
+        dsShareTypeMap[doc.id] = shareType;
       }
 
-      // Process bills data (while we have it)
+      // ---------- PROCESS BILLS ----------
       for (var doc in billSnapshot.docs) {
         final customerId = (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString().trim();
         if (customerId?.isNotEmpty == true) billedCustomerIds.add(customerId!);
@@ -7438,14 +7447,28 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections, ${billedCustomerIds.length} billed customers in ");
+      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
 
-      // 3. OPTIMIZED CUSTOMER FETCH
+      // ---------- NEW STEP: Load Partial Assignment Customer IDs ----------
+      for (var dsDoc in driverSalesSnapshot.docs) {
+        final dsId = dsDoc.id;
+        final shareType = dsShareTypeMap[dsId];
+
+        if (shareType == "PARTIAL") {
+          final selectedSnap = await db
+              .collection("DRIVER_SALES")
+              .doc(dsId)
+              .collection("SELECTED_CUSTOMERS")
+              .get();
+
+          dsSelectedMap[dsId] = selectedSnap.docs.map((d) => d.id).toList();
+        }
+      }
+
+      // ---------- CUSTOMER FETCH ----------
       List<Map<String, dynamic>> allCustomers = [];
 
       if (buildingIds.length <= 10 && sections.length <= 10) {
-        // FASTEST PATH - Single query
-        print("⚡ Ultra-fast single query");
         final customerSnapshot = await db.collection('CUSTOMERS')
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
@@ -7462,8 +7485,6 @@ class DriverProvider with ChangeNotifier {
         }).toList();
 
       } else if (buildingIds.length <= 10) {
-        // FAST PATH - Building query + client filter
-        print("🏢 Fast building query with client filtering");
         final customerSnapshot = await db.collection('CUSTOMERS')
             .where("DELIVERY_DAY", isEqualTo: today)
             .where("REGION_ID", isEqualTo: regionId)
@@ -7485,16 +7506,9 @@ class DriverProvider with ChangeNotifier {
             .toList();
 
       } else {
-        // PARALLEL BATCH PROCESSING - Execute multiple queries simultaneously
-        print("🚀 Ultra-fast parallel batch processing");
-
         List<Future<QuerySnapshot>> customerFutures = [];
-        List<List<String>> buildingChunks = [];
-
-        // Create all batch queries
         for (int i = 0; i < buildingIds.length; i += 10) {
           final chunk = buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
-          buildingChunks.add(chunk);
 
           customerFutures.add(
               db.collection('CUSTOMERS')
@@ -7507,9 +7521,9 @@ class DriverProvider with ChangeNotifier {
           );
         }
 
-        // Execute all queries in parallel
         final customerSnapshots = await Future.wait(customerFutures);
         final Set<String> processedCustomerIds = {};
+
         for (var snapshot in customerSnapshots) {
           for (var doc in snapshot.docs) {
             final data = doc.data() as Map<String, dynamic>?;
@@ -7522,30 +7536,51 @@ class DriverProvider with ChangeNotifier {
                   (sections.isEmpty || sectionsSet.contains(section)) &&
                   !processedCustomerIds.contains(customerId)) {
 
-                // Add document ID safely
                 data['id'] = doc.id;
-
-                allCustomers.add(data); // no need for !
+                allCustomers.add(data);
                 processedCustomerIds.add(customerId);
               }
             }
           }
         }
-
       }
 
+      // ---------- FINAL FILTERING (New FULL/PARTIAL Logic) ----------
+      List<Map<String, dynamic>> pendingCustomers = [];
+      Set<String> addedCustomerIds = {};   // 🔥 Prevent duplicates
 
-      // 4. FINAL FILTERING - Remove billed customers
-      List<Map<String, dynamic>> pendingCustomers = allCustomers
-          .where((data) {
-        final customerId = data["CUSTOMER_ID"]?.toString().trim() ?? "";
-        return customerId.isNotEmpty && !billedCustomerIds.contains(customerId);
-      })
-          .toList();
+      for (var dsDoc in driverSalesSnapshot.docs) {
+        final dsId = dsDoc.id;
+        final shareType = dsShareTypeMap[dsId] ?? "FULL";
+        final selectedIds = dsSelectedMap[dsId] ?? [];
 
-      return BuildingsData.fromEnquiries(pendingCustomers, buildingIds);
+        for (var customer in allCustomers) {
+          final customerId = customer["CUSTOMER_ID"]?.toString().trim() ?? "";
+
+          if (customerId.isEmpty) continue;
+          if (billedCustomerIds.contains(customerId)) continue;
+
+          // FILTER BASED ON SHARE TYPE
+          bool shouldAdd = false;
+
+          if (shareType == "FULL") {
+            shouldAdd = true;
+          } else if (shareType == "PARTIAL" && selectedIds.contains(customerId)) {
+            shouldAdd = true;
+          }
+
+          // 🔥 DEDUPLICATE
+          if (shouldAdd && !addedCustomerIds.contains(customerId)) {
+            pendingCustomers.add(customer);
+            addedCustomerIds.add(customerId);  // <--- IMPORTANT
+          }
+        }
+      }
+
+      return BuildingsData.fromEnquiries(pendingCustomers, buildingIds,{},{});
 
     } catch (e, stackTrace) {
+      print("❌ ERROR: $e");
       return BuildingsData(buildings: {});
     } finally {
       isBuildingLoad = false;
@@ -7643,7 +7678,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
-    return BuildingsData.fromEnquiries(completedCustomers, buildingIds);
+    return BuildingsData.fromEnquiries(completedCustomers, buildingIds,{},{});
   }
 
   Future<void> fetchSharedToDriverCancelledBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
@@ -7736,7 +7771,7 @@ class DriverProvider with ChangeNotifier {
     isBuildingLoad = false;
     notifyListeners();
 
-    return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds);
+    return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds,{},{});
   }
 
   searchSharedCustomerOrBuildings(String searchQuery){

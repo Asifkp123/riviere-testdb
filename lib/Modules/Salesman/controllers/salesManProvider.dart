@@ -35,7 +35,7 @@ import '../models/salesDetailsModel.dart';
 import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
-import '../views/homeScreen/widgets/sale Cancel Page.dart';
+import '../views/homeScreen/widgets/saleCancelPage.dart';
 import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
 import 'authProviderForSalesMan.dart';
@@ -904,8 +904,8 @@ class SalesManProvider extends ChangeNotifier {
         );
       } else {
         salesBuildingsData = await fetchPendingSaleCustomers(
-          startDate,
-          endDate,
+          startDate!,
+          endDate!,
           routeId,
           routeNumber,
           regionId,
@@ -1146,13 +1146,13 @@ class SalesManProvider extends ChangeNotifier {
 
   /// vacation status added
   Future<BuildingsData> fetchPendingSaleCustomers(
-      var startDate,
-      var endDate,
+      DateTime startDate,
+      DateTime endDate,
       String routeId,
       String routeNumber,
       String regionId,
-      String section)
-  async {
+      String section,
+      ) async {
     print(routeNumber);
     print(regionId);
     print(section);
@@ -1165,16 +1165,12 @@ class SalesManProvider extends ChangeNotifier {
     print(today);
     print("aaaaaaaaaaaaaaaaaaa111111111");
     DateTime currentDate = DateTime.now();
-    DateTime todayDate =
-        DateTime(currentDate.year, currentDate.month, currentDate.day);
+    DateTime todayDate = DateTime(currentDate.year, currentDate.month, currentDate.day);
 
     try {
-      // ✅ Step 1: Update vacation status for THIS ROUTE only
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
 
-      // print('today  '+today);
-      // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
       final results = await Future.wait([
         db
             .collection('CUSTOMERS')
@@ -1212,32 +1208,72 @@ class SalesManProvider extends ChangeNotifier {
         return data;
       }).toList();
 
+      // Get billed customer IDs
       Set<String> billCustomerIds = billQuerySnapshot.docs
           .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
           .where((id) => id.isNotEmpty)
           .toSet();
 
+      // Process DRIVER_SALES
+      Map<String, String> shareTypeByBuilding = {};
+      Map<String, List<String>> selectedIdsByBuilding = {};
+      List<String> buildingIdsWithYesStatus = [];
+
+      for (var dsDoc in driverSalesSnapshot.docs) {
+        final data = dsDoc.data() as Map<String, dynamic>;
+        final dsId = dsDoc.id;
+        final shareType = data["SHARE_TYPE"]?.toString() ?? "FULL";
+        final buildingId = (data["BUILDING_ID"] ?? "").toString();
+
+        if (buildingId.isEmpty) continue;
+
+        if (!buildingIdsWithYesStatus.contains(buildingId)) {
+          buildingIdsWithYesStatus.add(buildingId);
+        }
+
+        shareTypeByBuilding[buildingId] = shareType;
+
+        if (shareType == "PARTIAL") {
+          final selectedSnap = await db
+              .collection("DRIVER_SALES")
+              .doc(dsId)
+              .collection("SELECTED_CUSTOMERS")
+              .get();
+
+          final ids = selectedSnap.docs.map((d) => d.id).toList();
+          selectedIdsByBuilding[buildingId] = ids;
+        } else {
+          selectedIdsByBuilding[buildingId] = [];
+        }
+      }
+
+      // ✅ Just remove billed customers - DON'T FILTER BY PARTIAL
       List<Map<String, dynamic>> filteredCustomers = rawData
-          .where((customerData) => !billCustomerIds
-              .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+          .where((cust) {
+        final customerId = (cust["CUSTOMER_ID"] ?? "").toString();
+        return customerId.isNotEmpty && !billCustomerIds.contains(customerId);
+      })
           .toList();
 
-      List<String> buildingIds = driverSalesSnapshot.docs
-          .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
-          .where((id) => id.isNotEmpty)
-          .toList();
+      print('✅ Total pending customers (after removing billed): ${filteredCustomers.length}');
+      print('📋 Buildings with DRIVER_SALES: ${buildingIdsWithYesStatus.length}');
+      print('📋 Share types: $shareTypeByBuilding');
+      print('📋 Selected IDs: $selectedIdsByBuilding');
 
-      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+      return BuildingsData.fromEnquiries(
+        filteredCustomers,
+        buildingIdsWithYesStatus,
+        selectedIdsByBuilding,
+        shareTypeByBuilding,
+      );
     } catch (e) {
-      print('Error fetching pending sale customers: $e');
+      print('❌ Error: $e');
       rethrow;
     } finally {
       isBuildingLoad = false;
       notifyListeners();
     }
-  }
-
-// ✅ Updated version - removes problematic Firestore filter
+  }// ✅ Updated version - removes problematic Firestore filter
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
       String today, String section, DateTime currentDate) async {
     try {
@@ -1464,7 +1500,7 @@ class SalesManProvider extends ChangeNotifier {
 
       List<String> buildingIds = buildingIdsSet.toList();
 
-      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds,{},{});
     } catch (e) {
       print('Error fetching completed sale customers: $e');
       rethrow;
@@ -1606,7 +1642,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
           .toList();
 
-      return BuildingsData.fromEnquiries(filteredData, []);
+      return BuildingsData.fromEnquiries(filteredData, [],{},{});
     } catch (e) {
       print('Error fetching cancelled sale customers: $e');
       rethrow;
@@ -1634,6 +1670,9 @@ class SalesManProvider extends ChangeNotifier {
     shareMap["BUILDING_ID"] = buildingId;
     shareMap["BUILDING_NAME"] = buildingName;
     shareMap["SECTION"] = section;
+
+    shareMap["SHARE_TYPE"] = "FULL";
+
     await db.collection("DRIVER_SALES").doc(key).set(shareMap);
   }
 
@@ -1675,6 +1714,85 @@ class SalesManProvider extends ChangeNotifier {
     }
     return;
   }
+
+  Future<String> getOrCreateDriverSalesDoc({
+    required String buildingId,
+    required String buildingName,
+    required String section,
+  }) async {
+
+    final userData = await getUserData();
+
+    // Check if existing DRIVER_SALES entry already exists for today
+    final startDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    final existing = await db.collection("DRIVER_SALES")
+        .where("BUILDING_ID", isEqualTo: buildingId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    // If exists → reuse original ID
+    if (existing.docs.isNotEmpty) {
+      return existing.docs.first.id;
+    }
+    // Else create new
+    final String key = "DS${DateTime.now().millisecondsSinceEpoch}";
+    print('UUUUDIIDIIDDDDDD  $key');
+
+    await db.collection("DRIVER_SALES").doc(key).set({
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_ID": userData["userId"] ?? "",
+      "ADDED_BY_NAME": userData["userName"] ?? "",
+      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+      "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
+      "ROUTE_NUMBER": userData["route"] ?? "",
+      "REGION": userData["region"] ?? "",
+      "REGION_ID": userData["regionId"] ?? "",
+      "BUILDING_ID": buildingId,
+      "BUILDING_NAME": buildingName,
+      "SECTION": section,
+      "SHARE_TYPE": "PARTIAL",
+    });
+
+    return key;
+  }
+
+  Future<void> shareSingleCustomerToDriver({
+    required String buildingId,
+    required String buildingName,
+    required String section,
+    required String customerId,
+  }) async {
+
+    // Get or create DRIVER_SALES document
+    String dsId = await getOrCreateDriverSalesDoc(
+      buildingId: buildingId,
+      buildingName: buildingName,
+      section: section,
+    );
+
+    print('$dsId Driver Slaes IDDD ');
+    // Update SHARE_TYPE to partial (in case it was full)
+    await db.collection("DRIVER_SALES").doc(dsId).update({
+      "SHARE_TYPE": "PARTIAL",
+    });
+
+    // Add customer inside subcollection
+    await db.collection("DRIVER_SALES")
+        .doc(dsId)
+        .collection("SELECTED_CUSTOMERS")
+        .doc(customerId)
+        .set({
+      "customerId": customerId,
+      "addedAt": DateTime.now(),
+    });
+  }
+
+
+
 
   DateTime salesManHomeDateTime = DateTime.now();
   updateHomeDate(String formattedDate, DateTime dateTime) {
@@ -12285,7 +12403,7 @@ print("11111");
 
       List<String> buildingIds = buildingIdsSet.toList();
 
-      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds,{},{});
     } catch (e) {
       print('Error fetching completed sale customers: $e');
       rethrow;
@@ -12396,7 +12514,7 @@ print("11111");
           .toList();
 
       // ✅ Step 6: Return final mapped structure
-      return BuildingsData.fromEnquiries(filteredData, []);
+      return BuildingsData.fromEnquiries(filteredData, [],{},{});
     } catch (e) {
       print('Error fetching cancelled sale customers: $e');
       rethrow;
@@ -12494,7 +12612,7 @@ print("11111");
 
       List<String> buildingIds = buildingIdsSet.toList();
 
-      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds,{},{});
     } catch (e) {
       print('Error fetching pending sale customers: $e');
       rethrow;
