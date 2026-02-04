@@ -102,11 +102,9 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                 // }else{
                                 //   regionId=authProDriver.driverRegionId;
                                 // }
-                                print("staffRegionId: ${regionId}");
                                 if(salesManPro.searchPhoneOrderCt.text.isNotEmpty){
                                   salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId!,salesManPro.searchPhoneOrderCt.text).then((customerDetailsModel) {
                                     if (customerDetailsModel != null) {
-                                      print("jheiuweijkds");
                                       callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                     } else {
                                       ScaffoldMessenger.of(context).showSnackBar(

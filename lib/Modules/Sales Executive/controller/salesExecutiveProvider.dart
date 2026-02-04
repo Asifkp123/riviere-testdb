@@ -977,15 +977,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     String productId,
   )
   async {
-    final prefs = await SharedPreferences.getInstance();
-    final staffRouteId = prefs.getStringList('routeId');
-
-    if (staffRouteId == null || staffRouteId.isEmpty) {
-      showWarningSnackBar(context, '⚠️ No route ID found');
-      return;
-    }
-
-    String stockId = staffRouteId.first;
+    // final prefs = await SharedPreferences.getInstance();
+    // final staffRouteId = prefs.getStringList('routeId');
+    //
+    // if (staffRouteId == null || staffRouteId.isEmpty) {
+    //   showWarningSnackBar(context, '⚠️ No route ID found');
+    //   return;
+    // }
+    //
+    // String stockId = staffRouteId.first;
 
     salesPaymentType = [];
 
@@ -1716,7 +1716,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<String> paymentTermsList = [
     '30 days',
     '60 days',
-    '90 days',
+    '3 Month',
+    '4 Month',
   ];
 
   /// add enquiry

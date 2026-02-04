@@ -853,7 +853,7 @@ class DepositReturn extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.depositReturnedAmount)} AED', 'Payments'),
                 ],
               );
             },
@@ -865,7 +865,7 @@ class DepositReturn extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalDepositReturnCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalDepositReturnAmount)} AED', 'Payments'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.depositReturnedAmount)} AED', 'Payments'),
                   ],
                 );
               }
