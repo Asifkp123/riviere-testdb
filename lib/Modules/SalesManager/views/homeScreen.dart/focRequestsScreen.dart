@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingFOCRequestsScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,6 +47,61 @@ class FocRequestsScreen extends StatelessWidget {
             String selectedCategory = value.selectedFocScreenCategory;
             return Column(
               children: [
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context, salesManagerPro, child) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              salesManagerPro.setSelectedFocType('FOC');
+                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                              decoration: BoxDecoration(
+                                color: salesManagerPro.selectedFocType == 'FOC' ? blue3F9D : whiteFFFF,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: blue3F9D),
+                              ),
+                              child: Text(
+                                'Standard FOC',
+                                style: TextStyle(
+                                  color: salesManagerPro.selectedFocType == 'FOC' ? whiteFFFF : blue3F9D,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          InkWell(
+                            onTap: () {
+                              salesManagerPro.setSelectedFocType('MARKETING_FOC');
+                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                              decoration: BoxDecoration(
+                                color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? blue3F9D : whiteFFFF,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: blue3F9D),
+                              ),
+                              child: Text(
+                                'Marketing FOC',
+                                style: TextStyle(
+                                  color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? whiteFFFF : blue3F9D,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
                 Consumer<SalesManagerMainProvider>(
                   builder: (context25, salesManagerPro, child) {
                     return
@@ -101,7 +157,7 @@ class FocRequestsScreen extends StatelessWidget {
     try {
       if (salesManagerPro.isLoadingForFoc) {
         print("Still loading... ignoring duplicate click");
-        return;
+        // return;
       }
       salesManagerPro.setLoading(true);
       salesManagerPro.clearFocData(); // Clear previous data
@@ -118,13 +174,23 @@ class FocRequestsScreen extends StatelessWidget {
       salesManagerPro.salesReportFromDateTime = null;
       salesManagerPro.salesReportToDateTime = null;
 
-      await salesManagerPro.fetchFOCStatusWiseData(
-        addedRegion,
-        category.toUpperCase(),
-        firstDate,
-        endDate,
-        context
-      );
+      if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
+        await salesManagerPro.fetchMarketingFOCStatusWiseData(
+          addedRegion,
+          category.toUpperCase(),
+          firstDate,
+          endDate,
+          context
+        );
+      } else {
+        await salesManagerPro.fetchFOCStatusWiseData(
+          addedRegion,
+          category.toUpperCase(),
+          firstDate,
+          endDate,
+          context
+        );
+      }
     } catch (e) {
       salesManagerPro.errorMessage = 'Failed to load data: $e';
     } finally {
@@ -134,8 +200,20 @@ class FocRequestsScreen extends StatelessWidget {
 
   Widget _getContentForSelectedCategory(String category, BuildContext context,
       String addedById, String addedByName, String addedByPhone) {
+    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
     switch (category) {
       case "Pending":
+       if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
+         return PendingMarketingFocRequestsScreen(
+           addedById: addedById,
+           addedByName: addedByName,
+           addedByPhone: addedByPhone,
+           addedRegion: addedRegion,
+           regionId: addedRegionId,
+           fromWhere: 'Pending',
+         );
+       }
         return PendingFocRequestsScreen(
           addedById: addedById,
           addedByName: addedByName,
@@ -144,6 +222,16 @@ class FocRequestsScreen extends StatelessWidget {
           regionId: addedRegionId, fromWhere: 'Pending',
         );
       case "Rejected":
+        if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
+          return PendingMarketingFocRequestsScreen(
+            addedById: addedById,
+            addedByName: addedByName,
+            addedByPhone: addedByPhone,
+            addedRegion: addedRegion,
+            regionId: addedRegionId,
+            fromWhere: 'Rejected',
+          );
+        }
         return PendingFocRequestsScreen(
           addedById: addedById,
           addedByName: addedByName,
@@ -152,6 +240,16 @@ class FocRequestsScreen extends StatelessWidget {
           regionId: addedRegionId, fromWhere: 'Rejected',
         );
       case "Approved":
+        if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
+          return PendingMarketingFocRequestsScreen(
+            addedById: addedById,
+            addedByName: addedByName,
+            addedByPhone: addedByPhone,
+            addedRegion: addedRegion,
+            regionId: addedRegionId,
+            fromWhere: 'Approved',
+          );
+        }
         return ApprovedFocRequestsScreen(
             addedRegion: addedRegion,
             regionId: addedRegionId,

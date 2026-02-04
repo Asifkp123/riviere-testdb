@@ -15,7 +15,7 @@ import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
 import 'dart:math' as math;
-import 'dart:collection';
+import 'dart:collection'; 
 class DriverProvider with ChangeNotifier {
 
   bool _isLoading = true;
