@@ -1240,8 +1240,6 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                                   ),
                                 ),
                                 items: provider.salesmanStaffList.map((staff) {
-                                  final uniqueValue = "${staff['section']}|${staff['name']}";
-
                                   return DropdownMenuItem<String>(
                                     value: staff['section'],
                                     child: Text("${staff['section']} (${staff['name']})"),
