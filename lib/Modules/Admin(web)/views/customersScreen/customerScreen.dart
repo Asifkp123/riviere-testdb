@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +18,8 @@ class CustomerScreen extends StatelessWidget {
   final String adminName;
   final String adminPhone;
 
-  const CustomerScreen({super.key, required this.adminName, required this.adminPhone});
+  const CustomerScreen(
+      {super.key, required this.adminName, required this.adminPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -59,13 +59,13 @@ class CustomerScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       child: va.isLoadingCustomers
                           ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                          // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                        ),
-                      )
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: blue0DED,
+                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                              ),
+                            )
                           : PaginationCustomerDetailsWidget());
                 }),
               ),
@@ -98,22 +98,24 @@ class CustomerScreen extends StatelessWidget {
             fontSize: 22,
           ),
           const Spacer(),
-          CustomSearchField(controller: adminPro.searchCustomerController, hintText: 'Search here'),
+          CustomSearchField(
+              controller: adminPro.searchCustomerController,
+              hintText: 'Search here'),
           const SizedBox(width: 15),
-          SearchButton(
-              onTap:(){
+          SearchButton(onTap: () {
             adminPro.fetchInitialCustomersDetailsReport(
               queryText: adminPro.searchCustomerController.text,
-
-              regionQuery: adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+              regionQuery:
+                  adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
               routeNumber: adminPro.selectedRouteNoForReport != "Route"
                   ? adminPro.selectedRouteNoForReport
                   : null,
-              customerTypeQuery: adminPro.selectedCustomerTypeForReport != "Customer Type"
-                  ? adminPro.selectedCustomerTypeForReport
-                  : null,
+              customerTypeQuery:
+                  adminPro.selectedCustomerTypeForReport != "Customer Type"
+                      ? adminPro.selectedCustomerTypeForReport
+                      : null,
             );
-          } ),
+          }),
           const SizedBox(width: 15),
           // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
           //   builder: (context46,adminPro,v,child) {
@@ -150,7 +152,8 @@ class CustomerScreen extends StatelessWidget {
         // Prepend "All" as a RegionModel instance
         List<RegionModel> regions = [
           // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
-          ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId, r.regionName, dbProvider.selectedCity == r.regionName)),
+          ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
+              r.regionName, dbProvider.selectedCity == r.regionName)),
         ];
 
         return Container(
@@ -186,7 +189,9 @@ class CustomerScreen extends StatelessWidget {
                           fontSize: 14,
                           color: isSelected
                               ? clFFFFFF
-                              : (region.regionName == "All" ? black1111 : grey5454),
+                              : (region.regionName == "All"
+                                  ? black1111
+                                  : grey5454),
                         ),
                       ),
                       if (isSelected) const SizedBox(width: 5),
@@ -212,14 +217,18 @@ class CustomerScreen extends StatelessWidget {
                   onSelected: (_) async {
                     dbProvider.setSelectedCity(region.regionName);
                     await dbProvider.fetchInitialCustomersDetailsReport(
-                      regionQuery: region.regionName == "All" ? null : region.regionName,
-                      routeNumber: dbProvider.selectedRouteNoForReport != "Route"
-                          ? dbProvider.selectedRouteNoForReport
-                          : null,
+                      regionQuery:
+                          region.regionName == "All" ? null : region.regionName,
+                      routeNumber:
+                          dbProvider.selectedRouteNoForReport != "Route"
+                              ? dbProvider.selectedRouteNoForReport
+                              : null,
                       queryText: dbProvider.searchCustomerController.text,
-                      customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type"
-                          ? dbProvider.selectedCustomerTypeForReport
-                          : null,
+                      customerTypeQuery:
+                          dbProvider.selectedCustomerTypeForReport !=
+                                  "Customer Type"
+                              ? dbProvider.selectedCustomerTypeForReport
+                              : null,
                     );
                   },
                   selectedColor: const Color(0xff2C3F9D),
@@ -239,7 +248,8 @@ class CustomerScreen extends StatelessWidget {
                 height: 45,
                 width: 185,
                 key: ValueKey(dbProvider.selectedCity),
-                onChanged: (v) => dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
+                onChanged: (v) =>
+                    dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
                 hintText: "Route",
                 options: dbProvider.getRoutesByRegion(
                   context,
@@ -250,12 +260,15 @@ class CustomerScreen extends StatelessWidget {
                     dbProvider.setSelectedRouteForCustomerReport(selection);
                     await dbProvider.fetchInitialCustomersDetailsReport(
                       queryText: dbProvider.searchCustomerController.text,
-
-                      regionQuery: dbProvider.selectedCity != "All" ? dbProvider.selectedCity : null,
-                      routeNumber: selection != "Route" ? selection : null,
-                      customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type"
-                          ? dbProvider.selectedCustomerTypeForReport
+                      regionQuery: dbProvider.selectedCity != "All"
+                          ? dbProvider.selectedCity
                           : null,
+                      routeNumber: selection != "Route" ? selection : null,
+                      customerTypeQuery:
+                          dbProvider.selectedCustomerTypeForReport !=
+                                  "Customer Type"
+                              ? dbProvider.selectedCustomerTypeForReport
+                              : null,
                     );
                   }
                 },
@@ -273,22 +286,24 @@ class CustomerScreen extends StatelessWidget {
                 height: 45,
                 onSelected: (String? selection) async {
                   if (selection != null) {
-                    dbProvider.setSelecteedCustomerTypeForCustomerReport(selection);
+                    dbProvider
+                        .setSelecteedCustomerTypeForCustomerReport(selection);
                     await dbProvider.fetchInitialCustomersDetailsReport(
                       queryText: dbProvider.searchCustomerController.text,
-
-                      regionQuery: dbProvider.selectedCity != "All" ? dbProvider.selectedCity : null,
-                      routeNumber: dbProvider.selectedRouteNoForReport != "Route"
-                          ? dbProvider.selectedRouteNoForReport
+                      regionQuery: dbProvider.selectedCity != "All"
+                          ? dbProvider.selectedCity
                           : null,
-                      customerTypeQuery: selection != "Customer Type" ? selection : null,
+                      routeNumber:
+                          dbProvider.selectedRouteNoForReport != "Route"
+                              ? dbProvider.selectedRouteNoForReport
+                              : null,
+                      customerTypeQuery:
+                          selection != "Customer Type" ? selection : null,
                     );
                   }
                 },
               ),
-
               RefreshButton(onTap: dbProvider.refreshCustomerReport),
-
             ],
           ),
         );
@@ -322,24 +337,26 @@ class CustomerScreen extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: headers.map((header) => Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: Row(
-              children: [
-                Image.asset(header['icon']!, width: 24),
-                const SizedBox(width: 5),
-                Text(
-                  header['text']!,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: cl000000,
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
-          )).toList(),
+          children: headers
+              .map((header) => Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: Row(
+                      children: [
+                        Image.asset(header['icon']!, width: 24),
+                        const SizedBox(width: 5),
+                        Text(
+                          header['text']!,
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: cl000000,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
+                  ))
+              .toList(),
         ),
       ),
     );
@@ -470,12 +487,45 @@ class CustomerScreen extends StatelessWidget {
                 ),
                 Column(
                   children: [
+                    Consumer<CustomerCareWebMainProvider>(
+                        builder: (context, value10, child) {
+                      return InkWell(
+                          onTap: () async {},
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: blue8ED0,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset('assets/icons/editbutton.png',
+                                    width: 16, height: 16, color: clFFFFFF),
+                                // Icon(Icons.edit, size: 14, color: textColor),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Edit',
+                                  style: GoogleFonts.poppins(
+                                    color: clFFFFFF,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ));
+                    }),
+                    const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 5, horizontal: 10),
                       child: Row(
                         children: [
                           Icon(
@@ -522,6 +572,7 @@ class CustomerScreen extends StatelessWidget {
     );
   }
 }
+
 class PaginationCustomerDetailsWidget extends StatelessWidget {
   const PaginationCustomerDetailsWidget({super.key});
 
@@ -541,8 +592,6 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
-
-
             );
           },
           onPreviousPage: () {
@@ -553,7 +602,6 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerTypeQuery: provider.selectedCustomerTypeForReport,
 
               // queryText: provider.searchControllerforCustomerReport.text,
-
             );
           },
           onNextPage: (callType) {
@@ -562,7 +610,6 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
-
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
@@ -858,120 +905,120 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
 //                             //     ),
 //                             //     context);
 //                           },
-  //                           child: Container(
-  //                             padding: const EdgeInsets.all(8),
-  //                             decoration: BoxDecoration(
-  //                                 color: Colors.white,
-  //                                 borderRadius: BorderRadius.circular(8),
-  //                                 border: Border.all(color: whiteEBEB)),
-  //                             child: Row(
-  //                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                               children: [
-  //                                 Expanded(
-  //                                   child: Column(
-  //                                     crossAxisAlignment: CrossAxisAlignment.start,
-  //                                     children: [
-  //                                       Row(
-  //                                         children: [
-  //                                           Image.asset(
-  //                                               'assets/icons/personWithCircle.png',
-  //                                               width: 25),
-  //                                           sizedBoxWT10,
-  //                                           Text(customer.customerName,
-  //                                               style: GoogleFonts.poppins(
-  //                                                   textStyle: TextStyle(
-  //                                                       fontSize: 16,
-  //                                                       fontWeight: FontWeight.w500,
-  //                                                       color: black0000))),
-  //                                         ],
-  //                                       ),
-  //                                       sizedBoxHT10,
-  //                                       Row(
-  //                                         mainAxisAlignment:
-  //                                             MainAxisAlignment.spaceBetween,
-  //                                         children: [
-  //                                           Row(
-  //                                             children: [
-  //                                               Image.asset(
-  //                                                   'assets/icons/buildingblackicon.png',
-  //                                                   width: 25),
-  //                                               sizedBoxWT10,
-  //                                               Text(customer.buildingName,
-  //                                                   style: GoogleFonts.poppins(
-  //                                                       textStyle: TextStyle(
-  //                                                           fontSize: 16,
-  //                                                           fontWeight: wt600,
-  //                                                           color: black1111))),
-  //                                             ],
-  //                                           ),
-  //                                           Row(
-  //                                             children: [
-  //                                               Image.asset(
-  //                                                   'assets/icons/mage_building-b.png',
-  //                                                   width: 25),
-  //                                               sizedBoxWT3,
-  //                                               Text(customer.buildingNumber,
-  //                                                   style: GoogleFonts.poppins(
-  //                                                       textStyle: TextStyle(
-  //                                                           fontSize: 14,
-  //                                                           color: black1111))),
-  //                                               sizedBoxWT10
-  //                                             ],
-  //                                           ),
-  //                                         ],
-  //                                       ),
-  //                                       sizedBoxHT10,
-  //                                       Row(children: _buildDetailsRow(customer)),
-  //                                     ],
-  //                                   ),
-  //                                 ),
-  //                                 Column(
-  //                                   children: [
-  //                                     Container(
-  //                                       decoration: BoxDecoration(
-  //                                           color: blueF3FF,
-  //                                           borderRadius: BorderRadius.circular(15)),
-  //                                       padding: EdgeInsets.symmetric(
-  //                                           vertical: 5, horizontal: 10),
-  //                                       child: Row(
-  //                                         children: [
-  //                                           Icon(
-  //                                             size: 14,
-  //                                             Icons.person_outline,
-  //                                             color: blue3F9D,
-  //                                           ),
-  //                                           Text(' ${customer.customerType}',
-  //                                               style: GoogleFonts.poppins(
-  //                                                   textStyle: TextStyle(
-  //                                                       fontSize: 11,
-  //                                                       color: blue3F9D))),
-  //                                         ],
-  //                                       ),
-  //                                     ),
-  //                                     sizedBoxHT25,
-  //                                     Row(
-  //                                       children: [
-  //                                         Image.asset(
-  //                                           'assets/mapButton.png',
-  //                                           scale: 2.5,
-  //                                         ),
-  //                                         sizedBoxWT8,
-  //                                         Image.asset(
-  //                                           'assets/whatsAppButton.png',
-  //                                           scale: 2.5,
-  //                                         ),
-  //                                         sizedBoxWT8,
-  //                                         Image.asset(
-  //                                           'assets/callButton.png',
-  //                                           scale: 2.5,
-  //                                         ),
-  //                                       ],
-  //                                     ),
-  //                                   ],
-  //                                 ),
-  //                               ],
-  //                             ),
-  //                           ),
+//                           child: Container(
+//                             padding: const EdgeInsets.all(8),
+//                             decoration: BoxDecoration(
+//                                 color: Colors.white,
+//                                 borderRadius: BorderRadius.circular(8),
+//                                 border: Border.all(color: whiteEBEB)),
+//                             child: Row(
+//                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                               children: [
+//                                 Expanded(
+//                                   child: Column(
+//                                     crossAxisAlignment: CrossAxisAlignment.start,
+//                                     children: [
+//                                       Row(
+//                                         children: [
+//                                           Image.asset(
+//                                               'assets/icons/personWithCircle.png',
+//                                               width: 25),
+//                                           sizedBoxWT10,
+//                                           Text(customer.customerName,
+//                                               style: GoogleFonts.poppins(
+//                                                   textStyle: TextStyle(
+//                                                       fontSize: 16,
+//                                                       fontWeight: FontWeight.w500,
+//                                                       color: black0000))),
+//                                         ],
+//                                       ),
+//                                       sizedBoxHT10,
+//                                       Row(
+//                                         mainAxisAlignment:
+//                                             MainAxisAlignment.spaceBetween,
+//                                         children: [
+//                                           Row(
+//                                             children: [
+//                                               Image.asset(
+//                                                   'assets/icons/buildingblackicon.png',
+//                                                   width: 25),
+//                                               sizedBoxWT10,
+//                                               Text(customer.buildingName,
+//                                                   style: GoogleFonts.poppins(
+//                                                       textStyle: TextStyle(
+//                                                           fontSize: 16,
+//                                                           fontWeight: wt600,
+//                                                           color: black1111))),
+//                                             ],
+//                                           ),
+//                                           Row(
+//                                             children: [
+//                                               Image.asset(
+//                                                   'assets/icons/mage_building-b.png',
+//                                                   width: 25),
+//                                               sizedBoxWT3,
+//                                               Text(customer.buildingNumber,
+//                                                   style: GoogleFonts.poppins(
+//                                                       textStyle: TextStyle(
+//                                                           fontSize: 14,
+//                                                           color: black1111))),
+//                                               sizedBoxWT10
+//                                             ],
+//                                           ),
+//                                         ],
+//                                       ),
+//                                       sizedBoxHT10,
+//                                       Row(children: _buildDetailsRow(customer)),
+//                                     ],
+//                                   ),
+//                                 ),
+//                                 Column(
+//                                   children: [
+//                                     Container(
+//                                       decoration: BoxDecoration(
+//                                           color: blueF3FF,
+//                                           borderRadius: BorderRadius.circular(15)),
+//                                       padding: EdgeInsets.symmetric(
+//                                           vertical: 5, horizontal: 10),
+//                                       child: Row(
+//                                         children: [
+//                                           Icon(
+//                                             size: 14,
+//                                             Icons.person_outline,
+//                                             color: blue3F9D,
+//                                           ),
+//                                           Text(' ${customer.customerType}',
+//                                               style: GoogleFonts.poppins(
+//                                                   textStyle: TextStyle(
+//                                                       fontSize: 11,
+//                                                       color: blue3F9D))),
+//                                         ],
+//                                       ),
+//                                     ),
+//                                     sizedBoxHT25,
+//                                     Row(
+//                                       children: [
+//                                         Image.asset(
+//                                           'assets/mapButton.png',
+//                                           scale: 2.5,
+//                                         ),
+//                                         sizedBoxWT8,
+//                                         Image.asset(
+//                                           'assets/whatsAppButton.png',
+//                                           scale: 2.5,
+//                                         ),
+//                                         sizedBoxWT8,
+//                                         Image.asset(
+//                                           'assets/callButton.png',
+//                                           scale: 2.5,
+//                                         ),
+//                                       ],
+//                                     ),
+//                                   ],
+//                                 ),
+//                               ],
+//                             ),
+//                           ),
 //                         ),
 //                       );
 //                     });
