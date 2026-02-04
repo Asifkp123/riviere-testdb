@@ -144,22 +144,86 @@ class CancelSalesDetailsScreen extends StatelessWidget {
   }
 }
 
-class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String loginJobRole;
-  String viewFrom;
+class CancelSalesDetailsScreenForBuilding extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String loginJobRole;
+  final String viewFrom;
   final CustomerDetailsModel customerData;
   final CancelledModel cancelledData;
-  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,
-    required this.customerData,required this.cancelledData,required this.loginJobRole,required this.viewFrom,});
+
+  const CancelSalesDetailsScreenForBuilding({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.customerData,
+    required this.cancelledData,
+    required this.loginJobRole,
+    required this.viewFrom,
+  });
+
+  @override
+  State<CancelSalesDetailsScreenForBuilding> createState() => _CancelSalesDetailsScreenForBuildingState();
+}
+
+class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetailsScreenForBuilding> {
+  void showCustomLoader(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                ),
+                SizedBox(height: 15),
+                Text(
+                  'Please wait...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void hideCustomLoader(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    
+    // Determine if FAB should be hidden based on role or viewFrom
+    bool shouldHideFab = widget.loginJobRole == "Sales Manager" || 
+                         widget.loginJobRole == "Branch Manager" || 
+                         widget.viewFrom == "PENDING_TASK";
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -175,7 +239,13 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: viewFrom,),
+              SalesDetailsContainer_Widget(
+                customerData: widget.customerData,
+                addedByPhone: widget.addedByPhone,
+                addedById: widget.addedById,
+                addedByName: widget.addedByName,
+                viewFrom: widget.viewFrom,
+              ),
               sizedBoxHT5,
               Container(
                 margin: const EdgeInsets.only(top: 16),
@@ -200,7 +270,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                     ),
                     sizedBoxHT5,
                     Text_Widget(
-                      text: cancelledData.cancelReason,
+                      text: widget.cancelledData.cancelReason,
                       fontSize: font13,
                       color: Colors.red,
                     ),
@@ -208,7 +278,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                     Align(
                       alignment: FractionalOffset.centerRight,
                       child: Text_Widget(
-                        text: outputDateTimeFormat.format(cancelledData.cancelDate),
+                        text: outputDateTimeFormat.format(widget.cancelledData.cancelDate),
                         color: Colors.black87,
                         fontSize: font12,
                         fontweight: wt400,
@@ -223,86 +293,150 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      /// commented yasar
-      // floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-      //     builder: (context12,salesmanPro,salesmanHomePro,child) {
-      //       return loginJobRole!="Sales Manager"?
-      //         Container(
-      //         height: 45,
-      //         width: width,
-      //         margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-      //         decoration: BoxDecoration(
-      //           borderRadius:BorderRadius.circular(25),
-      //           boxShadow: [
-      //             BoxShadow(
-      //               color: Colors.black.withOpacity(0.2),
-      //               spreadRadius: 1,
-      //               blurRadius: 3,
-      //               offset: const Offset(0, 1),
-      //             ),
-      //           ],
-      //         ),
-      //         child: ElevatedButton(
-      //           onPressed: () async {
-      //             salesmanPro.toggleDismiss();
-      //             salesmanPro.clearExtraAgreementControllers();
-      //             salesmanPro.clearReturnControllers();
-      //             salesmanPro.clearLostControllers();
-      //             salesmanPro.clearCancelAgreement();
-      //             salesmanPro.clearSaleDetailsControllers();
-      //             salesmanPro.notifyAgreementPdf(false);
-      //             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
-      //             if (customerDetailsModel != null) {
-      //               final prefs = await SharedPreferences.getInstance();
-      //               List<String>? staffRouteId = prefs.getStringList('routeId');
-      //               salesmanPro.checkStockAvailable(staffRouteId!.first);
-      //               salesExecutivePro.clearQrControllers();
-      //               salesmanPro.showOtherProducts(customerDetailsModel);
-      //               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-      //               salesmanPro.notifySalesShowCount(customerDetailsModel);
-      //               // print("pssssssssssssssssss : "+from);
-      //               // if(from!='salesman'&&from!='driver')  {
-      //                 callNext(
-      //                   SalesDetailsScreen(
-      //                     customerData: customerDetailsModel,
-      //                     addedByPhone: addedByPhone,
-      //                     addedById: addedById,
-      //                     addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-      //                   ),
-      //                   context,
-      //                 );
-      //               }
-      //             else {
-      //               ScaffoldMessenger.of(context).showSnackBar(
-      //                 const SnackBar(content: Text('Customer details not found')),
-      //               );
-      //             }
-      //
-      //           },
-      //           style: ElevatedButton.styleFrom(
-      //             side: BorderSide(color: violet3F9D),
-      //             backgroundColor: Colors.white,
-      //             foregroundColor: Colors.white,
-      //             padding: const EdgeInsets.symmetric(vertical: 8),
-      //             shape: RoundedRectangleBorder(
-      //               borderRadius: BorderRadius.circular(20),
-      //             ),
-      //             elevation: 0,
-      //           ),
-      //           child: const Text(
-      //             'Sale Again',
-      //             style: TextStyle(
-      //               fontSize: 16,
-      //               color: violet3F9D,
-      //               fontFamily: "Poppins",
-      //               fontWeight: FontWeight.w600,
-      //             ),
-      //           ),
-      //         ),
-      //       ):const SizedBox.shrink();
-      //     }
-      // ) ,
+      floatingActionButton: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: shouldHideFab
+              ? const SizedBox.shrink()
+              : Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                  builder: (context12, salesmanPro, salesmanHomePro, child) {
+                  return Container(
+                    height: 45,
+                    width: width,
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () => runOnce(() async {
+                        if (salesmanPro.customerDetailsLoading) {
+                          showCustomLoader(context);
+                          return;
+                        }
 
+                        final BuildContext savedContext = context;
+
+                        salesmanPro.customerDetailsLoader(true);
+                        showCustomLoader(context);
+
+                        try {
+                          salesmanPro.toggleDismiss();
+                          salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearReturnControllers();
+                          salesmanPro.clearLostControllers();
+                          salesmanPro.clearCancelAgreement();
+                          salesmanPro.clearSaleDetailsControllers();
+                          salesmanPro.notifyAgreementPdf(false);
+
+                          var fetchedCustomerDetails = await salesmanPro
+                              .getCustomerDetails(widget.customerData.customerId);
+
+                          if (fetchedCustomerDetails != null) {
+                            final prefs = await SharedPreferences.getInstance();
+                            List<String>? staffRouteId =
+                                prefs.getStringList('routeId') ?? [];
+
+                            final totalDsrBottle =
+                                await salesmanPro.todayBalanceDsrBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
+
+                            int balanceDsr =
+                                fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                            balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+
+                            final totalFocBottle =
+                                await salesmanPro.todayBalanceFocBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
+
+                            int balanceFoc =
+                                fetchedCustomerDetails.focBottlesCount! -
+                                    totalFocBottle;
+                            balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+
+                            final updatedCustomerDetails =
+                                fetchedCustomerDetails.copyWith(
+                              dsrBottles: balanceDsr,
+                              approvedFocBottles: balanceFoc,
+                            );
+
+                            salesExecutivePro.clearQrControllers();
+                            salesExecutivePro
+                                .checkStockAvailable(staffRouteId.first);
+                            salesmanPro.dismissSaleBool();
+                            salesmanPro.showOtherProducts(updatedCustomerDetails);
+                            salesmanPro.fetchPetBottlesAndTissue();
+                            salesmanPro
+                                .salesDetailsGrandTotalSum(updatedCustomerDetails);
+                            salesmanPro
+                                .notifySalesShowCount(updatedCustomerDetails);
+                            salesmanPro.getCustomerCoupons(
+                                updatedCustomerDetails.region);
+                            await salesmanPro.getFiveGallonProductId();
+                            hideCustomLoader(context);
+                            await Future.delayed(
+                                const Duration(milliseconds: 200));
+
+                            callNext(
+                              SalesDetailsScreen(
+                                customerData: updatedCustomerDetails,
+                                addedByPhone: widget.addedByPhone,
+                                addedById: widget.addedById,
+                                addedByName: widget.addedByName,
+                                fromWhere: 'SALES',
+                                phoneOrderId: '',
+                                userDesignation: '',
+                                fromShiftLocation: 'No',
+                              ),
+                              savedContext,
+                            );
+                          } else {
+                            hideCustomLoader(context);
+                            await Future.delayed(
+                                const Duration(milliseconds: 200));
+
+                            ScaffoldMessenger.of(savedContext).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Customer details not found')),
+                            );
+                          }
+                        } finally {
+                          salesmanPro.customerDetailsLoader(false);
+                        }
+                      }),
+                      style: ElevatedButton.styleFrom(
+                        side: const BorderSide(color: violet3F9D),
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Sale Again',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: violet3F9D,
+                          fontFamily: "Poppins",
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                })),
     );
   }
 }

@@ -35,7 +35,7 @@ import '../models/salesDetailsModel.dart';
 import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
-import '../views/homeScreen/widgets/sale Cancel Page.dart';
+import '../views/homeScreen/widgets/saleCancelPage.dart';
 import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
 import 'authProviderForSalesMan.dart';

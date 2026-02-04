@@ -93,7 +93,8 @@ class CustomersScreen extends StatelessWidget {
                                   'My Referrals'
                               ? whiteFFFF
                               : blue3F9D,
-                          label: 'My Referrals',
+                          label: value.currentCustomersScreenTabItem == 'My Referrals'?
+                          'My Referrals (${salesExPro.filterCustomersList.length.toString()})':'My Referrals',
                           borderRadius: 8,
                           backgroundColor:
                               value.currentCustomersScreenTabItem ==

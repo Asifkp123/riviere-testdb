@@ -9,7 +9,6 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
