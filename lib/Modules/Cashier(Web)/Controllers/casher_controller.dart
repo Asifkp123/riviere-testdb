@@ -12543,6 +12543,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     try {
       final List<CreditSheetModel> tempList = [];
 
+      DateTime now = DateTime.now();
+      DateTime firstDate = DateTime(now.year, now.month, now.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
       final String todayDate = DateFormat('dd/MM/yyyy').format(DateTime.now());
       final staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
@@ -12567,7 +12571,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         final settlementSnapshot = await FirebaseFirestore.instance
             .collection('CASHIER_SETTLEMENT')
             .where('STAFF_ID', whereIn: chunk)
-            .where('DATE', isEqualTo: todayDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
 
         for (var doc in settlementSnapshot.docs) {

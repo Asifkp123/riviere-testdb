@@ -204,7 +204,8 @@ class BuildingTile extends StatelessWidget {
                                           image: "assets/icons/shareDeliverIcon (2).png",
                                           label: 'Share to Driver',
                                           onPressed: () {
-                                            if(!building.hasYesStatus){
+                                            print('${building.shareType} FKRFNRRF ');
+                                            if(!building.hasYesStatus||building.shareType!='FULL'){
                                               salesmanPro.collapseAllBuildings();
                                               callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,from:'salesman'), context);
                                             }else{
@@ -386,13 +387,13 @@ class FloorTile extends StatelessWidget {
           ),
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,building),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,dynamic building) {
     // Use ListView.builder instead of generating all items at once
     final sortedEnquiries = List.from(floor.enquiries)
       ..sort((a, b) {
@@ -407,7 +408,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',),
+          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',building: building,),
         );
       },
     );

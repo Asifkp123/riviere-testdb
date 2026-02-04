@@ -959,98 +959,156 @@ void hideLoader(BuildContext context) {
   }
 }
 
-Widget showRouteNewSelectionAlert(
-    BuildContext routeDialogContext,
-    CustomerCareWebMainProvider provider,
+
+void showRouteSelectionNewAlert(
+    BuildContext context,
+
     ) {
-  String searchQuery = '';
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      String searchQuery = '';
 
-  return StatefulBuilder(
-    builder: (context, setState) {
-      final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
-        final routeNumber =
-            route['routeNumber']?.toString().toLowerCase() ?? '';
-        return routeNumber.contains(searchQuery.toLowerCase());
-      }).toList();
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        child: Consumer<CustomerCareWebMainProvider>(
+          builder: (context1, provider, child) {
 
-      return Material(
-        color: Colors.transparent,
-        child: Align(
-          alignment: Alignment.topCenter, // 👈 dropdown feel
-          child: Container(
-            width: 300,
-            height: 380,
-            margin: const EdgeInsets.only(top: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: clFFFFFF,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                /// 🔍 Search
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Search route...',
-                    prefixIcon: const Icon(Icons.search),
-                    isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onChanged: (value) {
-                    setState(() => searchQuery = value);
-                  },
-                ),
+            /// Filter routes
+            final filteredRoutes =
+            provider.phoneOrderRoutesList.where((route) {
+              final routeNumber =
+                  route['routeNumber']?.toString().toLowerCase() ?? '';
+              return routeNumber.contains(searchQuery.toLowerCase());
+            }).toList();
 
-                const SizedBox(height: 8),
+            /// Keep selected route on top
+            if (provider.selectedPhoneOrderRouteId != null &&
+                provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+              filteredRoutes.sort((a, b) {
+                final aId = a['routeNumber']?.toString() ?? '';
+                final bId = b['routeNumber']?.toString() ?? '';
+                if (aId == provider.selectedPhoneOrderRouteId) return -1;
+                if (bId == provider.selectedPhoneOrderRouteId) return 1;
+                return 0;
+              });
+            }
 
-                /// 📋 List
-                Expanded(
-                  child: filteredRoutes.isEmpty
-                      ? const Center(child: Text('No routes found'))
-                      : ListView.builder(
-                    itemCount: filteredRoutes.length,
-                    itemBuilder: (context, index) {
-                      final route = filteredRoutes[index];
-                      final routeNumber =
-                          route['routeNumber'] ?? '';
+            return Container(
+              width: 350,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
 
-                      return InkWell(
-                        onTap: () {
-                          provider.selectedPhoneOrderRouteId =
-                              routeNumber;
-                          provider.selectedPhoneOrderRegionId =
-                              route['regionId'] ?? '';
-                          provider.selectedPhoneOrderRegionName =
-                              route['regionName'] ?? '';
-                          provider.notifyListeners();
-
-                          /// ✅ Close ONLY dropdown
-                          Navigator.pop(routeDialogContext);
-                        },
-                        child: Padding(
-                          padding:
-                          const EdgeInsets.symmetric(vertical: 10),
-                          child: Text(
-                            'Route: $routeNumber',
-                            style: const TextStyle(fontSize: 14),
-                          ),
+                  /// Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Select Route',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
-                      );
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(Icons.close, size: 20),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  /// Search
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Search route...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onChanged: (value) {
+                  searchQuery = value;
                     },
                   ),
-                ),
-              ],
-            ),
-          ),
+
+                  const SizedBox(height: 10),
+
+                  /// Route List
+                  SizedBox(
+                    height: 280,
+                    child: provider.routesLoader
+                        ? const Center(child: CircularProgressIndicator())
+                        : filteredRoutes.isEmpty
+                        ? const Center(child: Text('No routes found'))
+                        : ListView.builder(
+                      itemCount: filteredRoutes.length,
+                      itemBuilder: (context, index) {
+                        final route = filteredRoutes[index];
+                        final routeNumber =
+                            route['routeNumber']?.toString() ?? 'N/A';
+                        final isSelected =
+                            provider.selectedPhoneOrderRouteId ==
+                                routeNumber;
+
+                        return GestureDetector(
+                          onTap: () {
+                            provider.selectedPhoneOrderRouteId =
+                                routeNumber;
+                            provider.selectedPhoneOrderRegionId =
+                                route['regionId'] ?? '';
+                            provider.selectedPhoneOrderRegionName =
+                                route['regionName'] ?? '';
+                            provider.notifyListeners();
+
+                            /// ✅ correct pop
+                            Navigator.pop(context);
+                          },
+                          child: Container(
+                            margin:
+                            const EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xffDBF3FF)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Route: $routeNumber',
+                                  style: TextStyle(
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                                if (isSelected)
+                                  const Icon(Icons.check_circle,
+                                      color: Colors.blue),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
     },
