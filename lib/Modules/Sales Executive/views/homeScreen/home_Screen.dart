@@ -833,6 +833,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       provider.setSelectedCategory('Residence Customer');
                       provider.fetchWaterPriceByRegion();
                       provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+                      print(provider.homeSelectedRoute);
                       print("dddddddddd");
                       callNext(
                           EnquiryButtonTabScreen(

@@ -76,6 +76,7 @@ import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+import 'Constants/connectivity_service.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -378,226 +379,9 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    _initConnectivity();
-    _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    ConnectivityService().listen();
   }
 
-
-  // Rest of _MyAppState remains unchanged
-  Future<void> _initConnectivity() async {
-    late List<ConnectivityResult> result;
-    try {
-      result = await _connectivity.checkConnectivity();
-    } catch (e) {
-      if (kDebugMode) {
-        print('Could not check connectivity status: $e');
-      }
-      result = [ConnectivityResult.none];
-    }
-
-    if (!mounted) return;
-
-    await _updateConnectionStatus(result);
-  }
-
-  Future<bool> _checkInternetAccess() async {
-    if (kIsWeb) return true;
-    try {
-      final result = await InternetAddress.lookup('www.google.com')
-          .timeout(const Duration(seconds: 5));
-      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
-    } on SocketException catch (_) {
-      return false;
-    } on TimeoutException catch (_) {
-      return false;
-    }
-  }
-
-  Future<bool> _checkFirebaseConnection() async {
-    try {
-      final DatabaseReference ref = FirebaseDatabase.instance.ref();
-      final DatabaseEvent event = await ref
-          .child('.info/connected')
-          .once()
-          .timeout(const Duration(seconds: 5));
-      return event.snapshot.value == true;
-    } catch (e) {
-      if (kDebugMode) {
-        print('Firebase connection check failed: $e');
-      }
-      return false;
-    }
-  }
-  Future<void> _updateConnectionStatus(List<ConnectivityResult> result) async {
-    bool hasInternet = await _checkInternetAccess();
-
-    if (result.contains(ConnectivityResult.none) || !hasInternet) {
-      await _showConnectivityOverlay(
-        "No connection",
-        Colors.grey.shade900,
-        Icons.wifi_off,
-      );
-    } else {
-      await _showConnectivityOverlay(
-        "Back online",
-        Colors.green.shade800,
-        Icons.wifi,
-        autoHide: true,
-      );
-    }
-  }
-
-  Future<void> _showConnectivityOverlay(
-      String message,
-      Color bgColor,
-      IconData icon, {
-        bool autoHide = false,
-      }) async {
-    final overlay = navigatorKey.currentState?.overlay;
-    if (overlay == null) return;
-
-    _connectivityOverlayEntry?.remove();
-    _connectivityOverlayEntry = null;
-
-    _connectivityOverlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 30,
-        left: 16,
-        right: 16,
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-
-                Expanded(
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    overlay.insert(_connectivityOverlayEntry!);
-
-    if (autoHide) {
-      Future.delayed(const Duration(seconds: 3), () {
-        _connectivityOverlayEntry?.remove();
-        _connectivityOverlayEntry = null;
-      });
-    }
-  }
-
-
-  // Future<void> _shoe = false}) async {
-  //   final context wConnectivitySnackBar(String message, Color bgColor, IconData icon,
-  //   //     {bool autoHid= navigatorKey.currentContext;
-  //   if (context == null) return;
-  //
-  //   // Hide any current snackbar before showing updated one
-  //   ScaffoldMessenger.of(context).hideCurrentSnackBar();
-  //
-  //   final snackBar = SnackBar(padding: EdgeInsets.symmetric(vertical: 6),
-  //     content: Center(child: Text(message, style:  GoogleFonts.poppins(color: Colors.white,fontWeight: FontWeight.w500))),
-  //     backgroundColor: bgColor,
-  //     duration: autoHide ? const Duration(seconds: 3) : const Duration(days: 1),
-  //     behavior: SnackBarBehavior.fixed,
-  //   );
-  //
-  //   ScaffoldMessenger.of(context).showSnackBar(snackBar);
-  // }
-
-  OverlayEntry? _connectivityOverlayEntry;
-  //
-  // Future<void> _showConnectivitySnackBar(
-  //     String message,
-  //     Color bgColor,
-  //     IconData icon, {
-  //       bool autoHide = false,
-  //     }) async {
-  //   final context = navigatorKey.currentContext;
-  //   if (context == null) return;
-  //
-  //   // Remove existing overlay if any
-  //   _connectivityOverlayEntry?.remove();
-  //   _connectivityOverlayEntry = null;
-  //
-  //   final overlay = Overlay.of(context);
-  //   if (overlay == null) return;
-  //
-  //   _connectivityOverlayEntry = OverlayEntry(
-  //     builder: (context) => Positioned(
-  //       top: MediaQuery.of(context).padding.top + 10, // Safe top
-  //       left: 16,
-  //       right: 16,
-  //       child: Material(
-  //         color: Colors.transparent,
-  //         child: Container(
-  //           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-  //           decoration: BoxDecoration(
-  //             color: bgColor,
-  //             borderRadius: BorderRadius.circular(8),
-  //             boxShadow: const [
-  //               BoxShadow(
-  //                 color: Colors.black26,
-  //                 blurRadius: 6,
-  //                 offset: Offset(0, 2),
-  //               ),
-  //             ],
-  //           ),
-  //           child: Row(
-  //             mainAxisSize: MainAxisSize.min,
-  //             children: [
-  //               Icon(icon, color: Colors.white, size: 20),
-  //               const SizedBox(width: 8),
-  //               Expanded(
-  //                 child: Text(
-  //                   message,
-  //                   textAlign: TextAlign.center,
-  //                   style: GoogleFonts.poppins(
-  //                     color: Colors.white,
-  //                     fontWeight: FontWeight.w500,
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  //
-  //   overlay.insert(_connectivityOverlayEntry!);
-  //
-  //   if (autoHide) {
-  //     Future.delayed(const Duration(seconds: 3), () {
-  //       _connectivityOverlayEntry?.remove();
-  //       _connectivityOverlayEntry = null;
-  //     });
-  //   }
-  // }
 
 
   @override
@@ -629,15 +413,16 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplasehScreenForServiceTechnician(),
-            home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager(),
+            // home:SplashScreenForCashier(),
+              // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),

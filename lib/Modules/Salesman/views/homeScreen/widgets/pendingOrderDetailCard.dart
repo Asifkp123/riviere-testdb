@@ -35,9 +35,10 @@ class PendingOrderDetailCard extends StatefulWidget {
   String addedByPhone;
   String userJobRole;
   String from;
-
+  dynamic building;
    PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
-     required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.from});
+     required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole
+     ,required this.from,this.building,});
 
   @override
   State<PendingOrderDetailCard> createState() => _PendingOrderDetailCardState();
@@ -318,7 +319,12 @@ print('**********in pending order detail card **********');
                   ],
                 ),
                 CustomerCardWidget(items: widget.items,
-                )
+                ),
+                SizedBox(height: 5,),
+                Align(
+                    alignment: Alignment.bottomRight,
+                    child: shareToDriver(context))
+
               ],
             ),
           ),
@@ -326,6 +332,73 @@ print('**********in pending order detail card **********');
       }
     );
   }
+
+  Widget shareToDriver(BuildContext context) {
+    final isShared = widget.building.selectedCustomerIds.contains(widget.items.customerId);
+
+    return InkWell(
+      onTap: isShared
+          ? null
+          : () {
+        print(
+            "Building: ${widget.building.name} (${widget.building.buildingId}) | "
+                "ShareType: ${widget.building.shareType} | "
+                "Selected IDs: ${widget.building.selectedCustomerIds}"
+        );
+
+        showAssignCustomerConfirmAlert(
+          context: context,
+          buildingId: widget.items.buildingId,
+          buildingName: widget.items.buildingName,
+          customerId: widget.items.customerId,
+          section: widget.items.section,
+          onSuccess: () {
+            setState(() {
+              widget.building.selectedCustomerIds.add(widget.items.customerId);
+            });
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: Colors.green,
+                content: Center(child: Text("Shared Successfully")),
+              ),
+            );
+          },
+        );
+      },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: isShared ? Colors.green.shade600 : Colors.blue.shade600,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isShared ? Icons.check_circle : Icons.send,
+                size: 16,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                isShared ? "Shared" : "Share",
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+
+    );
+  }
+
 }
 
 class PendingOrderDetailForDriver extends StatelessWidget {
@@ -1220,4 +1293,62 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
         }
     );
   }
+}
+Future<void> showAssignCustomerConfirmAlert({
+  required BuildContext context,
+  required String buildingId,
+  required String buildingName,
+  required String section,
+  required String customerId,
+  required Function onSuccess,
+}) async {
+  SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+
+  return showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          "Confirm",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          "Do you want to assign this customer to the driver?",
+          style: const TextStyle(fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Cancel"),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text("Assign"),
+            onPressed: () async {
+
+              Navigator.pop(context); // close alert
+
+              // Call your single-customer assignment function
+              await salesManProvider.shareSingleCustomerToDriver(
+                buildingId: buildingId,
+                buildingName: buildingName,
+                section: section,
+                customerId: customerId,
+              );
+
+              // optional callback
+              onSuccess();
+            },
+          ),
+        ],
+      );
+    },
+  );
 }

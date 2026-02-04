@@ -131,7 +131,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
     print(from+"kfmglnmflnmlf nblfgm");
 
     return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, provider, child) {
+      builder: (context123, provider, child) {
 
         if (provider.isLoadingJobRoles) {
           return const Center(child: CircularProgressIndicator());
@@ -169,7 +169,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
           scale: 0.99,
 
           child: Consumer<ActivityLogsProvider>(
-              builder: (context,value,child) {
+              builder: (context23,value,child) {
                 print( provider.fetchOtherCallJobRolesList.map((e) => e.jobRollName,));
                 print( "provider.jobRollsList.map((e) => e.jobRollName,)");
                 return Checkbox(
@@ -183,17 +183,10 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                       provider.notifyListeners();
                       provider.selectOtherCallSingleRole(index);
                       showLoaderDialog(context);
-                      if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
-                        await provider.fetchRoutesData(context);
-                        // Set initial route if not already set, but allow user to change it in dialog
-                        if (provider.selectedPhoneOrderRouteId == null || provider.selectedPhoneOrderRouteId!.isEmpty) {
-                          provider.selectedPhoneOrderRouteId = routeNo;
-                          provider.notifyListeners();
-                        }
-                        hideLoader(context);
-                        provider.toggleRouteDropdown(true);
 
-                      }
+                      print("dddddddddd");
+                      print(provider.fetchOtherCallJobRolesList[index].jobRollName);
+
 
                         if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
                         await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
@@ -201,7 +194,26 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
                         selectStaffList(context,'');
                       }
+                        else  if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route'  ) {
+                        print("efffffffffff");
+                        await provider.fetchRoutesData(context);
 
+                        print("efffffffffff");
+
+                        hideLoader(context);
+                        print("vvvvvvvvvvv");
+
+                        // WidgetsBinding.instance.addPostFrameCallback((_) {
+                        //   if (context.mounted) {
+                        // selectStaffList(context,'');
+                        // await provider.fetchRoutesData(context);
+
+                        print("ssssssssssss");
+
+                        showRouteSelectionAlert(context23, provider);
+                        // }
+                        // });
+                      }
                       else if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Executive'){
                         print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                         print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
