@@ -188,11 +188,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               if (fromWhere == "SE")
                 InkWell(
                   onTap: () async {
-                    final prefs = await SharedPreferences.getInstance();
-                    List<String> routeList =
-                        prefs.getStringList('routeString') ?? [];
-                    salesExe.fetchCancelledDeliveries(
-                        regionId, routeList, "PENDING");
+                    // final prefs = await SharedPreferences.getInstance();
+                    // List<String> routeList =
+                    //     prefs.getStringList('routeString') ?? [];
+                    await salesExe.setCancelledDeliveryFromDate(DateTime.now());
+                    await salesExe.setCancelledDeliveryToDate(DateTime.now());
+                    // salesExe.fetchCancelledDeliveries(
+                    //     regionId, routeList, "PENDING");
                     callNext(const CancelledDeliveriesScreen(), context);
                   },
                   child: Container(

@@ -659,6 +659,8 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["PHONE_ORDER_STATUS"] = "CANCELLED";
     cancelMap["CANCELLATION_TYPE"] = cancellationTye;
     cancelMap["RESPONSE_STATUS"]="PENDING";
+    cancelMap["CANCELLED_DATE"]= DateTime.now();
+
 
 
     ///
