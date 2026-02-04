@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -202,75 +203,6 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
       );
     }
 
-    Widget _buildDateFieldCurrentReport(String label, BuildContext context) {
-      return GestureDetector(
-        onTap: () async {
-          final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-          DateTime initialDate = dateProvider.selectedDate ?? DateTime.now();
-          DateTime? pickedDate = await showDatePicker(
-            context: context,
-            initialDate: initialDate,
-            firstDate: DateTime(2000),
-            lastDate: DateTime.now(),
-          );
-          if (pickedDate != null) {
-            print("Selected date: $pickedDate");
-            dateProvider.setSelectedDate(pickedDate);
-            await dateProvider.getDeliveryOrder(pickedDate);
-          }
-        },
-        child: Consumer<StoreManagerWebProvider>(
-          builder: (context, dateProvider, child) {
-            final dateFormatter = DateFormat('dd/MM/yyyy');
-            String displayText = dateProvider.selectedDate != null
-                ? dateFormatter.format(dateProvider.selectedDate!)
-                : label;
-            return Container(
-              height: 50,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(40, 12, 40, 12),
-                    child: Text(
-                      displayText,
-                      style: TextStyle(
-                        color: dateProvider.selectedDate != null
-                            ? Colors.black
-                            : Colors.grey.shade600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                  const Positioned(
-                    left: 12,
-                    top: 12,
-                    child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
-                  ),
-
-                  if (dateProvider.selectedDate != null)
-                    Positioned(
-                      right: 12,
-                      top: 12,
-                      child: GestureDetector(
-                        onTap: () {
-                          dateProvider.clearSelectedDateTable('route');
-                        },
-                        child: const Icon(Icons.clear, size: 20, color: Colors.grey),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-      );
-    }
-
-
     @override
     Widget build(BuildContext context) {
       return Consumer<StoreManagerWebProvider>(
@@ -295,26 +227,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Padding(
-                              //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              //   child: Column(
-                              //     children: [
-                              //       Row(
-                              //         children: [
-                              //           SizedBox(
-                              //             width: 200,
-                              //             child: _buildDateFieldCurrentReport('Select Date', context),
-                              //           ),
-                              //           SizedBox(width: 10),
-                              //           SizedBox(
-                              //             width: 300,
-                              //             child: RouteSelectionWidget(width: 800),
-                              //           ),
-                              //         ],
-                              //       ),
-                              //     ],
-                              //   ),
-                              // ),
+
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                 child: Column(
@@ -323,7 +236,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                       children: [
                                         SizedBox(
                                           width: 200,
-                                          child: _buildDateFieldCurrentReport('Select Date', context),
+                                          child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
                                         ),
                                         SizedBox(width: 10),
                                         SizedBox(
@@ -340,10 +253,11 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                             ),
                                           ),
                                           onPressed: () {
+
                                             filterProvider.clearRouteSelectionTable();
                                             filterProvider.clearSelectedDateTablePro();
                                             DateTime today = DateTime.now();
-                                            filterProvider.getProductsReport(today);
+                                            filterProvider.getProductsReport(today,today);
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
@@ -613,8 +527,241 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   }
 }
 
+Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
+  return GestureDetector(
+    onTap: () async {
+      final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      PickerDateRange? pickedRange;
 
+      await showDialog(
+        barrierDismissible: false,
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: Text("Select Date Range"),
+                content: SizedBox(
+                  width: 300,
+                  height: 350,
+                  child: SfDateRangePicker(
+                    selectionMode: DateRangePickerSelectionMode.range,
+                    initialSelectedRange: dateProvider.fromDateDelivery != null && dateProvider.toDateDelivery != null
+                        ? PickerDateRange(dateProvider.fromDateDelivery!, dateProvider.toDateDelivery!)
+                        : null,
+                    minDate: DateTime(2020),
+                    maxDate: DateTime.now(),
+                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                      setDialogState(() {
+                        pickedRange = args.value;
+                      });
+                    },
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: Text("Cancel"),
+                  ),
+                  ElevatedButton(
+                    onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                        ? () {
+                      final selectedStart = pickedRange!.startDate!;
+                      final selectedEnd = pickedRange!.endDate ?? selectedStart;
 
+                      Navigator.pop(dialogContext);
+
+                      dateProvider.fromDateDelivery = selectedStart;
+                      dateProvider.toDateDelivery = selectedEnd;
+                      dateProvider.notifyListeners();
+
+                      dateProvider.getDeliveryOrder(selectedStart, selectedEnd);
+                    }
+                        : null,
+                    child: Text("OK"),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    },
+    child: Consumer<StoreManagerWebProvider>(
+      builder: (context, dateProvider, child) {
+        final dateFormatter = DateFormat('dd/MM/yy');
+        String displayText = label;
+        if (dateProvider.fromDateDelivery != null) {
+          String start = dateFormatter.format(dateProvider.fromDateDelivery!);
+          String end = dateProvider.toDateDelivery != null
+              ? dateFormatter.format(dateProvider.toDateDelivery!)
+              : start;
+
+          displayText = '$start - $end';
+        }
+
+        return Container(
+          height: 50,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(40, 12, 10, 12), // Padding ശരിയാക്കി
+                child: Text(
+                  displayText,
+                  style: TextStyle(
+                    color: dateProvider.fromDateDelivery != null ? Colors.black : Colors.grey.shade600,
+                    fontSize: 13,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const Positioned(
+                left: 12,
+                top: 12,
+                child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+              ),
+              if (dateProvider.fromDateDelivery != null)
+                Positioned(
+                  right: 12,
+                  top: 12,
+                  child: GestureDetector(
+                    onTap: () {
+                      dateProvider.fromDateDelivery = null;
+                      dateProvider.toDateDelivery = null;
+                      dateProvider.notifyListeners();
+                    },
+                    child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
+  return GestureDetector(
+    onTap: () async {
+      final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+      PickerDateRange? pickedRange;
+
+      await showDialog(
+        barrierDismissible: false,
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                title: const Text("Select Date Range"),
+                content: SizedBox(
+                  width: 300,
+                  height: 350,
+                  child: SfDateRangePicker(
+                    selectionMode: DateRangePickerSelectionMode.range,
+                    initialSelectedRange: dateProvider.fromDateProducts != null && dateProvider.toDateProducts != null
+                        ? PickerDateRange(dateProvider.fromDateProducts!, dateProvider.toDateProducts!)
+                        : null,
+                    minDate: DateTime(2020),
+                    maxDate: DateTime.now(),
+                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                      setDialogState(() {
+                        pickedRange = args.value;
+                      });
+                    },
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text("Cancel"),
+                  ),
+                  ElevatedButton(
+                    onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                        ? () {
+                      final selectedStart = pickedRange!.startDate!;
+                      final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                      Navigator.pop(dialogContext);
+
+                      dateProvider.fromDateProducts = selectedStart;
+                      dateProvider.toDateProducts = selectedEnd;
+                      dateProvider.notifyListeners();
+
+                      dateProvider.getProductsReport(selectedStart, selectedEnd);
+                    }
+                        : null,
+                    child: const Text("OK"),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    },
+    child: Consumer<StoreManagerWebProvider>(
+      builder: (context, dateProvider, child) {
+        final dateFormatter = DateFormat('dd/MM/yy');
+
+        String displayText = label;
+        if (dateProvider.fromDateProducts != null) {
+          String start = dateFormatter.format(dateProvider.fromDateProducts!);
+          String end = dateProvider.toDateProducts != null
+              ? dateFormatter.format(dateProvider.toDateProducts!)
+              : start;
+          displayText = '$start - $end';
+        }
+
+        return Container(
+          height: 50,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(40, 12, 10, 12),
+                child: Text(
+                  displayText,
+                  style: TextStyle(
+                    color: dateProvider.fromDateProducts != null ? Colors.black : Colors.grey.shade600,
+                    fontSize: 13,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const Positioned(
+                left: 12,
+                top: 12,
+                child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+              ),
+              if (dateProvider.fromDateProducts != null)
+                Positioned(
+                  right: 12,
+                  top: 12,
+                  child: GestureDetector(
+                    onTap: () {
+                      dateProvider.fromDateProducts = null;
+                      dateProvider.toDateProducts = null;
+                      dateProvider.notifyListeners();
+                    },
+                    child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
 class ProductsReportScreen extends StatelessWidget {
   const ProductsReportScreen({super.key});
 
@@ -778,76 +925,6 @@ class ProductsReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDateFieldProductsReport(String label, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        DateTime initialDate = dateProvider.selectedDate ?? DateTime.now();
-        DateTime? pickedDate = await showDatePicker(
-          context: context,
-          initialDate: initialDate,
-          firstDate: DateTime(2000),
-          lastDate: DateTime.now(),
-        );
-        if (pickedDate != null) {
-          print("Selected date: $pickedDate");
-          dateProvider.setSelectedDate(pickedDate);
-          await dateProvider.getProductsReport(pickedDate);
-        }
-      },
-      child: Consumer<StoreManagerWebProvider>(
-        builder: (context, dateProvider, child) {
-          final dateFormatter = DateFormat('dd/MM/yyyy');
-          String displayText = dateProvider.selectedDate != null
-              ? dateFormatter.format(dateProvider.selectedDate!)
-              : label;
-          return Container(
-            height: 50,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 40, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: dateProvider.selectedDate != null
-                          ? Colors.black
-                          : Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
-                ),
-
-
-                if (dateProvider.selectedDate != null)
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: GestureDetector(
-                      onTap: () {
-                        dateProvider.clearSelectedDateTable("product");
-                      },
-                      child: const Icon(Icons.clear, size: 20, color: Colors.grey),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-
   @override
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
@@ -888,7 +965,7 @@ class ProductsReportScreen extends StatelessWidget {
                                     children: [
                                       SizedBox(
                                         width: 200,
-                                        child: _buildDateFieldProductsReport('Select Date', context),
+                                        child: _buildDateRangeFieldProductsReport('Select Date Range', context),
                                       ),
                                       const SizedBox(width: 10),
                                       const SizedBox(
