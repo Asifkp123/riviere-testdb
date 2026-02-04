@@ -12,18 +12,20 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBarIte
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class Sidebar extends StatelessWidget {
-  const Sidebar({super.key});
+  String? regionId;
+   Sidebar({super.key,this.regionId});
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context,listen: false);
 
-    return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
+    return Consumer2<StoreManagerWebProvider,DbProviderForStoreOperator>(builder: (context1, value,dbpro, child) {
       return Container(
         padding: EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
@@ -37,167 +39,183 @@ class Sidebar extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Image.asset(
-              'assets/rivier_new.png',
-              scale: 4,
-            ),
-            sizedBoxHT25,
-            SidebarItem(
-                unselectedicon: "assets/storeManager/unselectedrout.png",
-                selectedicon: "assets/storeManager/selectedrout.png",
-                label: 'Route',
-                selected: sidebarProvider.selectedIndex == 0,
-                onTap: () {
-                   value.getStoreManagerApprovalPendingRoute();
-                   value.getStoreManagerApprovalPendingExecutive();
-                  sidebarProvider.setSelectedIndex(0);
-                  sidebarProvider.routeVisible = true;
-                }),
-            SidebarItem(
-              unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
-              selectedicon: "assets/storeManager/selectedstocktransfer.png",
-              label: 'Stock Transfer',
-              selected: sidebarProvider.selectedIndex == 1,
-              onTap: () {
-                print(' clicked transfer details.....');
-                value.getPendingTransfer();
-                value. getRegion();
-               sidebarProvider.setSelectedIndex(1);
-                sidebarProvider.routeVisible = false;
-              },
-            ),
-            SidebarItem(
-                unselectedicon:
-                    "assets/storeManager/unselectedinventorytransfer.png",
-                selectedicon:
-                    "assets/storeManager/selectedinventorytransfer.png",
-                label: 'Inventory Transfer',
-                selected: sidebarProvider.selectedIndex == 2,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(2);
-                  value.getWarehousePending();
-                  value.getWarehouseApproved();
-                  value.fetchVendors();
-                }),
-            SidebarItem(
-              unselectedicon:
-                  "assets/storeManager/unselectedinventoryreport.png",
-              selectedicon: "assets/storeManager/selectedinventoryreport.png",
-              label: 'Transfer Report',
-              selected: sidebarProvider.selectedIndex == 3,
-              onTap: () {
-                value. calculateTotalPages();
-                value.calculateTotalPagesInvetry('Inventory In');
-                value.fetchAllStoreTransferReport();
-                value. getInventoryInOutReports("Inventory In");
-                sidebarProvider.setSelectedIndex(3);
-              }
-            ),
-            SidebarItem(
-                unselectedicon:
-                    "assets/storeManager/unselectedcurrentstatus.png",
-                selectedicon: "assets/storeManager/selectedcurrentstatus.png",
-                label: 'Current Status',
-                selected: sidebarProvider.selectedIndex == 4,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(4);
-                  print("clikeddddddddddd");
-                   value.fetchCurrentStockStatus();
-                }),
-            SidebarItem(
-                unselectedicon:
-                    "assets/storeManager/unselectedstoreoperator.png",
-                selectedicon: "assets/storeManager/selectedstoreoperator.png",
-                label: 'Vendors',
-                selected: sidebarProvider.selectedIndex == 5,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(5);
-                  value.fetchVendors();
-                }),
-
-            SidebarItem(
-                unselectedicon:
-                    "assets/storeManager/unselectedstoreoperator.png",
-                selectedicon: "assets/storeManager/selectedstoreoperator.png",
-                label: 'Store Operator',
-                selected: sidebarProvider.selectedIndex == 6,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(6);
-                }),
-            SidebarItem(
-                unselectedicon:
-                "assets/storeManager/deliveryOrder.png",iconSize: 40,
-                selectedicon: "assets/storeManager/vector.png",
-                label: 'Delivery Order',
-                selected: sidebarProvider.selectedIndex == 7,
-                onTap: () {
-                  DateTime today = DateTime.now();
-                  sidebarProvider.setSelectedIndex(7);
-                  value.getDeliveryOrder(today);
-                }),
-            SidebarItem(
-              showTrailsIcon: true,
-                unselectedicon:
-                "assets/storeManager/notification-02.png",
-                iconSize: 40,
-                selectedicon: "assets/storeManager/notification-01.png",
-                label: 'Notifications',
-                selected: sidebarProvider.selectedIndex == 8,
-                onTap: ()  {
-                  StoreManagerNotificationProvider storeManagerNotificationProvider =
-                  Provider.of<StoreManagerNotificationProvider>(context, listen: false);
-
-                   storeManagerNotificationProvider.fetchAdminNotifications();
-                  storeManagerNotificationProvider.fetchLowStockProducts();
-                  storeManagerNotificationProvider.changeNotificationStatus();
-                  // DateTime today = DateTime.now();
-                  sidebarProvider.setSelectedIndex(8);
-                  // value.getDeliveryOrder(today);
-                }),
-            sizedBoxHT25,
-            InkWell(
-              onTap: () {
-                showProfileLogoutDialog(context);
-              },
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.white,
-                    backgroundImage: AssetImage('assets/person.png'),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Image.asset(
+                  'assets/rivier_new.png',
+                  scale: 4,
+                ),
+                sizedBoxHT25,
+                SidebarItem(
+                    unselectedicon: "assets/storeManager/unselectedrout.png",
+                    selectedicon: "assets/storeManager/selectedrout.png",
+                    label: 'Route',
+                    selected: sidebarProvider.selectedIndex == 0,
+                    onTap: () {
+                       value.getStoreManagerApprovalPendingRoute();
+                       value.getStoreManagerApprovalPendingExecutive();
+                      sidebarProvider.setSelectedIndex(0);
+                      sidebarProvider.routeVisible = true;
+                    }),
+                SidebarItem(
+                  unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
+                  selectedicon: "assets/storeManager/selectedstocktransfer.png",
+                  label: 'Stock Transfer',
+                  selected: sidebarProvider.selectedIndex == 1,
+                  onTap: () {
+                    print(' clicked transfer details.....');
+                    value.getPendingTransfer();
+                    value. getRegion();
+                   sidebarProvider.setSelectedIndex(1);
+                    sidebarProvider.routeVisible = false;
+                  },
+                ),
+                SidebarItem(
+                    unselectedicon:
+                        "assets/storeManager/unselectedinventorytransfer.png",
+                    selectedicon:
+                        "assets/storeManager/selectedinventorytransfer.png",
+                    label: 'Inventory Transfer',
+                    selected: sidebarProvider.selectedIndex == 2,
+                    onTap: () {
+                      sidebarProvider.setSelectedIndex(2);
+                      value.getWarehousePending();
+                      value.getWarehouseApproved();
+                      value.fetchVendors();
+                    }),
+                SidebarItem(
+                  unselectedicon:
+                      "assets/storeManager/unselectedinventoryreport.png",
+                  selectedicon: "assets/storeManager/selectedinventoryreport.png",
+                  label: 'Transfer Report',
+                  selected: sidebarProvider.selectedIndex == 3,
+                  onTap: () {
+                    value. calculateTotalPages();
+                    value.calculateTotalPagesInvetry('Inventory In');
+                    value.fetchAllStoreTransferReport();
+                    value. getInventoryInOutReports("Inventory In");
+                    sidebarProvider.setSelectedIndex(3);
+                  }
+                ),
+                SidebarItem(
+                    unselectedicon:
+                        "assets/storeManager/unselectedcurrentstatus.png",
+                    selectedicon: "assets/storeManager/selectedcurrentstatus.png",
+                    label: 'Current Status',
+                    selected: sidebarProvider.selectedIndex == 4,
+                    onTap: () {
+                      sidebarProvider.setSelectedIndex(4);
+                      print("clikeddddddddddd");
+                       value.fetchCurrentStockStatus();
+                    }),
+                SidebarItem(
+                    unselectedicon:
+                        "assets/storeManager/unselectedstoreoperator.png",
+                    selectedicon: "assets/storeManager/selectedstoreoperator.png",
+                    label: 'Vendors',
+                    selected: sidebarProvider.selectedIndex == 5,
+                    onTap: () {
+                      sidebarProvider.setSelectedIndex(5);
+                      value.fetchVendors();
+                    }),
+            
+                SidebarItem(
+                    unselectedicon:
+                        "assets/storeManager/unselectedstoreoperator.png",
+                    selectedicon: "assets/storeManager/selectedstoreoperator.png",
+                    label: 'Store Operator',
+                    selected: sidebarProvider.selectedIndex == 6,
+                    onTap: () {
+                      sidebarProvider.setSelectedIndex(6);
+                    }),
+                SidebarItem(
+                    unselectedicon:
+                    "assets/storeManager/deliveryOrder.png",iconSize: 40,
+                    selectedicon: "assets/storeManager/vector.png",
+                    label: 'Delivery Order',
+                    selected: sidebarProvider.selectedIndex == 7,
+                    onTap: () {
+                      DateTime today = DateTime.now();
+                      sidebarProvider.setSelectedIndex(7);
+                      value.getDeliveryOrder(today,today);
+                    }),
+                SidebarItem(
+                  showTrailsIcon: true,
+                    unselectedicon:
+                    "assets/storeManager/notification-02.png",
+                    iconSize: 40,
+                    selectedicon: "assets/storeManager/notification-01.png",
+                    label: 'Notifications',
+                    selected: sidebarProvider.selectedIndex == 8,
+                    onTap: ()  {
+                      StoreManagerNotificationProvider storeManagerNotificationProvider =
+                      Provider.of<StoreManagerNotificationProvider>(context, listen: false);
+            
+                       storeManagerNotificationProvider.fetchAdminNotifications();
+                      storeManagerNotificationProvider.fetchLowStockProducts();
+                      storeManagerNotificationProvider.changeNotificationStatus();
+                      // DateTime today = DateTime.now();
+                      sidebarProvider.setSelectedIndex(8);
+                      // value.getDeliveryOrder(today);
+                    }),
+            
+                SidebarItem(
+                    unselectedicon: 'assets/dashboardgray.png',
+                    selectedicon: 'assets/dashboardgray.png',
+                    label: 'Dashboard',
+                    iconSize: 20,
+                    selected: sidebarProvider.selectedIndex == 9,
+                    onTap: () {
+                      dbpro.fetchDashboardDataStoreManager(regionId??'');
+                      sidebarProvider.setSelectedIndex(9);
+                      sidebarProvider.routeVisible = false;
+                    }),
+                // sizedBoxHT25,
+                InkWell(
+                  onTap: () {
+                    showProfileLogoutDialog(context);
+                  },
+                  child: Row(
                     children: [
-                      FutureBuilder<SharedPreferences>(
-                        future: SharedPreferences.getInstance(),
-                        builder: (context, snapshot) {
-                          return Text_Widget(
-                            text:
-                                snapshot.data?.getString('staffPhoneNumber') ??
-                                    '+0000000000',
-                            fontSize: font14,
-                            color: blue3F9D,
-                            fontweight: wt600,
-                          );
-                        },
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white,
+                        backgroundImage: AssetImage('assets/person.png'),
                       ),
-                      Text_Widget(
-                        text: 'Store Manager',
-                        fontSize: font14,
-                        color: grey5454,
-                        fontweight: wt600,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FutureBuilder<SharedPreferences>(
+                            future: SharedPreferences.getInstance(),
+                            builder: (context, snapshot) {
+                              return Text_Widget(
+                                text:
+                                    snapshot.data?.getString('staffPhoneNumber') ??
+                                        '+0000000000',
+                                fontSize: font14,
+                                color: blue3F9D,
+                                fontweight: wt600,
+                              );
+                            },
+                          ),
+                          Text_Widget(
+                            text: 'Store Manager',
+                            fontSize: font14,
+                            color: grey5454,
+                            fontweight: wt600,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     });

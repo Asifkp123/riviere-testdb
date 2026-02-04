@@ -1979,11 +1979,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     if(from == "route"){
       _selectedDate = null;
       DateTime today = DateTime.now();
-      getDeliveryOrder(today);
+      getDeliveryOrder(today,today);
     } else if(from == "product"){
       _selectedDate = null;
       DateTime today = DateTime.now();
-      getProductsReport(today);
+      getProductsReport(today,today);
     }
 
     notifyListeners();
@@ -2464,7 +2464,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isLoadingTable = false;
   bool hasMoreRoutes = true;
   bool isLoadingMore = false;
-  Future<void> getDeliveryOrder(DateTime selectedDate) async {
+  DateTime? fromDateDelivery;
+  DateTime? toDateDelivery;
+  DateTime? fromDateProducts;
+  DateTime? toDateProducts;
+  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     hasMoreRoutes = true;
@@ -2479,8 +2483,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
 
       final futures = await Future.wait([
         // [0] Routes
@@ -2808,7 +2812,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> getProductsReport(DateTime selectedDate) async {
+  Future<void> getProductsReport(DateTime fromDate, DateTime toDate) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     hasMoreRoutes = true;
@@ -2824,8 +2828,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
 
       final routesSnapshot = await FirebaseFirestore.instance
           .collection('ROUTES')

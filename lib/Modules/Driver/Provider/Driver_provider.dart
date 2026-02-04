@@ -7416,6 +7416,9 @@ class DriverProvider with ChangeNotifier {
       // 🔥 New: Map of DS docId → SHARE_TYPE
       Map<String, String> dsShareTypeMap = {};
 
+      // 🔥 New: Map DS_ID → BUILDING_ID (to track which DS belongs to which building)
+      Map<String, String> dsBuildingMap = {};
+
       // 🔥 New: Map DS_ID → list of selected customer IDs
       Map<String, List<String>> dsSelectedMap = {};
 
@@ -7428,9 +7431,12 @@ class DriverProvider with ChangeNotifier {
         if (buildingId?.isNotEmpty == true) buildingIdsSet.add(buildingId!);
         if (section?.isNotEmpty == true) sectionsSet.add(section!);
 
-        // NEW: READ SHARE_TYPE
+        // NEW: READ SHARE_TYPE and store building mapping
         final shareType = data["SHARE_TYPE"]?.toString().trim() ?? "FULL";
         dsShareTypeMap[doc.id] = shareType;
+        if (buildingId?.isNotEmpty == true) {
+          dsBuildingMap[doc.id] = buildingId!;
+        }
       }
 
       // ---------- PROCESS BILLS ----------
@@ -7545,42 +7551,90 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      // ---------- BUILD MAPS FOR BuildingsData ----------
+      // 🔥 FIX: Create proper maps grouped by buildingId with correct merge logic
+      Map<String, List<String>> selectedIdsByBuilding = {};
+      Map<String, String> shareTypeByBuilding = {};
+
+      for (var dsDoc in driverSalesSnapshot.docs) {
+        final data = dsDoc.data() as Map<String, dynamic>;
+        final buildingId = data["BUILDING_ID"]?.toString().trim();
+
+        if (buildingId?.isNotEmpty == true) {
+          final shareType = dsShareTypeMap[dsDoc.id] ?? "FULL";
+          final selectedIds = dsSelectedMap[dsDoc.id] ?? [];
+
+          // If building already exists, we need to merge the data
+          if (shareTypeByBuilding.containsKey(buildingId!)) {
+            final existingShareType = shareTypeByBuilding[buildingId]!;
+
+            // 🔥 KEY LOGIC: If ANY assignment is FULL, treat building as FULL
+            if (shareType == "FULL" || existingShareType == "FULL") {
+              shareTypeByBuilding[buildingId] = "FULL";
+              selectedIdsByBuilding[buildingId] = []; // Clear selections for FULL
+            } else {
+              // Both are PARTIAL - merge selected IDs (deduplicate using Set)
+              final existingIds = selectedIdsByBuilding[buildingId] ?? [];
+              selectedIdsByBuilding[buildingId] = [...existingIds, ...selectedIds].toSet().toList();
+            }
+          } else {
+            // First time seeing this building
+            shareTypeByBuilding[buildingId] = shareType;
+            selectedIdsByBuilding[buildingId] = shareType == "PARTIAL" ? selectedIds : [];
+          }
+
+          print("🏢 Building $buildingId: ShareType=${shareTypeByBuilding[buildingId]}, SelectedIds=${selectedIdsByBuilding[buildingId]}");
+        }
+      }
+
+      print("📊 Final maps: ShareTypes=$shareTypeByBuilding");
+      print("📊 Final maps: SelectedIds=$selectedIdsByBuilding");
+
       // ---------- FINAL FILTERING (New FULL/PARTIAL Logic) ----------
       List<Map<String, dynamic>> pendingCustomers = [];
       Set<String> addedCustomerIds = {};   // 🔥 Prevent duplicates
 
-      for (var dsDoc in driverSalesSnapshot.docs) {
-        final dsId = dsDoc.id;
-        final shareType = dsShareTypeMap[dsId] ?? "FULL";
-        final selectedIds = dsSelectedMap[dsId] ?? [];
+      // 🔥 NEW APPROACH: Filter based on building-level share type
+      for (var customer in allCustomers) {
+        final customerId = customer["CUSTOMER_ID"]?.toString().trim() ?? "";
+        final customerBuildingId = customer["BUILDING_ID"]?.toString().trim() ?? "";
 
-        for (var customer in allCustomers) {
-          final customerId = customer["CUSTOMER_ID"]?.toString().trim() ?? "";
+        if (customerId.isEmpty || customerBuildingId.isEmpty) continue;
+        if (billedCustomerIds.contains(customerId)) continue;
+        if (addedCustomerIds.contains(customerId)) continue; // Already added
 
-          if (customerId.isEmpty) continue;
-          if (billedCustomerIds.contains(customerId)) continue;
+        // Get the final share type for this building
+        final buildingShareType = shareTypeByBuilding[customerBuildingId] ?? "FULL";
+        final buildingSelectedIds = selectedIdsByBuilding[customerBuildingId] ?? [];
 
-          // FILTER BASED ON SHARE TYPE
-          bool shouldAdd = false;
+        bool shouldAdd = false;
 
-          if (shareType == "FULL") {
-            shouldAdd = true;
-          } else if (shareType == "PARTIAL" && selectedIds.contains(customerId)) {
-            shouldAdd = true;
-          }
+        if (buildingShareType == "FULL") {
+          // Show all customers in this building
+          shouldAdd = true;
+        } else if (buildingShareType == "PARTIAL") {
+          // Only show selected customers
+          shouldAdd = buildingSelectedIds.contains(customerId);
+        }
 
-          // 🔥 DEDUPLICATE
-          if (shouldAdd && !addedCustomerIds.contains(customerId)) {
-            pendingCustomers.add(customer);
-            addedCustomerIds.add(customerId);  // <--- IMPORTANT
-          }
+        if (shouldAdd) {
+          pendingCustomers.add(customer);
+          addedCustomerIds.add(customerId);
         }
       }
 
-      return BuildingsData.fromEnquiries(pendingCustomers, buildingIds,{},{});
+      print("✅ Final customer count: ${pendingCustomers.length}");
+
+      return BuildingsData.fromEnquiries(
+          pendingCustomers,
+          buildingIds,
+          selectedIdsByBuilding,
+          shareTypeByBuilding
+      );
 
     } catch (e, stackTrace) {
       print("❌ ERROR: $e");
+      print("❌ STACK: $stackTrace");
       return BuildingsData(buildings: {});
     } finally {
       isBuildingLoad = false;

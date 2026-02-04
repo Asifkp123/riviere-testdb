@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controll
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBarItem.dart';
 
 import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Controllers/HeadCashierMainProvider.dart';
 
 
@@ -102,6 +103,22 @@ final String regionId;
             },
 
             // onTap: () => sidebarProvider.setSelectedIndex(5),
+          ),
+          SidebarItem(
+            icon: "assets/finantialManager/creditsettlement.png", // Use any icon you want
+            label: 'Credit Sheet',
+            selected: sidebarProvider.selectedIndex == 5,
+            onTap: () {
+              sidebarProvider.setSelectedIndex(5);
+              sidebarProvider.clearDate();
+
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (context) => CreditSheet(regionId: regionId),
+              //   ),
+              // );
+            },
           ),
         ],
       ),

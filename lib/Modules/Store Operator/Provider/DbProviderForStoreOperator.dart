@@ -7253,6 +7253,104 @@ bool isDashLoading = false;
       debugPrint('Error fetching dashboard data: $e');
     }
   }
+  Future<void> fetchDashboardDataStoreManager(String regionId) async {
+    isDashLoading = true;
+    notifyListeners();
+    // SharedPreferences prefs = await SharedPreferences.getInstance();
+    // final regionId = prefs.getString('operatorRegionId');
+
+    final DateTime now = DateTime.now();
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+    try {
+      final futures = await Future.wait([
+        // 1️ Loaded bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 2️ Unloaded bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 3️ Damaged bottles
+        db
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 4 Sold bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 5 Unloaded empty bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+            .get(),
+        // 6 Damaged bottles empty
+        db
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+            .get(),
+        // foc
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FOC_BOTTLES'))
+            .get(),
+
+      ]);
+
+      num sold = 0;
+      num foc = 0;
+      totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalUnloaded = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalFilledDamaged = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      sold = futures[3].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalEmpty = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+      totalEmptyDamaged = futures[5].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+      foc = futures[6].getSum('FOC_BOTTLES') ?? 0;
+      totalSold = sold + foc;
+      isDashLoading = false;
+      notifyListeners();
+      debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
+    } catch (e) {
+      debugPrint('Error fetching dashboard data: $e');
+    }
+  }
 
 
   /// fetch current status..........
@@ -7378,6 +7476,118 @@ bool isDashLoading = false;
       SharedPreferences prefs = await SharedPreferences.getInstance();
       regionId = prefs.getString('operatorRegionId');
 
+      if (regionId == null) {
+        debugPrint('Region ID not found');
+        isLoading = false;
+        notifyListeners();
+        return;
+      }
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      routeStatsList.clear();
+
+      final DateTime now = DateTime.now();
+      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+      final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+      for (var routeDoc in routesSnapshot.docs) {
+        final routeData = routeDoc.data();
+        final routeNumber = routeData['ROUTE_NO'] ?? '';
+        final routeId = routeDoc.id;
+
+        final futures = await Future.wait([
+          // 1️ Loaded bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 2️ Unloaded (Returned) bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 3️ Damaged filled bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 4️ Empty bottles returned
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+          // 5️ Empty damaged bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+        ]);
+
+        final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned = futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalDamage = (damageFilled + emptyDamaged).toInt();
+
+        routeStatsList.add(RouteStatsModel(
+          routeNumber: routeNumber,
+          totalLoaded: totalLoaded.toInt(),
+          totalReturned: totalReturned.toInt(),
+          damage: totalDamage,
+          emptyBottles: emptyReturned.toInt(),
+        ));
+      }
+
+      routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
+
+      debugPrint('Fetched stats for ${routeStatsList.length} routes');
+
+    } catch (e) {
+      debugPrint('Error fetching route-wise stats: $e');
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+  Future<void> fetchRouteDataForTableManager(String regionId) async {
+    isLoading = true;
+    notifyListeners();
+
+    try {
       if (regionId == null) {
         debugPrint('Region ID not found');
         isLoading = false;

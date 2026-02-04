@@ -204,7 +204,6 @@ class BuildingTile extends StatelessWidget {
                                           image: "assets/icons/shareDeliverIcon (2).png",
                                           label: 'Share to Driver',
                                           onPressed: () {
-                                            print('${building.shareType} FKRFNRRF ');
                                             if(!building.hasYesStatus||building.shareType!='FULL'){
                                               salesmanPro.collapseAllBuildings();
                                               callNext(ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, building: building,from:'salesman'), context);

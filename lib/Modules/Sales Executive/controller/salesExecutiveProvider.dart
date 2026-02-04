@@ -5712,6 +5712,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, String>> salesmanStaffList = [];
+
+  Future<void> fetchSalesmanStaff() async {
+    salesmanStaffList.clear();
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_ROUTE', arrayContains: selectedRoute)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+        .get();
+
+    for (var doc in snapshot.docs) {
+      salesmanStaffList.add({
+        'name': doc['STAFF_NAME'] ?? '',
+        'section': doc['SECTION'] ?? '',
+      });
+    }
+
+    notifyListeners();
+  }
+
+
   void selectRouteFromAddEnquiry(int index) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
@@ -17345,18 +17367,65 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  String cancelledDeliveryFromDate = "";
+  DateTime? cancelledFromDate;
+  Future<void> setCancelledDeliveryFromDate(DateTime date) async {
+    cancelledFromDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      00,
+      00,
+      00,
+      001,
+    );
+    cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(date);
+    if(cancelledFromDate != null && cancelledToDate != null){
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeList = prefs.getStringList('routeString') ?? [];
+      String? regionId = prefs.getString('regionId') ?? '';
+      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+    }
+    notifyListeners();
+  }
+
+  String cancelledDeliveryToDate = "";
+  DateTime? cancelledToDate;
+  Future<void> setCancelledDeliveryToDate(DateTime date) async {
+    cancelledToDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      23,
+      59,
+      59,
+      999,
+    );
+    cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(date);
+    if(cancelledFromDate != null && cancelledToDate != null){
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeList = prefs.getStringList('routeString') ?? [];
+      String? regionId = prefs.getString('regionId') ?? '';
+      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchCancelledDeliveries(
       String regionId, List<String> routeNumber, String status) async {
     cancelledDeliveriesList.clear();
 
     try {
-      final cancelQuery = await db
-          .collection("BILLS")
+      final cancelQuery = await db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", whereIn: routeNumber)
           .where("RESPONSE_STATUS", isEqualTo: status)
           .where("STATUS", isEqualTo: 'CANCELLED')
+          .where('CANCELLED_DATE',isGreaterThanOrEqualTo:cancelledFromDate)
+          .where('CANCELLED_DATE',isLessThanOrEqualTo:cancelledToDate)
           .get();
+
 
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
@@ -17373,9 +17442,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         notifyListeners();
       } else {
         debugPrint("No cancelled deliveries found");
+        notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching cancelled deliveries: $e");
+      notifyListeners();
     }
   }
 
