@@ -14,6 +14,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../widgets/PaginationForSettlementWidget.dart';
 
 // class CreditSettlementScreen extends StatelessWidget {
@@ -1086,7 +1087,7 @@ class CreditSettlementScreen extends StatelessWidget {
               PrimaryButton_Widget(
                 text: "Credit Sheet",
                 onPressed: () {
-                 callNext(CreditSheet(regionId: regionid ?? ''), context);
+                 callNext(CreditSheet(regionId: regionid ?? '',from: '',), context);
                 },
               ),
 
@@ -3251,7 +3252,8 @@ class CreditSettlementScreen extends StatelessWidget {
 
 class CreditSheet extends StatefulWidget {
   final String regionId;
-  const CreditSheet({super.key, required this.regionId});
+  final String from;
+  const CreditSheet({super.key, required this.regionId,required this.from});
 
   @override
   State<CreditSheet> createState() => _CreditSheetState();
@@ -3288,9 +3290,9 @@ class _CreditSheetState extends State<CreditSheet> {
     await showDialog(
       barrierDismissible: false,
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (context, setDialogState) {
             return AlertDialog(
               title: Text(
                 "Select Date Range",
@@ -3348,7 +3350,7 @@ class _CreditSheetState extends State<CreditSheet> {
                   minDate: DateTime(2020),
                   maxDate: DateTime.now(),
                   onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                    setState(() {
+                    setDialogState(() {
                       pickedRange = args.value;
                     });
                   },
@@ -3356,7 +3358,7 @@ class _CreditSheetState extends State<CreditSheet> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: Text(
                     "Cancel",
                     style: GoogleFonts.poppins(color: blue3F9D),
@@ -3371,13 +3373,18 @@ class _CreditSheetState extends State<CreditSheet> {
                       pickedRange!.endDate != null)
                       ? () {
                     if (pickedRange != null) {
+                      final selectedStart = pickedRange!.startDate!;
+                      final selectedEnd = pickedRange!.endDate ?? pickedRange!.startDate!;
+
+                      Navigator.pop(dialogContext);
+
                       setState(() {
-                        fromDate = pickedRange!.startDate!;
-                        toDate = pickedRange!.endDate ?? pickedRange!.startDate!;
+                        fromDate = selectedStart;
+                        toDate = selectedEnd;
                       });
+
+                      _loadData();
                     }
-                    Navigator.pop(context);
-                    _loadData();
                   }
                       : null,
                   child: Text(
@@ -3395,275 +3402,282 @@ class _CreditSheetState extends State<CreditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: whiteFFFF,
-        leading: InkWell(
-          onTap: () => Navigator.pop(context),
-          child: const Icon(Icons.keyboard_arrow_left_sharp),
-        ),
-        title: Text(
-          "Credit Sheet",
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
-            fontSize: 18,
-            color: black1111,
-          ),
-        ),
-        toolbarHeight: 75,
-        actions: [
-          // Date Range Picker Button
-          InkWell(
-            onTap: () => _selectDateRange(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey[400]!),
-                borderRadius: BorderRadius.circular(8),
+    return Consumer<HeadCashierDashboardScreenProvider>(
+      builder: (context22,value,child) {
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: whiteFFFF,
+            leading: InkWell(
+              onTap: (){
+                widget.from == "hc"?
+                value.backcredit():back(context);
+              },
+              child: const Icon(Icons.keyboard_arrow_left_sharp),
+            ),
+            title: Text(
+              "Credit Sheet",
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w500,
+                fontSize: 18,
+                color: black1111,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.date_range, size: 18, color: black1111),
-                  const SizedBox(width: 8),
-                  Column(
+            ),
+            toolbarHeight: 75,
+            actions: [
+              // Date Range Picker Button
+              InkWell(
+                onTap: () => _selectDateRange(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey[400]!),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const Icon(Icons.date_range, size: 18, color: black1111),
+                      const SizedBox(width: 8),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fromDate != null && toDate != null
+                                ? '${DateFormat('dd/MM/yy').format(fromDate!)} - ${DateFormat('dd/MM/yy').format(toDate!)}'
+                                : 'Select Date',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: black1111,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Refresh Button
+              IconButton(
+                icon: const Icon(Icons.refresh, color: black1111),
+                onPressed: () async {
+                  setState(() {
+                    fromDate = DateTime.now();
+                    toDate = DateTime.now();
+                  });
+                  await _loadData();
+                },
+                tooltip: 'Refresh',
+              ),
+              const SizedBox(width: 12),
+            ],
+          ),
+          backgroundColor: whiteF4F4,
+          body: Consumer<CashierProvider>(
+            builder: (context, provider, child) {
+              if (provider.isLoadingCreditSheet && provider.creditSheetList.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
                       Text(
-                        fromDate != null && toDate != null
-                            ? '${DateFormat('dd/MM/yy').format(fromDate!)} - ${DateFormat('dd/MM/yy').format(toDate!)}'
-                            : 'Select Date',
+                        'Loading credit sheet...',
                         style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: black1111,
+                          fontSize: 14,
+                          color: Colors.grey[600],
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
+                );
+              }
 
-          // Refresh Button
-          IconButton(
-            icon: const Icon(Icons.refresh, color: black1111),
-            onPressed: () async {
-              setState(() {
-                fromDate = DateTime.now();
-                toDate = DateTime.now();
-              });
-              await _loadData();
-            },
-            tooltip: 'Refresh',
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      backgroundColor: whiteF4F4,
-      body: Consumer<CashierProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoadingCreditSheet && provider.creditSheetList.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Loading credit sheet...',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          if (provider.creditSheetList.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 80,
-                    color: Colors.grey[400],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No credit data available',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (fromDate != null && toDate != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      'from ${DateFormat('dd/MM/yyyy').format(fromDate!)} to ${DateFormat('dd/MM/yyyy').format(toDate!)}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: Colors.grey[500],
+              if (provider.creditSheetList.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.receipt_long_outlined,
+                        size: 80,
+                        color: Colors.grey[400],
                       ),
-                    ),
-                  ],
-                ],
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: _loadData,
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black, width: 2),
-                      color: Colors.white,
-                    ),
-                    child: Column(
-                      children: [
-                        // Header Row
-                        Container(
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(color: Colors.black, width: 2),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildHeaderCell('SL\nNO', flex: 1),
-                              _buildHeaderCell('ROUTE', flex: 2),
-                              _buildHeaderCell('NAME', flex: 5),
-                              _buildHeaderCell('AMOUNT', flex: 3),
-                            ],
-                          ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No credit data available',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          color: Colors.grey[600],
+                          fontWeight: FontWeight.w500,
                         ),
-
-                        // Data Rows
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: provider.creditSheetList.length,
-                            itemBuilder: (context, index) {
-                              final item = provider.creditSheetList[index];
-                              return Container(
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: Colors.black,
-                                      width: index == provider.creditSheetList.length - 1 ? 2 : 1,
-                                    ),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    _buildDataCell(
-                                      (index + 1).toString(),
-                                      flex: 1,
-                                      isNumber: true,
-                                    ),
-                                    _buildDataCell(
-                                      item.routes,
-                                      flex: 2,
-                                      isNumber: true,
-                                    ),
-                                    _buildDataCell(
-                                      item.staffName.toUpperCase(),
-                                      flex: 5,
-                                      isName: true,
-                                    ),
-                                    _buildDataCell(
-                                      item.amount > 0
-                                          ? 'AED                ${item.amount.toStringAsFixed(2)}'
-                                          : 'AED                         -',
-                                      flex: 3,
-                                      isAmount: true,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-
-                        // Total Row
-                        Container(
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFD9E7F3), // Light blue
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 8,
-                                child: Center(
-                                  child: Text(
-                                    'Total',
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                      color: Colors.black,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: Text(
-                                    'AED     ${provider.getTotalCreditAmount().toStringAsFixed(2)}',
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                      ),
+                      if (fromDate != null && toDate != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'from ${DateFormat('dd/MM/yyyy').format(fromDate!)} to ${DateFormat('dd/MM/yyyy').format(toDate!)}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.grey[500],
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                ),
+                );
+              }
 
-                // Loading overlay
-                if (provider.isLoadingCreditSheet && provider.creditSheetList.isNotEmpty)
-                  Container(
-                    color: Colors.black.withOpacity(0.3),
-                    child: const Center(
-                      child: Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircularProgressIndicator(),
-                              SizedBox(height: 12),
-                              Text('Refreshing...'),
-                            ],
-                          ),
+              return RefreshIndicator(
+                onRefresh: _loadData,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black, width: 2),
+                          color: Colors.white,
+                        ),
+                        child: Column(
+                          children: [
+                            // Header Row
+                            Container(
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(color: Colors.black, width: 2),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  _buildHeaderCell('SL\nNO', flex: 1),
+                                  _buildHeaderCell('ROUTE', flex: 2),
+                                  _buildHeaderCell('NAME', flex: 5),
+                                  _buildHeaderCell('AMOUNT', flex: 3),
+                                ],
+                              ),
+                            ),
+
+                            // Data Rows
+                            Expanded(
+                              child: ListView.builder(
+                                itemCount: provider.creditSheetList.length,
+                                itemBuilder: (context, index) {
+                                  final item = provider.creditSheetList[index];
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: Colors.black,
+                                          width: index == provider.creditSheetList.length - 1 ? 2 : 1,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        _buildDataCell(
+                                          (index + 1).toString(),
+                                          flex: 1,
+                                          isNumber: true,
+                                        ),
+                                        _buildDataCell(
+                                          item.routes,
+                                          flex: 2,
+                                          isNumber: true,
+                                        ),
+                                        _buildDataCell(
+                                          item.staffName.toUpperCase(),
+                                          flex: 5,
+                                          isName: true,
+                                        ),
+                                        _buildDataCell(
+                                          item.amount > 0
+                                              ? 'AED                ${item.amount.toStringAsFixed(2)}'
+                                              : 'AED                         -',
+                                          flex: 3,
+                                          isAmount: true,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+
+                            // Total Row
+                            Container(
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFD9E7F3), // Light blue
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 8,
+                                    child: Center(
+                                      child: Text(
+                                        'Total',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16,
+                                          color: Colors.black,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 3,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 8),
+                                      child: Text(
+                                        'AED     ${provider.getTotalCreditAmount().toStringAsFixed(2)}',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
+
+                    // Loading overlay
+                    if (provider.isLoadingCreditSheet && provider.creditSheetList.isNotEmpty)
+                      Container(
+                        color: Colors.black.withOpacity(0.3),
+                        child: const Center(
+                          child: Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircularProgressIndicator(),
+                                  SizedBox(height: 12),
+                                  Text('Refreshing...'),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      }
     );
   }
 
