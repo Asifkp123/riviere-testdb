@@ -94,7 +94,7 @@ final String regionId;
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-              provider.fetchCorporateCustomerHead(firstDate,endDate);
+              provider.fetchInitialCorporateCustomerHead(startDate: firstDate,endDate: endDate);
               provider.clearFiltersForPaymentStatus();
               provider.clearSearchForCop();
 

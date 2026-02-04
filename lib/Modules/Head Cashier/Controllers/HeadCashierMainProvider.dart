@@ -1943,396 +1943,997 @@ DateTime selectedDateForCashier=DateTime.now();
   List<CorporateCustomerModel> corporatesCustomerModelList = [];
   List<CorporateCustomerModel> filteredCorporateCustomerList = [];
   bool corporatesCustomerLoader=false;
+  bool isCorporateLoading = false;
 
-  void fetchCorporateCustomerHead(DateTime startDate, DateTime endDate) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? savedRegionId = prefs.getString('staffRegionId');
-    print("Saved Region ID: $savedRegionId");
-    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+  List<List<DocumentSnapshot>> corporatePages = [];
+  DocumentSnapshot? corporateLastDocument;
 
-    print("Querying from $start to $end");
+  int corporateCurrentPageIndex = -1;
+  int corporatePageSize = 20;
+  int corporateDocCount = 0;
+  void corporateHeadRefresh() {
+    corporatePageSize = 20;
+    corporateCurrentPageIndex = -1;
+    corporatePages.clear();
+    corporateLastDocument = null;
+
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    notifyListeners();
+  }
+  Future<void> fetchInitialCorporateCustomerHead({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    if (isCorporateLoading) return;
+
+    isCorporateLoading = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final savedRegionId = prefs.getString('staffRegionId');
+
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final end = DateTime(endDate.year, endDate.month, endDate.day)
+        .add(const Duration(days: 1));
 
     try {
-      corporatesCustomerModelList.clear();
-      filteredCorporateCustomerList.clear();
-      corporatesCustomerLoader = true;
-      notifyListeners();
+      /// 🔢 COUNT QUERY
+      Query countQuery = db
+          .collection("CUSTOMERS")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+          .where('REGION_ID', isEqualTo: savedRegionId);
+          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_DATE', isLessThan: end);
 
-      final snapshot = await db
-          .collection("ENQUIRIES")
-          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+      final countSnapshot =
+      await countQuery.count().get(source: AggregateSource.server);
+
+      corporateDocCount = countSnapshot.count ?? 0;
+
+      /// 📄 DATA QUERY
+      Query query = db
+          .collection("CUSTOMERS")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-      // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-      // .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
-          .get();
+          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_DATE', isLessThan: end)
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(corporatePageSize);
+
+      final snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
-        List<String> customerIds = [];
-        for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
-          if (customerId.isNotEmpty) {
-            customerIds.add(customerId);
-          }
-        }
-        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
-        for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
-          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+        corporatePages = [snapshot.docs];
+        corporateCurrentPageIndex = 0;
+        corporateLastDocument = snapshot.docs.last;
 
-          Map<String, dynamic> billsData = allBillsData[customerId] ?? {
-            'grandTotal': 0.0,
-            'dsrBottles': 0,
-            'lastServiceDate': null,
-            'dueDate': 'No Due Date',
-          };
-
-          List<FiveGallonBottleModel> bottleList = [];
-          if (map["FIVE_GALLON_BOTTLE"] is Map) {
-            var item = map["FIVE_GALLON_BOTTLE"] as Map;
-
-            double parseToDouble(dynamic value) {
-              if (value == null) return 0.0;
-              if (value is double) return value;
-              if (value is int) return value.toDouble();
-              if (value is String) return double.tryParse(value) ?? 0.0;
-              return 0.0;
-            }
-
-            bottleList.add(
-              FiveGallonBottleModel(
-                parseToDouble(item["DEPOSIT_COUNT"]),
-                parseToDouble(item["DEPOSIT_PRICE"]),
-                parseToDouble(item["FACILITY_COUNT"]),
-                parseToDouble(item["FACILITY_PRICE"]),
-                billsData['dsrBottles'].toDouble(),
-                billsData['grandTotal'],
-              ),
-            );
-          }
-
-          DateTime timestamp = DateTime.now();
-          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
-            timestamp = (map["timestamp"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
-          }
-
-          DateTime followUpDate = DateTime.now();
-          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
-            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
-          }
-
-          // double totalAmount = 0.0;
-          // if (map["TOTAL_AMOUNT"] != null) {
-          //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
-          // }
-
-          DateTime? paymentUpdatedDate;
-          if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
-            paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
-          }
-
-          DateTime? lastServiceDate;
-          if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
-            lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
-          }
-
-          double safeParseDouble(dynamic value) {
-            if (value == null) return 0.0;
-            if (value is double) return value;
-            if (value is int) return value.toDouble();
-            if (value is String) return double.tryParse(value) ?? 0.0;
-            return 0.0;
-          }
-
-          int safeParseInt(dynamic value) {
-            if (value == null) return 0;
-            if (value is int) return value;
-            if (value is double) return value.toInt();
-            if (value is String) return int.tryParse(value) ?? 0;
-            return 0;
-          }
-
-          double totalAmount = 0.0;
-          if (bottleList.isNotEmpty) {
-            totalAmount = bottleList[0].totalPrice;
-          } else {
-            totalAmount = billsData['grandTotal'];
-          }
-
-          corporatesCustomerModelList.add(
-            CorporateCustomerModel(
-              element.id,
-              map["EMAIL_ID"]?.toString() ?? '',
-              map["ADDED_BY_ID"]?.toString() ?? '',
-              map["ADDED_BY_NAME"]?.toString() ?? '',
-              map["ADDED_BY_PHONE"]?.toString() ?? '',
-              map["ADDED_BY_DATE"]?.toString() ?? '',
-              map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
-              map["DESIGNATION"]?.toString() ?? '',
-              map["AUTHORITY_NAME"]?.toString() ?? '',
-              map["CUSTOMER_STATUS"]?.toString() ?? '',
-              map["CUSTOMER_NAME"]?.toString() ?? '',
-              map["CUSTOMER_PHONE"]?.toString() ?? '',
-              map["CUSTOMER_CATEGORY"]?.toString() ?? '',
-              map["DSR_BOTTLES"]?.toString() ?? '',
-              map["BUILDING_NAME"]?.toString() ?? '',
-              map["BUILDING_NUMBER"]?.toString() ?? '',
-              timestamp,
-              bottleList,
-              map["EMAIL_ID"]?.toString() ?? '',
-              map["CUSTOMER_BACHELOR"]?.toString() ?? '',
-              map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
-              map["WHATSAPP_NUMBER"]?.toString() ?? '',
-              map["REGION"]?.toString() ?? '',
-              map["REGION_ID"]?.toString() ?? '',
-              map["ROUTE_NUMBER"]?.toString() ?? '',
-              map["STREET_NAME"]?.toString() ?? '',
-              map["MAIN_ROAD"]?.toString() ?? '',
-              map["LAND_MARK"]?.toString() ?? '',
-              map["FLOOR"]?.toString() ?? '',
-              map["ROOM_NUMBER"]?.toString() ?? '',
-              map["DND_STATUS"]?.toString() ?? '',
-              map["REMARKS"]?.toString() ?? '',
-              map["DELIVERY_DAY"]?.toString() ?? '',
-              map["LOCATION"]?.toString() ?? '',
-              safeParseDouble(map["CUSTOMER_PRICE"]),
-              billsData['grandTotal'],
-              safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
-              safeParseDouble(map["CURRENT_PRIZE"]),
-              safeParseDouble(map["LATITUDE"]),
-              safeParseDouble(map["LONGITUDE"]),
-              map["BUILDING_LOCATION"]?.toString() ?? '',
-              map["CURRENT_SUPPLIER"]?.toString() ?? '',
-              followUpDate,
-              totalAmount,
-              map["CUSTOMER_ID"]?.toString() ?? '',
-              map["PAYMENT_STATUS"]?.toString() ?? '',
-              paymentUpdatedDate,
-              map["PAYMENT_MODE"]?.toString() ?? '',
-              billsData['grandTotal'],
-              billsData['dsrBottles'],
-              billsData['lastServiceDate'],
-              billsData['dueDate'],
-              map["REGION_ID"]?.toString() ?? '',
-              map["PO_NUMBER"]?.toString() ?? '',
-              map["PAYMENT_TERM"]?.toString() ?? '',
-            ),
-          );
-        }
-        filteredCorporateCustomerList = corporatesCustomerModelList;
-        notifyListeners();
+        await _processFetchedCorporateHeadData(snapshot.docs);
       } else {
-        print("No corporate customers found in this date range.");
+        corporatesCustomerModelList.clear();
+        filteredCorporateCustomerList.clear();
       }
     } catch (e) {
-      print("Error fetching data: $e");
+      print("❌ fetchInitialCorporateCustomerHead error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
     }
-    corporatesCustomerLoader = false;
-    notifyListeners();
   }
-  void fetchCorporateCustomerBm(DateTime startDate, DateTime endDate,String regionId) async {
-    print("regionid............"+regionId);
-    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+  Future<void> fetchNextCorporateCustomerHead(
+    // required DateTime startDate,
+    // required DateTime endDate,
+  ) async {
+    if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
 
-    print("Querying from $start to $end");
+    final prefs = await SharedPreferences.getInstance();
+    final savedRegionId = prefs.getString('staffRegionId');
+
+    // final start = DateTime(startDate.year, startDate.month, startDate.day);
+    // final end =
+    // DateTime(endDate.year, endDate.month, endDate.day).add(const Duration(days: 1));
+
+    Query query = db
+        .collection("CUSTOMERS")
+        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+        .where('REGION_ID', isEqualTo: savedRegionId)
+        // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+        // .where('ADDED_DATE', isLessThan: end)
+        .orderBy('ADDED_DATE', descending: true)
+        .limit(corporatePageSize);
+
+    if (corporateLastDocument != null) {
+      query = query.startAfterDocument(corporateLastDocument!);
+    }
 
     try {
-      corporatesCustomerModelList.clear();
-      filteredCorporateCustomerList.clear();
-      corporatesCustomerLoader = true;
-      notifyListeners();
-
-      final snapshot = await db
-          .collection("ENQUIRIES")
-          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('REGION_ID', isEqualTo: regionId)
-      // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-      // .where('ADDED_BY_DATE', isLessThan:  end)
-          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
-          .get();
+      final snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
-        List<String> customerIds = [];
-        for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
-          if (customerId.isNotEmpty) {
-            customerIds.add(customerId);
-          }
-        }
-        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
-        for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data();
-          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+        corporatePages.add(snapshot.docs);
+        corporateLastDocument = snapshot.docs.last;
 
-          Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+        if (corporateCurrentPageIndex == corporatePages.length - 1) {
+          await _processFetchedCorporateHeadData(snapshot.docs);
+        }
+      }
+    } catch (e) {
+      print("❌ fetchNextCorporateCustomerHead error: $e");
+    }
+  }
+  Future<void> fetchCorporateCustomerHeadAtPage(
+      int pageIndex,
+      // DateTime startDate,
+      // DateTime endDate,
+      ) async {
+    if (pageIndex < 0) return;
+
+    isCorporateLoading = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateHeadData(corporatePages[pageIndex]);
+      }
+
+      for (int i = corporatePages.length; i <= pageIndex; i++) {
+        await fetchNextCorporateCustomerHead(
+
+        );
+      }
+
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateHeadData(corporatePages[pageIndex]);
+      }
+    } catch (e) {
+      print("❌ fetchCorporateCustomerHeadAtPage error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> _processFetchedCorporateHeadData(
+      List<DocumentSnapshot> docs) async {
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    /// 🆔 COLLECT CUSTOMER IDS
+    List<String> customerIds = [];
+    for (var element in docs) {
+      final map = element.data() as Map<String, dynamic>;
+      final id = map["CUSTOMER_ID"]?.toString() ?? '';
+      if (id.isNotEmpty) customerIds.add(id);
+    }
+
+    /// 💰 FETCH BILL DATA
+    final allBillsData = await fetchAmountDsrDate(customerIds);
+
+    for (var element in docs) {
+      final map = element.data() as Map<String, dynamic>;
+      final customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+
+      final billsData = allBillsData[customerId] ??
+          {
             'grandTotal': 0.0,
             'dsrBottles': 0,
             'lastServiceDate': null,
             'dueDate': 'No Due Date',
           };
 
-          List<FiveGallonBottleModel> bottleList = [];
-          if (map["FIVE_GALLON_BOTTLE"] is Map) {
-            var item = map["FIVE_GALLON_BOTTLE"] as Map;
-
-            double parseToDouble(dynamic value) {
-              if (value == null) return 0.0;
-              if (value is double) return value;
-              if (value is int) return value.toDouble();
-              if (value is String) return double.tryParse(value) ?? 0.0;
-              return 0.0;
-            }
-
-            bottleList.add(
-              FiveGallonBottleModel(
-                parseToDouble(item["DEPOSIT_COUNT"]),
-                parseToDouble(item["DEPOSIT_PRICE"]),
-                parseToDouble(item["FACILITY_COUNT"]),
-                parseToDouble(item["FACILITY_PRICE"]),
-                billsData['dsrBottles'].toDouble(),
-                billsData['grandTotal'],
-              ),
-            );
-          }
-
-          DateTime timestamp = DateTime.now();
-          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
-            timestamp = (map["timestamp"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
-          }
-
-          DateTime followUpDate = DateTime.now();
-          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
-            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
-          }
-
-          // double totalAmount = 0.0;
-          // if (map["TOTAL_AMOUNT"] != null) {
-          //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
-          // }
-
-          DateTime? paymentUpdatedDate;
-          if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
-            paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
-          } else {
-            // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
-          }
-
-          DateTime? lastServiceDate;
-          if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
-            lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
-          }
-
-          double safeParseDouble(dynamic value) {
-            if (value == null) return 0.0;
-            if (value is double) return value;
-            if (value is int) return value.toDouble();
-            if (value is String) return double.tryParse(value) ?? 0.0;
-            return 0.0;
-          }
-
-          int safeParseInt(dynamic value) {
-            if (value == null) return 0;
-            if (value is int) return value;
-            if (value is double) return value.toInt();
-            if (value is String) return int.tryParse(value) ?? 0;
-            return 0;
-          }
-
-          double totalAmount = 0.0;
-          if (bottleList.isNotEmpty) {
-            totalAmount = bottleList[0].totalPrice;
-          } else {
-            totalAmount = billsData['grandTotal'];
-          }
-
-          corporatesCustomerModelList.add(
-            CorporateCustomerModel(
-              element.id,
-              map["EMAIL_ID"]?.toString() ?? '',
-              map["ADDED_BY_ID"]?.toString() ?? '',
-              map["ADDED_BY_NAME"]?.toString() ?? '',
-              map["ADDED_BY_PHONE"]?.toString() ?? '',
-              map["ADDED_BY_DATE"]?.toString() ?? '',
-              map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
-              map["DESIGNATION"]?.toString() ?? '',
-              map["AUTHORITY_NAME"]?.toString() ?? '',
-              map["CUSTOMER_STATUS"]?.toString() ?? '',
-              map["CUSTOMER_NAME"]?.toString() ?? '',
-              map["CUSTOMER_PHONE"]?.toString() ?? '',
-              map["CUSTOMER_CATEGORY"]?.toString() ?? '',
-              map["DSR_BOTTLES"]?.toString() ?? '',
-              map["BUILDING_NAME"]?.toString() ?? '',
-              map["BUILDING_NUMBER"]?.toString() ?? '',
-              timestamp,
-              bottleList,
-              map["EMAIL_ID"]?.toString() ?? '',
-              map["CUSTOMER_BACHELOR"]?.toString() ?? '',
-              map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
-              map["WHATSAPP_NUMBER"]?.toString() ?? '',
-              map["REGION"]?.toString() ?? '',
-              map["REGION_ID"]?.toString() ?? '',
-              map["ROUTE_NUMBER"]?.toString() ?? '',
-              map["STREET_NAME"]?.toString() ?? '',
-              map["MAIN_ROAD"]?.toString() ?? '',
-              map["LAND_MARK"]?.toString() ?? '',
-              map["FLOOR"]?.toString() ?? '',
-              map["ROOM_NUMBER"]?.toString() ?? '',
-              map["DND_STATUS"]?.toString() ?? '',
-              map["REMARKS"]?.toString() ?? '',
-              map["DELIVERY_DAY"]?.toString() ?? '',
-              map["LOCATION"]?.toString() ?? '',
-              safeParseDouble(map["CUSTOMER_PRICE"]),
-              billsData['grandTotal'],
-              safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
-              safeParseDouble(map["CURRENT_PRIZE"]),
-              safeParseDouble(map["LATITUDE"]),
-              safeParseDouble(map["LONGITUDE"]),
-              map["BUILDING_LOCATION"]?.toString() ?? '',
-              map["CURRENT_SUPPLIER"]?.toString() ?? '',
-              followUpDate,
-              totalAmount,
-              map["CUSTOMER_ID"]?.toString() ?? '',
-              map["PAYMENT_STATUS"]?.toString() ?? '',
-              paymentUpdatedDate,
-              map["PAYMENT_MODE"]?.toString() ?? '',
-              billsData['grandTotal'],
-              billsData['dsrBottles'],
-              billsData['lastServiceDate'],
-              billsData['dueDate'],
-              map["REGION_ID"]?.toString() ?? '',
-              map["PO_NUMBER"]?.toString() ?? '',
-              map["PAYMENT_TERM"]?.toString() ?? '',
-
-            ),
-          );
-        }
-        filteredCorporateCustomerList = corporatesCustomerModelList;
-        notifyListeners();
-      } else {
-        print("No corporate customers found in this date range.");
+      /// 🧴 FIVE GALLON BOTTLE (UNCHANGED)
+      List<FiveGallonBottleModel> bottleList = [];
+      if (map["FIVE_GALLON_BOTTLE"] is Map) {
+        final item = map["FIVE_GALLON_BOTTLE"] as Map;
+        bottleList.add(
+          FiveGallonBottleModel(
+            _toDouble(item["DEPOSIT_COUNT"]),
+            _toDouble(item["DEPOSIT_PRICE"]),
+            _toDouble(item["FACILITY_COUNT"]),
+            _toDouble(item["FACILITY_PRICE"]),
+            billsData['dsrBottles'].toDouble(),
+            billsData['grandTotal'],
+          ),
+        );
       }
-    } catch (e) {
-      print("Error fetching data: $e");
+
+      DateTime timestamp = DateTime.now();
+      if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+        timestamp = (map["timestamp"] as Timestamp).toDate();
+      } else {
+        // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+      }
+
+      DateTime followUpDate = DateTime.now();
+      if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+        followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+      } else {
+        // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+      }
+
+      // double totalAmount = 0.0;
+      // if (map["TOTAL_AMOUNT"] != null) {
+      //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+      // }
+
+      DateTime? paymentUpdatedDate;
+      if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+        paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+      } else {
+        // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+      }
+
+      DateTime? lastServiceDate;
+      if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+        lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+      }
+
+      double safeParseDouble(dynamic value) {
+        if (value == null) return 0.0;
+        if (value is double) return value;
+        if (value is int) return value.toDouble();
+        if (value is String) return double.tryParse(value) ?? 0.0;
+        return 0.0;
+      }
+
+      int safeParseInt(dynamic value) {
+        if (value == null) return 0;
+        if (value is int) return value;
+        if (value is double) return value.toInt();
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+
+      double totalAmount = 0.0;
+      if (bottleList.isNotEmpty) {
+        totalAmount = bottleList[0].totalPrice;
+      } else {
+        totalAmount = billsData['grandTotal'];
+      }
+
+      /// 🧱 MODEL (ORDER UNCHANGED)
+      corporatesCustomerModelList.add(
+        CorporateCustomerModel(
+          element.id,
+          map["EMAIL_ID"]?.toString() ?? '',
+          map["ADDED_BY_ID"]?.toString() ?? '',
+          map["ADDED_BY_NAME"]?.toString() ?? '',
+          map["ADDED_BY_PHONE"]?.toString() ?? '',
+          map["ADDED_BY_DATE"]?.toString() ?? '',
+          map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+          map["DESIGNATION"]?.toString() ?? '',
+          map["AUTHORITY_NAME"]?.toString() ?? '',
+          map["CUSTOMER_STATUS"]?.toString() ?? '',
+          map["CUSTOMER_NAME"]?.toString() ?? '',
+          map["CUSTOMER_PHONE"]?.toString() ?? '',
+          map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+          map["DSR_BOTTLES"]?.toString() ?? '',
+          map["BUILDING_NAME"]?.toString() ?? '',
+          map["BUILDING_NUMBER"]?.toString() ?? '',
+          timestamp,
+          bottleList,
+          map["EMAIL_ID"]?.toString() ?? '',
+          map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+          map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
+          map["WHATSAPP_NUMBER"]?.toString() ?? '',
+          map["REGION"]?.toString() ?? '',
+          map["REGION_ID"]?.toString() ?? '',
+          map["ROUTE_NUMBER"]?.toString() ?? '',
+          map["STREET_NAME"]?.toString() ?? '',
+          map["MAIN_ROAD"]?.toString() ?? '',
+          map["LAND_MARK"]?.toString() ?? '',
+          map["FLOOR"]?.toString() ?? '',
+          map["ROOM_NUMBER"]?.toString() ?? '',
+          map["DND_STATUS"]?.toString() ?? '',
+          map["REMARKS"]?.toString() ?? '',
+          map["DELIVERY_DAY"]?.toString() ?? '',
+          map["LOCATION"]?.toString() ?? '',
+          safeParseDouble(map["CUSTOMER_PRICE"]),
+          billsData['grandTotal'],
+          safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+          safeParseDouble(map["CURRENT_PRIZE"]),
+          safeParseDouble(map["LATITUDE"]),
+          safeParseDouble(map["LONGITUDE"]),
+          map["BUILDING_LOCATION"]?.toString() ?? '',
+          map["CURRENT_SUPPLIER"]?.toString() ?? '',
+          followUpDate,
+          totalAmount,
+          map["CUSTOMER_ID"]?.toString() ?? '',
+          map["PAYMENT_STATUS"]?.toString() ?? '',
+          paymentUpdatedDate,
+          map["PAYMENT_MODE"]?.toString() ?? '',
+          billsData['grandTotal'],
+          billsData['dsrBottles'],
+          billsData['lastServiceDate'],
+          billsData['dueDate'],
+          map["REGION_ID"]?.toString() ?? '',
+          map["PO_NUMBER"]?.toString() ?? '',
+          map["PAYMENT_TERM"]?.toString() ?? '',
+        ),
+      );
     }
-    corporatesCustomerLoader = false;
+
+    filteredCorporateCustomerList =
+        List.from(corporatesCustomerModelList);
+
     notifyListeners();
   }
+
+  /// =========================
+  /// 🔧 HELPERS
+  /// =========================
+  double _toDouble(dynamic v) {
+    if (v == null) return 0.0;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v) ?? 0.0;
+    return 0.0;
+  }
+
+  ///dont remove
+  // void fetchCorporateCustomerHead(DateTime startDate, DateTime endDate) async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? savedRegionId = prefs.getString('staffRegionId');
+  //   print("Saved Region ID: $savedRegionId");
+  //   DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+  //   DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+  //
+  //   print("Querying from $start to $end");
+  //
+  //   try {
+  //     corporatesCustomerModelList.clear();
+  //     filteredCorporateCustomerList.clear();
+  //     corporatesCustomerLoader = true;
+  //     notifyListeners();
+  //     //
+  //     // final snapshot = await db
+  //     //     .collection("ENQUIRIES")
+  //     //     .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+  //     //     .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+  //     //     .where('REGION_ID', isEqualTo: savedRegionId)
+  //     // // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+  //     // // .where('ADDED_BY_DATE', isLessThan:  end)
+  //     //     .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
+  //     //     .get();
+  //     final snapshot = await db
+  //         .collection("CUSTOMERS")
+  //         // .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+  //         .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+  //         .where('REGION_ID', isEqualTo: savedRegionId)
+  //     // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+  //     // .where('ADDED_BY_DATE', isLessThan:  end)
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       List<String> customerIds = [];
+  //       for (var element in snapshot.docs) {
+  //         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //         String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+  //         if (customerId.isNotEmpty) {
+  //           customerIds.add(customerId);
+  //         }
+  //       }
+  //       Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
+  //       for (var element in snapshot.docs) {
+  //         Map<String, dynamic> map = element.data();
+  //         String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+  //
+  //         Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+  //           'grandTotal': 0.0,
+  //           'dsrBottles': 0,
+  //           'lastServiceDate': null,
+  //           'dueDate': 'No Due Date',
+  //         };
+  //
+  //         List<FiveGallonBottleModel> bottleList = [];
+  //         if (map["FIVE_GALLON_BOTTLE"] is Map) {
+  //           var item = map["FIVE_GALLON_BOTTLE"] as Map;
+  //
+  //           double parseToDouble(dynamic value) {
+  //             if (value == null) return 0.0;
+  //             if (value is double) return value;
+  //             if (value is int) return value.toDouble();
+  //             if (value is String) return double.tryParse(value) ?? 0.0;
+  //             return 0.0;
+  //           }
+  //
+  //           bottleList.add(
+  //             FiveGallonBottleModel(
+  //               parseToDouble(item["DEPOSIT_COUNT"]),
+  //               parseToDouble(item["DEPOSIT_PRICE"]),
+  //               parseToDouble(item["FACILITY_COUNT"]),
+  //               parseToDouble(item["FACILITY_PRICE"]),
+  //               billsData['dsrBottles'].toDouble(),
+  //               billsData['grandTotal'],
+  //             ),
+  //           );
+  //         }
+  //
+  //         DateTime timestamp = DateTime.now();
+  //         if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+  //           timestamp = (map["timestamp"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         DateTime followUpDate = DateTime.now();
+  //         if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+  //           followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         // double totalAmount = 0.0;
+  //         // if (map["TOTAL_AMOUNT"] != null) {
+  //         //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+  //         // }
+  //
+  //         DateTime? paymentUpdatedDate;
+  //         if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+  //           paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         DateTime? lastServiceDate;
+  //         if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+  //           lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+  //         }
+  //
+  //         double safeParseDouble(dynamic value) {
+  //           if (value == null) return 0.0;
+  //           if (value is double) return value;
+  //           if (value is int) return value.toDouble();
+  //           if (value is String) return double.tryParse(value) ?? 0.0;
+  //           return 0.0;
+  //         }
+  //
+  //         int safeParseInt(dynamic value) {
+  //           if (value == null) return 0;
+  //           if (value is int) return value;
+  //           if (value is double) return value.toInt();
+  //           if (value is String) return int.tryParse(value) ?? 0;
+  //           return 0;
+  //         }
+  //
+  //         double totalAmount = 0.0;
+  //         if (bottleList.isNotEmpty) {
+  //           totalAmount = bottleList[0].totalPrice;
+  //         } else {
+  //           totalAmount = billsData['grandTotal'];
+  //         }
+  //
+  //         corporatesCustomerModelList.add(
+  //           CorporateCustomerModel(
+  //             element.id,
+  //             map["EMAIL_ID"]?.toString() ?? '',
+  //             map["ADDED_BY_ID"]?.toString() ?? '',
+  //             map["ADDED_BY_NAME"]?.toString() ?? '',
+  //             map["ADDED_BY_PHONE"]?.toString() ?? '',
+  //             map["ADDED_BY_DATE"]?.toString() ?? '',
+  //             map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+  //             map["DESIGNATION"]?.toString() ?? '',
+  //             map["AUTHORITY_NAME"]?.toString() ?? '',
+  //             map["CUSTOMER_STATUS"]?.toString() ?? '',
+  //             map["CUSTOMER_NAME"]?.toString() ?? '',
+  //             map["CUSTOMER_PHONE"]?.toString() ?? '',
+  //             map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+  //             map["DSR_BOTTLES"]?.toString() ?? '',
+  //             map["BUILDING_NAME"]?.toString() ?? '',
+  //             map["BUILDING_NUMBER"]?.toString() ?? '',
+  //             timestamp,
+  //             bottleList,
+  //             map["EMAIL_ID"]?.toString() ?? '',
+  //             map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+  //             map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
+  //             map["WHATSAPP_NUMBER"]?.toString() ?? '',
+  //             map["REGION"]?.toString() ?? '',
+  //             map["REGION_ID"]?.toString() ?? '',
+  //             map["ROUTE_NUMBER"]?.toString() ?? '',
+  //             map["STREET_NAME"]?.toString() ?? '',
+  //             map["MAIN_ROAD"]?.toString() ?? '',
+  //             map["LAND_MARK"]?.toString() ?? '',
+  //             map["FLOOR"]?.toString() ?? '',
+  //             map["ROOM_NUMBER"]?.toString() ?? '',
+  //             map["DND_STATUS"]?.toString() ?? '',
+  //             map["REMARKS"]?.toString() ?? '',
+  //             map["DELIVERY_DAY"]?.toString() ?? '',
+  //             map["LOCATION"]?.toString() ?? '',
+  //             safeParseDouble(map["CUSTOMER_PRICE"]),
+  //             billsData['grandTotal'],
+  //             safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+  //             safeParseDouble(map["CURRENT_PRIZE"]),
+  //             safeParseDouble(map["LATITUDE"]),
+  //             safeParseDouble(map["LONGITUDE"]),
+  //             map["BUILDING_LOCATION"]?.toString() ?? '',
+  //             map["CURRENT_SUPPLIER"]?.toString() ?? '',
+  //             followUpDate,
+  //             totalAmount,
+  //             map["CUSTOMER_ID"]?.toString() ?? '',
+  //             map["PAYMENT_STATUS"]?.toString() ?? '',
+  //             paymentUpdatedDate,
+  //             map["PAYMENT_MODE"]?.toString() ?? '',
+  //             billsData['grandTotal'],
+  //             billsData['dsrBottles'],
+  //             billsData['lastServiceDate'],
+  //             billsData['dueDate'],
+  //             map["REGION_ID"]?.toString() ?? '',
+  //             map["PO_NUMBER"]?.toString() ?? '',
+  //             map["PAYMENT_TERM"]?.toString() ?? '',
+  //           ),
+  //         );
+  //       }
+  //       filteredCorporateCustomerList = corporatesCustomerModelList;
+  //       notifyListeners();
+  //     } else {
+  //       print("No corporate customers found in this date range.");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching data: $e");
+  //   }
+  //   corporatesCustomerLoader = false;
+  //   notifyListeners();
+  // }\
+  ///
+  void corporateBmRefresh() {
+    corporatePageSize = 20;
+    corporateCurrentPageIndex = -1;
+    corporatePages.clear();
+    corporateLastDocument = null;
+
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    notifyListeners();
+  }Future<void> fetchInitialCorporateCustomerBm(
+     DateTime startDate,
+     DateTime endDate,
+     String savedRegionId,
+  ) async {
+    if (isCorporateLoading) return;
+
+    isCorporateLoading = true;
+    notifyListeners();
+
+
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final end =
+    DateTime(endDate.year, endDate.month, endDate.day).add(const Duration(days: 1));
+
+    try {
+      /// 🔢 COUNT
+      Query countQuery = db
+          .collection("CUSTOMERS")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+          .where('REGION_ID', isEqualTo: savedRegionId);
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_DATE', isLessThan: end);
+
+      final countSnapshot =
+      await countQuery.count().get(source: AggregateSource.server);
+
+      corporateDocCount = countSnapshot.count ?? 0;
+
+      /// 📄 DATA
+      Query query = db
+          .collection("CUSTOMERS")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+          .where('REGION_ID', isEqualTo: savedRegionId)
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_DATE', isLessThan: end)
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(corporatePageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        corporatePages = [snapshot.docs];
+        corporateCurrentPageIndex = 0;
+        corporateLastDocument = snapshot.docs.last;
+
+        await _processFetchedCorporateBmData(snapshot.docs);
+      } else {
+        corporatesCustomerModelList.clear();
+        filteredCorporateCustomerList.clear();
+      }
+    } catch (e) {
+      print("❌ fetchInitialCorporateCustomerBm error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchNextCorporateCustomerBm(savedRegionId) async {
+    if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
+    // final prefs = await SharedPreferences.getInstance();
+    // final savedRegionId = prefs.getString('staffRegionId');
+    Query query = db
+        .collection("CUSTOMERS")
+        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+        .where('REGION_ID', isEqualTo: savedRegionId)
+        .orderBy('ADDED_DATE', descending: true)
+        .limit(corporatePageSize);
+
+    if (corporateLastDocument != null) {
+      query = query.startAfterDocument(corporateLastDocument!);
+    }
+
+    try {
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        corporatePages.add(snapshot.docs);
+        corporateLastDocument = snapshot.docs.last;
+
+        if (corporateCurrentPageIndex == corporatePages.length - 1) {
+          await _processFetchedCorporateBmData(snapshot.docs);
+        }
+      }
+    } catch (e) {
+      print("❌ fetchNextCorporateCustomerBm error: $e");
+    }
+  }
+  Future<void> fetchCorporateCustomerBmAtPage(int pageIndex,String savedRegionId) async {
+    if (pageIndex < 0) return;
+
+    isCorporateLoading = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateBmData(corporatePages[pageIndex]);
+      }
+
+      for (int i = corporatePages.length; i <= pageIndex; i++) {
+        await fetchNextCorporateCustomerBm(savedRegionId);
+      }
+
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateBmData(corporatePages[pageIndex]);
+      }
+    } catch (e) {
+      print("❌ fetchCorporateCustomerBmAtPage error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> _processFetchedCorporateBmData(
+      List<DocumentSnapshot> docs) async {
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    /// 🆔 CUSTOMER IDS
+    List<String> customerIds = [];
+    for (var e in docs) {
+      final map = e.data() as Map<String, dynamic>;
+      final id = map["CUSTOMER_ID"]?.toString() ?? '';
+      if (id.isNotEmpty) customerIds.add(id);
+    }
+
+    final allBillsData = await fetchAmountDsrDate(customerIds);
+
+    for (var element in docs) {
+      final map = element.data() as Map<String, dynamic>;
+      final customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+
+      final billsData = allBillsData[customerId] ??
+          {
+            'grandTotal': 0.0,
+            'dsrBottles': 0,
+            'lastServiceDate': null,
+            'dueDate': 'No Due Date',
+          };
+
+      /// 🧴 FIVE GALLON BOTTLE (UNCHANGED)
+      List<FiveGallonBottleModel> bottleList = [];
+      if (map["FIVE_GALLON_BOTTLE"] is Map) {
+        final item = map["FIVE_GALLON_BOTTLE"] as Map;
+        bottleList.add(
+          FiveGallonBottleModel(
+            _toDouble(item["DEPOSIT_COUNT"]),
+            _toDouble(item["DEPOSIT_PRICE"]),
+            _toDouble(item["FACILITY_COUNT"]),
+            _toDouble(item["FACILITY_PRICE"]),
+            billsData['dsrBottles'].toDouble(),
+            billsData['grandTotal'],
+          ),
+        );
+      }
+
+      DateTime timestamp = DateTime.now();
+      if (map["timestamp"] is Timestamp) {
+        timestamp = (map["timestamp"] as Timestamp).toDate();
+      }
+
+      DateTime followUpDate = DateTime.now();
+      if (map["FOLLOW_UP_DATE"] is Timestamp) {
+        followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+      }
+
+      DateTime? paymentUpdatedDate;
+      if (map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+        paymentUpdatedDate =
+            (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+      }
+
+      DateTime? lastServiceDate;
+      if (map["LAST_SERVICE_DATE"] is Timestamp) {
+        lastServiceDate =
+            (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+      }
+
+      double totalAmount =
+      bottleList.isNotEmpty ? bottleList[0].totalPrice : billsData['grandTotal'];
+
+      /// 🧱 MODEL (ORDER UNCHANGED)
+      corporatesCustomerModelList.add(
+        CorporateCustomerModel(
+          element.id,
+          map["EMAIL_ID"]?.toString() ?? '',
+          map["ADDED_BY_ID"]?.toString() ?? '',
+          map["ADDED_BY_NAME"]?.toString() ?? '',
+          map["ADDED_BY_PHONE"]?.toString() ?? '',
+          map["ADDED_BY_DATE"]?.toString() ?? '',
+          map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+          map["DESIGNATION"]?.toString() ?? '',
+          map["AUTHORITY_NAME"]?.toString() ?? '',
+          map["CUSTOMER_STATUS"]?.toString() ?? '',
+          map["CUSTOMER_NAME"]?.toString() ?? '',
+          map["CUSTOMER_PHONE"]?.toString() ?? '',
+          map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+          map["DSR_BOTTLES"]?.toString() ?? '',
+          map["BUILDING_NAME"]?.toString() ?? '',
+          map["BUILDING_NUMBER"]?.toString() ?? '',
+          timestamp,
+          bottleList,
+          map["EMAIL_ID"]?.toString() ?? '',
+          map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+          map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
+          map["WHATSAPP_NUMBER"]?.toString() ?? '',
+          map["REGION"]?.toString() ?? '',
+          map["REGION_ID"]?.toString() ?? '',
+          map["ROUTE_NUMBER"]?.toString() ?? '',
+          map["STREET_NAME"]?.toString() ?? '',
+          map["MAIN_ROAD"]?.toString() ?? '',
+          map["LAND_MARK"]?.toString() ?? '',
+          map["FLOOR"]?.toString() ?? '',
+          map["ROOM_NUMBER"]?.toString() ?? '',
+          map["DND_STATUS"]?.toString() ?? '',
+          map["REMARKS"]?.toString() ?? '',
+          map["DELIVERY_DAY"]?.toString() ?? '',
+          map["LOCATION"]?.toString() ?? '',
+          _toDouble(map["CUSTOMER_PRICE"]),
+          billsData['grandTotal'],
+          _toDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+          _toDouble(map["CURRENT_PRIZE"]),
+          _toDouble(map["LATITUDE"]),
+          _toDouble(map["LONGITUDE"]),
+          map["BUILDING_LOCATION"]?.toString() ?? '',
+          map["CURRENT_SUPPLIER"]?.toString() ?? '',
+          followUpDate,
+          totalAmount,
+          customerId,
+          map["PAYMENT_STATUS"]?.toString() ?? '',
+          paymentUpdatedDate,
+          map["PAYMENT_MODE"]?.toString() ?? '',
+          billsData['grandTotal'],
+          billsData['dsrBottles'],
+          billsData['lastServiceDate'],
+          billsData['dueDate'],
+          map["REGION_ID"]?.toString() ?? '',
+          map["PO_NUMBER"]?.toString() ?? '',
+          map["PAYMENT_TERM"]?.toString() ?? '',
+        ),
+      );
+    }
+
+    filteredCorporateCustomerList =
+        List.from(corporatesCustomerModelList);
+
+    notifyListeners();
+  }
+
+  // void fetchCorporateCustomerBm(DateTime startDate, DateTime endDate,String regionId) async {
+  //   print("regionid............"+regionId);
+  //   DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+  //   DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+  //
+  //   print("Querying from $start to $end");
+  //
+  //   try {
+  //     corporatesCustomerModelList.clear();
+  //     filteredCorporateCustomerList.clear();
+  //     corporatesCustomerLoader = true;
+  //     notifyListeners();
+  //
+  //     final snapshot = await db
+  //         // .collection("ENQUIRIES")
+  //         .collection("CUSTOMERS")
+  //         // .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+  //         .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //     // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+  //     // .where('ADDED_BY_DATE', isLessThan:  end)
+  //     //     .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
+  //         .get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       List<String> customerIds = [];
+  //       for (var element in snapshot.docs) {
+  //         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //         String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+  //         if (customerId.isNotEmpty) {
+  //           customerIds.add(customerId);
+  //         }
+  //       }
+  //       Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
+  //       for (var element in snapshot.docs) {
+  //         Map<String, dynamic> map = element.data();
+  //         String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+  //
+  //         Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+  //           'grandTotal': 0.0,
+  //           'dsrBottles': 0,
+  //           'lastServiceDate': null,
+  //           'dueDate': 'No Due Date',
+  //         };
+  //
+  //         List<FiveGallonBottleModel> bottleList = [];
+  //         if (map["FIVE_GALLON_BOTTLE"] is Map) {
+  //           var item = map["FIVE_GALLON_BOTTLE"] as Map;
+  //
+  //           double parseToDouble(dynamic value) {
+  //             if (value == null) return 0.0;
+  //             if (value is double) return value;
+  //             if (value is int) return value.toDouble();
+  //             if (value is String) return double.tryParse(value) ?? 0.0;
+  //             return 0.0;
+  //           }
+  //
+  //           bottleList.add(
+  //             FiveGallonBottleModel(
+  //               parseToDouble(item["DEPOSIT_COUNT"]),
+  //               parseToDouble(item["DEPOSIT_PRICE"]),
+  //               parseToDouble(item["FACILITY_COUNT"]),
+  //               parseToDouble(item["FACILITY_PRICE"]),
+  //               billsData['dsrBottles'].toDouble(),
+  //               billsData['grandTotal'],
+  //             ),
+  //           );
+  //         }
+  //
+  //         DateTime timestamp = DateTime.now();
+  //         if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+  //           timestamp = (map["timestamp"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         DateTime followUpDate = DateTime.now();
+  //         if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+  //           followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         // double totalAmount = 0.0;
+  //         // if (map["TOTAL_AMOUNT"] != null) {
+  //         //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+  //         // }
+  //
+  //         DateTime? paymentUpdatedDate;
+  //         if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+  //           paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+  //         } else {
+  //           // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+  //         }
+  //
+  //         DateTime? lastServiceDate;
+  //         if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+  //           lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+  //         }
+  //
+  //         double safeParseDouble(dynamic value) {
+  //           if (value == null) return 0.0;
+  //           if (value is double) return value;
+  //           if (value is int) return value.toDouble();
+  //           if (value is String) return double.tryParse(value) ?? 0.0;
+  //           return 0.0;
+  //         }
+  //
+  //         int safeParseInt(dynamic value) {
+  //           if (value == null) return 0;
+  //           if (value is int) return value;
+  //           if (value is double) return value.toInt();
+  //           if (value is String) return int.tryParse(value) ?? 0;
+  //           return 0;
+  //         }
+  //
+  //         double totalAmount = 0.0;
+  //         if (bottleList.isNotEmpty) {
+  //           totalAmount = bottleList[0].totalPrice;
+  //         } else {
+  //           totalAmount = billsData['grandTotal'];
+  //         }
+  //
+  //         corporatesCustomerModelList.add(
+  //           CorporateCustomerModel(
+  //             element.id,
+  //             map["EMAIL_ID"]?.toString() ?? '',
+  //             map["ADDED_BY_ID"]?.toString() ?? '',
+  //             map["ADDED_BY_NAME"]?.toString() ?? '',
+  //             map["ADDED_BY_PHONE"]?.toString() ?? '',
+  //             map["ADDED_BY_DATE"]?.toString() ?? '',
+  //             map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+  //             map["DESIGNATION"]?.toString() ?? '',
+  //             map["AUTHORITY_NAME"]?.toString() ?? '',
+  //             map["CUSTOMER_STATUS"]?.toString() ?? '',
+  //             map["CUSTOMER_NAME"]?.toString() ?? '',
+  //             map["CUSTOMER_PHONE"]?.toString() ?? '',
+  //             map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+  //             map["DSR_BOTTLES"]?.toString() ?? '',
+  //             map["BUILDING_NAME"]?.toString() ?? '',
+  //             map["BUILDING_NUMBER"]?.toString() ?? '',
+  //             timestamp,
+  //             bottleList,
+  //             map["EMAIL_ID"]?.toString() ?? '',
+  //             map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+  //             map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
+  //             map["WHATSAPP_NUMBER"]?.toString() ?? '',
+  //             map["REGION"]?.toString() ?? '',
+  //             map["REGION_ID"]?.toString() ?? '',
+  //             map["ROUTE_NUMBER"]?.toString() ?? '',
+  //             map["STREET_NAME"]?.toString() ?? '',
+  //             map["MAIN_ROAD"]?.toString() ?? '',
+  //             map["LAND_MARK"]?.toString() ?? '',
+  //             map["FLOOR"]?.toString() ?? '',
+  //             map["ROOM_NUMBER"]?.toString() ?? '',
+  //             map["DND_STATUS"]?.toString() ?? '',
+  //             map["REMARKS"]?.toString() ?? '',
+  //             map["DELIVERY_DAY"]?.toString() ?? '',
+  //             map["LOCATION"]?.toString() ?? '',
+  //             safeParseDouble(map["CUSTOMER_PRICE"]),
+  //             billsData['grandTotal'],
+  //             safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+  //             safeParseDouble(map["CURRENT_PRIZE"]),
+  //             safeParseDouble(map["LATITUDE"]),
+  //             safeParseDouble(map["LONGITUDE"]),
+  //             map["BUILDING_LOCATION"]?.toString() ?? '',
+  //             map["CURRENT_SUPPLIER"]?.toString() ?? '',
+  //             followUpDate,
+  //             totalAmount,
+  //             map["CUSTOMER_ID"]?.toString() ?? '',
+  //             map["PAYMENT_STATUS"]?.toString() ?? '',
+  //             paymentUpdatedDate,
+  //             map["PAYMENT_MODE"]?.toString() ?? '',
+  //             billsData['grandTotal'],
+  //             billsData['dsrBottles'],
+  //             billsData['lastServiceDate'],
+  //             billsData['dueDate'],
+  //             map["REGION_ID"]?.toString() ?? '',
+  //             map["PO_NUMBER"]?.toString() ?? '',
+  //             map["PAYMENT_TERM"]?.toString() ?? '',
+  //
+  //           ),
+  //         );
+  //       }
+  //       filteredCorporateCustomerList = corporatesCustomerModelList;
+  //       notifyListeners();
+  //     } else {
+  //       print("No corporate customers found in this date range.");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching data: $e");
+  //   }
+  //   corporatesCustomerLoader = false;
+  //   notifyListeners();
+  // }
   TextEditingController corporateSearchController = TextEditingController();
   void filterCorporateCustomers(String query) {
     if (query.isEmpty) {
@@ -6663,7 +7264,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
       print("✅ PO Number updated successfully for $customerId");
 
-      fetchCorporateCustomerHead(DateTime.now(), DateTime.now());
+      fetchInitialCorporateCustomerHead(endDate: DateTime.now(),startDate:  DateTime.now());
 
       copUpdating = false;
       notifyListeners();

@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../models/adminModels.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
+import 'customer_edit_detail_screen.dart';
 
 class CustomerScreen extends StatelessWidget {
   final String adminName;
@@ -487,10 +488,13 @@ class CustomerScreen extends StatelessWidget {
                 ),
                 Column(
                   children: [
-                    Consumer<CustomerCareWebMainProvider>(
+                    Consumer<AdminProvider>(
                         builder: (context, value10, child) {
                       return InkWell(
-                          onTap: () async {},
+                          onTap: () async {
+                            value10.initCustomerEdit(customer);
+                            callNext(CustomerEditDetailScreen(customer: customer,), context);
+                          },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),

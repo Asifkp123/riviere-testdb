@@ -264,7 +264,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-        hc.fetchCorporateCustomerBm(firstDate,endDate,widget.regionId);
+        hc.fetchInitialCorporateCustomerBm(firstDate,endDate,widget.regionId);
         hc.clearFiltersForPaymentStatus();
         hc.clearSearchForCop();
         break;
@@ -327,7 +327,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SettlementreportBranch(regionId: widget.regionId,),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
-      CorporateCustomersScreenBm(),
+      CorporateCustomersScreenBm(regionId: widget.regionId,),
       CurrentStatusScreenBm(),//25
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
