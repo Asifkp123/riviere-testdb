@@ -173,6 +173,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Set<int> selectedDigitalCoupons = {};
 
   TextEditingController watchmanFocRemarkCt = TextEditingController();
+  TextEditingController enquiryCustomerMarketingFOCBottleCt = TextEditingController();
   clearSalesDetailsControllers(BuildContext context) {
     SalesManProvider salesManProvider =
         Provider.of<SalesManProvider>(context, listen: false);
@@ -349,6 +350,128 @@ class SalesExecutiveProvider with ChangeNotifier {
       await db.collection("FOC_REQUESTS").doc(key).set(focMap);
       // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
       isFocRequestSuccess = true;
+      notifyListeners();
+    }
+  }
+
+  bool isMarketingFocRequestSuccess = false;
+  requestSendForMarketingFOC(
+      BuildContext context,
+      String addedId,
+      String addedName,
+      String addedPhone,
+      String region,
+      String regionId,
+      String route,
+      String customerId,
+      String enquiryId) async {
+    // Check if M-FOC request exists for this specific enquiry
+    final queryByEnquiry = await db
+        .collection("MARKETING_FOC_REQUESTS")
+        .where("ENQUIRY_ID", isEqualTo: enquiryId)
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    if (queryByEnquiry.docs.isNotEmpty) {
+      final docId = queryByEnquiry.docs.first.id;
+      try {
+        HashMap<String, Object> updateMap = HashMap();
+        updateMap["NUMBER_OF_BOTTLES"] =
+            int.parse(enquiryCustomerMarketingFOCBottleCt.text);
+        updateMap["ENQUIRY_ID"] = enquiryId;
+        updateMap["ADDED_DATE"] = DateTime.now();
+        updateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        updateMap["STATUS"] = "PENDING";
+        updateMap["ADDED_BY"] = addedId;
+        updateMap["ADDED_BY_NAME"] = addedName;
+        updateMap["ADDED_BY_PHONE"] = addedPhone;
+        updateMap["REMARKS"] = watchmanFocRemarkCt.text;
+        
+        await db
+            .collection("MARKETING_FOC_REQUESTS")
+            .doc(docId)
+            .set(updateMap, SetOptions(merge: true));
+            
+        isMarketingFocRequestSuccess = true;
+        notifyListeners();
+      } catch (e) {
+        print("Error updating Marketing FOC request: $e");
+        isMarketingFocRequestSuccess = false;
+        notifyListeners();
+        rethrow;
+      }
+    } else {
+      String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
+      HashMap<String, Object> focMap = HashMap();
+      focMap["ADDED_DATE"] = DateTime.now();
+      focMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+      focMap["REMARKS"] = watchmanFocRemarkCt.text;
+      focMap["NUMBER_OF_BOTTLES"] = int.parse(enquiryCustomerMarketingFOCBottleCt.text);
+      focMap["REGION"] = region;
+      focMap["REGION_ID"] = regionId;
+      focMap["ROUTE_NUMBER"] = route;
+      focMap["CUSTOMER_ID"] = customerId;
+      focMap["ENQUIRY_ID"] = enquiryId;
+      focMap["ADDED_BY"] = addedId;
+      focMap["ADDED_BY_NAME"] = addedName;
+      focMap["ADDED_BY_PHONE"] = addedPhone;
+      focMap["STATUS"] = "PENDING";
+      focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
+      focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      focMap["SAME_AS_MOBILE"] = isSameAsMobile;
+      focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      
+      List<String> phoneNumbers = customerPhoneControllers
+          .map((controller) => controller.text.trim())
+          .toList();
+      focMap["CUSTOMER_PHONE"] = phoneNumbers.first.toString();
+      focMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
+      
+      if (isSameAsMobile) {
+        focMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
+      } else {
+        focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
+      }
+
+      focMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
+      focMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
+      focMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
+      focMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
+      focMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
+      focMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+      focMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
+      focMap["LOCATION"] = enquiryCustomerLocationCt.text;
+      focMap["BUILDING_ID"] = enquiryCustomerBuildingIdCt.text;
+      focMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty
+          ? 0
+          : int.parse(enquiryCustomerRequiredBottleCt.text);
+      focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
+      focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
+      focMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+      focMap["VACATION_STATUS"] = "NO";
+      focMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+      focMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      focMap["LOCATION"] = enquiryCustomerLocationCt.text;
+      focMap["CUSTOMER_PRICE"] = waterPrice;
+      focMap["CURRENT_WEEKLY_CONSUMPTION"] =
+          enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
+              ? double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text)
+              : 0;
+      focMap["CURRENT_PRICE"] = enquiryCustomerCurrentPrizeCt.text.isNotEmpty
+          ? double.parse(enquiryCustomerCurrentPrizeCt.text)
+          : 0;
+      focMap["LATITUDE"] = enquiryBuildingLocationLatitude;
+      focMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
+      focMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+      focMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      focMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
+      focMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
+      focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      
+      await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(focMap);
+      isMarketingFocRequestSuccess = true;
       notifyListeners();
     }
   }
@@ -1858,6 +1981,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       await requestSendForFocWatchMan(context, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
+    
+    int marketingFocBottles = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
+    if (marketingFocBottles > 0) {
+      await requestSendForMarketingFOC(context, userId, userName, userPhone,
+          region, regionId, route, customerId, enquiryId);
+    }
+    enquiryMap["NUMBER_OF_MARKETING_FOC_BOTTLES"] = marketingFocBottles;
+    enquiryMap["MARKETING_FOC_STATUS"] = marketingFocBottles > 0 ? "PENDING" : "";
+
     if (addedType == "Continue") {
       enquiryStatus = "SALE";
       debugPrint("added tpe $addedType");
@@ -2872,6 +3004,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryCustomerRequiredBottleCt.text.isEmpty
               ? 0
               : int.parse(enquiryCustomerRequiredBottleCt.text);
+      customerMap["NUMBER_OF_MARKETING_FOC_BOTTLES"] = (int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0);
+      customerMap["MARKETING_FOC_STATUS"] = (int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0) > 0 ? "PENDING" : "";
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
       customerMap["ROOM_NUMBER"] =
           enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
@@ -5577,6 +5711,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+  List<Map<String, String>> salesmanStaffList = [];
+
+  Future<void> fetchSalesmanStaff() async {
+    salesmanStaffList.clear();
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_ROUTE', arrayContains: selectedRoute)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+        .get();
+
+    for (var doc in snapshot.docs) {
+      salesmanStaffList.add({
+        'name': doc['STAFF_NAME'] ?? '',
+        'section': doc['SECTION'] ?? '',
+      });
+    }
+
+    notifyListeners();
+  }
+
 
   void selectRouteFromAddEnquiry(int index) {
     enquirySelectedRoute = index;
@@ -17211,18 +17367,65 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  String cancelledDeliveryFromDate = "";
+  DateTime? cancelledFromDate;
+  Future<void> setCancelledDeliveryFromDate(DateTime date) async {
+    cancelledFromDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      00,
+      00,
+      00,
+      001,
+    );
+    cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(date);
+    if(cancelledFromDate != null && cancelledToDate != null){
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeList = prefs.getStringList('routeString') ?? [];
+      String? regionId = prefs.getString('regionId') ?? '';
+      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+    }
+    notifyListeners();
+  }
+
+  String cancelledDeliveryToDate = "";
+  DateTime? cancelledToDate;
+  Future<void> setCancelledDeliveryToDate(DateTime date) async {
+    cancelledToDate = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      23,
+      59,
+      59,
+      999,
+    );
+    cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(date);
+    if(cancelledFromDate != null && cancelledToDate != null){
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeList = prefs.getStringList('routeString') ?? [];
+      String? regionId = prefs.getString('regionId') ?? '';
+      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchCancelledDeliveries(
       String regionId, List<String> routeNumber, String status) async {
     cancelledDeliveriesList.clear();
 
     try {
-      final cancelQuery = await db
-          .collection("BILLS")
+      final cancelQuery = await db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", whereIn: routeNumber)
           .where("RESPONSE_STATUS", isEqualTo: status)
           .where("STATUS", isEqualTo: 'CANCELLED')
+          .where('CANCELLED_DATE',isGreaterThanOrEqualTo:cancelledFromDate)
+          .where('CANCELLED_DATE',isLessThanOrEqualTo:cancelledToDate)
           .get();
+
 
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
@@ -17239,9 +17442,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         notifyListeners();
       } else {
         debugPrint("No cancelled deliveries found");
+        notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching cancelled deliveries: $e");
+      notifyListeners();
     }
   }
 

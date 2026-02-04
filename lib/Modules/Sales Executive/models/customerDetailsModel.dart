@@ -79,6 +79,9 @@ class CustomerDetailsModel {
     final String? poNumber;
   double totalVatAmount;
   final String? priceChangeStatus;
+  final int? marketingFocBottlesCount;
+  final int? approvedMarketingFocBottles;
+  final String? marketingFocStatus;
 
 
   // final String? section;
@@ -159,6 +162,9 @@ class CustomerDetailsModel {
      this.poNumber,
      required this.totalVatAmount,
     this.priceChangeStatus,
+    this.marketingFocBottlesCount,
+    this.approvedMarketingFocBottles,
+    this.marketingFocStatus,
 
   });
 
@@ -385,6 +391,9 @@ class CustomerDetailsModel {
     String? customerTaxCategory,
     double? totalVatAmount,
     String? priceChangeStatus,
+    int? marketingFocBottlesCount,
+    int? approvedMarketingFocBottles,
+    String? marketingFocStatus,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -465,6 +474,9 @@ class CustomerDetailsModel {
       customerTaxCategory: customerTaxCategory ?? this.customerTaxCategory,
       totalVatAmount: totalVatAmount??this.totalVatAmount,
       priceChangeStatus: priceChangeStatus ?? this.priceChangeStatus,
+      marketingFocBottlesCount: marketingFocBottlesCount ?? this.marketingFocBottlesCount,
+      approvedMarketingFocBottles: approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
+      marketingFocStatus: marketingFocStatus ?? this.marketingFocStatus,
     );
   }
 
@@ -617,7 +629,11 @@ class CustomerDetailsModel {
       section: section,
       enableDndStatus: enableDndStatus,
       poNumber: poNumber,
-        totalVatAmount:  totalVatAmount
+      totalVatAmount: totalVatAmount,
+      priceChangeStatus: priceChangeStatus,
+      marketingFocBottlesCount: marketingFocBottlesCount,
+      approvedMarketingFocBottles: approvedMarketingFocBottles,
+      marketingFocStatus: marketingFocStatus,
     );
   }
 
@@ -813,7 +829,9 @@ class CustomerDetailsModel {
       poNumber: map['PO_NUMBER']??'-',
         totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
       priceChangeStatus: map['PRICE_CHANGE_STATUS'] ?? '',
-
+      marketingFocBottlesCount: _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
+      approvedMarketingFocBottles: _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
+      marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
     );
   }
 
@@ -898,7 +916,11 @@ class CustomerDetailsModel {
       "SECTION": section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
       "CUSTOMER_TAX_CATEGORY": customerTaxCategory,
-      "PO_NUMBER":poNumber
+      "PO_NUMBER":poNumber,
+      'PRICE_CHANGE_STATUS': priceChangeStatus,
+      'NUMBER_OF_MARKETING_FOC_BOTTLES': marketingFocBottlesCount,
+      'APPROVED_MARKETING_FOC_BOTTLES': approvedMarketingFocBottles,
+      'MARKETING_FOC_STATUS': marketingFocStatus,
     };
   }
 }

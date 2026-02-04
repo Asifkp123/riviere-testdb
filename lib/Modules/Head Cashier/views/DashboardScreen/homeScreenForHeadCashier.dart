@@ -53,6 +53,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
@@ -624,7 +625,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
                                 ? CorporateCustomersRequestListScreen()
                                 : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
-                                ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ) :
+                                ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer )
+                                : sidebarProvider.selectedIndex == 5
+                                ? CreditSheet(regionId: adminRegionId,from: "hc",):
                                  sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                 ?  TotalSalesAmountForCashier(fromWhere:"HC",)
                                 : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1

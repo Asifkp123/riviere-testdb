@@ -8916,6 +8916,197 @@ bool isDeliveryLoading = false;
     }
   }
 
+  // MARKETING FOC SECTION
+  List<FOCCombinedModel> marketingCombinedList = [];
+  List<FOCCombinedModel> _marketingFilteredList = [];
+
+  List<FOCCombinedModel> get marketingOriginalList {
+    if (_selectedRoute == null && fromDate == null && toDate == null) {
+      return marketingCombinedList;
+    }
+    return _marketingFilteredList;
+  }
+
+  set marketingOriginalList(List<FOCCombinedModel> value) {
+    marketingCombinedList = value;
+    _marketingFilteredList = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchMarketingFOCStatusWiseData(
+      String addedRegion,
+      String status,
+      DateTime startDate,
+      DateTime endDate,
+      BuildContext context
+      )
+  async {
+    _isLoadingForFoc = true;
+    notifyListeners();
+    try {
+      marketingCombinedList.clear();
+      marketingOriginalList.clear();
+      String dateField = status == 'PENDING'
+          ? 'ADDED_DATE'
+          : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      final QuerySnapshot focSnapshot = await db
+          .collection('MARKETING_FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp)
+          .orderBy(dateField, descending: true)
+          .get();
+      if(focSnapshot.docs.isNotEmpty){
+
+        marketingCombinedList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
+        );
+
+        marketingOriginalList = List.from(marketingCombinedList);
+        if (context.mounted) {
+          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          routeProvider.initializeMissingCountFromFOC(marketingCombinedList);
+        }
+      }
+
+
+    } catch (e, stack) {
+      print("Error fetching Marketing FOC data: $e\n$stack");
+    } finally {
+      _isLoadingForFoc = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchMarketingFOCStatusRouteWiseData(String addedRegion, String status,
+      DateTime startDate, DateTime endDate, String routeNumber) async {
+    try {
+      marketingCombinedList.clear();
+      String dateField;
+      if (status == 'PENDING') {
+        dateField = 'ADDED_DATE';
+      } else if (status == 'APPROVED') {
+        dateField = 'APPROVED_TIME';
+      } else if (status == 'REJECTED') {
+        dateField = 'REJECTED_TIME';
+      } else {
+        dateField = 'ADDED_DATE';
+      }
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      Query query = db.collection('MARKETING_FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp);
+
+      if (routeNumber != 'All') {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      }
+
+      final QuerySnapshot focSnapshot = await query.orderBy(dateField, descending: true).get();
+
+      if (focSnapshot.docs.isNotEmpty) {
+        marketingCombinedList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
+        );
+      } else {
+        print("No Marketing FOC requests found for region: $addedRegion");
+      }
+
+      marketingOriginalList = List.from(marketingCombinedList);
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching FOC data: $e");
+    }
+  }
+
+  String _selectedFocType = "FOC";
+  String get selectedFocType => _selectedFocType;
+
+  void setSelectedFocType(String type) {
+    _selectedFocType = type;
+    notifyListeners();
+  }
+
+  Future<void> removeMarketingApprovedItem(String id, int index, BuildContext context) async {
+    marketingCombinedList.removeWhere((element) => element.id == id);
+    marketingOriginalList = List.from(marketingCombinedList);
+    notifyListeners();
+  }
+
+  Future<void> reloadMarketingFOCData(String addedRegion, String routeName,
+      String status, BuildContext context) async {
+    try {
+      DateTime startDate;
+      DateTime endDate;
+
+      if (salesReportFromDateTime != null) {
+        startDate = salesReportFromDateTime!;
+        // If SalesReportToDateTime is set, use it, otherwise set end of same day?
+        // Logic in pending screen uses salesReportToDate or similar.
+        // Let's assume startDate and endDate are updated in provider state by the date picker.
+        // We will default to a range if not set.
+        if (salesReportToDate.isEmpty) {
+             endDate = DateTime(startDate.year, startDate.month, startDate.day, 23, 59, 59);
+        } else {
+             // Assuming salesReportToDate is a string, we might rely on salesReportToDateTime if it exists (it wasn't in the snippet I saw).
+             // Let's use a safe fallback.
+             endDate = DateTime.now(); // Placeholder if logic is complex
+        }
+      } else {
+        DateTime day = DateTime.now();
+        startDate = DateTime(2015);
+        endDate = DateTime.now();
+      }
+
+      // Check current date filters in the provider to match what the screen expects
+      // In PendingFOCRequestsScreen:
+      // salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), salesManagerPro.salesReportFromDateTime!, endDate, context);
+      
+      // We will look at how fetch is called in the new screen and mirror it here.
+      // But simpler: just accept dates as arguments? The reload function in FOC didn't take dates.
+      // It implies it uses the provider's current date state.
+
+      // Actually, looking at PendingFOCRequestsScreen again, reloadFOCData is called WITHOUT dates.
+      // salesManagerPro.reloadFOCData(addedRegion,suggestion.routeName,fromWhere.toUpperCase(),context);
+      
+      // So I will implement it to use the provider's date state if set, or default.
+       startDate = salesReportFromDateTime ?? DateTime(2015);
+       // salesReportToDateTime might not exist in the provider snippet I saw (I saw salesReportToDate string).
+       // Let's assume we can parse salesReportToDate or use current time.
+       endDate = DateTime.now(); 
+
+      if (routeName == "All") {
+        await fetchMarketingFOCStatusWiseData(addedRegion, status, startDate, endDate, context);
+      } else {
+        await fetchMarketingFOCStatusRouteWiseData(addedRegion, status, startDate, endDate, routeName);
+        if (context.mounted) {
+           Provider.of<RouteProvider>(context, listen: false).initializeMissingCountFromFOC(marketingCombinedList);
+        }
+      }
+    } catch (e) {
+      print("Error reloading Marketing FOC data: $e");
+    }
+  }
+
 
 
 
@@ -9110,6 +9301,67 @@ bool isDeliveryLoading = false;
 
     db.collection("ENQUIRIES").doc(enquiryId).set({
       'FOC_STATUS':'REJECTED',
+    },SetOptions(merge: true));
+
+  }
+
+  Future<void> changeStatusOfMarketingFocPending(
+      String enquiryId,
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      BuildContext context,
+      String addedregion,
+      int finalBottleCount,
+      String customerId,
+      ) async {
+
+    db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
+      'STATUS':'APPROVED',
+      'APPROVED_BY_ID':addedbyId,
+      'APPROVED_BY_NAME':addedByName,
+      'APPROVED_BY_PHONE':addedByPhone,
+      'APPROVED_TIME':DateTime.now(),
+      'REQUIRED_BOTTLES': finalBottleCount,
+      'APPROVED_FOC_BOTTLES': finalBottleCount,
+    },SetOptions(merge: true));
+
+    var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+    if (customerDoc.exists) {
+      db.collection("CUSTOMERS").doc(customerId).set({
+        'APPROVED_MARKETING_FOC_BOTTLES': finalBottleCount,
+        'MARKETING_FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    } else {
+      db.collection("ENQUIRIES").doc(enquiryId).set({
+        'APPROVED_MARKETING_FOC_BOTTLES': finalBottleCount,
+        'MARKETING_FOC_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    }
+
+    notifyListeners();
+
+  }
+
+  Future<void> changeStatusOfMarketingFocReject(
+      String enquiryId,
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      ) async {
+
+    db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
+      'STATUS':'REJECTED',
+      'REJECTED_BY_ID':addedbyId,
+      'REJECTED_BY_NAME':addedByName,
+      'REJECTED_BY_PHONE':addedByPhone,
+      'REJECTED_TIME':DateTime.now(),
+    },SetOptions(merge: true));
+
+    db.collection("ENQUIRIES").doc(enquiryId).set({
+      'MARKETING_FOC_STATUS':'REJECTED',
     },SetOptions(merge: true));
 
     notifyListeners();

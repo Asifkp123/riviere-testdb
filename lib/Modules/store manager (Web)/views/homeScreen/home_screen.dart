@@ -21,6 +21,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../Store Operator/views/DashBoard/dashBoardScreen.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../Inventory Transfer/inventory_warehouse_transferPreview.dart';
 import '../NotificationsScreen/NotificationsScreen.dart';
@@ -51,6 +52,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
       StoreManagerNotificationScreen(),
+      dashBoardScreenManager(regionId: regionId??'',),
     ];
   }
 
@@ -67,7 +69,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Sidebar(),
+            Sidebar(regionId: regionId,),
             sizedBoxWT10,
             // Main Content
             Expanded(
