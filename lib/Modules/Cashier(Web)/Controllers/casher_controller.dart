@@ -12536,22 +12536,25 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   List<CreditSheetModel> get creditSheetList => _creditSheetList;
   bool get isLoadingCreditSheet => _isLoadingCreditSheet;
 
-  Future<void> fetchCreditSheetData(String regionId) async {
+  Future<void> fetchCreditSheetData(
+      String regionId,
+      DateTime fromDate,
+      DateTime toDate,
+      ) async {
     _isLoadingCreditSheet = true;
     notifyListeners();
 
     try {
       final List<CreditSheetModel> tempList = [];
 
-      DateTime now = DateTime.now();
-      DateTime firstDate = DateTime(now.year, now.month, now.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      // Create start and end timestamps for the range
+      DateTime firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
 
-      final String todayDate = DateFormat('dd/MM/yyyy').format(DateTime.now());
       final staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
-          .where('STAFF_JOB_ROLE', whereIn: ["Sales Executive","Driver","Salesman"])
+          .where('STAFF_JOB_ROLE', whereIn: ["Sales Executive", "Driver", "Salesman"])
           .get();
 
       if (staffSnapshot.docs.isEmpty) {
@@ -12565,6 +12568,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       final Map<String, double> pendingAmountMap = {};
 
+      // Firestore 'whereIn' limit is 10, so split into chunks
       for (int i = 0; i < staffIds.length; i += 10) {
         final chunk = staffIds.skip(i).take(10).toList();
 
@@ -12585,6 +12589,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         }
       }
 
+      // Build list for all staff
       for (var staffDoc in staffSnapshot.docs) {
         final staffId = staffDoc.id;
         final pendingAmount = pendingAmountMap[staffId] ?? 0.0;
@@ -12599,7 +12604,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       }
 
       _creditSheetList = tempList;
-
     } catch (e) {
       print('Error fetching credit sheet: $e');
       _creditSheetList = [];
@@ -12613,10 +12617,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     return _creditSheetList.fold(0.0, (sum, item) => sum + item.amount);
   }
 
-
   void clearCreditSheetData() {
     _creditSheetList = [];
     notifyListeners();
   }
+
 
 }
