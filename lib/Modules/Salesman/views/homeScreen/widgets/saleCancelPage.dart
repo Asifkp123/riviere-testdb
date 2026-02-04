@@ -426,7 +426,7 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                         elevation: 0,
                       ),
                       child: const Text(
-                        'Sale Again',
+                        'Sale',
                         style: TextStyle(
                           fontSize: 16,
                           color: violet3F9D,

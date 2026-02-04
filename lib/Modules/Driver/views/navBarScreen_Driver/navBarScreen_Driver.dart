@@ -111,36 +111,6 @@ class NavBarScreen_Driver extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 15,
                   backgroundColor: Colors.white,
-                  // child: ClipOval(
-                  //   child: value.currentStaffDetails != null &&
-                  //       value.currentStaffDetails!.staffImage.isNotEmpty
-                  //       ? Image.network(
-                  //     value.currentStaffDetails!.staffImage,
-                  //     fit: BoxFit.cover,
-                  //     width: double.infinity,
-                  //     height: double.infinity,
-                  //     loadingBuilder: (context, child, loadingProgress) {
-                  //       if (loadingProgress == null) {
-                  //         return child;
-                  //       } else {
-                  //         return const Center(
-                  //           child: SizedBox(
-                  //             width: 16,
-                  //             height: 16,
-                  //             child: CircularProgressIndicator(
-                  //               strokeWidth: 2,
-                  //               color: Colors.grey,
-                  //             ),
-                  //           ),
-                  //         );
-                  //       }
-                  //     },
-                  //     errorBuilder: (context, error, stackTrace) {
-                  //       return Image.asset('assets/person.png', fit: BoxFit.cover);
-                  //     },
-                  //   )
-                  //       : Image.asset('assets/person.png', fit: BoxFit.cover),
-                  // ),
                   child: CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.white,
@@ -190,35 +160,6 @@ class NavBarScreen_Driver extends StatelessWidget {
               ),
             ),
             actions: [
-              // Stack(
-              //   children: [
-              //     Container(
-              //       margin: const EdgeInsets.symmetric(horizontal: 10),
-              //       height: height,
-              //       width: width / 4.8,
-              //       child: Icon(
-              //         Icons.notifications_none,
-              //         color: blue3F9D,
-              //         size: 28,
-              //       ),
-              //     ),
-              //     Positioned(
-              //       left: 50,
-              //       top: 18,
-              //       child: CircleAvatar(
-              //         radius: 8,
-              //         backgroundColor: red3B30,
-              //         child: Text_Widget(
-              //           text: "3",
-              //           fontSize: font12,
-              //           fontweight: wt400,
-              //           color: whiteFFFF,
-              //         ),
-              //       ),
-              //     )
-              //   ],
-              // )
-              //
               InkWell(
                 onTap: (){
                   callNext(CustomersScreen(
@@ -378,38 +319,6 @@ class NavBarScreen_Driver extends StatelessWidget {
                   ),
                   child: BottomNavigationBar(
                     currentIndex: value.selectedIndex,
-                    // onTap: driverProvider.setSelectedIndex,
-                    // onTap: (index){
-                    //   value.fetchDailyClosingStatus();
-                    //   value.fetchDriverStatus(userRouteId);
-                    //   value.setSelectedIndex(index);
-                    //   switch(index){
-                    //     case 1:
-                    //       value.setTabIndex(0);
-                    //       value.getStockTransferPending();
-                    //       break;
-                    //     case 2:
-                    //       DateTime day = DateTime.now();
-                    //       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    //       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    //       value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber,userRegionId);
-                    //       value.clearSharedDataCt();
-                    //
-                    //       break;
-                    //     case 3:
-                    //       DateTime day = DateTime.now();
-                    //       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    //       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                    //       serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
-                    //       serviceProvider.updateSelectDateExtra(day);
-                    //       break;
-                    //     case 4:
-                    //     value. resetDates();
-                    //       break;
-                    //     default:
-                    //       break;
-                    //   }
-                    // },
                     onTap: (index) {
                       value.setSelectedIndex(index);
                       switch (index) {
@@ -428,7 +337,6 @@ class NavBarScreen_Driver extends StatelessWidget {
                           value.getStockTransferPending();
                           break;
                         case 2:
-                          print("dfkdnvidnvindiv");
                           final mainPro = Provider.of<MainProvider>(context, listen: false);
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
