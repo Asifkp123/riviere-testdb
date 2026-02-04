@@ -493,23 +493,28 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                       vertical: 15,
                       horizontal: 10,
                     ),
-                    child: InkWell(
-                      onTap: (){
-                        finish(context);
-                        addNewBuildingBottomSheet(context,route,region,formKey);
-          
-                      },
-                      child: Row(
-                        children: [
-                          const Icon(Icons.add, size: 20,color:blue3F9D,),
-                          Text(
-                            " Add New Building",
-                            style:GoogleFonts.poppins(
-                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
-                            ),
+                    child: Consumer<SalesExecutiveProvider>(
+                      builder: (context,salesExPro,_) {
+                        return InkWell(
+                          onTap: (){
+                            finish(context);
+                            salesExPro.fetchSalesmanStaff();
+                            addNewBuildingBottomSheet(context,route,region,formKey);
+
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(Icons.add, size: 20,color:blue3F9D,),
+                              Text(
+                                " Add New Building",
+                                style:GoogleFonts.poppins(
+                                  fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      }
                     ),
                   ),
                   Expanded(
@@ -674,23 +679,28 @@ void showBuildingNumberBottomSheet(BuildContext context,String route,String regi
                       vertical: 15,
                       horizontal: 10,
                     ),
-                    child: InkWell(
-                      onTap: (){
-                        finish(context);
-                        addNewBuildingBottomSheet(context,route,region,formKey);
+                    child: Consumer<SalesExecutiveProvider>(
+                        builder: (context,salesExPro,_) {
+                        return InkWell(
+                          onTap: (){
+                            finish(context);
+                            salesExPro.fetchSalesmanStaff();
+                            addNewBuildingBottomSheet(context,route,region,formKey);
 
-                      },
-                      child: Row(
-                        children: [
-                          const Icon(Icons.add, size: 20,color:blue3F9D,),
-                          Text(
-                            " Add New Building",
-                            style:GoogleFonts.poppins(
-                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
-                            ),
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(Icons.add, size: 20,color:blue3F9D,),
+                              Text(
+                                " Add New Building",
+                                style:GoogleFonts.poppins(
+                                  fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      }
                     ),
                   ),
                   Expanded(
@@ -1229,10 +1239,13 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                items: const [
-                                  DropdownMenuItem(value: 'Section A', child: Text('Section A')),
-                                  DropdownMenuItem(value: 'Section B', child: Text('Section B')),
-                                ],
+                                items: provider.salesmanStaffList.map((staff) {
+                                  return DropdownMenuItem<String>(
+                                    value: staff['section'],
+                                    child: Text("${staff['section']} (${staff['name']})"),
+                                  );
+                                }).toList(),
+
                                 onChanged: (value) {
                                   setState(() {
                                     provider.enquiryCustomerBuildingSectionCt.text = value!;
@@ -1285,7 +1298,6 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                               child: InkWell(
                                 onTap: () {
                                   if (formKey.currentState != null && formKey.currentState!.validate()) {
-
                                     String buildingName = searchController.text.isNotEmpty ? searchController.text : "";
                                     String buildingNumber = buildingNumberController.text.isNotEmpty ? buildingNumberController.text : "";
 

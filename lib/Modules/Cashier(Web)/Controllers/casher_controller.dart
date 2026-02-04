@@ -12540,16 +12540,22 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       String regionId,
       DateTime fromDate,
       DateTime toDate,
-      ) async {
+      )
+  async {
     _isLoadingCreditSheet = true;
     notifyListeners();
 
     try {
       final List<CreditSheetModel> tempList = [];
-
-      // Create start and end timestamps for the range
       DateTime firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+      Timestamp startTimestamp = Timestamp.fromDate(firstDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      // print('Fetching data from: $firstDate to $endDate');
+      // print('Start Timestamp: $startTimestamp');
+      // print('End Timestamp: $endTimestamp');
 
       final staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
@@ -12568,20 +12574,24 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       final Map<String, double> pendingAmountMap = {};
 
-      // Firestore 'whereIn' limit is 10, so split into chunks
       for (int i = 0; i < staffIds.length; i += 10) {
         final chunk = staffIds.skip(i).take(10).toList();
 
         final settlementSnapshot = await FirebaseFirestore.instance
             .collection('CASHIER_SETTLEMENT')
             .where('STAFF_ID', whereIn: chunk)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startTimestamp)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endTimestamp)
             .get();
+
+        // print('Found ${settlementSnapshot.docs.length} settlements for chunk $i');
 
         for (var doc in settlementSnapshot.docs) {
           final staffId = doc['STAFF_ID'] as String?;
           final pending = (doc['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+          final addedDate = doc['ADDED_BY_DATE'];
+
+          // print('Settlement - Staff: $staffId, Pending: $pending, Date: $addedDate');
 
           if (staffId != null) {
             pendingAmountMap[staffId] = (pendingAmountMap[staffId] ?? 0.0) + pending;
@@ -12589,7 +12599,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         }
       }
 
-      // Build list for all staff
+
       for (var staffDoc in staffSnapshot.docs) {
         final staffId = staffDoc.id;
         final pendingAmount = pendingAmountMap[staffId] ?? 0.0;
@@ -12602,6 +12612,9 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           ),
         );
       }
+
+      // print('Total staff in list: ${tempList.length}');
+      // print('Staff with pending amounts: ${pendingAmountMap.length}');
 
       _creditSheetList = tempList;
     } catch (e) {

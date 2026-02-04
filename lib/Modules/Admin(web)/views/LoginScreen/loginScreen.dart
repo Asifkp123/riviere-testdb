@@ -354,7 +354,7 @@ class _LoginForm extends StatelessWidget {
     val.otpLoader = true;
     val.notifyListeners();
     if (val.fixedOtpList.contains(val.loginPhoneController.text)) {
-      val.checkValueForKey(
+      val.checkValueForKeyForAdmin(
         val.loginPhoneController.text.toString(),
         val.otpController.text,
         context,

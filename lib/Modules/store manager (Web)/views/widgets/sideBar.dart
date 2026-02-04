@@ -137,7 +137,7 @@ class Sidebar extends StatelessWidget {
                 onTap: () {
                   DateTime today = DateTime.now();
                   sidebarProvider.setSelectedIndex(7);
-                  value.getDeliveryOrder(today);
+                  value.getDeliveryOrder(today,today);
                 }),
             SidebarItem(
               showTrailsIcon: true,

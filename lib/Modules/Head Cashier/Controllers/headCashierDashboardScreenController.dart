@@ -18,10 +18,19 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
     showCorporateCustomer2DetailScreen = false;
+    showCreditSheetScreen = false;
     _selectedIndex = index;
     notifyListeners();
   }
-
+  void backcredit(){
+    showCreditSheetScreen = false;
+    notifyListeners();
+  }
+  bool showCreditSheetScreen = false;
+  void showCreditSheet() {
+    showCreditSheetScreen = true;
+    notifyListeners();
+  }
   String _selectedCity = 'All';
 
   String get selectedCity => _selectedCity;
