@@ -5337,20 +5337,26 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerBuildingNumberCt.text = buildingNo;
     enquiryCustomerBuildingSectionCt.text = buildingSection;
 
-    // 🔥 Auto fetch LOCATION
-    final matchedBuilding = buildingsList.firstWhere(
-          (b) => b.buildingId == buildingId,
-      // orElse: () => null,
-    );
+    // 🔥 Auto fetch LOCATION safely
+    if (buildingId.isNotEmpty) {
+      final matchedBuilding = buildingsList.firstWhere(
+            (b) => b.buildingId == buildingId,
+        // orElse: () => null,
+      );
 
-    if (matchedBuilding != null) {
-      enquiryCustomerLocationCt.text = matchedBuilding.location;
+      if (matchedBuilding != null) {
+        enquiryCustomerLocationCt.text = matchedBuilding.location;
+      } else {
+        enquiryCustomerLocationCt.clear();
+      }
     } else {
+      // New building → no existing location
       enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
   }
+
 
   /// set supplier name
   setCurrentSupplier(String value, String supplierId) {
