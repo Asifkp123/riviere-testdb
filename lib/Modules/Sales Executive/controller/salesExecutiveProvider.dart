@@ -5572,6 +5572,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, String>> salesmanStaffList = [];
+
+  Future<void> fetchSalesmanStaff() async {
+    salesmanStaffList.clear();
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_ROUTE', arrayContains: selectedRoute)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+        .get();
+
+    for (var doc in snapshot.docs) {
+      salesmanStaffList.add({
+        'name': doc['STAFF_NAME'] ?? '',
+        'section': doc['SECTION'] ?? '',
+      });
+    }
+
+    notifyListeners();
+  }
+
+
   void selectRouteFromAddEnquiry(int index) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
