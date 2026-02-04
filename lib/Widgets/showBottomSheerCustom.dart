@@ -1300,9 +1300,6 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                               child: InkWell(
                                 onTap: () {
                                   if (formKey.currentState != null && formKey.currentState!.validate()) {
-
-                                    print(searchController.text);
-                                    print("fhbvhjbjf");
                                     String buildingName = searchController.text.isNotEmpty ? searchController.text : "";
                                     String buildingNumber = buildingNumberController.text.isNotEmpty ? buildingNumberController.text : "";
 
