@@ -1624,7 +1624,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
+  List<TransferModel> couponTransferPendingList = [];
+  List<TransferModel> couponTransferApprovedList = [];
+  List<TransferModel> couponTransferRejectedList = [];
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
     setPendingLoading(true);
@@ -1694,10 +1696,32 @@ class StoreManagerWebProvider with ChangeNotifier {
             // Continue with next document instead of breaking the entire function
           }
         }
+
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferPendingList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferPendingList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
         print("Stack trace: $stackTrace");
-        throw e; // Re-throw to be caught by outer try-catch
+        throw e;
       }
 
       try {
@@ -1726,7 +1750,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (e, stackTrace) {
       print("Overall error in fetchTransferData: $e");
       print("Stack trace: $stackTrace");
-      // Consider showing an error message to the user
     } finally {
       setPendingLoading(false);
       print("fetchTransferData function completed");
@@ -1807,6 +1830,28 @@ class StoreManagerWebProvider with ChangeNotifier {
             // Continue with next document instead of breaking the entire function
           }
         }
+
+        QuerySnapshot couponSnapshotApproved = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferApprovedList.clear();
+        for (var doc in couponSnapshotApproved.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferApprovedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -13180,11 +13225,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
   Map<String, TextEditingController> couponQuantityControllers = {};
+  bool isFetchingCoupons = false;
   Future<void> fetchRegionCoupons() async {
     try {
+      isFetchingCoupons = true;
+      notifyListeners();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
       if (regionId == null) {
+        isFetchingCoupons = false;
+        notifyListeners();
         print("Region ID not found in SharedPreferences");
         return;
       }
@@ -13209,8 +13259,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       print("Fetched ${regionCoupons.length} coupons for Region ID: $regionId");
+      isFetchingCoupons = false;
       notifyListeners();
     } catch (e) {
+      isFetchingCoupons = false;
+      notifyListeners();
       print("Error fetching coupons: $e");
     }
   }
@@ -13250,8 +13303,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
   Future<void> checkCouponStockRealTime(
-      String couponId, String couponName, String enteredQuantity, BuildContext context)
-  async {
+      String couponId, String couponName, String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${couponId}_${enteredQuantity}";
       if (hasCouponStockWarning[warningKey] == true) {
@@ -13340,6 +13392,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (warehouseQuery.docs.isEmpty) {
+        isValidating = false;
+        notifyListeners();
         return true;
       }
 
@@ -13379,6 +13433,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         return false;
       }
 
+      isValidating = false;
+      notifyListeners();
       return true;
     } catch (e) {
       isValidating = false;
@@ -13504,7 +13560,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
-
   void clearCouponTransferData() {
     selectedCashier = null;
     couponQuantityControllers.forEach((key, controller) {
