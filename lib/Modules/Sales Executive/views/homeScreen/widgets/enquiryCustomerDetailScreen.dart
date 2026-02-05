@@ -556,7 +556,27 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
 
                                       ],
                                     ),
-                                  )
+                                  ),
+                                  if ((customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0)
+                                    SizedBox(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          sizedBoxHT10,
+                                          Text_Widget(
+                                              text: "Marketing FOC",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          Text_Widget(
+                                            text: (customerData.approvedMarketingFocBottles ?? 0) != 0
+                                                ? customerData.approvedMarketingFocBottles.toString()
+                                                : customerData.marketingFocBottlesCount.toString(),
+                                            fontSize: font14,
+                                          ),
+                                        ],
+                                      ),
+                                    )
                                 ],
                               ),
                               sizedBoxHT10,
@@ -1146,8 +1166,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
 
                           bool showFocSection = saleExPro.numberOfFocBottles > 0;
                           bool showCreditSection = customerData.isCreditCustomer=="YES";
+                          bool showMarketingFoc = (customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0;
 
-                          if (!showFocSection && !showCreditSection) {
+                          if (!showFocSection && !showCreditSection && !showMarketingFoc) {
                             return SizedBox.shrink();
                           }
 
@@ -1178,34 +1199,65 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxHT5,
 
                                 // if(customerData.classification=="Watchman" && saleExPro.numberOfFocBottles > 0)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Text_Widget(
-                                        text: saleExPro.focRequestStatus == "APPROVED"
-                                            ? "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottless"
-                                            : "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles",
-                                        color: black1111,
-                                        fontSize: font12,
-                                      ),
-
-                                      Container(
-                                        alignment: Alignment.center,
-                                        decoration:  BoxDecoration(
-                                            color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
-                                            saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
-                                            borderRadius: const BorderRadius.all(Radius.circular(80))
+                                  if (saleExPro.numberOfFocBottles > 0)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Text_Widget(
+                                          text: saleExPro.focRequestStatus == "APPROVED"
+                                              ? "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottless"
+                                              : "FOC : ${saleExPro.numberOfFocBottles} Five Gallon Bottles",
+                                          color: black1111,
+                                          fontSize: font12,
                                         ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
-                                        margin: const EdgeInsets.only(right: 5,bottom: 5),
-                                        child:   Text_Widget(text: saleExPro.focRequestStatus,
-                                            color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
-                                            saleExPro.focRequestStatus=="PENDING"?Colors.white:Colors.redAccent,
-                                            fontSize: font13),
-                                      )
-                                    ],
-                                  ),
+
+                                        Container(
+                                          alignment: Alignment.center,
+                                          decoration:  BoxDecoration(
+                                              color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
+                                              saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
+                                              borderRadius: const BorderRadius.all(Radius.circular(80))
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                                          margin: const EdgeInsets.only(right: 5,bottom: 5),
+                                          child:   Text_Widget(text: saleExPro.focRequestStatus,
+                                              color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
+                                              saleExPro.focRequestStatus=="PENDING"?Colors.white:Colors.redAccent,
+                                              fontSize: font13),
+                                        )
+                                      ],
+                                    ),
+                                  if ((customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Text_Widget(
+                                          text: customerData.marketingFocStatus == "APPROVED"
+                                              ? "M-FOC : ${customerData.approvedMarketingFocBottles} Five Gallon Bottles"
+                                              : "M-FOC : ${customerData.marketingFocBottlesCount} Five Gallon Bottles",
+                                          color: black1111,
+                                          fontSize: font12,
+                                        ),
+
+                                        Container(
+                                          alignment: Alignment.center,
+                                          decoration:  BoxDecoration(
+                                              color: (customerData.marketingFocStatus=="APPROVED")?greenFFE0:
+                                              (customerData.marketingFocStatus=="PENDING")?blue9CFE:redEE2E0,
+                                              borderRadius: const BorderRadius.all(Radius.circular(80))
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                                          margin: const EdgeInsets.only(right: 5,bottom: 5),
+                                          child:   Text_Widget(
+                                              text: customerData.marketingFocStatus ?? "PENDING",
+                                              color: (customerData.marketingFocStatus=="APPROVED")?Colors.black87:
+                                              (customerData.marketingFocStatus=="PENDING")?Colors.white:Colors.redAccent,
+                                              fontSize: font13),
+                                        )
+                                      ],
+                                    ),
 
 
                                 if(customerData.isCreditCustomer=="YES")

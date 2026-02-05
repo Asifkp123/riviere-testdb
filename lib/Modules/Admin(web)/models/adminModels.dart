@@ -809,6 +809,7 @@ class CustomerReportModel {
   int requiredBottles;
   int dsrBottles;
   final double customerPrice;
+  final double vatAmount;
 
   DateTime enquiryDate;
   final DateTime? followUpDate;
@@ -858,6 +859,7 @@ class CustomerReportModel {
       this.requiredBottles,
       this.dsrBottles,
       this.customerPrice,
+      this.vatAmount,
       this.enquiryDate,
       this.followUpDate,
       this.addedDate,
@@ -887,6 +889,61 @@ class CustomerReportModel {
 
 
 
+  CustomerReportModel copyWith({
+    String? customerName,
+    double? customerPrice,
+    double? vatAmount,
+    Map<String, dynamic>? couponData,
+  }) {
+    return CustomerReportModel(
+      enquiryId,
+      customerCategory,
+      buildingName,
+      buildingId,
+      customerName ?? this.customerName,
+      customerPhone,
+      customerId,
+      route,
+      buildingNumber,
+      dndStatus,
+      recentlyAdded,
+      vacationStatus,
+      enquiryStatus,
+      followUpStatus,
+      roomNumber,
+      floor,
+      requiredBottles,
+      dsrBottles,
+      customerPrice ?? this.customerPrice,
+      vatAmount ?? this.vatAmount,
+      enquiryDate,
+      followUpDate,
+      addedDate,
+      whatsappNumber,
+      serviceDay,
+      email,
+      location,
+      street,
+      road,
+      salesman,
+      salesexecutive,
+      customerLat,
+      customerLong,
+      addedType,
+      region,
+      landmark,
+      addedBy,
+      remark,
+      section,
+      customerStatus,
+      depositCount,
+      facilityCount,
+      hotAndCoolDispenserCount,
+      products,
+      couponData ?? this.couponData,
+      serialNo: serialNo,
+    );
+  }
 
 
 
@@ -912,6 +969,7 @@ class CustomerReportModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
+        _parseDouble(map["VAT_AMOUNT"]),
         _parseDate(map["ENQUIRY_DATE"]),
         _parseDate(map["FOLLOW_UP_DATE"]),
         _parseDate(map["ADDED_DATE"]),
@@ -947,7 +1005,7 @@ class CustomerReportModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
+          0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
           "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0,
           null, null
       );
@@ -1011,6 +1069,7 @@ class CustomerReportModel {
       "REQUIRED_BOTTLES": requiredBottles,
       "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
+      "VAT_AMOUNT": vatAmount,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOWUP_DATE": followUpDate,
       "ADDED_DATE": addedDate,

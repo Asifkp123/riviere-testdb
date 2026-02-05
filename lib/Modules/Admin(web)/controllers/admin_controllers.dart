@@ -14267,6 +14267,70 @@ print("waterPrice124");
       list[i].serialNo = start + i;
     }
   }
+  /// UPDATE CUSTOMER (Firestore + Local List)
+  bool isUpdatingCustomer = false;
+  /// ---------------- Controllers ----------------
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController priceController = TextEditingController();
+  final TextEditingController vatAmountController = TextEditingController();
+
+
+  /// ---------------- INIT EDIT DATA ----------------
+  void initCustomerEdit(CustomerReportModel customer) {
+    nameController.text = customer.customerName;
+    priceController.text = customer.customerPrice.toString();
+    vatAmountController.text = customer.vatAmount.toString();
+
+
+
+    notifyListeners();
+  }
+  void clearCustomerEdit() {
+    nameController.clear();
+    priceController.clear();
+    vatAmountController.clear();
+  }
+  Future<void> updateCustomerDetails({
+    required String customerId,
+    required String customerName,
+    required double? customerPrice,
+    required double? vatEnabled,
+  }) async {
+    try {
+      isUpdatingCustomer = true;
+      notifyListeners();
+
+      /// 🔥 FIRESTORE UPDATE
+      await db.collection("CUSTOMERS").doc(customerId).set({
+        "CUSTOMER_NAME": customerName,
+        "CUSTOMER_PRICE": customerPrice,
+        "VAT_AMOUNT": vatEnabled,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      /// 🔁 LOCAL LIST UPDATE (IMMUTABLE)
+      int index = customersReportList
+          .indexWhere((c) => c.customerId == customerId);
+
+      if (index != -1) {
+        customersReportList[index] =
+            customersReportList[index].copyWith(
+              customerName: customerName,
+              customerPrice: customerPrice,
+              vatAmount: vatEnabled,
+            );
+      }
+
+      filterCustomersReportList = List.from(customersReportList);
+
+    } catch (e) {
+      debugPrint("❌ Update customer error: $e");
+    } finally {
+      isUpdatingCustomer = false;
+      notifyListeners();
+    }
+  }
+
 
   Future<void> fetchInitialCustomersReport({
     String? fromWhere,

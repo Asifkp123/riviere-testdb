@@ -137,7 +137,7 @@ Widget corporateCutomerListBm(BuildContext context) {
         sizedBoxHT20,
         Consumer<HeadCashierMainProvider>(
           builder: (context,value,child) {
-            return value.corporatesCustomerLoader?const CircularProgressIndicator(color: Colors.blue,):value.filteredCorporateCustomerList.isEmpty?const Center(
+            return value.isCorporateLoading?const CircularProgressIndicator(color: Colors.blue,):value.filteredCorporateCustomerList.isEmpty?const Center(
               child: SizedBox(
                   height:100,
                   width:150,child: Center(child: Text("No data found..."))),

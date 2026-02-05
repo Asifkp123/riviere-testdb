@@ -15,7 +15,7 @@ import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
 import 'dart:math' as math;
-import 'dart:collection';
+import 'dart:collection'; 
 class DriverProvider with ChangeNotifier {
 
   bool _isLoading = true;
@@ -7768,10 +7768,11 @@ class DriverProvider with ChangeNotifier {
         .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
+    // Fetch ALL bills to determine the latest status
     final billFuture = db.collection("BILLS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("STATUS", isEqualTo: "CANCELLED")
+        // .where("STATUS", isEqualTo: "CANCELLED") // Removed to check latest status
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
@@ -7811,13 +7812,36 @@ class DriverProvider with ChangeNotifier {
       }));
     }
 
-    // Get cancelled customer IDs
-    final billedCustomerIds = billSnapshot.docs
-        .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
-        .where((id) => id.isNotEmpty)
+    // Identify customers whose LATEST bill status is CANCELLED
+    Map<String, Map<String, dynamic>> latestBills = {};
+    Map<String, DateTime> latestBillDates = {};
+
+    for (var doc in billSnapshot.docs) {
+      final data = doc.data();
+      final customerId = (data["CUSTOMER_ID"] ?? "").toString();
+      if (customerId.isEmpty) continue;
+
+      DateTime? addedDate;
+      if (data["ADDED_BY_DATE"] is Timestamp) {
+        addedDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+      } else if (data["ADDED_BY_DATE"] is String) {
+        addedDate = DateTime.tryParse(data["ADDED_BY_DATE"]);
+      }
+
+      if (addedDate == null) continue;
+
+      if (!latestBillDates.containsKey(customerId) || addedDate.isAfter(latestBillDates[customerId]!)) {
+        latestBillDates[customerId] = addedDate;
+        latestBills[customerId] = data;
+      }
+    }
+
+    final billedCustomerIds = latestBills.entries
+        .where((entry) => (entry.value["STATUS"] ?? "") == "CANCELLED")
+        .map((entry) => entry.key)
         .toSet();
 
-    // Keep only customers with cancelled bills
+    // Keep only customers with cancelled bills (as latest status)
     final cancelledCustomers = rawData
         .where((data) => billedCustomerIds.contains((data["CUSTOMER_ID"] ?? "").toString()))
         .toList();

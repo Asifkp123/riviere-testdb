@@ -15,6 +15,8 @@ class CorporateCustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final mainPro = Provider.of<HeadCashierMainProvider>(context);
     return Padding(
@@ -86,7 +88,158 @@ class CorporateCustomersScreen extends StatelessWidget {
                   )
                 ],
               ),
-              Expanded(child: corporateCutomerList(context))
+
+                  Expanded(child: corporateCutomerList(context)),
+
+
+
+              Consumer<HeadCashierMainProvider>(
+                builder: (context, va, _) {
+                  /// ❌ No pagination if no data
+                  if (va.corporateDocCount <= 0) {
+                    return const SizedBox();
+                  }
+
+                  /// 📄 Total pages
+                  int totalPages =
+                  (va.corporateDocCount / va.corporatePageSize).ceil();
+                  if (totalPages < 1) totalPages = 1;
+
+                  /// 🔢 Page range (1–10 style)
+                  int startPage =
+                  (va.corporateCurrentPageIndex + 1 - 4).clamp(1, totalPages);
+                  int endPage =
+                  (startPage + 9).clamp(startPage, totalPages);
+
+                  return Container(
+                    width: width,
+                    height: height / 17,
+                    padding: EdgeInsets.only(left: width / 185),
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          offset: const Offset(0, -4),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(width: width / 10),
+
+                        /// ⬅ BACK + PAGE NUMBERS + ➡ NEXT
+                        Row(
+                          children: [
+                            /// ⬅ PREVIOUS
+                            SizedBox(
+                              height: width / 50,
+                              width: width / 50,
+                              child: ElevatedButton(
+                                onPressed: va.isCorporateLoading ||
+                                    va.corporateCurrentPageIndex <= 0
+                                    ? null
+                                    : () => va.fetchCorporateCustomerHeadAtPage(
+                                  va.corporateCurrentPageIndex - 1,
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  color: cl000000,
+                                  size: width / 142,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(width: 10),
+
+                            /// 🔄 LOADER OR PAGE NUMBERS
+                            if (va.isCorporateLoading)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20),
+                                child: SizedBox(
+                                  width: 25,
+                                  height: 25,
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else
+                              Row(
+                                children: [
+                                  for (int i = startPage; i <= endPage; i++)
+                                    InkWell(
+                                      onTap: () {
+                                        if (va.corporateCurrentPageIndex + 1 != i) {
+                                          va.fetchCorporateCustomerHeadAtPage(i - 1);
+                                        }
+                                      },
+                                      child: Container(
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: width / 350),
+                                        padding: EdgeInsets.all(width / 220),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            strokeAlign: 0.5,
+                                            color: va.corporateCurrentPageIndex + 1 == i
+                                                ? grey9B9B
+                                                : Colors.transparent,
+                                            width: 0.5,
+                                          ),
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        child: Text(
+                                          '$i',
+                                          style: TextStyle(
+                                            color: va.corporateCurrentPageIndex + 1 == i
+                                                ? cl000000
+                                                : grey9B9B,
+                                            fontSize: width / 125,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+
+                            const SizedBox(width: 10),
+
+                            /// ➡ NEXT
+                            SizedBox(
+                              height: width / 50,
+                              width: width / 50,
+                              child: ElevatedButton(
+                                onPressed: va.isCorporateLoading ||
+                                    (va.corporateCurrentPageIndex + 1) >=
+                                        totalPages
+                                    ? null
+                                    : () => va.fetchCorporateCustomerHeadAtPage(
+                                  va.corporateCurrentPageIndex + 1,
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: cl000000,
+                                  size: width / 142,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(width: width / 10),
+                      ],
+                    ),
+                  );
+                },
+              )
             ],
           ),
         );
@@ -99,7 +252,8 @@ class CorporateCustomersScreen extends StatelessWidget {
 
 
 class CorporateCustomersScreenBm extends StatelessWidget {
-  CorporateCustomersScreenBm({super.key});
+  final String regionId;
+  CorporateCustomersScreenBm({super.key, required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +377,153 @@ class CorporateCustomersScreenBm extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(child: corporateCutomerListBm(context))
+              Expanded(child: corporateCutomerListBm(context)),
+              Consumer<HeadCashierMainProvider>(
+                builder: (context, va, _) {
+                  /// ❌ No pagination if no data
+                  if (va.corporateDocCount <= 0) {
+                    return const SizedBox();
+                  }
+
+                  /// 📄 Total pages
+                  int totalPages =
+                  (va.corporateDocCount / va.corporatePageSize).ceil();
+                  if (totalPages < 1) totalPages = 1;
+
+                  /// 🔢 Page range (1–10 style)
+                  int startPage =
+                  (va.corporateCurrentPageIndex + 1 - 4).clamp(1, totalPages);
+                  int endPage =
+                  (startPage + 9).clamp(startPage, totalPages);
+
+                  return Container(
+                    width: width,
+                    height: height / 17,
+                    padding: EdgeInsets.only(left: width / 185),
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          offset: const Offset(0, -4),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(width: width / 10),
+
+                        /// ⬅ BACK + PAGE NUMBERS + ➡ NEXT
+                        Row(
+                          children: [
+                            /// ⬅ PREVIOUS
+                            SizedBox(
+                              height: width / 50,
+                              width: width / 50,
+                              child: ElevatedButton(
+                                onPressed: va.isCorporateLoading ||
+                                    va.corporateCurrentPageIndex <= 0
+                                    ? null
+                                    : () => va.fetchCorporateCustomerBmAtPage(
+                                  va.corporateCurrentPageIndex - 1,regionId                               ),
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  color: cl000000,
+                                  size: width / 142,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(width: 10),
+
+                            /// 🔄 LOADER OR PAGE NUMBERS
+                            if (va.isCorporateLoading)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20),
+                                child: SizedBox(
+                                  width: 25,
+                                  height: 25,
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else
+                              Row(
+                                children: [
+                                  for (int i = startPage; i <= endPage; i++)
+                                    InkWell(
+                                      onTap: () {
+                                        if (va.corporateCurrentPageIndex + 1 != i) {
+                                          va.fetchCorporateCustomerBmAtPage(i - 1,regionId);
+                                        }
+                                      },
+                                      child: Container(
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: width / 350),
+                                        padding: EdgeInsets.all(width / 220),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            strokeAlign: 0.5,
+                                            color: va.corporateCurrentPageIndex + 1 == i
+                                                ? grey9B9B
+                                                : Colors.transparent,
+                                            width: 0.5,
+                                          ),
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        child: Text(
+                                          '$i',
+                                          style: TextStyle(
+                                            color: va.corporateCurrentPageIndex + 1 == i
+                                                ? cl000000
+                                                : grey9B9B,
+                                            fontSize: width / 125,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+
+                            const SizedBox(width: 10),
+
+                            /// ➡ NEXT
+                            SizedBox(
+                              height: width / 50,
+                              width: width / 50,
+                              child: ElevatedButton(
+                                onPressed: va.isCorporateLoading ||
+                                    (va.corporateCurrentPageIndex + 1) >=
+                                        totalPages
+                                    ? null
+                                    : () => va.fetchCorporateCustomerBmAtPage(
+                                  va.corporateCurrentPageIndex + 1,regionId
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: cl000000,
+                                  size: width / 142,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(width: width / 10),
+                      ],
+                    ),
+                  );
+                },
+              )
             ],
           ),
         );

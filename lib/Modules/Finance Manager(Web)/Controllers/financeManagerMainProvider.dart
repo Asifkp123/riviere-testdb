@@ -3241,7 +3241,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     financeProviderM.resetTabToAll();
     financeProviderM.selectTab("All");
     selectedRegionId = "";
-    fetchCorporateCustomer();
+    fetchInitialCorporateCustomers();
     notifyListeners();
   }
 
@@ -3753,7 +3753,72 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   bool _isLoadinggg = false;
   bool get isLoadinggg => _isLoadinggg;
   String selectedRegionCustId = "";
+  // Future<void> updateMissingAddedDate() async {
+  //   final firestore = FirebaseFirestore.instance;
+  //
+  //   print('🚀 Starting batch ADDED_DATE update');
+  //
+  //   QuerySnapshot snapshot = await firestore
+  //       .collection('CUSTOMERS')
+  //       .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: 'YES')
+  //       .get();
+  //
+  //   print('📄 Total documents fetched: ${snapshot.docs.length}');
+  //
+  //   const int batchLimit = 450; // keep buffer (best practice)
+  //   int updatedTotal = 0;
+  //
+  //   WriteBatch batch = firestore.batch();
+  //   int batchCount = 0;
+  //
+  //   for (int i = 0; i < snapshot.docs.length; i++) {
+  //     final doc = snapshot.docs[i];
+  //     final data = doc.data() as Map<String, dynamic>;
+  //
+  //     if (!data.containsKey('ADDED_DATE') || data['ADDED_DATE'] == null) {
+  //       batch.set(
+  //         doc.reference,
+  //         {'ADDED_DATE': FieldValue.serverTimestamp()},
+  //         SetOptions(merge: true),
+  //       );
+  //
+  //       batchCount++;
+  //       updatedTotal++;
+  //
+  //       print('Queued update: ${doc.id}');
+  //     }
+  //
+  //     // Commit batch when limit reached
+  //     if (batchCount == batchLimit) {
+  //       print('📦 Committing batch of $batchCount updates...');
+  //       await batch.commit();
+  //
+  //       batch = firestore.batch(); // start new batch
+  //       batchCount = 0;
+  //     }
+  //   }
+  //
+  //   // Commit remaining writes
+  //   if (batchCount > 0) {
+  //     print('📦 Committing final batch of $batchCount updates...');
+  //     await batch.commit();
+  //   }
+  //
+  //   print('✅ Total documents updated: $updatedTotal');
+  //   print('🏁 Batch update process completed');
+  // }
+  bool isCorporateLoading = false;
 
+
+
+  List<List<DocumentSnapshot>> corporatePages = [];
+  DocumentSnapshot? corporateLastDocument;
+
+  int corporateCurrentPageIndex = -1;
+  int corporatePageSize = 20;
+  int corporateDocCount = 0;
+
+  ///dont remove
   Future<void> fetchCorporateCustomer({String? regionId}) async {
     try {
       _isLoadinggg = true;
@@ -3768,8 +3833,9 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
 
       Query query = db
-          .collection("ENQUIRIES")
-          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .collection("CUSTOMERS")
+          // .collection("ENQUIRIES")
+          // .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
           // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           // .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
@@ -3953,6 +4019,219 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       notifyListeners();
     }
   }
+
+  void corporateRefresh() {
+    corporatePageSize = 20;
+    corporateCurrentPageIndex = -1;
+    corporatePages.clear();
+    corporateLastDocument = null;
+
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    notifyListeners();
+  }
+  Future<void> fetchInitialCorporateCustomers({String? regionId}) async {
+    isCorporateLoading = true;
+    notifyListeners();
+
+    try {
+      selectedRegionCustId = regionId ?? '';
+
+      /// 🔢 COUNT QUERY (THIS WAS MISSING)
+      Query countQuery = db
+          .collection("CUSTOMERS")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+
+      if (selectedRegionCustId.isNotEmpty) {
+        countQuery =
+            countQuery.where("REGION_ID", isEqualTo: selectedRegionCustId);
+      }
+
+      final countSnapshot =
+      await countQuery.count().get(source: AggregateSource.server);
+
+      corporateDocCount = countSnapshot.count ?? 0;
+
+      /// 📄 DATA QUERY
+      Query query = db
+          .collection("CUSTOMERS")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+          .orderBy("ADDED_DATE", descending: true)
+          .limit(corporatePageSize);
+
+      if (selectedRegionCustId.isNotEmpty) {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionCustId);
+      }
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        corporatePages = [snapshot.docs];
+        corporateCurrentPageIndex = 0;
+        corporateLastDocument = snapshot.docs.last;
+
+        await _processFetchedCorporateData(snapshot.docs);
+      } else {
+        corporatesCustomerModelList.clear();
+        filteredCorporateCustomerList.clear();
+      }
+    } catch (e) {
+      print("❌ fetchInitialCorporateCustomers error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCorporateCustomersAtPage(int pageIndex) async {
+    if (pageIndex < 0) return;
+
+    isCorporateLoading = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateData(corporatePages[pageIndex]);
+      }
+
+      for (int i = corporatePages.length; i <= pageIndex; i++) {
+        await fetchNextCorporateCustomers();
+      }
+
+      if (pageIndex < corporatePages.length) {
+        corporateCurrentPageIndex = pageIndex;
+        await _processFetchedCorporateData(corporatePages[pageIndex]);
+      }
+    } catch (e) {
+      print("❌ fetchCorporateCustomersAtPage error: $e");
+    } finally {
+      isCorporateLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchNextCorporateCustomers() async {
+    if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
+
+    Query query = db
+        .collection("CUSTOMERS")
+        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+        .orderBy("ADDED_DATE", descending: true)
+        .limit(corporatePageSize);
+
+    if (selectedRegionCustId.isNotEmpty) {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionCustId);
+    }
+
+    if (corporateLastDocument != null) {
+      query = query.startAfterDocument(corporateLastDocument!);
+    }
+
+    try {
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        corporatePages.add(snapshot.docs);
+        corporateLastDocument = snapshot.docs.last;
+
+        if (corporateCurrentPageIndex == corporatePages.length - 1) {
+          await _processFetchedCorporateData(snapshot.docs);
+        }
+      }
+    } catch (e) {
+      print("❌ fetchNextCorporateCustomers error: $e");
+    }
+
+    notifyListeners();
+  }
+  Future<void> _processFetchedCorporateData(
+      List<DocumentSnapshot> docs) async {
+    corporatesCustomerModelList.clear();
+    filteredCorporateCustomerList.clear();
+
+    final customerIds = docs
+        .map((e) => (e["CUSTOMER_ID"] ?? '').toString())
+        .where((id) => id.isNotEmpty)
+        .toList();
+
+    final allBillsData = await fetchAmountDsrDate(customerIds);
+
+    for (var element in docs) {
+      final map = element.data() as Map<String, dynamic>;
+      final customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+
+      final billsData = allBillsData[customerId] ?? {
+        'grandTotal': 0.0,
+        'dsrBottles': 0,
+        'lastServiceDate': null,
+        'dueDate': 'No Due Date',
+      };
+
+      corporatesCustomerModelList.add(
+        CorporateCustomerModel(
+          element.id,
+          map["EMAIL_ID"]?.toString() ?? '',
+          map["ADDED_BY_ID"]?.toString() ?? '',
+          map["ADDED_BY_NAME"]?.toString() ?? '',
+          map["ADDED_BY_PHONE"]?.toString() ?? '',
+          map["ADDED_BY_DATE"]?.toString() ?? '',
+          map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+          map["DESIGNATION"]?.toString() ?? '',
+          map["AUTHORITY_NAME"]?.toString() ?? '',
+          map["CUSTOMER_STATUS"]?.toString() ?? '',
+          map["CUSTOMER_NAME"]?.toString() ?? '',
+          map["CUSTOMER_PHONE"]?.toString() ?? '',
+          map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+          billsData['dsrBottles'].toString(),
+          map["BUILDING_NAME"]?.toString() ?? '',
+          map["BUILDING_NUMBER"]?.toString() ?? '',
+          DateTime.now(),
+          [],
+          map["EMAIL"]?.toString() ?? '',
+          map["BACHELOR"]?.toString() ?? '',
+          map["EXISTING_CUSTOMER"]?.toString() ?? '',
+          map["WHATSAPP_NUMBER"]?.toString() ?? '',
+          map["REGION"]?.toString() ?? '',
+          map["REGION_ID"]?.toString() ?? '',
+          map["ROUTE_NUMBER"]?.toString() ?? '',
+          map["STREET_NAME"]?.toString() ?? '',
+          map["MAIN_ROAD"]?.toString() ?? '',
+          map["LAND_MARK"]?.toString() ?? '',
+          map["FLOOR"]?.toString() ?? '',
+          map["ROOM_NUMBER"]?.toString() ?? '',
+          map["DND_STATUS"]?.toString() ?? '',
+          map["REMARKS"]?.toString() ?? '',
+          map["DELIVERY_DAY"]?.toString() ?? '',
+          map["LOCATION"]?.toString() ?? '',
+          0, 0, 0, 0, 0, 0,
+          '',
+          '',
+          DateTime.now(),
+          billsData['grandTotal'],
+          customerId,
+          map["PAYMENT_STATUS"]?.toString() ?? '',
+          null,
+          map["PAYMENT_METHOD"]?.toString() ?? '',
+          billsData['grandTotal'],
+          billsData['dsrBottles'],
+          billsData['lastServiceDate'],
+          billsData['dueDate'],
+          map["REGION_ID"]?.toString() ?? '',
+          map["PO_NUMBER"]?.toString() ?? '',
+          map["PAYMENT_TERM"]?.toString() ?? '',
+        ),
+      );
+    }
+
+    filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
+    filterByPaymentStatus(selectedPaymentFilter);
+
+    notifyListeners();
+  }
+///
+
+
 
 
 
