@@ -321,7 +321,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                     value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate);
                                   } else {
                                     print("Calling searchCorporateCustomer");
-                                    value22.fetchCorporateCustomerHead(pickedDate, pickedDate);
+                                    value22.fetchInitialCorporateCustomerHead( endDate: pickedDate, startDate: pickedDate);
                                   }
                                   if (sidebarProvider.showPaymentHistoryScreen == true) {
                                     value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);

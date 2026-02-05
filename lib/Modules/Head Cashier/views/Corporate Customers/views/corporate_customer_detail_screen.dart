@@ -366,7 +366,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                         DateTime(today.year, today.month, today.day);
                     DateTime endOfDay = DateTime(
                         today.year, today.month, today.day, 23, 59, 59);
-                    value2.fetchCorporateCustomerHead(startOfDay, endOfDay);
+                    value2.fetchInitialCorporateCustomerHead(startDate: startOfDay, endDate: endOfDay);
                     provider.backToPreviousScreen();
                     ScaffoldMessenger.of(context1).showSnackBar(
                       SnackBar(
@@ -1241,7 +1241,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
                         DateTime(today.year, today.month, today.day);
                     DateTime endOfDay = DateTime(
                         today.year, today.month, today.day, 23, 59, 59);
-                    value2.fetchCorporateCustomerBm(
+                    value2.fetchInitialCorporateCustomerBm(
                         startOfDay, endOfDay, customer.regionId);
                     back(context);
                     ScaffoldMessenger.of(context1).showSnackBar(
