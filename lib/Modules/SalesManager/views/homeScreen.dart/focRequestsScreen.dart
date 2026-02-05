@@ -5,7 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingFOCRequestsScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart';
+// import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -205,14 +205,14 @@ class FocRequestsScreen extends StatelessWidget {
     switch (category) {
       case "Pending":
        if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
-         return PendingMarketingFocRequestsScreen(
-           addedById: addedById,
-           addedByName: addedByName,
-           addedByPhone: addedByPhone,
-           addedRegion: addedRegion,
-           regionId: addedRegionId,
-           fromWhere: 'Pending',
-         );
+         // return PendingMarketingFocRequestsScreen(
+         //   addedById: addedById,
+         //   addedByName: addedByName,
+         //   addedByPhone: addedByPhone,
+         //   addedRegion: addedRegion,
+         //   regionId: addedRegionId,
+         //   fromWhere: 'Pending',
+         // );
        }
         return PendingFocRequestsScreen(
           addedById: addedById,
@@ -223,14 +223,14 @@ class FocRequestsScreen extends StatelessWidget {
         );
       case "Rejected":
         if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
-          return PendingMarketingFocRequestsScreen(
-            addedById: addedById,
-            addedByName: addedByName,
-            addedByPhone: addedByPhone,
-            addedRegion: addedRegion,
-            regionId: addedRegionId,
-            fromWhere: 'Rejected',
-          );
+          // return PendingMarketingFocRequestsScreen(
+          //   addedById: addedById,
+          //   addedByName: addedByName,
+          //   addedByPhone: addedByPhone,
+          //   addedRegion: addedRegion,
+          //   regionId: addedRegionId,
+          //   fromWhere: 'Rejected',
+          // );
         }
         return PendingFocRequestsScreen(
           addedById: addedById,
@@ -241,14 +241,14 @@ class FocRequestsScreen extends StatelessWidget {
         );
       case "Approved":
         if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
-          return PendingMarketingFocRequestsScreen(
-            addedById: addedById,
-            addedByName: addedByName,
-            addedByPhone: addedByPhone,
-            addedRegion: addedRegion,
-            regionId: addedRegionId,
-            fromWhere: 'Approved',
-          );
+          // return PendingMarketingFocRequestsScreen(
+          //   addedById: addedById,
+          //   addedByName: addedByName,
+          //   addedByPhone: addedByPhone,
+          //   addedRegion: addedRegion,
+          //   regionId: addedRegionId,
+          //   fromWhere: 'Approved',
+          // );
         }
         return ApprovedFocRequestsScreen(
             addedRegion: addedRegion,

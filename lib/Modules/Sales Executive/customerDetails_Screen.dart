@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/activity_Screen.dart';
@@ -16,6 +17,7 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Constants/my_functions.dart';
 import '../../Providers/MainProvider.dart';
+import '../../Widgets/TextFormField_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -36,22 +38,20 @@ import 'models/EnquiryModel.dart';
 import 'models/customerDetailsModel.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  CustomerDetailsModel? data;String fromWhere;
+  CustomerDetailsModel? data;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String fromWhere;
 
-  CustomerDetailsScreen({super.key, this.data,required this.fromWhere});
+  CustomerDetailsScreen({super.key, this.data,  required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
 
   int selectedindex = 0;
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -69,7 +69,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   margin: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -98,11 +98,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 radius: 22,
                                 backgroundColor: whiteFFFF,
                                 backgroundImage:
-                                AssetImage('assets/icons/person2_Icon.png'),
+                                    AssetImage('assets/icons/person2_Icon.png'),
                               ),
                             ],
                           ),
-                          const SizedBox(width: 10,),
+                          const SizedBox(
+                            width: 10,
+                          ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -141,16 +143,25 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          // IconTextButton_Widget(
-                          //  image: 'assets/icons/edit_Icon.png',
-                          //  label: 'Edit',
-                          //  onPressed: () {},
-                          //  backgroundColor: blue8ED0,
-                          //  iconColor: whiteFFFF,
-                          //  width: 70,
-                          //  height: 30,
-                          //  borderRadius: 4,
-                          // )
+                          Spacer(),
+                          Consumer<SalesExecutiveProvider>(
+                            builder: (context, value, child) {
+                              if (value.isEditFOC) return SizedBox();
+
+                              return IconTextButton_Widget(
+                                image: 'assets/icons/edit_Icon.png',
+                                label: 'Edit',
+                                onPressed: () {
+                                  value.toggleFOCEdit(true);
+                                },
+                                backgroundColor: blue8ED0,
+                                iconColor: whiteFFFF,
+                                width: 70,
+                                height: 30,
+                                borderRadius: 4,
+                              );
+                            },
+                          ),
                         ],
                       ),
                       Row(
@@ -168,7 +179,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               child: Column(
                                 children: [
                                   Text_Widget(
-                                      text: 'Customer Status', fontSize: font10),
+                                      text: 'Customer Status',
+                                      fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
                                     text: 'Active',
@@ -198,15 +210,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Consumer<CustomerDetailsProvider>(
-                                    builder: (context58,cPro,_) {
-                                      return Text_Widget(
-                                        text:cPro.weeklyAverage.toString(),
-                                        fontSize: font16,
-                                        fontweight: wt700,
-                                        color: blue8ED0,
-                                      );
-                                    }
-                                  ),
+                                      builder: (context58, cPro, _) {
+                                    return Text_Widget(
+                                      text: cPro.weeklyAverage.toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }),
                                 ],
                               ),
                             ),
@@ -218,7 +229,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           SizedBox(
-                            width:width/2.5,
+                            width: width / 2.5,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -227,7 +238,6 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-
                                 Text_Widget(
                                     text: data!.buildingName, fontSize: font14),
                               ],
@@ -235,7 +245,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                           ),
                           sizedBoxWT14,
                           SizedBox(
-                            width:width/2.5,
+                            width: width / 2.5,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -244,13 +254,112 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-
                                 Text_Widget(
-                                    text: data!.buildingNumber, fontSize: font14),
+                                    text: data!.buildingNumber,
+                                    fontSize: font14),
                               ],
                             ),
                           ),
                         ],
+                      ),
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, value4, child) {
+                          if (!value4.isEditFOC) return SizedBox();
+
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: TextFormField_Widget(
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly
+                                  ],
+                                  keyboardType: TextInputType.number,
+                                  controller: value4.enquiryCustomerFOCBottleCt,
+                                  title: "FOC Bottles",
+                                  onChanged: (String value) {
+                                    value4.fetchBottlePriceCalculation(value);
+                                  },
+                                  validator: (value) {
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 15),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, value, child) {
+                                  if (!value.isEditFOC) return const SizedBox();
+
+                                  return Expanded(
+                                    flex: 1,
+                                    child: Column(
+                                      children: [
+                                        const SizedBox(height: 30),
+                                        value.isSavingFOC
+                                            ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.blue,
+                                          ),
+                                        ):IconTextButton_Widget(
+                                          label: value.isSavingFOC ? '' : 'Save',
+                                          onPressed: () async {
+                                            final foc = int.tryParse(value.enquiryCustomerFOCBottleCt.text) ?? 0;
+
+                                            if (foc <= 0) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('Please enter FOC bottle count'),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                              return;
+                                            }
+
+                                            if (foc == data!.approvedFocBottles) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('This FOC bottle count is already approved'),
+                                                  backgroundColor: Colors.orange,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            await value.saveFocBottleDetails(
+                                              requestedBottles: data!.focBottlesCount!,
+
+                                              context: context,
+                                                customerId:
+                                                data!.customerId,
+                                                enquiryId:
+                                                data!.enquiryId,
+                                                userName:addedByName,
+                                                userPhone:addedByPhone,
+                                                userId:addedById,);
+
+                                            // ✅ Then close edit mode
+                                            value.toggleFOCEdit(false);
+                                          },
+                                          backgroundColor: blue8ED0,
+                                          iconColor: whiteFFFF,
+                                          width: 70,
+                                          height: 40,
+                                          borderRadius: 4,
+                                          image: 'assets/icons/edit_Icon.png',
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          );
+                        },
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -265,7 +374,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: data!.region, fontSize: font14),
+                                Text_Widget(
+                                    text: data!.region, fontSize: font14),
                               ],
                             ),
                           ),
@@ -279,7 +389,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: data!.route, fontSize: font14),
+                                Text_Widget(
+                                    text: data!.route, fontSize: font14),
                               ],
                             ),
                           ),
@@ -293,7 +404,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: data!.floor, fontSize: font14),
+                                Text_Widget(
+                                    text: data!.floor, fontSize: font14),
                               ],
                             ),
                           ),
@@ -315,7 +427,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-        
+
                       // Expanded content
                       if (value.isExpanded)
                         Column(
@@ -326,7 +438,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -351,7 +464,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.customerId??"Nil",
+                                          text: data!.customerId ?? "Nil",
                                           fontSize: font14),
                                     ],
                                   ),
@@ -363,7 +476,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -388,7 +502,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                        // text: "12/12/2024",
+                                          // text: "12/12/2024",
                                           text: calculateNextServiceDate(),
                                           fontSize: font14),
                                     ],
@@ -401,38 +515,38 @@ class CustomerDetailsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: data!.customerPhoneNumbers.length > 1
                                   ? data!.customerPhoneNumbers
-                                  .asMap()
-                                  .entries
-                                  .where((entry) => entry.key > 0)
-                                  .map((entry) {
-                                final index = entry.key;
-                                final number = entry.value;
-                                final label = index == 1
-                                    ? "Second Mobile Number"
-                                    : index == 2
-                                    ? "Third Mobile Number"
-                                    : index == 3
-                                    ? "Fourth Mobile Number"
-                                    : "Mobile Number ${index + 1}";
-        
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: label,
-                                      fontSize: font12,
-                                      color: grey9B9B,
-                                    ),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                      text: number,
-                                      fontSize: font14,
-                                    ),
-                                    sizedBoxHT10,
-                                  ],
-                                );
-                              })
-                                  .toList()
+                                      .asMap()
+                                      .entries
+                                      .where((entry) => entry.key > 0)
+                                      .map((entry) {
+                                      final index = entry.key;
+                                      final number = entry.value;
+                                      final label = index == 1
+                                          ? "Second Mobile Number"
+                                          : index == 2
+                                              ? "Third Mobile Number"
+                                              : index == 3
+                                                  ? "Fourth Mobile Number"
+                                                  : "Mobile Number ${index + 1}";
+
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                            text: label,
+                                            fontSize: font12,
+                                            color: grey9B9B,
+                                          ),
+                                          sizedBoxHT5,
+                                          Text_Widget(
+                                            text: number,
+                                            fontSize: font14,
+                                          ),
+                                          sizedBoxHT10,
+                                        ],
+                                      );
+                                    }).toList()
                                   : [],
                             ),
                             sizedBoxHT10,
@@ -452,7 +566,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                             Text_Widget(
                                 text: data!.email.isNotEmpty
                                     ? data!.email
-                                    : "NIL", fontSize: font14),
+                                    : "NIL",
+                                fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location",
@@ -466,7 +581,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            if(data!.classification == "Corporate Customer")
+                            if (data!.classification == "Corporate Customer")
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -474,27 +589,33 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     children: [
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                                 text: "Credit Limit",
                                                 color: grey9B9B,
                                                 fontSize: font12),
                                             sizedBoxHT5,
-                                            Text_Widget(text:data!.creditLimit, fontSize: font14),
-                                          ],),
+                                            Text_Widget(
+                                                text: data!.creditLimit,
+                                                fontSize: font14),
+                                          ],
+                                        ),
                                       ),
-        
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                                 text: "Payment Mode",
                                                 color: grey9B9B,
                                                 fontSize: font12),
                                             sizedBoxHT5,
-                                            Text_Widget(text:data!.paymentMode, fontSize: font14),
+                                            Text_Widget(
+                                                text: data!.paymentMode,
+                                                fontSize: font14),
                                           ],
                                         ),
                                       )
@@ -506,25 +627,26 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text:data!.paymentTerm, fontSize: font14),
+                                  Text_Widget(
+                                      text: data!.paymentTerm,
+                                      fontSize: font14),
                                   sizedBoxHT10,
                                 ],
                               ),
-        
-        
                             sizedBoxHT5,
-        
-        
                             Text_Widget(
-                                text: data!.buildingLocation.isNotEmpty?data!.buildingLocation:"Nil", fontSize: font14),
-        
+                                text: data!.buildingLocation.isNotEmpty
+                                    ? data!.buildingLocation
+                                    : "Nil",
+                                fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Street Name",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: data!.streetName, fontSize: font14),
+                            Text_Widget(
+                                text: data!.streetName, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
@@ -537,7 +659,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -546,14 +669,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "N/A",
-                                          fontSize: font14),
+                                          text: "N/A", fontSize: font14),
                                     ],
                                   ),
                                 ),
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -577,52 +700,52 @@ class CustomerDetailsScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Text_Widget(
                                 text: data!.previousSupplier, fontSize: font14),
-                            if(data!.classification=="Watchman")
+                            if (data!.approvedFocBottles > 0)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Total FOC Bottles",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                // Text_Widget(
-                                //     text: data!.focBottlesCount.toString(), fontSize: font14),
-                                Text_Widget(
-                                  text: data!.approvedFocBottles != 0
-                                      ? data!.approvedFocBottles.toString()
-                                      : data!.focBottlesCount.toString(),
-                                    fontSize: font14),
-                              ],
-                            ),
-                            data!.classification =="Corporate Customer"?
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Credit Customer",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.isCreditCustomer, fontSize: font14),
-                              ],
-                            ):SizedBox(),
-        
+                                children: [
+                                  sizedBoxHT10,
+                                  Text_Widget(
+                                      text: "Total FOC Bottles",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  // Text_Widget(
+                                  //     text: data!.focBottlesCount.toString(), fontSize: font14),
+                                  Text_Widget(
+                                      text: data!.approvedFocBottles != 0
+                                          ? data!.approvedFocBottles.toString()
+                                          : data!.focBottlesCount.toString(),
+                                      fontSize: font14),
+                                ],
+                              ),
+                            data!.classification == "Corporate Customer"
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Credit Customer",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: data!.isCreditCustomer,
+                                          fontSize: font14),
+                                    ],
+                                  )
+                                : SizedBox(),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Remarks",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.remarks,
-                                fontSize: font14),
+                            Text_Widget(text: data!.remarks, fontSize: font14),
                           ],
                         ),
-        
+
                       Align(
                         alignment: Alignment.center,
                         child: InkWell(
@@ -635,9 +758,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               width: width / 1,
                               decoration: BoxDecoration(
                                   color: whiteF7F7,
-                                  borderRadius: BorderRadius.circular(10)
-                              ),
-        
+                                  borderRadius: BorderRadius.circular(10)),
                               child: Center(
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -662,39 +783,39 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                             )
-        
-                          // Container(
-                          //     margin: EdgeInsets.symmetric(vertical: 8),
-                          //     padding: const EdgeInsets.all(5),
-                          //     width: width / 1.2,
-                          //     alignment: Alignment.center,
-                          //     decoration: BoxDecoration(
-                          //       borderRadius: BorderRadius.circular(8),
-                          //       color: greyF4F5,
-                          //     ),
-                          //     child: Row(
-                          //       mainAxisAlignment: MainAxisAlignment.center,
-                          //       children: [
-                          //         value.isExpanded
-                          //             ? Image.asset(
-                          //                 'assets/icons/compactModeIcon.png',
-                          //                 scale: 3,
-                          //                 color: blue3F9D,
-                          //               )
-                          //             : Image.asset(
-                          //                 'assets/icons/ExpandModeIcon.png',
-                          //                 scale: 3,
-                          //                 color: blue3F9D,
-                          //               ),
-                          //         sizedBoxWT5,
-                          //         Text_Widget(
-                          //           text: value.isExpanded ? 'Compact' : 'Expand',
-                          //           fontSize: font16,
-                          //           color: blue3F9D,
-                          //         ),
-                          //       ],
-                          //     )),
-                        ),
+
+                            // Container(
+                            //     margin: EdgeInsets.symmetric(vertical: 8),
+                            //     padding: const EdgeInsets.all(5),
+                            //     width: width / 1.2,
+                            //     alignment: Alignment.center,
+                            //     decoration: BoxDecoration(
+                            //       borderRadius: BorderRadius.circular(8),
+                            //       color: greyF4F5,
+                            //     ),
+                            //     child: Row(
+                            //       mainAxisAlignment: MainAxisAlignment.center,
+                            //       children: [
+                            //         value.isExpanded
+                            //             ? Image.asset(
+                            //                 'assets/icons/compactModeIcon.png',
+                            //                 scale: 3,
+                            //                 color: blue3F9D,
+                            //               )
+                            //             : Image.asset(
+                            //                 'assets/icons/ExpandModeIcon.png',
+                            //                 scale: 3,
+                            //                 color: blue3F9D,
+                            //               ),
+                            //         sizedBoxWT5,
+                            //         Text_Widget(
+                            //           text: value.isExpanded ? 'Compact' : 'Expand',
+                            //           fontSize: font16,
+                            //           color: blue3F9D,
+                            //         ),
+                            //       ],
+                            //     )),
+                            ),
                       ),
                     ],
                   ),
@@ -706,133 +827,149 @@ class CustomerDetailsScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Consumer<CustomerDetailsProvider>(
-                          builder: (context25,customerPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                customerPro.fetchCustomerActivities(data!.customerId);
-                                callNext( CustomerDetailsActivity(), context);
-        
-                              // Navigator.push(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //       builder: (context) => ActivityScreen()),
-                              // );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.only(left: 15),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Activity",
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: Icon(Icons.navigate_next_outlined,),
-                                  )
-                                ],
-                              ),
+                          builder: (context25, customerPro, child) {
+                        return InkWell(
+                          onTap: () {
+                            customerPro
+                                .fetchCustomerActivities(data!.customerId);
+                            callNext(CustomerDetailsActivity(), context);
+
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //       builder: (context) => ActivityScreen()),
+                            // );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 15),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: whiteFFFF,
                             ),
-                          );
-                        }
-                      ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Activity",
+                                  fontSize: font14,
+                                ),
+                                const Spacer(),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(
+                                    Icons.navigate_next_outlined,
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                     sizedBoxWT8,
                     Expanded(
-                      child:Consumer<CustomerDetailsProvider>(
-                          builder: (context25,customerPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                DateTime day = DateTime.now();
-                                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                customerPro.setSalesFromDate(day);
-                                customerPro.setSalesToDate(day);
-                                customerPro.fetchSalesForCustomer(data!.customerId??"",firstDate,endDate);
-                                callNext(SalesScreenForSalesman(customerId:data!.customerId??"",), context);
-        
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.only(left: 15),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Sales",
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: Icon(Icons.navigate_next_outlined,),
-                                  )
-                                ],
-                              ),
+                      child: Consumer<CustomerDetailsProvider>(
+                          builder: (context25, customerPro, child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate =
+                                DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(
+                                day.year, day.month, day.day, 23, 59, 59, 999);
+                            customerPro.setSalesFromDate(day);
+                            customerPro.setSalesToDate(day);
+                            customerPro.fetchSalesForCustomer(
+                                data!.customerId ?? "", firstDate, endDate);
+                            callNext(
+                                SalesScreenForSalesman(
+                                  customerId: data!.customerId ?? "",
+                                ),
+                                context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 15),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: whiteFFFF,
                             ),
-                          );
-                        }
-                      ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Sales",
+                                  fontSize: font14,
+                                ),
+                                const Spacer(),
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(
+                                    Icons.navigate_next_outlined,
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   ],
                 ),
               ),
               sizedBoxHT8,
               Consumer<CustomerDetailsProvider>(
-                  builder: (context25,customerPro,child) {
-                    return InkWell(
-                        onTap: (){
-                          DateTime day = DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                          customerPro.fetchPhoneOrdersForCustomer(data!.customerId,firstDate,endDate);
-                          customerPro.defaultPhoneOrderDate(day);
-                          callNext(PhoneOrderScreenForSalesman(customerId:data!.customerId,), context);
-        
-                      },
-                    // onTap: () => Navigator.push(
-                    //     context,
-                    //     MaterialPageRoute(
-                    //       builder: (context) => PhoneOrderScreen(),
-                    //     )),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: blueF0FF,
-                            child: ImageIcon(AssetImage('assets/icons/order.png'),
-                                color: blue66FF, size: 23),
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Phone Order",
-                            fontSize: font14,
-                          ),
-                          const Spacer(),
-                       const Padding(
-                         padding: EdgeInsets.all(8.0),
-                         child: Icon(Icons.navigate_next_outlined,),
-                       )
-                        ],
-                      ),
+                  builder: (context25, customerPro, child) {
+                return InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate =
+                        DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    customerPro.fetchPhoneOrdersForCustomer(
+                        data!.customerId, firstDate, endDate);
+                    customerPro.defaultPhoneOrderDate(day);
+                    callNext(
+                        PhoneOrderScreenForSalesman(
+                          customerId: data!.customerId,
+                        ),
+                        context);
+                  },
+                  // onTap: () => Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(
+                  //       builder: (context) => PhoneOrderScreen(),
+                  //     )),
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                  );
-                }
-              ),
-        
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: blueF0FF,
+                          child: ImageIcon(AssetImage('assets/icons/order.png'),
+                              color: blue66FF, size: 23),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Phone Order",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
+
               /// yasar commented
               // Consumer<CustomerDetailsProvider>(
               //   builder: (context21,customerPro,child) {
@@ -890,7 +1027,7 @@ class CustomerDetailsScreen extends StatelessWidget {
               //     );
               //   }
               // ),
-        
+
               // InkWell(
               //   onTap: () {
               //     showDeactivateCustomersDialog(context);
@@ -929,14 +1066,17 @@ class CustomerDetailsScreen extends StatelessWidget {
               //   ),
               // ),
               ///mark vacations
-              Visibility(visible: fromWhere!='BRANCH_MANAGER' && fromWhere !='SalesManager',
+              Visibility(
+                visible: fromWhere != 'BRANCH_MANAGER' &&
+                    fromWhere != 'SalesManager',
                 child: InkWell(
                   onTap: () {
                     showMarkVacationForSMDialog(context, data!);
                     // showMarkVacationDialog(context);
                   },
                   child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
@@ -959,101 +1099,75 @@ class CustomerDetailsScreen extends StatelessWidget {
                         const Spacer(),
                         const Padding(
                           padding: EdgeInsets.all(8.0),
-                          child: Icon(Icons.navigate_next_outlined,),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
                         )
                       ],
                     ),
                   ),
                 ),
               ),
-        
+
               ///service agreement
-          Consumer<ServiceAgreementProviderForSE>(
-              builder: (context55,serviceProvider, child) {
+              Consumer<ServiceAgreementProviderForSE>(
+                  builder: (context55, serviceProvider, child) {
                 return InkWell(
-                    onTap: () {
-                      serviceProvider.fetchServiceAgreementsForCustomer(data!.customerId,"NEW");
-                     callNext(ServiceAgreementsScreen(customerId: data!.customerId,), context);
-                        },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: greenFCE6,
-                            child: ImageIcon(
-                                AssetImage('assets/icons/serviceAgreements_Icon.png'),
-                                color: greenE100,
-                                size: 20),
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Service Agreements",
-                            fontSize: font14,
-                          ),
-                          const Spacer(),
-                          const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Icon(Icons.navigate_next_outlined,),
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }
-              ),
-              Consumer<CustomerDetailsProvider>(
-              builder: (context25,customerPro,child) {
-            return InkWell(
-            onTap: () {
-            customerPro.loadInHandProductData(data!.customerId);
-            callNext(const InHandProductForSalesman(), context);
-            // callNext(const InhandProductsForExecutive(), context);
-            },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: violet00DA,
-                            child: ImageIcon(
-                                AssetImage('assets/icons/inHandIcon.png',),
-                                color: violet100DA,
-                                size: 20),
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "In Hand Products",
-                            fontSize: font14,
-                          ),
-                          const Spacer(),
-                          const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Icon(Icons.navigate_next_outlined,),
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }
-              ), Visibility(visible: fromWhere!='BRANCH_MANAGER' && fromWhere !='SalesManager',
-                child: InkWell(
                   onTap: () {
-                    showRegisterComplaintDialog(context,data!,);
-        
+                    serviceProvider.fetchServiceAgreementsForCustomer(
+                        data!.customerId, "NEW");
+                    callNext(
+                        ServiceAgreementsScreen(
+                          customerId: data!.customerId,
+                        ),
+                        context);
                   },
                   child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: ImageIcon(
+                              AssetImage(
+                                  'assets/icons/serviceAgreements_Icon.png'),
+                              color: greenE100,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Agreements",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              Consumer<CustomerDetailsProvider>(
+                  builder: (context25, customerPro, child) {
+                return InkWell(
+                  onTap: () {
+                    customerPro.loadInHandProductData(data!.customerId);
+                    callNext(const InHandProductForSalesman(), context);
+                    // callNext(const InhandProductsForExecutive(), context);
+                  },
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
@@ -1064,7 +1178,53 @@ class CustomerDetailsScreen extends StatelessWidget {
                         const CircleAvatar(
                           backgroundColor: violet00DA,
                           child: ImageIcon(
-                              AssetImage ( 'assets/images/complaints.png'),
+                              AssetImage(
+                                'assets/icons/inHandIcon.png',
+                              ),
+                              color: violet100DA,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "In Hand Products",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              Visibility(
+                visible: fromWhere != 'BRANCH_MANAGER' &&
+                    fromWhere != 'SalesManager',
+                child: InkWell(
+                  onTap: () {
+                    showRegisterComplaintDialog(
+                      context,
+                      data!,
+                    );
+                  },
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: violet00DA,
+                          child: ImageIcon(
+                              AssetImage('assets/images/complaints.png'),
                               color: violet100DA,
                               size: 20),
                         ),
@@ -1076,7 +1236,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                         const Spacer(),
                         const Padding(
                           padding: EdgeInsets.all(8.0),
-                          child: Icon(Icons.navigate_next_outlined,),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
                         )
                       ],
                     ),
@@ -1090,6 +1252,7 @@ class CustomerDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
   String calculateNextServiceDate() {
     try {
       DateTime now = DateTime.now();
@@ -1118,7 +1281,8 @@ class CustomerDetailsScreen extends StatelessWidget {
     }
   }
 
-  void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel customerData) {
+  void showRegisterComplaintDialog(
+      BuildContext context, CustomerDetailsModel customerData) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final exe = Provider.of<SalesExecutiveProvider>(context, listen: false);
@@ -1128,9 +1292,9 @@ class CustomerDetailsScreen extends StatelessWidget {
     List<String> selectedBottleQualityIssues = [];
     List<String> selectedDeliveryProblems = [];
     List<String> selectedSalesmanBehavior = [];
-    List<String> selectedSubscriptionIssues  = [];
-    List<String> selectedCoolerProblems  = [];
-    List<String> selectedBottleDispenserIssue  = [];
+    List<String> selectedSubscriptionIssues = [];
+    List<String> selectedCoolerProblems = [];
+    List<String> selectedBottleDispenserIssue = [];
     int bottleCount = 0;
     String? selectedBottleType = '';
 
@@ -1147,25 +1311,35 @@ class CustomerDetailsScreen extends StatelessWidget {
           ),
           child: StatefulBuilder(
             builder: (context, setState) {
-              bool isReplacementSelected = selectedComplaints.contains('Replacement');
+              bool isReplacementSelected =
+                  selectedComplaints.contains('Replacement');
               bool isQualitySelected = selectedComplaints.contains('Quality');
-              bool isServiceSelected = selectedComplaints.contains('Service Issue');
-              bool isEquipmentIssueSelected = selectedComplaints.contains('Equipment Issue');
-              bool isSupportAgentSelected = selectedComplaints.contains('Support Agent');
+              bool isServiceSelected =
+                  selectedComplaints.contains('Service Issue');
+              bool isEquipmentIssueSelected =
+                  selectedComplaints.contains('Equipment Issue');
+              bool isSupportAgentSelected =
+                  selectedComplaints.contains('Support Agent');
               bool isOtherSelected = selectedComplaints.contains('Other');
-              bool isWaterQualitySelected = selectedBottleType == 'Water Quality';
-              bool isBottleQualitySelected = selectedBottleType == 'Bottle Quality';
-              bool isDeliveryProblemsSelected = selectedBottleType == 'Delivery Problems';
-              bool isSalesmanBehaviorSelected = selectedBottleType == 'Salesman Behavior';
-              bool isSubscriptionIssuesSelected = selectedBottleType == 'Subscription Issues';
-              bool isCoolerProblemsSelected = selectedBottleType == 'Cooler Problems';
-              bool isBottleDispenserSelected = selectedBottleType == 'Bottle Dispenser Issues';
-
-
+              bool isWaterQualitySelected =
+                  selectedBottleType == 'Water Quality';
+              bool isBottleQualitySelected =
+                  selectedBottleType == 'Bottle Quality';
+              bool isDeliveryProblemsSelected =
+                  selectedBottleType == 'Delivery Problems';
+              bool isSalesmanBehaviorSelected =
+                  selectedBottleType == 'Salesman Behavior';
+              bool isSubscriptionIssuesSelected =
+                  selectedBottleType == 'Subscription Issues';
+              bool isCoolerProblemsSelected =
+                  selectedBottleType == 'Cooler Problems';
+              bool isBottleDispenserSelected =
+                  selectedBottleType == 'Bottle Dispenser Issues';
 
               return Container(
                 width: width,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1185,19 +1359,25 @@ class CustomerDetailsScreen extends StatelessWidget {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Quality'),
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Service Issue'),
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Equipment Issue'),
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Support Agent'),
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Replacement'),
-                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Other'),
+                          _buildSelectableComplaintType(
+                              context, setState, selectedComplaints, 'Quality'),
+                          _buildSelectableComplaintType(context, setState,
+                              selectedComplaints, 'Service Issue'),
+                          _buildSelectableComplaintType(context, setState,
+                              selectedComplaints, 'Equipment Issue'),
+                          _buildSelectableComplaintType(context, setState,
+                              selectedComplaints, 'Support Agent'),
+                          _buildSelectableComplaintType(context, setState,
+                              selectedComplaints, 'Replacement'),
+                          _buildSelectableComplaintType(
+                              context, setState, selectedComplaints, 'Other'),
                         ],
                       ),
 
                       if (isReplacementSelected) ...[
                         sizedBoxHT10,
-                        const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
+                        const Text_Widget(
+                            text: 'Select Replacement Product', fontSize: 11),
                         sizedBoxHT10,
                         if (customerData.fiveGallonBottle != null)
                           Column(
@@ -1206,21 +1386,25 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = "Five Gallon Bottle";
-                                    selectedBottleProductId = exe.fiveGallonList.isNotEmpty
-                                        ? exe.fiveGallonList.first.productId
-                                        : '';
-                                    print("productid,,,,,,,,,,,,,,," + selectedBottleProductId);
+                                    selectedBottleProductId =
+                                        exe.fiveGallonList.isNotEmpty
+                                            ? exe.fiveGallonList.first.productId
+                                            : '';
+                                    print("productid,,,,,,,,,,,,,,," +
+                                        selectedBottleProductId);
                                   });
                                 },
                                 child: Container(
                                   width: width,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
                                     color: whiteFFFF,
                                   ),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
                                         text: "Five Gallon Bottle",
@@ -1233,9 +1417,11 @@ class CustomerDetailsScreen extends StatelessWidget {
                                         width: 16,
                                         height: 16,
                                         decoration: BoxDecoration(
-                                          border: Border.all(color: blue3F9D, width: 1),
+                                          border: Border.all(
+                                              color: blue3F9D, width: 1),
                                           shape: BoxShape.circle,
-                                          color: selectedBottleType == "Five Gallon Bottle"
+                                          color: selectedBottleType ==
+                                                  "Five Gallon Bottle"
                                               ? blue3F9D
                                               : Colors.transparent,
                                         ),
@@ -1246,7 +1432,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                               sizedBoxHT10,
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(8),
@@ -1309,11 +1496,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                           ),
                         ...customerData.products.entries.map((entry) {
                           final product = entry.value as ProductsModel;
-                          if (product.productCategory == 'Pet Bottles' || product.productCategory == 'Others'
-                              || product.productName == 'Cup Holder' || product.productName == '4 Gallon Bottle') {
+                          if (product.productCategory == 'Pet Bottles' ||
+                              product.productCategory == 'Others' ||
+                              product.productName == 'Cup Holder' ||
+                              product.productName == '4 Gallon Bottle') {
                             return const SizedBox.shrink();
                           }
-                          final isSelected = selectedBottleType == product.productName;
+                          final isSelected =
+                              selectedBottleType == product.productName;
                           return Column(
                             children: [
                               sizedBoxHT10,
@@ -1326,13 +1516,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 },
                                 child: Container(
                                   width: width,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
                                     color: whiteFFFF,
                                   ),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
                                         text: product.productName,
@@ -1345,9 +1537,12 @@ class CustomerDetailsScreen extends StatelessWidget {
                                         width: 16,
                                         height: 16,
                                         decoration: BoxDecoration(
-                                          border: Border.all(color: blue3F9D, width: 1),
+                                          border: Border.all(
+                                              color: blue3F9D, width: 1),
                                           shape: BoxShape.circle,
-                                          color: isSelected ? blue3F9D : Colors.transparent,
+                                          color: isSelected
+                                              ? blue3F9D
+                                              : Colors.transparent,
                                         ),
                                       ),
                                     ],
@@ -1374,7 +1569,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             text: 'Select Quality Issue Type', fontSize: 11),
                         sizedBoxHT10,
                         InkWell(
-                          onTap: (){
+                          onTap: () {
                             setState(() {
                               selectedBottleType = 'Water Quality';
                               // Clear water quality issues when toggling off
@@ -1411,8 +1606,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Water Quality'
+                                    color: selectedBottleType == 'Water Quality'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1461,9 +1655,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Bottle Quality'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Bottle Quality'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1475,23 +1669,29 @@ class CustomerDetailsScreen extends StatelessWidget {
                         if (isWaterQualitySelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Water Quality Issues', fontSize: 11),
+                              text: 'Select Water Quality Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedWaterQualityIssues, 'Taste'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedWaterQualityIssues, 'Taste'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedWaterQualityIssues, 'Odor'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedWaterQualityIssues, 'Odor'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedWaterQualityIssues, 'Contamination'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedWaterQualityIssues, 'Contamination'),
                         ],
                         if (isBottleQualitySelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Bottle Quality Issues', fontSize: 11),
+                              text: 'Select Bottle Quality Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedBottleQualityIssues, 'Leakage'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedBottleQualityIssues, 'Leakage'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedBottleQualityIssues, 'Damaged Bottle'),
-
+                          _buildWaterQualityOption(context, setState,
+                              selectedBottleQualityIssues, 'Damaged Bottle'),
                         ],
                       ],
 
@@ -1524,7 +1724,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   setState(() {
                                     selectedBottleType = 'Delivery Problems';
                                     // Clear water quality issues when toggling off
-                                    if (selectedBottleType != 'Delivery Problems') {
+                                    if (selectedBottleType !=
+                                        'Delivery Problems') {
                                       selectedDeliveryProblems.clear();
                                     }
                                   });
@@ -1538,8 +1739,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Delivery Problems'
+                                    color: selectedBottleType ==
+                                            'Delivery Problems'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1572,10 +1773,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = 'Salesman Behavior';
-                                    if (selectedBottleType != 'Salesman Behavior') {
+                                    if (selectedBottleType !=
+                                        'Salesman Behavior') {
                                       selectedSalesmanBehavior.clear();
                                     }
-
                                   });
                                 },
                                 child: Container(
@@ -1588,7 +1789,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Salesman Behavior'
+                                            'Salesman Behavior'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1621,10 +1822,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = 'Subscription Issues';
-                                    if (selectedBottleType != 'Subscription Issues') {
+                                    if (selectedBottleType !=
+                                        'Subscription Issues') {
                                       selectedSubscriptionIssues.clear();
                                     }
-
                                   });
                                 },
                                 child: Container(
@@ -1637,7 +1838,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Subscription Issues'
+                                            'Subscription Issues'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1649,32 +1850,43 @@ class CustomerDetailsScreen extends StatelessWidget {
                         if (isDeliveryProblemsSelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Delivery Problems Issues', fontSize: 11),
+                              text: 'Select Delivery Problems Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedDeliveryProblems, 'late delivery'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedDeliveryProblems, 'late delivery'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedDeliveryProblems, 'missed delivery'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedDeliveryProblems, 'missed delivery'),
                           sizedBoxHT10,
                         ],
-
                         if (isSalesmanBehaviorSelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Salesman Behavior Issues', fontSize: 11),
+                              text: 'Select Salesman Behavior Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedSalesmanBehavior, 'rude behavior'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedSalesmanBehavior, 'rude behavior'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedSalesmanBehavior, 'incorrect order handling'),
+                          _buildWaterQualityOption(
+                              context,
+                              setState,
+                              selectedSalesmanBehavior,
+                              'incorrect order handling'),
                           sizedBoxHT10,
                         ],
                         if (isSubscriptionIssuesSelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Subscription Issues Issues', fontSize: 11),
+                              text: 'Select Subscription Issues Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedSubscriptionIssues, 'incorrect billing'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedSubscriptionIssues, 'incorrect billing'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedSubscriptionIssues, 'plan mismatch'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedSubscriptionIssues, 'plan mismatch'),
                           sizedBoxHT10,
                         ],
                       ],
@@ -1723,9 +1935,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Cooler Problems'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Cooler Problems'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1738,7 +1950,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                             setState(() {
                               selectedBottleType = 'Bottle Dispenser Issues';
                               // Clear water quality issues when toggling off
-                              if (selectedBottleType != 'Bottle Dispenser Issues') {
+                              if (selectedBottleType !=
+                                  'Bottle Dispenser Issues') {
                                 selectedBottleDispenserIssue.clear();
                               }
                             });
@@ -1771,8 +1984,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Bottle Dispenser Issues'
+                                    color: selectedBottleType ==
+                                            'Bottle Dispenser Issues'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1788,20 +2001,29 @@ class CustomerDetailsScreen extends StatelessWidget {
                           const Text_Widget(
                               text: 'Select Cooler Problems', fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedCoolerProblems, 'not cooling'),
+                          _buildWaterQualityOption(context, setState,
+                              selectedCoolerProblems, 'not cooling'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedCoolerProblems, 'leakage'),
-
+                          _buildWaterQualityOption(context, setState,
+                              selectedCoolerProblems, 'leakage'),
                         ],
                         if (isBottleDispenserSelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
-                              text: 'Select Bottle Dispenser Issues', fontSize: 11),
+                              text: 'Select Bottle Dispenser Issues',
+                              fontSize: 11),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedBottleDispenserIssue, 'malfunctioning parts'),
+                          _buildWaterQualityOption(
+                              context,
+                              setState,
+                              selectedBottleDispenserIssue,
+                              'malfunctioning parts'),
                           sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState, selectedBottleDispenserIssue, 'not dispensing water'),
-
+                          _buildWaterQualityOption(
+                              context,
+                              setState,
+                              selectedBottleDispenserIssue,
+                              'not dispensing water'),
                         ],
                       ],
 
@@ -1848,8 +2070,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Rude Behavior'
+                                    color: selectedBottleType == 'Rude Behavior'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1897,8 +2118,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Issue Not Resolved'
+                                    color: selectedBottleType ==
+                                            'Issue Not Resolved'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1947,9 +2168,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Delayed Response'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Delayed Response'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1962,7 +2183,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                             setState(() {
                               selectedBottleType = 'Gave Incorrect Information';
                               // Clear water quality issues when toggling off
-                              if (selectedBottleType != 'Gave Incorrect Information') {
+                              if (selectedBottleType !=
+                                  'Gave Incorrect Information') {
                                 // selectedBottleDispenserIssue.clear();
                               }
                             });
@@ -1995,8 +2217,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Gave Incorrect Information'
+                                    color: selectedBottleType ==
+                                            'Gave Incorrect Information'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -2044,8 +2266,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       width: 1,
                                     ),
                                     shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == 'Ignored Complaint'
+                                    color: selectedBottleType ==
+                                            'Ignored Complaint'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -2168,100 +2390,110 @@ class CustomerDetailsScreen extends StatelessWidget {
                           Expanded(
                             child: Consumer<AdminProvider>(
                                 builder: (context, value, child) {
-                                  return PrimaryButton_Widget(
-                                      text: 'Submit',
-                                      onPressed: () async {
-                                        bool isValid = true;
-                                        String errorMessage = 'Please fill in all required fields';
+                              return PrimaryButton_Widget(
+                                  text: 'Submit',
+                                  onPressed: () async {
+                                    bool isValid = true;
+                                    String errorMessage =
+                                        'Please fill in all required fields';
 
-                                        // Basic validation
-                                        if (selectedComplaints.isEmpty) {
-                                          isValid = false;
-                                        }
+                                    // Basic validation
+                                    if (selectedComplaints.isEmpty) {
+                                      isValid = false;
+                                    }
 
-                                        if (complaintDetailsController.text.isEmpty) {
-                                          isValid = false;
-                                        }
+                                    if (complaintDetailsController
+                                        .text.isEmpty) {
+                                      isValid = false;
+                                    }
 
-                                        // Specific validations based on complaint type
-                                        if (isReplacementSelected && (selectedBottleType == null ||
-                                            selectedBottleType!.isEmpty || bottleCount == 0)) {
-                                          isValid = false;
-                                        }
+                                    // Specific validations based on complaint type
+                                    if (isReplacementSelected &&
+                                        (selectedBottleType == null ||
+                                            selectedBottleType!.isEmpty ||
+                                            bottleCount == 0)) {
+                                      isValid = false;
+                                    }
 
-                                        if (isQualitySelected) {
-                                          if (selectedBottleType == null || selectedBottleType!.isEmpty) {
-                                            isValid = false;
-                                          }
+                                    if (isQualitySelected) {
+                                      if (selectedBottleType == null ||
+                                          selectedBottleType!.isEmpty) {
+                                        isValid = false;
+                                      }
 
-                                          if (selectedBottleType == 'Water Quality' &&
-                                              selectedWaterQualityIssues.isEmpty) {
-                                            isValid = false;
-                                            errorMessage = 'Please select at least one water quality issue';
-                                          }
-                                        }
+                                      if (selectedBottleType ==
+                                              'Water Quality' &&
+                                          selectedWaterQualityIssues.isEmpty) {
+                                        isValid = false;
+                                        errorMessage =
+                                            'Please select at least one water quality issue';
+                                      }
+                                    }
 
-                                        if (!isValid) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(errorMessage),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                          return;
-                                        }
+                                    if (!isValid) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(errorMessage),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                        showDialog(
-                                          context: context,
-                                          barrierDismissible: false,
-                                          builder: (BuildContext context) {
-                                            return const Center(
-                                              child: CircularProgressIndicator(),
-                                            );
-                                          },
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (BuildContext context) {
+                                        return const Center(
+                                          child: CircularProgressIndicator(),
                                         );
+                                      },
+                                    );
 
-                                        // Prepare data for submission
-                                        Map<String, dynamic> additionalData = {};
+                                    // Prepare data for submission
+                                    Map<String, dynamic> additionalData = {};
 
-                                        if (isWaterQualitySelected) {
-                                          additionalData['waterQualityIssues'] = selectedWaterQualityIssues;
-                                        }
+                                    if (isWaterQualitySelected) {
+                                      additionalData['waterQualityIssues'] =
+                                          selectedWaterQualityIssues;
+                                    }
 
-                                        // Add complaint to Firebase...
-                                        value.addCustomerComplaint(
-                                          data!.customerId,
-                                          data!.customerName,
-                                          selectedComplaints,
-                                          selectedBottleType!,
-                                          isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')
-                                              ? bottleCount : 0,
-                                          '', // mainSubIssue
-                                          complaintDetailsController.text,
-                                          selectedBottleProductId,
-                                          additionalData: additionalData,
-                                          customerDataSalesMan: data!,
+                                    // Add complaint to Firebase...
+                                    value.addCustomerComplaint(
+                                      data!.customerId,
+                                      data!.customerName,
+                                      selectedComplaints,
+                                      selectedBottleType!,
+                                      isReplacementSelected ||
+                                              (isQualitySelected &&
+                                                  selectedBottleType !=
+                                                      'Water Quality')
+                                          ? bottleCount
+                                          : 0,
+                                      '', // mainSubIssue
+                                      complaintDetailsController.text,
+                                      selectedBottleProductId,
+                                      additionalData: additionalData,
+                                      customerDataSalesMan: data!,
+                                    );
 
+                                    // Close loading dialog
+                                    Navigator.pop(context);
 
-                                        );
+                                    // Close complaint dialog
+                                    Navigator.pop(context);
 
-                                        // Close loading dialog
-                                        Navigator.pop(context);
-
-                                        // Close complaint dialog
-                                        Navigator.pop(context);
-
-                                        // Show success message
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                'Complaint submitted successfully!'),
-                                            backgroundColor: Colors.green,
-                                          ),
-                                        );
-                                      });
-                                }),
+                                    // Show success message
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            'Complaint submitted successfully!'),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                  });
+                            }),
                           ),
                         ],
                       ),
@@ -2285,7 +2517,6 @@ class CustomerDetailsScreen extends StatelessWidget {
         setState(() {
           if (isSelected) {
             selectedComplaints.remove(complaint);
-
           } else {
             selectedComplaints.add(complaint);
           }
@@ -2334,9 +2565,8 @@ class CustomerDetailsScreen extends StatelessWidget {
     );
   }
 
-
-  Widget _buildWaterQualityOption(BuildContext context,
-      StateSetter setState, List<String> selectedIssues, String issue) {
+  Widget _buildWaterQualityOption(BuildContext context, StateSetter setState,
+      List<String> selectedIssues, String issue) {
     bool isSelected = selectedIssues.contains(issue);
 
     return InkWell(
@@ -2384,7 +2614,6 @@ class CustomerDetailsScreen extends StatelessWidget {
       ),
     );
   }
-
 
   // void showRegisterComplaintDialog(BuildContext context) {
   //   var height = MediaQuery

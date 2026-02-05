@@ -422,13 +422,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       focMap["SAME_AS_MOBILE"] = isSameAsMobile;
       focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
-      
+
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
       focMap["CUSTOMER_PHONE"] = phoneNumbers.first.toString();
       focMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
-      
+
       if (isSameAsMobile) {
         focMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
@@ -469,7 +469,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       focMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
-      
+
       await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(focMap);
       isMarketingFocRequestSuccess = true;
       notifyListeners();
@@ -18659,6 +18659,222 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+  ///
+  bool isEditFOC = false;
+
+  void setFoc(String foc,) {
+    enquiryCustomerFOCBottleCt.text=foc.isNotEmpty?foc:'';
+
+    notifyListeners();
+  }void toggleFOCEdit(bool value,) {
+    isEditFOC = value;
+
+    notifyListeners();
+  }
+  bool isSavingFOC = false;
+  Future<void> saveFocBottleDetails({
+    required BuildContext context,
+    required String userId,
+    required String userName,
+    required String userPhone,
+    required String customerId,
+    required String enquiryId,
+    required int requestedBottles,
+  }) async {
+    try {
+      isSavingFOC = true;
+      notifyListeners();
+      int focBottles =
+          int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
+
+      if (focBottles <= 0) {
+        print("❌ FOC bottles is zero – skipping save");
+        return;
+      }
+
+      /// ---------------------------------------------------
+      /// 1️⃣ UPDATE CUSTOMER COLLECTION
+      /// ---------------------------------------------------
+      final Map<String, dynamic> customerUpdateMap = {};
+      customerUpdateMap["NUMBER_OF_FOC_BOTTLES"] = focBottles;
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(customerUpdateMap, SetOptions(merge: true));
+
+      print("✅ CUSTOMER updated with FOC details");
+
+      /// ---------------------------------------------------
+      /// 2️⃣ UPDATE ENQUIRY MAP
+      /// ---------------------------------------------------
+
+      print("✅ ENQUIRY map updated");
+
+      /// ---------------------------------------------------
+      /// 3️⃣ CREATE / UPDATE FOC REQUEST (PER ENQUIRY)
+      /// ---------------------------------------------------
+      final queryByEnquiry = await db
+          .collection("FOC_REQUESTS")
+          .where("ENQUIRY_ID", isEqualTo: enquiryId)
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+      final customerDoc = await db
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .get();
+
+      final customerData = customerDoc.data() ?? {};
+
+      if (queryByEnquiry.docs.isNotEmpty) {
+        /// -------- UPDATE EXISTING ----------
+        final docId = queryByEnquiry.docs.first.id;
+
+        final Map<String, dynamic> updateMap = {};
+        updateMap["NUMBER_OF_BOTTLES"] = focBottles;
+        updateMap["ENQUIRY_ID"] =  customerData['ENQUIRY_ID'] ?? '';
+        updateMap["STATUS"] = "PENDING";
+        updateMap["ADDED_DATE"] = DateTime.now();
+        updateMap["ADDED_DATE_MILLI"] =
+            DateTime.now().millisecondsSinceEpoch;
+        updateMap["ADDED_BY"] = userId;
+        updateMap["ADDED_BY_NAME"] = userName;
+        updateMap["ADDED_BY_PHONE"] = userPhone;
+        updateMap["REMARKS"] = customerData['REMARKS'] ?? '';
+
+        await db
+            .collection("FOC_REQUESTS")
+            .doc(docId)
+            .set(updateMap, SetOptions(merge: true));
+        final foc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
+
+        requestedBottles=focBottles-foc;
+        print("🔁 Existing FOC request updated");
+
+      } else {
+        /// -------- CREATE NEW ----------
+        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+
+        final Map<String, dynamic> focMap = {};
+
+        focMap["ADDED_DATE"] = DateTime.now();
+        focMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+
+        focMap["NUMBER_OF_BOTTLES"] = focBottles; // 🔁 unified key
+        focMap["STATUS"] = "PENDING";
+
+        focMap["CUSTOMER_ID"] = customerId;
+        focMap["ENQUIRY_ID"] = customerData['ENQUIRY_ID'] ?? '';
+
+        focMap["REGION"] = customerData['REGION'] ?? '-';
+        focMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
+        focMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
+
+        focMap["ADDED_BY"] = userId;
+        focMap["ADDED_BY_NAME"] = userName;
+        focMap["ADDED_BY_PHONE"] = userPhone;
+
+        focMap["REMARKS"] = customerData['REMARKS'] ?? '';
+
+        /// ---------- CUSTOMER DETAILS ----------
+        focMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+        focMap["EMAIL_ID"] = customerData['EMAIL_ID'] ?? '';
+
+        focMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+        focMap["CUSTOMER_PHONE_NUMBERS"] =
+            customerData['CUSTOMER_PHONE_NUMBERS'] ?? [];
+
+        focMap["WHATSAPP_NUMBER"] =
+            customerData['WHATSAPP_NUMBER'] ?? '';
+
+        /// ---------- CUSTOMER FLAGS ----------
+        focMap["CUSTOMER_BACHELOR"] =
+            customerData['CUSTOMER_BACHELOR'] ?? "NO";
+        focMap["CUSTOMER_EXISTING_CUSTOMER"] =
+            customerData['CUSTOMER_EXISTING_CUSTOMER'] ?? "NO";
+        focMap["CREDIT_CUSTOMER"] =
+            customerData['CREDIT_CUSTOMER'] ?? "NO";
+        focMap["SAME_AS_MOBILE"] =
+            customerData['SAME_AS_MOBILE'] ?? false;
+
+        /// ---------- ADDRESS ----------
+        focMap["STREET_NAME"] = customerData['STREET_NAME'] ?? '';
+        focMap["MAIN_ROAD"] = customerData['MAIN_ROAD'] ?? '';
+        focMap["LAND_MARK"] = customerData['LAND_MARK'] ?? '';
+        focMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+        focMap["BUILDING_NAME_SEARCH"] =
+            (customerData['BUILDING_NAME'] ?? '').toLowerCase();
+        focMap["BUILDING_NUMBER"] = customerData['BUILDING_NUMBER'] ?? '';
+        focMap["SECTION"] = customerData['SECTION'] ?? '';
+        focMap["LOCATION"] = customerData['LOCATION'] ?? '';
+        focMap["BUILDING_ID"] = customerData['BUILDING_ID'] ?? '';
+
+        focMap["FLOOR"] =
+            (customerData['FLOOR'] ?? '').toString().toLowerCase();
+        focMap["ROOM_NUMBER"] =
+            (customerData['ROOM_NUMBER'] ?? '').toString().toUpperCase();
+
+        /// ---------- STATUS ----------
+        focMap["DND_STATUS"] = customerData['DND_STATUS'] ?? "NO";
+        focMap["VACATION_STATUS"] =
+            customerData['VACATION_STATUS'] ?? "NO";
+
+        /// ---------- PRICING ----------
+        focMap["CUSTOMER_PRICE"] =
+            customerData['CUSTOMER_PRICE'] ?? 0;
+
+        focMap["CURRENT_WEEKLY_CONSUMPTION"] =
+            customerData['CURRENT_WEEKLY_CONSUMPTION'] ?? 0;
+
+        focMap["CURRENT_PRICE"] =
+            customerData['CURRENT_PRICE'] ?? 0;
+
+        /// ---------- LOCATION ----------
+        focMap["LATITUDE"] = customerData['LATITUDE'];
+        focMap["LONGITUDE"] = customerData['LONGITUDE'];
+        focMap["BUILDING_LOCATION"] =
+            customerData['BUILDING_LOCATION'] ?? '';
+
+        focMap["CURRENT_SUPPLIER"] =
+            customerData['CURRENT_SUPPLIER'] ?? '';
+
+        /// ---------- FOLLOW UP ----------
+        focMap["FOLLOW_UP_DATE"] =
+        customerData['FOLLOW_UP_DATE'];
+        focMap["FOLLOW_UP_DATE_MILLIS"] =
+        customerData['FOLLOW_UP_DATE_MILLIS'];
+
+        focMap["CUSTOMER_CATEGORY"] =
+            customerData['CUSTOMER_CATEGORY'] ?? '';
+
+        await db.collection("FOC_REQUESTS").doc(key).set(focMap);
+
+        print("🆕 New FOC request created");
+      }
+
+
+      /// ---------------------------------------------------
+      /// 4️⃣ FINAL STATE UPDATE
+      /// ---------------------------------------------------
+      isFocRequestSuccess = true;
+      isEditFOC = false;
+
+      notifyListeners();
+
+      print("🎉 FOC SAVE COMPLETED SUCCESSFULLY");
+
+    } catch (e) {
+      print("❌ FOC SAVE FAILED: $e");
+      isFocRequestSuccess = false;
+      notifyListeners();
+      rethrow;
+    }finally {
+      isSavingFOC = false;
+      notifyListeners();
+    }
+  }
+
 }
 
 class Region {

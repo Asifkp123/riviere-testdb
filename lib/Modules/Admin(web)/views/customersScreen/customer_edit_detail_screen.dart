@@ -49,24 +49,82 @@ class CustomerEditDetailScreen extends StatelessWidget {
                   /// 🔹 READ-ONLY DETAILS
                   _customerInfoGrid(customer),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 20),
 
                   /// 🔹 EDITABLE FIELDS
-                  _editableField(
-                    label: "Customer Name",
-                    controller: provider.nameController,
-                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _editableField(
+                          label: "Customer Name",
+                          controller: provider.nameController,
+                        ),
 
-                  _editableField(
-                    label: "Customer Price",
-                    controller: provider.priceController,
-                    keyboardType: TextInputType.number,
-                  ),
+                      ),
+                      SizedBox(width: 20,),
 
-                  _editableField(
-                    label: "VAT Amount",
-                    controller: provider.vatAmountController,
-                    keyboardType: TextInputType.number,
+                      Expanded(
+                        child: _editableField(
+                          label: "Customer Price",
+                          controller: provider.priceController,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      SizedBox(width: 20,),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text_Widget(
+                              text: "Tax Category",
+                              fontSize: 12,
+                              fontweight:FontWeight.w600,
+                              color: grey9B9B,
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Row(
+                              children: [
+                                Row(
+                                  children: [
+                                    Radio<String>(
+                                      value: "INCLUDING",
+                                      groupValue: provider.taxCategory,
+                                      activeColor: Colors.blue,
+                                      onChanged: (value) {
+                                        provider.taxCategory = value!;
+                                        provider.notifyListeners();
+                                      },
+                                    ),
+                                    const Text("Including"),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Radio<String>(
+                                      value: "EXCLUDING",
+                                      groupValue: provider.taxCategory,
+                                      activeColor: Colors.blue,
+                                      onChanged: (value) {
+                                        provider.taxCategory = value!;
+                                        provider.notifyListeners();
+                                      },
+                                    ),
+                                    const Text("Excluding"),
+                                  ],
+                                ),
+                              ],
+                            ),
+
+
+                          ],
+                        ),
+                      ),
+
+
+                    ],
                   ),
 
                   const SizedBox(height: 30),
@@ -91,49 +149,35 @@ class CustomerEditDetailScreen extends StatelessWidget {
   // ===================== READ ONLY GRID =====================
 
   Widget _customerInfoGrid(CustomerReportModel c) {
+    final entries = c.toUiMap().entries.toList();
+    const int columnCount = 3;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
+      children: List.generate(columnCount, (col) {
+        return Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _infoItem(label: "Customer ID", value: c.customerId),
-              _infoItem(label: "Phone", value: c.customerPhone),
-              _infoItem(label: "Route", value: c.route),
-              _infoItem(label: "Building", value: c.buildingName),
+              for (int i = col; i < entries.length; i += columnCount)
+                _infoItem(
+                  label: entries[i].key,
+                  value: _formatValue(entries[i].value),
+                ),
             ],
           ),
-        ),
-        const SizedBox(width: 20),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _infoItem(label: "Floor", value: c.floor),
-              _infoItem(label: "Room No", value: c.roomNumber),
-              _infoItem(label: "Service Day", value: c.serviceDay),
-              _infoItem(label: "Region", value: c.region),
-            ],
-          ),
-        ),
-        const SizedBox(width: 20),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _infoItem(
-                label: "Added Date",
-                value: DateFormat('dd/MM/yyyy')
-                    .format(c.addedDate ?? DateTime.now()),
-              ),
-              _infoItem(label: "Salesman", value: c.salesman),
-              _infoItem(label: "Status", value: c.customerStatus),
-            ],
-          ),
-        ),
-      ],
+        );
+      }),
     );
+  }
+  String _formatValue(dynamic value) {
+    if (value == null) return "-";
+
+    if (value is DateTime) {
+      return DateFormat('dd/MM/yyyy').format(value);
+    }
+
+    return value.toString().isEmpty ? "-" : value.toString();
   }
 
   // ===================== EDIT FIELD =====================
@@ -179,7 +223,11 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Future<void> _updateCustomer(
       BuildContext context, AdminProvider provider) async {
     await provider.updateCustomerDetails(
-      customerId: customer.customerId, customerName: provider.nameController.text, customerPrice: double.tryParse( provider.priceController.text), vatEnabled: double.tryParse( provider.vatAmountController.text),
+      buildingName: customer.buildingName,
+      customerPhone: customer.customerPhone,
+      location: customer.location,
+      region: customer.region,
+      customerId: customer.customerId, customerName: provider.nameController.text, customerPrice: double.tryParse( provider.priceController.text), taxCategory: provider.taxCategory??'-'
     );
 
     ScaffoldMessenger.of(context).showSnackBar(

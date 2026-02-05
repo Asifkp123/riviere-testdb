@@ -279,6 +279,8 @@ class BmViewCustomerScreen extends StatelessWidget {
         return AllCustomersScreen(
           key: const ValueKey('customers'),
           userId: userId,
+          userName: userName,
+          userPhone: userPhone,
           region: region,
           regionId: regionId,fromWhere: 'BRANCH_MANAGER',
         );
@@ -286,6 +288,8 @@ class BmViewCustomerScreen extends StatelessWidget {
         return CustomerReferral_Screen(
           key: const ValueKey('referrals'),
           userId: userId,
+          userName: userName,
+          userPhone: userPhone,
           region: region,
           regionId: regionId,fromWhere: 'BRANCH_MANAGER',
         );
