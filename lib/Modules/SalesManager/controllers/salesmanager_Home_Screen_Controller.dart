@@ -3606,10 +3606,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
 
       discountPriceDataList.clear();
+      final prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
 
       double regionWaterPrice = 0.0;
       try {
-        final prefs = await SharedPreferences.getInstance();
         String? regionName = prefs.getString('region');
 
         if (regionName != null) {
@@ -3642,6 +3643,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("APPROVAL_STATUS", isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startDate)
           .where(dateField, isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       discountPriceDataList = discountQuery.docs
@@ -3660,6 +3662,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("APPROVAL_STATUS", isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startDate)
           .where(dateField, isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .snapshots()
           .listen((querySnapshot) {
         discountPriceDataList = querySnapshot.docs

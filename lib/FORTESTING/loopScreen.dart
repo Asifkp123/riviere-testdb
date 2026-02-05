@@ -1557,7 +1557,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1764841272584");
+                      // clearStockById("Route1764841272584");
+                      syncCouponsToProducts("Al Barsha");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -3255,3 +3256,72 @@ loopProductImage(){
 
 }
 
+Future<void> syncCouponsToProducts(String regionName) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    print("--- Starting Sync Process ---");
+    print("Target Region: $regionName");
+
+    // 1. Fetch coupons matching the region
+    QuerySnapshot couponSnapshot = await firestore
+        .collection('COUPONS')
+        .where('REGION', isEqualTo: regionName)
+        .get();
+
+    if (couponSnapshot.docs.isEmpty) {
+      print("No coupons found for this region: $regionName");
+      return;
+    }
+
+    // Print all fetched coupons
+    print("Fetched ${couponSnapshot.docs.length} coupons:");
+    for (var doc in couponSnapshot.docs) {
+      print("Fetched Coupon: ${doc['NAME']} (ID: ${doc.id})");
+    }
+
+    // 2. Find the correct Stock document for this region
+    QuerySnapshot stockSnapshot = await firestore
+        .collection('STOCKS')
+        .where('REGION_NAME', isEqualTo: regionName)
+        .get();
+
+    if (stockSnapshot.docs.isEmpty) {
+      print("Error: No matching STOCKS document found for region: $regionName");
+      return;
+    }
+
+    String stockDocId = stockSnapshot.docs.first.id;
+    CollectionReference productsSubCollection = firestore
+        .collection('STOCKS')
+        .doc(stockDocId)
+        .collection('PRODUCTS');
+
+    // 3. Use WriteBatch to add coupons
+    WriteBatch batch = firestore.batch();
+
+    for (var couponDoc in couponSnapshot.docs) {
+      Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+
+      // --- NEW FIELD ADDED HERE ---
+      couponData['STOCK'] = 0;
+      // ----------------------------
+
+      DocumentReference productRef = productsSubCollection.doc(couponDoc.id);
+
+      // Set with SetOptions(merge: true) to ensure nothing is deleted
+      batch.set(productRef, couponData, SetOptions(merge: true));
+
+      print("Preparing to add/update: ${couponData['NAME']} with STOCK: 0");
+    }
+
+    // Commit the batch
+    await batch.commit();
+
+    print("--- Process Complete ---");
+    print("Successfully synced all coupons to STOCKS -> $regionName -> PRODUCTS");
+
+  } catch (e) {
+    print("Critical Error during sync: $e");
+  }
+}
