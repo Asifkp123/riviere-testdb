@@ -51,7 +51,28 @@ class CouponTransferScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-
+                      provider.isFetchingCoupons
+                          ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(40.0),
+                          child: Column(
+                            children: [
+                              CircularProgressIndicator(
+                                color: blue3F9D,
+                              ),
+                              SizedBox(height: 16),
+                              Text(
+                                'Loading coupons...',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: grey5454,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                          :
                       provider.couponTransferList.isEmpty
                           ? const Padding(
                         padding: EdgeInsets.all(10),
@@ -93,24 +114,24 @@ class CouponTransferScreen extends StatelessWidget {
 
                       Row(
                         children: [
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: provider.isCouponTransferSubmitting
-                                  ? null
-                                  : () {
-                                provider.clearCouponTransferData();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.grey,
-                                padding: const EdgeInsets.symmetric(vertical: 15),
-                              ),
-                              child: const Text(
-                                'Cancel',
-                                style: TextStyle(fontSize: 16, color: Colors.white),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
+                          // Expanded(
+                          //   child: ElevatedButton(
+                          //     onPressed: provider.isCouponTransferSubmitting
+                          //         ? null
+                          //         : () {
+                          //       provider.clearCouponTransferData();
+                          //     },
+                          //     style: ElevatedButton.styleFrom(
+                          //       backgroundColor: Colors.grey,
+                          //       padding: const EdgeInsets.symmetric(vertical: 15),
+                          //     ),
+                          //     child: const Text(
+                          //       'Cancel',
+                          //       style: TextStyle(fontSize: 16, color: Colors.white),
+                          //     ),
+                          //   ),
+                          // ),
+                          // const SizedBox(width: 10),
                           Expanded(
                             child: ElevatedButton(
                               onPressed: provider.isValidating || provider.isCouponTransferSubmitting
@@ -209,7 +230,7 @@ class CouponTransferScreen extends StatelessWidget {
               
               if (provider.isCouponTransferSubmitting)
                 Container(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.transparent,
                   child: Center(
                     child: Card(
                       child: Padding(
