@@ -19,7 +19,7 @@ class CouponTransferScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
-        return Scaffold(
+        return Scaffold (
           backgroundColor: whiteFFFF,
           body: Stack(
             children: [
