@@ -218,7 +218,6 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                   : "From Date",
                               fontSize: font13,
                             ),
-                            print("aaa");
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined, color: violet3F9D),
                           ],
