@@ -265,6 +265,17 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'amount': '0.0',
                               });
                             }
+
+                            /// Marketing foc bottles
+                            if(provider.approvedMarketingFocBottles>0){
+                              items.add({
+                                'name': 'M-FOC Water',
+                                'type': 'Facility',
+                                'quantity': provider.approvedMarketingFocBottles,
+                                'rate': '0.0',
+                                'amount': '0.0',
+                              });
+                            }
         
         // -- Five Gallon Bottle Deposit --
                             final bottle = customerDetailsModel.fiveGallonBottle;
@@ -308,6 +319,17 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'name': 'FOC Bottle',
                                 'type': 'Facility',
                                 'quantity': provider.approvedFocBottles,
+                                'rate': '0.0',
+                                'amount': '0.0',
+                              });
+                            }
+
+                            /// Marketing foc bottle
+                            if(provider.approvedMarketingFocBottles>0){
+                              agreementItems.add({
+                                'name': 'M-FOC Bottle',
+                                'type': 'Facility',
+                                'quantity': provider.approvedMarketingFocBottles,
                                 'rate': '0.0',
                                 'amount': '0.0',
                               });
