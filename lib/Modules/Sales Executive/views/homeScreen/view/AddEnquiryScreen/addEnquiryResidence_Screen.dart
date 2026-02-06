@@ -30,7 +30,7 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
-  String                                                     callType;
+  String callType;
   String userId,
       userName,
       userPhone,
@@ -44,26 +44,26 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       taskId,
       customerId,
       logId;
-   bool isFromTask;
-  AddEnquiryResidence_Screen(
-      {super.key,
-      required this.callType,
-      required this.formKey,
-      required this.userId,
-      required this.userName,
-      required this.userPhone,
-      required this.region,
-      required this.regionId,
-      required this.fromWhere,
-      required this.enquiryId,
-      required this.loginUserType,
-      required this.route,
-      required this.from,
-      required this.taskId,
-      required this.customerId,
-      required this.logId,
-      required this.isFromTask,
-      });
+  bool isFromTask;
+  AddEnquiryResidence_Screen({
+    super.key,
+    required this.callType,
+    required this.formKey,
+    required this.userId,
+    required this.userName,
+    required this.userPhone,
+    required this.region,
+    required this.regionId,
+    required this.fromWhere,
+    required this.enquiryId,
+    required this.loginUserType,
+    required this.route,
+    required this.from,
+    required this.taskId,
+    required this.customerId,
+    required this.logId,
+    required this.isFromTask,
+  });
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
@@ -74,7 +74,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    print(from+' FKRFMRF ');
+    print(from + ' FKRFMRF ');
     return Form(
       key: formKey,
       child: Column(
@@ -350,7 +350,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               showMandatoryIcon: false,
               title: "Building Name",
               validator: (_) => null,
-
             );
           }),
           const SizedBox(
@@ -366,24 +365,25 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   flex: 1,
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context12, provider, child) {
-                        return TextFormField_Widget(
-                          onPressed: () {
-                            provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
-                            showBuildingNumberBottomSheet(
-                              context,
-                              provider.selectedRoute,
-                              region,
-                              provider.enquiryCustomerBuildingNumberCt.text,
-                              formKeyBottomSheet,
-                            );
-                          },
-                          readOnly: true,
-                          controller: provider.enquiryCustomerBuildingNumberCt,
-                          showMandatoryIcon: false,
-                          title: "Building Number",
-                          validator: (_) => null,
+                    return TextFormField_Widget(
+                      onPressed: () {
+                        provider.setSelectedBuildingNameOrNumber(
+                            from: "NUMBER");
+                        showBuildingNumberBottomSheet(
+                          context,
+                          provider.selectedRoute,
+                          region,
+                          provider.enquiryCustomerBuildingNumberCt.text,
+                          formKeyBottomSheet,
                         );
-                      }),
+                      },
+                      readOnly: true,
+                      controller: provider.enquiryCustomerBuildingNumberCt,
+                      showMandatoryIcon: false,
+                      title: "Building Number",
+                      validator: (_) => null,
+                    );
+                  }),
                   // TextFormField2_Widget(
                   //   readOnly:
                   //       provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty
@@ -471,18 +471,21 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         LengthLimitingTextInputFormatter(4),
                       ],
                       onChanged: (value) async {
-                        final existing = await value3.getExistingRoom(
-                            value3.enquiryCustomerLocationCt.text,
-                            value3.selectedRoute,
-                            value3.enquiryCustomerBuildingNameCt.text,
-                            value3.enquiryCustomerFloorCt.text,
-                            value);
-                        if (existing != null) {
-                          showRoomAlreadyEnquiredAlert(
-                            context,
-                          );
-                        } else {
-                          // Proceed with adding new enquiry
+                        await value3.checkRoomAvailability(
+                          location: value3.enquiryCustomerLocationCt.text,
+                          route: value3.selectedRoute,
+                          building: value3.enquiryCustomerBuildingNameCt.text,
+                          floor: value3.enquiryCustomerFloorCt.text,
+                          room: value,
+                        );
+
+                        if (!value3.isRoomAvailable && !value3.roomAlertShown) {
+                          value3.roomAlertShown = true;
+                          showRoomAlreadyEnquiredAlert(context);
+                        }
+
+                        if (value3.isRoomAvailable) {
+                          value3.roomAlertShown = false;
                         }
                       },
                       validator: (value) {
@@ -650,18 +653,18 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                         child: InkWell(
-                          onTap: () {
-                            salesExPro.updateCustomerVatType('EXCLUDING');
-                          },
-                          child: Container(
-                                                padding: const EdgeInsets.symmetric(
+                      onTap: () {
+                        salesExPro.updateCustomerVatType('EXCLUDING');
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
                             horizontal: 4, vertical: 7),
-                                                decoration: BoxDecoration(
+                        decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(17),
                           color: whiteFFFF,
                           // border: Border.all(color: grey.withOpacity(0.3)),
-                                                ),
-                                                child: Row(
+                        ),
+                        child: Row(
                           children: [
                             Radio<String>(
                               value: 'EXCLUDING',
@@ -683,9 +686,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                               fontweight: FontWeight.w500,
                             ),
                           ],
-                                                ),
-                                              ),
-                        ))
+                        ),
+                      ),
+                    ))
                   ],
                 ),
               );
@@ -841,15 +844,19 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                               builder: (context, value5, child) {
                                 return TextFormField2_Widget(
                                   inputFormatters: [
-                                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))
+                                    FilteringTextInputFormatter.allow(
+                                        RegExp(r'^\d*\.?\d*$'))
                                   ],
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  controller: value5.enquiryCustomerWaterPriceCt,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                          decimal: true),
+                                  controller:
+                                      value5.enquiryCustomerWaterPriceCt,
                                   showMandatoryIcon: true,
                                   title: "Bottle Price (AED)",
                                   onChanged: (value) {
-
-                                    Future.delayed(Duration(milliseconds: 50), () {
+                                    Future.delayed(Duration(milliseconds: 50),
+                                        () {
                                       value5.checkAndResetPrice(context, value);
                                     });
                                     value5.notifyListeners();
@@ -858,8 +865,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter Bottle Price';
                                     }
-                                    double? bottlePrice = double.tryParse(value);
-                                    if (bottlePrice == null || bottlePrice <= 0) {
+                                    double? bottlePrice =
+                                        double.tryParse(value);
+                                    if (bottlePrice == null ||
+                                        bottlePrice <= 0) {
                                       return 'Please enter a valid price greater than zero';
                                     }
                                     // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
@@ -871,50 +880,51 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                               },
                             ),
                           ),
-
-
                         ],
                       ),
                       Consumer<SalesExecutiveProvider>(
-                          builder: (context34,value4,child) {
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: TextFormField_Widget(
-                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                    keyboardType: TextInputType.number,
-                                    controller:value4. enquiryCustomerFOCBottleCt,
-                                    showMandatoryIcon: false,
-                                    title: "FOC Bottles",
-                                    onChanged: (String value){
-                                      value4.fetchBottlePriceCalculation(value);
-                                    },
-                                    validator: (value) {
-            
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: TextFormField_Widget(
-                                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                    keyboardType: TextInputType.number,
-                                    controller:value4.enquiryCustomerMarketingFOCBottleCt,
-                                    showMandatoryIcon: false,
-                                    title: "M-FOC Bottles",
-                                    onChanged: (String value){
-                                      // value4.fetchBottlePriceCalculation(value);
-                                    },
-                                    validator: (value) {
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                      ),
+                          builder: (context34, value4, child) {
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField_Widget(
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly
+                                ],
+                                keyboardType: TextInputType.number,
+                                controller: value4.enquiryCustomerFOCBottleCt,
+                                showMandatoryIcon: false,
+                                title: "FOC Bottles",
+                                onChanged: (String value) {
+                                  value4.fetchBottlePriceCalculation(value);
+                                },
+                                validator: (value) {
+                                  return null;
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextFormField_Widget(
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly
+                                ],
+                                keyboardType: TextInputType.number,
+                                controller:
+                                    value4.enquiryCustomerMarketingFOCBottleCt,
+                                showMandatoryIcon: false,
+                                title: "M-FOC Bottles",
+                                onChanged: (String value) {
+                                  // value4.fetchBottlePriceCalculation(value);
+                                },
+                                validator: (value) {
+                                  return null;
+                                },
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
                       const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.only(left: 16.0),
@@ -1160,9 +1170,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         builder: (context, value5, child) {
                           return TextFormField2_Widget(
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))
+                              FilteringTextInputFormatter.allow(
+                                  RegExp(r'^\d*\.?\d*$'))
                             ],
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             controller: value5.enquiryCustomerWaterPriceCt,
                             showMandatoryIcon: true,
                             title: "Customer Price (AED)",
@@ -1534,9 +1546,16 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       text: 'Save as Enquiry',
                                       onPressed: () {
                                         if (formKey.currentState!.validate()) {
-                                          if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
-                                              value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
-                                            showSnackbar(context, "Please enter Building Name or Number");
+                                          if (value3
+                                                  .enquiryCustomerBuildingNameCt
+                                                  .text
+                                                  .isEmpty &&
+                                              value3
+                                                  .enquiryCustomerBuildingNumberCt
+                                                  .text
+                                                  .isEmpty) {
+                                            showSnackbar(context,
+                                                "Please enter Building Name or Number");
                                             return;
                                           }
                                           if (loginUserType == "SALESMAN") {
@@ -1636,74 +1655,170 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                   : Expanded(
                                       child: Consumer<SalesExecutiveProvider>(
                                           builder: (ctx, provider, child) {
-                                            bool showContinueButton = provider.isPriceValid();
-                                          return  showContinueButton
-                                                ?  PrimaryButton_Widget(
-                                                  text: 'Continue',
-                                                  onPressed: () async {
-                                                    if (formKey.currentState!.validate()) {
-                                                      if (value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
-                                                          value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
-                                                        showSnackbar(context, "Please enter Building Name or Number");
-                                                        return;
-                                                      }
-                                                      value3.continueEnquiryOff();
-                                                      print("entered to se    .. ");
+                                        bool showContinueButton =
+                                            provider.isPriceValid() &&
+                                                provider.isRoomAvailable;
+                                        return showContinueButton
+                                            ? PrimaryButton_Widget(
+                                                text: 'Continue',
+                                                onPressed: () async {
+                                                  if (formKey.currentState!
+                                                      .validate()) {
+                                                    if (value3
+                                                            .enquiryCustomerBuildingNameCt
+                                                            .text
+                                                            .isEmpty &&
+                                                        value3
+                                                            .enquiryCustomerBuildingNumberCt
+                                                            .text
+                                                            .isEmpty) {
+                                                      showSnackbar(context,
+                                                          "Please enter Building Name or Number");
+                                                      return;
+                                                    }
+                                                    value3.continueEnquiryOff();
+                                                    print(
+                                                        "entered to se    .. ");
 
-                                                      value3.clearSalesDetailsControllers(
-                                                          context);
-                                                      salesmanPro
-                                                          .notifySubmitButton(false);
-                                                      salesmanPro.dismissCouponToggle();
-                                                      await salesmanPro.getFiveGallonProductId();
-                                                      if (loginUserType == "SALESMAN") {
+                                                    value3
+                                                        .clearSalesDetailsControllers(
+                                                            context);
+                                                    salesmanPro
+                                                        .notifySubmitButton(
+                                                            false);
+                                                    salesmanPro
+                                                        .dismissCouponToggle();
+                                                    await salesmanPro
+                                                        .getFiveGallonProductId();
+                                                    if (loginUserType ==
+                                                        "SALESMAN") {
+                                                      if (value3
+                                                          .selectedCustomerCategory
+                                                          .isNotEmpty) {
+                                                        final prefs =
+                                                            await SharedPreferences
+                                                                .getInstance();
+                                                        List<String>?
+                                                            staffRouteId =
+                                                            prefs.getStringList(
+                                                                'routeId');
+                                                        value3
+                                                            .checkStockAvailable(
+                                                                staffRouteId!
+                                                                    .first);
+                                                        String key;
+                                                        String customerId;
+                                                        if (fromWhere ==
+                                                            "NEW") {
+                                                          key =
+                                                              "EN${DateTime.now().millisecondsSinceEpoch}";
+                                                          customerId =
+                                                              "CT${DateTime.now().millisecondsSinceEpoch}";
+                                                        } else {
+                                                          key = enquiryId;
+                                                          String newCode =
+                                                              enquiryId
+                                                                  .replaceFirst(
+                                                                      "EN", "");
+                                                          customerId =
+                                                              "CT$newCode";
+                                                        }
+                                                        value3
+                                                            .clearCouponQRVariables();
+
+                                                        callNext(
+                                                            SalesDetailsScreen_AddEnquirySE(
+                                                              callType:
+                                                                  callType,
+                                                              docId: key,
+                                                              userId: userId,
+                                                              userName:
+                                                                  userName,
+                                                              userPhone:
+                                                                  userPhone,
+                                                              region: region,
+                                                              regionId:
+                                                                  regionId,
+                                                              route: value3
+                                                                  .selectedRoute,
+                                                              fromWhere:
+                                                                  fromWhere,
+                                                              loginUserType:
+                                                                  loginUserType,
+                                                              customerId:
+                                                                  customerId,
+                                                              fromAddedEnquiry:
+                                                                  '',
+                                                              taskId: taskId,
+                                                              customerTaxCategory:
+                                                                  value3
+                                                                      .customerVatType,
+                                                              isFromTask:
+                                                                  isFromTask,
+                                                            ),
+                                                            context);
+                                                      } else {
+                                                        showSnackbar(context,
+                                                            "Please select customer category");
+                                                      }
+                                                    } else {
+                                                      if (value3.selectedRoute
+                                                          .isNotEmpty) {
                                                         if (value3
                                                             .selectedCustomerCategory
                                                             .isNotEmpty) {
-                                                          final prefs =
-                                                              await SharedPreferences
-                                                                  .getInstance();
-                                                          List<String>? staffRouteId =
-                                                              prefs.getStringList(
-                                                                  'routeId');
-                                                          value3.checkStockAvailable(
-                                                              staffRouteId!.first);
+                                                          value3
+                                                              .checkStockAvailable(
+                                                                  userId);
                                                           String key;
                                                           String customerId;
-                                                          if (fromWhere == "NEW") {
+                                                          if (fromWhere ==
+                                                              "NEW") {
                                                             key =
                                                                 "EN${DateTime.now().millisecondsSinceEpoch}";
                                                             customerId =
                                                                 "CT${DateTime.now().millisecondsSinceEpoch}";
                                                           } else {
                                                             key = enquiryId;
-                                                            String newCode = enquiryId
-                                                                .replaceFirst("EN", "");
-                                                            customerId = "CT$newCode";
+                                                            String newCode =
+                                                                enquiryId
+                                                                    .replaceFirst(
+                                                                        "EN",
+                                                                        "");
+                                                            customerId =
+                                                                "CT$newCode";
                                                           }
-                                                          value3.clearCouponQRVariables();
-
+                                                          value3
+                                                              .clearCouponQRVariables();
                                                           callNext(
                                                               SalesDetailsScreen_AddEnquirySE(
-                                                                callType: callType ,
+                                                                callType:
+                                                                    callType,
                                                                 docId: key,
                                                                 userId: userId,
-                                                                userName: userName,
-                                                                userPhone: userPhone,
+                                                                userName:
+                                                                    userName,
+                                                                userPhone:
+                                                                    userPhone,
                                                                 region: region,
-                                                                regionId: regionId,
-                                                                route:
-                                                                    value3.selectedRoute,
-                                                                fromWhere: fromWhere,
+                                                                regionId:
+                                                                    regionId,
+                                                                route: value3
+                                                                    .selectedRoute,
+                                                                fromWhere:
+                                                                    fromWhere,
                                                                 loginUserType:
                                                                     loginUserType,
-                                                                customerId: customerId,
-                                                                fromAddedEnquiry: '',
+                                                                customerId:
+                                                                    customerId,
+                                                                fromAddedEnquiry:
+                                                                    '',
                                                                 taskId: taskId,
                                                                 customerTaxCategory:
                                                                     value3
                                                                         .customerVatType,
-                                                                isFromTask: isFromTask,
+                                                                isFromTask:
+                                                                    isFromTask,
                                                               ),
                                                               context);
                                                         } else {
@@ -1711,77 +1826,30 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                               "Please select customer category");
                                                         }
                                                       } else {
-                                                        if (value3
-                                                            .selectedRoute.isNotEmpty) {
-                                                          if (value3
-                                                              .selectedCustomerCategory
-                                                              .isNotEmpty) {
-                                                            value3.checkStockAvailable(
-                                                                userId);
-                                                            String key;
-                                                            String customerId;
-                                                            if (fromWhere == "NEW") {
-                                                              key =
-                                                                  "EN${DateTime.now().millisecondsSinceEpoch}";
-                                                              customerId =
-                                                                  "CT${DateTime.now().millisecondsSinceEpoch}";
-                                                            } else {
-                                                              key = enquiryId;
-                                                              String newCode = enquiryId
-                                                                  .replaceFirst("EN", "");
-                                                              customerId = "CT$newCode";
-                                                            }
-                                                            value3
-                                                                .clearCouponQRVariables();
-                                                            callNext(
-                                                                SalesDetailsScreen_AddEnquirySE(
-                                                                  callType: callType ,
-                                                                  docId: key,
-                                                                  userId: userId,
-                                                                  userName: userName,
-                                                                  userPhone: userPhone,
-                                                                  region: region,
-                                                                  regionId: regionId,
-                                                                  route: value3
-                                                                      .selectedRoute,
-                                                                  fromWhere: fromWhere,
-                                                                  loginUserType:
-                                                                      loginUserType,
-                                                                  customerId: customerId,
-                                                                  fromAddedEnquiry: '',
-                                                                  taskId: taskId,
-                                                                  customerTaxCategory:
-                                                                      value3
-                                                                          .customerVatType,
-                                                                  isFromTask: isFromTask,
-                                                                ),
-                                                                context);
-                                                          } else {
-                                                            showSnackbar(context,
-                                                                "Please select customer category");
-                                                          }
-                                                        } else {
-                                                          showSnackbar(context,
-                                                              "Please select route");
-                                                        }
+                                                        showSnackbar(context,
+                                                            "Please select route");
                                                       }
-                                                    } else {
-                                                      // Show snackbar if any field is invalid
-                                                      ScaffoldMessenger.of(context)
-                                                          .showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text(
-                                                              'Please fill all required fields'),
-                                                          behavior:
-                                                              SnackBarBehavior.floating,
-                                                          backgroundColor: Colors.red,
-                                                        ),
-                                                      );
                                                     }
-                                                  },
-                                                ): const SizedBox.shrink();
-                                        }
-                                      ),
+                                                  } else {
+                                                    // Show snackbar if any field is invalid
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                            'Please fill all required fields'),
+                                                        behavior:
+                                                            SnackBarBehavior
+                                                                .floating,
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                      ),
+                                                    );
+                                                  }
+                                                },
+                                              )
+                                            : const SizedBox.shrink();
+                                      }),
                                     ),
                             ],
                           );
@@ -1824,18 +1892,17 @@ void processSave(
       value3.isEnquiryLoaderOn();
       if (value3.isEnquiryLoading) {
         value3.addEnquiryForExistingCustomer(
-          context,
-          value3.selectedRoute,
-          region,
-          regionId,
-          userName,
-          userId,
-          userPhone,
-          key,
-          'Continue',
-          fromWhere,
-          isFromTask
-        );
+            context,
+            value3.selectedRoute,
+            region,
+            regionId,
+            userName,
+            userId,
+            userPhone,
+            key,
+            'Continue',
+            fromWhere,
+            isFromTask);
         value3.addExistingCustomerProducts(key, customerId, context);
       }
     } else {
@@ -1848,18 +1915,17 @@ void processSave(
         value3.isEnquiryLoaderOn();
         if (value3.isEnquiryLoading) {
           value3.addEnquiryForExistingCustomer(
-            context,
-            value3.selectedRoute,
-            region,
-            regionId,
-            userName,
-            userId,
-            userPhone,
-            key,
-            'Continue',
-            fromWhere,
-              isFromTask
-          );
+              context,
+              value3.selectedRoute,
+              region,
+              regionId,
+              userName,
+              userId,
+              userPhone,
+              key,
+              'Continue',
+              fromWhere,
+              isFromTask);
           value3.addExistingCustomerProducts(key, customerId, context);
         }
       } else {

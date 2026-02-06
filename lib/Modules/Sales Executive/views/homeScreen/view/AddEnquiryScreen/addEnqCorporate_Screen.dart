@@ -596,20 +596,24 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       ],
                       title: "Room Number",
                       onChanged: (value) async {
-                        final existing = await value3.getExistingRoom(
-                            value3.enquiryCustomerLocationCt.text,
-                            value3.selectedRoute,
-                            value3.enquiryCustomerBuildingNameCt.text,
-                            value3.enquiryCustomerFloorCt.text,
-                            value);
-                        if (existing != null) {
-                          showRoomAlreadyEnquiredAlert(
-                            context,
-                          );
-                        } else {
-                          // Proceed with adding new enquiry
+                        await value3.checkRoomAvailability(
+                          location: value3.enquiryCustomerLocationCt.text,
+                          route: value3.selectedRoute,
+                          building: value3.enquiryCustomerBuildingNameCt.text,
+                          floor: value3.enquiryCustomerFloorCt.text,
+                          room: value,
+                        );
+
+                        if (!value3.isRoomAvailable && !value3.roomAlertShown) {
+                          value3.roomAlertShown = true;
+                          showRoomAlreadyEnquiredAlert(context);
+                        }
+
+                        if (value3.isRoomAvailable) {
+                          value3.roomAlertShown = false;
                         }
                       },
+
                       validator: (value) {
                         // if (value == null || value.isEmpty) {
                         //   return 'Please enter your Room Number';
@@ -1998,8 +2002,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             : Expanded(
                                 child: Consumer<SalesExecutiveProvider>(
                                     builder: (ctx, provider, child) {
-                                  bool showContinueButton =
-                                      provider.isPriceValid();
+                                      bool showContinueButton =
+                                          provider.isPriceValid() && provider.isRoomAvailable;
                                   return showContinueButton
                                       ? PrimaryButton_Widget(
                                           text: 'Continue',
