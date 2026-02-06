@@ -981,6 +981,8 @@ for(var element in filterSalesByCardList){
   }
   double totalCashPayments=0;
   int totalCashPaymentsCount=0;
+  double totalWaterCount = 0;
+
   List<SalesReportModelForSe>filterSalesByCashList=[];
   List<SalesReportModelForSe>salesByCashList=[];
   bool isLoadingCashPayments=false;
@@ -1003,6 +1005,7 @@ for(var element in filterSalesByCardList){
       salesByCashList.clear();
       totalCashPayments = 0;
       totalCashPaymentsCount = 0;
+      totalWaterCount = 0;
 
       // Get total card payment amount
       final salesAmount = await db.collection("BILLS")
@@ -1043,6 +1046,11 @@ for(var element in filterSalesByCardList){
         }
 
         filterSalesByCashList = List.from(salesByCashList);
+        totalWaterCount = 0;
+
+        for (var sale in salesByCashList) {
+          totalWaterCount += sale.waterQuantity;
+        }
       }
     } catch (e) {
       print("Error fetching card sales: $e");
@@ -1051,6 +1059,10 @@ for(var element in filterSalesByCardList){
       notifyListeners();
     }
   }
+
+
+
+
   searchByCashReport(String query){
     filterSalesByCashList = salesByCashList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||

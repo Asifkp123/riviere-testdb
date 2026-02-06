@@ -15034,11 +15034,11 @@ print(room);
     notifyListeners();
   }
 
-  List<PhoneOrderProductModel> petBottlesWithTissueAndAccessoryList = [];
+  List<PhoneOrderProductModel> allProductListForRegionVicePhoneOrder = [];
 
   Future<void> getAllProductsForPhoneOrder(String region) async {
     try {
-      petBottlesWithTissueAndAccessoryList.clear();
+      allProductListForRegionVicePhoneOrder.clear();
 
       final snapshot = await db.collection("PRODUCTS").get();
 
@@ -15060,7 +15060,7 @@ print(room);
           price = (regionData['PRICE'] ?? 0).toDouble();
         }
 
-        petBottlesWithTissueAndAccessoryList.add(PhoneOrderProductModel(
+        allProductListForRegionVicePhoneOrder.add(PhoneOrderProductModel(
           map["PRODUCT_ID"] ?? "",
           map["PRODUCT_IMAGE"] ?? "",
           map["PRODUCT_NAME"] ?? "",
@@ -15109,21 +15109,21 @@ print(room);
   List<PhoneOrderProductModel> selectedProducts = [];
 
   void incrementQuantity(int index) {
-    petBottlesWithTissueAndAccessoryList[index].quantity++;
+    allProductListForRegionVicePhoneOrder[index].quantity++;
     _updateSelectedProducts();
     notifyListeners();
   }
 
   void decrementQuantity(int index) {
-    if (petBottlesWithTissueAndAccessoryList[index].quantity > 0) {
-      petBottlesWithTissueAndAccessoryList[index].quantity--;
+    if (allProductListForRegionVicePhoneOrder[index].quantity > 0) {
+      allProductListForRegionVicePhoneOrder[index].quantity--;
       _updateSelectedProducts();
       notifyListeners();
     }
   }
 
   void _updateSelectedProducts() {
-    selectedProducts = petBottlesWithTissueAndAccessoryList
+    selectedProducts = allProductListForRegionVicePhoneOrder
         .where((product) => product.quantity > 0)
         .toList();
   }

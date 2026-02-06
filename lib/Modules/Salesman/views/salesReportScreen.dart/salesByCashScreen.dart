@@ -91,6 +91,25 @@ class SalesByCashScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               Consumer<SaleReportScreenProvider>(
+                builder: (context,provider,_) {
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 16),
+                      child: Text('Total Water :  ${provider.totalWaterCount.toStringAsFixed(0)}',
+                      textAlign: TextAlign.left,
+                      style: GoogleFonts.poppins(
+                         color: black4D,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 15
+                      ),),
+                    ),
+                  );
+
+                }
+              ),
+              sizedBoxHT10,
+              Consumer<SaleReportScreenProvider>(
                   builder: (context88, provider, child) {
                     return provider.isLoadingCashPayments?
                     Image.asset('assets/loading.gif', scale: 4.5,):
