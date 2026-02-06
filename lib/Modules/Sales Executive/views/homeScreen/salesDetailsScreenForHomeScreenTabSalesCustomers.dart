@@ -1012,6 +1012,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                   'amount': '0.0',
                                                 });
                                               }
+                                              if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+                                                items.add({
+                                                  'name': 'M-FOC Water',
+                                                  'type': 'Facility',
+                                                  'quantity': widget.customerData.approvedMarketingFocBottles,
+                                                  'rate':'0.0',
+                                                  'amount': '0.0',
+                                                });
+                                              }
 
                                               if(widget.customerData.products.isNotEmpty){
                                                 widget.customerData.products.forEach((key, value) {
@@ -1140,6 +1149,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                     'type': 'Facility',
                                                     'quantity': widget.customerData.approvedFocBottles,
                                                     // 'rate': '6.5',
+                                                    'rate':'0.0',
+                                                    'amount': '0.0',
+                                                  });
+                                                }
+                                                if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+                                                  items.add({
+                                                    'name': 'M-FOC Water',
+                                                    'type': 'Facility',
+                                                    'quantity': widget.customerData.approvedMarketingFocBottles,
                                                     'rate':'0.0',
                                                     'amount': '0.0',
                                                   });
@@ -1372,6 +1390,24 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     text:
                                     "0.0 AED",
                                     // "${provider.waterPrice*(deposit+facility)} AED",
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'M-FOC Water (${widget.customerData.approvedMarketingFocBottles} Item)',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                    "0.0 AED",
                                     fontSize: font14,
                                   ),
                                 ],
@@ -1634,6 +1670,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
           'amount': '0.0',
         });
       }
+      if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+        items.add({
+          'name': 'M-FOC Bottle',
+          'type': 'Facility',
+          'quantity': widget.customerData.approvedMarketingFocBottles,
+          'rate':'0.0',
+          'amount': '0.0',
+        });
+      }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
         final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
@@ -1739,6 +1784,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
           'type': 'Facility',
           'quantity': widget.customerData.approvedFocBottles,
           // 'rate': '6.5',
+          'rate':'0.0',
+          'amount': '0.0',
+        });
+      }
+      if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+        items.add({
+          'name': 'M-FOC Bottle',
+          'type': 'Facility',
+          'quantity': widget.customerData.approvedMarketingFocBottles,
           'rate':'0.0',
           'amount': '0.0',
         });

@@ -372,3 +372,20 @@ class RouteDataModel {
   RouteDataModel(this.id, this.routeNo, this.regionName,this.regionId);
 }
 
+class PhoneOrderProductModel {
+  final String productId;
+  final String productImage;
+  final String productName;
+  final double price;
+  final String productCategory;
+  int quantity;
+
+  PhoneOrderProductModel(
+      this.productId,
+      this.productImage,
+      this.productName,
+      this.price,
+      this.productCategory,
+      this.quantity,
+      );
+}

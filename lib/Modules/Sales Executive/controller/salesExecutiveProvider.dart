@@ -178,10 +178,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     SalesManProvider salesManProvider =
         Provider.of<SalesManProvider>(context, listen: false);
     approvedFocBottles = 0;
+    approvedMarketingFocBottles = 0;
     salesPaymentControllers = {};
     facilityCountCt.text = '0';
     depositCountCt.text = '0';
     focRequestStatus = "";
+    marketingFocRequestStatus = "";
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -3778,6 +3780,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (approvedFocBottles > 0) {
       salesMap["FOC_BOTTLES"] = approvedFocBottles;
     }
+    if ((approvedMarketingFocBottles ?? 0) > 0) {
+      salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
+    }
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
       "DEPOSIT": depositQuantity,
@@ -6338,6 +6343,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   int numberOfFocBottles = 0;
   StreamSubscription? focSubscription;
 
+  /// Marketing FOC
+  String marketingFocRequestStatus = "";
+  int approvedMarketingFocBottles = 0;
+  int numberOfMarketingFocBottles = 0;
+  StreamSubscription? marketingFocSubscription;
+
   void fetchFocRequestStatus(String customerId) {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
@@ -6367,6 +6378,45 @@ class SalesExecutiveProvider with ChangeNotifier {
       numberOfFocBottles = 0;
       approvedFocBottles = 0;
       focRequestStatus = "";
+      notifyListeners();
+    });
+  }
+
+  void fetchMarketingFocRequestStatus(String customerId) {
+    // Cancel previous subscription if exists
+    marketingFocSubscription?.cancel();
+
+    marketingFocSubscription = db
+        .collection("MARKETING_FOC_REQUESTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .snapshots()
+        .listen((querySnapshot) {
+      if (querySnapshot.docs.isNotEmpty) {
+        final Map<String, dynamic> map = querySnapshot.docs.first.data();
+
+        numberOfMarketingFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        
+        if (map.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
+          approvedMarketingFocBottles = map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0;
+        } else {
+           approvedMarketingFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
+        }
+        
+        marketingFocRequestStatus = map["STATUS"] ?? "";
+
+        print("Marketing FOC Status Updated: $marketingFocRequestStatus");
+        print("Marketing FOC Data: $map");
+      } else {
+        numberOfMarketingFocBottles = 0;
+        approvedMarketingFocBottles = 0;
+        marketingFocRequestStatus = "";
+      }
+      notifyListeners();
+    }, onError: (e) {
+      print("Error listening to Marketing FOC request status: $e");
+      numberOfMarketingFocBottles = 0;
+      approvedMarketingFocBottles = 0;
+      marketingFocRequestStatus = "";
       notifyListeners();
     });
   }

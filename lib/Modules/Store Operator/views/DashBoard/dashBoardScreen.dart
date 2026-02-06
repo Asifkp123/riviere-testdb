@@ -493,287 +493,291 @@ class dashBoardScreenManager extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    return Consumer<DbProviderForStoreOperator>(
-        builder: (context1, value1, child) {
-          int totalDamage = value1.totalFilledDamaged.toInt() + value1.totalEmptyDamaged.toInt();
-          int totalBottles = value1.fiveGallonData['filled']! +
-              value1.fiveGallonData['empty']!;
-          return  value1.isDashLoading?
-          Center(child: CircularProgressIndicator(),):Scaffold(
-            backgroundColor: whiteF4F4,
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child:
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Consumer2<DbProviderForStoreOperator,SalesManagerMainProvider>(
-                                builder: (context,value,salesManagerProvider,child) {
-                                  return InkWell(
-                                    onTap: () async{
-                                  callNext(RouteStatsTablePageManager(regionId: regionId,), context);
-                                    },
-                                    child: Container(
-                                      width: width / 2.25,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 12),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10)),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/lodedIcon.png",
-                                            scale: 3.6,
-                                          ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                  value.totalLoaded.toInt().toString(),
-                                                  style: GoogleFonts.inter(
-                                                    color: blue3F9D,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 16,
-                                                  )),
-                                              Text("Total Load",
-                                                  style: GoogleFonts.inter(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: 10,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body:
+      Consumer<DbProviderForStoreOperator>(
+          builder: (context1, value1, child) {
+            int totalDamage = value1.totalFilledDamaged.toInt() + value1.totalEmptyDamaged.toInt();
+            int totalBottles = value1.fiveGallonData['filled']! +
+                value1.fiveGallonData['empty']!;
+            return  value1.isDashLoading?
+            Center(child: CircularProgressIndicator(),):Scaffold(
+              backgroundColor: whiteF4F4,
+              body: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child:
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Consumer2<DbProviderForStoreOperator,SalesManagerMainProvider>(
+                                  builder: (context,value,salesManagerProvider,child) {
+                                    return InkWell(
+                                      onTap: () async{
+                                    callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                      },
+                                      child: Container(
+                                        width: width / 2.25,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 12),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(10)),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/lodedIcon.png",
+                                              scale: 3.6,
+                                            ),
+                                            const SizedBox(
+                                              width: 7,
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                    value.totalLoaded.toInt().toString(),
+                                                    style: GoogleFonts.inter(
+                                                      color: blue3F9D,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 16,
+                                                    )),
+                                                Text("Total Load",
+                                                    style: GoogleFonts.inter(
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 10,
+                                                    )),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                }
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
-                                builder: (context32,salesManagerPro,smPro,child) {
-                                  return InkWell(
-                                    onTap: () {
-                                      callNext(RouteStatsTablePageManager(regionId: regionId,), context);
-                                    },
-                                    child: Container(
-                                      width: width / 2.25,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 13),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10)),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/unlodedTotal.png",
-                                            scale: 3.6,
-                                          ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(salesManagerPro.totalUnloaded.toInt().toString(),
-                                                  style: GoogleFonts.inter(
-                                                    color: blue3F9D,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 16,
-                                                  )),
-                                              Text("Total Returned",
-                                                  style: GoogleFonts.inter(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: 9,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                            ),
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Consumer2<DbProviderForStoreOperator,SalesManagerMainProvider>(
-                                builder: (context,value,salesManagerProvider,child) {
-                                  return InkWell(
-                                    onTap: () async{
-                                      callNext(RouteStatsTablePage(), context);
-                                    },
-                                    child: Container(
-                                      width: width / 2.25,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 12),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10)),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/damageBottle.png",
-                                            scale: 3.6,
-                                          ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                  totalDamage.toString(),
-                                                  style: GoogleFonts.inter(
-                                                    color: blue3F9D,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 16,
-                                                  )),
-                                              Text("Damage",
-                                                  style: GoogleFonts.inter(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: 10,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
-                                builder: (context32,salesManagerPro,smPro,child) {
-                                  return InkWell(
-                                    onTap: () {
-                                      callNext(RouteStatsTablePage(), context);
-                                    },
-                                    child: Container(
-                                      width: width / 2.25,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 13),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10)),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/emptyBottle.png",
-                                            scale: 3.6,
-                                          ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(salesManagerPro.totalEmpty.toInt().toString(),
-                                                  style: GoogleFonts.inter(
-                                                    color: blue3F9D,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 16,
-                                                  )),
-                                              Text("Empty Bottles",
-                                                  style: GoogleFonts.inter(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: 9,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
-                            ),
-                          ),
-
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
-                          builder: (context32,salesManagerPro,smPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                callNext(RouteStatsTablePageManager(regionId: regionId,), context);
-                              },
-                              child: Container(
-                                width: width / 2.25,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 13),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/totalSales.png",
-                                      scale: 3.6,
-                                    ),
-                                    const SizedBox(
-                                      width: 7,
-                                    ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(salesManagerPro.totalSold.toInt().toString(),
-                                            style: GoogleFonts.inter(
-                                              color: blue3F9D,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 16,
-                                            )),
-                                        Text("Sales",
-                                            style: GoogleFonts.inter(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 9,
-                                            )),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                                    );
+                                  }
                               ),
-                            );
-                          }
-                      ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                                  builder: (context32,salesManagerPro,smPro,child) {
+                                    return InkWell(
+                                      onTap: () {
+                                        callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                      },
+                                      child: Container(
+                                        width: width / 2.25,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 13),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(10)),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/unlodedTotal.png",
+                                              scale: 3.6,
+                                            ),
+                                            const SizedBox(
+                                              width: 7,
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(salesManagerPro.totalUnloaded.toInt().toString(),
+                                                    style: GoogleFonts.inter(
+                                                      color: blue3F9D,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 16,
+                                                    )),
+                                                Text("Total Returned",
+                                                    style: GoogleFonts.inter(
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 9,
+                                                    )),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Consumer2<DbProviderForStoreOperator,SalesManagerMainProvider>(
+                                  builder: (context,value,salesManagerProvider,child) {
+                                    return InkWell(
+                                      onTap: () async{
+                                        callNext(RouteStatsTablePage(), context);
+                                      },
+                                      child: Container(
+                                        width: width / 2.25,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 12),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(10)),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/damageBottle.png",
+                                              scale: 3.6,
+                                            ),
+                                            const SizedBox(
+                                              width: 7,
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                    totalDamage.toString(),
+                                                    style: GoogleFonts.inter(
+                                                      color: blue3F9D,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 16,
+                                                    )),
+                                                Text("Damage",
+                                                    style: GoogleFonts.inter(
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 10,
+                                                    )),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                                  builder: (context32,salesManagerPro,smPro,child) {
+                                    return InkWell(
+                                      onTap: () {
+                                        callNext(RouteStatsTablePage(), context);
+                                      },
+                                      child: Container(
+                                        width: width / 2.25,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 13),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(10)),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/emptyBottle.png",
+                                              scale: 3.6,
+                                            ),
+                                            const SizedBox(
+                                              width: 7,
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(salesManagerPro.totalEmpty.toInt().toString(),
+                                                    style: GoogleFonts.inter(
+                                                      color: blue3F9D,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 16,
+                                                    )),
+                                                Text("Empty Bottles",
+                                                    style: GoogleFonts.inter(
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 9,
+                                                    )),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              ),
+                            ),
 
-                    ],
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                            builder: (context32,salesManagerPro,smPro,child) {
+                              return InkWell(
+                                onTap: () {
+                                  callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                },
+                                child: Container(
+                                  width: width / 2.25,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 13),
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(10)),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/totalSales.png",
+                                        scale: 3.6,
+                                      ),
+                                      const SizedBox(
+                                        width: 7,
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(salesManagerPro.totalSold.toInt().toString(),
+                                              style: GoogleFonts.inter(
+                                                color: blue3F9D,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 16,
+                                              )),
+                                          Text("Sales",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 9,
+                                              )),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                        ),
+
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        });
+            );
+          }),
+    );
   }
 
   Widget _buildTableRow(String label, String value, bool isLast) {

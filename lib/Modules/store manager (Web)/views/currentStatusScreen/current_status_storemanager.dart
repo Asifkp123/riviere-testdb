@@ -58,9 +58,9 @@ class CurrentStatusStoremanager extends StatelessWidget {
                           horizontal: width / 80, vertical: width / 80),
                       height: height,
                       width: width,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: greyEBEB),
-                      ),
+                      // decoration: BoxDecoration(
+                      //   border: Border.all(color: greyEBEB),
+                      // ),
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
@@ -201,40 +201,81 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                       return _buildItemContainer(width, height, accessoryItem,);
                                     },
                                   ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                        border: Border.all(color: greyEBEB)),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.all(5),
-                                          child: Text_Widget(
-                                            text: 'Others',
-                                            color: black1111,
-                                            fontweight: FontWeight.w600,
-                                            fontSize: font14,
-                                          ),
-                                        ),
-                                        inventoryProvider.othersData.isEmpty
-                                            ? const Padding(
-                                          padding: EdgeInsets.all(10),
-                                          child: Text('No others Available'),
-                                        )
-                                            :
-                                        ListView.builder(
-                                          itemCount: inventoryProvider.othersData.length,
-                                          shrinkWrap: true,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemBuilder: (BuildContext context, int index) {
-                                            String productId = inventoryProvider.othersData.keys.elementAt(index);
-                                            Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
-
-                                            return _buildItemContainer(width, height, petBottleItem,);
-                                          },
-                                        ),
-                                      ],
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              height: 15,
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: greyEBEB)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Text_Widget(
+                                      text: 'Others',
+                                      color: black1111,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: font14,
                                     ),
+                                  ),
+                                  inventoryProvider.othersData.isEmpty
+                                      ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Text('No others Available'),
+                                  )
+                                      :
+                                  ListView.builder(
+                                    itemCount: inventoryProvider.othersData.length,
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemBuilder: (BuildContext context, int index) {
+                                      String productId = inventoryProvider.othersData.keys.elementAt(index);
+                                      Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
+
+                                      return _buildItemContainer(width, height, petBottleItem,);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              height: 15,
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: greyEBEB)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Text_Widget(
+                                      text: 'Coupons',
+                                      color: black1111,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: font14,
+                                    ),
+                                  ),
+                                  inventoryProvider.couponsData.isEmpty
+                                      ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Text('No Coupons Available'),
+                                  )
+                                      :
+                                  ListView.builder(
+                                    itemCount: inventoryProvider.couponsData.length,
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemBuilder: (BuildContext context, int index) {
+                                      String couponId = inventoryProvider.couponsData.keys.elementAt(index);
+                                      Map<String, dynamic> couponItem = inventoryProvider.couponsData[couponId]!;
+
+                                      return _buildCouponContainer(width, height, couponItem);
+                                    },
                                   ),
                                 ],
                               ),
@@ -434,7 +475,95 @@ class Bottlestatus_Web extends StatelessWidget {
       ),
     );
   }
+Widget _buildCouponContainer(double width, double height, Map<String, dynamic> couponItem) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    child: Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        // border: Border.all(color: greyEBEB),
+      ),
+      child: Row(
+        children: [
+          // Coupon Image
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/coupen_Img.png',
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
 
+          sizedBoxWT10,
+
+          // Coupon Details
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  couponItem['productName'] ?? 'N/A',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text(
+                      'Serial: ${couponItem['serialNumber'] ?? 'N/A'}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'Leafs: ${couponItem['leafCount'] ?? 0}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Stock Count
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: greenFFBA.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '${couponItem['quantity'] ?? 0}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.green,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
   Widget _buildProductImage(String? imageUrl) {
 
     if (imageUrl != null && imageUrl.isNotEmpty) {

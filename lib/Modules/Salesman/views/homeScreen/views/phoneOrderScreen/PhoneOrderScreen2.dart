@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrd
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderProductList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/widgets/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -261,6 +262,9 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
+              // Expanded(
+              //     child: ProductListScreen()),
+              // const SizedBox(height: 6),
               Column(
                 children: [
                   Align(
@@ -282,7 +286,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       return TextFormField(
                         controller:salesmanPro.phoneOrderRemarkCt,
                         keyboardType: TextInputType.multiline,
-        
+
                         decoration: InputDecoration(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                           fillColor: whiteFFFF,

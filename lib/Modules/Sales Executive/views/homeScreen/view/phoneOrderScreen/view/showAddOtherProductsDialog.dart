@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/my_functions.dart';
+import '../../../../../../../Models/productModel.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class ShowAddOtherProductDialoge extends StatelessWidget {

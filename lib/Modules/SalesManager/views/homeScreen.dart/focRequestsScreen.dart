@@ -33,6 +33,8 @@ class FocRequestsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       appBar: Appbar_Widget(
         title: "FOC Requests",
@@ -60,10 +62,11 @@ class FocRequestsScreen extends StatelessWidget {
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
+                              width: width/2.5,
                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
                               decoration: BoxDecoration(
                                 color: salesManagerPro.selectedFocType == 'FOC' ? blue3F9D : whiteFFFF,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: blue3F9D),
                               ),
                               child: Text(
@@ -82,10 +85,12 @@ class FocRequestsScreen extends StatelessWidget {
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
+                              width: width/2.5,
+
                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
                               decoration: BoxDecoration(
                                 color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? blue3F9D : whiteFFFF,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: blue3F9D),
                               ),
                               child: Text(

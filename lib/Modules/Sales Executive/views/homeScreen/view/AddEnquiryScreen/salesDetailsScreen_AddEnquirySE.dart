@@ -388,6 +388,38 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                             ],
                           ),
                         ),
+                        if(salesExecutiveProvider.approvedMarketingFocBottles>0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 18),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.tag,
+                                    size: 24,
+                                    color: black0000,
+                                  ),
+                                  sizedBoxWT10,
+                                  Text_Widget(
+                                    text: 'M-FOC',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                              Consumer<SalesExecutiveProvider>(
+                                  builder: (context3,provider,child) {
+                                    return SizedBox(
+                                        width: width*.228,
+                                        child: Text_Widget(text: provider.approvedMarketingFocBottles.toString(),fontweight: FontWeight.w500, fontSize: 16));
+                                  }
+                              ),
+                            ],
+                          ),
+                        ),
                         sizedBoxHT20,
                         const Divider(
                           color: grey9B9B,
@@ -2612,6 +2644,24 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                               children: [
                                 Text_Widget(
                                   text: 'FOC Bottle (${salesExecutiveProvider.approvedFocBottles})',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text:
+                                  "0.0 AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (salesExecutiveProvider.approvedMarketingFocBottles>0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'M-FOC Bottle (${salesExecutiveProvider.approvedMarketingFocBottles})',
                                   fontSize: font14,
                                 ),
                                 Text_Widget(

@@ -76,6 +76,10 @@ class _CustomerSalesDetailsScreenState
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
       }
+      // Call fetch status for Marketing FOC
+      salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
+       salesExePro.fetchFocRequestStatus(widget.customerId);
+
       // Clear coupon controller if "Coupon" is not selected in payment type
       if (!salesExePro.salesPaymentType.contains("Coupon")) {
         salesExePro.salesPaymentControllers['Coupon']?.clear();
@@ -400,42 +404,76 @@ class _CustomerSalesDetailsScreenState
                         ],
                       ),
         
-                      // if(widget.customerData.classification=="Watchman"&&
-                      if (salesExecutiveProvider.approvedFocBottles > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 20),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Icon(
-                                    CupertinoIcons.tag,
-                                    size: 24,
-                                    color: black0000,
-                                  ),
-                                  sizedBoxWT10,
-                                  Text_Widget(
-                                    text: 'FOC',
-                                    fontSize: font16,
-                                    fontweight: wt600,
-                                  ),
-                                ],
-                              ),
-                              Consumer<SalesExecutiveProvider>(
-                                  builder: (context3, provider, child) {
-                                return SizedBox(
-                                    width: width * .228,
-                                    child: Text_Widget(
-                                        text: provider.approvedFocBottles
-                                            .toString(),
-                                        fontweight: FontWeight.w500,
-                                        fontSize: 16));
-                              }),
-                            ],
+                        if (salesExecutiveProvider.approvedFocBottles > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.tag,
+                                      size: 24,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: 'FOC',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context3, provider, child) {
+                                  return SizedBox(
+                                      width: width * .228,
+                                      child: Text_Widget(
+                                          text: provider.approvedFocBottles
+                                              .toString(),
+                                          fontweight: FontWeight.w500,
+                                          fontSize: 16));
+                                }),
+                              ],
+                            ),
                           ),
-                        ),
+                        if (salesExecutiveProvider.approvedMarketingFocBottles > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.tag,
+                                      size: 24,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: 'M-FOC',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context3, provider, child) {
+                                  return SizedBox(
+                                      width: width * .228,
+                                      child: Text_Widget(
+                                          text: provider.approvedMarketingFocBottles
+                                              .toString(),
+                                          fontweight: FontWeight.w500,
+                                          fontSize: 16));
+                                }),
+                              ],
+                            ),
+                          ),
                       sizedBoxHT20,
                       const Divider(
                         color: grey9B9B,
@@ -2217,25 +2255,44 @@ class _CustomerSalesDetailsScreenState
                                     ],
                                   ),
                                 ),
-                              if (provider.approvedFocBottles > 0)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text:
-                                            'FOC Water (${provider.approvedFocBottles})',
-                                        fontSize: font14,
-                                      ),
-                                      Text_Widget(
-                                        text: "0.0 AED",
-                                        fontSize: font14,
-                                      ),
-                                    ],
+                                if (provider.approvedFocBottles > 0)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text:
+                                              'FOC Water (${provider.approvedFocBottles})',
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "0.0 AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                if (provider.approvedMarketingFocBottles > 0)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text:
+                                              'M-FOC Water (${provider.approvedMarketingFocBottles})',
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "0.0 AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                               Consumer<SalesExecutiveProvider>(
                                   builder: (context200, salesExePro, child) {
                                 int couponCount = 0;

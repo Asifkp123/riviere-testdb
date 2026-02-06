@@ -2220,7 +2220,8 @@ class DriverProvider with ChangeNotifier {
         print("Sales filled bottles: $filledQty");
 
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
 
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -2632,7 +2633,8 @@ class DriverProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
