@@ -27,6 +27,7 @@ import '../../store manager (Web)/views/widgets/sideBar.dart';
 import '../Controllers/authProviderForCashier.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
+import 'CashierCouponStockPage.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/search_tabs_Model.dart';
@@ -383,114 +384,80 @@ class CashierMainHomeScreen extends StatelessWidget {
                           );
                         }
                       ),
+
+                       SizedBox(
+                        width: 40,
+                      ),
+                      Consumer2<HeadCashierDashboardScreenProvider, CashierProvider>(
+                        builder: (contextd, val, cashierPro, childd) {
+                          return InkWell(
+                            onTap: () async {
+
+                              await cashierPro.getCashierPendingCoupons(userId);
+
+                              callNext(
+                                CashierCouponStockPage(staffId: userId),
+                                context,
+                              );
+                            },
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    image: const DecorationImage(
+                                      image: AssetImage("assets/couponcolorimage.png"),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.credit_card,
+                                        color: whiteFFFF,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        "Coupons",
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                if (cashierPro.isLoadingCouponPending)
+                                  Positioned.fill(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(9),
+                                        color: Colors.black.withOpacity(0.3),
+                                      ),
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
-                  // Container(
-                  //   margin: EdgeInsets.symmetric(horizontal: 50),
-                  //   padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                  //   width: 730,
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(30),
-                  //     color: whiteFFFF,
-                  //     boxShadow: [
-                  //       BoxShadow(
-                  //         color: Color(0xFF000000).withOpacity(0.1),
-                  //         offset: Offset(0, 10),
-                  //         blurRadius: 10,
-                  //         spreadRadius: -2.5,
-                  //       ),
-                  //     ],
-                  //   ),
-                  //   child: Row(
-                  //     children: [
-                  //       sizedBoxWT10,
-                  //       Expanded(
-                  //         child: TextField(
-                  //           decoration: InputDecoration(
-                  //             border: InputBorder.none,
-                  //             hintText: "Search Rout",
-                  //             hintStyle: GoogleFonts.poppins(
-                  //               fontWeight: FontWeight.w400,
-                  //               fontSize: 15,
-                  //               color: grey5454,
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //       Container(
-                  //           height: 40,
-                  //           width: 150,
-                  //           decoration: BoxDecoration(
-                  //             borderRadius: BorderRadius.circular(30),
-                  //             color: blue2C3F,
-                  //           ),
-                  //           child: Row(
-                  //             mainAxisAlignment: MainAxisAlignment.center,
-                  //             children: [
-                  //               InkWell(
-                  //                 onTap: () {
-                  //                   callNext(CashierRoutesearchscreen(), context);
-                  //                 },
-                  //                 child: Text(
-                  //                   "Search",
-                  //                   style: GoogleFonts.poppins(
-                  //                     fontWeight: FontWeight.w500,
-                  //                     fontSize: 14,
-                  //                     color: whiteFFFF,
-                  //                   ),
-                  //                 ),
-                  //               ),
-                  //               SizedBox(
-                  //                 width: 5,
-                  //               ),
-                  //               Icon(
-                  //                 Icons.search_rounded,
-                  //                 color: whiteFFFF,
-                  //                 size: 15,
-                  //               )
-                  //             ],
-                  //           )),
-                  //     ],
-                  //   ),
-                  // ),
-                  // SizedBox(
-                  //   height: height / 25,
-                  // ),
-                  // InkWell(
-                  //   onTap: () {
-                  //     callNext(CashierSettlementreport(), context);
-                  //   },
-                  //   child: Container(
-                  //       height: 45,
-                  //       width: 188,
-                  //       padding: EdgeInsets.symmetric(horizontal: 10),
-                  //       decoration: BoxDecoration(
-                  //           borderRadius: BorderRadius.circular(9),
-                  //           image: DecorationImage(
-                  //               image: AssetImage("assets/images/settlebg.png"),
-                  //               fit: BoxFit.cover)),
-                  //       child: Row(
-                  //         mainAxisAlignment: MainAxisAlignment.center,
-                  //         children: [
-                  //           Icon(
-                  //             Icons.list_alt,
-                  //             color: whiteFFFF,
-                  //             size: 18,
-                  //           ),
-                  //           SizedBox(
-                  //             width: 5,
-                  //           ),
-                  //           Text(
-                  //             "Settlement Report",
-                  //             style: GoogleFonts.poppins(
-                  //               fontWeight: FontWeight.w500,
-                  //               fontSize: 14,
-                  //               color: whiteFFFF,
-                  //             ),
-                  //           ),
-                  //         ],
-                  //       )),
-                  // ),
                   SizedBox(
                     height: height / 8,
                   ),

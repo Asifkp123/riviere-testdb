@@ -12636,4 +12636,139 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   }
 
 
+  /// Coup0ons all funtion................
+
+
+  List<TransferModel> cashierCouponPendingList = [];
+  List<TransferModel> cashierCouponApprovedList = [];
+  List<TransferModel> cashierCouponRejectedList = [];
+
+  bool isLoadingCouponPending = false;
+  bool isLoadingCouponApproved = false;
+  bool isLoadingCouponRejected = false;
+
+  String selectedCouponTab = "Pending";
+
+  void setSelectedCouponTab(String tab) {
+    selectedCouponTab = tab;
+    notifyListeners();
+  }
+
+  Future<void> getCashierPendingCoupons(String cashierId) async {
+    if (isLoadingCouponPending) return;
+    isLoadingCouponPending = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponPendingList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponPendingList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching pending coupons: $e");
+    } finally {
+      isLoadingCouponPending = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getCashierApprovedCoupons(String cashierId) async {
+    if (isLoadingCouponApproved) return;
+    isLoadingCouponApproved = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponApprovedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponApprovedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching approved coupons: $e");
+    } finally {
+      isLoadingCouponApproved = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getCashierRejectedCoupons(String cashierId) async {
+    if (isLoadingCouponRejected) return;
+    isLoadingCouponRejected = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponRejectedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponRejectedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching rejected coupons: $e");
+    } finally {
+      isLoadingCouponRejected = false;
+      notifyListeners();
+    }
+  }
+  String formatTime(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+
+
+
+
+
 }

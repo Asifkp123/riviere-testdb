@@ -1697,26 +1697,26 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-        //     .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        //     .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .orderBy('ADDED_DATE', descending: true)
-        //     .get();
-        //
-        // couponTransferPendingList.clear();
-        // for (var doc in couponSnapshot.docs) {
-        //   try {
-        //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        //     TransferModel transfer = TransferModel.fromJson(data);
-        //     couponTransferPendingList.add(transfer);
-        //   } catch (e) {
-        //     print("Error processing coupon transfer: $e");
-        //   }
-        // }
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferPendingList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferPendingList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
 
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
@@ -1831,26 +1831,26 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // QuerySnapshot couponSnapshotApproved = await FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-        //     .where("TRANSFER_STATUS", isEqualTo: "Approved")
-        //     .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .orderBy('ADDED_DATE', descending: true)
-        //     .get();
-        //
-        // couponTransferApprovedList.clear();
-        // for (var doc in couponSnapshotApproved.docs) {
-        //   try {
-        //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        //     TransferModel transfer = TransferModel.fromJson(data);
-        //     couponTransferApprovedList.add(transfer);
-        //   } catch (e) {
-        //     print("Error processing coupon transfer: $e");
-        //   }
-        // }
+        QuerySnapshot couponSnapshotApproved = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferApprovedList.clear();
+        for (var doc in couponSnapshotApproved.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferApprovedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
 
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
@@ -1972,6 +1972,27 @@ class StoreManagerWebProvider with ChangeNotifier {
             print("Stack trace: $stackTrace");
           }
         }
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferRejectedList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferRejectedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching rejected documents from Firebase: $e");
         print("Stack trace: $stackTrace");

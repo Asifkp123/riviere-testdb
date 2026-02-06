@@ -1558,7 +1558,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
-                      syncCouponsToProducts("Al Barsha");
+                      syncCouponsToProducts("1756891204994000");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -3256,25 +3256,24 @@ loopProductImage(){
 
 }
 
-Future<void> syncCouponsToProducts(String regionName) async {
+Future<void> syncCouponsToProducts(String regionId) async {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   try {
     print("--- Starting Sync Process ---");
-    print("Target Region: $regionName");
+    print("Target Region ID: $regionId");
 
-    // 1. Fetch coupons matching the region
+    // 1. Fetch coupons matching the region ID
     QuerySnapshot couponSnapshot = await firestore
         .collection('COUPONS')
-        .where('REGION', isEqualTo: regionName)
+        .where('REGION_ID', isEqualTo: regionId)  // ✅ Now using ID
         .get();
 
     if (couponSnapshot.docs.isEmpty) {
-      print("No coupons found for this region: $regionName");
+      print("No coupons found for this region ID: $regionId");
       return;
     }
 
-    // Print all fetched coupons
     print("Fetched ${couponSnapshot.docs.length} coupons:");
     for (var doc in couponSnapshot.docs) {
       print("Fetched Coupon: ${doc['NAME']} (ID: ${doc.id})");
@@ -3283,15 +3282,18 @@ Future<void> syncCouponsToProducts(String regionName) async {
     // 2. Find the correct Stock document for this region
     QuerySnapshot stockSnapshot = await firestore
         .collection('STOCKS')
-        .where('REGION_NAME', isEqualTo: regionName)
+        .where('REGION_ID', isEqualTo: regionId)  // ✅ Now using ID
+        .where('TYPE', isEqualTo: 'WAREHOUSE')    // ✅ Added TYPE filter for safety
         .get();
 
     if (stockSnapshot.docs.isEmpty) {
-      print("Error: No matching STOCKS document found for region: $regionName");
+      print("Error: No matching STOCKS document found for region ID: $regionId");
       return;
     }
 
     String stockDocId = stockSnapshot.docs.first.id;
+    print("Found STOCKS document: $stockDocId");
+
     CollectionReference productsSubCollection = firestore
         .collection('STOCKS')
         .doc(stockDocId)
@@ -3299,29 +3301,31 @@ Future<void> syncCouponsToProducts(String regionName) async {
 
     // 3. Use WriteBatch to add coupons
     WriteBatch batch = firestore.batch();
+    int count = 0;
 
     for (var couponDoc in couponSnapshot.docs) {
       Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
 
-      // --- NEW FIELD ADDED HERE ---
+      // Add STOCK field with initial value 0
       couponData['STOCK'] = 0;
-      // ----------------------------
+      couponData['LAST_UPDATED'] = FieldValue.serverTimestamp();  // ✅ Added timestamp
 
       DocumentReference productRef = productsSubCollection.doc(couponDoc.id);
 
-      // Set with SetOptions(merge: true) to ensure nothing is deleted
       batch.set(productRef, couponData, SetOptions(merge: true));
 
-      print("Preparing to add/update: ${couponData['NAME']} with STOCK: 0");
+      count++;
+      print("[$count] Preparing to add/update: ${couponData['NAME']} with STOCK: 0");
     }
 
     // Commit the batch
     await batch.commit();
 
     print("--- Process Complete ---");
-    print("Successfully synced all coupons to STOCKS -> $regionName -> PRODUCTS");
+    print("Successfully synced $count coupons to STOCKS -> PRODUCTS");
 
-  } catch (e) {
+  } catch (e, stackTrace) {
     print("Critical Error during sync: $e");
+    print("Stack trace: $stackTrace");
   }
 }
