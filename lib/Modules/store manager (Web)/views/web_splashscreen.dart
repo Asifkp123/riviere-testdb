@@ -20,7 +20,6 @@ class SplashScreenForStoreManager extends StatefulWidget {
 class _SplashScreenForStoreManagerState
     extends State<SplashScreenForStoreManager> {
 
-  // ⭐ Instance variables
   SharedPreferences? prefs;
   StoreManagerWebProvider? _storeManagerProvider;
   StoreManagerNotificationProvider? _notificationProvider;
@@ -31,28 +30,24 @@ class _SplashScreenForStoreManagerState
     _initializeApp();
   }
 
-  // ⭐ Renamed and improved
+
   Future<void> _initializeApp() async {
     try {
-      // Initial delay
+
       await Future.delayed(Duration(seconds: 2));
 
-      // ⭐ Check mounted after delay
       if (!mounted) return;
 
-      // Load SharedPreferences
       prefs = await SharedPreferences.getInstance();
 
-      // ⭐ Check mounted after async operation
       if (!mounted) return;
 
-      // ⭐ Save provider references ONCE
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _notificationProvider =
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-      // Get saved data
+
       String? savedPhone = prefs!.getString('staffPhoneNumber');
       String? savedRegionId = prefs!.getString('staffRegionId');
       List<String>? routeIdList = prefs!.getStringList('staffRouteId');
@@ -64,7 +59,6 @@ class _SplashScreenForStoreManagerState
       print('routeIdList = $routeIdList');
       print('routeId (first from list) = $routeId');
 
-      // ⭐ Check mounted before navigation
       if (!mounted) return;
 
       // Check if user is logged in
@@ -89,18 +83,17 @@ class _SplashScreenForStoreManagerState
     }
   }
 
-  // ⭐ Separate navigation functions
+
   Future<void> _navigateToHome(String regionId, String? routeId) async {
     try {
-      // ⭐ Use saved provider references - not context!
+
       _notificationProvider?.fetchLowStockProducts();
 
-      // ⭐ Check mounted before async call
       if (!mounted) return;
 
       await _storeManagerProvider?.loadSavedStaffDetails();
 
-      // ⭐ Check mounted after async call
+
       if (!mounted) return;
 
       pushAndRemoveUntil(
@@ -114,7 +107,7 @@ class _SplashScreenForStoreManagerState
     } catch (providerError) {
       print('Provider error: $providerError');
 
-      // ⭐ Check mounted before navigation
+
       if (!mounted) return;
 
       pushAndRemoveUntil(
@@ -135,7 +128,7 @@ class _SplashScreenForStoreManagerState
 
   @override
   void dispose() {
-    // ⭐ Clean up all references - NO context access!
+
     _storeManagerProvider = null;
     _notificationProvider = null;
     prefs = null;

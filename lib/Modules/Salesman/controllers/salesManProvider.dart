@@ -16,12 +16,15 @@ import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
+import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer App/Models/mergedProductModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
@@ -14797,5 +14800,101 @@ print(room);
     isLoadingMoreCustomers = false;
     notifyListeners();
   }
+
+  List<PhoneOrderProductModel> petBottlesWithTissueAndAccessoryList = [];
+
+  Future<void> getAllProductsForPhoneOrder(String region) async {
+    try {
+      petBottlesWithTissueAndAccessoryList.clear();
+
+      final snapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in snapshot.docs) {
+        final map = doc.data();
+
+        String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+
+        if (productCategory != "Pet Bottles" &&
+            productCategory != "Accessories" &&
+            productCategory != "Others") {
+          continue;
+        }
+
+        double price = 0;
+        if (map["PRODUCT_PRICE"] != null &&
+            map["PRODUCT_PRICE"][region] != null) {
+          var regionData = map["PRODUCT_PRICE"][region];
+          price = (regionData['PRICE'] ?? 0).toDouble();
+        }
+
+        petBottlesWithTissueAndAccessoryList.add(PhoneOrderProductModel(
+          map["PRODUCT_ID"] ?? "",
+          map["PRODUCT_IMAGE"] ?? "",
+          map["PRODUCT_NAME"] ?? "",
+          price,
+          productCategory,
+          0,
+        ));
+      }
+
+      notifyListeners();
+    } catch (e, s) {
+      debugPrint("Error fetching all products: $e");
+      debugPrintStack(stackTrace: s);
+    }
+  }
+
+  List<SimpleCouponModel> couponsByRegionList = [];
+  bool isLoadingCoupons = false;
+
+  Future<void> fetchCouponsByRegion(String regionId) async {
+    try {
+      isLoadingCoupons = true;
+      couponsByRegionList.clear();
+      notifyListeners();
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPONS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        couponsByRegionList.add(
+          SimpleCouponModel.fromMap(doc.data()),
+        );
+      }
+
+      isLoadingCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingCoupons = false;
+      notifyListeners();
+      debugPrint('Error fetching coupons: $e');
+    }
+  }
+
+  List<PhoneOrderProductModel> selectedProducts = [];
+
+  void incrementQuantity(int index) {
+    petBottlesWithTissueAndAccessoryList[index].quantity++;
+    _updateSelectedProducts();
+    notifyListeners();
+  }
+
+  void decrementQuantity(int index) {
+    if (petBottlesWithTissueAndAccessoryList[index].quantity > 0) {
+      petBottlesWithTissueAndAccessoryList[index].quantity--;
+      _updateSelectedProducts();
+      notifyListeners();
+    }
+  }
+
+  void _updateSelectedProducts() {
+    selectedProducts = petBottlesWithTissueAndAccessoryList
+        .where((product) => product.quantity > 0)
+        .toList();
+  }
+
+
 
 }
