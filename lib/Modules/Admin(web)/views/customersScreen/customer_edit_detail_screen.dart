@@ -119,62 +119,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
 
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text_Widget(
-                                    text: "Customer Status",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: grey9B9B,
-                                  ),
-                                  const SizedBox(height: 8),
 
-                                  Row(
-                                    children: [
-                                      /// ACTIVE
-                                      Row(
-                                        children: [
-                                          Radio<String>(
-                                            value: "ACTIVE",
-                                            groupValue: provider.effectiveCustomerStatus,
-                                            activeColor: Colors.blue,
-                                            onChanged: (value) {
-                                              provider.customerStatus = value;
-                                              provider.notifyListeners();
-                                            },
-                                          ),
-                                          const Text("Active"),
-                                        ],
-                                      ),
-
-                                      const SizedBox(width: 20),
-
-                                      /// INACTIVE
-                                      Row(
-                                        children: [
-                                          Radio<String>(
-                                            value: "INACTIVE",
-                                            groupValue: provider.effectiveCustomerStatus,
-                                            activeColor: Colors.blue,
-                                            onChanged: (value) async {
-                                              bool? confirm = await _confirmInactive(context);
-
-                                              if (confirm == true) {
-                                                provider.customerStatus = value;
-                                                provider.notifyListeners();
-                                              }
-                                            },
-                                          ),
-                                          const Text("Inactive"),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
 
 
                           ],
@@ -185,6 +130,61 @@ class CustomerEditDetailScreen extends StatelessWidget {
                     ],
                   ),
 
+                  const SizedBox(height: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text_Widget(
+                        text: "Customer Status",
+                        fontSize: 12,
+                        fontweight: FontWeight.w600,
+                        color: grey9B9B,
+                      ),
+                      const SizedBox(height: 8),
+
+                      Row(
+                        children: [
+                          /// ACTIVE
+                          Row(
+                            children: [
+                              Radio<String>(
+                                value: "ACTIVE",
+                                groupValue: provider.effectiveCustomerStatus,
+                                activeColor: Colors.blue,
+                                onChanged: (value) {
+                                  provider.customerStatus = value;
+                                  provider.notifyListeners();
+                                },
+                              ),
+                              const Text("Active"),
+                            ],
+                          ),
+
+                          const SizedBox(width: 20),
+
+                          /// INACTIVE
+                          Row(
+                            children: [
+                              Radio<String>(
+                                value: "INACTIVE",
+                                groupValue: provider.effectiveCustomerStatus,
+                                activeColor: Colors.blue,
+                                onChanged: (value) async {
+                                  bool? confirm = await _confirmInactive(context);
+
+                                  if (confirm == true) {
+                                    provider.customerStatus = value;
+                                    provider.notifyListeners();
+                                  }
+                                },
+                              ),
+                              const Text("Inactive"),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 30),
 
                   /// 🔹 SAVE BUTTON
@@ -305,7 +305,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Future<void> _updateCustomer(
       BuildContext context, AdminProvider provider) async {
     await provider.updateCustomerDetails(
-      customerStatus: customer.customerStatus,
+      customerStatus: provider.effectiveCustomerStatus,
       buildingName: customer.buildingName,
       customerPhone: customer.customerPhone,
       location: customer.location,

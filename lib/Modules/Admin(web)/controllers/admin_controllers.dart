@@ -14281,6 +14281,7 @@ print("waterPrice124");
     nameController.text = customer.customerName;
     priceController.text = customer.customerPrice.toString();
     taxCategory = customer.taxCategory; // can be null
+    customerStatus = customer.customerStatus; // can be null
     print(customer.taxCategory);
     print(taxCategory);
     print("fffffffffffffssssssss");
@@ -14291,6 +14292,7 @@ print("waterPrice124");
     priceController.clear();
     vatAmountController.clear();
     taxCategory = "INCLUDING";
+    customerStatus = "ACTIVE";
     notifyListeners();
   }
   List<String> generateTrigrams(
