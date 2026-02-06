@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +18,7 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -106,7 +108,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
           child: Column(
             children: [
         
-              Consumer<MainProvider>(builder: (context565, value, _) {
+              Consumer2<MainProvider,SalesExecutiveProvider>(builder: (context565, value,v, _) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
@@ -182,21 +184,28 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ],
                           ),
                           Spacer(),
-                          showEditButton == true
-                              ? IconTextButton_Widget(
-                                  image: 'assets/icons/edit_Icon.png',
-                                  label: 'Edit',
-                                  onPressed: () {
-                                    callNext(
-                                        EditCustomerProfileScreen(), context);
-                                  },
-                                  backgroundColor: blue8ED0,
-                                  iconColor: whiteFFFF,
-                                  width: 70,
-                                  height: 30,
-                                  borderRadius: 4,
-                                )
-                              : SizedBox(),
+
+                          Consumer<SalesExecutiveProvider>(
+                            builder: (context, value, child) {
+                              if (value.isEditFOC) return SizedBox();
+
+                              return IconTextButton_Widget(
+                                image: 'assets/icons/edit_Icon.png',
+                                label: 'Edit',
+                                onPressed: () {
+                                  value.setFoc( customerData.approvedFocBottles.toString());
+                                  value.toggleFOCEdit(true);
+                                },
+                                backgroundColor: blue8ED0,
+                                iconColor: whiteFFFF,
+                                width: 70,
+                                height: 30,
+                                borderRadius: 4,
+                              );
+                            },
+                          ),
+
+
                         ],
                       ),
         
@@ -327,11 +336,121 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       Text_Widget(
                           text: customerData.dsrBottles.toString(),
                           fontSize: font14),
-                      if(customerData.classification=="Watchman")Column(
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, value4, child) {
+                          if (!value4.isEditFOC) return SizedBox();
+
+                          return Row(crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                flex: 3
+                            ,
+                                child: TextFormField_Widget(
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly
+                                  ],
+                                  keyboardType: TextInputType.number,
+                                  controller: value4.enquiryCustomerFOCBottleCt,
+                                  title: "FOC Bottles",
+                                  onChanged: (String value) {
+                                    value4.fetchBottlePriceCalculation(value);
+                                  },
+                                  validator: (value) {
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 15),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, value, child) {
+                                  if (!value.isEditFOC) return const SizedBox();
+
+                                  return Expanded(
+                                    flex: 1,
+                                    child: Column(
+                                      children: [
+                                        const SizedBox(height: 30),
+                                        value.isSavingFOC
+                                            ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.blue,
+                                          ),
+                                        ):IconTextButton_Widget(
+                                          label: value.isSavingFOC ? '' : 'Save',
+                                          onPressed: () async {
+                                            final foc = int.tryParse(value.enquiryCustomerFOCBottleCt.text) ?? 0;
+
+                                            if (foc <= 0) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('Please enter FOC bottle count'),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                              return;
+                                            }
+
+                                            if (foc == customerData.approvedFocBottles) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('This FOC bottle count is already approved'),
+                                                  backgroundColor: Colors.orange,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
+                                            }  if (foc == customerData.approvedFocBottles) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('This FOC bottle count is already approved'),
+                                                  backgroundColor: Colors.orange,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            await value.saveFocBottleDetails(
+                                              requestedBottles:foc,
+                                              context: context,
+                                              customerId: customerData.customerId,
+                                              enquiryId: customerData.enquiryId,
+                                              userName: addedByName,
+                                              userPhone: addedByPhone,
+                                              userId: addedById,
+                                            );
+
+                                            value.toggleFOCEdit(false);
+                                          },
+                                          backgroundColor: blue8ED0,
+                                          iconColor: whiteFFFF,
+                                          width: 70,
+                                          height: 40,
+                                          borderRadius: 4,
+                                          image:'assets/icons/edit_Icon.png',
+
+                                        ),
+
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+
+
+                            ],
+                          );
+                        },
+                      ),
+
+                     if (int.tryParse(v.enquiryCustomerFOCBottleCt.text) !=(customerData.approvedFocBottles)) Column(
                        children: [
                          sizedBoxHT10,
                          Text_Widget(
-                             text: "Total FOC Bottles",
+                             text: "Requested Bottles",
                              color: grey9B9B,
                              fontSize: font12),
                          sizedBoxHT5,
@@ -339,14 +458,33 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                          //     text: customerData.focBottlesCount.toString(),
                          //     fontSize: font14),
                          Text_Widget(
-                           text: customerData.approvedFocBottles != 0
-                               ? customerData.approvedFocBottles.toString()
-                               : customerData.focBottlesCount.toString(),
+                           text: v.enquiryCustomerFOCBottleCt.text,
                            fontSize: font14,
                          ),
 
                        ],
                      ),
+                      if(customerData.approvedFocBottles!>0)Column(
+                        children: [
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Total FOC Bottles",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                            text: customerData.approvedFocBottles != 0
+                                ? customerData.approvedFocBottles.toString()
+                                : customerData.focBottlesCount.toString(),
+                            fontSize: font14,
+                          ),
+                        ],
+                      ),
+
+                      // Text_Widget(
+                      //     text: customerData.focBottlesCount.toString(),
+                      //     fontSize: font14),
+
                       sizedBoxHT10,
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

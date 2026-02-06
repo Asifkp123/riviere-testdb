@@ -21,83 +21,94 @@ import '../../../../../Salesman/controllers/customerDetailScreenController.dart'
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
-  String userId,region,regionId,fromWhere;
-  AllCustomersScreen({super.key,required this.userId,required this.region,required this.regionId,required this.fromWhere});
+  String userId,userName,userPhone,
+      region, regionId, fromWhere;
+  AllCustomersScreen(
+      {super.key,
+      required this.userId,
+      required this.userName,
+      required this.userPhone,
+      required this.region,
+      required this.regionId,
+      required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
-        builder: (context58, sePro,salesExProvider ,child) {
+    return Consumer2<SalesExecutiveHomeScreenProvider, SalesExecutiveProvider>(
+        builder: (context58, sePro, salesExProvider, child) {
       return Column(
         children: [
           sizedBoxHT10,
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Consumer<SalesExecutiveProvider>(
-                builder: (context34,saleExProvider,child) {
-                return SearchBar_Widget(
-                  label: 'Search',
-                  controller: saleExProvider.searchController,
-                  readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
-                  containerWidget: saleExProvider.selectedContainer.isNotEmpty
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            sizedBoxWT5,
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text_Widget(
-                                text: saleExProvider.selectedContainer,
-                                fontSize: font14,
-                                fontweight: wt400,
-                                color: blue3F9D,
-                              ),
+                builder: (context34, saleExProvider, child) {
+              return SearchBar_Widget(
+                label: 'Search',
+                controller: saleExProvider.searchController,
+                readOnly:
+                    saleExProvider.selectedContainer.isEmpty ? true : false,
+                containerWidget: saleExProvider.selectedContainer.isNotEmpty
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          sizedBoxWT5,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.close, color: blue3F9D),
-                              onPressed: () {
-                                saleExProvider.clearCustomerSearch();
-                              },
-                              constraints: const BoxConstraints(),
-                              padding: EdgeInsets.zero,
+                            child: Text_Widget(
+                              text: saleExProvider.selectedContainer,
+                              fontSize: font14,
+                              fontweight: wt400,
+                              color: blue3F9D,
                             ),
-                          ],
-                        )
-                      : null,
-                  onSubmitted: (value) {
-                    saleExProvider.isTextFieldIsActivated = false;
-                  },
-                  onTap: () {
-                    saleExProvider.showSearchFilters();
-                  },
-                  onChanged: (text) {
-                    print(userId+' FRJKFNRJKF '+regionId+' nRJKFERF '+saleExProvider.selectedRoute);
-                    saleExProvider.searchCustomers(
-                        saleExProvider.selectedContainer,
-                        userId,
-                        regionId,
-                        saleExProvider.selectedRoute,
-                        text
-                    );
-                  },
-                  suffixIcon: saleExProvider.isSearching
-                      ? IconButton(
-                          icon: const Icon(Icons.close, color: blue3F9D),
-                          onPressed: () {
-                            saleExProvider.clearAllCustomerSearch();
-                          },
-                        )
-                      : null,
-                );
-              }
-            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, color: blue3F9D),
+                            onPressed: () {
+                              saleExProvider.clearCustomerSearch();
+                            },
+                            constraints: const BoxConstraints(),
+                            padding: EdgeInsets.zero,
+                          ),
+                        ],
+                      )
+                    : null,
+                onSubmitted: (value) {
+                  saleExProvider.isTextFieldIsActivated = false;
+                },
+                onTap: () {
+                  saleExProvider.showSearchFilters();
+                },
+                onChanged: (text) {
+                  print(userId +
+                      ' FRJKFNRJKF ' +
+                      regionId +
+                      ' nRJKFERF ' +
+                      saleExProvider.selectedRoute);
+                  saleExProvider.searchCustomers(
+                      saleExProvider.selectedContainer,
+                      userId,
+                      regionId,
+                      saleExProvider.selectedRoute,
+                      text);
+                },
+                suffixIcon: saleExProvider.isSearching
+                    ? IconButton(
+                        icon: const Icon(Icons.close, color: blue3F9D),
+                        onPressed: () {
+                          saleExProvider.clearAllCustomerSearch();
+                        },
+                      )
+                    : null,
+              );
+            }),
           ),
           if (salesExProvider.isTextFieldIsActivated == true)
             if (salesExProvider.selectedContainer.isEmpty)
@@ -107,7 +118,8 @@ class AllCustomersScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => salesExProvider.onContainerSelected('Customer'),
+                        onTap: () =>
+                            salesExProvider.onContainerSelected('Customer'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
@@ -127,7 +139,8 @@ class AllCustomersScreen extends StatelessWidget {
                     sizedBoxWT10,
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => salesExProvider.onContainerSelected('Building'),
+                        onTap: () =>
+                            salesExProvider.onContainerSelected('Building'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
@@ -300,54 +313,82 @@ class AllCustomersScreen extends StatelessWidget {
               ],
             ),
           ),
-          Consumer2<SalesExecutiveProvider,MainProvider>(
-            builder: (context15,salesExPro,mainPro,child) {
-              return salesExPro.isLoadingCustomers?
-                Image.asset('assets/loading.gif', scale: 4.5,):
-                salesExPro.searchAllCustomersList.isEmpty?SizedBox(
-                  height: height/2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
-                      Text_Widget(
-                        text: "No customers found",
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: Colors.black,
-                      ),
-                    ],
-                  ),
-                ):
-                ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: salesExPro.searchAllCustomersList.length,
-                shrinkWrap: true,
-                itemBuilder: (context85, index) {
-                  var item=salesExPro.searchAllCustomersList[index];
-                  return InkWell(
-                    onTap: () {
-                      mainPro.toggleDismiss();
-                      salesExPro.clearPickUpControllers();
-                      CustomerDetailsProvider customDetailPro=Provider.of<CustomerDetailsProvider>(context,listen: false);
-                      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) async {
-                        if (customerDetailsModel != null) {
-                      await customDetailPro.weeklyAverageConsumption(item.customerId);
-                          callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: fromWhere,), context);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Customer details not found'))
+          Consumer2<SalesExecutiveProvider, MainProvider>(
+              builder: (context15, salesExPro, mainPro, child) {
+            return salesExPro.isLoadingCustomers
+                ? Image.asset(
+                    'assets/loading.gif',
+                    scale: 4.5,
+                  )
+                : salesExPro.searchAllCustomersList.isEmpty
+                    ? SizedBox(
+                        height: height / 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/saleExecutive/emptyCustomerLIst.png",
+                              scale: 1.1,
+                            ),
+                            Text_Widget(
+                              text: "No customers found",
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: salesExPro.searchAllCustomersList.length,
+                        shrinkWrap: true,
+                        itemBuilder: (context85, index) {
+                          var item = salesExPro.searchAllCustomersList[index];
+                          return InkWell(
+                            onTap: () {
+                              mainPro.toggleDismiss();
+                              salesExPro.clearPickUpControllers();
+                              CustomerDetailsProvider customDetailPro =
+                                  Provider.of<CustomerDetailsProvider>(context,
+                                      listen: false);
+
+                              salesExPro.toggleFOCEdit(false);
+
+                              salesExPro
+                                  .getCustomerDetails(item.customerId)
+                                  .then((customerDetailsModel) async {
+                                if (customerDetailsModel != null) {
+                                  await customDetailPro
+                                      .weeklyAverageConsumption(
+                                          item.customerId);
+                                  salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
+                                  salesExPro.notifyListeners();
+                                  callNext(
+                                      CustomerDetailsScreen(
+                                        data: customerDetailsModel,
+                                        fromWhere: fromWhere,
+                                        addedByName: userName,
+                                        addedByPhone: userPhone,
+                                        addedById: userId,
+                                      ),
+                                      context);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              'Customer details not found')));
+                                }
+                              });
+                            },
+                            child: HomeContainer_Widget(
+                              items: item,
+                            ),
                           );
-                        }
-                      });
-                      },
-                    child: HomeContainer_Widget(items: item,),
-                  );
-                },
-              );
-            }
-          ),
+                        },
+                      );
+          }),
         ],
       );
     });
