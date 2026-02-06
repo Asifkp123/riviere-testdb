@@ -23,6 +23,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
+import '../../../../../../Models/productModel.dart';
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../Sales Executive/views/navBar/bottomNavigation_Widget.dart';
@@ -262,9 +263,91 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              // Expanded(
-              //     child: ProductListScreen()),
-              // const SizedBox(height: 6),
+              Consumer<SalesManProvider>(
+                builder: (context, provider, child) {
+                  if (provider.petBottlesWithTissueAndAccessoryList.isEmpty) {
+                    return const Center(
+                      child: Text('No products available'),
+                    );
+                  }
+
+                  Map<String, List<PhoneOrderProductModel>> categorizedProducts = {};
+                  for (var product in provider.petBottlesWithTissueAndAccessoryList) {
+                    if (!categorizedProducts.containsKey(product.productCategory)) {
+                      categorizedProducts[product.productCategory] = [];
+                    }
+                    categorizedProducts[product.productCategory]!.add(product);
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(8),
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: categorizedProducts.length,
+                    itemBuilder: (context, categoryIndex) {
+                      String category = categorizedProducts.keys.elementAt(categoryIndex);
+                      List<PhoneOrderProductModel> products = categorizedProducts[category]!;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                            child: Text(
+                              category,
+                              style:  const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                          ...products.asMap().entries.map((entry) {
+                            int productIndex = provider.petBottlesWithTissueAndAccessoryList
+                                .indexOf(entry.value);
+                            return ProductListItem(index: productIndex);
+                          }).toList(),
+
+                          const SizedBox(height: 8),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                "Coupons",
+                style:  TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 6),
+            Consumer<SalesManProvider>(
+              builder: (context, provider, child) {
+
+                if (provider.isLoadingCoupons) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (provider.couponsByRegionList.isEmpty) {
+                  return const Center(child: Text("No Coupons Available"));
+                }
+
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.couponsByRegionList.length,
+                  itemBuilder: (context, index) {
+                    return CouponListItem(index: index);
+                  },
+                );
+              },
+            ),
+
+              const SizedBox(height: 6),
               Column(
                 children: [
                   Align(

@@ -3352,60 +3352,282 @@ print("here reached");
     }
   }
 
+  // createPhoneOrderBySalesManOrDriver(
+  //   CustomerDetailsModel customerData,
+  //   String addedById,
+  //   String addedByName,
+  //   String addedByPhone,
+  //   String fromWhere,
+  // ) async {
+  //   print(fromWhere);
+  //   print("fromWhere");
+  //   HashMap<String, Object> phoneMap = HashMap();
+  //   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+  //
+  //   // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+  //   final querySnapshot = await db
+  //       .collection("PRODUCTS")
+  //       .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+  //       .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
+  //       .get();
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //
+  //     Map<String, dynamic> fiveGallonMap = {};
+  //     fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
+  //     fiveGallonMap["NAME"] = "Five Gallon Bottle";
+  //     fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
+  //     fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
+  //     fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
+  //     fiveGallonMap["PRICE"] = customerData.customerPrice;
+  //     fiveGallonMap["TOTAL_PRICE"] =
+  //         customerData.customerPrice * phoneOrderDsrSaleCount;
+  //     Map<String, dynamic> productsMap = {};
+  //     productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
+  //     phoneMap["PRODUCTS"] = productsMap;
+  //   }
+  //
+  //   HashMap<String, Object> orderMap = HashMap();
+  //   if(fromWhere == "CUSTOMER"){
+  //     Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //
+  //     Map<String, Map<String, dynamic>> convertProductsToMap = {};
+  //
+  //     convertProductsToMap[map["PRODUCT_ID"]] = {
+  //       'NAME': "Five Gallon Bottle",
+  //       'PRICE': customerData.customerPrice,
+  //       'TOTAL_PRICE': customerData.customerPrice * phoneOrderDsrSaleCount,
+  //       'CATEGORY': map["PRODUCT_CATEGORY_NAME"] ?? "",
+  //       'QUANTITY': phoneOrderDsrSaleCount,
+  //       'IMAGE': '',
+  //     };
+  //     orderMap["CUSTOMER_NAME"] = customerData.customerName;
+  //     orderMap["NAME_SEARCH"] = customerData.customerName.toLowerCase();
+  //     orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+  //     orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+  //     orderMap["ADDED_BY_ID"] = customerData.customerId;
+  //     orderMap["ADDED_BY_NAME"] = customerData.customerName;
+  //     orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
+  //     orderMap["ADDED_ADMIN_TYPE"] = 'CUSTOMER'.toLowerCase();
+  //     orderMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+  //     orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+  //     orderMap["DOC_ID"] = key;
+  //     orderMap["CUSTOMER_ID"] = customerData.customerId;
+  //     orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
+  //     orderMap["ORDER_STATUS"] = 'PENDING';
+  //   }
+  //   // -- Prefixes for search
+  //   Set<String> prefixes = {};
+  //   void addPrefixes(String str) {
+  //     for (int i = 1; i <= str.length; i++) {
+  //       prefixes.add(str.substring(0, i));
+  //     }
+  //   }
+  //
+  //   addPrefixes(
+  //       (customerData.customerPhone.toLowerCase()));
+  //   addPrefixes(customerData.customerName.toString());
+  //   addPrefixes(customerData.customerId.toLowerCase());
+  //   // 🔹 Order Basic Info
+  //   phoneMap["PHONE_ORDER_ID"] = key;
+  //   phoneMap["ADDED_BY_NAME"] = addedByName;
+  //   phoneMap["DATE"] = DateTime.now();
+  //   phoneMap["TIME"] =
+  //   "${DateTime.now().hour.toString().padLeft(2, '0')}:"
+  //       "${DateTime.now().minute.toString().padLeft(2, '0')}:"
+  //       "${DateTime.now().second.toString().padLeft(2, '0')}.${DateTime.now().microsecond}";
+  //   phoneMap["ADDED_DATE"] = DateTime.now();
+  //   phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+  //
+  //   // 🔹 Customer Details
+  //   phoneMap["CUSTOMER_NAME"] = customerData.customerName;
+  //   phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+  //   phoneMap["CUSTOMER_ID"] = customerData.customerId;
+  //   phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
+  //   phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+  //   phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
+  //   phoneMap["BUILDING_NAME"] = customerData.buildingName;
+  //   phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+  //   phoneMap["FLOOR"] = customerData.floor;
+  //   phoneMap["ROOM_NUMBER"] = customerData.roomNumber;
+  //   phoneMap["REGION"] = customerData.region;
+  //   phoneMap["REGION_ID"] = customerData.regionId;
+  //   phoneMap["ROUTE_NUMBER"] = customerData.route;
+  //   phoneMap["ROUTE"] = customerData.route;
+  //   phoneMap["ASSIGNED_ROUTE"] = customerData.route;
+  //   phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
+  //
+  //   // 🔹 Delivery / Order Info
+  //   phoneMap["remark"] = phoneOrderRemarkCt.text;
+  //   phoneMap["DELIVERED_TIME_CREATED"] = "YES";
+  //   phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+  //   phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
+  //   phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
+  //   phoneMap["ORDER_BY_DATE_MILLI"] =
+  //       phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+  //   phoneMap["ORDER_BY_NAME"] = addedByName;
+  //   phoneMap["ORDER_BY_ID"] = addedById;
+  //   phoneMap["ORDER_BY_PHONE"] = addedByPhone;
+  //   phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
+  //   phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
+  //
+  //   // 🔹 Geo Location
+  //   phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
+  //   phoneMap["CUSTOMER_LONGITUDE"] = customerData.longitude;
+  //
+  //   // 🔹 Status Fields
+  //   phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+  //   phoneMap["DND_STATUS"] = customerData.dndStatus;
+  //   phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+  //   phoneMap["CALLED_STATUS"] = "Pending";
+  //   phoneMap["CALL_TYPE"] = "PHONEORDER";
+  //
+  //   // 🔹 Server Timestamp
+  //   phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
+  //
+  //   // 🔹 Delivery Date
+  //   phoneMap["PHONE_ORDER_DELIVERY_DATE"] = phoneOrderSelectDatetime!;
+  //
+  //   // 🔹 Sales Manager Data
+  //   final smData = await fetchSMSharedPrefs();
+  //   if (smData["SM_userId"] != null) {
+  //     phoneMap.addAll({
+  //       "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+  //       "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+  //       "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+  //       "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
+  //       "SM_SECTION": smData["SM_section"] ?? "",
+  //     });
+  //   }
+  //
+  //   if (fromWhere == "Sales Executive"||fromWhere == "SALES_EXECUTIVE") {
+  //     phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
+  //   }
+  //
+  //   // 🔹 Save into Collections
+  //   await db
+  //       .collection("PHONE_ORDERS")
+  //       .doc(key)
+  //       .set({...phoneMap, "VIEWED_BY": null});
+  //
+  //   await db
+  //       .collection("CUSTOMER_LOGS")
+  //       .doc(key)
+  //       .set(phoneMap, SetOptions(merge: true));
+  //   if(fromWhere == "CUSTOMER") {
+  //     await db
+  //         .collection("ORDERS")
+  //         .doc(key)
+  //         .set(orderMap, SetOptions(merge: true));
+  //   }
+  //   // Uncomment if needed
+  //   // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //   // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //   // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //
+  //   notifyListeners();
+  // }
   createPhoneOrderBySalesManOrDriver(
-    CustomerDetailsModel customerData,
-    String addedById,
-    String addedByName,
-    String addedByPhone,
-    String fromWhere,
-  ) async {
+      CustomerDetailsModel customerData,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      String fromWhere,
+      ) async {
     print(fromWhere);
     print("fromWhere");
     HashMap<String, Object> phoneMap = HashMap();
     String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
 
-    // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+    // 🔹 Initialize products map and totals
+    Map<String, dynamic> productsMap = {};
+    List<String> productIds = [];
+    double grandTotal = 0.0;
+    int fiveGallonBottles = 0;
+
+    // 🔹 KEEP EXISTING: Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
     final querySnapshot = await db
         .collection("PRODUCTS")
         .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
         .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
         .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
+    if (querySnapshot.docs.isNotEmpty && phoneOrderDsrSaleCount > 0) {
       Map<String, dynamic> map = querySnapshot.docs.first.data();
 
-      Map<String, dynamic> fiveGallonMap = {};
-      fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
-      fiveGallonMap["NAME"] = "Five Gallon Bottle";
-      fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
-      fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
-      fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
-      fiveGallonMap["PRICE"] = customerData.customerPrice;
-      fiveGallonMap["TOTAL_PRICE"] =
-          customerData.customerPrice * phoneOrderDsrSaleCount;
-      Map<String, dynamic> productsMap = {};
-      productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
-      phoneMap["PRODUCTS"] = productsMap;
-    }
+      double fiveGallonTotalPrice = customerData.customerPrice * phoneOrderDsrSaleCount;
 
-    HashMap<String, Object> orderMap = HashMap();
-    if(fromWhere == "CUSTOMER"){
-      Map<String, dynamic> map = querySnapshot.docs.first.data();
-
-      Map<String, Map<String, dynamic>> convertProductsToMap = {};
-
-      convertProductsToMap[map["PRODUCT_ID"]] = {
+      productsMap[map["PRODUCT_ID"] ?? ""] = {
         'NAME': "Five Gallon Bottle",
         'PRICE': customerData.customerPrice,
-        'TOTAL_PRICE': customerData.customerPrice * phoneOrderDsrSaleCount,
+        'TOTAL_PRICE': fiveGallonTotalPrice,
         'CATEGORY': map["PRODUCT_CATEGORY_NAME"] ?? "",
         'QUANTITY': phoneOrderDsrSaleCount,
-        'IMAGE': '',
+        'IMAGE': map["PRODUCT_IMAGE"] ?? '',
       };
+
+      productIds.add(map["PRODUCT_ID"] ?? "");
+      grandTotal += fiveGallonTotalPrice;
+      fiveGallonBottles += phoneOrderDsrSaleCount;
+    }
+
+    // 🔹 NEW: Add products from selectedProducts list
+    for (var product in selectedProducts) {
+      if (product.quantity > 0) {
+        double totalPrice = product.price * product.quantity;
+        grandTotal += totalPrice;
+
+        productsMap[product.productId] = {
+          'NAME': product.productName,
+          'PRICE': product.price,
+          'TOTAL_PRICE': totalPrice,
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity,
+          'IMAGE': product.productImage ?? '',
+        };
+
+        productIds.add(product.productId);
+
+        // Count additional five gallon bottles if any in selected products
+        if (product.productName.toLowerCase().trim() == 'filled five gallon bottle') {
+          fiveGallonBottles += product.quantity;
+        }
+      }
+    }
+
+    // 🔹 NEW: Add coupons to the same PRODUCTS map
+    for (var coupon in selectedCoupons) {
+      if (coupon.quantity > 0) {
+        double totalPrice = coupon.couponPrice * coupon.quantity;
+        grandTotal += totalPrice;
+
+        productsMap[coupon.couponId] = {
+          'NAME': coupon.name,
+          'PRICE': coupon.couponPrice,
+          'TOTAL_PRICE': totalPrice,
+          'CATEGORY': 'COUPON',
+          'QUANTITY': coupon.quantity,
+          'IMAGE': coupon.couponImage ?? '',
+        };
+
+        productIds.add(coupon.couponId);
+      }
+    }
+
+    // Set products map to phoneMap
+    phoneMap["PRODUCTS"] = productsMap;
+    phoneMap["PRODUCTS_IDS"] = productIds;
+    phoneMap["GRAND_TOTAL"] = grandTotal;
+    phoneMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottles;
+
+    // 🔹 HashMap for ORDERS collection (if fromWhere == "CUSTOMER")
+    HashMap<String, Object> orderMap = HashMap();
+    if (fromWhere == "CUSTOMER") {
       orderMap["CUSTOMER_NAME"] = customerData.customerName;
       orderMap["NAME_SEARCH"] = customerData.customerName.toLowerCase();
       orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
-      orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+      orderMap['ORDERED_PRODUCTS'] = productsMap; // Use the combined products map
       orderMap["ADDED_BY_ID"] = customerData.customerId;
       orderMap["ADDED_BY_NAME"] = customerData.customerName;
       orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
@@ -3417,6 +3639,7 @@ print("here reached");
       orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
       orderMap["ORDER_STATUS"] = 'PENDING';
     }
+
     // -- Prefixes for search
     Set<String> prefixes = {};
     void addPrefixes(String str) {
@@ -3425,24 +3648,24 @@ print("here reached");
       }
     }
 
-    addPrefixes(
-        (customerData.customerPhone.toLowerCase()));
+    addPrefixes(customerData.customerPhone.toLowerCase());
     addPrefixes(customerData.customerName.toString());
     addPrefixes(customerData.customerId.toLowerCase());
+
     // 🔹 Order Basic Info
     phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ID"] = key;
+    phoneMap["DOC_ID"] = key;
     phoneMap["ADDED_BY_NAME"] = addedByName;
-    phoneMap["DATE"] = DateTime.now();
-    phoneMap["TIME"] =
-    "${DateTime.now().hour.toString().padLeft(2, '0')}:"
-        "${DateTime.now().minute.toString().padLeft(2, '0')}:"
-        "${DateTime.now().second.toString().padLeft(2, '0')}.${DateTime.now().microsecond}";
+    phoneMap["DATE"] = DateTime.now().toLocal().toString().split(' ')[0];
+    phoneMap["TIME"] = DateTime.now().toLocal().toString().split(' ')[1];
     phoneMap["ADDED_DATE"] = DateTime.now();
     phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
 
     // 🔹 Customer Details
     phoneMap["CUSTOMER_NAME"] = customerData.customerName;
     phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+    phoneMap["CUSTOMER_PHONE_NUMBERS"] = customerData.customerPhone;
     phoneMap["CUSTOMER_ID"] = customerData.customerId;
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
@@ -3456,21 +3679,24 @@ print("here reached");
     phoneMap["ROUTE_NUMBER"] = customerData.route;
     phoneMap["ROUTE"] = customerData.route;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
-    phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
+    phoneMap["LOCATION"] = customerData.location ?? '';
+    phoneMap["MAIN_ROAD"] = customerData.mainRoad ?? '';
+    phoneMap["STREET_NAME"] = customerData.streetName ?? '';
+    phoneMap["LAND_MARK"] = customerData.landMark ?? '';
+    phoneMap["SEARCHABLE_FIELD"] = prefixes.toList();
 
     // 🔹 Delivery / Order Info
     phoneMap["remark"] = phoneOrderRemarkCt.text;
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
+    phoneMap["DELIVERY_DATE_MILLIES"] = phoneOrderSelectDatetime!;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
-    phoneMap["ORDER_BY_DATE_MILLI"] =
-        phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_DATE_MILLI"] = phoneOrderSelectDatetime!.millisecondsSinceEpoch;
     phoneMap["ORDER_BY_NAME"] = addedByName;
     phoneMap["ORDER_BY_ID"] = addedById;
     phoneMap["ORDER_BY_PHONE"] = addedByPhone;
     phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
-    phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
 
     // 🔹 Geo Location
     phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
@@ -3478,10 +3704,13 @@ print("here reached");
 
     // 🔹 Status Fields
     phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+    phoneMap["PHONE_ORDER_PAYMENT_STATUS"] = "PENDING";
     phoneMap["DND_STATUS"] = customerData.dndStatus;
-    phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+    phoneMap["CUSTOMER_STATUS"] = "PENDING";
     phoneMap["CALLED_STATUS"] = "Pending";
     phoneMap["CALL_TYPE"] = "PHONEORDER";
+    phoneMap["CALL_TYPE_STATUS"] = "PENDING";
+    phoneMap["FROM_WHERE"] = fromWhere;
 
     // 🔹 Server Timestamp
     phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
@@ -3501,8 +3730,9 @@ print("here reached");
       });
     }
 
-    if (fromWhere == "Sales Executive"||fromWhere == "SALES_EXECUTIVE") {
+    if (fromWhere == "Sales Executive" || fromWhere == "SALES_EXECUTIVE") {
       phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
+      phoneMap["ASSIGNED_STAFF_NAME"] = [addedByName];
     }
 
     // 🔹 Save into Collections
@@ -3515,12 +3745,14 @@ print("here reached");
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(phoneMap, SetOptions(merge: true));
-    if(fromWhere == "CUSTOMER") {
+
+    if (fromWhere == "CUSTOMER") {
       await db
           .collection("ORDERS")
           .doc(key)
           .set(orderMap, SetOptions(merge: true));
     }
+
     // Uncomment if needed
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
@@ -3528,6 +3760,7 @@ print("here reached");
 
     notifyListeners();
   }
+
 
   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(
       String phoneOrderId, var startDate, var endDate) async {
@@ -14895,6 +15128,34 @@ print(room);
         .toList();
   }
 
+
+  List<SimpleCouponModel> selectedCoupons = [];
+
+  void incrementCouponQuantity(int index) {
+    couponsByRegionList[index].quantity++;
+    _updateSelectedCoupons();
+    notifyListeners();
+  }
+
+  void decrementCouponQuantity(int index) {
+    if (couponsByRegionList[index].quantity > 0) {
+      couponsByRegionList[index].quantity--;
+      _updateSelectedCoupons();
+      notifyListeners();
+    }
+  }
+
+  void _updateSelectedCoupons() {
+    selectedCoupons = couponsByRegionList
+        .where((coupon) => coupon.quantity > 0)
+        .toList();
+  }
+
+  void clearPhoneOrderProductSelection(){
+    selectedCoupons.clear();
+    selectedProducts.clear();
+    notifyListeners();
+  }
 
 
 }

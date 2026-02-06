@@ -3,36 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
-class ProductListScreen extends StatelessWidget {
-  const ProductListScreen({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: clFFFFFF,
-      body: Consumer<SalesManProvider>(
-        builder: (context, provider, child) {
-          if (provider.petBottlesWithTissueAndAccessoryList.isEmpty) {
-            return const Center(
-              child: Text('No products available'),
-            );
-          }
-
-          return ListView.builder(
-            itemCount: provider.petBottlesWithTissueAndAccessoryList.length,
-            padding: const EdgeInsets.all(8),
-            shrinkWrap: true,
-            physics: ScrollPhysics(),
-            itemBuilder: (context, index) {
-              return ProductListItem(index: index);
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
 class ProductListItem extends StatelessWidget {
   final int index;
 
@@ -45,6 +15,7 @@ class ProductListItem extends StatelessWidget {
         final product = provider.petBottlesWithTissueAndAccessoryList[index];
 
         return Card(
+          color: clFFFFFF,
           margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -134,6 +105,93 @@ class ProductListItem extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class CouponListItem extends StatelessWidget {
+  final int index;
+
+  const CouponListItem({Key? key, required this.index}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesManProvider>(
+      builder: (context, provider, child) {
+
+        final coupon = provider.couponsByRegionList[index];
+
+        return Card(
+          color: clFFFFFF,
+          margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    coupon.couponImage,
+                    width: 60,
+                    height: 60,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        coupon.name,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "${coupon.couponPrice} AED",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        provider.decrementCouponQuantity(index);
+                      },
+                      icon: const Icon(Icons.remove),
+                    ),
+                    Text(
+                      '${coupon.quantity}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        provider.incrementCouponQuantity(index);
+                      },
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
                 ),
               ],
             ),
