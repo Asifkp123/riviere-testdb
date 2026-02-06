@@ -831,6 +831,7 @@ class CustomerReportModel {
   String remark;
   String section;
   String customerStatus;
+  String taxCategory;
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
@@ -880,6 +881,7 @@ class CustomerReportModel {
       this.remark,
       this.section,
       this.customerStatus,
+      this.taxCategory,
       this.depositCount,
       this.facilityCount,
       this.hotAndCoolDispenserCount,
@@ -892,8 +894,8 @@ class CustomerReportModel {
   CustomerReportModel copyWith({
     String? customerName,
     double? customerPrice,
-    double? vatAmount,
-    Map<String, dynamic>? couponData,
+    String? taxCategory,
+    String? customerStatus,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -935,7 +937,8 @@ class CustomerReportModel {
       addedBy,
       remark,
       section,
-      customerStatus,
+      customerStatus??this.customerStatus,
+      taxCategory??this.taxCategory,
       depositCount,
       facilityCount,
       hotAndCoolDispenserCount,
@@ -990,6 +993,7 @@ class CustomerReportModel {
         _parseString(map["REMARKS"]),
         _parseString(map["SECTION"]),
         _parseString(map["CUSTOMER_STATUS"]),
+        _parseString(map["CUSTOMER_TAX_CATEGORY"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
@@ -1006,7 +1010,7 @@ class CustomerReportModel {
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0,
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
           null, null
       );
     }
@@ -1074,10 +1078,55 @@ class CustomerReportModel {
       "FOLLOWUP_DATE": followUpDate,
       "ADDED_DATE": addedDate,
       "CUSTOMER_STATUS": customerStatus,
+      'TAX_CATEGORY':taxCategory,
       'DEPOSIT_ BOTTLES':depositCount,
       'FACILITY_BOTTLES':facilityCount,
-      'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount
+      'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount,
     };
   }
 }
 
+extension CustomerReportUI on CustomerReportModel {
+  Map<String, dynamic> toUiMap() {
+    return {
+      // "Enquiry ID": enquiryId,
+      "Customer ID": customerId,
+      "Phone": customerPhone,
+      "WhatsApp": whatsappNumber,
+      "Email": email,
+
+      "Category": customerCategory,
+      // "Status": customerStatus,
+      "DND Status": dndStatus,
+      "Vacation Status": vacationStatus,
+      // "Recently Added": recentlyAdded,
+
+      "Route": route,
+      "Region": region,
+      "Section": section,
+
+      "Building": buildingName,
+      "Building No": buildingNumber,
+      "Floor": floor,
+      "Room No": roomNumber,
+      "Landmark": landmark,
+
+      "Service Day": serviceDay,
+      "Required Bottles": requiredBottles,
+      "DSR Bottles": dsrBottles,
+
+      "Deposit Count": depositCount,
+      "Facility Count": facilityCount,
+      "Hot & Cool Dispenser": hotAndCoolDispenserCount,
+
+      "Added By Name": salesman,
+      "Added Type": addedType,
+      "Added By": addedBy,
+
+      // "Enquiry Date": enquiryDate,
+      // "Follow Up Date": followUpDate,
+      // "Added Date": addedDate,
+
+      "Remarks": remark,
+    };
+  }}

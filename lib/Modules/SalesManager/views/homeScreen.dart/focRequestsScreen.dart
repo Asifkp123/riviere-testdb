@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';

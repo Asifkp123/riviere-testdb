@@ -14273,42 +14273,106 @@ print("waterPrice124");
   final TextEditingController nameController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
   final TextEditingController vatAmountController = TextEditingController();
-
+  String taxCategory="INCLUDING";
 
   /// ---------------- INIT EDIT DATA ----------------
   void initCustomerEdit(CustomerReportModel customer) {
+
     nameController.text = customer.customerName;
     priceController.text = customer.customerPrice.toString();
-    vatAmountController.text = customer.vatAmount.toString();
-
-
-
+    taxCategory = customer.taxCategory; // can be null
+    customerStatus = customer.customerStatus; // can be null
+    print(customer.taxCategory);
+    print(taxCategory);
+    print("fffffffffffffssssssss");
     notifyListeners();
   }
   void clearCustomerEdit() {
     nameController.clear();
     priceController.clear();
     vatAmountController.clear();
+    taxCategory = "INCLUDING";
+    customerStatus = "ACTIVE";
+    notifyListeners();
   }
+  List<String> generateTrigrams(
+      String? name,
+      String? phone,
+      String? buildingName,
+      String? mainRoad,
+      String? whatsappNumber,
+      String? streetName,
+      String? region,
+      String? locationName,
+      String? email,
+      String? id) {
+    List<String> keywords = [];
+
+    // Helper function to add prefixes for a string
+    void addPrefixes(String? input) {
+      if (input == null || input.isEmpty) return;
+      String lowerCaseInput = input.toLowerCase();
+      for (int i = 1; i <= lowerCaseInput.length; i++) {
+        keywords.add(lowerCaseInput.substring(0, i));
+      }
+    }
+
+    // Add prefixes for each input
+    addPrefixes(id);
+    addPrefixes(name);
+    addPrefixes(email);
+    addPrefixes(buildingName);
+    addPrefixes(mainRoad);
+    addPrefixes(streetName);
+    addPrefixes(region);
+    addPrefixes(locationName);
+    addPrefixes(phone);
+    addPrefixes(whatsappNumber);
+
+    print('Keywords: $keywords');
+    print('keywords');
+    return keywords;
+  }
+  String? customerStatus;
+  String get effectiveCustomerStatus =>
+      customerStatus == null || customerStatus!.isEmpty
+          ? "ACTIVE"
+          : customerStatus!;
   Future<void> updateCustomerDetails({
     required String customerId,
     required String customerName,
+    required String customerPhone,
+    required String region,
+    required String location,
+    required String buildingName,
+    required String taxCategory,
     required double? customerPrice,
-    required double? vatEnabled,
+    required String customerStatus,
   }) async {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
 
-      /// 🔥 FIRESTORE UPDATE
       await db.collection("CUSTOMERS").doc(customerId).set({
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PRICE": customerPrice,
-        "VAT_AMOUNT": vatEnabled,
+        "CUSTOMER_TAX_CATEGORY": taxCategory,
+        "CUSTOMER_STATUS": customerStatus,
+        "SEARCHABLE_FIELD": generateTrigrams(
+          customerName,
+          customerPhone,
+          location,
+          buildingName,
+          region,
+          "",
+          "",
+          "",
+          "",
+          "",
+        ),// 🔥 INCLUDING / EXCLUDING / null
         "UPDATED_AT": FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      /// 🔁 LOCAL LIST UPDATE (IMMUTABLE)
       int index = customersReportList
           .indexWhere((c) => c.customerId == customerId);
 
@@ -14317,12 +14381,12 @@ print("waterPrice124");
             customersReportList[index].copyWith(
               customerName: customerName,
               customerPrice: customerPrice,
-              vatAmount: vatEnabled,
+              taxCategory: taxCategory,
+              customerStatus: customerStatus,
             );
       }
 
       filterCustomersReportList = List.from(customersReportList);
-
     } catch (e) {
       debugPrint("❌ Update customer error: $e");
     } finally {
@@ -14330,6 +14394,7 @@ print("waterPrice124");
       notifyListeners();
     }
   }
+
 
 
   Future<void> fetchInitialCustomersReport({

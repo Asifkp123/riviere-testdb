@@ -221,6 +221,7 @@ class _SalesDetailsContainer_WidgetState
                   sizedBoxHT10,
                   InkWell(
                     onTap: () {
+
                       Navigator.push(
                           context,
                           MaterialPageRoute(
