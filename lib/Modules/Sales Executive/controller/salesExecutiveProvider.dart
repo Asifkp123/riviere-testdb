@@ -18853,7 +18853,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         print("🆕 New FOC request created");
       }
 
-
+    getCustomerDetailsFromCustomers(customerId);
       /// ---------------------------------------------------
       /// 4️⃣ FINAL STATE UPDATE
       /// ---------------------------------------------------

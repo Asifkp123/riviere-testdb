@@ -353,6 +353,9 @@ class AllCustomersScreen extends StatelessWidget {
                               CustomerDetailsProvider customDetailPro =
                                   Provider.of<CustomerDetailsProvider>(context,
                                       listen: false);
+
+                              salesExPro.toggleFOCEdit(false);
+
                               salesExPro
                                   .getCustomerDetails(item.customerId)
                                   .then((customerDetailsModel) async {
@@ -360,6 +363,8 @@ class AllCustomersScreen extends StatelessWidget {
                                   await customDetailPro
                                       .weeklyAverageConsumption(
                                           item.customerId);
+                                  salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
+                                  salesExPro.notifyListeners();
                                   callNext(
                                       CustomerDetailsScreen(
                                         data: customerDetailsModel,

@@ -117,6 +117,64 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 8),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text_Widget(
+                                    text: "Customer Status",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w600,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(height: 8),
+
+                                  Row(
+                                    children: [
+                                      /// ACTIVE
+                                      Row(
+                                        children: [
+                                          Radio<String>(
+                                            value: "ACTIVE",
+                                            groupValue: provider.effectiveCustomerStatus,
+                                            activeColor: Colors.blue,
+                                            onChanged: (value) {
+                                              provider.customerStatus = value;
+                                              provider.notifyListeners();
+                                            },
+                                          ),
+                                          const Text("Active"),
+                                        ],
+                                      ),
+
+                                      const SizedBox(width: 20),
+
+                                      /// INACTIVE
+                                      Row(
+                                        children: [
+                                          Radio<String>(
+                                            value: "INACTIVE",
+                                            groupValue: provider.effectiveCustomerStatus,
+                                            activeColor: Colors.blue,
+                                            onChanged: (value) async {
+                                              bool? confirm = await _confirmInactive(context);
+
+                                              if (confirm == true) {
+                                                provider.customerStatus = value;
+                                                provider.notifyListeners();
+                                              }
+                                            },
+                                          ),
+                                          const Text("Inactive"),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
 
 
                           ],
@@ -143,6 +201,30 @@ class CustomerEditDetailScreen extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+  Future<bool?> _confirmInactive(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Confirm Action"),
+          content: const Text(
+            "Are you sure you want to inactive this customer?",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("No"),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text("Yes"),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -223,6 +305,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Future<void> _updateCustomer(
       BuildContext context, AdminProvider provider) async {
     await provider.updateCustomerDetails(
+      customerStatus: customer.customerStatus,
       buildingName: customer.buildingName,
       customerPhone: customer.customerPhone,
       location: customer.location,

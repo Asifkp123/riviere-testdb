@@ -108,7 +108,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
           child: Column(
             children: [
         
-              Consumer<MainProvider>(builder: (context565, value, _) {
+              Consumer2<MainProvider,SalesExecutiveProvider>(builder: (context565, value,v, _) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
@@ -403,9 +403,18 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                                 ),
                                               );
                                               return;
+                                            }  if (foc == customerData.approvedFocBottles) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('This FOC bottle count is already approved'),
+                                                  backgroundColor: Colors.orange,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
                                             }
                                             await value.saveFocBottleDetails(
-                                              requestedBottles: customerData.focBottlesCount!,
+                                              requestedBottles:foc,
                                               context: context,
                                               customerId: customerData.customerId,
                                               enquiryId: customerData.enquiryId,
@@ -421,8 +430,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                           width: 70,
                                           height: 40,
                                           borderRadius: 4,
-                                          image
-                                              : 'assets/icons/edit_Icon.png',
+                                          image:'assets/icons/edit_Icon.png',
 
                                         ),
 
@@ -438,7 +446,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         },
                       ),
 
-                      if(customerData.approvedFocBottles!=customerData.focBottlesCount)Column(
+                     if (int.tryParse(v.enquiryCustomerFOCBottleCt.text) !=(customerData.approvedFocBottles)) Column(
                        children: [
                          sizedBoxHT10,
                          Text_Widget(
@@ -450,7 +458,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                          //     text: customerData.focBottlesCount.toString(),
                          //     fontSize: font14),
                          Text_Widget(
-                           text: ((customerData.focBottlesCount )!-( customerData.approvedFocBottles)).toString(),
+                           text: v.enquiryCustomerFOCBottleCt.text,
                            fontSize: font14,
                          ),
 

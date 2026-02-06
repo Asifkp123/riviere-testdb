@@ -65,7 +65,7 @@ class CustomerDetailsScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer2<MainProvider,SalesExecutiveProvider>(builder: (context, value, v10,child) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
@@ -152,6 +152,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 image: 'assets/icons/edit_Icon.png',
                                 label: 'Edit',
                                 onPressed: () {
+                                  value.setFoc( data!.approvedFocBottles.toString());
+
                                   value.toggleFOCEdit(true);
                                 },
                                 backgroundColor: blue8ED0,
@@ -700,6 +702,24 @@ class CustomerDetailsScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Text_Widget(
                                 text: data!.previousSupplier, fontSize: font14),
+                            if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
+                              children: [
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "Requested Bottles",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                // Text_Widget(
+                                //     text: customerData.focBottlesCount.toString(),
+                                //     fontSize: font14),
+                                Text_Widget(
+                                  text: v10.enquiryCustomerFOCBottleCt.text,
+                                  fontSize: font14,
+                                ),
+
+                              ],
+                            ),
                             if (data!.approvedFocBottles > 0)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

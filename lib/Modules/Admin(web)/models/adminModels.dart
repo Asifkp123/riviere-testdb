@@ -895,6 +895,7 @@ class CustomerReportModel {
     String? customerName,
     double? customerPrice,
     String? taxCategory,
+    String? customerStatus,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -936,7 +937,7 @@ class CustomerReportModel {
       addedBy,
       remark,
       section,
-      customerStatus,
+      customerStatus??this.customerStatus,
       taxCategory??this.taxCategory,
       depositCount,
       facilityCount,

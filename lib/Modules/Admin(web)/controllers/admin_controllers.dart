@@ -14331,6 +14331,11 @@ print("waterPrice124");
     print('keywords');
     return keywords;
   }
+  String? customerStatus;
+  String get effectiveCustomerStatus =>
+      customerStatus == null || customerStatus!.isEmpty
+          ? "ACTIVE"
+          : customerStatus!;
   Future<void> updateCustomerDetails({
     required String customerId,
     required String customerName,
@@ -14340,6 +14345,7 @@ print("waterPrice124");
     required String buildingName,
     required String taxCategory,
     required double? customerPrice,
+    required String customerStatus,
   }) async {
     try {
       isUpdatingCustomer = true;
@@ -14349,6 +14355,7 @@ print("waterPrice124");
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PRICE": customerPrice,
         "CUSTOMER_TAX_CATEGORY": taxCategory,
+        "CUSTOMER_STATUS": customerStatus,
         "SEARCHABLE_FIELD": generateTrigrams(
           customerName,
           customerPhone,
@@ -14373,6 +14380,7 @@ print("waterPrice124");
               customerName: customerName,
               customerPrice: customerPrice,
               taxCategory: taxCategory,
+              customerStatus: customerStatus,
             );
       }
 

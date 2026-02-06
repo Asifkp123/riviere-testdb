@@ -579,6 +579,8 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                           smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
                           SharedPreferences prefs = await SharedPreferences.getInstance();
                           String? loginType = prefs.getString('loginType') ?? '';
+                          provider.enquiryCustomerFOCBottleCt.text=customerData.focBottlesCount.toString();
+                          provider.notifyListeners();
                           provider.toggleFOCEdit(false);
                           if(loginType=='BranchManager'&&kIsWeb){ /// For Branch manager access to customer details
                             callNext(BMCustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
