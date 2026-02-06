@@ -407,18 +407,19 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(9),
                                     image: const DecorationImage(
-                                      image: AssetImage("assets/couponcolorimage.png"),
+                                      image: AssetImage("assets/images/settlebg.png"),
                                       fit: BoxFit.cover,
                                     ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const Icon(
-                                        Icons.credit_card,
-                                        color: whiteFFFF,
-                                        size: 20,
-                                      ),
+                                    Image.asset(
+                                    'assets/couponcolorimage.png',
+                                    height: 20,
+                                    width: 20,
+                                    fit: BoxFit.contain,
+                                       ),
                                       const SizedBox(width: 5),
                                       Text(
                                         "Coupons",
@@ -458,6 +459,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+
                   SizedBox(
                     height: height / 8,
                   ),

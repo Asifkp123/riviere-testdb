@@ -6685,6 +6685,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
         ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         //
@@ -6729,6 +6730,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
           ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         // print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");

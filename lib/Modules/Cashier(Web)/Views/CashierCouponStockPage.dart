@@ -14,8 +14,12 @@ import '../../store manager (Web)/views/Stock Transfer/stock_transfer_tab_storew
 import '../Controllers/casher_controller.dart';
 
 class CashierCouponStockPage extends StatelessWidget {
-  String staffId;
-   CashierCouponStockPage({super.key,required this.staffId});
+  final String staffId;
+
+  const CashierCouponStockPage({
+    super.key,
+    required this.staffId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,20 +28,8 @@ class CashierCouponStockPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: AppBar(
+        title: Text('Coupons'),
         backgroundColor: whiteFFFF,
-        leading: InkWell(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: Icon(Icons.keyboard_arrow_left_sharp)),
-        title: Text(
-          "Credit Settlement",
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
-            fontSize: 18,
-            color: black1111,
-          ),
-        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(15),
@@ -53,13 +45,73 @@ class CashierCouponStockPage extends StatelessWidget {
             ),
             child: Column(
               children: [
-                // Tab Bar
-                CustomTabBarForSmWeb(
-                  onCategorySelected: (category) =>
-                      _handleCategorySelection(category, context),
+                Row(
+                  children: [
+
+                    Expanded(
+                      flex: 3,
+                      child: CustomTabBarForSmWeb(
+                        onCategorySelected: (category) =>
+                            _handleCategorySelection(category, context),
+                      ),
+                    ),
+                    sizedBoxWT20,
+
+                    Expanded(
+                      flex: 1,
+                      child: InkWell(
+                        onTap: () {
+
+                        },
+                        child: Container(
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: Color(0xFF3F51B5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Report',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    sizedBoxWT20,
+                    Expanded(
+                      flex: 1,
+                      child: InkWell(
+                        onTap: () {
+                          showCouponStockDialog(context, staffId);
+                        },
+                        child: Container(
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: Color(0xFF3F51B5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Coupon Stock',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                sizedBoxHT20,
-                // Content
+
                 Expanded(
                   child: SingleChildScrollView(
                     child: Center(
@@ -70,6 +122,8 @@ class CashierCouponStockPage extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                sizedBoxHT20,
               ],
             ),
           ),
@@ -77,6 +131,9 @@ class CashierCouponStockPage extends StatelessWidget {
       ),
     );
   }
+
+
+
 
   void _handleCategorySelection(String category, BuildContext context) async {
     final cashierProvider =
@@ -118,17 +175,19 @@ class CashierCouponStockPage extends StatelessWidget {
       );
     }
 
-    // Single widget for all tabs
-    return CashierCouponListWidget(selectedTab: category);
+
+    return CashierCouponListWidget(selectedTab: category,staffId: staffId,);
   }
 }
 
 class CashierCouponListWidget extends StatelessWidget {
   final String selectedTab;
+  final String staffId;
 
   const CashierCouponListWidget({
     super.key,
     required this.selectedTab,
+    required this.staffId,
   });
 
   @override
@@ -186,6 +245,10 @@ class CashierCouponListWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(13),
+                border: Border.all(
+                  color: Colors.purple.withOpacity(0.3),
+                  width: 1,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: grey.withOpacity(0.2),
@@ -206,7 +269,7 @@ class CashierCouponListWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "From: ${transfer.addedBy ?? 'N/A'}",
+                              text: "From: ${transfer.addedByType ?? 'N/A'}",
                               fontSize: font16,
                               fontweight: wt500,
                             ),
@@ -259,6 +322,75 @@ class CashierCouponListWidget extends StatelessWidget {
                     color: Colors.purple,
                     backgroundColor: Color.fromRGBO(230, 200, 255, 0.5),
                   ),
+                  if (selectedTab == "Pending") ...[
+                    sizedBoxHT15,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 40,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                print("llllllllllllllllll");
+                                print(transfer.transferId);
+                                print(staffId);
+                                value.rejectCouponTransfer(
+                                  context,
+                                  transfer,
+                                  staffId,
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red.shade400,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 2,
+                              ),
+                              child: Text(
+                                'Reject',
+                                style: TextStyle(
+                                  color: whiteFFFF,
+                                  fontSize: font14,
+                                  fontWeight: wt600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT15,
+                        Expanded(
+                          child: SizedBox(
+                            height: 40,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                value.approveCouponTransfer(
+                                  context,
+                                  transfer,
+                                  staffId,
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 2,
+                              ),
+                              child: Text(
+                                'Approve',
+                                style: TextStyle(
+                                  color: whiteFFFF,
+                                  fontSize: font14,
+                                  fontWeight: wt600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             );
@@ -267,4 +399,213 @@ class CashierCouponListWidget extends StatelessWidget {
       },
     );
   }
+}
+
+
+void showCouponStockDialog(BuildContext context, String cashierId) {
+  final provider = Provider.of<CashierProvider>(context, listen: false);
+
+  provider.fetchCashierCouponStock(cashierId);
+
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.6,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.8,
+          ),
+          padding: EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Coupon Stock',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: black1111,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 15),
+              Divider(),
+              SizedBox(height: 15),
+
+              Expanded(
+                child: Consumer<CashierProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isLoadingCouponStock) {
+                      return Center(
+                        child: CircularProgressIndicator(),
+                      );
+                    }
+
+                    if (provider.cashierCouponsData.isEmpty) {
+                      return Center(
+                        child: Text(
+                          'No Coupons Available',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      );
+                    }
+
+                    return SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Coupons Header Container
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: greyEBEB.withOpacity(0.3),
+                              border: Border.all(color: greyEBEB),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Coupons',
+                              style: TextStyle(
+                                color: black1111,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(height: 10),
+
+                          // Coupons List
+                          ListView.separated(
+                            itemCount: provider.cashierCouponsData.length,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            separatorBuilder: (context, index) => SizedBox(height: 8),
+                            itemBuilder: (BuildContext context, int index) {
+                              String couponId = provider.cashierCouponsData.keys.elementAt(index);
+                              Map<String, dynamic> couponItem = provider.cashierCouponsData[couponId]!;
+
+                              return _buildCouponContainer(couponItem);
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
+  return Container(
+    padding: EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(
+        color: greyEBEB,
+        width: 1,
+      ),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Row(
+      children: [
+        // Coupon Image
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(
+              'assets/coupen_Img.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+
+        SizedBox(width: 12),
+
+        // Coupon Details
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                couponItem['productName'] ?? 'N/A',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
+                ),
+              ),
+              SizedBox(height: 4),
+              Row(
+                children: [
+                  Text(
+                    'Serial: ${couponItem['serialNumber'] ?? 'N/A'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Leafs: ${couponItem['leafCount'] ?? 0}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+
+        // Stock Count
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: greenFFBA.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            '${couponItem['quantity'] ?? 0}',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.green,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

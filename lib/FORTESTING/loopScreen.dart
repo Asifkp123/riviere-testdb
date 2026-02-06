@@ -1558,7 +1558,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
-                      syncCouponsToProducts("1756891204994000");
+                      // syncCouponsToProducts("1756891204994000");
+                      syncCouponsToStaffProducts("1757318619480000","1759215527596");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -3326,6 +3327,68 @@ Future<void> syncCouponsToProducts(String regionId) async {
 
   } catch (e, stackTrace) {
     print("Critical Error during sync: $e");
+    print("Stack trace: $stackTrace");
+  }
+}
+
+Future<void> syncCouponsToStaffProducts(String regionId, String staffId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    print("--- Starting Staff Coupon Sync ---");
+    print("Region ID: $regionId | Staff ID: $staffId");
+
+    QuerySnapshot couponSnapshot = await firestore
+        .collection('COUPONS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    if (couponSnapshot.docs.isEmpty) {
+      print("No coupons found to sync for region: $regionId");
+      return;
+    }
+
+    QuerySnapshot staffStockSnapshot = await firestore
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: staffId)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    if (staffStockSnapshot.docs.isEmpty) {
+      print("Error: No STOCKS document found for Staff ID: $staffId");
+      return;
+    }
+
+    String staffDocId = staffStockSnapshot.docs.first.id;
+    print("Found Staff STOCKS document: $staffDocId");
+
+    CollectionReference staffProductsSubCollection = firestore
+        .collection('STOCKS')
+        .doc(staffDocId)
+        .collection('PRODUCTS');
+
+    WriteBatch batch = firestore.batch();
+    int count = 0;
+
+    for (var couponDoc in couponSnapshot.docs) {
+      Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+
+      couponData['STOCK'] = 0;
+      couponData['LAST_UPDATED'] = FieldValue.serverTimestamp();
+
+      DocumentReference productRef = staffProductsSubCollection.doc(couponDoc.id);
+
+      batch.set(productRef, couponData, SetOptions(merge: true));
+      count++;
+    }
+
+    await batch.commit();
+
+    print("--- Sync Complete ---");
+    print("Successfully added $count coupons to Staff ($staffId) stock.");
+
+  } catch (e, stackTrace) {
+    print("Error during staff coupon sync: $e");
     print("Stack trace: $stackTrace");
   }
 }
