@@ -2455,6 +2455,7 @@ class SalesManProvider extends ChangeNotifier {
       dsrReturnCount = 0;
       dsrSaleCount = 0;
       soldFocBottles = 0;
+      soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
@@ -2466,6 +2467,7 @@ class SalesManProvider extends ChangeNotifier {
       dsrReturnCount = 0;
       dsrSaleCount = 0;
       soldFocBottles = 0;
+      soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
@@ -2481,6 +2483,7 @@ class SalesManProvider extends ChangeNotifier {
     dsrReturnCount = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
+    soldMfocBottles = 0;
     fiveGallonReturnQuantity = 0;
     extraFiveGallonFacilityQty = 0;
     extraFiveGallonDepositQty = 0;
@@ -2503,6 +2506,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   int soldFocBottles = 0;
+  int soldMfocBottles = 0;
   bool isDecrementSaleLoading = false;
   
   Future<void> decrementSale(
@@ -4672,6 +4676,7 @@ print("userId");
     lostDepositQuantity = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
+    soldMfocBottles = 0;
     numberOfCoupons = 0;
     dsrReturnCount = 0;
     couponViewMore = false;
@@ -5335,6 +5340,10 @@ print("userId");
   async {
 
     try {
+      // Initialize soldMfocBottles from approvedMarketingFocBottles if not already set
+      if (soldMfocBottles == 0 && (customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      }
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
         await
@@ -5462,6 +5471,7 @@ print("userId");
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
+      salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -5972,6 +5982,13 @@ print("userId");
       );
 
       safeAdd("FOC_BOTTLES", soldFocBottles);
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
+      
+      // Add Marketing FOC bottles if available
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
+      }
+
 
     } else {
       safeAdd("DSR_BOTTLES", 0);
@@ -5987,6 +6004,7 @@ print("userId");
 
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", 0);
       safeAdd("FOC_BOTTLES", 0);
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
     }
 
     // Base user + bill details
@@ -6397,6 +6415,7 @@ print("userId");
         "RETURN_BOTTLES": (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles,
         "FILLED_FIVE_GALLON_BOTTLE": 0,
         "FOC_BOTTLES": soldFocBottles,
+        "M-FOC_BOTTLES": soldMfocBottles,
         "CANCELLED_REMARKS": cancelRemarkController.text,
       });
 
