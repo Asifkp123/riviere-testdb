@@ -3780,6 +3780,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (approvedFocBottles > 0) {
       salesMap["FOC_BOTTLES"] = approvedFocBottles;
     }
+    if ((approvedMarketingFocBottles ?? 0) > 0) {
+      salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
+    }
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
       "DEPOSIT": depositQuantity,
