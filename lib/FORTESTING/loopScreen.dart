@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
     .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "101")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -387,7 +387,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "101")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -419,7 +419,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "805")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     WriteBatch batch = db.batch();
@@ -451,7 +451,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "805")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     WriteBatch batch = db.batch();
@@ -1559,7 +1559,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      syncCouponsToStaffProducts("1757318619480000","1759215527596");
+                      // syncCouponsToStaffProducts("1757318619480000","1759215527596");
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -1574,12 +1574,12 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
-                       // deleteCustomersWhereKottappadiSerive();
+                       deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadiSerive();
                        //
-                       // deleteCustomersWhereKottappadiSerive101();
-                       // deleteCustomersWhereKottappadiSerive101Ser();
-                       //
+                       deleteCustomersWhereKottappadiSerive101();
+                       deleteCustomersWhereKottappadiSerive101Ser();
+
                        // deleteCustomersWhereKottappadiSerive303Ser();
                        // deleteCustomersWhereKottappadiSerive303Cus();
                        //
