@@ -22,3 +22,4 @@ class SelectedCouponModel {
     "TOTAL_AMOUNT": leafPrice * redeemedCount,
   };
 }
+

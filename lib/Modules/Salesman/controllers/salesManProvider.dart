@@ -3593,6 +3593,8 @@ print("here reached");
   //
   //   notifyListeners();
   // }
+
+  List<SimpleCouponModel> selectedCouponsNew = [];
   createPhoneOrderBySalesManOrDriver(
       CustomerDetailsModel customerData,
       String addedById,
@@ -3662,7 +3664,7 @@ print("here reached");
     }
 
     // 🔹 NEW: Add coupons to the same PRODUCTS map
-    for (var coupon in selectedCoupons) {
+    for (var coupon in selectedCouponsNew) {
       if (coupon.quantity > 0) {
         double totalPrice = coupon.couponPrice * coupon.quantity;
         grandTotal += totalPrice;
@@ -15313,7 +15315,7 @@ print(room);
   }
 
 
-  List<SimpleCouponModel> selectedCoupons = [];
+  // List<SimpleCouponModel> selectedCoupons = [];
 
   void incrementCouponQuantity(int index) {
     couponsByRegionList[index].quantity++;
@@ -15330,7 +15332,7 @@ print(room);
   }
 
   void _updateSelectedCoupons() {
-    selectedCoupons = couponsByRegionList
+    selectedCouponsNew = couponsByRegionList
         .where((coupon) => coupon.quantity > 0)
         .toList();
   }
