@@ -83,10 +83,10 @@ class markExess extends StatelessWidget {
                           Provider.of<DriverProvider>(context, listen: false).setExcessShortageTab("Shortage");
                         },
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 11),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Shortage"
-                                ?Color(0xff008ED0)
+                                ?const Color(0xff008ED0)
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -105,7 +105,7 @@ class markExess extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(
                         onTap: () {
@@ -115,10 +115,10 @@ class markExess extends StatelessWidget {
         
                           },
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 11),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                             color: Provider.of<DriverProvider>(context).selectedExcessShortageTab == "Excess"
-                                ? Color(0xff008ED0)
+                                ? const Color(0xff008ED0)
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -471,7 +471,7 @@ class CustomAlertDialog extends StatelessWidget {
                         } else {
                           // Show snackbar if all controllers are empty
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               content: Text("Please enter at least one product quantity"),
                               backgroundColor: Colors.red,
                               behavior: SnackBarBehavior.floating,
@@ -755,7 +755,7 @@ class shortageOrExcess extends StatelessWidget {
                                                       'assets/loading.gif',
                                                       scale: 5,
                                                     ),
-                                                    SizedBox(height: 10),
+                                                    const SizedBox(height: 10),
                                                     Text_Widget(
                                                       text: "Submitting...",
                                                       fontSize: font12,
@@ -844,7 +844,7 @@ class shortageOrExcess extends StatelessWidget {
 
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text("Please enter at least one product quantity"),
                                   backgroundColor: Colors.red,
                                   behavior: SnackBarBehavior.floating,
@@ -1086,7 +1086,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       height: 65,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -1110,7 +1110,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
               child: Image.asset(iconName),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: 8,
           ),
           Expanded(
@@ -1123,7 +1123,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
           ),
           //   Spacer(),
           Container(
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: 10,
             ),
             //height: 40,
@@ -1145,12 +1145,12 @@ class SpecialOrderStatusCard extends StatelessWidget {
                 // ),
                 TextFormField(
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     border: InputBorder.none,
                     constraints: BoxConstraints(maxWidth: 40),
                     contentPadding: EdgeInsets.only(left: 3, bottom: 4),
                   ),
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                   textAlign: TextAlign.left,
                   initialValue: count.toString(),
                   inputFormatters: [
@@ -1227,8 +1227,8 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
   Widget _buildListItem(String title, String imagePath) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-      margin: EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
@@ -1242,14 +1242,14 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
           Row(
             children: [
               Image.asset(imagePath, width: 40, height: 40),
-              SizedBox(width: 10),
-              Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+              const SizedBox(width: 10),
+              Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
             ],
           ),
           Row(
             children: [
               IconButton(
-                icon: Icon(Icons.remove_circle_outline, color: Colors.grey),
+                icon: const Icon(Icons.remove_circle_outline, color: Colors.grey),
                 onPressed: () {
                   setState(() {
                     quantities[title] = (quantities[title] ?? 0) - 1;
@@ -1261,10 +1261,10 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
               ),
               Text(
                 "${quantities[title] ?? 0}",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               IconButton(
-                icon: Icon(Icons.add_circle_outline, color: Colors.blue),
+                icon: const Icon(Icons.add_circle_outline, color: Colors.blue),
                 onPressed: () {
                   setState(() {
                     quantities[title] = (quantities[title] ?? 0) + 1;
@@ -1288,22 +1288,22 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
               color: whiteF7F7,
             borderRadius: BorderRadius.circular(12)
           ),
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           width:double.infinity,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Select Items", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const Text("Select Items", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
             
                 // 5 Gallon List
-                Text("5 Gallon Bottle", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                const Text("5 Gallon Bottle", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
                 sizedBoxHT10,
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: value.fiveGallonList.length,
                   itemBuilder: (context, index) {
                     return _buildListItem(
@@ -1312,14 +1312,14 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                     );
                   },
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
             
                 // Pet Bottles List
-                Text("Pet Bottles", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                const Text("Pet Bottles", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
                 sizedBoxHT10,
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: value.petBottlesList.length,
                   itemBuilder: (context, index) {
                     return _buildListItem(
@@ -1328,14 +1328,14 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                     );
                   },
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
             
                 // Accessories List
-                Text("Accessories", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                const Text("Accessories", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
                 sizedBoxHT10,
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: value.accessoriesList.length,
                   itemBuilder: (context, index) {
                     return _buildListItem(
@@ -1344,7 +1344,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                     );
                   },
                 ),
-                SizedBox(height: 15),
+                const SizedBox(height: 15),
             
                 // Buttons
                 Row(
@@ -1358,7 +1358,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                         },
                       ),
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: "Submit",
@@ -1436,7 +1436,7 @@ class ProductsWidget extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 5),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.withOpacity(0.12)),
                     borderRadius: BorderRadius.circular(8),
@@ -1569,7 +1569,7 @@ class BottleInputWidget extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.withOpacity(0.12)),
                     borderRadius: BorderRadius.circular(8),
@@ -1711,13 +1711,13 @@ class damageDialog extends StatelessWidget {
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.black54,
                   tabs: [
-                    Tab(text: "Filled Gallon"),
-                    Tab(text: "Empty Gallon"),
+                    const Tab(text: "Filled Gallon"),
+                    const Tab(text: "Empty Gallon"),
                   ],
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Tab Content
               SizedBox(
@@ -1739,7 +1739,7 @@ class damageDialog extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Buttons
               Row(
@@ -1762,7 +1762,7 @@ class damageDialog extends StatelessWidget {
                       },
                     ),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: "Submit",
@@ -1805,7 +1805,7 @@ class damageDialog extends StatelessWidget {
                           // value.checkTodayDamageData();
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               content: Text("Please enter at least one product quantity"),
                               backgroundColor: Colors.red,
                               behavior: SnackBarBehavior.floating,
@@ -1838,7 +1838,7 @@ class damageDialog extends StatelessWidget {
         .toList();
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       itemCount: damageList.length,
       itemBuilder: (context, index) {
         final item = damageList[index];
@@ -1848,7 +1848,7 @@ class damageDialog extends StatelessWidget {
         }
 
         return Padding(
-          padding: EdgeInsets.only(bottom: 2),
+          padding: const EdgeInsets.only(bottom: 2),
           child: damageTextFiled(
             controller: item.controller,
             iconData: Icons.arrow_downward_sharp,
@@ -1885,7 +1885,7 @@ class damageDialogSalesMan extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Tab Bar
-              Text(
+              const Text(
                 "Filled Gallon",
                 style: TextStyle(
                   fontSize: 15,
@@ -1894,7 +1894,7 @@ class damageDialogSalesMan extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Tab Content
               SizedBox(
@@ -1911,7 +1911,7 @@ class damageDialogSalesMan extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Buttons
               Row(
@@ -1934,7 +1934,7 @@ class damageDialogSalesMan extends StatelessWidget {
                       },
                     ),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: "Submit",
@@ -1976,7 +1976,7 @@ class damageDialogSalesMan extends StatelessWidget {
                           // value.checkTodayDamageData();
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               content: Text("Please enter at least one product quantity"),
                               backgroundColor: Colors.red,
                               behavior: SnackBarBehavior.floating,
@@ -2011,7 +2011,7 @@ class damageDialogSalesMan extends StatelessWidget {
         .toList();
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       itemCount: damageList.length,
       itemBuilder: (context, index) {
         final item = damageList[index];
@@ -2022,7 +2022,7 @@ class damageDialogSalesMan extends StatelessWidget {
 
 
         return Padding(
-          padding: EdgeInsets.only(bottom: 2),
+          padding: const EdgeInsets.only(bottom: 2),
           child: damageTextFiled(
             controller: item.controller,
             iconData: Icons.arrow_downward_sharp,
@@ -2107,8 +2107,8 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
           
           
                   Container(
-                    padding: EdgeInsets.all(16),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.all(16),
+                    decoration: const BoxDecoration(
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
@@ -2137,7 +2137,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                             },
                           ),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: "Submit",
@@ -2172,7 +2172,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
           
                                 if (driverId == null || driverId.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                       content: Text("Driver ID not found"),
                                       backgroundColor: Colors.red,
                                       behavior: SnackBarBehavior.floating,
@@ -2198,16 +2198,16 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                   barrierDismissible: false,
                                   builder: (BuildContext context) {
                                     return AlertDialog(
-                                      title: Text("Confirm Submit"),
-                                      content: Text("Are you sure you want to submit the damage item?"),
+                                      title: const Text("Confirm Submit"),
+                                      content: const Text("Are you sure you want to submit the damage item?"),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, false),
-                                          child: Text("Cancel"),
+                                          child: const Text("Cancel"),
                                         ),
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, true),
-                                          child: Text("Submit"),
+                                          child: const Text("Submit"),
                                         ),
                                       ],
                                     );
@@ -2253,7 +2253,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                 }
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content: Text("Please enter at least one product quantity"),
                                     backgroundColor: Colors.red,
                                     behavior: SnackBarBehavior.floating,
@@ -2288,7 +2288,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
     value.unloadedList.where((item) => item.productCategory == category).toList();
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: damageList.length,
       itemBuilder: (context, index) {
         final item = damageList[index];
@@ -2299,7 +2299,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
         }
 
         return Padding(
-          padding: EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: 8),
           child: damageTextFiled(
             controller: item.controller,
             iconData: Icons.arrow_downward_sharp,

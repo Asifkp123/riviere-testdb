@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/regionSalesReport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/fontSize.dart';
@@ -459,6 +460,93 @@ class CashierMainHomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Consumer<CashierProvider>(
+                        builder: (context, cashierPro, child) {
+                          return InkWell(
+                            onTap: cashierPro.isFetchingStaff || cashierPro.isFetchingCoupons
+                                ? null
+                                : () async {
+                              if (userId != null && regionId != null) {
+                                cashierPro.selectedStaff = null;
+                                await cashierPro.fetchAllStaff(regionId);
+                                await cashierPro.fetchCoupons(regionId);
+
+                                callNext(
+                                  CashierCouponTransferPage(
+                                    regionId: regionId,
+                                    cashierId: userId,
+                                  ),
+                                  context,
+                                );
+                              }
+                            },
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    image: const DecorationImage(
+                                      image: AssetImage("assets/images/settlebg.png"),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.swap_horiz,
+                                        color: whiteFFFF,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        "Coupon Transfer",
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // Loading overlay
+                                if (cashierPro.isFetchingStaff || cashierPro.isFetchingCoupons)
+                                  Positioned.fill(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(9),
+                                        color: Colors.black.withOpacity(0.3),
+                                      ),
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+
 
                   SizedBox(
                     height: height / 8,

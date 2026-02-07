@@ -13326,7 +13326,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
   Future<void> checkCouponStockRealTime(
-      String couponId, String couponName, String enteredQuantity, BuildContext context) async {
+      String couponId, String couponName, String enteredQuantity, BuildContext context)
+  async {
     try {
       String warningKey = "${couponId}_${enteredQuantity}";
       if (hasCouponStockWarning[warningKey] == true) {

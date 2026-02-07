@@ -1138,27 +1138,10 @@ class HomeScreen_Driver extends StatelessWidget {
                       ),
                         InkWell(
                           onTap: () async {
-                            print("Driver has today damage data: ${driver.hasTodayDamageData}");
-                            // if (driver.hasTodayDamageData) {
-                            //   final damageData = await Provider.of<DriverProvider>(context, listen: false).fetchTodayDamage();
-                            //   if (damageData != null) {
-                            //     final provider = Provider.of<DriverProvider>(context, listen: false);
-                            //     provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
-                            //     provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
-                            //   }
-                            // }
-                            // else {
-                            //   final provider = Provider.of<DriverProvider>(context, listen: false);
-                            //   provider.loadingFiveGallonBottleController.clear();
-                            //   provider.loadedEmptyFiveGallonBottleController.clear();
-                            // }
+
                             callNext(MarkDamagePage(), context);
                           },
-                          // child: ButtonContainer(
-                          //   ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
-                          //       ? "Edit Damage"
-                          //       : "Mark Damage",
-                          // ),
+
                           child: ButtonContainer(
                             ButtonName: "Mark Damage",
                           ),

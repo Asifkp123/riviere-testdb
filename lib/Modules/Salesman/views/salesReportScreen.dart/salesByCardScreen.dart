@@ -161,9 +161,10 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                   provider.toggleSalesByCashProductsList();
                                 },
                                 child: Container(
+                                  width:width/1.1,
                                   padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
                                   decoration:BoxDecoration(
-                                      color: clFFFFFF,
+                                      color: blueF1F5,
                                       boxShadow:[
                                         BoxShadow(
                                           color: Colors.black.withOpacity(0.05),
@@ -174,15 +175,16 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(30)
                                   ),
                                   child:  Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text('Products',
                                         style: GoogleFonts.poppins(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
-                                          color: black4D,
+                                          color: grey5454,
                                         ),),
                                       const SizedBox(width: 10,),
-                                      const Icon(Icons.keyboard_arrow_down_outlined),
+                                      const Icon(Icons.keyboard_arrow_down_outlined,color: grey5454,),
                                     ],
                                   ),
                                 ),
@@ -193,9 +195,10 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                   provider.toggleSalesByCashProductsList();
                                 },
                                 child: Container(
+                                  width:width/1.1,
                                   padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
                                   decoration:BoxDecoration(
-                                      color: clFFFFFF,
+                                      color: blueF1F5,
                                       boxShadow:[
                                         BoxShadow(
                                           color: Colors.black.withOpacity(0.05),
@@ -206,15 +209,16 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(30)
                                   ),
                                   child:  Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text('Products',
                                         style: GoogleFonts.poppins(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
-                                          color: black4D,
+                                          color: grey5454,
                                         ),),
                                       const SizedBox(width: 10,),
-                                      const Icon(Icons.keyboard_arrow_up_outlined),
+                                      const Icon(Icons.keyboard_arrow_up_outlined,color: grey5454,),
                                     ],
                                   ),
                                 ),
