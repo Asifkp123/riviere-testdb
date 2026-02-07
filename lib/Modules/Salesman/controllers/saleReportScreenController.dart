@@ -402,6 +402,7 @@ for(var element in filterSalesByCardList){
 
   int fiveGallonBottleCount = 0;
   int focBottlesCount = 0;
+  int mfocBottlesCount = 0;
   List<ProductDetail> productReportPetBottles = [];
   List<ProductDetail> productReportAccessories = [];
   List<ProductDetail> productReportOthers = [];
@@ -425,6 +426,7 @@ for(var element in filterSalesByCardList){
       productReportOthers.clear();
       fiveGallonBottleCount = 0;
       focBottlesCount = 0;
+      mfocBottlesCount = 0;
       totalCouponBookSaleCountDetails = 0;
       totalCouponBookSaleDetails = 0;
       couponSalesQuantityMap={};
@@ -442,15 +444,29 @@ for(var element in filterSalesByCardList){
       fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       print("Five gallon count: $fiveGallonBottleCount");
       notifyListeners();
-
+print(1111111111111);
       final focBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('FOC_BOTTLES'))
           .get();
+      print(22222222222);
+
+      final mfocBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('M_FOC_BOTTLES'))
+          .get();
+      print(3333333333333);
+
+      print(3333333333333);
+
       focBottlesCount = focBottlesQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      mfocBottlesCount = mfocBottlesQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
       print("FOC bottles count: $focBottlesCount");
+      print("FOC bottles count: $mfocBottlesCount");
 
       notifyListeners();
 
@@ -671,8 +687,10 @@ for(var element in filterSalesByCardList){
       productReportIsLoading = false;
       errorMessage = null;
       notifyListeners();
-    } catch (e) {
+    } catch (e, s) {
       productReportIsLoading = false;
+      debugPrint("🔥 Firestore error: $e");
+      debugPrintStack(stackTrace: s);
       notifyListeners();
     }
   }

@@ -104,10 +104,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       
       provider.updateIndex(hasNewAgreement ? 0 : 1);
       provider.notifyAgreementPdf(hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
-      if (executiveProvider.saleGrandTotalAmount == 0.0) {
-        provider.updateIndex(0);
-        provider.notifyAgreementPdf(false);
-      }
+      // if (executiveProvider.saleGrandTotalAmount == 0.0) {
+      //   provider.updateIndex(0);
+      //   provider.notifyAgreementPdf(false);
+      // }
       print("   After update - selectedIndex: ${provider.selectedIndex}");
       print("   After update - isAccessoryGenerated: ${provider.isAccessoryGenerated}");
       
@@ -2825,7 +2825,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               ),
                             ),
                           ),
-                          provider.isAccessoryGenerated
+                          !provider.isAccessoryGenerated
                               ? Padding(
                             padding:
                             const EdgeInsets.symmetric(vertical: 15.0),
