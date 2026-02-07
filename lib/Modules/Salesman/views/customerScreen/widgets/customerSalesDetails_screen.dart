@@ -1834,7 +1834,8 @@ class _CustomerSalesDetailsScreenState
                   final bool shouldHide =
                       widget.customerData.approvedCreditCustomer == "YES" ||
                           (!hasDepositOrFacility &&
-                              value1.approvedFocBottles > 0);
+                              value1.approvedFocBottles > 0 &&
+                              value1.approvedMarketingFocBottles <= 0);
         
                   return shouldHide
                       ? const SizedBox.shrink()
@@ -2735,7 +2736,8 @@ class _CustomerSalesDetailsScreenState
                               .isNotEmpty ||
                           (provider.depositQuantity != 0 ||
                               provider.facilityQuantity != 0) ||
-                          provider.approvedFocBottles > 0
+                          provider.approvedFocBottles > 0 ||
+                          provider.approvedMarketingFocBottles > 0
                       ? Padding(
                           padding:
                               const EdgeInsets.only(top: 16, left: 16, right: 16),
@@ -2774,7 +2776,8 @@ class _CustomerSalesDetailsScreenState
                                         widget.customerData
                                                 .approvedCreditCustomer ==
                                             "NO" &&
-                                        provider.approvedFocBottles <= 0) {
+                                        provider.approvedFocBottles <= 0 &&
+                                        provider.approvedMarketingFocBottles <= 0) {
                                       showSnackbar(
                                           context, "Please select payment type");
                                       hasValidationErrors = true;
