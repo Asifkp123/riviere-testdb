@@ -207,7 +207,7 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -504,7 +504,7 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();

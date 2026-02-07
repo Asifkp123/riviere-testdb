@@ -3782,7 +3782,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
-      salesMap["M-FOC_BOTTLES"] = approvedMarketingFocBottles;
+      salesMap["M_FOC_BOTTLES"] = approvedMarketingFocBottles;
     }
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
@@ -4583,6 +4583,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        baseBillQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
       ]);
       final damageFilledAgg = await damageFilledQuery
           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -4599,6 +4600,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final fiveGallonResult = futures[5] as AggregateQuerySnapshot;
       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
       final focBottleResult = futures[7] as AggregateQuerySnapshot;
+      final mfocBottleResult = futures[8] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -4719,9 +4721,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           emptyGallonResult.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       final int focBottleCount =
           focBottleResult.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+ final int mfocBottleCount =
+          mfocBottleResult.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
       final int updatedStock = actualFilledGallonStock -
-          (fiveGallonBottleCount + damageFilledSum + focBottleCount);
+          (fiveGallonBottleCount + damageFilledSum + focBottleCount+mfocBottleCount);
       // final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
       final int updatedEmptyStock =
           actualEmptyGallonStock + (emptyGallonBottleCount - damageEmptySum);
@@ -13807,6 +13811,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
+      int mfocBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -13819,7 +13824,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += focQty;
+        mfocBottles += mfocQty;
+
 
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -13957,7 +13965,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
       if (filledBottleId != null) {
         finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) -
-            (salesFilledBottles + focBottles);
+            (salesFilledBottles + focBottles+mfocBottles );
         print(
             "Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
@@ -16290,6 +16298,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         salesQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        salesQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
       ]);
 
       int totalDamagedFilled =
@@ -16317,13 +16326,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalReturnedEmpty =
           results[9].getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFOCFilled = results[10].getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFOCFilled = results[11].getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
+
 
       int finalFilledStock = totalLoadedFilled -
           totalUnloadedFilled -
           totalSoldFilled -
           totalDamagedFilled -
           totalSentFilled -
-          totalFOCFilled;
+          totalFOCFilled-totalmFOCFilled;
       int finalEmptyStock = totalLoadedEmpty -
           totalUnloadedEmpty +
           totalReturnedEmpty -
@@ -16469,6 +16480,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         salesQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        salesQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
+
+
+
+
       ]);
 
       int totalDamagedFilled =
@@ -16496,13 +16512,16 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalReturnedEmpty =
           results[9].getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFOCFilled = results[10].getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFOCFilled = results[11].getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
       int finalFilledStock = totalLoadedFilled -
           totalUnloadedFilled -
           totalSoldFilled -
           totalDamagedFilled -
           totalSentFilled -
-          totalFOCFilled;
+          totalFOCFilled-
+          totalmFOCFilled
+    ;
       int finalEmptyStock = totalLoadedEmpty -
           totalUnloadedEmpty +
           totalReturnedEmpty -

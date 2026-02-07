@@ -71,7 +71,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                         Expanded(
                           flex: 3,
                           child: Text_Widget(
-                            text: "Product wise sales Report ",
+                            text: "Product wise sales Reports ",
                             fontSize: 18,
                             fontweight: FontWeight.w600,
                             color: black1111,
