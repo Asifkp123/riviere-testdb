@@ -331,6 +331,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   // DateTime day = DateTime.now();
                   // DateTime firstDate = DateTime(day.year, day.month, day.day);
                   // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.showSalesByCashProductList = false;
                   reportPro.setSalesByCashDefault(day);
                   reportPro.paymentByCashListCollapse();
                   reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
@@ -355,6 +356,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.showSalesByCashProductList = false;
                 reportPro.setSalesByCardDefault(day);
                 reportPro.paymentByCardListCollapse();
                reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);

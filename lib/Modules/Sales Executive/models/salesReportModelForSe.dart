@@ -43,6 +43,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     String taxCategory;
     double vatAmount;
     int focBottles;
+    final List<Map<String, dynamic>> couponDetails;
+
 
     SalesReportModelForSe({
       required this.customerId,
@@ -82,6 +84,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       this.taxCategory = 'INCLUDING',
       this.vatAmount = 0,
       this.focBottles = 0,
+      required this.couponDetails,
     }) : fiveGallonBottle = fiveGallonBottle ??
         FiveGallonBottleModel(
           deposit: 0,
@@ -208,6 +211,28 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         }
       }
 
+      List<Map<String, dynamic>> couponDetailsList = [];
+
+      if (map['COUPON_DETAILS'] != null) {
+        var detailsData = map['COUPON_DETAILS'];
+
+        if (detailsData is List) {
+          for (var value in detailsData) {
+            if (value is Map<String, dynamic>) {
+              couponDetailsList.add({
+                'couponId': value['coupon_id'] ?? '',
+                'couponName': value['coupon_name'] ?? '',
+                'leafCount': (value['leaf_count'] ?? 0).toInt(),
+                'leafPrice': (value['leaf_price'] ?? 0).toDouble(),
+                'redeemedCount': (value['redeemed_count'] ?? 0).toInt(),
+                'totalAmount': (value['total_amount'] ?? 0).toDouble(),
+              });
+            }
+          }
+        }
+      }
+
+
       return SalesReportModelForSe(
         customerId: map["CUSTOMER_ID"] ?? "",
         customerName: map["CUSTOMER_NAME"] ?? "",
@@ -250,6 +275,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         taxCategory: _parseTaxCategory(map["TAX_CATEGORY"]),
         vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
         focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() + (map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toInt(),
+        couponDetails: couponDetailsList
       );
     }
 

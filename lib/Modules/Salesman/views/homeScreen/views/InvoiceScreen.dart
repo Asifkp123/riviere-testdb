@@ -1871,11 +1871,22 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     List<SalesTableItem> tableItems = [];
                                     // Calculate water quantity excluding coupon payments
                                     int waterQuantityForInvoice = salesManPro.dsrSaleCount;
+
                                     if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
-                                      // Subtract coupon quantity from total water count
-                                      waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
+                                      // Calculate total coupon units from multi-coupon list
+                                      int totalCouponUnits = salesManPro.selectedCoupons.fold(
+                                        0,
+                                            (sum, c) => sum + c.redeemedCount,
+                                      );
+
+                                      waterQuantityForInvoice = salesManPro.dsrSaleCount - totalCouponUnits;
+
+                                      if (waterQuantityForInvoice < 0) {
+                                        waterQuantityForInvoice = 0; // avoid negative qty
+                                      }
                                     }
-                                    
+
+
                                     if (waterQuantityForInvoice > 0) {
                                       tableItems.add(
                                         SalesTableItem(

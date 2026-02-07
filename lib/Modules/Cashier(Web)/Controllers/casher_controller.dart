@@ -8,6 +8,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -12635,5 +12637,930 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     notifyListeners();
   }
 
+
+  /// Coup0ons all funtion................
+
+
+  List<TransferModel> cashierCouponPendingList = [];
+  List<TransferModel> cashierCouponApprovedList = [];
+  List<TransferModel> cashierCouponRejectedList = [];
+
+  bool isLoadingCouponPending = false;
+  bool isLoadingCouponApproved = false;
+  bool isLoadingCouponRejected = false;
+
+  String selectedCouponTab = "Pending";
+
+  void setSelectedCouponTab(String tab) {
+    selectedCouponTab = tab;
+    notifyListeners();
+  }
+
+  /// fetch section.........
+  String formatTime(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+  Future<void> getCashierPendingCoupons(String cashierId) async {
+    if (isLoadingCouponPending) return;
+    isLoadingCouponPending = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponPendingList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponPendingList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching pending coupons: $e");
+    } finally {
+      isLoadingCouponPending = false;
+      notifyListeners();
+    }
+  }
+  Future<void> getCashierApprovedCoupons(String cashierId) async {
+    if (isLoadingCouponApproved) return;
+    isLoadingCouponApproved = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponApprovedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponApprovedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching approved coupons: $e");
+    } finally {
+      isLoadingCouponApproved = false;
+      notifyListeners();
+    }
+  }
+  Future<void> getCashierRejectedCoupons(String cashierId) async {
+    if (isLoadingCouponRejected) return;
+    isLoadingCouponRejected = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      cashierCouponRejectedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponRejectedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching rejected coupons: $e");
+    } finally {
+      isLoadingCouponRejected = false;
+      notifyListeners();
+    }
+  }
+
+  /// Approve section.........
+  Future<void> approveCouponTransfer(
+      BuildContext context,
+      TransferModel transfer,
+      String currentCashierId,
+      )
+  async {
+    bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Approval'),
+          content: Text('Are you sure you want to approve this coupon transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Center(child: CircularProgressIndicator()),
+      );
+
+      final batch = FirebaseFirestore.instance.batch();
+      final transferDoc = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id);
+
+      batch.set(transferDoc, {
+        'TRANSFER_STATUS': 'Approved',
+        'APPROVED_BY': currentCashierId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await batch.commit();
+
+      final stockBatch = FirebaseFirestore.instance.batch();
+
+      await updateRegionStock(
+        stockBatch,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await updateCashierStock(
+        stockBatch,
+        currentCashierId,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await stockBatch.commit();
+
+      Navigator.of(context).pop();
+
+      cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
+      transfer.transferStatus = 'Approved';
+      transfer.approvedBy = currentCashierId;
+
+      cashierCouponApprovedList.insert(0, transfer);
+
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Coupon transfer approved successfully'),backgroundColor: Colors.green,),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      print("Error approving transfer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
+  Future<void> rejectCouponTransfer(
+      BuildContext context,
+      TransferModel transfer,
+      String currentCashierId,
+      )
+  async {
+    bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Rejection'),
+          content: Text('Are you sure you want to reject this coupon transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Center(child: CircularProgressIndicator()),
+      );
+
+
+      await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Rejected',
+        'APPROVED_BY': currentCashierId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      Navigator.of(context).pop();
+
+      cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
+      transfer.transferStatus = 'Rejected';
+      cashierCouponRejectedList.insert(0, transfer);
+
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Coupon transfer rejected'),backgroundColor: Colors.red,),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      print("Error rejecting transfer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
+  Future<void> updateRegionStock(
+      WriteBatch batch,
+      String regionId,
+      List coupons,
+      )
+  async {
+    // print("Starting region stock update for: $regionId");
+    final stocksQuery = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('TYPE', isEqualTo: 'WAREHOUSE')
+        .limit(1)
+        .get();
+
+    if (stocksQuery.docs.isEmpty) {
+      print("Region stock document not found!");
+      return;
+    }
+
+    String stockDocId = stocksQuery.docs.first.id;
+    // print(" Found stock doc ID: $stockDocId");
+
+    final inventorySnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON')
+        .get();
+
+    final approvedSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    // print(" Inventory docs: ${inventorySnapshot.docs.length}");
+    // print(" Approved transfers: ${approvedSnapshot.docs.length}");
+
+    Map<String, int> inventoryTotals = {};
+    Map<String, int> approvedTotals = {};
+
+    for (var doc in inventorySnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          inventoryTotals[couponId] = (inventoryTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in approvedSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          approvedTotals[couponId] = (approvedTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var coupon in coupons) {
+      String couponId = coupon['couponId'] ?? '';
+      int totalInventory = inventoryTotals[couponId] ?? 0;
+      int totalApproved = approvedTotals[couponId] ?? 0;
+      int currentStock = totalInventory - totalApproved;
+
+      // print(" Coupon $couponId: Inventory=$totalInventory, Approved=$totalApproved, Stock=$currentStock");
+
+      final stockDoc = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('PRODUCTS')
+          .doc(couponId);
+
+      batch.set(
+        stockDoc,
+        {
+          'STOCK': currentStock,
+          'LAST_UPDATE': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    }
+  }
+  Future<void> updateCashierStock(
+      WriteBatch batch,
+      String cashierId,
+      String regionId,
+      List coupons,
+      )
+  async {
+
+    // print(" Updating cashier stock for: $cashierId");
+
+    final approvedSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    // print("Found ${approvedSnapshot.docs.length} approved transfers");
+
+    Map<String, int> cashierStockTotals = {};
+
+    for (var doc in approvedSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          cashierStockTotals[couponId] =
+              (cashierStockTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    // print("Cashier stock totals: $cashierStockTotals");
+
+    for (var coupon in coupons) {
+      String couponId = coupon['couponId'] ?? '';
+      int totalStock = cashierStockTotals[couponId] ?? 0;
+
+      final stockDoc = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(cashierId)
+          .collection('PRODUCTS')
+          .doc(couponId);
+
+      // print("Setting coupon $couponId stock to $totalStock");
+
+      batch.set(
+        stockDoc,
+        {
+          'STOCK': totalStock,
+          'LAST_UPDATE': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    }
+  }
+
+  /// fetch current stock ........
+  Map<String, Map<String, dynamic>> cashierCouponsData = {};
+  bool isLoadingCouponStock = false;
+  Future<void> fetchCashierCouponStock(String cashierId) async {
+    try {
+      isLoadingCouponStock = true;
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .where("TYPE", isEqualTo: "Cashier")
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        cashierCouponsData.clear();
+        isLoadingCouponStock = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      // print("Cashier stock doc ID: $stockDocId");
+
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      cashierCouponsData.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+          String serialNumber = productData['SERIAL_NUMBER'] ?? '';
+          int leafCount = productData['LEAF_COUNT'] ?? 0;
+          int couponPrice = productData['COUPON_PRICE'] ?? 0;
+
+          cashierCouponsData[couponId] = {
+            'couponId': couponId,
+            'productName': productName,
+            'quantity': stock,
+            'serialNumber': serialNumber,
+            'leafCount': leafCount,
+            'couponPrice': couponPrice,
+          };
+        }
+      }
+
+      // print(" Fetched ${cashierCouponsData.length} coupons");
+      isLoadingCouponStock = false;
+      notifyListeners();
+
+    } catch (e) {
+      print(" Error fetching cashier coupon stock: $e");
+      isLoadingCouponStock = false;
+      notifyListeners();
+    }
+  }
+
+
+  /// coupon transfer all codes................
+
+  String selectedStaffType = 'Sales Man';
+  List<StaffModel> salesManList = [];
+  List<StaffModel> driverList = [];
+  List<StaffModel> salesExecutiveList = [];
+  StaffModel? selectedStaff;
+  bool isFetchingStaff = false;
+  bool isFetchingCoupons = false;
+  bool isValidatingCouponStock = false;
+  bool isSubmittingCouponTransfer = false;
+  List<CouponModel> couponList = [];
+  Map<String, TextEditingController> couponControllers = {};
+  Map<String, bool> couponStockWarnings = {};
+  void selectStaffType(String type) {
+    selectedStaffType = type;
+    selectedStaff = null;
+    notifyListeners();
+  }
+  void clearSelectedStaff() {
+    selectedStaff = null;
+    notifyListeners();
+  }
+  Future<void> fetchAllStaff(String regionId) async {
+    if (isFetchingStaff) return;
+
+    try {
+      isFetchingStaff = true;
+      notifyListeners();
+
+      QuerySnapshot staffSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
+          .get();
+
+      salesManList.clear();
+      driverList.clear();
+      salesExecutiveList.clear();
+
+      for (var doc in staffSnapshot.docs) {
+        StaffModel staff = StaffModel.fromJson(doc.data() as Map<String, dynamic>);
+
+        if (staff.staffJobRole == 'Salesman') {
+          salesManList.add(staff);
+        } else if (staff.staffJobRole == 'Driver') {
+          driverList.add(staff);
+        } else if (staff.staffJobRole == 'Sales Executive') {
+          salesExecutiveList.add(staff);
+        }
+      }
+
+      print('Sales Man: ${salesManList.length}');
+      print('Driver: ${driverList.length}');
+      print('Sales Executive: ${salesExecutiveList.length}');
+    } catch (e) {
+      print('Error fetching staff: $e');
+    } finally {
+      isFetchingStaff = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchCoupons(String cashierId) async {
+    if (isFetchingCoupons) return;
+
+    try {
+      isFetchingCoupons = true;
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        couponList.clear();
+        isFetchingCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      couponList.clear();
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          CouponModel coupon = CouponModel.fromJson(productData);
+          couponList.add(coupon);
+        }
+      }
+
+      couponControllers.clear();
+      for (var coupon in couponList) {
+        couponControllers[coupon.couponId] = TextEditingController();
+      }
+
+      print("Fetched ${couponList.length} coupons for cashier");
+      isFetchingCoupons = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching coupons: $e");
+      isFetchingCoupons = false;
+      notifyListeners();
+    }
+  }
+  Future<void> checkCouponStockRealTime(
+      String couponId,
+      String couponName,
+      String enteredQuantity,
+      BuildContext context,
+      String cashierId,
+      )
+  async {
+    try {
+      String warningKey = "${couponId}_$enteredQuantity";
+      if (couponStockWarnings[warningKey] == true) return;
+
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) return;
+
+      int requestedQty = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQty <= 0) return;
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final couponQuery = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .where("COUPON_ID", isEqualTo: couponId)
+          .get();
+
+      if (couponQuery.docs.isNotEmpty) {
+        int currentStock = couponQuery.docs.first.get('STOCK') ?? 0;
+
+        if (currentStock < requestedQty) {
+          couponStockWarnings[warningKey] = true;
+          Timer(const Duration(seconds: 5), () {
+            couponStockWarnings.remove(warningKey);
+          });
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Stock Warning!\n'
+                      'Coupon: $couponName\n'
+                      'Your Stock: $currentStock\n'
+                      'Requested: $requestedQty',
+                ),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+        }
+      } else {
+        // ✅ Coupon not found in cashier stock
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Coupon not available!\n'
+                    'You don\'t have "$couponName" in your stock.',
+              ),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print('Error checking stock: $e');
+    }
+  }
+  Future<bool> validateCouponStockBeforeSubmit(
+      BuildContext context,
+      String cashierId,
+      )
+  async {
+    try {
+      isValidatingCouponStock = true;
+      notifyListeners();
+
+      List<Map<String, dynamic>> errors = [];
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        isValidatingCouponStock = false;
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Cashier stock not found'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return false;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+
+      for (var coupon in couponList) {
+        int enteredQty = int.tryParse(
+            couponControllers[coupon.couponId]?.text.trim() ?? ''
+        ) ?? 0;
+
+        if (enteredQty > 0) {
+          QuerySnapshot couponQuery = await db
+              .collection('STOCKS')
+              .doc(stockDocId)
+              .collection('PRODUCTS')
+              .where('COUPON_ID', isEqualTo: coupon.couponId)
+              .get();
+
+          int availableStock = 0;
+          if (couponQuery.docs.isNotEmpty) {
+            availableStock = couponQuery.docs.first.get('STOCK') ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            errors.add({
+              'name': coupon.name,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (errors.isNotEmpty) {
+        isValidatingCouponStock = false;
+        notifyListeners();
+        _showStockErrorDialog(context, errors);
+        return false;
+      }
+
+      isValidatingCouponStock = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      isValidatingCouponStock = false;
+      notifyListeners();
+      print('Error validating stock: $e');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error validating stock: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+  }
+  void _showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const SizedBox(width: 10),
+            Text('Stock Shortage!', style: TextStyle(color: Colors.red.shade700)),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: errors.map((error) => Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                // border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(error['name'], style: TextStyle(fontWeight: FontWeight.bold)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Available:'),
+                      Text('${error['available']}'),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Entered:'),
+                      Text('${error['entered']}', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Shortage:'),
+                      Text('${error['shortage']}', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ],
+              ),
+            )).toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+  Future<void> submitCouponTransfer(BuildContext context, String cashierId) async {
+    try {
+      isSubmittingCouponTransfer = true;
+      notifyListeners();
+      List<Map<String, dynamic>> couponsData = [];
+      for (var coupon in couponList) {
+        int qty = int.tryParse(couponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        if (qty > 0) {
+          couponsData.add({
+            'couponId': coupon.couponId,
+            'couponName': coupon.name,
+            'quantity': qty,
+            'serialNumber': coupon.serialNumber,
+          });
+        }
+      }
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      String? regionName = prefs.getString('region');
+
+      String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> transferData = {
+        'ID': transferId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': cashierId,
+        'ADDED_BY_TYPE': 'Cashier',
+        'ADDED_DATE':DateTime.now(),
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': regionId,
+        'REGION_NAME': regionName,
+        'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
+        'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
+        'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
+        'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
+        'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
+        'COUPONS': couponsData,
+      };
+
+      await db.
+      collection('STOCK_TRANSFER')
+          .doc(transferId)
+          .set(transferData);
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isNotEmpty) {
+        String stockDocId = stocksQuery.docs.first.id;
+
+        await db
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .doc(transferId)
+            .set(transferData);
+      }
+
+      for (var controller in couponControllers.values) {
+        controller.clear();
+      }
+      selectedStaff = null;
+      selectedStaffType = 'Sales Man';
+
+      isSubmittingCouponTransfer = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Coupon transfer submitted successfully')),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      isSubmittingCouponTransfer = false;
+      notifyListeners();
+      print('Error submitting transfer: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
 
 }

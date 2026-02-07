@@ -1972,6 +1972,27 @@ class StoreManagerWebProvider with ChangeNotifier {
             print("Stack trace: $stackTrace");
           }
         }
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferRejectedList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferRejectedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching rejected documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -6664,6 +6685,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
         ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         //
@@ -6708,6 +6730,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
           ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         // print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
@@ -13303,7 +13326,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
   Future<void> checkCouponStockRealTime(
-      String couponId, String couponName, String enteredQuantity, BuildContext context) async {
+      String couponId, String couponName, String enteredQuantity, BuildContext context)
+  async {
     try {
       String warningKey = "${couponId}_${enteredQuantity}";
       if (hasCouponStockWarning[warningKey] == true) {

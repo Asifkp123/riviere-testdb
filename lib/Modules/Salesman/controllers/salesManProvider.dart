@@ -30,6 +30,7 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/selectedCoupon_model.dart';
 import '../models/ticketPendingModel.dart';
 import '../../../Services/updateCustomerFromShiftedData.dart';
 import '../models/buildingDataModel.dart';
@@ -2262,24 +2263,18 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       BuildContext context,
       ) async {
-    // 🔒 Prevent multiple calls while loading
     if (isIncrementSaleLoading) return;
-
-    // 🔒 Set flag to prevent concurrent calls
     isIncrementSaleLoading = true;
 
     try {
       numberOfCoupons = 0;
 
-      // 🔹 Get current stock count
       final int stockCount = await getStockCount(routeID, productID);
-
       if (stockCount <= 0) {
         showWarningSnackBar(context, '❌ Stock not available');
         return;
       }
 
-      // 🔹 Normalize agreement input into list
       final List<AgreementType> agreements =
       agreementInput is AgreementType
           ? [agreementInput]
@@ -2290,20 +2285,22 @@ class SalesManProvider extends ChangeNotifier {
       int returnQty = fiveGallonReturnQuantity;
       int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
 
-      int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+      int maxSale =
+          (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
       if (maxSale < 0) maxSale = 0;
 
-      // 🔹 Check if we can still sell (based on stock)
       int totalSold = dsrSaleCount + soldFocBottles;
       if (totalSold >= stockCount) {
-        showWarningSnackBar(
-          context,
-          '⚠️ Cannot increment — only $stockCount in stock',
-        );
+        showWarningSnackBar(context,
+            '⚠️ Cannot increment — only $stockCount in stock');
         return;
       }
 
-      // 🔹 Proceed with logic
+      bool incremented = false;
+
+      // -------------------------------
+      // 🚀 MAIN LOGIC
+      // -------------------------------
       if (agreements.contains(AgreementType.extra)) {
         if (enteredDsrQty < maxSale - extraQty) {
           if (enteredDsrQty >= activeDsr) {
@@ -2314,67 +2311,80 @@ class SalesManProvider extends ChangeNotifier {
           if (enteredDsrQty < activeDsr + focBottles) {
             dsrReturnCount++;
           }
+          incremented = true;
         }
       } else if (agreements.contains(AgreementType.lost)) {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+        incremented = true;
       } else if (agreements.contains(AgreementType.returnAgreement)) {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr) dsrReturnCount++;
+        incremented = true;
       } else if (agreements.isEmpty) {
-        // Allow incrementing DSR and FOC in parallel
-        // Strategy: Increment DSR first up to activeDsr, then FOC up to focBottles
-        // Both can be incremented independently as long as limits and stock allow
-        
-        bool incremented = false;
-        
-        // Try to increment DSR first if possible
+        // Try DSR first
         if (dsrSaleCount < activeDsr && totalSold < stockCount) {
           dsrSaleCount++;
           dsrReturnCount++;
           incremented = true;
         }
-        // If DSR is at max or can't increment DSR, try to increment FOC
-        else if (dsrSaleCount >= activeDsr && soldFocBottles < focBottles && totalSold < stockCount) {
+        // Try FOC next
+        else if (dsrSaleCount >= activeDsr &&
+            soldFocBottles < focBottles &&
+            totalSold < stockCount) {
           soldFocBottles++;
           focSelectedCountCT.text = soldFocBottles.toString();
           incremented = true;
         }
-        // If both are at max, show appropriate message
-        else if (dsrSaleCount >= activeDsr && soldFocBottles >= focBottles) {
+        // Error cases
+        else if (dsrSaleCount >= activeDsr &&
+            soldFocBottles >= focBottles) {
           showWarningSnackBar(
-            context,
-            '⚠️ Maximum DSR ($activeDsr) and FOC ($focBottles) bottles reached',
-          );
+              context,
+              '⚠️ Maximum DSR ($activeDsr) and FOC ($focBottles) bottles reached');
           return;
-        }
-        // Stock constraint
-        else if (totalSold >= stockCount) {
+        } else if (totalSold >= stockCount) {
           showWarningSnackBar(
-            context,
-            '⚠️ Cannot increment — only $stockCount in stock',
-          );
-          return;
-        }
-        
-        // If nothing was incremented, show error
-        if (!incremented) {
-          showWarningSnackBar(
-            context,
-            '⚠️ Cannot increment — check limits',
-          );
+              context,
+              '⚠️ Cannot increment — only $stockCount in stock');
           return;
         }
       }
 
-      // 🔹 Update return field and UI
+      // -------------------------------
+      // ❌ Nothing incremented
+      // -------------------------------
+      if (!incremented) {
+        showWarningSnackBar(
+            context,
+            '⚠️ Cannot increment — check limits');
+        return;
+      }
+
+      // -------------------------------
+      // 🔥 COUPON RESET (correct place)
+      // -------------------------------
+      if (selectedCoupons.isNotEmpty) {
+        selectedCoupons.clear();
+        paymentControllers["Coupon"]?.clear();
+        errorText3 = null;
+        notifyListeners();
+
+        showWarningSnackBar(
+          context,
+          "Coupons cleared because bottle count increased",
+        );
+      }
+
+      // -------------------------------
+      // UI Update
+      // -------------------------------
       returnDsrCt.text = dsrReturnCount.toString();
-      updateReturnDsrAndFocController(); // Sync the combined controller (dsrReturnCount + soldFocBottles)
+      updateReturnDsrAndFocController();
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
 
     } finally {
-      // 🔓 Release lock
       isIncrementSaleLoading = false;
       notifyListeners();
     }
@@ -2424,6 +2434,44 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setMfocSelectedCount(int count, int approvedMfocBottles, BuildContext context) {
+    // If count is <= 0 → set 0
+    if (count <= 0) {
+      mFocSelectedCountCT.text = '0';
+      soldMfocBottles = 0;
+    }
+    // If count is within limit → allow
+    else if (count <= approvedMfocBottles) {
+      mFocSelectedCountCT.text = count.toString();
+      soldMfocBottles = count;
+    }
+    // If count reaches or exceeds limit → cap to approved max & show warning
+    else {
+      mFocSelectedCountCT.text = approvedMfocBottles.toString();
+      soldMfocBottles = approvedMfocBottles;
+      showWarningSnackBar(context, '⚠️ You can add up to $approvedMfocBottles M-FOC bottles.');
+    }
+    notifyListeners();
+  }
+
+  void incrementMfocBottles(BuildContext context, int approvedMfocBottles) {
+    if (soldMfocBottles < approvedMfocBottles) {
+      soldMfocBottles++;
+      mFocSelectedCountCT.text = soldMfocBottles.toString();
+      notifyListeners();
+    } else {
+      showWarningSnackBar(context, '⚠️ Maximum M-FOC ($approvedMfocBottles) bottles reached');
+    }
+  }
+
+  void decrementMfocBottles(BuildContext context, int approvedMfocBottles) {
+    if (soldMfocBottles > 0) {
+      soldMfocBottles--;
+      mFocSelectedCountCT.text = soldMfocBottles.toString();
+      notifyListeners();
+    }
+  }
+
   Future<int> getStockCount(String stockId, String productId) async {
     print('${productId} Product ID');
     try {
@@ -2455,6 +2503,7 @@ class SalesManProvider extends ChangeNotifier {
       dsrReturnCount = 0;
       dsrSaleCount = 0;
       soldFocBottles = 0;
+      soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
@@ -2466,8 +2515,10 @@ class SalesManProvider extends ChangeNotifier {
       dsrReturnCount = 0;
       dsrSaleCount = 0;
       soldFocBottles = 0;
+      soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
+      mFocSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
     notifyListeners();
   }
@@ -2481,6 +2532,7 @@ class SalesManProvider extends ChangeNotifier {
     dsrReturnCount = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
+    soldMfocBottles = 0;
     fiveGallonReturnQuantity = 0;
     extraFiveGallonFacilityQty = 0;
     extraFiveGallonDepositQty = 0;
@@ -2491,6 +2543,7 @@ class SalesManProvider extends ChangeNotifier {
     if (resetTextField) {
       returnDsrCt.text = resetValue ?? '0';
       focSelectedCountCT.text = '0';
+      mFocSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
     }
 
@@ -2503,6 +2556,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   int soldFocBottles = 0;
+  int soldMfocBottles = 0;
   bool isDecrementSaleLoading = false;
   
   Future<void> decrementSale(
@@ -2552,18 +2606,29 @@ class SalesManProvider extends ChangeNotifier {
         dsrSaleCount--;
         decrementedDsr = true;
         shouldUpdateStock = true;
-        
+
         // Decrement return count if it exists
         if (dsrReturnCount > 0) {
           dsrReturnCount--;
         }
+
+        // 🔥 Clear coupons whenever bottle count changes
+        if (selectedCoupons.isNotEmpty) {
+          selectedCoupons.clear();  // Remove all selected coupons
+          paymentControllers["Coupon"]?.clear();  // Clear coupon field
+          numberOfCoupons = 0;  // reset internal count if used
+          notifyListeners();
+
+          showWarningSnackBar(
+            context,
+            "🚫 Coupons cleared because bottle count changed",
+          );
+        }
+
       } else if (dsrReturnCount > 0) {
         // If dsrSaleCount is 0 but return count exists, decrement return count
-        // Note: This doesn't affect stock since no sale was made
         dsrReturnCount--;
       } else {
-        // No DSR-related counts to decrement - show error
-        // Do NOT decrement FOC from Return decrement button
         showWarningSnackBar(context, '⚠️ No DSR sale to remove from return!');
         isDecrementSaleLoading = false;
         return;
@@ -3352,60 +3417,284 @@ print("here reached");
     }
   }
 
+  // createPhoneOrderBySalesManOrDriver(
+  //   CustomerDetailsModel customerData,
+  //   String addedById,
+  //   String addedByName,
+  //   String addedByPhone,
+  //   String fromWhere,
+  // ) async {
+  //   print(fromWhere);
+  //   print("fromWhere");
+  //   HashMap<String, Object> phoneMap = HashMap();
+  //   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+  //
+  //   // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+  //   final querySnapshot = await db
+  //       .collection("PRODUCTS")
+  //       .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+  //       .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
+  //       .get();
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //
+  //     Map<String, dynamic> fiveGallonMap = {};
+  //     fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
+  //     fiveGallonMap["NAME"] = "Five Gallon Bottle";
+  //     fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
+  //     fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
+  //     fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
+  //     fiveGallonMap["PRICE"] = customerData.customerPrice;
+  //     fiveGallonMap["TOTAL_PRICE"] =
+  //         customerData.customerPrice * phoneOrderDsrSaleCount;
+  //     Map<String, dynamic> productsMap = {};
+  //     productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
+  //     phoneMap["PRODUCTS"] = productsMap;
+  //   }
+  //
+  //   HashMap<String, Object> orderMap = HashMap();
+  //   if(fromWhere == "CUSTOMER"){
+  //     Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //
+  //     Map<String, Map<String, dynamic>> convertProductsToMap = {};
+  //
+  //     convertProductsToMap[map["PRODUCT_ID"]] = {
+  //       'NAME': "Five Gallon Bottle",
+  //       'PRICE': customerData.customerPrice,
+  //       'TOTAL_PRICE': customerData.customerPrice * phoneOrderDsrSaleCount,
+  //       'CATEGORY': map["PRODUCT_CATEGORY_NAME"] ?? "",
+  //       'QUANTITY': phoneOrderDsrSaleCount,
+  //       'IMAGE': '',
+  //     };
+  //     orderMap["CUSTOMER_NAME"] = customerData.customerName;
+  //     orderMap["NAME_SEARCH"] = customerData.customerName.toLowerCase();
+  //     orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+  //     orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+  //     orderMap["ADDED_BY_ID"] = customerData.customerId;
+  //     orderMap["ADDED_BY_NAME"] = customerData.customerName;
+  //     orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
+  //     orderMap["ADDED_ADMIN_TYPE"] = 'CUSTOMER'.toLowerCase();
+  //     orderMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+  //     orderMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+  //     orderMap["DOC_ID"] = key;
+  //     orderMap["CUSTOMER_ID"] = customerData.customerId;
+  //     orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
+  //     orderMap["ORDER_STATUS"] = 'PENDING';
+  //   }
+  //   // -- Prefixes for search
+  //   Set<String> prefixes = {};
+  //   void addPrefixes(String str) {
+  //     for (int i = 1; i <= str.length; i++) {
+  //       prefixes.add(str.substring(0, i));
+  //     }
+  //   }
+  //
+  //   addPrefixes(
+  //       (customerData.customerPhone.toLowerCase()));
+  //   addPrefixes(customerData.customerName.toString());
+  //   addPrefixes(customerData.customerId.toLowerCase());
+  //   // 🔹 Order Basic Info
+  //   phoneMap["PHONE_ORDER_ID"] = key;
+  //   phoneMap["ADDED_BY_NAME"] = addedByName;
+  //   phoneMap["DATE"] = DateTime.now();
+  //   phoneMap["TIME"] =
+  //   "${DateTime.now().hour.toString().padLeft(2, '0')}:"
+  //       "${DateTime.now().minute.toString().padLeft(2, '0')}:"
+  //       "${DateTime.now().second.toString().padLeft(2, '0')}.${DateTime.now().microsecond}";
+  //   phoneMap["ADDED_DATE"] = DateTime.now();
+  //   phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+  //
+  //   // 🔹 Customer Details
+  //   phoneMap["CUSTOMER_NAME"] = customerData.customerName;
+  //   phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+  //   phoneMap["CUSTOMER_ID"] = customerData.customerId;
+  //   phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
+  //   phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+  //   phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
+  //   phoneMap["BUILDING_NAME"] = customerData.buildingName;
+  //   phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+  //   phoneMap["FLOOR"] = customerData.floor;
+  //   phoneMap["ROOM_NUMBER"] = customerData.roomNumber;
+  //   phoneMap["REGION"] = customerData.region;
+  //   phoneMap["REGION_ID"] = customerData.regionId;
+  //   phoneMap["ROUTE_NUMBER"] = customerData.route;
+  //   phoneMap["ROUTE"] = customerData.route;
+  //   phoneMap["ASSIGNED_ROUTE"] = customerData.route;
+  //   phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
+  //
+  //   // 🔹 Delivery / Order Info
+  //   phoneMap["remark"] = phoneOrderRemarkCt.text;
+  //   phoneMap["DELIVERED_TIME_CREATED"] = "YES";
+  //   phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
+  //   phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
+  //   phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
+  //   phoneMap["ORDER_BY_DATE_MILLI"] =
+  //       phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+  //   phoneMap["ORDER_BY_NAME"] = addedByName;
+  //   phoneMap["ORDER_BY_ID"] = addedById;
+  //   phoneMap["ORDER_BY_PHONE"] = addedByPhone;
+  //   phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
+  //   phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
+  //
+  //   // 🔹 Geo Location
+  //   phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
+  //   phoneMap["CUSTOMER_LONGITUDE"] = customerData.longitude;
+  //
+  //   // 🔹 Status Fields
+  //   phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+  //   phoneMap["DND_STATUS"] = customerData.dndStatus;
+  //   phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+  //   phoneMap["CALLED_STATUS"] = "Pending";
+  //   phoneMap["CALL_TYPE"] = "PHONEORDER";
+  //
+  //   // 🔹 Server Timestamp
+  //   phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
+  //
+  //   // 🔹 Delivery Date
+  //   phoneMap["PHONE_ORDER_DELIVERY_DATE"] = phoneOrderSelectDatetime!;
+  //
+  //   // 🔹 Sales Manager Data
+  //   final smData = await fetchSMSharedPrefs();
+  //   if (smData["SM_userId"] != null) {
+  //     phoneMap.addAll({
+  //       "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+  //       "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+  //       "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+  //       "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
+  //       "SM_SECTION": smData["SM_section"] ?? "",
+  //     });
+  //   }
+  //
+  //   if (fromWhere == "Sales Executive"||fromWhere == "SALES_EXECUTIVE") {
+  //     phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
+  //   }
+  //
+  //   // 🔹 Save into Collections
+  //   await db
+  //       .collection("PHONE_ORDERS")
+  //       .doc(key)
+  //       .set({...phoneMap, "VIEWED_BY": null});
+  //
+  //   await db
+  //       .collection("CUSTOMER_LOGS")
+  //       .doc(key)
+  //       .set(phoneMap, SetOptions(merge: true));
+  //   if(fromWhere == "CUSTOMER") {
+  //     await db
+  //         .collection("ORDERS")
+  //         .doc(key)
+  //         .set(orderMap, SetOptions(merge: true));
+  //   }
+  //   // Uncomment if needed
+  //   // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //   // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //   // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
+  //
+  //   notifyListeners();
+  // }
+
+  List<SimpleCouponModel> selectedCouponsNew = [];
   createPhoneOrderBySalesManOrDriver(
-    CustomerDetailsModel customerData,
-    String addedById,
-    String addedByName,
-    String addedByPhone,
-    String fromWhere,
-  ) async {
+      CustomerDetailsModel customerData,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      String fromWhere,
+      ) async {
     print(fromWhere);
     print("fromWhere");
     HashMap<String, Object> phoneMap = HashMap();
     String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
 
-    // 🔹 Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
+    // 🔹 Initialize products map and totals
+    Map<String, dynamic> productsMap = {};
+    List<String> productIds = [];
+    double grandTotal = 0.0;
+    int fiveGallonBottles = 0;
+
+    // 🔹 KEEP EXISTING: Fetch Product (Five Gallon Bottle -> Filled Five Gallon Bottle)
     final querySnapshot = await db
         .collection("PRODUCTS")
         .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
         .where("PRODUCT_NAME", isEqualTo: "Filled Five Gallon Bottle")
         .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
+    if (querySnapshot.docs.isNotEmpty && phoneOrderDsrSaleCount > 0) {
       Map<String, dynamic> map = querySnapshot.docs.first.data();
 
-      Map<String, dynamic> fiveGallonMap = {};
-      fiveGallonMap["PRODUCT_ID"] = map["PRODUCT_ID"] ?? "";
-      fiveGallonMap["NAME"] = "Five Gallon Bottle";
-      fiveGallonMap["CATEGORY_ID"] = map["PRODUCT_CATEGORY_ID"] ?? "";
-      fiveGallonMap["CATEGORY"] = map["PRODUCT_CATEGORY_NAME"] ?? "";
-      fiveGallonMap["QUANTITY"] = phoneOrderDsrSaleCount;
-      fiveGallonMap["PRICE"] = customerData.customerPrice;
-      fiveGallonMap["TOTAL_PRICE"] =
-          customerData.customerPrice * phoneOrderDsrSaleCount;
-      Map<String, dynamic> productsMap = {};
-      productsMap[map["PRODUCT_ID"] ?? ""] = fiveGallonMap;
-      phoneMap["PRODUCTS"] = productsMap;
-    }
+      double fiveGallonTotalPrice = customerData.customerPrice * phoneOrderDsrSaleCount;
 
-    HashMap<String, Object> orderMap = HashMap();
-    if(fromWhere == "CUSTOMER"){
-      Map<String, dynamic> map = querySnapshot.docs.first.data();
-
-      Map<String, Map<String, dynamic>> convertProductsToMap = {};
-
-      convertProductsToMap[map["PRODUCT_ID"]] = {
+      productsMap[map["PRODUCT_ID"] ?? ""] = {
         'NAME': "Five Gallon Bottle",
         'PRICE': customerData.customerPrice,
-        'TOTAL_PRICE': customerData.customerPrice * phoneOrderDsrSaleCount,
+        'TOTAL_PRICE': fiveGallonTotalPrice,
         'CATEGORY': map["PRODUCT_CATEGORY_NAME"] ?? "",
         'QUANTITY': phoneOrderDsrSaleCount,
-        'IMAGE': '',
+        'IMAGE': map["PRODUCT_IMAGE"] ?? '',
       };
+
+      productIds.add(map["PRODUCT_ID"] ?? "");
+      grandTotal += fiveGallonTotalPrice;
+      fiveGallonBottles += phoneOrderDsrSaleCount;
+    }
+
+    // 🔹 NEW: Add products from selectedProducts list
+    for (var product in selectedProducts) {
+      if (product.quantity > 0) {
+        double totalPrice = product.price * product.quantity;
+        grandTotal += totalPrice;
+
+        productsMap[product.productId] = {
+          'NAME': product.productName,
+          'PRICE': product.price,
+          'TOTAL_PRICE': totalPrice,
+          'CATEGORY': product.productCategory,
+          'QUANTITY': product.quantity,
+          'IMAGE': product.productImage ?? '',
+        };
+
+        productIds.add(product.productId);
+
+        // Count additional five gallon bottles if any in selected products
+        if (product.productName.toLowerCase().trim() == 'filled five gallon bottle') {
+          fiveGallonBottles += product.quantity;
+        }
+      }
+    }
+
+    // 🔹 NEW: Add coupons to the same PRODUCTS map
+    for (var coupon in selectedCouponsNew) {
+      if (coupon.quantity > 0) {
+        double totalPrice = coupon.couponPrice * coupon.quantity;
+        grandTotal += totalPrice;
+
+        productsMap[coupon.couponId] = {
+          'NAME': coupon.name,
+          'PRICE': coupon.couponPrice,
+          'TOTAL_PRICE': totalPrice,
+          'CATEGORY': 'COUPON',
+          'QUANTITY': coupon.quantity,
+          'IMAGE': coupon.couponImage ?? '',
+        };
+
+        productIds.add(coupon.couponId);
+      }
+    }
+
+    // Set products map to phoneMap
+    phoneMap["PRODUCTS"] = productsMap;
+    phoneMap["PRODUCTS_IDS"] = productIds;
+    phoneMap["GRAND_TOTAL"] = grandTotal;
+    phoneMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottles;
+
+    // 🔹 HashMap for ORDERS collection (if fromWhere == "CUSTOMER")
+    HashMap<String, Object> orderMap = HashMap();
+    if (fromWhere == "CUSTOMER") {
       orderMap["CUSTOMER_NAME"] = customerData.customerName;
       orderMap["NAME_SEARCH"] = customerData.customerName.toLowerCase();
       orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
-      orderMap['ORDERED_PRODUCTS'] = convertProductsToMap;
+      orderMap['ORDERED_PRODUCTS'] = productsMap; // Use the combined products map
       orderMap["ADDED_BY_ID"] = customerData.customerId;
       orderMap["ADDED_BY_NAME"] = customerData.customerName;
       orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
@@ -3417,6 +3706,7 @@ print("here reached");
       orderMap["ORDER_TYPE"] = 'PHONE_ORDER';
       orderMap["ORDER_STATUS"] = 'PENDING';
     }
+
     // -- Prefixes for search
     Set<String> prefixes = {};
     void addPrefixes(String str) {
@@ -3425,24 +3715,24 @@ print("here reached");
       }
     }
 
-    addPrefixes(
-        (customerData.customerPhone.toLowerCase()));
+    addPrefixes(customerData.customerPhone.toLowerCase());
     addPrefixes(customerData.customerName.toString());
     addPrefixes(customerData.customerId.toLowerCase());
+
     // 🔹 Order Basic Info
     phoneMap["PHONE_ORDER_ID"] = key;
+    phoneMap["ID"] = key;
+    phoneMap["DOC_ID"] = key;
     phoneMap["ADDED_BY_NAME"] = addedByName;
-    phoneMap["DATE"] = DateTime.now();
-    phoneMap["TIME"] =
-    "${DateTime.now().hour.toString().padLeft(2, '0')}:"
-        "${DateTime.now().minute.toString().padLeft(2, '0')}:"
-        "${DateTime.now().second.toString().padLeft(2, '0')}.${DateTime.now().microsecond}";
+    phoneMap["DATE"] = DateTime.now().toLocal().toString().split(' ')[0];
+    phoneMap["TIME"] = DateTime.now().toLocal().toString().split(' ')[1];
     phoneMap["ADDED_DATE"] = DateTime.now();
     phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
 
     // 🔹 Customer Details
     phoneMap["CUSTOMER_NAME"] = customerData.customerName;
     phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
+    phoneMap["CUSTOMER_PHONE_NUMBERS"] = customerData.customerPhone;
     phoneMap["CUSTOMER_ID"] = customerData.customerId;
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
@@ -3456,21 +3746,24 @@ print("here reached");
     phoneMap["ROUTE_NUMBER"] = customerData.route;
     phoneMap["ROUTE"] = customerData.route;
     phoneMap["ASSIGNED_ROUTE"] = customerData.route;
-    phoneMap["SEARCHABLE_FIELD"] =  prefixes.toList();
+    phoneMap["LOCATION"] = customerData.location ?? '';
+    phoneMap["MAIN_ROAD"] = customerData.mainRoad ?? '';
+    phoneMap["STREET_NAME"] = customerData.streetName ?? '';
+    phoneMap["LAND_MARK"] = customerData.landMark ?? '';
+    phoneMap["SEARCHABLE_FIELD"] = prefixes.toList();
 
     // 🔹 Delivery / Order Info
     phoneMap["remark"] = phoneOrderRemarkCt.text;
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
+    phoneMap["DELIVERY_DATE_MILLIES"] = phoneOrderSelectDatetime!;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
-    phoneMap["ORDER_BY_DATE_MILLI"] =
-        phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+    phoneMap["ORDER_BY_DATE_MILLI"] = phoneOrderSelectDatetime!.millisecondsSinceEpoch;
     phoneMap["ORDER_BY_NAME"] = addedByName;
     phoneMap["ORDER_BY_ID"] = addedById;
     phoneMap["ORDER_BY_PHONE"] = addedByPhone;
     phoneMap["ORDER_BY_DESIGNATION"] = fromWhere;
-    phoneMap["FIVE_GALLON_BOTTLE"] = phoneOrderDsrSaleCount;
 
     // 🔹 Geo Location
     phoneMap["CUSTOMER_LATITUDE"] = customerData.latitude;
@@ -3478,10 +3771,13 @@ print("here reached");
 
     // 🔹 Status Fields
     phoneMap["PHONE_ORDER_STATUS"] = "PENDING";
+    phoneMap["PHONE_ORDER_PAYMENT_STATUS"] = "PENDING";
     phoneMap["DND_STATUS"] = customerData.dndStatus;
-    phoneMap["CUSTOMER_STATUS"] = customerData.customerStatus;
+    phoneMap["CUSTOMER_STATUS"] = "PENDING";
     phoneMap["CALLED_STATUS"] = "Pending";
     phoneMap["CALL_TYPE"] = "PHONEORDER";
+    phoneMap["CALL_TYPE_STATUS"] = "PENDING";
+    phoneMap["FROM_WHERE"] = fromWhere;
 
     // 🔹 Server Timestamp
     phoneMap["CREATED_AT"] = FieldValue.serverTimestamp();
@@ -3501,8 +3797,9 @@ print("here reached");
       });
     }
 
-    if (fromWhere == "Sales Executive"||fromWhere == "SALES_EXECUTIVE") {
+    if (fromWhere == "Sales Executive" || fromWhere == "SALES_EXECUTIVE") {
       phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
+      phoneMap["ASSIGNED_STAFF_NAME"] = [addedByName];
     }
 
     // 🔹 Save into Collections
@@ -3515,12 +3812,14 @@ print("here reached");
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(phoneMap, SetOptions(merge: true));
-    if(fromWhere == "CUSTOMER") {
+
+    if (fromWhere == "CUSTOMER") {
       await db
           .collection("ORDERS")
           .doc(key)
           .set(orderMap, SetOptions(merge: true));
     }
+
     // Uncomment if needed
     // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap, SetOptions(merge: true));
     // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap, SetOptions(merge: true));
@@ -3528,6 +3827,7 @@ print("here reached");
 
     notifyListeners();
   }
+
 
   Future<SummaryDetailsModel?> getCompletedPhoneOrderSummaryDetails(
       String phoneOrderId, var startDate, var endDate) async {
@@ -4526,77 +4826,63 @@ print("userId");
   // }
 
 
-  void checkGrandTotalAmount(BuildContext context, String field,
-      CustomerDetailsModel customerData, String fromWhere, double leafAmount) {
+  void checkGrandTotalAmount(
+      BuildContext context,
+      String field,
+      CustomerDetailsModel customerData,
+      String fromWhere,
+      ) {
 
-    int couponSelectedCount = 0;
-    int returnCountt = 0;
+    // ------------- PAYMENT VALUES ----------------
+    double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? "0") ?? 0.0;
+    double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
 
-    final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
-    final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
-    final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+    // ------------- MULTI-COUPON COUNT ------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
 
-    if(couponCount > 0){
-      couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
-      returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
-    }
+    double couponDiscount = totalCouponUnits * customerData.customerPrice;
 
-    numberOfCoupons = couponCount;
-    final double couponAmount = couponCount * leafAmount;
-    couponAmountTotal = couponAmount;
-    final double totalEntered = cashAmount + cardAmount + couponAmount;
+    // ------------- TOTAL ENTERED ------------------
+    double totalEntered = cashAmount + cardAmount + couponDiscount;
 
+    // ------------- CALCULATE GRAND TOTAL ----------
     salesDetailsGrandTotalSum(customerData);
 
-    // Reset all errors
+    double grandTotal = salesDetailsGrandTotal + couponDiscount;
+
+    // ------------- RESET ERRORS -------------------
     errorText1 = null;
     errorText2 = null;
     errorText3 = null;
     checkGrandAmountEqual = false;
 
-    if (fromWhere == "PHONE_ORDER") {
-      double grandTotal = salesDetailsGrandTotal - (returnAgreementGrandTotal + bankTransferAmount);
+    // ------------- VALIDATIONS --------------------
 
-      if (couponCount > dsrSaleCount) {
-        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-        paymentControllers["Coupon"]?.clear();
-        checkGrandAmountEqual = true;
+    // ❗ RULE 1: COUPON UNITS SHOULD NOT EXCEED DSR SALE
+    if (totalCouponUnits > dsrSaleCount) {
+      errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+      checkGrandAmountEqual = true;
+      notifyListeners();
+      return;
+    }
+    // ❗ RULE 2: ENTERED amounts MUST match calculated total
+    if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
+      if (field == "Cash") {
+        errorText1 = "Amount must equal Total";
+      } else if (field == "Card") {
+        errorText2 = "Amount must equal Total";
+      } else {
+        errorText3 = "Amount must equal Total";
       }
-      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-        if (field == "Cash") {
-          errorText1 = "Amount must equal Total";
-        } else if (field == "Card") {
-          errorText2 = "Amount must equal Total";
-        } else if (field == "Coupon") {
-          errorText3 = "Amount must equal Total";
-        }
-        checkGrandAmountEqual = true;
-      }
-    } else {
-      double grandTotal = salesDetailsGrandTotal;
 
-      if (couponCount > dsrSaleCount) {
-        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-        paymentControllers["Coupon"]?.clear();
-        checkGrandAmountEqual = true;
-        salesDetailsGrandTotal = 0;
-      }
-      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-          if (field == "Cash") {
-            errorText1 = "Amount must equal Total";
-          } else if (field == "Card") {
-            errorText2 = "Amount must equal Total";
-          } else if (field == "Coupon") {
-            if (couponAmount != grandTotal) {
-              errorText3 = "Amount must equal Total";
-            }
-          }
-          checkGrandAmountEqual = true;
-        }
-      }
+      checkGrandAmountEqual = true;
+    }
 
     notifyListeners();
-    }
+  }
 
   // Helper method to re-validate payments after total changes (without recalculating total)
   void revalidatePaymentAmounts(BuildContext context, CustomerDetailsModel customerData, String fromWhere) {
@@ -4625,17 +4911,19 @@ print("userId");
 
     // Determine which field was last used for validation, default to first selected payment type
     String field = selectedPaymentTypes.isNotEmpty ? selectedPaymentTypes.first : "Cash";
-    checkGrandTotalAmount(context, field, customerData, fromWhere, leafAmount);
+    checkGrandTotalAmount(context, field, customerData, fromWhere);
   }
 
   // Clear payment selections (checkboxes and amounts) when products/coupon books change
   void clearPaymentSelections() {
+    selectedCoupons.clear();
     selectedPaymentTypes.clear();
     paymentControllers['Cash']?.clear();
     paymentControllers['Card']?.clear();
     paymentControllers['Coupon']?.clear();
     couponNameController.clear();
     couponIDController.clear();
+    selectedCoupons.clear();
     couponLeafPriceController.clear();
     errorText1 = null;
     errorText2 = null;
@@ -4645,6 +4933,7 @@ print("userId");
   }
 
   clearSaleDetailsControllers() {
+    selectedCoupons.clear();
     _isProcessing = false;
     phoneOrderPaymentStatus = '';
     bankTransferAmount = 0;
@@ -4672,7 +4961,10 @@ print("userId");
     lostDepositQuantity = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
+    soldMfocBottles = 0;
     numberOfCoupons = 0;
+    focSelectedCountCT.text = "0";
+    mFocSelectedCountCT.text = "0";
     dsrReturnCount = 0;
     couponViewMore = false;
     isAgreementGenerated = false;
@@ -4702,6 +4994,7 @@ print("userId");
 
   TextEditingController returnDsrCt = TextEditingController();
   TextEditingController focSelectedCountCT = TextEditingController();
+  TextEditingController mFocSelectedCountCT = TextEditingController();
   TextEditingController returnDsrAndFocCt = TextEditingController(); // Persistent controller for return field
 
   double salesGrandTotal = 0.0;
@@ -4720,85 +5013,101 @@ print("userId");
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    // Only use coupon count if "Coupon" is selected as payment type
-    int couponCount = 0;
-    if (selectedPaymentTypes.contains("Coupon")) {
-      couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
-    }
+    bool isExcludingTax =
+    (customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true));
 
+    // ---------------------------------------------
+    // 🧮 MULTI-COUPON SYSTEM
+    // ---------------------------------------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, item) => sum + item.redeemedCount,
+    );
+
+    double couponDiscount = totalCouponUnits * customerData.customerPrice;
+
+    // 💡 couponAmount used only for UI summaries (not discount)
+    double couponAmountForSummary = selectedCoupons.fold(
+      0.0,
+          (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+    );
+
+    // ---------------------------------------------
     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
+    // ---------------------------------------------
     double productTotal = petBottlesWithTissueList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
-    double couponAmount = couponsDataList
+    double couponProductsTotal = couponsDataList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + product.couponPrice);
 
-    // 🧾 STEP 2 — BASE (NO VAT)
-    // Only subtract coupon value if "Coupon" is selected as payment type
-    double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal) -
-        (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
+    // ---------------------------------------------
+    // 🧾 STEP 2 — BASE TOTAL (NO VAT)
+    // ---------------------------------------------
+    double baseTotal =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal -
+            returnAgreementGrandTotal -
+            couponDiscount;
 
-    // -----------------------------------------
+    // ---------------------------------------------
     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
-    // -----------------------------------------
+    // ---------------------------------------------
 
-    // EXTRA AGREEMENTS (Deposits)
-    double extraAgreementDepositAmount = extraFiveGallonTotalPrice;
+    // EXTRA AGREEMENT DEPOSITS
+    double extraDeposit = extraFiveGallonTotalPrice;
 
-    double extraAgreementItemsDeposit = getSelectedExtraAgreementItems()
+    double extraItemsDeposit = getSelectedExtraAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // RETURN AGREEMENTS (Deposits returned)
-    double returnAgreementDepositAmount = -returnFiveGallonTotalPrice;
+    // RETURN AGREEMENT DEPOSITS (NEGATIVE)
+    double returnDeposit = -returnFiveGallonTotalPrice;
 
-    double returnAgreementItemsDeposit = getSelectedReturnAgreementItems()
+    double returnItemsDeposit = getSelectedReturnAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
-    // LOST AGREEMENTS — DEPOSIT PORTION
-    double lostAgreementDepositAmount =
+    // LOST AGREEMENT — DEPOSIT
+    double lostDeposit =
         fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
 
-    double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
+    double lostItemsDeposit = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // LOST AGREEMENTS — FACILITY PART (Taxable)
-    double lostAgreementFacilityAmount =
+    // LOST AGREEMENT — FACILITY (Taxable)
+    double lostFacility =
         fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
 
-    double lostAgreementItemsFacility = getSelectedLostAgreementItems()
+    double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    double lostAgreementTotalFacility =
-        lostAgreementFacilityAmount + lostAgreementItemsFacility;
+    double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
 
-    // SUM of all deposits
-    double totalDepositAmount = extraAgreementDepositAmount +
-        extraAgreementItemsDeposit +
-        returnAgreementDepositAmount +
-        returnAgreementItemsDeposit +
-        lostAgreementDepositAmount +
-        lostAgreementItemsDeposit;
+    // SUM OF ALL DEPOSITS
+    double totalDepositAmount = extraDeposit +
+        extraItemsDeposit +
+        returnDeposit +
+        returnItemsDeposit +
+        lostDeposit +
+        lostItemsDeposit;
 
-    // Needed for VAT
-    double totalExtraDepositAmount =
-        extraAgreementDepositAmount + extraAgreementItemsDeposit;
-
-    double totalReturnDepositAmount =
-        returnAgreementDepositAmount + returnAgreementItemsDeposit;
+    // FOR CALCULATING VAT
+    double extraDepositAmount = extraDeposit + extraItemsDeposit;
+    double returnDepositAmount = returnDeposit + returnItemsDeposit;
 
     // ----------------------------------------
     // 🧮 STEP 4 — TAXABLE AMOUNT
     // ----------------------------------------
 
-    double taxableAmount =
-        baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+    double taxableAmount = baseTotal - extraDepositAmount - returnDepositAmount;
 
     if (taxableAmount < 0) taxableAmount = 0;
 
@@ -4807,70 +5116,56 @@ print("userId");
     // ----------------------------------------
 
     double vatAmount = 0.0;
-    double finalTotal = 0.0;
-
-    bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
-        (customerData.customerTaxCategory?.isEmpty ?? true));
+    double totalAfterVat = 0.0;
 
     if (isExcludingTax && taxableAmount > 0) {
       vatAmount = taxableAmount * 0.05;
-
-      finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
+      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility;
     } else {
-      finalTotal = baseTotal + lostAgreementGrandTotal;
+      // INCLUDING tax or zero taxable
+      totalAfterVat = baseTotal + lostAgreementTotalFacility;
     }
 
     // ----------------------------------------
-    // 🧾 STEP 6 — ASSIGN MAIN TOTALS
+    // 🧾 STEP 6 — MAIN OUTPUT VALUES
     // ----------------------------------------
 
-    salesDetailsGrandTotal = finalTotal;
+    salesDetailsGrandTotal = totalAfterVat;
 
-    salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal +
-        lostAgreementGrandTotal;
+    salesGrandTotal =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal +
+            lostAgreementGrandTotal;
 
-    totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal;
+    totalSalesAmount =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal;
 
     // ----------------------------------------
-    // 🔄 STEP 7 — totalSalesOnly (Sales + VAT, no returns, no lost)
+    // 🔄 STEP 7 — totalSalesOnly (For summary)
     // ----------------------------------------
 
-    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal;
+    double baseSalesOnly =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal;
 
-    // double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
-    //
-    // double salesOnlyVAT = 0.0;
-    //
-    // if (isExcludingTax && taxableSalesOnly > 0) {
-    //
-    //   salesOnlyVAT = taxableSalesOnly * 0.05;
-    // }
-    //
-    // totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+    double taxableSalesOnly = baseSalesOnly - extraDepositAmount;
 
-        double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    double taxableAfterCoupon = taxableSalesOnly - couponDiscount;
 
-    double couponBottlesValue = couponCount * customerData.customerPrice;
-    double taxableAfterCoupon = taxableSalesOnly - couponBottlesValue;
-
-    double salesOnlyVAT = 0.0;
+    double salesOnlyVat = 0.0;
 
     if (isExcludingTax && taxableAfterCoupon > 0) {
-      salesOnlyVAT = taxableAfterCoupon * 0.05;
+      salesOnlyVat = taxableAfterCoupon * 0.05;
     }
 
-    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
-
-
+    totalSalesOnly = baseSalesOnly + salesOnlyVat;
 
     // ----------------------------------------
     // SAVE FOR UI
@@ -5335,6 +5630,8 @@ print("userId");
   async {
 
     try {
+      // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
         await
@@ -5361,6 +5658,14 @@ print("userId");
       print("callType..................${callType ?? 'No Value'}");
       print(customerData.creditCustomerStatus);
       print("customerData.creditCustomerStatus");
+      int totalCouponUnits =
+      selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
+
+      double couponDiscount = totalCouponUnits * customerData.customerPrice;
+
+      print("TOTAL MULTI COUPON UNITS = $totalCouponUnits");
+      print("COUPON DISCOUNT Applied = $couponDiscount");
+
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -5462,6 +5767,10 @@ print("userId");
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
+      // Always set M-FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
+      print("✅ Setting M-FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -5483,16 +5792,9 @@ print("userId");
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                 if (paymentType.toUpperCase() == "COUPON") {
-                  paymentTypeListNew.add("COUPON");
-                  salesMap[paymentType.toUpperCase()] =
-                      parsedValue * customerData.customerPrice;
-                  salesMap['COUPON_ID'] = couponIDController.text;
-                  salesMap['COUPON_NAME'] = couponNameController.text;
-                  salesMap['COUPON_COUNT'] = parsedValue;
-                  salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
-                  salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
-                  /// Coupon Price * Leaf Price ( not takes customer price )
-                } else {
+                  salesMap["COUPON"] = couponDiscount;
+                }
+                else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
                 if (parsedValue > 0 &&
@@ -5589,6 +5891,23 @@ print("userId");
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
+
+      // NEW MULTI–COUPON DATA SAVING
+      // salesMap["COUPON_AMOUNT"] = couponDiscount;
+      salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
+        return {
+          "coupon_id": c.couponId,
+          "coupon_name": c.couponName,
+          "leaf_count": c.leafCount,
+          "leaf_price": c.leafPrice,
+          "redeemed_count": c.redeemedCount,
+          "total_amount": c.redeemedCount * c.leafPrice,
+        };
+      }).toList();
+
+      int totalRedeemedQty = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount,);
+
+      salesMap["NUMBER_OF_COUPONS"] = totalRedeemedQty;
       if (isCancelAgreement == "YES") {
 
 
@@ -5757,6 +6076,13 @@ print("userId");
 
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      // Ensure M-FOC_BOTTLES is set before saving (final check)
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+        salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
+        print("✅ Final check - Setting M-FOC_BOTTLES before DB save: $soldMfocBottles");
+      }
+      print("📋 salesMap M-FOC_BOTTLES value before save: ${salesMap["M-FOC_BOTTLES"]}");
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -5954,12 +6280,20 @@ print("userId");
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
         salesMap[k] = v;
+      } else if (k == "M-FOC_BOTTLES") {
+        // Always update M-FOC_BOTTLES if value > 0, even if key exists (to fix cases where it was set to 0)
+        if (v > 0) {
+          salesMap[k] = v;
+        }
       }
     }
 
     double grandTotalAmount = salesDetailsGrandTotal;
 
-    if (dsrSaleCount + soldFocBottles > 0) {
+    // Always initialize M-FOC from approvedMarketingFocBottles (no user input, like FOC)
+    soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+
+    if (dsrSaleCount + soldFocBottles + soldMfocBottles > 0) {
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
@@ -5972,6 +6306,13 @@ print("userId");
       );
 
       safeAdd("FOC_BOTTLES", soldFocBottles);
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
+
+      // Add Marketing FOC bottles if available
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
+      }
+
 
     } else {
       safeAdd("DSR_BOTTLES", 0);
@@ -5987,6 +6328,20 @@ print("userId");
 
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", 0);
       safeAdd("FOC_BOTTLES", 0);
+      // Always set M-FOC from approvedMarketingFocBottles (no user input, like FOC)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
+
+      // Add Marketing FOC bottles if available even in else block
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
+      }
+    }
+
+    // Always ensure M-FOC_BOTTLES is added if approvedMarketingFocBottles > 0
+    if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
     }
 
     // Base user + bill details
@@ -5998,8 +6353,18 @@ print("userId");
     safeAdd("BILL_ID", "${customerData.route}_$key");
     safeAdd("LAST_SERVICE_QUANTITY", dsrSaleCount);
     safeAdd("RETURN_BOTTLES", (int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0));
-    print("returnbottleeeeeeeeeeeeee"+((int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0)).toString());
-    safeAdd("NUMBER_OF_COUPONS", numberOfCoupons);
+
+    int totalRedeemedQty = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+    salesMap["NUMBER_OF_COUPONS"] = totalRedeemedQty;
+    salesMap["COUPON_COUNT"] = totalRedeemedQty;
+
+// Store coupon discount = qty × customer water price
+    double couponDiscount = totalRedeemedQty * customerData.customerPrice;
+    salesMap["COUPON"] = couponDiscount;
+
     safeAdd("TOTAL_FIVE_GALLON_BOTTLE_PRICE",
         customerData.customerPrice * dsrSaleCount);
     safeAdd("CUSTOMER_ID", customerData.customerId);
@@ -6397,6 +6762,7 @@ print("userId");
         "RETURN_BOTTLES": (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles,
         "FILLED_FIVE_GALLON_BOTTLE": 0,
         "FOC_BOTTLES": soldFocBottles,
+        "M-FOC_BOTTLES": soldMfocBottles,
         "CANCELLED_REMARKS": cancelRemarkController.text,
       });
 
@@ -10169,6 +10535,17 @@ print("11111");
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M-FOC_BOTTLES'))
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -10181,6 +10558,7 @@ print("11111");
       final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
+      final mfocBottleQuery = futures[10] as AggregateQuerySnapshot;
 
       if (!stockDoc.exists) {
         print("Stock document not found for route: $routeId");
@@ -10305,13 +10683,18 @@ print("11111");
           returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       final int focBottleCount =
           focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      final int mfocBottleCount =
+          mfocBottleQuery.getSum('M-FOC_BOTTLES')?.toInt() ?? 0;
 
       final int filledDamage =
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+      print(mfocBottleCount);
+      print("mfocBottleCount");
       final int updatedFilledStock = actualFilledGallonStock -
-          (filledSoldCount + filledDamage + focBottleCount);
+          (filledSoldCount + filledDamage + focBottleCount+mfocBottleCount);
 
       final int updatedEmptyStock = actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
 
@@ -10420,6 +10803,9 @@ print("11111");
       final WriteBatch batch = db.batch();
 
       // Update filled gallon bottle stock
+      print(routeId);
+      print(filledFiveGallonId);
+      print(updatedFilledStock);
       batch.set(
           db
               .collection("STOCKS")
@@ -14801,11 +15187,44 @@ print(room);
     notifyListeners();
   }
 
-  List<PhoneOrderProductModel> petBottlesWithTissueAndAccessoryList = [];
+
+  List<SelectedCouponModel> selectedCouponsList = [];
+
+
+  void removeSelectedCoupon(int index) {
+    if (index >= 0 && index < selectedCoupons.length) {
+      selectedCoupons.removeAt(index);
+      notifyListeners();
+    } else {
+      print("⚠️ removeSelectedCoupon: Invalid index $index");
+    }
+  }
+
+  double get totalCouponAmount {
+    return selectedCouponsList.fold(
+        0.0,
+            (sum, c) =>
+        sum + (c.leafPrice * c.redeemedCount));
+  }
+
+  List<SelectedCouponModel> selectedCoupons = [];
+
+  void addSelectedCoupon(SelectedCouponModel model) {
+    selectedCoupons.removeWhere((c) => c.couponId == model.couponId); // merge logic
+    selectedCoupons.add(model);
+    notifyListeners();
+  }
+
+  void clearSelectedCoupons() {
+    selectedCoupons.clear();
+    notifyListeners();
+  }
+
+  List<PhoneOrderProductModel> allProductListForRegionVicePhoneOrder = [];
 
   Future<void> getAllProductsForPhoneOrder(String region) async {
     try {
-      petBottlesWithTissueAndAccessoryList.clear();
+      allProductListForRegionVicePhoneOrder.clear();
 
       final snapshot = await db.collection("PRODUCTS").get();
 
@@ -14827,7 +15246,7 @@ print(room);
           price = (regionData['PRICE'] ?? 0).toDouble();
         }
 
-        petBottlesWithTissueAndAccessoryList.add(PhoneOrderProductModel(
+        allProductListForRegionVicePhoneOrder.add(PhoneOrderProductModel(
           map["PRODUCT_ID"] ?? "",
           map["PRODUCT_IMAGE"] ?? "",
           map["PRODUCT_NAME"] ?? "",
@@ -14876,25 +15295,53 @@ print(room);
   List<PhoneOrderProductModel> selectedProducts = [];
 
   void incrementQuantity(int index) {
-    petBottlesWithTissueAndAccessoryList[index].quantity++;
+    allProductListForRegionVicePhoneOrder[index].quantity++;
     _updateSelectedProducts();
     notifyListeners();
   }
 
   void decrementQuantity(int index) {
-    if (petBottlesWithTissueAndAccessoryList[index].quantity > 0) {
-      petBottlesWithTissueAndAccessoryList[index].quantity--;
+    if (allProductListForRegionVicePhoneOrder[index].quantity > 0) {
+      allProductListForRegionVicePhoneOrder[index].quantity--;
       _updateSelectedProducts();
       notifyListeners();
     }
   }
 
   void _updateSelectedProducts() {
-    selectedProducts = petBottlesWithTissueAndAccessoryList
+    selectedProducts = allProductListForRegionVicePhoneOrder
         .where((product) => product.quantity > 0)
         .toList();
   }
 
+
+  // List<SimpleCouponModel> selectedCoupons = [];
+
+  void incrementCouponQuantity(int index) {
+    couponsByRegionList[index].quantity++;
+    _updateSelectedCoupons();
+    notifyListeners();
+  }
+
+  void decrementCouponQuantity(int index) {
+    if (couponsByRegionList[index].quantity > 0) {
+      couponsByRegionList[index].quantity--;
+      _updateSelectedCoupons();
+      notifyListeners();
+    }
+  }
+
+  void _updateSelectedCoupons() {
+    selectedCouponsNew = couponsByRegionList
+        .where((coupon) => coupon.quantity > 0)
+        .toList();
+  }
+
+  void clearPhoneOrderProductSelection(){
+    selectedCoupons.clear();
+    selectedProducts.clear();
+    notifyListeners();
+  }
 
 
 }
