@@ -7653,6 +7653,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   double salesByTypeAmount = 0;
   int salesByCardTypeCount = 0;
 
+  List<Map<String, dynamic>> aggregatedProductsList = [];
+
   fetchSalesByCashOrCard(
       String userId, String fromWhere, var startDate, var endDate) async {
     salesByTypeAmount = 0;
@@ -7700,6 +7702,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesReportListForSe.add(SalesReportModelForSe.fromMap(map));
       }
       filterSalesReportListForSe = salesReportListForSe;
+      aggregateProductsFromSalesByCashOrCard();
       loadSalesReport(false);
       notifyListeners();
     } else {
@@ -7708,6 +7711,45 @@ class SalesExecutiveProvider with ChangeNotifier {
       filterSalesReportListForSe.clear();
     }
   }
+
+  Map<String, Map<String, dynamic>> aggregateProducts(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedProducts = {};
+
+    for (var sale in salesList) {
+      for (var product in sale.productsList) {
+        String productName = product['productName'] ?? '';
+
+        if (aggregatedProducts.containsKey(productName)) {
+          aggregatedProducts[productName]!['qty'] += product['qty'];
+        } else {
+          aggregatedProducts[productName] = {
+            'productName': productName,
+            'qty': product['qty'] ?? 0.0,
+          };
+        }
+      }
+    }
+
+    return aggregatedProducts;
+  }
+  void aggregateProductsFromSalesByCashOrCard() {
+    aggregatedProductsList.clear();
+    notifyListeners();
+
+    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesReportListForSe);
+    aggregatedProductsList = aggregated.values.toList();
+    aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  bool showSalesByCashOrCardProductList = false;
+
+  void toggleSalesByCashOrCardProductsList() {
+    showSalesByCashOrCardProductList = !showSalesByCashOrCardProductList;
+    notifyListeners();
+  }
+
 
   bool isLoadSalesCouponReport = false;
 
@@ -7794,7 +7836,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   int salesByCouponCount = 0;
   List<SalesReportModelForSe> salesCouponReportListForSe = [];
   List<SalesReportModelForSe> filterSalesCouponReportListForSe = [];
-  fetchSalesByCoupen(String userId, var startDate, var endDate) async {
+  fetchSalesByCoupon(String userId, var startDate, var endDate) async {
     salesByCouponAmount = 0;
     salesByCouponCount = 0;
     loadSalesReport(true);
@@ -7840,6 +7882,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesCouponReportListForSe.add(SalesReportModelForSe.fromMap(map));
       }
       filterSalesCouponReportListForSe = salesCouponReportListForSe;
+      aggregateCouponsFromSales();
       loadSalesReport(false);
       notifyListeners();
     } else {
@@ -7847,6 +7890,58 @@ class SalesExecutiveProvider with ChangeNotifier {
       salesCouponReportListForSe.clear();
       filterSalesCouponReportListForSe.clear();
     }
+  }
+
+  Map<String, Map<String, dynamic>> aggregateCoupons(
+      List<SalesReportModelForSe> salesList) {
+
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+
+      for (var detail in sale.couponDetails) {
+
+        String couponName = detail['couponName'] ?? '';
+        int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
+        double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
+        double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
+        String couponId = detail['couponId'] ?? '';
+
+        if (couponName.isEmpty) continue;
+
+        if (aggregatedCoupons.containsKey(couponName)) {
+          aggregatedCoupons[couponName]!['qty'] += redeemedQty;
+          aggregatedCoupons[couponName]!['totalAmount'] += totalAmount;
+        } else {
+          aggregatedCoupons[couponName] = {
+            'couponId': couponId,
+            'name': couponName,
+            'price': leafPrice,
+            'qty': redeemedQty,
+            'totalAmount': totalAmount,
+          };
+        }
+      }
+    }
+
+    return aggregatedCoupons;
+  }
+
+  List<Map<String, dynamic>> aggregatedCouponsList = [];
+  bool showCouponsList = false;
+
+  void aggregateCouponsFromSales() {
+    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(filterSalesCouponReportListForSe);
+    aggregatedCouponsList = aggregated.values.toList();
+
+    aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  void toggleCouponsList() {
+    showCouponsList = !showCouponsList;
+    notifyListeners();
   }
 
   /// fetch stock transfer

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -97,6 +98,125 @@ class salesByCardScreen extends StatelessWidget {
                       countData: salesExPro.salesByCardTypeCount.toString(),
                       textColor: green7100);
                 }
+              ),
+              sizedBoxHT10,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context, provider, _) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (!provider.showSalesByCashOrCardProductList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleSalesByCashOrCardProductsList();
+                                },
+                                child: Container(
+                                  width:width/1.1,
+                                  padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                  decoration:BoxDecoration(
+                                      color: blueF1F5,
+                                      boxShadow:[
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child:  Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text('Products',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: grey5454,
+                                        ),),
+                                      const SizedBox(width: 10,),
+                                      const Icon(Icons.keyboard_arrow_down_outlined,color: grey5454,),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            if (provider.showSalesByCashOrCardProductList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleSalesByCashOrCardProductsList();
+                                },
+                                child: Container(
+                                  width:width/1.1,
+                                  padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                  decoration:BoxDecoration(
+                                      color: blueF1F5,
+                                      boxShadow:[
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child:  Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text('Products',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: grey5454,
+                                        ),),
+                                      const SizedBox(width: 10,),
+                                      const Icon(Icons.keyboard_arrow_up_outlined,color: grey5454,),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context, provider, _) {
+                      if (!provider.showSalesByCashOrCardProductList) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 17.0, top: 8.0),
+                        child: ListView.separated(
+                          separatorBuilder: (context, int index) {
+                            return const SizedBox(height: 7);
+                          },
+                          itemCount: provider.aggregatedProductsList.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final product = provider.aggregatedProductsList[index];
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${product['productName'] == "Water"?'Five Gallon Bottle':product['productName']} : ${product['qty'].toStringAsFixed(0)}',
+                                  ),
+                                )
+                              ],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
               sizedBoxHT10,
               Consumer<SalesExecutiveProvider>(

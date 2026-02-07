@@ -466,7 +466,7 @@ print(1111111111111);
       focBottlesCount = focBottlesQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
       mfocBottlesCount = mfocBottlesQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
       print("FOC bottles count: $focBottlesCount");
-      print("FOC bottles count: $mfocBottlesCount");
+      print("C $mfocBottlesCount");
 
       notifyListeners();
 
@@ -1543,7 +1543,7 @@ for(var item in filterCorporateReportList){
   bool showCouponsList = false;
 
   void aggregateCouponsFromSales() {
-    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(couponReportList);
+    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(filterCouponReportList);
     aggregatedCouponsList = aggregated.values.toList();
 
     aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
