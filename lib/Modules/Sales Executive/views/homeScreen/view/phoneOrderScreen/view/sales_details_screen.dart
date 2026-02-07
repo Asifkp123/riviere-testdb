@@ -53,9 +53,10 @@ class SalesDetailsScreen extends StatefulWidget {
   String fromShiftLocation;
   final CustomerDetailsModel customerData;
   TicketModelSm? ticketData;
+  String? newfrom;
   SalesDetailsScreen({super.key, required this.customerData,required this.addedById,
     required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,
-    required this.phoneOrderId,required this.fromShiftLocation, this.ticketData,});
+    required this.phoneOrderId,required this.fromShiftLocation, this.ticketData,this.newfrom});
 
   @override
   State<SalesDetailsScreen> createState() => _SalesDetailsScreenState();
@@ -92,8 +93,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Consumer<SalesManProvider>(
               builder: (context34,salesmanPro,child) {
-                // print(widget.fromWhere);
-                // print(widget.phoneOrderId);
+                print(widget.fromWhere);
+                print("'sssssssssssssssssssss");
+                print(widget.phoneOrderId);
                 // print(widget.fromShiftLocation);
                 // print(widget.userDesignation);
                 // print(widget.addedByPhone);

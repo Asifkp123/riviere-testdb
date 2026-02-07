@@ -12077,7 +12077,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
-
+      List<CouponItem> coupons = [];
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
         StockItem item = StockItem.fromMap(productData);
@@ -12109,6 +12109,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -12157,6 +12158,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
+      List<CouponItem> coupons = [];
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
@@ -12189,6 +12191,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {

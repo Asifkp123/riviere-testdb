@@ -6711,6 +6711,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
+      List<CouponItem> coupons = [];
 
       for (var productDoc in productsSnapshot.docs) {
         try {
@@ -6747,6 +6748,7 @@ class DriverProvider with ChangeNotifier {
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -6755,7 +6757,39 @@ class DriverProvider with ChangeNotifier {
       return null;
     }
   }
+  List<CouponItem> staffCoupons = [];
+  Future<void> getStaffCoupons(String staffId) async {
+    try {
+      QuerySnapshot productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(staffId)
+          .collection("PRODUCTS")
+          .get();
 
+      staffCoupons.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          if (productData.containsKey('COUPON_ID') &&
+              productData['COUPON_ID'] != null &&
+              productData['COUPON_ID'].toString().isNotEmpty) {
+            CouponItem couponItem = CouponItem.fromMap(productData);
+            staffCoupons.add(couponItem);
+          }
+        } catch (e) {
+          print("Error parsing coupon: $e");
+        }
+      }
+
+      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+    }
+  }
   Future<DriverStock?> getDriverStockHome2() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6789,6 +6823,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
+      List<CouponItem> coupons = [];
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
@@ -6821,6 +6856,7 @@ class DriverProvider with ChangeNotifier {
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
