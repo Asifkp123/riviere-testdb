@@ -466,7 +466,7 @@ print(1111111111111);
       focBottlesCount = focBottlesQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
       mfocBottlesCount = mfocBottlesQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
       print("FOC bottles count: $focBottlesCount");
-      print("FOC bottles count: $mfocBottlesCount");
+      print("C $mfocBottlesCount");
 
       notifyListeners();
 

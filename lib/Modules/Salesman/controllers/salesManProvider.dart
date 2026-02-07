@@ -11292,6 +11292,17 @@ print("11111");
             .where('ADDED_BY_DATE',
             isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
+            .get(),  ///FOC bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
       ]);
 
@@ -11300,7 +11311,10 @@ print("11111");
       final num foc =
           futures[1].getSum('FOC_BOTTLES') ?? 0;
 
-      totalSold = sold + foc;
+      final num mfoc =
+          futures[2].getSum('M_FOC_BOTTLES') ?? 0;
+
+      totalSold = sold + foc +mfoc;
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching dashboard data: $e');
