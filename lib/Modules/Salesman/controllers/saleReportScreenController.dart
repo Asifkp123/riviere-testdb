@@ -1525,7 +1525,7 @@ for(var item in filterCorporateReportList){
   bool showCouponsList = false;
 
   void aggregateCouponsFromSales() {
-    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(couponReportList);
+    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(filterCouponReportList);
     aggregatedCouponsList = aggregated.values.toList();
 
     aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));

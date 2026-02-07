@@ -296,6 +296,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              saleExPro.showSalesByCashOrCardProductList = false;
               saleExPro.fetchSalesByCashOrCard(
                   userId, "CARD", firstDate, endDate);
               callNext(
@@ -324,7 +325,8 @@ class ReportDashboard_Screen extends StatelessWidget {
             DateTime firstDate = DateTime(day.year, day.month, day.day);
             DateTime endDate = firstDate
                 .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-            saleExPro.fetchSalesByCoupen(userId, firstDate, endDate);
+            saleExPro.showCouponsList = false;
+            saleExPro.fetchSalesByCoupon(userId, firstDate, endDate);
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -412,6 +414,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              salesExPro.showSalesByCashOrCardProductList = false;
               salesExPro.fetchSalesByCashOrCard(
                   userId, "CASH", firstDate, endDate);
               homePro.datePickerDashBoardController.text =
