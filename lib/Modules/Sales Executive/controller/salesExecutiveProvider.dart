@@ -3995,13 +3995,13 @@ class SalesExecutiveProvider with ChangeNotifier {
             salesMap["COUPON"] = couponValue;
 
             // 3️⃣ Add ALL coupon details into list format
-            salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+            salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
               return {
-                "COUPON_ID": c.couponId,
-                "COUPON_NAME": c.couponName,
-                "REDEEMED_COUNT": c.redeemedCount,
-                "LEAF_PRICE": c.leafPrice,
-                "TOTAL_PRICE": (c.leafPrice * c.redeemedCount),
+                "coupon_id": c.couponId,
+                "coupon_name": c.couponName,
+                "redeemed_count": c.redeemedCount,
+                "leaf_price": c.leafPrice,
+                "total_amount": (c.leafPrice * c.redeemedCount),
               };
             }).toList();
 
@@ -4043,13 +4043,13 @@ class SalesExecutiveProvider with ChangeNotifier {
           salesMap["COUPON"] = couponValue;
 
           // 3️⃣ Save full coupon list
-          salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+          salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
             return {
-              "COUPON_ID": c.couponId,
-              "COUPON_NAME": c.couponName,
-              "COUNT": c.redeemedCount,
-              "LEAF_PRICE": c.leafPrice,
-              "TOTAL_AMOUNT": c.leafPrice * c.redeemedCount,
+              "coupon_id": c.couponId,
+              "coupon_name": c.couponName,
+              "redeemed_count": c.redeemedCount,
+              "leaf_price": c.leafPrice,
+              "total_amount": (c.leafPrice * c.redeemedCount),
             };
           }).toList();
 
