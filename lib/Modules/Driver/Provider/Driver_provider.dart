@@ -2220,7 +2220,7 @@ class DriverProvider with ChangeNotifier {
         print("Sales filled bottles: $filledQty");
 
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += (focQty + marketingFocQty);
 
         /// RETURN bottles - increment
@@ -2633,7 +2633,7 @@ class DriverProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += (focQty + marketingFocQty);
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -3040,6 +3040,7 @@ class DriverProvider with ChangeNotifier {
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
+      int mfocBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -3050,7 +3051,10 @@ class DriverProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+
         focBottles += focQty;
+        focBottles += mfocQty;
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -9095,15 +9099,21 @@ bool isReplacing = false;
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
       final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
-
+      final mfocBottlesAgg = await salesQuery.aggregate(sum('M_FOC_BOTTLES')).get();
+print(focBottlesAgg);
+print(mfocBottlesAgg);
+print("mfocBottlesAgg123");
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFocBottles = mfocBottlesAgg.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles; ;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles -totalmFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
-
+      print(totalFocBottles);
+      print(totalmFocBottles);
+      print("mfocBottlesAgg123456");
 
 
 
@@ -9263,12 +9273,14 @@ bool isReplacing = false;
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
       final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
+      final mfocBottlesAgg = await salesQuery.aggregate(sum('M_FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFocBottles = mfocBottlesAgg.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles-totalmFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 

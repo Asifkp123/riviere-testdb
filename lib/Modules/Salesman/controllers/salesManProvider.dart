@@ -5767,10 +5767,10 @@ print("userId");
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
-      // Always set M-FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
+      // Always set M_FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
-      print("✅ Setting M-FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
+      salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
+      print("✅ Setting M_FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -6076,13 +6076,13 @@ print("userId");
 
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
-      // Ensure M-FOC_BOTTLES is set before saving (final check)
+      // Ensure M_FOC_BOTTLES is set before saving (final check)
       if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
         soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-        salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
-        print("✅ Final check - Setting M-FOC_BOTTLES before DB save: $soldMfocBottles");
+        salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
+        print("✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
       }
-      print("📋 salesMap M-FOC_BOTTLES value before save: ${salesMap["M-FOC_BOTTLES"]}");
+      print("📋 salesMap M_FOC_BOTTLES value before save: ${salesMap["M_FOC_BOTTLES"]}");
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -6280,8 +6280,8 @@ print("userId");
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
         salesMap[k] = v;
-      } else if (k == "M-FOC_BOTTLES") {
-        // Always update M-FOC_BOTTLES if value > 0, even if key exists (to fix cases where it was set to 0)
+      } else if (k == "M_FOC_BOTTLES") {
+        // Always update M_FOC_BOTTLES if value > 0, even if key exists (to fix cases where it was set to 0)
         if (v > 0) {
           salesMap[k] = v;
         }
@@ -6306,8 +6306,7 @@ print("userId");
       );
 
       safeAdd("FOC_BOTTLES", soldFocBottles);
-      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
-
+      safeAdd("M_FOC_BOTTLES", soldMfocBottles);
       // Add Marketing FOC bottles if available
       if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
         safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
@@ -6330,18 +6329,17 @@ print("userId");
       safeAdd("FOC_BOTTLES", 0);
       // Always set M-FOC from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
-
+      safeAdd("M_FOC_BOTTLES", soldMfocBottles);
       // Add Marketing FOC bottles if available even in else block
       if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
         safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
       }
     }
 
-    // Always ensure M-FOC_BOTTLES is added if approvedMarketingFocBottles > 0
+    // Always ensure M_FOC_BOTTLES is added if approvedMarketingFocBottles > 0
     if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
+      safeAdd("M_FOC_BOTTLES", soldMfocBottles);
     }
 
     // Base user + bill details
@@ -6762,7 +6760,7 @@ print("userId");
         "RETURN_BOTTLES": (customerData.dsrBottles - lostDepositQuantity) +cancelledFocBottles,
         "FILLED_FIVE_GALLON_BOTTLE": 0,
         "FOC_BOTTLES": soldFocBottles,
-        "M-FOC_BOTTLES": soldMfocBottles,
+        "M_FOC_BOTTLES": soldMfocBottles,
         "CANCELLED_REMARKS": cancelRemarkController.text,
       });
 
@@ -10544,7 +10542,7 @@ print("11111");
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .aggregate(sum('M-FOC_BOTTLES'))
+            .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
       ]);
 
@@ -10684,7 +10682,7 @@ print("11111");
       final int focBottleCount =
           focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
       final int mfocBottleCount =
-          mfocBottleQuery.getSum('M-FOC_BOTTLES')?.toInt() ?? 0;
+          mfocBottleQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
       final int filledDamage =
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -11294,6 +11292,17 @@ print("11111");
             .where('ADDED_BY_DATE',
             isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
+            .get(),  ///FOC bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
       ]);
 
@@ -11302,7 +11311,10 @@ print("11111");
       final num foc =
           futures[1].getSum('FOC_BOTTLES') ?? 0;
 
-      totalSold = sold + foc;
+      final num mfoc =
+          futures[2].getSum('M_FOC_BOTTLES') ?? 0;
+
+      totalSold = sold + foc +mfoc;
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching dashboard data: $e');

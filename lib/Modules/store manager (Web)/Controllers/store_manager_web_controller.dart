@@ -2630,6 +2630,18 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
+
+
+      // [9] Empty Sum from STOCK_TRANSFER
+      FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+          .where('TRANSFER_STATUS', isEqualTo: "Approved")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get(),
+
       ]);
 
       QuerySnapshot routesSnapshot = futures[0] as QuerySnapshot;
@@ -2655,6 +2667,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'damage': 0,
             'totalSales': 0,
             'empty': 0,
+            'emptyUnloaded': 0,
             'newAgreements': 0,
             'extraAgreements': 0,
             'returnAgreements': 0,
@@ -2836,6 +2849,24 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       }
 
+      int emptyUnloadedSum = 0;
+      for (var doc in (futures[9] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        int emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+        emptyUnloadedSum += emptyCount;
+
+        String? routeNumber;
+        if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
+          routeNumber = data['TRANSFER_TO_ROUTE_NUMBER'].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['emptyUnloaded'] = (routeDataMap[routeNumber]!['emptyUnloaded'] as int) + emptyCount;
+        }
+      }
+
 
       for (var entry in routeDataMap.entries) {
         String route = entry.key;
@@ -2853,6 +2884,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         'damage': damageSum,
         'totalSales':totalSalesSum,
         'empty': totalEmpty,
+        'emptyUnloaded': emptyUnloadedSum,
         'newAgreements': newAgreementsSum,
         'extraAgreements': extraAgreementsSum,
         'returnAgreements': returnAgreementsSum,
@@ -3073,6 +3105,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'damage': 0,
             'totalSales': 0,
             'empty': 0,
+            'emptyUnloaded': 0,
             'newAgreements': 0,
             'extraAgreements': 0,
             'returnAgreements': 0,
@@ -3135,6 +3168,14 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
       ]);
 
@@ -3248,6 +3289,15 @@ class StoreManagerWebProvider with ChangeNotifier {
                   (newRouteDataMap[routeNumber]!['lostAgreements'] as int) + bottles;
               break;
           }
+        }
+      }
+      for (var doc in (futures[7] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        int emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        String? routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
+          newRouteDataMap[routeNumber]!['emptyUnloaded'] =
+              (newRouteDataMap[routeNumber]!['emptyUnloaded'] as int) + emptyCount;
         }
       }
 
