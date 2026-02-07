@@ -31,6 +31,7 @@ import '../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExe
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
+import '../../Salesman/models/selectedCoupon_model.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -1013,6 +1014,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       facilityQuantity = allowedFacilityQty.clamp(0, stockCount);
       facilityCountCt.text = facilityQuantity.toString();
+      selectedCoupons.clear();
     } else if (value < 0) {
       showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
       facilityQuantity = 0;
@@ -1048,6 +1050,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     facilityQuantity++;
     facilityCountCt.text = facilityQuantity.toString();
+    selectedCoupons.clear();
     calculateOrderTotal(context);
     notifyListeners();
   }
@@ -1087,7 +1090,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 🔹 Step 3: Safe to decrement
       facilityQuantity--;
       facilityCountCt.text = facilityQuantity.toString();
-
+      selectedCoupons.clear();
+      if(facilityQuantity<=0){
+        selectedCoupons.clear();
+      }
       calculateOrderTotal(context);
       notifyListeners();
     } finally {
@@ -1760,9 +1766,85 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void checkGrandTotalAmount(
-    String field,
-    BuildContext context,
-  ) {
+      String field,
+      BuildContext context,
+      ) {
+    // ---------------------------------------
+    // 1️⃣ BASIC PAYMENT VALUES (Cash + Card only)
+    // ---------------------------------------
+    double cashAmount =
+        double.tryParse(salesPaymentControllers["Cash"]?.text ?? "0") ?? 0.0;
+
+    double cardAmount =
+        double.tryParse(salesPaymentControllers["Card"]?.text ?? "0") ?? 0.0;
+
+    double userEnteredAmount = cashAmount + cardAmount;
+
+    // ---------------------------------------
+    // 2️⃣ MULTI–COUPON COUNT
+    // ---------------------------------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+
+    // ---------------------------------------
+    // 3️⃣ RE-CALCULATE ORDER TOTAL
+    // coupon deduction is already applied inside calculateOrderTotal()
+    // ---------------------------------------
+    calculateOrderTotal(context);
+    double grandTotal = saleGrandTotalAmount;   // Already coupon-deducted
+
+    // ---------------------------------------
+    // 4️⃣ RESET ERRORS
+    // ---------------------------------------
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+
+    // ---------------------------------------
+    // 5️⃣ COUPON LIMIT CHECK
+    // ---------------------------------------
+    int maxCouponsAllowed = depositQuantity + facilityQuantity;
+
+    if (totalCouponUnits > maxCouponsAllowed) {
+      errorText3 = "Coupon quantity cannot exceed $maxCouponsAllowed";
+      checkGrandAmountEqual = true;
+      notifyListeners();
+      return;
+    }
+
+    // ---------------------------------------
+    // 6️⃣ PAYMENT AMOUNT MATCH VALIDATION
+    // ---------------------------------------
+    print(
+        "${userEnteredAmount.toStringAsFixed(2)}  <<ENTERED | TOTAL>>  ${grandTotal.toStringAsFixed(2)}");
+
+    if (userEnteredAmount.toStringAsFixed(2) !=
+        grandTotal.toStringAsFixed(2)) {
+      // MISMATCH
+      if (field == "Cash") {
+        errorText1 = "Amount must equal Total";
+      } else if (field == "Card") {
+        errorText2 = "Amount must equal Total";
+      } else if (field.contains("COUPON")) {
+        errorText3 = "Coupon mismatch";
+      }
+
+      checkGrandAmountEqual = true;
+    } else {
+      // PERFECT MATCH
+      checkGrandAmountEqual = false;
+    }
+
+    notifyListeners();
+  }
+
+  void checkGrandTotalAmountOld(
+      String field,
+      BuildContext context,
+      ) {
     final double cashAmount =
         double.tryParse(salesPaymentControllers["Cash"]?.text ?? '') ?? 0.0;
     final double cardAmount =
@@ -1788,7 +1870,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         saleGrandTotalAmount.toString());
     if (couponCount > (depositQuantity + facilityQuantity)) {
       errorText3 =
-          "Coupon count cannot exceed ${(depositQuantity + facilityQuantity)}";
+      "Coupon count cannot exceed ${(depositQuantity + facilityQuantity)}";
       salesPaymentControllers["Coupon"]?.clear();
       checkGrandAmountEqual = true;
     } else if (totalEntered != saleGrandTotalAmount) {
@@ -1814,7 +1896,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
   // String salesPaymentType = '';
   // void setSelectedPaymentType(String? value) {
   //   salesPaymentType = value ?? '';
@@ -3295,6 +3376,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   clearAddEnquiryControllers() {
+    selectedCoupons.clear();
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isCreditCustomer = false;
@@ -3746,11 +3828,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       String key,
       CustomerDetailsModel customerData,
       String taskId,
-      String couponID,
-      String couponName,
-      String couponLeafPrice,
+      List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     print("enquiryToBillsFromContinue called");
     print("enquiryToBillsFromContinue called11111111111");
     final String documentId = key;
@@ -3901,14 +3982,33 @@ class SalesExecutiveProvider with ChangeNotifier {
               textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           if (paymentType.toUpperCase() == "COUPON") {
             paymentTypeListNew.add("COUPON");
-            salesMap[paymentType.toUpperCase()] =
-                parsedValue * customerData.customerPrice;
-            salesMap['COUPON_ID'] = couponID;
-            salesMap['COUPON_NAME'] = couponName;
-            salesMap['COUPON_COUNT'] = parsedValue;
-            salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
-            salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] =
-                (parsedValue * double.parse(couponLeafPrice));
+
+            // 1️⃣ Total coupon units from multi-coupon list
+            int totalCouponUnits = selectedCoupons.fold(
+              0,
+                  (sum, c) => sum + c.redeemedCount,
+            );
+
+            // 2️⃣ Use customer's water price for coupon value
+            double couponValue = totalCouponUnits * customerData.customerPrice;
+
+            salesMap["COUPON"] = couponValue;
+
+            // 3️⃣ Add ALL coupon details into list format
+            salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+              return {
+                "COUPON_ID": c.couponId,
+                "COUPON_NAME": c.couponName,
+                "REDEEMED_COUNT": c.redeemedCount,
+                "LEAF_PRICE": c.leafPrice,
+                "TOTAL_PRICE": (c.leafPrice * c.redeemedCount),
+              };
+            }).toList();
+
+            // 4️⃣ Store totals
+            salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnits;
+            salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
+
           } else {
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }
@@ -3921,31 +4021,41 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else if (salesPaymentType.isNotEmpty && salesPaymentType.length == 1) {
         // salesPaymentType.length == 1 - Safe to access first element
         print("333333333");
-        print("d66666666666");
 
         // Use index access [0] instead of .first for extra safety (inspired by cashier screen defensive approach)
         // Since we've verified length == 1, index 0 is safe
         String selectedType = salesPaymentType[0].toString().toUpperCase();
+        print("d66666666666  $selectedType");
 
         // Check if COUPON is selected and add coupon fields
-        if (selectedType == "COUPON") {
-          String textValue = salesPaymentControllers["Coupon"]?.text ?? '0';
-          double parsedValue =
-              textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-
+        if (selectedType.toUpperCase() == "COUPON") {
           paymentTypeListNew.add("COUPON");
-          salesMap["COUPON"] = parsedValue * customerData.customerPrice;
-          salesMap['COUPON_ID'] = couponID;
-          salesMap['COUPON_NAME'] = couponName;
-          salesMap['COUPON_COUNT'] = parsedValue;
-          salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
-          salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] =
-              (parsedValue * double.parse(couponLeafPrice));
 
-          // Set other payment types to 0
-          salesMap["CASH"] = 0.0;
-          salesMap["CREDIT"] = 0.0;
-          salesMap["CARD"] = 0.0;
+          // 1️⃣ Total units from multi-coupon selection
+          int totalUnits = selectedCoupons.fold(
+            0,
+                (sum, c) => sum + c.redeemedCount,
+          );
+
+          // 2️⃣ Coupon value = units * customer's water price
+          double couponValue = totalUnits * customerData.customerPrice;
+
+          salesMap["COUPON"] = couponValue;
+
+          // 3️⃣ Save full coupon list
+          salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+            return {
+              "COUPON_ID": c.couponId,
+              "COUPON_NAME": c.couponName,
+              "COUNT": c.redeemedCount,
+              "LEAF_PRICE": c.leafPrice,
+              "TOTAL_AMOUNT": c.leafPrice * c.redeemedCount,
+            };
+          }).toList();
+
+          // 4️⃣ Store totals
+          salesMap["COUPON_TOTAL_UNITS"] = totalUnits;
+          salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
         } else {
           // For non-coupon payment types
           for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
@@ -5626,73 +5736,92 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    SalesManProvider salesManProvider =
-        Provider.of<SalesManProvider>(context, listen: false);
+    // -----------------------------------------------
+    // 1️⃣ TOTAL COUPON UNITS (multi-coupon support)
+    // -----------------------------------------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
 
-    // 1. Five Gallon Bottle total
+    // Original logic → discount = couponCount × waterPrice
+    double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
+    double couponDiscount = totalCouponUnits * waterPrice;
+
+    // -----------------------------------------------
+    // 2️⃣ FIVE GALLON TOTAL
+    // -----------------------------------------------
     double fiveGallonTotal = fiveGallonTotalPrize;
 
-    double couponAmount = salesManProvider.couponsDataList
-        .where((e) => e.isSelected)
-        .fold(0.0, (total, product) => total + (product.couponPrice));
-
-    // 2. PET Bottle items total
+    // -----------------------------------------------
+    // 3️⃣ PET BOTTLES TOTAL
+    // -----------------------------------------------
     double petBottleTotal = petBottleList
         .where((product) => product.isSelected)
-        .map((item) => item.price * item.salesCount)
-        .fold(0.0, (total, price) => total + price);
+        .fold(0.0, (sum, p) => sum + (p.price * p.salesCount));
 
-    // 3. Accessories total
+    // -----------------------------------------------
+    // 4️⃣ ACCESSORIES TOTAL (Sale only)
+    // -----------------------------------------------
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
-        .map((item) => item.price * item.salesCount)
-        .fold(0.0, (total, price) => total + price);
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // 4. Coupons total
+    // -----------------------------------------------
+    // 5️⃣ MANUAL COUPON PRODUCT TOTAL (unchanged)
+    // -----------------------------------------------
     double couponsTotal = manualCouponList
-        .where((coupon) => coupon.isSelected!)
-        .map((item) => item.price)
-        .fold(0.0, (total, price) => total + price);
+        .where((c) => c.isSelected!)
+        .fold(0.0, (sum, c) => sum + c.price);
 
-    double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) *
-        (facilityQuantity + depositQuantity);
-    // Only use coupon count if "Coupon" is selected as payment type
-    int couponCount = 0;
-    if (salesPaymentType.contains("Coupon")) {
-      couponCount = int.tryParse(salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
-    }
-    // Calculate subtotal (before VAT)
+    // -----------------------------------------------
+    // 6️⃣ WATER TOTAL
+    // -----------------------------------------------
+    double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
+
+    // -----------------------------------------------
+    // 7️⃣ BASE TOTAL (before VAT)
+    // -----------------------------------------------
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
-        couponAmount +
         accessoriesTotal +
         couponsTotal +
         waterTotal -
-        (couponCount * double.parse(enquiryCustomerWaterPriceCt.text));
+        couponDiscount; // 🟩 ORIGINAL LOGIC RESTORED
 
-    // ===== VAT CALCULATION =====
-    // 1. Calculate deposit amount (NO VAT on deposits)
+    // -----------------------------------------------
+    // 8️⃣ DEPOSITS (NO VAT)
+    // -----------------------------------------------
     double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
 
-    // 2. Accessories with Deposit plan (NO VAT)
     double accessoriesDepositAmount = accessoriesList
         .where((item) => item.isSelected && item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // Total deposit amount (excluded from VAT)
     depositTotal = fiveGallonDepositAmount + accessoriesDepositAmount;
 
-    // Taxable amount = Total - All deposits
+    // -----------------------------------------------
+    // 9️⃣ TAXABLE AMOUNT
+    // -----------------------------------------------
     taxableTotal = saleGrandTotalAmount - depositTotal;
-    // Calculate VAT ONLY on taxable items (excluding deposits)
-    // Only for EXCLUDING customers (or empty tax category = treat as EXCLUDING)
-    if ((_customerVatType == "EXCLUDING" ||
-            _customerVatType.isEmpty ||
-            _customerVatType == "") &&
-        taxableTotal > 0) {
-      vatValue = taxableTotal * 0.05; // 5% VAT on non-deposit items only
-      saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
+    if (taxableTotal < 0) taxableTotal = 0;
+
+    // -----------------------------------------------
+    // 🔟 VAT CALCULATION
+    // -----------------------------------------------
+    bool isExcluding =
+        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+
+    if (isExcluding && taxableTotal > 0) {
+      vatValue = taxableTotal * 0.05;
+    } else {
+      vatValue = 0;
     }
+
+    // -----------------------------------------------
+    // 1️⃣1️⃣ FINAL TOTAL
+    // -----------------------------------------------
+    saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
     notifyListeners();
   }
@@ -6397,13 +6526,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
 
         numberOfMarketingFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
-        
+
         if (map.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
           approvedMarketingFocBottles = map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0;
         } else {
            approvedMarketingFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         }
-        
+
         marketingFocRequestStatus = map["STATUS"] ?? "";
 
         print("Marketing FOC Status Updated: $marketingFocRequestStatus");
@@ -18709,6 +18838,38 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Trigger price validation check if needed
     fetchBottlePriceCalculation(enquiryCustomerRequiredBottleCt.text);
 
+    notifyListeners();
+  }
+
+  List<SelectedCouponModel> selectedCouponsList = [];
+
+
+  void removeSelectedCoupon(int index) {
+    if (index >= 0 && index < selectedCoupons.length) {
+      selectedCoupons.removeAt(index);
+      notifyListeners();
+    } else {
+      print("⚠️ removeSelectedCoupon: Invalid index $index");
+    }
+  }
+
+  double get totalCouponAmount {
+    return selectedCouponsList.fold(
+        0.0,
+            (sum, c) =>
+        sum + (c.leafPrice * c.redeemedCount));
+  }
+
+  List<SelectedCouponModel> selectedCoupons = [];
+
+  void addSelectedCoupon(SelectedCouponModel model) {
+    selectedCoupons.removeWhere((c) => c.couponId == model.couponId); // merge logic
+    selectedCoupons.add(model);
+    notifyListeners();
+  }
+
+  void clearSelectedCoupons() {
+    selectedCoupons.clear();
     notifyListeners();
   }
 
