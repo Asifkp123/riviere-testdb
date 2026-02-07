@@ -13597,12 +13597,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
           int stock = productData['STOCK'] ?? 0;
-          if (stock > 0) {
             selectedStaffCoupons.add({
-              'name': productData['PRODUCT_NAME'] ?? 'Unknown',
+              'name': productData['NAME'] ?? 'Unknown',
               'stock': stock,
             });
-          }
+
         }
       }
 
