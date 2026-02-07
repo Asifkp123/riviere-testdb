@@ -29,7 +29,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
         builder: (context1,value,child) {
           if (value.loadedOnlyPendingList.isEmpty &&
               value.loadedAndUnloadedList.isEmpty &&
-              value.unloadedOnlyPendingList.isEmpty) {
+              value.unloadedOnlyPendingList.isEmpty &&value.couponTransferApprovedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -528,10 +528,8 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                           ],
                         ),
 
-                        StockTransferContainer_Widget(
+                        StockTransferContainer_Widget_Coupon(
                           title: 'Coupon Transfer',
-                          filledCount: 0,
-                          emptyCount: 0,
                           items: [
 
                             if (transfer.coupons != null)

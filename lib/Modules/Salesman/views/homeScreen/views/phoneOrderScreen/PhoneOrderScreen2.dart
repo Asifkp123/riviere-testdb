@@ -265,14 +265,14 @@ class PhoneOrderScreen2 extends StatelessWidget {
               const SizedBox(height: 6),
               Consumer<SalesManProvider>(
                 builder: (context, provider, child) {
-                  if (provider.petBottlesWithTissueAndAccessoryList.isEmpty) {
+                  if (provider.allProductListForRegionVicePhoneOrder.isEmpty) {
                     return const Center(
                       child: Text('No products available'),
                     );
                   }
 
                   Map<String, List<PhoneOrderProductModel>> categorizedProducts = {};
-                  for (var product in provider.petBottlesWithTissueAndAccessoryList) {
+                  for (var product in provider.allProductListForRegionVicePhoneOrder) {
                     if (!categorizedProducts.containsKey(product.productCategory)) {
                       categorizedProducts[product.productCategory] = [];
                     }
@@ -303,7 +303,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                             ),
                           ),
                           ...products.asMap().entries.map((entry) {
-                            int productIndex = provider.petBottlesWithTissueAndAccessoryList
+                            int productIndex = provider.allProductListForRegionVicePhoneOrder
                                 .indexOf(entry.value);
                             return ProductListItem(index: productIndex);
                           }).toList(),

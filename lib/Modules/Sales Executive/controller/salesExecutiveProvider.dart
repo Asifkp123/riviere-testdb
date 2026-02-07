@@ -4440,7 +4440,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateFiveGallonStock({
     required String loginUserId,
     required String billId,
-  }) async {
+  })
+  async {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
