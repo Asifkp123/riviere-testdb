@@ -2424,6 +2424,44 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setMfocSelectedCount(int count, int approvedMfocBottles, BuildContext context) {
+    // If count is <= 0 → set 0
+    if (count <= 0) {
+      mFocSelectedCountCT.text = '0';
+      soldMfocBottles = 0;
+    }
+    // If count is within limit → allow
+    else if (count <= approvedMfocBottles) {
+      mFocSelectedCountCT.text = count.toString();
+      soldMfocBottles = count;
+    }
+    // If count reaches or exceeds limit → cap to approved max & show warning
+    else {
+      mFocSelectedCountCT.text = approvedMfocBottles.toString();
+      soldMfocBottles = approvedMfocBottles;
+      showWarningSnackBar(context, '⚠️ You can add up to $approvedMfocBottles M-FOC bottles.');
+    }
+    notifyListeners();
+  }
+
+  void incrementMfocBottles(BuildContext context, int approvedMfocBottles) {
+    if (soldMfocBottles < approvedMfocBottles) {
+      soldMfocBottles++;
+      mFocSelectedCountCT.text = soldMfocBottles.toString();
+      notifyListeners();
+    } else {
+      showWarningSnackBar(context, '⚠️ Maximum M-FOC ($approvedMfocBottles) bottles reached');
+    }
+  }
+
+  void decrementMfocBottles(BuildContext context, int approvedMfocBottles) {
+    if (soldMfocBottles > 0) {
+      soldMfocBottles--;
+      mFocSelectedCountCT.text = soldMfocBottles.toString();
+      notifyListeners();
+    }
+  }
+
   Future<int> getStockCount(String stockId, String productId) async {
     print('${productId} Product ID');
     try {
@@ -2470,6 +2508,7 @@ class SalesManProvider extends ChangeNotifier {
       soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
+      mFocSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
     notifyListeners();
   }
@@ -2494,6 +2533,7 @@ class SalesManProvider extends ChangeNotifier {
     if (resetTextField) {
       returnDsrCt.text = resetValue ?? '0';
       focSelectedCountCT.text = '0';
+      mFocSelectedCountCT.text = '0';
       updateReturnDsrAndFocController();
     }
 
@@ -4911,6 +4951,8 @@ print("userId");
     soldFocBottles = 0;
     soldMfocBottles = 0;
     numberOfCoupons = 0;
+    focSelectedCountCT.text = "0";
+    mFocSelectedCountCT.text = "0";
     dsrReturnCount = 0;
     couponViewMore = false;
     isAgreementGenerated = false;
@@ -4940,6 +4982,7 @@ print("userId");
 
   TextEditingController returnDsrCt = TextEditingController();
   TextEditingController focSelectedCountCT = TextEditingController();
+  TextEditingController mFocSelectedCountCT = TextEditingController();
   TextEditingController returnDsrAndFocCt = TextEditingController(); // Persistent controller for return field
 
   double salesGrandTotal = 0.0;
@@ -5573,10 +5616,8 @@ print("userId");
   async {
 
     try {
-      // Initialize soldMfocBottles from approvedMarketingFocBottles if not already set
-      if (soldMfocBottles == 0 && (customerData.approvedMarketingFocBottles ?? 0) > 0) {
-        soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      }
+      // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
         await
@@ -5704,7 +5745,10 @@ print("userId");
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
+      // Always set M-FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
+      print("✅ Setting M-FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -6000,6 +6044,13 @@ print("userId");
 
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      // Ensure M-FOC_BOTTLES is set before saving (final check)
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+        salesMap["M-FOC_BOTTLES"] = soldMfocBottles;
+        print("✅ Final check - Setting M-FOC_BOTTLES before DB save: $soldMfocBottles");
+      }
+      print("📋 salesMap M-FOC_BOTTLES value before save: ${salesMap["M-FOC_BOTTLES"]}");
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -6197,12 +6248,20 @@ print("userId");
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
         salesMap[k] = v;
+      } else if (k == "M-FOC_BOTTLES") {
+        // Always update M-FOC_BOTTLES if value > 0, even if key exists (to fix cases where it was set to 0)
+        if (v > 0) {
+          salesMap[k] = v;
+        }
       }
     }
 
     double grandTotalAmount = salesDetailsGrandTotal;
 
-    if (dsrSaleCount + soldFocBottles > 0) {
+    // Always initialize M-FOC from approvedMarketingFocBottles (no user input, like FOC)
+    soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+
+    if (dsrSaleCount + soldFocBottles + soldMfocBottles > 0) {
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
@@ -6237,6 +6296,19 @@ print("userId");
 
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", 0);
       safeAdd("FOC_BOTTLES", 0);
+      // Always set M-FOC from approvedMarketingFocBottles (no user input, like FOC)
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      safeAdd("M-FOC_BOTTLES", soldMfocBottles);
+      
+      // Add Marketing FOC bottles if available even in else block
+      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+        safeAdd("APPROVED_MARKETING_FOC_BOTTLES", customerData.approvedMarketingFocBottles);
+      }
+    }
+    
+    // Always ensure M-FOC_BOTTLES is added if approvedMarketingFocBottles > 0
+    if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       safeAdd("M-FOC_BOTTLES", soldMfocBottles);
     }
 
@@ -10421,6 +10493,17 @@ print("11111");
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M-FOC_BOTTLES'))
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -10433,6 +10516,7 @@ print("11111");
       final damageFilledQuery = futures[7] as AggregateQuerySnapshot;
       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
+      final mfocBottleQuery = futures[10] as AggregateQuerySnapshot;
 
       if (!stockDoc.exists) {
         print("Stock document not found for route: $routeId");
@@ -10557,13 +10641,18 @@ print("11111");
           returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       final int focBottleCount =
           focBottleQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      final int mfocBottleCount =
+          mfocBottleQuery.getSum('M-FOC_BOTTLES')?.toInt() ?? 0;
 
       final int filledDamage =
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+      print(mfocBottleCount);
+      print("mfocBottleCount");
       final int updatedFilledStock = actualFilledGallonStock -
-          (filledSoldCount + filledDamage + focBottleCount);
+          (filledSoldCount + filledDamage + focBottleCount+mfocBottleCount);
 
       final int updatedEmptyStock = actualEmptyGallonStock +   (returnBottleCount - emptyDamage);
 
@@ -10672,6 +10761,9 @@ print("11111");
       final WriteBatch batch = db.batch();
 
       // Update filled gallon bottle stock
+      print(routeId);
+      print(filledFiveGallonId);
+      print(updatedFilledStock);
       batch.set(
           db
               .collection("STOCKS")
