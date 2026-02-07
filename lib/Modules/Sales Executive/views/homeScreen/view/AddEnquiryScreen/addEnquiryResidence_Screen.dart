@@ -177,25 +177,34 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   Expanded(
                     child: TextFormField_Widget(
                       controller: provider.customerPhoneControllers[0],
-                      showMandatoryIcon: true,
                       title: "Primary Mobile Number",
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        // LengthLimitingTextInputFormatter(10),
-                      ],
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your Primary Mobile Number';
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      enabled: true, // 🔥 MUST
+                      readOnly: false,
+                      onChanged: (value) async {
+                        print("🔥 onChanged fired: $value");
+
+                        await provider.checkPhoneAvailability(index: 0, value: value);
+
+                        if (!provider.phoneAvailable[0]! &&
+                            provider.phoneAlertShown[0] != true &&
+                            context.mounted) {
+
+                          provider.phoneAlertShown[0] = true;
+
+                          showDialog(
+                            context: context,
+                            builder: (_) => const AlertDialog(
+                              title: Text("Duplicate Mobile"),
+                              content: Text("This mobile number is already used"),
+                            ),
+                          );
                         }
-                        return null;
                       },
-                      onChanged: (value) {
-                        if (provider.isSameAsMobile) {
-                          provider.updateWhatsAppNumber(value);
-                        }
-                      },
+                      validator: (_) => provider.phoneErrorMessage[0],
                     ),
+
                   ),
                   const SizedBox(width: 15),
                   CircleAvatar(

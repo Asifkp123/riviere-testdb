@@ -15756,6 +15756,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool isRoomAvailable = true;
+  bool isPhoneAvailable = true;
+  bool isRoomAndPhoneAvailable = true;
   bool isCheckingRoom = false;
   bool roomAlertShown = false;
   String? roomErrorMessage;
@@ -15842,10 +15844,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final Set<String> phones = {};
 
     String normalize(String v) =>
-        v.replaceAll(RegExp(r'\D'), '').length >= 10
-            ? v.replaceAll(RegExp(r'\D'), '').substring(
-            v.replaceAll(RegExp(r'\D'), '').length - 10)
-            : '';
+        v.replaceAll(RegExp(r'\D'), ''); // 🔥 accept ALL lengths
 
     // Primary + alternate numbers
     for (final controller in customerPhoneControllers) {
@@ -15873,6 +15872,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     return phones.toList();
   }
 
+
   Future<DocumentSnapshot?> getExistingRoom(String location, String route,
       String building, String floor, String room) async {
     final querySnapshot = await FirebaseFirestore.instance
@@ -15892,12 +15892,49 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   String normalizePhone(String phone) {
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (digits.length >= 10) {
-      return digits.substring(digits.length - 10);
-    }
-    return '';
+    return phone.replaceAll(RegExp(r'\D'), '');
   }
+  Future<bool> checkPhoneExistsAnywhere(String phone) async {
+    final firestore = FirebaseFirestore.instance;
+    final normalizedPhone = normalizePhone(phone);
+
+    /// 🔹 String fields
+    final stringFields = [
+      'WHATSAPP_NUMBER',
+      'CUSTOMER_PHONE',
+      'STAFF_PHONE',
+    ];
+
+    // 1️⃣ Check STRING fields
+    for (final field in stringFields) {
+      final q = await firestore
+          .collection('ENQUIRIES')
+          .where(field, isEqualTo: normalizedPhone)
+          .limit(1)
+          .get();
+
+      if (q.docs.isNotEmpty) {
+        return true; // 🔥 FOUND
+      }
+    }
+
+    // 2️⃣ Check ARRAY field
+    final arrayQuery = await firestore
+        .collection('ENQUIRIES')
+        .where(
+      'CUSTOMER_PHONE_NUMBERS',
+      arrayContains: normalizedPhone,
+    )
+        .limit(1)
+        .get();
+
+    if (arrayQuery.docs.isNotEmpty) {
+      return true; // 🔥 FOUND
+    }
+
+    return false; // ❌ NOT FOUND
+  }
+
   Future<Map<String, bool>> checkRoomAndPhoneConflict({
     required String location,
     required String route,

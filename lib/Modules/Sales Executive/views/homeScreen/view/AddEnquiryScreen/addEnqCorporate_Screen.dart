@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +68,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
     required this.isFromTask,
   });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
+  Timer? phoneDebounce;
 
   @override
   Widget build(BuildContext context) {
@@ -221,11 +224,24 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         // }
                         return null;
                       },
-                      onChanged: (value) {
+                      onChanged: (value) async {
                         if (provider.isSameAsMobile) {
-                          provider.updateWhatsAppNumber(value);
+              provider.updateWhatsAppNumber(value);
+              }
+                        phoneDebounce?.cancel();
+                        phoneDebounce = Timer(const Duration(milliseconds: 500), () async {
+                          final exists = await provider.checkPhoneExistsAnywhere(value);
+                          if (exists) {
+                            showEnquiryAlert(
+                            context,
+                            title: 'Phone Number Exists',
+                            message:
+                            'This mobile number already belongs to an existing customer.',
+                          );
+                          }
+                        });
                         }
-                      },
+
                     ),
                   ),
                   const SizedBox(width: 15),
@@ -263,6 +279,18 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             FilteringTextInputFormatter.digitsOnly,
                             // LengthLimitingTextInputFormatter(10),
                           ],
+                          onChanged: (value) async {
+                            final exists = await provider.checkPhoneExistsAnywhere(value);
+
+                            if (exists) {
+                              showEnquiryAlert(
+                                context,
+                                title: 'Phone Number Exists',
+                                message:
+                                'This mobile number already belongs to an existing customer.',
+                              );
+                            }
+                          },
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your phone number';
@@ -306,6 +334,18 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       FilteringTextInputFormatter.digitsOnly,
                       // LengthLimitingTextInputFormatter(10),
                     ],
+                    onChanged: (value) async {
+                      final exists = await provider.checkPhoneExistsAnywhere(value);
+
+                      if (exists) {
+                        showEnquiryAlert(
+                          context,
+                          title: 'Phone Number Exists',
+                          message:
+                          'This mobile number already belongs to an existing customer.',
+                        );
+                      }
+                    },
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your WhatsApp number';
@@ -385,6 +425,18 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 FilteringTextInputFormatter.digitsOnly,
                 // LengthLimitingTextInputFormatter(10),
               ],
+              onChanged: (value) async {
+                final exists = await provider.checkPhoneExistsAnywhere(value);
+
+                if (exists) {
+                  showEnquiryAlert(
+                    context,
+                    title: 'Phone Number Exists',
+                    message:
+                    'This mobile number already belongs to an existing customer.',
+                  );
+                }
+              },
               validator: (value) {
                 // if (value == null || value.isEmpty) {
                 //   return 'Please enter your phone number';
@@ -2251,4 +2303,61 @@ void processSave(
       showSnackbar(context, "Please select route");
     }
   }
+}
+void showTopSnackBar(
+    BuildContext context,
+    String message, {
+      Color backgroundColor = Colors.red,
+      IconData icon = Icons.warning_amber_rounded,
+    }) {
+  final overlay = Overlay.of(context);
+
+  late OverlayEntry entry;
+
+  entry = OverlayEntry(
+    builder: (context) => Positioned(
+      top: MediaQuery.of(context).padding.top + 12,
+      left: 16,
+      right: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  message,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  overlay.insert(entry);
+
+  Future.delayed(const Duration(seconds: 3)).then((_) {
+    entry.remove();
+  });
 }
