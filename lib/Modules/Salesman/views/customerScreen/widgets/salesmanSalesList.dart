@@ -224,8 +224,8 @@ class SalesmanSalesList extends StatelessWidget {
     );
   }
 
-  void _handleCardTap(
-      BuildContext context, dynamic item, SalesExecutiveProvider salesExPro, MainProvider mainPro) {
+  Future<void> _handleCardTap(
+      BuildContext context, dynamic item, SalesExecutiveProvider salesExPro, MainProvider mainPro) async {
     salesExPro.clearPickUpControllers();
     mainPro.toggleDismiss();
     salesExPro.setFollowupNotRequired(false);
@@ -256,16 +256,19 @@ class SalesmanSalesList extends StatelessWidget {
         }
       });
     } else {
-      salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
-      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+      showLoaderDialog(context);
+     await salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
+      await salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) async {
         salesExPro.getCustomerAgreement(item.enquiryId);
         if (customerDetailsModel != null) {
           // if (item.customerCategory == "Watchman") {
             salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
           // }
-          salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+            await   salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+            await  salesExPro.getCouponWiseSaleDetails(customerDetailsModel.customerId);
           salesExPro.isViewAgreement(false);
           salesExPro.isViewInvoice(false);
+            hideLoaderDialog(context);
           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
           salesExPro.downloadLoaderOff();
         } else {
@@ -275,4 +278,40 @@ class SalesmanSalesList extends StatelessWidget {
       });
     }
   }
+  void showLoaderDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black38,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                CircularProgressIndicator(),
+                SizedBox(width: 20),
+                Text(
+                  "Loading...",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void hideLoaderDialog(BuildContext context) {
+    Navigator.of(context, rootNavigator: true).pop();
+  }
+
 }

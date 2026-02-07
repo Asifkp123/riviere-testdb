@@ -1819,7 +1819,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // 6️⃣ PAYMENT AMOUNT MATCH VALIDATION
     // ---------------------------------------
     print(
-        "${userEnteredAmount.toStringAsFixed(2)}  <<ENTERED | TOTAL>>  ${grandTotal.toStringAsFixed(2)}");
+        "${userEnteredAmount.toStringAsFixed(2)}  <<ENTERED | TOTAL>>  ${grandTotal.toStringAsFixed(2)} $totalCouponUnits");
 
     if (userEnteredAmount.toStringAsFixed(2) !=
         grandTotal.toStringAsFixed(2)) {
@@ -3376,6 +3376,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   clearAddEnquiryControllers() {
+    salesPaymentControllers.clear();
     selectedCoupons.clear();
     isEnquiryLoading = false;
     isExistingCustomer = false;
@@ -6471,6 +6472,84 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
     return customerAverageConsumption;
   }
+
+  int noOfCouponsInBills = 0;
+  double cashInBills = 0;
+  double cardInBills = 0;
+
+  Future<void> getCouponWiseSaleDetails(String customerID) async {
+    try {
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      QuerySnapshot query = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerID)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      if (query.docs.isEmpty) {
+        noOfCouponsInBills = 0;
+        cashInBills = 0;
+        cardInBills = 0;
+        notifyListeners();
+        return;
+      }
+
+      int totalCouponsUsed = 0;
+      double totalCash = 0;
+      double totalCard = 0;
+
+      for (var doc in query.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // SAFELY READ CASH
+        var cashRaw = data['CASH'];
+        totalCash += _safeToDouble(cashRaw);
+
+        // SAFELY READ CARD
+        var cardRaw = data['CARD'];
+        totalCard += _safeToDouble(cardRaw);
+
+        // Coupon details
+        final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
+        for (var item in couponDetails) {
+          totalCouponsUsed += (item["redeemed_count"] ?? 0) as int;
+        }
+      }
+
+      noOfCouponsInBills = totalCouponsUsed;
+      cashInBills = totalCash;
+      cardInBills = totalCard;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in getCouponWiseSaleDetails: $e");
+      noOfCouponsInBills = 0;
+      cashInBills = 0;
+      cardInBills = 0;
+    }
+  }
+
+  /// 🔥 Universal safe converter for Firestore values
+  double _safeToDouble(dynamic value) {
+    if (value == null) return 0;
+
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+
+    // If string (ex: "12.5", "0", "")
+    if (value is String) {
+      if (value.trim().isEmpty) return 0;
+      return double.tryParse(value.trim()) ?? 0;
+    }
+
+    // Any other unexpected type
+    return 0;
+  }
+
 
   /// fetch foc request status
   String focRequestStatus = "";
@@ -19106,6 +19185,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
 }
 
