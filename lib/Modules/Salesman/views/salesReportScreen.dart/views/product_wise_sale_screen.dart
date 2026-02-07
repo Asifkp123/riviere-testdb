@@ -114,7 +114,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                               OrderStatusCard1(
                                 text: "5 Gallon Bottle",
                                 productImage: 'assets/bottle_Img.png',
-                                count: (salesReportPro.fiveGallonBottleCount + salesReportPro.focBottlesCount).toInt(),
+                                count: (salesReportPro.fiveGallonBottleCount + salesReportPro.focBottlesCount).toInt() + salesReportPro.mfocBottlesCount,
                               ),
                               const SizedBox(height: 20),
                               _buildProductSection(
