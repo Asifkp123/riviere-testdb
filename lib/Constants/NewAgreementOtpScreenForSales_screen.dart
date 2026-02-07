@@ -391,13 +391,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
                             print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
 
-                            if (provider.saleGrandTotalAmount == 0.0) {
-                             agreementPro.updateIndex(0);
-                             agreementPro.notifyAgreementPdf(false);
-                           }else{
+
                              agreementPro.updateIndex(1);
                              agreementPro.notifyAgreementPdf(true);
-                           }
+
                             double totalAmount = items.fold(
                                 0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
                             final prefs = await SharedPreferences.getInstance();
