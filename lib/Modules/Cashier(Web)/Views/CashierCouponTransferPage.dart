@@ -217,16 +217,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
   }
 
   Widget _buildStaffDropdown(CashierProvider provider) {
-    List<StaffModel> currentList = [];
-
-    if (provider.selectedStaffType == 'Sales Man') {
-      currentList = provider.salesManList;
-    } else if (provider.selectedStaffType == 'Driver') {
-      currentList = provider.driverList;
-    } else {
-      currentList = provider.salesExecutiveList;
-    }
-
     if (provider.isFetchingStaff) {
       return Center(child: CircularProgressIndicator());
     }
@@ -241,44 +231,143 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         SizedBox(height: 10),
 
         provider.selectedStaff != null
-            ? Container(
-          padding: EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.blue.shade50,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.blue.shade200),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      provider.selectedStaff!.staffName,
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ? Column(
+          children: [
+            // Staff Details Container
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue.shade200),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          provider.selectedStaff!.staffName,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        Text(
+                          provider.selectedStaff!.staffPhoneNumber,
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                        if (provider.selectedStaff!.staffRoute != null)
+                          Text(
+                            'Route: ${provider.selectedStaff!.staffRoute!.join(", ")}',
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                          ),
+                      ],
                     ),
-                    Text(
-                      provider.selectedStaff!.staffPhoneNumber,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                    if (provider.selectedStaff!.staffRoute != null)
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, color: Colors.red),
+                    onPressed: () {
+                      provider.clearSelectedStaff();
+                      provider.selectedStaffCoupons.clear();
+                      provider.notifyListeners();
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 12),
+
+            // In-Hand Coupons Container
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue.shade200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.inventory_2_outlined, size: 18, color: Colors.blue.shade700),
+                      SizedBox(width: 6),
                       Text(
-                        'Route: ${provider.selectedStaff!.staffRoute!.join(", ")}',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        'In-Hand Coupons',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue.shade700,
+                        ),
                       ),
-                  ],
-                ),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+
+                  provider.isFetchingStaffCoupons
+                      ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                      : provider.selectedStaffCoupons.isEmpty
+                      ? Text(
+                    'No coupons available',
+                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                  )
+                      : Column(
+                    children: provider.selectedStaffCoupons.map((coupon) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                coupon['name'],
+                                style: TextStyle(fontSize: 13, color: Colors.black87),
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade100,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${coupon['stock']}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.green.shade700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
-              IconButton(
-                icon: Icon(Icons.close, color: Colors.red),
-                onPressed: provider.clearSelectedStaff,
-              ),
-            ],
-          ),
+            ),
+          ],
         )
             : Autocomplete<StaffModel>(
+          key: ValueKey(provider.selectedStaffType),
           optionsBuilder: (TextEditingValue textEditingValue) {
+            List<StaffModel> currentList = [];
+
+            if (provider.selectedStaffType == 'Sales Man') {
+              currentList = provider.salesManList;
+            } else if (provider.selectedStaffType == 'Driver') {
+              currentList = provider.driverList;
+            } else {
+              currentList = provider.salesExecutiveList;
+            }
+
             if (textEditingValue.text.isEmpty) {
               return currentList;
             }
@@ -292,6 +381,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
           onSelected: (StaffModel staff) {
             provider.selectedStaff = staff;
             provider.notifyListeners();
+            provider.fetchSelectedStaffCoupons(staff.staffId);
           },
           fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
             return TextField(
@@ -306,7 +396,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
               ),
             );
           },
-          key: ValueKey(provider.selectedStaffType),
           optionsViewBuilder: (context, onSelected, options) {
             return Align(
               alignment: Alignment.topLeft,
