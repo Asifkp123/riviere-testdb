@@ -1493,8 +1493,7 @@ for(var item in filterCorporateReportList){
         // By default copy full list to filtered list
         filterCouponReportList.addAll(couponReportList);
         aggregateCouponsFromSales();
-        print(filterCouponReportList.length);
-        print("ekjfewdlks");
+
       } else {
         print("No coupons found in this range.");
       }
@@ -1505,35 +1504,36 @@ for(var item in filterCorporateReportList){
     }
   }
 
-  Map<String, Map<String, dynamic>> aggregateCoupons(List<SalesReportModelForSe> salesList) {
+  Map<String, Map<String, dynamic>> aggregateCoupons(
+      List<SalesReportModelForSe> salesList) {
+
     Map<String, Map<String, dynamic>> aggregatedCoupons = {};
 
     for (var sale in salesList) {
-      // Iterate through couponDataList which is Map<String, dynamic>
-      sale.couponDataList.forEach((key, value) {
-        if (value is CouponModel) {
-          String couponName = value.name;
 
-          if (aggregatedCoupons.containsKey(couponName)) {
-            // Coupon exists, add to quantity
-            aggregatedCoupons[couponName]!['qty'] += value.qty;
-          } else {
-            // New coupon, add it
-            aggregatedCoupons[couponName] = {
-              'couponId': value.couponId,
-              'name': value.name,
-              'price': value.price,
-              'qty': value.qty,
-              'symbol': value.symbol,
-              'offerPrice': value.offerPrice,
-              'offer': value.offer,
-              'region': value.region,
-              'offerPercentage': value.offerPercentage,
-              'couponVatAmountTotal': value.couponVatAmountTotal,
-            };
-          }
+      for (var detail in sale.couponDetails) {
+
+        String couponName = detail['couponName'] ?? '';
+        int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
+        double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
+        double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
+        String couponId = detail['couponId'] ?? '';
+
+        if (couponName.isEmpty) continue;
+
+        if (aggregatedCoupons.containsKey(couponName)) {
+          aggregatedCoupons[couponName]!['qty'] += redeemedQty;
+          aggregatedCoupons[couponName]!['totalAmount'] += totalAmount;
+        } else {
+          aggregatedCoupons[couponName] = {
+            'couponId': couponId,
+            'name': couponName,
+            'price': leafPrice,
+            'qty': redeemedQty,
+            'totalAmount': totalAmount,
+          };
         }
-      });
+      }
     }
 
     return aggregatedCoupons;
@@ -1546,7 +1546,6 @@ for(var item in filterCorporateReportList){
     Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(couponReportList);
     aggregatedCouponsList = aggregated.values.toList();
 
-    // Optional: Sort by quantity (highest first)
     aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();

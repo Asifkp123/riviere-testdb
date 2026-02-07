@@ -8,6 +8,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -13126,6 +13128,438 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       print(" Error fetching cashier coupon stock: $e");
       isLoadingCouponStock = false;
       notifyListeners();
+    }
+  }
+
+
+  /// coupon transfer all codes................
+
+  String selectedStaffType = 'Sales Man';
+  List<StaffModel> salesManList = [];
+  List<StaffModel> driverList = [];
+  List<StaffModel> salesExecutiveList = [];
+  StaffModel? selectedStaff;
+  bool isFetchingStaff = false;
+  bool isFetchingCoupons = false;
+  bool isValidatingCouponStock = false;
+  bool isSubmittingCouponTransfer = false;
+  List<CouponModel> couponList = [];
+  Map<String, TextEditingController> couponControllers = {};
+  Map<String, bool> couponStockWarnings = {};
+  void selectStaffType(String type) {
+    selectedStaffType = type;
+    selectedStaff = null;
+    notifyListeners();
+  }
+  void clearSelectedStaff() {
+    selectedStaff = null;
+    notifyListeners();
+  }
+  Future<void> fetchAllStaff(String regionId) async {
+    if (isFetchingStaff) return;
+
+    try {
+      isFetchingStaff = true;
+      notifyListeners();
+
+      QuerySnapshot staffSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
+          .get();
+
+      salesManList.clear();
+      driverList.clear();
+      salesExecutiveList.clear();
+
+      for (var doc in staffSnapshot.docs) {
+        StaffModel staff = StaffModel.fromJson(doc.data() as Map<String, dynamic>);
+
+        if (staff.staffJobRole == 'Salesman') {
+          salesManList.add(staff);
+        } else if (staff.staffJobRole == 'Driver') {
+          driverList.add(staff);
+        } else if (staff.staffJobRole == 'Sales Executive') {
+          salesExecutiveList.add(staff);
+        }
+      }
+
+      print('Sales Man: ${salesManList.length}');
+      print('Driver: ${driverList.length}');
+      print('Sales Executive: ${salesExecutiveList.length}');
+    } catch (e) {
+      print('Error fetching staff: $e');
+    } finally {
+      isFetchingStaff = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchCoupons(String cashierId) async {
+    if (isFetchingCoupons) return;
+
+    try {
+      isFetchingCoupons = true;
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        couponList.clear();
+        isFetchingCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      couponList.clear();
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          CouponModel coupon = CouponModel.fromJson(productData);
+          couponList.add(coupon);
+        }
+      }
+
+      couponControllers.clear();
+      for (var coupon in couponList) {
+        couponControllers[coupon.couponId] = TextEditingController();
+      }
+
+      print("Fetched ${couponList.length} coupons for cashier");
+      isFetchingCoupons = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching coupons: $e");
+      isFetchingCoupons = false;
+      notifyListeners();
+    }
+  }
+  Future<void> checkCouponStockRealTime(
+      String couponId,
+      String couponName,
+      String enteredQuantity,
+      BuildContext context,
+      String cashierId,
+      )
+  async {
+    try {
+      String warningKey = "${couponId}_$enteredQuantity";
+      if (couponStockWarnings[warningKey] == true) return;
+
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) return;
+
+      int requestedQty = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQty <= 0) return;
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final couponQuery = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .where("COUPON_ID", isEqualTo: couponId)
+          .get();
+
+      if (couponQuery.docs.isNotEmpty) {
+        int currentStock = couponQuery.docs.first.get('STOCK') ?? 0;
+
+        if (currentStock < requestedQty) {
+          couponStockWarnings[warningKey] = true;
+          Timer(const Duration(seconds: 5), () {
+            couponStockWarnings.remove(warningKey);
+          });
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Stock Warning!\n'
+                      'Coupon: $couponName\n'
+                      'Your Stock: $currentStock\n'
+                      'Requested: $requestedQty',
+                ),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+        }
+      } else {
+        // ✅ Coupon not found in cashier stock
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Coupon not available!\n'
+                    'You don\'t have "$couponName" in your stock.',
+              ),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print('Error checking stock: $e');
+    }
+  }
+  Future<bool> validateCouponStockBeforeSubmit(
+      BuildContext context,
+      String cashierId,
+      )
+  async {
+    try {
+      isValidatingCouponStock = true;
+      notifyListeners();
+
+      List<Map<String, dynamic>> errors = [];
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        isValidatingCouponStock = false;
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Cashier stock not found'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return false;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+
+      for (var coupon in couponList) {
+        int enteredQty = int.tryParse(
+            couponControllers[coupon.couponId]?.text.trim() ?? ''
+        ) ?? 0;
+
+        if (enteredQty > 0) {
+          QuerySnapshot couponQuery = await db
+              .collection('STOCKS')
+              .doc(stockDocId)
+              .collection('PRODUCTS')
+              .where('COUPON_ID', isEqualTo: coupon.couponId)
+              .get();
+
+          int availableStock = 0;
+          if (couponQuery.docs.isNotEmpty) {
+            availableStock = couponQuery.docs.first.get('STOCK') ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            errors.add({
+              'name': coupon.name,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (errors.isNotEmpty) {
+        isValidatingCouponStock = false;
+        notifyListeners();
+        _showStockErrorDialog(context, errors);
+        return false;
+      }
+
+      isValidatingCouponStock = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      isValidatingCouponStock = false;
+      notifyListeners();
+      print('Error validating stock: $e');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error validating stock: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+  }
+  void _showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const SizedBox(width: 10),
+            Text('Stock Shortage!', style: TextStyle(color: Colors.red.shade700)),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: errors.map((error) => Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                // border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(error['name'], style: TextStyle(fontWeight: FontWeight.bold)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Available:'),
+                      Text('${error['available']}'),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Entered:'),
+                      Text('${error['entered']}', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Shortage:'),
+                      Text('${error['shortage']}', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ],
+              ),
+            )).toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+  Future<void> submitCouponTransfer(BuildContext context, String cashierId) async {
+    try {
+      isSubmittingCouponTransfer = true;
+      notifyListeners();
+      List<Map<String, dynamic>> couponsData = [];
+      for (var coupon in couponList) {
+        int qty = int.tryParse(couponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        if (qty > 0) {
+          couponsData.add({
+            'couponId': coupon.couponId,
+            'couponName': coupon.name,
+            'quantity': qty,
+            'serialNumber': coupon.serialNumber,
+          });
+        }
+      }
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      String? regionName = prefs.getString('region');
+
+      String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> transferData = {
+        'ID': transferId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': cashierId,
+        'ADDED_BY_TYPE': 'Cashier',
+        'ADDED_DATE':DateTime.now(),
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': regionId,
+        'REGION_NAME': regionName,
+        'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
+        'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
+        'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
+        'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
+        'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
+        'COUPONS': couponsData,
+      };
+
+      await db.
+      collection('STOCK_TRANSFER')
+          .doc(transferId)
+          .set(transferData);
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isNotEmpty) {
+        String stockDocId = stocksQuery.docs.first.id;
+
+        await db
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('STOCK_TRANSFER')
+            .doc(transferId)
+            .set(transferData);
+      }
+
+      for (var controller in couponControllers.values) {
+        controller.clear();
+      }
+      selectedStaff = null;
+      selectedStaffType = 'Sales Man';
+
+      isSubmittingCouponTransfer = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Coupon transfer submitted successfully')),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      isSubmittingCouponTransfer = false;
+      notifyListeners();
+      print('Error submitting transfer: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
     }
   }
 

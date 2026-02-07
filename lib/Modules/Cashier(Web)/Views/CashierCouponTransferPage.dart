@@ -1,0 +1,593 @@
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../../Sales Executive/views/stockTransferScreen/transfer_for_salesexecutives.dart';
+import '../Controllers/casher_controller.dart';
+
+
+class CashierCouponTransferPage extends StatefulWidget {
+  final String cashierId;
+  final String regionId;
+
+  const CashierCouponTransferPage({
+    super.key,
+    required this.cashierId,
+    required this.regionId,
+  });
+
+  @override
+  State<CashierCouponTransferPage> createState() => _CashierCouponTransferPageState();
+}
+
+class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      appBar: AppBar(
+        title: Text('Coupon Transfer'),
+        backgroundColor: whiteFFFF,
+      ),
+      body: Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          return Stack(
+            children: [
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    _buildStaffTypeTabs(provider),
+
+                    SizedBox(height: 20),
+
+                    _buildStaffDropdown(provider),
+
+                    SizedBox(height: 20),
+
+
+                    Text(
+                      'Coupons',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
+                    ),
+                    SizedBox(height: 10),
+
+                    provider.isFetchingCoupons
+                        ? Center(
+                      child: Column(
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text('Loading coupons...'),
+                        ],
+                      ),
+                    )
+                        : provider.couponList.isEmpty
+                        ? Padding(
+                      padding: EdgeInsets.all(10),
+                      child: Text('No Coupons Available'),
+                    )
+                        : ListView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: provider.couponList.length,
+                      itemBuilder: (context, index) {
+                        final coupon = provider.couponList[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            controller: provider.couponControllers[coupon.couponId]!,
+                            iconData: Icons.arrow_upward_outlined,
+                            productColor: greenFFBA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: coupon.name,
+                            packageImagePath: 'assets/icons/package-received.png',
+                            productId: coupon.couponId,
+                            onChanged: (value) {
+                              if (value.isNotEmpty && value.trim().isNotEmpty) {
+                                provider.checkCouponStockRealTime(
+                                  coupon.couponId,
+                                  coupon.name,
+                                  value,
+                                  context, widget.cashierId
+                                );
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+
+                    SizedBox(height: 20),
+
+                    // Submit Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: provider.isValidatingCouponStock ||
+                            provider.isSubmittingCouponTransfer
+                            ? null
+                            : () => _handleSubmit(provider),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: blue3F9D,
+                          padding: EdgeInsets.symmetric(vertical: 15),
+                        ),
+                        child: provider.isValidatingCouponStock
+                            ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : Text(
+                          'Submit',
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Loading overlay
+              if (provider.isSubmittingCouponTransfer)
+                Container(
+                  color: Colors.black26,
+                  child: Center(
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 16),
+                            Text('Processing coupon transfer...'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildStaffTypeTabs(CashierProvider provider) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildTab('Sales Man', provider),
+        ),
+        SizedBox(width: 10),
+        Expanded(
+          child: _buildTab('Driver', provider),
+        ),
+        SizedBox(width: 10),
+        Expanded(
+          child: _buildTab('Sales Executive', provider),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTab(String type, CashierProvider provider) {
+    bool isSelected = provider.selectedStaffType == type;
+    return GestureDetector(
+      onTap: () => provider.selectStaffType(type),
+      child: Container(
+        height: 35,
+        decoration: BoxDecoration(
+          color: isSelected ? Color(0xFF008ED0) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.12),
+              blurRadius: 5,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Center(
+          child: Text(
+            type,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Color(0xFF111111),
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStaffDropdown(CashierProvider provider) {
+    List<StaffModel> currentList = [];
+
+    if (provider.selectedStaffType == 'Sales Man') {
+      currentList = provider.salesManList;
+    } else if (provider.selectedStaffType == 'Driver') {
+      currentList = provider.driverList;
+    } else {
+      currentList = provider.salesExecutiveList;
+    }
+
+    if (provider.isFetchingStaff) {
+      return Center(child: CircularProgressIndicator());
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select ${provider.selectedStaffType}',
+          style: TextStyle(fontSize: 14, color: grey5454, fontWeight: FontWeight.w400),
+        ),
+        SizedBox(height: 10),
+
+        provider.selectedStaff != null
+            ? Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.blue.shade200),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      provider.selectedStaff!.staffName,
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    Text(
+                      provider.selectedStaff!.staffPhoneNumber,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    if (provider.selectedStaff!.staffRoute != null)
+                      Text(
+                        'Route: ${provider.selectedStaff!.staffRoute!.join(", ")}',
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.red),
+                onPressed: provider.clearSelectedStaff,
+              ),
+            ],
+          ),
+        )
+            : Autocomplete<StaffModel>(
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return currentList;
+            }
+            return currentList.where((staff) {
+              return staff.staffName
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          displayStringForOption: (StaffModel staff) => staff.staffName,
+          onSelected: (StaffModel staff) {
+            provider.selectedStaff = staff;
+            provider.notifyListeners();
+          },
+          fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                hintText: 'Search ${provider.selectedStaffType}...',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                prefixIcon: Icon(Icons.search),
+              ),
+            );
+          },
+          key: ValueKey(provider.selectedStaffType),
+          optionsViewBuilder: (context, onSelected, options) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: MediaQuery.of(context).size.width - 32,
+                  constraints: BoxConstraints(maxHeight: 200),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    itemBuilder: (context, index) {
+                      final staff = options.elementAt(index);
+                      return ListTile(
+                        title: Text(staff.staffName),
+                        subtitle: Text(staff.staffPhoneNumber),
+                        onTap: () => onSelected(staff),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  void _handleSubmit(CashierProvider provider) async {
+    if (provider.selectedStaff == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please select a ${provider.selectedStaffType}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    bool hasCoupon = false;
+    for (var controller in provider.couponControllers.values) {
+      if (controller.text.isNotEmpty && controller.text.trim().isNotEmpty) {
+        hasCoupon = true;
+        break;
+      }
+    }
+
+    if (!hasCoupon) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please enter at least one coupon quantity'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    bool isValid = await provider.validateCouponStockBeforeSubmit(context,widget.cashierId);
+    if (!isValid) return;
+    _showPreviewDialog(provider);
+  }
+
+  void _showPreviewDialog(CashierProvider provider) {
+    List<Map<String, dynamic>> transferItems = [];
+
+    for (var coupon in provider.couponList) {
+      int qty = int.tryParse(provider.couponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+      if (qty > 0) {
+        transferItems.add({
+          'name': coupon.name,
+          'quantity': qty,
+          'serialNumber': coupon.serialNumber,
+          'leafCount': coupon.leafCount,
+        });
+      }
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.45,
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.85,
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Transfer Preview',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF111111),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const Divider(),
+                const SizedBox(height: 15),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF3F9DFF).withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF3F9DFF).withOpacity(0.2)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'TRANSFER TO',
+                        style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        provider.selectedStaff!.staffName,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2C3F54)),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "${provider.selectedStaff!.staffJobRole} • ${provider.selectedStaff!.staffPhoneNumber}",
+                        style: const TextStyle(fontSize: 13, color: Colors.black54),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+
+                const Text(
+                  'Selected Items',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Color(0xFF111111)),
+                ),
+                const SizedBox(height: 10),
+
+
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: transferItems.map((item) {
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: const Color(0xFFEBEBEB)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              // Coupon Image/Icon
+                              Container(
+                                width: 45,
+                                height: 45,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF7F7F7),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Image.asset(
+                                  'assets/coupen_Img.png',
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(width: 15),
+
+                              // Coupon Details (Name, Serial, Leaf)
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item['name'],
+                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Serial: ${item['serialNumber'] ?? 'N/A'}',
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(
+                                          'Leafs: ${item['leafCount'] ?? 0}',
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Transfer Quantity
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFBAFFD4).withOpacity(0.3), // Light Green
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  "${item['quantity']}",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                // Action Buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                        ),
+                        child: const Text('Edit Selection', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          provider.submitCouponTransfer(context, widget.cashierId);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: blue3F9D,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: const Text(
+                            'Confirm & Transfer',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

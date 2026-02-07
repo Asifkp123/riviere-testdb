@@ -319,6 +319,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       // sa.setSalesByCardDefault(day);
                       // sa.paymentByCardListCollapse();
+                      sa.showCouponsList = false;
                       sa.fetchCouponsData(userId,firstDate,endDate);
                       Navigator.push(
                         context,
@@ -342,6 +343,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       reportPro.setSalesByCardDefault(day);
                       reportPro.paymentByCardListCollapse();
+                      reportPro.showSalesByCashProductList = false;
                       reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
 
                       callNext(SalesByCardScreenForSalesman(userId: userId,), context);
