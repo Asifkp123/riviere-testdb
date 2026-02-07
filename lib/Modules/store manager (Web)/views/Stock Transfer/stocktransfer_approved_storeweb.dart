@@ -29,7 +29,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
         builder: (context1,value,child) {
           if (value.loadedOnlyPendingList.isEmpty &&
               value.loadedAndUnloadedList.isEmpty &&
-              value.unloadedOnlyPendingList.isEmpty) {
+              value.unloadedOnlyPendingList.isEmpty &&value.couponTransferApprovedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -459,7 +459,100 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                 },
               ),
 
+              sizedBoxHT15,
 
+              ListView.builder(
+                itemCount: value.couponTransferApprovedList.length,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final transfer = value.couponTransferApprovedList[index];
+
+                  return Container(
+                    margin: EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Header Row
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: "Cashier: ${transfer.transferToCashierName ?? 'N/A'}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+                                  Text_Widget(
+                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text_Widget(
+                                    text: transfer.transferStatus?? 'No Status',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color:transfer.transferStatus=='Pending'? Colors.red:green00A82A,
+                                  ),
+                                  Text_Widget(
+                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        StockTransferContainer_Widget_Coupon(
+                          title: 'Coupon Transfer',
+                          items: [
+
+                            if (transfer.coupons != null)
+                              ...List.generate(
+                                  (transfer.coupons as List).length,
+                                      (couponIndex) {
+                                    var coupon = (transfer.coupons as List)[couponIndex];
+                                    return {
+                                      'label': coupon['couponName'] ?? 'Unknown Coupon',
+                                      'count': (coupon['quantity'] ?? 0).toString(),
+                                    };
+                                  }
+                              ),
+                          ],
+                          icon: CupertinoIcons.ticket_fill,
+                          color: Colors.purple,
+                          backgroundColor: Color.fromRGBO(230, 200, 255, 0.5), // Light purple
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
 
             ],
           );

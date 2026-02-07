@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
@@ -1623,7 +1624,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
+  List<TransferModel> couponTransferPendingList = [];
+  List<TransferModel> couponTransferApprovedList = [];
+  List<TransferModel> couponTransferRejectedList = [];
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
     setPendingLoading(true);
@@ -1693,10 +1696,32 @@ class StoreManagerWebProvider with ChangeNotifier {
             // Continue with next document instead of breaking the entire function
           }
         }
+
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferPendingList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferPendingList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
         print("Stack trace: $stackTrace");
-        throw e; // Re-throw to be caught by outer try-catch
+        throw e;
       }
 
       try {
@@ -1725,7 +1750,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (e, stackTrace) {
       print("Overall error in fetchTransferData: $e");
       print("Stack trace: $stackTrace");
-      // Consider showing an error message to the user
     } finally {
       setPendingLoading(false);
       print("fetchTransferData function completed");
@@ -1806,6 +1830,28 @@ class StoreManagerWebProvider with ChangeNotifier {
             // Continue with next document instead of breaking the entire function
           }
         }
+
+        QuerySnapshot couponSnapshotApproved = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferApprovedList.clear();
+        for (var doc in couponSnapshotApproved.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferApprovedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -1926,6 +1972,27 @@ class StoreManagerWebProvider with ChangeNotifier {
             print("Stack trace: $stackTrace");
           }
         }
+        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
+
+        couponTransferRejectedList.clear();
+        for (var doc in couponSnapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+            couponTransferRejectedList.add(transfer);
+          } catch (e) {
+            print("Error processing coupon transfer: $e");
+          }
+        }
+
       } catch (e, stackTrace) {
         print("Error fetching rejected documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -6540,7 +6607,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .toString();
 
       List<Map<String, dynamic>> productList = [];
-
+      List<Map<String, dynamic>> couponList = [];
       for (var product in inventoryProducts) {
         String productId = product.productId;
         String quantity = quantityControllers[productId]?.text ?? "";
@@ -6567,7 +6634,27 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
       }
-
+      if (selectedUnit == "Purchase") {
+        for (var coupon in regionCoupons) {
+          String quantity = couponQuantityControllers[coupon.couponId]?.text ?? "";
+          if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
+            try {
+              int quantityToAdd = int.parse(quantity.trim());
+              if (quantityToAdd > 0) {
+                couponList.add({
+                  "couponId": coupon.couponId,
+                  "couponName": coupon.name,
+                  "quantity": quantityToAdd,
+                  "serialNumber": coupon.serialNumber,
+                });
+                print("Added coupon: ${coupon.name} - $quantityToAdd");
+              }
+            } catch (e) {
+              print("Error parsing coupon quantity: $e");
+            }
+          }
+        }
+      }
       // print("Final productList count: ${productList.length}");
 
 
@@ -6579,8 +6666,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // print("Filled bottles: $filledFiveGallonCount");
       // print("Empty bottles: $emptyFiveGallonCount");
 
-      if (productList.isNotEmpty || filledFiveGallonCount > 0 ||
-          emptyFiveGallonCount > 0) {
+      if (productList.isNotEmpty || couponList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
         await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(
             documentId).set({
           "ID": documentId,
@@ -6588,6 +6674,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "OTHER_PRODUCTS": productList,
+          "COUPONS": couponList,
           "UNIT_NAME": selectedUnit,
           "UNIT_ID": selectedUnitId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
@@ -6598,6 +6685,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
         ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         //
@@ -6631,6 +6719,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "OTHER_PRODUCTS": productList,
+          "COUPONS": couponList,
           "UNIT_NAME": selectedUnit,
           "UNIT_ID": selectedUnitId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
@@ -6641,6 +6730,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
           ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         // print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
@@ -6696,6 +6786,49 @@ class StoreManagerWebProvider with ChangeNotifier {
               })
           );
         }
+
+        for (var coupon in couponList) {
+          String couponId = coupon["couponId"];
+          int quantityToAdd = coupon["quantity"];
+          String couponName = coupon["couponName"];
+
+          productUpdateFutures.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("COUPON_ID", isEqualTo: couponId)
+                  .get()
+                  .then((couponQuery) async {
+                if (couponQuery.docs.isNotEmpty) {
+                  String existingDocId = couponQuery.docs.first.id;
+                  await db.collection("STOCKS")
+                      .doc(warehouseId)
+                      .collection("PRODUCTS")
+                      .doc(existingDocId)
+                      .update({
+                    "STOCK": FieldValue.increment(quantityToAdd),
+                    "LAST_UPDATE": Timestamp.now()
+                  });
+                  print("Coupon $couponName stock updated successfully. Added: $quantityToAdd");
+                } else {
+                  print("ERROR: Coupon $couponId not found in PRODUCTS subcollection!");
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Warning: Coupon $couponName not found in warehouse."),
+                        backgroundColor: Colors.orange,
+                      ),
+                    );
+                  }
+                }
+              }).catchError((e) {
+                print("Error updating coupon $couponId: $e");
+                throw e;
+              })
+          );
+        }
+
         await Future.wait(productUpdateFutures);
         if (filledFiveGallonCount > 0) {
           await FirebaseFirestore.instance.collection("STOCKS")
@@ -6783,9 +6916,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           } else {
             print("Could not find empty bottle product in list");
             print("Available products in emptyFiveGallonList:");
-            for (var product in emptyFiveGallonList) {
-              print("- ${product.productName} (ID: ${product.productId})");
-            }
           }
         }
 
@@ -7208,7 +7338,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   Future<void> checkProductStockRealTime(String productId, String productName,
-      String enteredQuantity, BuildContext context) async {
+      String enteredQuantity, BuildContext context)
+  async {
     try {
       String warningKey = "${productId}_${enteredQuantity}";
       if (hasShownStockWarning[warningKey] == true) {
@@ -7657,6 +7788,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, Map<String, dynamic>> accessoriesData = {};
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
+  Map<String, Map<String, dynamic>> couponsData = {};
 
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
@@ -7729,7 +7861,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
-
+      couponsData.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -7739,6 +7871,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = productData['STOCK'] ?? 0;
 
+        String couponId = productData['COUPON_ID'] ?? '';
+        String serialNumber = productData['SERIAL_NUMBER'] ?? '';
+        int leafCount = productData['LEAF_COUNT'] ?? 0;
+        int couponPrice = productData['COUPON_PRICE'] ?? 0;
+
         Map<String, dynamic> productInfo = {
           'productId': productId,
           'productName': productName,
@@ -7747,12 +7884,21 @@ class StoreManagerWebProvider with ChangeNotifier {
           'imageUrl': productImage,
         };
 
+        if (couponId.isNotEmpty) {
+          productInfo['couponId'] = couponId;
+          productInfo['serialNumber'] = serialNumber;
+          productInfo['leafCount'] = leafCount;
+          productInfo['couponPrice'] = couponPrice;
+        }
+
         if (productCategory == "Pet Bottles") {
           petBottlesData[productId] = productInfo;
         } else if (productCategory == "Accessories") {
           accessoriesData[productId] = productInfo;
         } else if (productCategory == "Others") {
           othersData[productId] = productInfo;
+        }else if (couponId.isNotEmpty) {
+          couponsData[couponId] = productInfo;
         }
       }
 
@@ -13095,6 +13241,357 @@ class StoreManagerWebProvider with ChangeNotifier {
     fetchVendors();
     notifyListeners();
   }
+
+
+   /// FETHC COUPONS FOR INVENTORY,,,,,,,,,,,,,,,,
+
+  List<CouponModel> regionCoupons = [];
+  List<CouponModel> couponTransferList = [];
+  Map<String, TextEditingController> couponQuantityControllers = {};
+  bool isFetchingCoupons = false;
+  Future<void> fetchRegionCoupons() async {
+    try {
+      isFetchingCoupons = true;
+      notifyListeners();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+      if (regionId == null) {
+        isFetchingCoupons = false;
+        notifyListeners();
+        print("Region ID not found in SharedPreferences");
+        return;
+      }
+
+      QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+
+      List<CouponModel> fetchedData = couponSnapshot.docs
+          .map((doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      regionCoupons = fetchedData;
+      couponTransferList = List.from(fetchedData);
+
+      for (var coupon in regionCoupons) {
+        if (!couponQuantityControllers.containsKey(coupon.couponId)) {
+          couponQuantityControllers[coupon.couponId] = TextEditingController();
+        }
+      }
+
+      print("Fetched ${regionCoupons.length} coupons for Region ID: $regionId");
+      isFetchingCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      isFetchingCoupons = false;
+      notifyListeners();
+      print("Error fetching coupons: $e");
+    }
+  }
+
+
+  /// the coupon transfer all funtions ..........
+
+  List<CashierModel> cashierList = [];
+  CashierModel? selectedCashier;
+  Map<String, bool> hasCouponStockWarning = {};
+  bool isCouponTransferSubmitting = false;
+  void setCouponTransferSubmitting(bool value) {
+    isCouponTransferSubmitting = value;
+    notifyListeners();
+  }
+  Future<void> fetchCashiersForRegion() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      if (regionId == null) return;
+
+      QuerySnapshot cashierSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Cashier")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      cashierList = cashierSnapshot.docs
+          .map((doc) => CashierModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching cashiers: $e");
+    }
+  }
+  Future<void> checkCouponStockRealTime(
+      String couponId, String couponName, String enteredQuantity, BuildContext context) async {
+    try {
+      String warningKey = "${couponId}_${enteredQuantity}";
+      if (hasCouponStockWarning[warningKey] == true) {
+        return;
+      }
+
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
+        return;
+      }
+
+      int requestedQuantity = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQuantity <= 0) {
+        return;
+      }
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        return;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+
+      QuerySnapshot couponQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .collection("PRODUCTS")
+          .where("COUPON_ID", isEqualTo: couponId)
+          .get();
+
+      if (couponQuery.docs.isNotEmpty) {
+        Map<String, dynamic> couponData = couponQuery.docs.first.data() as Map<String, dynamic>;
+        int currentStock = couponData["STOCK"] ?? 0;
+
+        if (currentStock < requestedQuantity) {
+          hasCouponStockWarning[warningKey] = true;
+          Timer(const Duration(seconds: 5), () {
+            hasCouponStockWarning.remove(warningKey);
+          });
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  "Stock Warning!\n"
+                      "Coupon: $couponName\n"
+                      "Current Stock: $currentStock\n"
+                      "Requested Quantity: $requestedQuantity\n",
+                  style: const TextStyle(fontSize: 14),
+                ),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 4),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error in checkCouponStockRealTime: $e");
+    }
+  }
+  Future<bool> validateCouponStocksBeforeSubmit(BuildContext context) async {
+    try {
+      isValidating = true;
+      notifyListeners();
+      List<Map<String, dynamic>> stockErrors = [];
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        isValidating = false;
+        notifyListeners();
+        return true;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+
+      for (var coupon in couponTransferList) {
+        int enteredQty = int.tryParse(couponQuantityControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+
+        if (enteredQty > 0) {
+          QuerySnapshot couponQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("COUPON_ID", isEqualTo: coupon.couponId)
+              .get();
+
+          int availableStock = 0;
+          if (couponQuery.docs.isNotEmpty) {
+            availableStock = couponQuery.docs.first.get("STOCK") ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            stockErrors.add({
+              'name': coupon.name,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        isValidating = false;
+        notifyListeners();
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+
+      isValidating = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      isValidating = false;
+      notifyListeners();
+      print("Error in validateCouponStocksBeforeSubmit: $e");
+      return true;
+    }
+  }
+  Future<void> submitCouponTransfer(BuildContext context) async {
+    try {
+      if (selectedCashier == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select a cashier"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      List<Map<String, dynamic>> couponList = [];
+
+      for (var coupon in couponTransferList) {
+        String quantity = couponQuantityControllers[coupon.couponId]?.text ?? "";
+        if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
+          int quantityToTransfer = int.parse(quantity.trim());
+          if (quantityToTransfer > 0) {
+            couponList.add({
+              "couponId": coupon.couponId,
+              "couponName": coupon.name,
+              "quantity": quantityToTransfer,
+              "serialNumber": coupon.serialNumber,
+            });
+          }
+        }
+      }
+
+      if (couponList.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please enter at least one coupon quantity"),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(documentId).set({
+        "ID": documentId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "TRANSFER_TYPE": "COUPON_TRANSFER",
+        "APPROVED_BY": "",
+        "APPROVED_DATE": "",
+        "TRANSFER_STATUS": "Pending",
+        "TRANSFER_TO_CASHIER_ID": selectedCashier!.staffId,
+        "TRANSFER_TO_CASHIER_NAME": selectedCashier!.staffName,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "COUPONS": couponList,
+      });
+
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        throw Exception("Warehouse not found");
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+
+      await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .collection("STOCK_TRANSFER")
+          .doc(documentId)
+          .set({
+        "ID": documentId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "TRANSFER_TYPE": "COUPON_TRANSFER",
+        "APPROVED_BY": "",
+        "APPROVED_DATE": "",
+        "TRANSFER_STATUS": "Pending",
+        "TRANSFER_TO_CASHIER_ID": selectedCashier!.staffId,
+        "TRANSFER_TO_CASHIER_NAME": selectedCashier!.staffName,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "COUPONS": couponList,
+      });
+
+      selectedCashier = null;
+      couponQuantityControllers.forEach((key, controller) {
+        controller.clear();
+      });
+
+      notifyListeners();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Coupon transfer completed successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error in submitCouponTransfer: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+  void clearCouponTransferData() {
+    selectedCashier = null;
+    couponQuantityControllers.forEach((key, controller) {
+      controller.clear();
+    });
+    notifyListeners();
+  }
+
+
 
 }
 

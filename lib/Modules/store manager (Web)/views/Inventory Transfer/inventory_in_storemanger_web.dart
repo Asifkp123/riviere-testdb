@@ -88,7 +88,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
       builder: (context6, value6, child) {
         return Column(
           children: [
-            // Show Bottles based on selectedUnit
             if (value6.selectedUnit == "Production Unit DXB" ||
                 value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") ...[
               BottleInputWidget(
@@ -135,29 +134,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TextFormField_Widget(
-                  //   title: "Purchased From",
-                  //   titleColor: grey5454,
-                  //   validator: (value) {
-                  //     if (value == null || value.isEmpty) {
-                  //       return '';
-                  //     }
-                  //     return null;
-                  //   },
-                  //   decoration: const InputDecoration(
-                  //     border: OutlineInputBorder(borderSide: BorderSide.none),
-                  //     hintText: 'Non Electronics',
-                  //     hintStyle: TextStyle(
-                  //       color: grey5454,
-                  //       fontSize: 15,
-                  //       fontWeight: FontWeight.w400,
-                  //     ),
-                  //     floatingLabelBehavior: FloatingLabelBehavior.always,
-                  //     contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
-                  //     alignLabelWithHint: true,
-                  //   ),
-                  //   controller: value6.noonElectronics,
-                  // ),
+
                   const Padding(
                     padding: EdgeInsets.only(left: 15.0),
                     child: Text("Purchased From",
@@ -229,17 +206,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     Set<String> fiveGallonProductIds = value2.fiveGallonList
                         .map((product) => product.productId)
                         .toSet();
-
-                    // final filteredProducts = value2.inventoryProducts
-                    //     .where((product) =>
-                    //         !fiveGallonProductIds.contains(product.productId) &&
-                    //         (product.productCategoryName == "Accessories" ||
-                    //             product.productCategoryName == "Pet Bottles") &&
-                    //         !product.productName
-                    //             .trim()
-                    //             .toLowerCase()
-                    //             .startsWith("used")) // Case insensitive + Trim
-                    //     .toList();
                     final filteredProducts = value2.inventoryProducts
                         .where((product) =>
                     !fiveGallonProductIds.contains(product.productId) &&
@@ -280,6 +246,47 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       },
                     );
                   }),
+                  sizedBoxHT20,
+                  Text_Widget(
+                      text: 'Coupons',
+                      fontSize: font14,
+                      fontweight: FontWeight.w400),
+                  sizedBoxHT5,
+
+                  Consumer<StoreManagerWebProvider>(
+                    builder: (context3, value3, child) {
+                      if (value3.regionCoupons.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            'No coupons available for this region',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        itemCount: value3.regionCoupons.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final coupon = value3.regionCoupons[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductsWidget(
+                              iconData: Icons.arrow_downward_sharp,
+                              productColor: greenFFBA,
+                              backgroundColor: Colors.white,
+                              quantityBoxColor: whiteF7F7,
+                              bottleText: coupon.name,
+                              packageImagePath: 'assets/icons/package-received.png',
+                              controller: value3.couponQuantityControllers[coupon.couponId],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ],
               ),
             ],
@@ -392,7 +399,14 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           break;
                         }
                       }
-
+                      if (!hasAtLeastOneValue) {
+                        for (var controller in value6.couponQuantityControllers.values) {
+                          if (controller.text.isNotEmpty) {
+                            hasAtLeastOneValue = true;
+                            break;
+                          }
+                        }
+                      }
                       if (hasAtLeastOneValue &&
                           value6.noonElectronics.text.isEmpty) {
                         errorMessage = 'Please enter Purchased From field';
@@ -473,6 +487,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                             provider.remarckController.clear();
 
                             provider.quantityControllers
+                                .forEach((key, controller) {
+                              controller.clear();
+                            });
+                            provider.couponQuantityControllers
                                 .forEach((key, controller) {
                               controller.clear();
                             });

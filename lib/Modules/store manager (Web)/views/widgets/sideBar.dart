@@ -86,6 +86,7 @@ class Sidebar extends StatelessWidget {
                       value.getWarehousePending();
                       value.getWarehouseApproved();
                       value.fetchVendors();
+                      value.fetchRegionCoupons();
                     }),
                 SidebarItem(
                   unselectedicon:
@@ -174,7 +175,21 @@ class Sidebar extends StatelessWidget {
                       sidebarProvider.setSelectedIndex(9);
                       sidebarProvider.routeVisible = false;
                     }),
-                // sizedBoxHT25,
+                SidebarItem(
+                  unselectedicon: "assets/couponnew.png",
+                  selectedicon: "assets/couponnew.png",
+                  label: 'Coupon Transfer',
+                  iconSize: 20,
+                  selected: sidebarProvider.selectedIndex == 10,
+                  onTap: () {
+
+                    sidebarProvider.setSelectedIndex(10);
+                    sidebarProvider.routeVisible = false;
+                    value.fetchCashiersForRegion();
+                    value.fetchRegionCoupons();
+                  },
+                ),
+                sizedBoxHT20,
                 InkWell(
                   onTap: () {
                     showProfileLogoutDialog(context);

@@ -71,3 +71,52 @@ class CouponModel {
     };
   }
 }
+
+
+class SimpleCouponModel {
+  final int bottleCount;
+  final String couponId;
+  final String couponImage;
+  final double couponPrice;
+  final String description;
+  final int leafCount;
+  final String name;
+  final String region;
+  final String regionId;
+  final String serialNumber;
+  final String symbol;
+
+  int quantity;
+
+  SimpleCouponModel({
+    required this.bottleCount,
+    required this.couponId,
+    required this.couponImage,
+    required this.couponPrice,
+    required this.description,
+    required this.leafCount,
+    required this.name,
+    required this.region,
+    required this.regionId,
+    required this.serialNumber,
+    required this.symbol,
+    this.quantity = 0, // 🔥 default 0
+  });
+
+  factory SimpleCouponModel.fromMap(Map<String, dynamic> map) {
+    return SimpleCouponModel(
+      bottleCount: (map['BOTTLE_COUNT'] as num?)?.toInt() ?? 0,
+      couponId: map['COUPON_ID'] ?? '',
+      couponImage: map['COUPON_IMAGE'] ?? '',
+      couponPrice: (map['COUPON_PRICE'] as num?)?.toDouble() ?? 0,
+      description: map['DESCRIPTION'] ?? '',
+      leafCount: (map['LEAF_COUNT'] as num?)?.toInt() ?? 0,
+      name: map['NAME'] ?? '',
+      region: map['REGION'] ?? '',
+      regionId: map['REGION_ID'] ?? '',
+      serialNumber: map['SERIAL_NUMBER'] ?? '',
+      symbol: map['SYMBOL'] ?? '',
+      quantity: 0,
+    );
+  }
+}

@@ -105,6 +105,9 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                 if(salesManPro.searchPhoneOrderCt.text.isNotEmpty){
                                   salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId!,salesManPro.searchPhoneOrderCt.text).then((customerDetailsModel) {
                                     if (customerDetailsModel != null) {
+                                      salesManPro.clearPhoneOrderProductSelection();
+                                      salesManPro.getAllProductsForPhoneOrder(customerDetailsModel.region);
+                                      salesManPro.fetchCouponsByRegion(customerDetailsModel.regionId);
                                       callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                     } else {
                                       ScaffoldMessenger.of(context).showSnackBar(

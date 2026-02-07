@@ -184,6 +184,10 @@ class SalesmanCustomersList extends StatelessWidget {
                                 final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                                 salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
                                 dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
+                                salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
+                                salesExPro.notifyListeners();
+                                salesExPro.toggleFOCEdit(false);
+
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName, fromWhere: fromWhere,), context);
 
                                 // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){

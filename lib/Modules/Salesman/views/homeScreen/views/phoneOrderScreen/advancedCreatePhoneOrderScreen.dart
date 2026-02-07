@@ -245,9 +245,15 @@ class _AdvancedCreatePhoneOrderScreenState
                         final enquiry = pro.filterAdvancedSearchList[index];
                         return InkWell(
                             onTap: () async {
+                              pro.clearCouponSelection();
+                              pro.resetAllProductPrices();
+                              pro.clearOnlySelectedProducts();
                               var customerDetailsModel = await pro.getCustomerDetails(
                                   enquiry.customerId);
                               if (customerDetailsModel != null) {
+                                pro.clearPhoneOrderProductSelection();
+                                pro.getAllProductsForPhoneOrder(customerDetailsModel.region);
+                                pro.fetchCouponsByRegion(customerDetailsModel.regionId);
                                 callNextReplacement(
                                     PhoneOrderScreen2(
                                       customerType: customerDetailsModel.customerId,
