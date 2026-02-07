@@ -90,6 +90,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
     // If agreementItems.isNotEmpty → set to 0 (Service Agreement) and isAccessoryGenerated = true
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       ServiceAgreementProviderForSE provider = Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+      SalesExecutiveProvider executiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
       bool hasNewAgreement = widget.agreementItems.isNotEmpty;
       
       // 🔍 DEBUG PRINTS
@@ -102,7 +104,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       
       provider.updateIndex(hasNewAgreement ? 0 : 1);
       provider.notifyAgreementPdf(hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
-      
+      if (executiveProvider.saleGrandTotalAmount == 0.0) {
+        provider.updateIndex(0);
+        provider.notifyAgreementPdf(false);
+      }
       print("   After update - selectedIndex: ${provider.selectedIndex}");
       print("   After update - isAccessoryGenerated: ${provider.isAccessoryGenerated}");
       
@@ -187,6 +192,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                 sizedBoxHT10,
                 Consumer<ServiceAgreementProviderForSE>(
                     builder: (context56, provider, child) {
+                      print('${provider.isAccessoryGenerated} iRFJIRJFRF ${provider.selectedIndex}');
                       return Column(
                         children: [
                           provider.isAccessoryGenerated

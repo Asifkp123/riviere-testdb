@@ -27,6 +27,7 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
+import '../models/selectedCoupon_model.dart';
 import '../models/ticketPendingModel.dart';
 import '../../../Services/updateCustomerFromShiftedData.dart';
 import '../models/buildingDataModel.dart';
@@ -2259,24 +2260,18 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       BuildContext context,
       ) async {
-    // 🔒 Prevent multiple calls while loading
     if (isIncrementSaleLoading) return;
-
-    // 🔒 Set flag to prevent concurrent calls
     isIncrementSaleLoading = true;
 
     try {
       numberOfCoupons = 0;
 
-      // 🔹 Get current stock count
       final int stockCount = await getStockCount(routeID, productID);
-
       if (stockCount <= 0) {
         showWarningSnackBar(context, '❌ Stock not available');
         return;
       }
 
-      // 🔹 Normalize agreement input into list
       final List<AgreementType> agreements =
       agreementInput is AgreementType
           ? [agreementInput]
@@ -2287,20 +2282,22 @@ class SalesManProvider extends ChangeNotifier {
       int returnQty = fiveGallonReturnQuantity;
       int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
 
-      int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+      int maxSale =
+          (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
       if (maxSale < 0) maxSale = 0;
 
-      // 🔹 Check if we can still sell (based on stock)
       int totalSold = dsrSaleCount + soldFocBottles;
       if (totalSold >= stockCount) {
-        showWarningSnackBar(
-          context,
-          '⚠️ Cannot increment — only $stockCount in stock',
-        );
+        showWarningSnackBar(context,
+            '⚠️ Cannot increment — only $stockCount in stock');
         return;
       }
 
-      // 🔹 Proceed with logic
+      bool incremented = false;
+
+      // -------------------------------
+      // 🚀 MAIN LOGIC
+      // -------------------------------
       if (agreements.contains(AgreementType.extra)) {
         if (enteredDsrQty < maxSale - extraQty) {
           if (enteredDsrQty >= activeDsr) {
@@ -2311,67 +2308,80 @@ class SalesManProvider extends ChangeNotifier {
           if (enteredDsrQty < activeDsr + focBottles) {
             dsrReturnCount++;
           }
+          incremented = true;
         }
       } else if (agreements.contains(AgreementType.lost)) {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+        incremented = true;
       } else if (agreements.contains(AgreementType.returnAgreement)) {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr) dsrReturnCount++;
+        incremented = true;
       } else if (agreements.isEmpty) {
-        // Allow incrementing DSR and FOC in parallel
-        // Strategy: Increment DSR first up to activeDsr, then FOC up to focBottles
-        // Both can be incremented independently as long as limits and stock allow
-        
-        bool incremented = false;
-        
-        // Try to increment DSR first if possible
+        // Try DSR first
         if (dsrSaleCount < activeDsr && totalSold < stockCount) {
           dsrSaleCount++;
           dsrReturnCount++;
           incremented = true;
         }
-        // If DSR is at max or can't increment DSR, try to increment FOC
-        else if (dsrSaleCount >= activeDsr && soldFocBottles < focBottles && totalSold < stockCount) {
+        // Try FOC next
+        else if (dsrSaleCount >= activeDsr &&
+            soldFocBottles < focBottles &&
+            totalSold < stockCount) {
           soldFocBottles++;
           focSelectedCountCT.text = soldFocBottles.toString();
           incremented = true;
         }
-        // If both are at max, show appropriate message
-        else if (dsrSaleCount >= activeDsr && soldFocBottles >= focBottles) {
+        // Error cases
+        else if (dsrSaleCount >= activeDsr &&
+            soldFocBottles >= focBottles) {
           showWarningSnackBar(
-            context,
-            '⚠️ Maximum DSR ($activeDsr) and FOC ($focBottles) bottles reached',
-          );
+              context,
+              '⚠️ Maximum DSR ($activeDsr) and FOC ($focBottles) bottles reached');
           return;
-        }
-        // Stock constraint
-        else if (totalSold >= stockCount) {
+        } else if (totalSold >= stockCount) {
           showWarningSnackBar(
-            context,
-            '⚠️ Cannot increment — only $stockCount in stock',
-          );
-          return;
-        }
-        
-        // If nothing was incremented, show error
-        if (!incremented) {
-          showWarningSnackBar(
-            context,
-            '⚠️ Cannot increment — check limits',
-          );
+              context,
+              '⚠️ Cannot increment — only $stockCount in stock');
           return;
         }
       }
 
-      // 🔹 Update return field and UI
+      // -------------------------------
+      // ❌ Nothing incremented
+      // -------------------------------
+      if (!incremented) {
+        showWarningSnackBar(
+            context,
+            '⚠️ Cannot increment — check limits');
+        return;
+      }
+
+      // -------------------------------
+      // 🔥 COUPON RESET (correct place)
+      // -------------------------------
+      if (selectedCoupons.isNotEmpty) {
+        selectedCoupons.clear();
+        paymentControllers["Coupon"]?.clear();
+        errorText3 = null;
+        notifyListeners();
+
+        showWarningSnackBar(
+          context,
+          "Coupons cleared because bottle count increased",
+        );
+      }
+
+      // -------------------------------
+      // UI Update
+      // -------------------------------
       returnDsrCt.text = dsrReturnCount.toString();
-      updateReturnDsrAndFocController(); // Sync the combined controller (dsrReturnCount + soldFocBottles)
+      updateReturnDsrAndFocController();
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
 
     } finally {
-      // 🔓 Release lock
       isIncrementSaleLoading = false;
       notifyListeners();
     }
@@ -2549,18 +2559,29 @@ class SalesManProvider extends ChangeNotifier {
         dsrSaleCount--;
         decrementedDsr = true;
         shouldUpdateStock = true;
-        
+
         // Decrement return count if it exists
         if (dsrReturnCount > 0) {
           dsrReturnCount--;
         }
+
+        // 🔥 Clear coupons whenever bottle count changes
+        if (selectedCoupons.isNotEmpty) {
+          selectedCoupons.clear();  // Remove all selected coupons
+          paymentControllers["Coupon"]?.clear();  // Clear coupon field
+          numberOfCoupons = 0;  // reset internal count if used
+          notifyListeners();
+
+          showWarningSnackBar(
+            context,
+            "🚫 Coupons cleared because bottle count changed",
+          );
+        }
+
       } else if (dsrReturnCount > 0) {
         // If dsrSaleCount is 0 but return count exists, decrement return count
-        // Note: This doesn't affect stock since no sale was made
         dsrReturnCount--;
       } else {
-        // No DSR-related counts to decrement - show error
-        // Do NOT decrement FOC from Return decrement button
         showWarningSnackBar(context, '⚠️ No DSR sale to remove from return!');
         isDecrementSaleLoading = false;
         return;
@@ -4523,77 +4544,63 @@ print("userId");
   // }
 
 
-  void checkGrandTotalAmount(BuildContext context, String field,
-      CustomerDetailsModel customerData, String fromWhere, double leafAmount) {
+  void checkGrandTotalAmount(
+      BuildContext context,
+      String field,
+      CustomerDetailsModel customerData,
+      String fromWhere,
+      ) {
 
-    int couponSelectedCount = 0;
-    int returnCountt = 0;
+    // ------------- PAYMENT VALUES ----------------
+    double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? "0") ?? 0.0;
+    double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
 
-    final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
-    final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
-    final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+    // ------------- MULTI-COUPON COUNT ------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
 
-    if(couponCount > 0){
-      couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
-      returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
-    }
+    double couponDiscount = totalCouponUnits * customerData.customerPrice;
 
-    numberOfCoupons = couponCount;
-    final double couponAmount = couponCount * leafAmount;
-    couponAmountTotal = couponAmount;
-    final double totalEntered = cashAmount + cardAmount + couponAmount;
+    // ------------- TOTAL ENTERED ------------------
+    double totalEntered = cashAmount + cardAmount + couponDiscount;
 
+    // ------------- CALCULATE GRAND TOTAL ----------
     salesDetailsGrandTotalSum(customerData);
 
-    // Reset all errors
+    double grandTotal = salesDetailsGrandTotal + couponDiscount;
+
+    // ------------- RESET ERRORS -------------------
     errorText1 = null;
     errorText2 = null;
     errorText3 = null;
     checkGrandAmountEqual = false;
 
-    if (fromWhere == "PHONE_ORDER") {
-      double grandTotal = salesDetailsGrandTotal - (returnAgreementGrandTotal + bankTransferAmount);
+    // ------------- VALIDATIONS --------------------
 
-      if (couponCount > dsrSaleCount) {
-        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-        paymentControllers["Coupon"]?.clear();
-        checkGrandAmountEqual = true;
+    // ❗ RULE 1: COUPON UNITS SHOULD NOT EXCEED DSR SALE
+    if (totalCouponUnits > dsrSaleCount) {
+      errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+      checkGrandAmountEqual = true;
+      notifyListeners();
+      return;
+    }
+    // ❗ RULE 2: ENTERED amounts MUST match calculated total
+    if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
+      if (field == "Cash") {
+        errorText1 = "Amount must equal Total";
+      } else if (field == "Card") {
+        errorText2 = "Amount must equal Total";
+      } else {
+        errorText3 = "Amount must equal Total";
       }
-      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-        if (field == "Cash") {
-          errorText1 = "Amount must equal Total";
-        } else if (field == "Card") {
-          errorText2 = "Amount must equal Total";
-        } else if (field == "Coupon") {
-          errorText3 = "Amount must equal Total";
-        }
-        checkGrandAmountEqual = true;
-      }
-    } else {
-      double grandTotal = salesDetailsGrandTotal;
 
-      if (couponCount > dsrSaleCount) {
-        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-        paymentControllers["Coupon"]?.clear();
-        checkGrandAmountEqual = true;
-        salesDetailsGrandTotal = 0;
-      }
-      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-          if (field == "Cash") {
-            errorText1 = "Amount must equal Total";
-          } else if (field == "Card") {
-            errorText2 = "Amount must equal Total";
-          } else if (field == "Coupon") {
-            if (couponAmount != grandTotal) {
-              errorText3 = "Amount must equal Total";
-            }
-          }
-          checkGrandAmountEqual = true;
-        }
-      }
+      checkGrandAmountEqual = true;
+    }
 
     notifyListeners();
-    }
+  }
 
   // Helper method to re-validate payments after total changes (without recalculating total)
   void revalidatePaymentAmounts(BuildContext context, CustomerDetailsModel customerData, String fromWhere) {
@@ -4622,17 +4629,19 @@ print("userId");
 
     // Determine which field was last used for validation, default to first selected payment type
     String field = selectedPaymentTypes.isNotEmpty ? selectedPaymentTypes.first : "Cash";
-    checkGrandTotalAmount(context, field, customerData, fromWhere, leafAmount);
+    checkGrandTotalAmount(context, field, customerData, fromWhere);
   }
 
   // Clear payment selections (checkboxes and amounts) when products/coupon books change
   void clearPaymentSelections() {
+    selectedCoupons.clear();
     selectedPaymentTypes.clear();
     paymentControllers['Cash']?.clear();
     paymentControllers['Card']?.clear();
     paymentControllers['Coupon']?.clear();
     couponNameController.clear();
     couponIDController.clear();
+    selectedCoupons.clear();
     couponLeafPriceController.clear();
     errorText1 = null;
     errorText2 = null;
@@ -4642,6 +4651,7 @@ print("userId");
   }
 
   clearSaleDetailsControllers() {
+    selectedCoupons.clear();
     _isProcessing = false;
     phoneOrderPaymentStatus = '';
     bankTransferAmount = 0;
@@ -4717,85 +4727,101 @@ print("userId");
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    // Only use coupon count if "Coupon" is selected as payment type
-    int couponCount = 0;
-    if (selectedPaymentTypes.contains("Coupon")) {
-      couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
-    }
+    bool isExcludingTax =
+    (customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true));
 
+    // ---------------------------------------------
+    // 🧮 MULTI-COUPON SYSTEM
+    // ---------------------------------------------
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, item) => sum + item.redeemedCount,
+    );
+
+    double couponDiscount = totalCouponUnits * customerData.customerPrice;
+
+    // 💡 couponAmount used only for UI summaries (not discount)
+    double couponAmountForSummary = selectedCoupons.fold(
+      0.0,
+          (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+    );
+
+    // ---------------------------------------------
     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
+    // ---------------------------------------------
     double productTotal = petBottlesWithTissueList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
-    double couponAmount = couponsDataList
+    double couponProductsTotal = couponsDataList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + product.couponPrice);
 
-    // 🧾 STEP 2 — BASE (NO VAT)
-    // Only subtract coupon value if "Coupon" is selected as payment type
-    double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal) -
-        (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
+    // ---------------------------------------------
+    // 🧾 STEP 2 — BASE TOTAL (NO VAT)
+    // ---------------------------------------------
+    double baseTotal =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal -
+            returnAgreementGrandTotal -
+            couponDiscount;
 
-    // -----------------------------------------
+    // ---------------------------------------------
     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
-    // -----------------------------------------
+    // ---------------------------------------------
 
-    // EXTRA AGREEMENTS (Deposits)
-    double extraAgreementDepositAmount = extraFiveGallonTotalPrice;
+    // EXTRA AGREEMENT DEPOSITS
+    double extraDeposit = extraFiveGallonTotalPrice;
 
-    double extraAgreementItemsDeposit = getSelectedExtraAgreementItems()
+    double extraItemsDeposit = getSelectedExtraAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // RETURN AGREEMENTS (Deposits returned)
-    double returnAgreementDepositAmount = -returnFiveGallonTotalPrice;
+    // RETURN AGREEMENT DEPOSITS (NEGATIVE)
+    double returnDeposit = -returnFiveGallonTotalPrice;
 
-    double returnAgreementItemsDeposit = getSelectedReturnAgreementItems()
+    double returnItemsDeposit = getSelectedReturnAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
-    // LOST AGREEMENTS — DEPOSIT PORTION
-    double lostAgreementDepositAmount =
+    // LOST AGREEMENT — DEPOSIT
+    double lostDeposit =
         fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
 
-    double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
+    double lostItemsDeposit = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // LOST AGREEMENTS — FACILITY PART (Taxable)
-    double lostAgreementFacilityAmount =
+    // LOST AGREEMENT — FACILITY (Taxable)
+    double lostFacility =
         fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
 
-    double lostAgreementItemsFacility = getSelectedLostAgreementItems()
+    double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    double lostAgreementTotalFacility =
-        lostAgreementFacilityAmount + lostAgreementItemsFacility;
+    double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
 
-    // SUM of all deposits
-    double totalDepositAmount = extraAgreementDepositAmount +
-        extraAgreementItemsDeposit +
-        returnAgreementDepositAmount +
-        returnAgreementItemsDeposit +
-        lostAgreementDepositAmount +
-        lostAgreementItemsDeposit;
+    // SUM OF ALL DEPOSITS
+    double totalDepositAmount = extraDeposit +
+        extraItemsDeposit +
+        returnDeposit +
+        returnItemsDeposit +
+        lostDeposit +
+        lostItemsDeposit;
 
-    // Needed for VAT
-    double totalExtraDepositAmount =
-        extraAgreementDepositAmount + extraAgreementItemsDeposit;
-
-    double totalReturnDepositAmount =
-        returnAgreementDepositAmount + returnAgreementItemsDeposit;
+    // FOR CALCULATING VAT
+    double extraDepositAmount = extraDeposit + extraItemsDeposit;
+    double returnDepositAmount = returnDeposit + returnItemsDeposit;
 
     // ----------------------------------------
     // 🧮 STEP 4 — TAXABLE AMOUNT
     // ----------------------------------------
 
-    double taxableAmount =
-        baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+    double taxableAmount = baseTotal - extraDepositAmount - returnDepositAmount;
 
     if (taxableAmount < 0) taxableAmount = 0;
 
@@ -4804,70 +4830,56 @@ print("userId");
     // ----------------------------------------
 
     double vatAmount = 0.0;
-    double finalTotal = 0.0;
-
-    bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
-        (customerData.customerTaxCategory?.isEmpty ?? true));
+    double totalAfterVat = 0.0;
 
     if (isExcludingTax && taxableAmount > 0) {
       vatAmount = taxableAmount * 0.05;
-
-      finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
+      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility;
     } else {
-      finalTotal = baseTotal + lostAgreementGrandTotal;
+      // INCLUDING tax or zero taxable
+      totalAfterVat = baseTotal + lostAgreementTotalFacility;
     }
 
     // ----------------------------------------
-    // 🧾 STEP 6 — ASSIGN MAIN TOTALS
+    // 🧾 STEP 6 — MAIN OUTPUT VALUES
     // ----------------------------------------
 
-    salesDetailsGrandTotal = finalTotal;
+    salesDetailsGrandTotal = totalAfterVat;
 
-    salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal +
-        lostAgreementGrandTotal;
+    salesGrandTotal =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal +
+            lostAgreementGrandTotal;
 
-    totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal;
+    totalSalesAmount =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal;
 
     // ----------------------------------------
-    // 🔄 STEP 7 — totalSalesOnly (Sales + VAT, no returns, no lost)
+    // 🔄 STEP 7 — totalSalesOnly (For summary)
     // ----------------------------------------
 
-    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal;
+    double baseSalesOnly =
+        (customerData.customerPrice * dsrSaleCount) +
+            productTotal +
+            couponProductsTotal +
+            extraAgreementGrandTotal;
 
-    // double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
-    //
-    // double salesOnlyVAT = 0.0;
-    //
-    // if (isExcludingTax && taxableSalesOnly > 0) {
-    //
-    //   salesOnlyVAT = taxableSalesOnly * 0.05;
-    // }
-    //
-    // totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+    double taxableSalesOnly = baseSalesOnly - extraDepositAmount;
 
-        double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    double taxableAfterCoupon = taxableSalesOnly - couponDiscount;
 
-    double couponBottlesValue = couponCount * customerData.customerPrice;
-    double taxableAfterCoupon = taxableSalesOnly - couponBottlesValue;
-
-    double salesOnlyVAT = 0.0;
+    double salesOnlyVat = 0.0;
 
     if (isExcludingTax && taxableAfterCoupon > 0) {
-      salesOnlyVAT = taxableAfterCoupon * 0.05;
+      salesOnlyVat = taxableAfterCoupon * 0.05;
     }
 
-    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
-
-
+    totalSalesOnly = baseSalesOnly + salesOnlyVat;
 
     // ----------------------------------------
     // SAVE FOR UI
@@ -5358,6 +5370,14 @@ print("userId");
       print("callType..................${callType ?? 'No Value'}");
       print(customerData.creditCustomerStatus);
       print("customerData.creditCustomerStatus");
+      int totalCouponUnits =
+      selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
+
+      double couponDiscount = totalCouponUnits * customerData.customerPrice;
+
+      print("TOTAL MULTI COUPON UNITS = $totalCouponUnits");
+      print("COUPON DISCOUNT Applied = $couponDiscount");
+
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -5480,16 +5500,9 @@ print("userId");
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                 if (paymentType.toUpperCase() == "COUPON") {
-                  paymentTypeListNew.add("COUPON");
-                  salesMap[paymentType.toUpperCase()] =
-                      parsedValue * customerData.customerPrice;
-                  salesMap['COUPON_ID'] = couponIDController.text;
-                  salesMap['COUPON_NAME'] = couponNameController.text;
-                  salesMap['COUPON_COUNT'] = parsedValue;
-                  salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
-                  salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
-                  /// Coupon Price * Leaf Price ( not takes customer price )
-                } else {
+                  salesMap["COUPON"] = couponDiscount;
+                }
+                else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
                 if (parsedValue > 0 &&
@@ -5586,6 +5599,23 @@ print("userId");
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
+
+      // NEW MULTI–COUPON DATA SAVING
+      // salesMap["COUPON_AMOUNT"] = couponDiscount;
+      salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
+        return {
+          "coupon_id": c.couponId,
+          "coupon_name": c.couponName,
+          "leaf_count": c.leafCount,
+          "leaf_price": c.leafPrice,
+          "redeemed_count": c.redeemedCount,
+          "total_amount": c.redeemedCount * c.leafPrice,
+        };
+      }).toList();
+
+      int totalRedeemedQty = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount,);
+
+      salesMap["NUMBER_OF_COUPONS"] = totalRedeemedQty;
       if (isCancelAgreement == "YES") {
 
 
@@ -5754,6 +5784,7 @@ print("userId");
 
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      print("${customerData.route}_$key  Sale Bill  Idddddd");
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -5995,8 +6026,18 @@ print("userId");
     safeAdd("BILL_ID", "${customerData.route}_$key");
     safeAdd("LAST_SERVICE_QUANTITY", dsrSaleCount);
     safeAdd("RETURN_BOTTLES", (int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0));
-    print("returnbottleeeeeeeeeeeeee"+((int.tryParse(returnDsrCt.text) ?? 0) + (int.tryParse(focSelectedCountCT.text)?? 0)).toString());
-    safeAdd("NUMBER_OF_COUPONS", numberOfCoupons);
+
+    int totalRedeemedQty = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+    salesMap["NUMBER_OF_COUPONS"] = totalRedeemedQty;
+    salesMap["COUPON_COUNT"] = totalRedeemedQty;
+
+// Store coupon discount = qty × customer water price
+    double couponDiscount = totalRedeemedQty * customerData.customerPrice;
+    salesMap["COUPON"] = couponDiscount;
+
     safeAdd("TOTAL_FIVE_GALLON_BOTTLE_PRICE",
         customerData.customerPrice * dsrSaleCount);
     safeAdd("CUSTOMER_ID", customerData.customerId);
@@ -14795,6 +14836,39 @@ print(room);
     }
 
     isLoadingMoreCustomers = false;
+    notifyListeners();
+  }
+
+
+  List<SelectedCouponModel> selectedCouponsList = [];
+
+
+  void removeSelectedCoupon(int index) {
+    if (index >= 0 && index < selectedCoupons.length) {
+      selectedCoupons.removeAt(index);
+      notifyListeners();
+    } else {
+      print("⚠️ removeSelectedCoupon: Invalid index $index");
+    }
+  }
+
+  double get totalCouponAmount {
+    return selectedCouponsList.fold(
+        0.0,
+            (sum, c) =>
+        sum + (c.leafPrice * c.redeemedCount));
+  }
+
+  List<SelectedCouponModel> selectedCoupons = [];
+
+  void addSelectedCoupon(SelectedCouponModel model) {
+    selectedCoupons.removeWhere((c) => c.couponId == model.couponId); // merge logic
+    selectedCoupons.add(model);
+    notifyListeners();
+  }
+
+  void clearSelectedCoupons() {
+    selectedCoupons.clear();
     notifyListeners();
   }
 
