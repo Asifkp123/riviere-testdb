@@ -161,6 +161,125 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                   }
               ),
               sizedBoxHT10,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Consumer<SaleReportScreenProvider>(
+                    builder: (context, provider, _) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (!provider.showCouponsList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleCouponsList();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      color: clFFFFFF,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'Coupons',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: black4D,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Icon(Icons.keyboard_arrow_down_outlined),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            if (provider.showCouponsList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleCouponsList();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      color: clFFFFFF,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'Coupons',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: black4D,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Icon(Icons.keyboard_arrow_up_outlined),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  Consumer<SaleReportScreenProvider>(
+                    builder: (context, provider, _) {
+                      if (!provider.showCouponsList) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 17.0, top: 8.0),
+                        child: ListView.separated(
+                          separatorBuilder: (context, int index) {
+                            return const SizedBox(height: 7);
+                          },
+                          itemCount: provider.aggregatedCouponsList.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final coupon = provider.aggregatedCouponsList[index];
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${coupon['name']} : ${coupon['qty']}',
+                                  ),
+                                )
+                              ],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
               Consumer<SaleReportScreenProvider>(
                   builder: (context, provider, child) {
                 return ListView.builder(

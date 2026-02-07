@@ -12,7 +12,7 @@ class ProductListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
       builder: (context, provider, child) {
-        final product = provider.petBottlesWithTissueAndAccessoryList[index];
+        final product = provider.allProductListForRegionVicePhoneOrder[index];
 
         return Card(
           color: clFFFFFF,

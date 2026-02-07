@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Driver/Dialogs/model/modelClass.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../models/salesDetailsModel.dart';
 
 class SaleReportScreenProvider with ChangeNotifier {
@@ -981,6 +982,7 @@ for(var element in filterSalesByCardList){
   }
   double totalCashPayments=0;
   int totalCashPaymentsCount=0;
+
   List<SalesReportModelForSe>filterSalesByCashList=[];
   List<SalesReportModelForSe>salesByCashList=[];
   bool isLoadingCashPayments=false;
@@ -1043,6 +1045,8 @@ for(var element in filterSalesByCardList){
         }
 
         filterSalesByCashList = List.from(salesByCashList);
+
+        aggregateProductsFromSalesByCash();
       }
     } catch (e) {
       print("Error fetching card sales: $e");
@@ -1051,6 +1055,49 @@ for(var element in filterSalesByCardList){
       notifyListeners();
     }
   }
+
+  List<Map<String, dynamic>> aggregatedProductsList = [];
+
+  void aggregateProductsFromSalesByCash() {
+    aggregatedProductsList.clear();
+    notifyListeners();
+
+    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCashList);
+    aggregatedProductsList = aggregated.values.toList();
+    aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  Map<String, Map<String, dynamic>> aggregateProducts(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedProducts = {};
+
+    for (var sale in salesList) {
+      for (var product in sale.productsList) {
+        String productName = product['productName'] ?? '';
+
+        if (aggregatedProducts.containsKey(productName)) {
+          aggregatedProducts[productName]!['qty'] += product['qty'];
+        } else {
+          aggregatedProducts[productName] = {
+            'productName': productName,
+            'qty': product['qty'] ?? 0.0,
+          };
+        }
+      }
+    }
+
+    return aggregatedProducts;
+  }
+
+  bool showSalesByCashProductList = false;
+
+  void toggleSalesByCashProductsList() {
+    showSalesByCashProductList = !showSalesByCashProductList;
+    notifyListeners();
+  }
+
+
   searchByCashReport(String query){
     filterSalesByCashList = salesByCashList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -1124,6 +1171,7 @@ int totalCardPaymentsCount=0;
         }
 
         filterSalesByCardList = List.from(salesByCardList);
+        aggregateProductsFromSalesByCard();
       }
     } catch (e) {
       print("Error fetching card sales: $e");
@@ -1132,6 +1180,18 @@ int totalCardPaymentsCount=0;
       notifyListeners();
     }
   }
+
+  void aggregateProductsFromSalesByCard() {
+    aggregatedProductsList.clear();
+    notifyListeners();
+
+    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCardList);
+    aggregatedProductsList = aggregated.values.toList();
+    aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
   searchByCardReport(String query){
     filterSalesByCardList = salesByCardList.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -1414,6 +1474,7 @@ for(var item in filterCorporateReportList){
 
         // By default copy full list to filtered list
         filterCouponReportList.addAll(couponReportList);
+        aggregateCouponsFromSales();
         print(filterCouponReportList.length);
         print("ekjfewdlks");
       } else {
@@ -1424,6 +1485,58 @@ for(var item in filterCorporateReportList){
     }finally{
       notifyListeners();
     }
+  }
+
+  Map<String, Map<String, dynamic>> aggregateCoupons(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+      // Iterate through couponDataList which is Map<String, dynamic>
+      sale.couponDataList.forEach((key, value) {
+        if (value is CouponModel) {
+          String couponName = value.name;
+
+          if (aggregatedCoupons.containsKey(couponName)) {
+            // Coupon exists, add to quantity
+            aggregatedCoupons[couponName]!['qty'] += value.qty;
+          } else {
+            // New coupon, add it
+            aggregatedCoupons[couponName] = {
+              'couponId': value.couponId,
+              'name': value.name,
+              'price': value.price,
+              'qty': value.qty,
+              'symbol': value.symbol,
+              'offerPrice': value.offerPrice,
+              'offer': value.offer,
+              'region': value.region,
+              'offerPercentage': value.offerPercentage,
+              'couponVatAmountTotal': value.couponVatAmountTotal,
+            };
+          }
+        }
+      });
+    }
+
+    return aggregatedCoupons;
+  }
+
+  List<Map<String, dynamic>> aggregatedCouponsList = [];
+  bool showCouponsList = false;
+
+  void aggregateCouponsFromSales() {
+    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(couponReportList);
+    aggregatedCouponsList = aggregated.values.toList();
+
+    // Optional: Sort by quantity (highest first)
+    aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  void toggleCouponsList() {
+    showCouponsList = !showCouponsList;
+    notifyListeners();
   }
 
   List<SalesReportModelForSe>creditCustomerList=[];
