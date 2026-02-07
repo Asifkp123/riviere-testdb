@@ -140,6 +140,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                     builder: (context23, provider, salesmanPro, authPro, mainPro,
                         agreementPro, child) {
                   return Pinput(
+                    autofocus: true,
                     length: 6,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
@@ -236,9 +237,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // String billId = timestampMillis.toString();
                             String agreementId = "Nw$billId";
 
-                            await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,salesmanPro.couponIDController.text,
-                              salesmanPro.couponNameController.text,salesmanPro.couponLeafPriceController.text,enquiryId,
-                              context,);
+                            await provider.enquiryToBillsFromContinue(
+                              billId,
+                              customerDetailsModel,
+                              taskId,
+                              provider.selectedCoupons,   // <-- send list instead of 3 strings
+                              enquiryId,
+                              context,
+                            );
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];
 
@@ -383,8 +389,15 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 });
                               });
                             }
-                            agreementPro.updateIndex(1);
-                            agreementPro.notifyAgreementPdf(true);
+                            print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
+
+                            if (provider.saleGrandTotalAmount == 0.0) {
+                             agreementPro.updateIndex(0);
+                             agreementPro.notifyAgreementPdf(false);
+                           }else{
+                             agreementPro.updateIndex(1);
+                             agreementPro.notifyAgreementPdf(true);
+                           }
                             double totalAmount = items.fold(
                                 0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
                             final prefs = await SharedPreferences.getInstance();
@@ -786,4 +799,5 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       },
     );
   }
+
 }
