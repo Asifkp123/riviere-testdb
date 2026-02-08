@@ -1335,7 +1335,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         ),
                                         Text_Widget(
                                           text:
-                                          "${widget.customerData.customerPrice*(deposit+facility)} AED",
+                                          "${(widget.customerData.customerPrice*(deposit+facility))-(provider.noOfCouponsInBills*widget.customerData.customerPrice)} AED",
                                           // "${provider.waterPrice*(deposit+facility)} AED",
                                           fontSize: font14,
                                         ),
@@ -1370,6 +1370,23 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           fontSize: font14,
                                         ),
                                       ],
+                                    ),
+                                  if (provider.noOfCouponsInBills != 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5.0),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Text_Widget(
+                                            text: 'Coupons (${provider.noOfCouponsInBills})',
+                                            fontSize: font14,
+                                          ),
+                                          // Text_Widget(
+                                          //   text: '0.0 AED',
+                                          //   fontSize: font14,
+                                          // ),
+                                        ],
+                                      ),
                                     ),
                                 ],
                               );

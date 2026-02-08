@@ -1920,23 +1920,23 @@ class _CustomerSalesDetailsScreenState
                                     // ----------------------------------------------------
                                     // ⭐ MULTI–COUPON PICKER BUTTON
                                     // ----------------------------------------------------
-                                    if (value1.salesPaymentType.contains("Coupon"))
-                                      InkWell(
-                                        onTap: () async {
-                                          final coupons = await showMultiCouponDialog(
-                                            context,
-                                            salesManPro.allCouponsList,     // All available coupons
-                                            value1.selectedCoupons,         // Already selected coupons
-                                          );
+                                      if (value1.salesPaymentType.contains("Coupon"))
+                                        InkWell(
+                                          onTap: () async {
+                                            final coupons = await showMultiCouponDialog(
+                                              context,
+                                              salesManPro.allCouponsList,     // All available coupons
+                                              value1.selectedCoupons,         // Already selected coupons
+                                            );
 
-                                          if (coupons != null) {
-                                            value1.selectedCoupons = coupons;
+                                            if (coupons != null) {
+                                              value1.selectedCoupons = coupons;
 
-                                            value1.calculateOrderTotal(context); // Recalculate invoice
-                                            value1.checkGrandTotalAmount("COUPON_UPDATE", context);
-                                            value1.notifyListeners();
-                                          }
-                                        },
+                                              value1.calculateOrderTotal(context); // Recalculate invoice
+                                              value1.checkGrandTotalAmount("COUPON_UPDATE", context);
+                                              value1.notifyListeners();
+                                            }
+                                          },
                                         child: Container(
                                           width: width * 0.85,
                                           height: 45,

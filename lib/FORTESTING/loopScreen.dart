@@ -1559,7 +1559,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      // syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -3390,5 +3391,114 @@ Future<void> syncCouponsToStaffProducts(String regionId, String staffId) async {
   } catch (e, stackTrace) {
     print("Error during staff coupon sync: $e");
     print("Stack trace: $stackTrace");
+  }
+}
+
+Future<void> syncCouponsToAllStaffInRegion(String regionId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    print("🔄 ============================================");
+    print("🔄 Starting Region-Wide Coupon Sync");
+    print("📍 Region ID: $regionId");
+    print("🔄 ============================================\n");
+
+    QuerySnapshot couponSnapshot = await firestore
+        .collection('COUPONS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    if (couponSnapshot.docs.isEmpty) {
+      print("⚠️ No coupons found for region: $regionId");
+      return;
+    }
+
+    print("✅ Found ${couponSnapshot.docs.length} coupons in region\n");
+
+    QuerySnapshot staffStockSnapshot = await firestore
+        .collection('STOCKS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('TYPE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
+        .get();
+
+    if (staffStockSnapshot.docs.isEmpty) {
+      print("⚠️ No staff found in region: $regionId");
+      return;
+    }
+
+    print("✅ Found ${staffStockSnapshot.docs.length} staff members\n");
+    print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
+
+    // ✅ Step 3: Batch operations
+    WriteBatch batch = firestore.batch();
+    int batchCount = 0;
+    int totalOperations = 0;
+    int staffCounter = 0;
+
+
+    for (var staffDoc in staffStockSnapshot.docs) {
+      staffCounter++;
+      String staffDocId = staffDoc.id;
+      Map<String, dynamic> staffData = staffDoc.data() as Map<String, dynamic>;
+      String staffType = staffData['TYPE'] ?? 'Unknown';
+      String staffName = staffData['TYPE_NAME'] ?? 'Unknown';
+
+      print("👤 Staff #$staffCounter:");
+      print("   Name: $staffName");
+      print("   Type: $staffType");
+      print("   Processing ${couponSnapshot.docs.length} coupons...");
+
+      CollectionReference staffProductsSubCollection = firestore
+          .collection('STOCKS')
+          .doc(staffDocId)
+          .collection('PRODUCTS');
+
+      for (var couponDoc in couponSnapshot.docs) {
+        Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+
+        couponData['STOCK'] = 0;
+        // couponData['LAST_UPDATED'] = FieldValue.serverTimestamp();
+
+        DocumentReference productRef = staffProductsSubCollection.doc(couponDoc.id);
+        batch.set(productRef, couponData, SetOptions(merge: true));
+
+        batchCount++;
+        totalOperations++;
+
+        // ✅ Firestore batch limit 500
+        if (batchCount >= 450) {
+          await batch.commit();
+          print("   💾 Batch committed: $totalOperations operations done so far");
+          batch = firestore.batch();
+          batchCount = 0;
+        }
+      }
+
+      print("   ✅ Completed for $staffName ($staffType)");
+      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
+    }
+
+    // ✅ Final batch commit
+    if (batchCount > 0) {
+      await batch.commit();
+      print("💾 Final batch committed\n");
+    }
+
+    print("✅ ============================================");
+    print("✅ SYNC COMPLETE!");
+    print("✅ ============================================");
+    print("📊 Summary:");
+    print("   • Total Staff Synced: ${staffStockSnapshot.docs.length}");
+    print("   • Coupons per Staff: ${couponSnapshot.docs.length}");
+    print("   • Total Operations: $totalOperations");
+    print("✅ ============================================\n");
+
+  } catch (e, stackTrace) {
+    print("❌ ============================================");
+    print("❌ ERROR DURING SYNC");
+    print("❌ ============================================");
+    print("Error: $e");
+    print("Stack trace: $stackTrace");
+    print("❌ ============================================\n");
   }
 }

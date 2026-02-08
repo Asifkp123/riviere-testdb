@@ -53,9 +53,10 @@ class SalesDetailsScreen extends StatefulWidget {
   String fromShiftLocation;
   final CustomerDetailsModel customerData;
   TicketModelSm? ticketData;
+  String? newfrom;
   SalesDetailsScreen({super.key, required this.customerData,required this.addedById,
     required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,
-    required this.phoneOrderId,required this.fromShiftLocation, this.ticketData,});
+    required this.phoneOrderId,required this.fromShiftLocation, this.ticketData,this.newfrom});
 
   @override
   State<SalesDetailsScreen> createState() => _SalesDetailsScreenState();
@@ -92,8 +93,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Consumer<SalesManProvider>(
               builder: (context34,salesmanPro,child) {
-                // print(widget.fromWhere);
-                // print(widget.phoneOrderId);
+                print(widget.fromWhere);
+                print("'sssssssssssssssssssss");
+                print(widget.phoneOrderId);
                 // print(widget.fromShiftLocation);
                 // print(widget.userDesignation);
                 // print(widget.addedByPhone);
@@ -3570,43 +3572,76 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                 ),
                 ElevatedButton(
                   onPressed: () {
-                    // -------------------------------
-                    // AUTO-ADD PENDING COUPON (if any)
-                    // -------------------------------
+                    // AUTO-ADD pending coupon if fields are filled
                     if (selectedCoupon != null && countController.text.trim().isNotEmpty) {
                       int qty = int.tryParse(countController.text.trim()) ?? 0;
+
+                      // -------------------------------
+                      // 1️⃣ Count must be > 0
+                      // -------------------------------
                       if (qty <= 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text("Coupon count must be greater than 0")),
                         );
-                        return; // stop dialog close
+                        return; // Do NOT close the dialog
                       }
 
-                      if (qty > 0) {
-                        // Check if coupon exists
-                        int existingIndex = selectedCoupons.indexWhere(
-                              (e) => e.couponId == selectedCoupon!.id,
-                        );
+                      // -------------------------------
+                      // 2️⃣ Total validation (same as Add)
+                      // -------------------------------
+                      int currentTotal = selectedCoupons.fold(
+                        0,
+                            (sum, c) => sum + c.redeemedCount,
+                      );
 
-                        if (existingIndex != -1) {
-                          selectedCoupons[existingIndex].redeemedCount = qty;
-                        } else {
-                          selectedCoupons.add(
-                            SelectedCouponModel(
-                              couponId: selectedCoupon!.id,
-                              couponName: selectedCoupon!.couponName,
-                              leafCount: selectedCoupon!.leafCount,
-                              leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
-                              redeemedCount: qty,
-                            ),
-                          );
-                        }
+                      // Check if this coupon already exists in list
+                      int foundIndex = selectedCoupons.indexWhere(
+                            (e) => e.couponId == selectedCoupon!.id,
+                      );
+
+                      int adjustedTotal = currentTotal;
+
+                      if (foundIndex != -1) {
+                        adjustedTotal -= selectedCoupons[foundIndex].redeemedCount; // subtract old qty
+                      }
+
+                      int newTotal = adjustedTotal + qty;
+
+                      int maxAllowed = context.read<SalesManProvider>().dsrSaleCount;
+
+                      if (newTotal > maxAllowed) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Total coupons cannot exceed $maxAllowed (DSR Quantity)"),
+                          ),
+                        );
+                        return; // Stop closing dialog
+                      }
+
+                      // -------------------------------
+                      // 3️⃣ Add / update the coupon
+                      // -------------------------------
+                      if (foundIndex != -1) {
+                        selectedCoupons[foundIndex].redeemedCount = qty;
+                      } else {
+                        selectedCoupons.add(
+                          SelectedCouponModel(
+                            couponId: selectedCoupon!.id,
+                            couponName: selectedCoupon!.couponName,
+                            leafCount: selectedCoupon!.leafCount,
+                            leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                            redeemedCount: qty,
+                          ),
+                        );
                       }
                     }
 
-                    // Return updated list
+                    // -------------------------------
+                    // 4️⃣ Close with final list
+                    // -------------------------------
                     Navigator.pop(context, selectedCoupons);
                   },
+
                   child: const Text("Done"),
                 ),
 

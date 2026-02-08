@@ -2402,6 +2402,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
+      final marketingFocFuture = applyDateRange(
+        db
+            .collection('MARKETING_FOC_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: 'PENDING'),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
+
       // 5) ENQUIRIES  ---------------------------------------------------------
       final enquiryFuture = applyDateRange(
         db
@@ -2444,6 +2452,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         cancelled,
         shortage,
         foc,
+        markFoc,
         enquiry,
         dsr,
         sa,
@@ -2452,6 +2461,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         cancelledFuture,
         shortageFuture,
         focFuture,
+        marketingFocFuture,
         enquiryFuture,
         dsrFuture,
         saFuture,
@@ -2461,7 +2471,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       taskCount = mergedTaskCount;
       cancelledDRSCount = cancelled;
       missingExcessCount = shortage;
-      focRequestCount = foc;
+      focRequestCount = foc + markFoc;
       newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;

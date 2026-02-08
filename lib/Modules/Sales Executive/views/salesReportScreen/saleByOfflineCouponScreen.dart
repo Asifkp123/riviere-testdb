@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -74,7 +75,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                     onDateSelected: (DateTime selectedDate) {
                                       DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                      saleExPro.fetchSalesByCoupen(userId,firstDate,endDate);
+                                      saleExPro.fetchSalesByCoupon(userId,firstDate,endDate);
                                     },
                                     controller: dateController,);
                                 }
@@ -96,6 +97,129 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                       countData: val.salesByCouponCount.toString(),
                       textColor: blue51C2);
                 }
+              ),
+              sizedBoxHT10,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context, provider, _) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (!provider.showCouponsList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleCouponsList();
+                                },
+                                child: Container(
+                                  width:width/1.1,
+                                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      color: blueF1F5,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Coupons',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: grey5454,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Icon(Icons.keyboard_arrow_down_outlined,color: grey5454,),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            if (provider.showCouponsList)
+                              InkWell(
+                                onTap: () {
+                                  provider.toggleCouponsList();
+                                },
+                                child: Container(
+                                  width:width/1.1,
+                                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                                  decoration: BoxDecoration(
+                                      color: blueF1F5,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 1,
+                                          spreadRadius: 2,
+                                        )
+                                      ],
+                                      borderRadius: BorderRadius.circular(30)
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Coupons',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                          color: grey5454,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Icon(Icons.keyboard_arrow_up_outlined,color: grey5454,),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context, provider, _) {
+                      if (!provider.showCouponsList) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 17.0, top: 8.0),
+                        child: ListView.separated(
+                          separatorBuilder: (context, int index) {
+                            return const SizedBox(height: 7);
+                          },
+                          itemCount: provider.aggregatedCouponsList.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final coupon = provider.aggregatedCouponsList[index];
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${coupon['name']} : ${coupon['qty']}',
+                                  ),
+                                )
+                              ],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
               sizedBoxHT10,
               Consumer<SalesExecutiveProvider>(

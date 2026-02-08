@@ -1822,7 +1822,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // 6️⃣ PAYMENT AMOUNT MATCH VALIDATION
     // ---------------------------------------
     print(
-        "${userEnteredAmount.toStringAsFixed(2)}  <<ENTERED | TOTAL>>  ${grandTotal.toStringAsFixed(2)}");
+        "${userEnteredAmount.toStringAsFixed(2)}  <<ENTERED | TOTAL>>  ${grandTotal.toStringAsFixed(2)} $totalCouponUnits");
 
     if (userEnteredAmount.toStringAsFixed(2) !=
         grandTotal.toStringAsFixed(2)) {
@@ -3382,6 +3382,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   clearAddEnquiryControllers() {
+    salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
     roomExists = false;
@@ -3876,7 +3877,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
-      salesMap["M-FOC_BOTTLES"] = approvedMarketingFocBottles;
+      salesMap["M_FOC_BOTTLES"] = approvedMarketingFocBottles;
     }
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
@@ -4008,13 +4009,13 @@ class SalesExecutiveProvider with ChangeNotifier {
             salesMap["COUPON"] = couponValue;
 
             // 3️⃣ Add ALL coupon details into list format
-            salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+            salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
               return {
-                "COUPON_ID": c.couponId,
-                "COUPON_NAME": c.couponName,
-                "REDEEMED_COUNT": c.redeemedCount,
-                "LEAF_PRICE": c.leafPrice,
-                "TOTAL_PRICE": (c.leafPrice * c.redeemedCount),
+                "coupon_id": c.couponId,
+                "coupon_name": c.couponName,
+                "redeemed_count": c.redeemedCount,
+                "leaf_price": c.leafPrice,
+                "total_amount": (c.leafPrice * c.redeemedCount),
               };
             }).toList();
 
@@ -4056,13 +4057,13 @@ class SalesExecutiveProvider with ChangeNotifier {
           salesMap["COUPON"] = couponValue;
 
           // 3️⃣ Save full coupon list
-          salesMap["COUPON_MULTI_LIST"] = selectedCoupons.map((c) {
+          salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
             return {
-              "COUPON_ID": c.couponId,
-              "COUPON_NAME": c.couponName,
-              "COUNT": c.redeemedCount,
-              "LEAF_PRICE": c.leafPrice,
-              "TOTAL_AMOUNT": c.leafPrice * c.redeemedCount,
+              "coupon_id": c.couponId,
+              "coupon_name": c.couponName,
+              "redeemed_count": c.redeemedCount,
+              "leaf_price": c.leafPrice,
+              "total_amount": (c.leafPrice * c.redeemedCount),
             };
           }).toList();
 
@@ -4706,6 +4707,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        baseBillQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
       ]);
       final damageFilledAgg = await damageFilledQuery
           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -4722,6 +4724,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final fiveGallonResult = futures[5] as AggregateQuerySnapshot;
       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
       final focBottleResult = futures[7] as AggregateQuerySnapshot;
+      final mfocBottleResult = futures[8] as AggregateQuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -4842,9 +4845,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           emptyGallonResult.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       final int focBottleCount =
           focBottleResult.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+ final int mfocBottleCount =
+          mfocBottleResult.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
       final int updatedStock = actualFilledGallonStock -
-          (fiveGallonBottleCount + damageFilledSum + focBottleCount);
+          (fiveGallonBottleCount + damageFilledSum + focBottleCount+mfocBottleCount);
       // final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
       final int updatedEmptyStock =
           actualEmptyGallonStock + (emptyGallonBottleCount - damageEmptySum);
@@ -6481,6 +6486,84 @@ class SalesExecutiveProvider with ChangeNotifier {
     return customerAverageConsumption;
   }
 
+  int noOfCouponsInBills = 0;
+  double cashInBills = 0;
+  double cardInBills = 0;
+
+  Future<void> getCouponWiseSaleDetails(String customerID) async {
+    try {
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      QuerySnapshot query = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerID)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      if (query.docs.isEmpty) {
+        noOfCouponsInBills = 0;
+        cashInBills = 0;
+        cardInBills = 0;
+        notifyListeners();
+        return;
+      }
+
+      int totalCouponsUsed = 0;
+      double totalCash = 0;
+      double totalCard = 0;
+
+      for (var doc in query.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // SAFELY READ CASH
+        var cashRaw = data['CASH'];
+        totalCash += _safeToDouble(cashRaw);
+
+        // SAFELY READ CARD
+        var cardRaw = data['CARD'];
+        totalCard += _safeToDouble(cardRaw);
+
+        // Coupon details
+        final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
+        for (var item in couponDetails) {
+          totalCouponsUsed += (item["redeemed_count"] ?? 0) as int;
+        }
+      }
+
+      noOfCouponsInBills = totalCouponsUsed;
+      cashInBills = totalCash;
+      cardInBills = totalCard;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in getCouponWiseSaleDetails: $e");
+      noOfCouponsInBills = 0;
+      cashInBills = 0;
+      cardInBills = 0;
+    }
+  }
+
+  /// 🔥 Universal safe converter for Firestore values
+  double _safeToDouble(dynamic value) {
+    if (value == null) return 0;
+
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+
+    // If string (ex: "12.5", "0", "")
+    if (value is String) {
+      if (value.trim().isEmpty) return 0;
+      return double.tryParse(value.trim()) ?? 0;
+    }
+
+    // Any other unexpected type
+    return 0;
+  }
+
+
   /// fetch foc request status
   String focRequestStatus = "";
   int approvedFocBottles = 0;
@@ -7583,6 +7666,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   double salesByTypeAmount = 0;
   int salesByCardTypeCount = 0;
 
+  List<Map<String, dynamic>> aggregatedProductsList = [];
+
   fetchSalesByCashOrCard(
       String userId, String fromWhere, var startDate, var endDate) async {
     salesByTypeAmount = 0;
@@ -7630,6 +7715,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesReportListForSe.add(SalesReportModelForSe.fromMap(map));
       }
       filterSalesReportListForSe = salesReportListForSe;
+      aggregateProductsFromSalesByCashOrCard();
       loadSalesReport(false);
       notifyListeners();
     } else {
@@ -7638,6 +7724,45 @@ class SalesExecutiveProvider with ChangeNotifier {
       filterSalesReportListForSe.clear();
     }
   }
+
+  Map<String, Map<String, dynamic>> aggregateProducts(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedProducts = {};
+
+    for (var sale in salesList) {
+      for (var product in sale.productsList) {
+        String productName = product['productName'] ?? '';
+
+        if (aggregatedProducts.containsKey(productName)) {
+          aggregatedProducts[productName]!['qty'] += product['qty'];
+        } else {
+          aggregatedProducts[productName] = {
+            'productName': productName,
+            'qty': product['qty'] ?? 0.0,
+          };
+        }
+      }
+    }
+
+    return aggregatedProducts;
+  }
+  void aggregateProductsFromSalesByCashOrCard() {
+    aggregatedProductsList.clear();
+    notifyListeners();
+
+    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesReportListForSe);
+    aggregatedProductsList = aggregated.values.toList();
+    aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  bool showSalesByCashOrCardProductList = false;
+
+  void toggleSalesByCashOrCardProductsList() {
+    showSalesByCashOrCardProductList = !showSalesByCashOrCardProductList;
+    notifyListeners();
+  }
+
 
   bool isLoadSalesCouponReport = false;
 
@@ -7724,7 +7849,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   int salesByCouponCount = 0;
   List<SalesReportModelForSe> salesCouponReportListForSe = [];
   List<SalesReportModelForSe> filterSalesCouponReportListForSe = [];
-  fetchSalesByCoupen(String userId, var startDate, var endDate) async {
+  fetchSalesByCoupon(String userId, var startDate, var endDate) async {
     salesByCouponAmount = 0;
     salesByCouponCount = 0;
     loadSalesReport(true);
@@ -7770,6 +7895,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesCouponReportListForSe.add(SalesReportModelForSe.fromMap(map));
       }
       filterSalesCouponReportListForSe = salesCouponReportListForSe;
+      aggregateCouponsFromSales();
       loadSalesReport(false);
       notifyListeners();
     } else {
@@ -7777,6 +7903,58 @@ class SalesExecutiveProvider with ChangeNotifier {
       salesCouponReportListForSe.clear();
       filterSalesCouponReportListForSe.clear();
     }
+  }
+
+  Map<String, Map<String, dynamic>> aggregateCoupons(
+      List<SalesReportModelForSe> salesList) {
+
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+
+      for (var detail in sale.couponDetails) {
+
+        String couponName = detail['couponName'] ?? '';
+        int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
+        double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
+        double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
+        String couponId = detail['couponId'] ?? '';
+
+        if (couponName.isEmpty) continue;
+
+        if (aggregatedCoupons.containsKey(couponName)) {
+          aggregatedCoupons[couponName]!['qty'] += redeemedQty;
+          aggregatedCoupons[couponName]!['totalAmount'] += totalAmount;
+        } else {
+          aggregatedCoupons[couponName] = {
+            'couponId': couponId,
+            'name': couponName,
+            'price': leafPrice,
+            'qty': redeemedQty,
+            'totalAmount': totalAmount,
+          };
+        }
+      }
+    }
+
+    return aggregatedCoupons;
+  }
+
+  List<Map<String, dynamic>> aggregatedCouponsList = [];
+  bool showCouponsList = false;
+
+  void aggregateCouponsFromSales() {
+    Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(filterSalesCouponReportListForSe);
+    aggregatedCouponsList = aggregated.values.toList();
+
+    aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+
+    notifyListeners();
+  }
+
+  void toggleCouponsList() {
+    showCouponsList = !showCouponsList;
+    notifyListeners();
   }
 
   /// fetch stock transfer
@@ -12503,7 +12681,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
-
+      List<CouponItem> coupons = [];
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
             productDoc.data() as Map<String, dynamic>;
@@ -12537,6 +12715,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -13949,6 +14128,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
+      int mfocBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -13961,7 +14141,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += focQty;
+        mfocBottles += mfocQty;
+
 
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -14099,7 +14282,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
       if (filledBottleId != null) {
         finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) -
-            (salesFilledBottles + focBottles);
+            (salesFilledBottles + focBottles+mfocBottles );
         print(
             "Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
@@ -16633,6 +16816,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         salesQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        salesQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
       ]);
 
       int totalDamagedFilled =
@@ -16660,13 +16844,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalReturnedEmpty =
           results[9].getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFOCFilled = results[10].getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFOCFilled = results[11].getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
+
 
       int finalFilledStock = totalLoadedFilled -
           totalUnloadedFilled -
           totalSoldFilled -
           totalDamagedFilled -
           totalSentFilled -
-          totalFOCFilled;
+          totalFOCFilled-totalmFOCFilled;
       int finalEmptyStock = totalLoadedEmpty -
           totalUnloadedEmpty +
           totalReturnedEmpty -
@@ -16812,6 +16998,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
         salesQuery.aggregate(sum('RETURN_BOTTLES')).get(),
         salesQuery.aggregate(sum('FOC_BOTTLES')).get(),
+        salesQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
+
+
+
+
       ]);
 
       int totalDamagedFilled =
@@ -16839,13 +17030,16 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalReturnedEmpty =
           results[9].getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFOCFilled = results[10].getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFOCFilled = results[11].getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
       int finalFilledStock = totalLoadedFilled -
           totalUnloadedFilled -
           totalSoldFilled -
           totalDamagedFilled -
           totalSentFilled -
-          totalFOCFilled;
+          totalFOCFilled-
+          totalmFOCFilled
+    ;
       int finalEmptyStock = totalLoadedEmpty -
           totalUnloadedEmpty +
           totalReturnedEmpty -
@@ -19302,6 +19496,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
 }
 

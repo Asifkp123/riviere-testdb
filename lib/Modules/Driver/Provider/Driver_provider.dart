@@ -2220,7 +2220,7 @@ class DriverProvider with ChangeNotifier {
         print("Sales filled bottles: $filledQty");
 
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += (focQty + marketingFocQty);
 
         /// RETURN bottles - increment
@@ -2633,7 +2633,7 @@ class DriverProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        final marketingFocQty = (salesData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += (focQty + marketingFocQty);
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -3040,6 +3040,7 @@ class DriverProvider with ChangeNotifier {
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
       int focBottles = 0;
+      int mfocBottles = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -3050,7 +3051,10 @@ class DriverProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+
         focBottles += focQty;
+        focBottles += mfocQty;
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
@@ -6711,6 +6715,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
+      List<CouponItem> coupons = [];
 
       for (var productDoc in productsSnapshot.docs) {
         try {
@@ -6747,6 +6752,7 @@ class DriverProvider with ChangeNotifier {
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -6755,7 +6761,39 @@ class DriverProvider with ChangeNotifier {
       return null;
     }
   }
+  List<CouponItem> staffCoupons = [];
+  Future<void> getStaffCoupons(String staffId) async {
+    try {
+      QuerySnapshot productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(staffId)
+          .collection("PRODUCTS")
+          .get();
 
+      staffCoupons.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          if (productData.containsKey('COUPON_ID') &&
+              productData['COUPON_ID'] != null &&
+              productData['COUPON_ID'].toString().isNotEmpty) {
+            CouponItem couponItem = CouponItem.fromMap(productData);
+            staffCoupons.add(couponItem);
+          }
+        } catch (e) {
+          print("Error parsing coupon: $e");
+        }
+      }
+
+      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+    }
+  }
   Future<DriverStock?> getDriverStockHome2() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6789,6 +6827,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> petBottles = [];
       List<StockItem> accessories = [];
       List<StockItem> others = [];
+      List<CouponItem> coupons = [];
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
@@ -6821,6 +6860,7 @@ class DriverProvider with ChangeNotifier {
         petBottles: petBottles,
         accessories: accessories,
         others: others,
+        coupons: coupons,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -9059,15 +9099,21 @@ bool isReplacing = false;
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
       final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
-
+      final mfocBottlesAgg = await salesQuery.aggregate(sum('M_FOC_BOTTLES')).get();
+print(focBottlesAgg);
+print(mfocBottlesAgg);
+print("mfocBottlesAgg123");
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFocBottles = mfocBottlesAgg.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles; ;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles -totalmFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
-
+      print(totalFocBottles);
+      print(totalmFocBottles);
+      print("mfocBottlesAgg123456");
 
 
 
@@ -9227,12 +9273,14 @@ bool isReplacing = false;
       final salesFilledAgg = await salesQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
       final salesReturnAgg = await salesQuery.aggregate(sum('RETURN_BOTTLES')).get();
       final focBottlesAgg = await salesQuery.aggregate(sum('FOC_BOTTLES')).get();
+      final mfocBottlesAgg = await salesQuery.aggregate(sum('M_FOC_BOTTLES')).get();
 
       int totalSoldFilled = salesFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       int totalReturnedEmpty = salesReturnAgg.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
       int totalFocBottles = focBottlesAgg.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      int totalmFocBottles = mfocBottlesAgg.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
 
-      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles;
+      int finalFilledStock = totalLoadedFilled - totalUnloadedFilled - totalSoldFilled - totalDamagedFilled-totalSentFilled-totalFocBottles-totalmFocBottles;
       int finalEmptyStock = totalLoadedEmpty - totalUnloadedEmpty + totalReturnedEmpty - totalDamagedEmpty-totalSentEmpty;
 
 

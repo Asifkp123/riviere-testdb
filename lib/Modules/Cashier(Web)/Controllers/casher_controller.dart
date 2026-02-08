@@ -209,7 +209,7 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -506,7 +506,7 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -13143,9 +13143,11 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   bool isFetchingCoupons = false;
   bool isValidatingCouponStock = false;
   bool isSubmittingCouponTransfer = false;
+  bool isFetchingStaffCoupons = false;
   List<CouponModel> couponList = [];
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
+  List<Map<String, dynamic>> selectedStaffCoupons = [];
   void selectStaffType(String type) {
     selectedStaffType = type;
     selectedStaff = null;
@@ -13562,5 +13564,57 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       );
     }
   }
+  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+    if (isFetchingStaffCoupons) return;
+
+    try {
+      isFetchingStaffCoupons = true;
+      selectedStaffCoupons.clear();
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: staffId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Staff stock document not found");
+        isFetchingStaffCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          int stock = productData['STOCK'] ?? 0;
+            selectedStaffCoupons.add({
+              'name': productData['NAME'] ?? 'Unknown',
+              'stock': stock,
+            });
+
+        }
+      }
+
+      print("Fetched ${selectedStaffCoupons.length} coupons for staff");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    }
+  }
+
 
 }
