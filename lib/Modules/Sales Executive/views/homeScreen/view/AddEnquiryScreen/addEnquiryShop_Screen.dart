@@ -225,32 +225,38 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   //   ),
                   // ),
                   Expanded(
-                    child: TextFormField_Widget(
-                      controller: provider.customerPhoneControllers[0],
-                      title: "Primary Mobile Number",
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      onChanged: (value) async {
-                        if (provider.isSameAsMobile) {
-                          provider.updateWhatsAppNumber(value);
-                        }
-
-                        await provider.checkPhoneAvailability(index: 0, value: value);
-                        print("dsfffffffff");
-                        if (provider.phoneAvailable[0] == false &&
-                            provider.phoneAlertShown[0] != true) {
-                          print("sdddddddddd");
-                          provider.phoneAlertShown[0] = true;
-                          showDialog(
-                            context: context,
-                            builder: (_) => AlertDialog(
-                              title: const Text("Duplicate Mobile"),
-                              content: const Text("This mobile number is already used"),
-                            ),
-                          );
-                        }
-                      },
-                      validator: (_) => provider.phoneErrorMessage[0],
+                    child: Column(
+                      children: [
+                        TextFormField_Widget(
+                          controller: provider.customerPhoneControllers[0],
+                          title: "Primary Mobile Number",
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
+                          onChanged: (value) async {
+                            provider.validateRoomAndPhones(
+                                changedPhoneIndex: 0);
+                            if (provider.isSameAsMobile) {
+                              provider.updateWhatsAppNumber(value);
+                            }
+                          },
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return "Please enter  Primary Mobile Number";
+                            }
+                            return null;
+                          },
+                        ),
+                        Selector<SalesExecutiveProvider, bool>(
+                          selector: (_, p) => p.phoneExistsMap[0] ?? false,
+                          builder: (_, exists, __) {
+                            return exists
+                                ? _phoneErrorText()
+                                : const SizedBox();
+                          },
+                        ),
+                      ],
                     ),
                   ),
 
@@ -299,30 +305,40 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       //     },
                       //   ),
                       // ),
-                      TextFormField_Widget(
-                        controller: provider.customerPhoneControllers[realIndex],
-                        title: "Alternate Mobile Number $realIndex",
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        onChanged: (value) async {
-                          await provider.checkPhoneAvailability(
-                            index: realIndex,
-                            value: value,
-                          );
-
-                          if (provider.phoneAvailable[realIndex] == false &&
-                              provider.phoneAlertShown[realIndex] != true) {
-                            provider.phoneAlertShown[realIndex] = true;
-                            showDialog(
-                              context: context,
-                              builder: (_) => AlertDialog(
-                                title: const Text("Duplicate Mobile"),
-                                content: const Text("This mobile number is already used"),
-                              ),
-                            );
-                          }
-                        },
-                        validator: (_) => provider.phoneErrorMessage[realIndex],
+                      Column(
+                        children: [
+                          TextFormField_Widget(
+                            controller:
+                                provider.customerPhoneControllers[realIndex],
+                            title: "Alternate Mobile Number $realIndex",
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            onChanged: (value) async {
+                              provider.validateRoomAndPhones(
+                                  changedPhoneIndex: realIndex);
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your phone number';
+                              }
+                              // else if (value.length != 10) {
+                              //   return 'Phone number must be 10 digits long';
+                              // }
+                              return null;
+                            },
+                          ),
+                          Selector<SalesExecutiveProvider, bool>(
+                            selector: (_, p) =>
+                                p.phoneExistsMap[realIndex] ?? false,
+                            builder: (_, exists, __) {
+                              return exists
+                                  ? _phoneErrorText()
+                                  : const SizedBox();
+                            },
+                          ),
+                        ],
                       ),
 
                       IconButton(
@@ -380,7 +396,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     onChanged: (value) =>
                         provider.toggleSameAsMobileNumber(value!),
                   ),
-
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
@@ -390,38 +405,22 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                     ],
-
                     onChanged: (value) async {
-                      if (provider.isSameAsMobile) return;
-
-                      await provider.checkPhoneAvailability(
-                        index: whatsappIndex,
-                        value: value,
-                      );
-
-                      if (provider.phoneAvailable[whatsappIndex] == false &&
-                          provider.phoneAlertShown[whatsappIndex] != true) {
-                        provider.phoneAlertShown[whatsappIndex] = true;
-
-                        showDialog(
-                          context: context,
-                          builder: (_) => AlertDialog(
-                            title: const Text("Duplicate Mobile"),
-                            content: const Text(
-                                "This WhatsApp number is already used"),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text("OK"),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
+                      provider.validateRoomAndPhones(changedPhoneIndex: 999);
                     },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your WhatsApp number';
+                      }
 
-                    validator: (_) =>
-                    provider.phoneErrorMessage[whatsappIndex],
+                      return null;
+                    },
+                  ),
+                  Selector<SalesExecutiveProvider, bool>(
+                    selector: (_, p) => p.phoneExistsMap[999] ?? false,
+                    builder: (_, exists, __) {
+                      return exists ? _phoneErrorText() : const SizedBox();
+                    },
                   ),
                 ],
               );
@@ -483,24 +482,37 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
-            return TextFormField_Widget(
-              controller: provider.enquiryCustomerStaffPhoneCt,
-              showMandatoryIcon: true,
-              title: "Mobile Number",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
+            return Column(
+              children: [
+                TextFormField_Widget(
+                  controller: provider.enquiryCustomerStaffPhoneCt,
+                  showMandatoryIcon: true,
+                  title: "Mobile Number",
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  onChanged: (value) async {
+                    provider.validateRoomAndPhones(changedPhoneIndex: 3);
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your phone number';
+                    }
+                    // else if (value.length != 10) {
+                    //   return 'Phone number must be 10 digits long';
+                    // }
+                    return null;
+                  },
+                ),
+                Selector<SalesExecutiveProvider, bool>(
+                  selector: (_, p) => p.phoneExistsMap[3] ?? false,
+                  builder: (_, exists, __) {
+                    return exists ? _phoneErrorText() : const SizedBox();
+                  },
+                ),
               ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                }
-                // else if (value.length != 10) {
-                //   return 'Phone number must be 10 digits long';
-                // }
-                return null;
-              },
             );
           }),
 
@@ -565,24 +577,25 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 Expanded(
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context12, provider, child) {
-                        return TextFormField_Widget(
-                          onPressed: () {
-                            provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
-                            showBuildingNumberBottomSheet(
-                              context,
-                              provider.selectedRoute,
-                              region,
-                              provider.enquiryCustomerBuildingNumberCt.text,
-                              formKeyBottomSheet,
-                            );
-                          },
-                          readOnly: true,
-                          controller: provider.enquiryCustomerBuildingNumberCt,
-                          showMandatoryIcon: false,
-                          title: "Building Number",
-                          validator: (_) => null,
+                    return TextFormField_Widget(
+                      onPressed: () {
+                        provider.setSelectedBuildingNameOrNumber(
+                            from: "NUMBER");
+                        showBuildingNumberBottomSheet(
+                          context,
+                          provider.selectedRoute,
+                          region,
+                          provider.enquiryCustomerBuildingNumberCt.text,
+                          formKeyBottomSheet,
                         );
-                      }),
+                      },
+                      readOnly: true,
+                      controller: provider.enquiryCustomerBuildingNumberCt,
+                      showMandatoryIcon: false,
+                      title: "Building Number",
+                      validator: (_) => null,
+                    );
+                  }),
                 ),
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12, provider, child) {
@@ -644,38 +657,45 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     padding: const EdgeInsets.only(
                       left: 15.0,
                     ),
-                    child: TextFormField2_Widget(
-                      controller: value3.enquiryCustomerRoomNumberCt,
-                      textCapitalization: TextCapitalization.characters,
-                      showMandatoryIcon: false,
-                      title: "Room Number",
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(4),
+                    child: Column(
+                      children: [
+                        TextFormField2_Widget(
+                          controller: value3.enquiryCustomerRoomNumberCt,
+                          textCapitalization: TextCapitalization.characters,
+                          showMandatoryIcon: false,
+                          title: "Room Number",
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(4),
+                          ],
+                          onChanged: (value) async {
+                            value3.validateRoomAndPhones();
+                          },
+                          validator: (value) {
+                            // if (value == null || value.isEmpty) {
+                            //   return 'Please enter your Room Number';
+                            // }
+                            return null;
+                          },
+                        ),
+                        Selector<SalesExecutiveProvider, String?>(
+                          selector: (_, p) => p.roomErrorMessage,
+                          builder: (_, error, __) {
+                            return error != null
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      error,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        color: Colors.red.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox();
+                          },
+                        ),
                       ],
-                      onChanged: (value) async {
-                        await value3.checkRoomAvailability(
-                          location: value3.enquiryCustomerLocationCt.text,
-                          route: value3.selectedRoute,
-                          building: value3.enquiryCustomerBuildingNameCt.text,
-                          floor: value3.enquiryCustomerFloorCt.text,
-                          room: value,
-                        );
-
-                        if (!value3.isRoomAvailable && !value3.roomAlertShown) {
-                          value3.roomAlertShown = true;
-                          showRoomAlreadyEnquiredAlert(context);
-                        }
-
-                        if (value3.isRoomAvailable) {
-                          value3.roomAlertShown = false;
-                        }
-                      },
-                      validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Room Number';
-                        // }
-                        return null;
-                      },
                     ),
                   ),
                 ),
@@ -1693,7 +1713,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                 value3.addEnquiry(
                                                     context,
                                                     callType,
-
                                                     value3.selectedRoute,
                                                     region,
                                                     regionId,
@@ -1731,7 +1750,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                   value3.addEnquiry(
                                                       context,
                                                       callType,
-
                                                       value3.selectedRoute,
                                                       region,
                                                       regionId,
@@ -1743,7 +1761,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                       fromWhere,
                                                       customerId,
                                                       logId,
-
                                                       isFromTask);
                                                 }
                                               } else {
@@ -1776,7 +1793,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       child: Consumer<SalesExecutiveProvider>(
                                           builder: (ctx, provider, child) {
                                             bool showContinueButton =
-                                                provider.isPriceValid() && provider.isRoomAvailable;
+                                                provider.isPriceValid() &&
+
+                                                    !provider.roomExists &&
+                                                    !provider.hasAnyPhoneConflict;
                                         return showContinueButton
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
@@ -1795,7 +1815,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                           "Please enter Building Name or Number");
                                                       return;
                                                     }
-                                                    await salesmanPro.getFiveGallonProductId();
+                                                    await salesmanPro
+                                                        .getFiveGallonProductId();
 
                                                     value3.continueEnquiryOff();
                                                     salesmanPro
@@ -1843,7 +1864,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                             .clearCouponQRVariables();
                                                         callNext(
                                                             SalesDetailsScreen_AddEnquirySE(
-                                                                callType: callType ,
+                                                                callType:
+                                                                    callType,
                                                                 docId: key,
                                                                 userId: userId,
                                                                 userName:
@@ -1906,7 +1928,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                               .clearCouponQRVariables();
                                                           callNext(
                                                               SalesDetailsScreen_AddEnquirySE(
-                                                                callType: callType ,
+                                                                callType:
+                                                                    callType,
                                                                 docId: key,
                                                                 userId: userId,
                                                                 userName:
@@ -2050,4 +2073,17 @@ void processSave(
       showSnackbar(context, "Please select route");
     }
   }
+}
+Widget _phoneErrorText() {
+  return Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Text(
+      "This mobile number already belongs to an existing customer.",
+      style: GoogleFonts.poppins(
+        fontSize: 12,
+        color: Colors.red.shade600,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+  );
 }

@@ -15,6 +15,7 @@ import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1646,6 +1647,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void updateWhatsAppNumber(String value) {
     enquiryCustomerWhatsappCt.text = value;
+    validateRoomAndPhones(changedPhoneIndex: 999);
+
     notifyListeners();
   }
 
@@ -2126,9 +2129,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
     }
     enquiryMap["SAME_AS_MOBILE"] = isSameAsMobile;
-    if (isRoomAvailable==false){
+    if ( roomExists || hasAnyPhoneConflict) {
       enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
-
     }
     enquiryMap['SEARCHABLE_FIELD'] = [
       enquiryCustomerNameCt.text.toLowerCase(),
@@ -3380,16 +3382,23 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   clearAddEnquiryControllers() {
+    isCheckingRoom = false;
+    roomErrorMessage = null;
+    roomExists = false;
+    phoneExistsMap.updateAll((key, value) => false);
     selectedCoupons.clear();
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isCreditCustomer = false;
+    phoneExistsMap.clear();
+
     isBachelor = false;
     _localSerialNumbers.clear();
     customerPhoneControllers.clear();
     for (final controller in customerPhoneControllers) {
-      controller.dispose(); // Dispose each controller
+      controller.dispose();
     }
+
     customerPhoneControllers.clear(); // Clear the list
     customerPhoneControllers.add(TextEditingController());
     enquiryTrnNumberController.clear();
@@ -15886,91 +15895,123 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isRoomAvailable = true;
-  bool isPhoneAvailable = true;
-  bool isRoomAndPhoneAvailable = true;
   bool isCheckingRoom = false;
-  bool roomAlertShown = false;
   String? roomErrorMessage;
   Map<int, bool> phoneAvailable = {};
   Map<int, bool> phoneAlertShown = {};
   Map<int, String?> phoneErrorMessage = {};
   Map<int, bool> isCheckingPhone = {};
-  Future<bool> checkPhoneExists(String phone) async {
-    final normalized = normalizePhone(phone);
-    if (normalized.isEmpty) return false;
-
-    final ref = FirebaseFirestore.instance.collection('ENQUIRIES');
-
-    /// 1️⃣ CUSTOMER_PHONE (string)
-    final customerPhoneQuery = await ref
-        .where('CUSTOMER_PHONE', isEqualTo: normalized)
-        .limit(1)
-        .get();
-
-    if (customerPhoneQuery.docs.isNotEmpty) return true;
-
-    /// 2️⃣ STAFF_PHONE (string)
-    final staffPhoneQuery = await ref
-        .where('STAFF_PHONE', isEqualTo: normalized)
-        .limit(1)
-        .get();
-
-    if (staffPhoneQuery.docs.isNotEmpty) return true;
-
-    /// 3️⃣ WHATSAPP_NUMBER (string)
-    final whatsappQuery = await ref
-        .where('WHATSAPP_NUMBER', isEqualTo: normalized)
-        .limit(1)
-        .get();
-
-    if (whatsappQuery.docs.isNotEmpty) return true;
-
-    /// 4️⃣ CUSTOMER_PHONE_NUMBERS (ARRAY 🔥)
-    final arrayQuery = await ref
-        .where('CUSTOMER_PHONE_NUMBERS', arrayContains: normalized)
-        .limit(1)
-        .get();
-
-    if (arrayQuery.docs.isNotEmpty) return true;
-
-    return false;
+  bool roomExists = false;
+  final Map<int, bool> phoneExistsMap = {};
+  bool get hasAnyPhoneConflict {
+    return phoneExistsMap.values.any((v) => v == true);
   }
+  Future<void> validateRoomAndPhones({int? changedPhoneIndex}) async {
+    final room = enquiryCustomerRoomNumberCt.text.trim();
+    final location = enquiryCustomerLocationCt.text.trim();
+    final route = selectedRoute;
+    final building = enquiryCustomerBuildingNameCt.text.trim();
+    final floor = enquiryCustomerFloorCt.text.trim();
 
-  Future<void> checkPhoneAvailability({
-    required int index,
-    required String value,
-  }) async {
-    final phone = normalizePhone(value);
+    final phones = getAllEnteredPhoneNumbers();
 
-    // ❌ Do nothing until we get at least 10 digits
-    if (phone.isEmpty) {
-      phoneAvailable[index] = true;
-      phoneErrorMessage[index] = null;
-      phoneAlertShown[index] = false;
+    /// 🧾 PRINT BASIC DETAILS
+    print("🧱 Room Validation Started");
+    print("📍 Location : $location");
+    print("🛣 Route     : $route");
+    print("🏢 Building  : $building");
+    print("🪜 Floor     : $floor");
+    print("🚪 Room      : $room");
+    print("📞 Phones    : $phones");
+
+    roomErrorMessage = null;
+    roomExists = false;
+
+    if (room.isEmpty && phones.isEmpty) {
+      print("⚠️ Room & Phone both empty – skipping validation");
       notifyListeners();
       return;
     }
 
-    isCheckingPhone[index] = true;
+    isCheckingRoom = true;
     notifyListeners();
 
-    final exists = await checkPhoneExists(phone);
+    /// 🔥 PHONE CHECK (for ROOM + PHONE combo only)
+    bool phoneExistsForRoom = false;
+    for (final p in phones) {
+      final exists = await checkPhoneExistsAnywhere(p);
+      print("📞 Checking phone $p → Exists: $exists");
 
-    if (exists) {
-      phoneAvailable[index] = false;
-      phoneErrorMessage[index] = "This mobile number is already used";
-    } else {
-      phoneAvailable[index] = true;
-      phoneErrorMessage[index] = null;
-      phoneAlertShown[index] = false;
+      if (exists) {
+        phoneExistsForRoom = true;
+        break;
+      }
     }
 
-    isCheckingPhone[index] = false;
+    /// 🔥 ROOM CHECK
+    bool roomExistsInDb = false;
+    if (room.isNotEmpty) {
+      print("🔍 Checking room in Firestore...");
+
+      final q = await FirebaseFirestore.instance
+          .collection('ENQUIRIES')
+          .where('LOCATION', isEqualTo: location)
+          .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('BUILDING_NAME', isEqualTo: building)
+          .where('FLOOR', isEqualTo: floor)
+          .where('ROOM_NUMBER', isEqualTo: room)
+          .limit(1)
+          .get();
+
+      roomExistsInDb = q.docs.isNotEmpty;
+      print("🚪 Room exists in DB: $roomExistsInDb");
+    }
+
+    /// 🧠 DECISION MATRIX (UNCHANGED)
+    if (roomExistsInDb && phoneExistsForRoom) {
+      roomErrorMessage =
+      "This room already exists with the same mobile number";
+      roomExists = true;
+    } else if (roomExistsInDb) {
+      roomErrorMessage = "This room already has a customer";
+      roomExists = true;
+    } else {
+      roomErrorMessage = null;
+      roomExists = false;
+    }
+
+    print("❌ Room Exists Flag: $roomExists");
+    print("💬 Error Message  : $roomErrorMessage");
+
+    /// 🔥 PHONE FIELD ERROR (ONLY CHANGED FIELD)
+    if (changedPhoneIndex != null) {
+      String phone = '';
+
+      if (changedPhoneIndex == 999) {
+        phone = enquiryCustomerWhatsappCt.text.trim();
+      } else if (changedPhoneIndex == 3) {
+        phone = enquiryCustomerStaffPhoneCt.text.trim();
+      } else if (changedPhoneIndex >= 0 &&
+          changedPhoneIndex < customerPhoneControllers.length) {
+        phone = customerPhoneControllers[changedPhoneIndex].text.trim();
+      }
+
+      if (phone.isEmpty) {
+        phoneExistsMap[changedPhoneIndex] = false;
+      } else {
+        phoneExistsMap[changedPhoneIndex] =
+        await checkPhoneExistsAnywhere(phone);
+      }
+
+      print(
+          "📱 Phone[$changedPhoneIndex] $phone → Exists: ${phoneExistsMap[changedPhoneIndex]}");
+    }
+
+    isCheckingRoom = false;
     notifyListeners();
+
+    print("✅ Room Validation Finished");
   }
-
-
   List<String> getAllEnteredPhoneNumbers() {
     final Set<String> phones = {};
 
@@ -16002,8 +16043,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     return phones.toList();
   }
-
-
   Future<DocumentSnapshot?> getExistingRoom(String location, String route,
       String building, String floor, String room) async {
     final querySnapshot = await FirebaseFirestore.instance
@@ -16066,102 +16105,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false; // ❌ NOT FOUND
   }
 
-  Future<Map<String, bool>> checkRoomAndPhoneConflict({
-    required String location,
-    required String route,
-    required String building,
-    required String floor,
-    required String room,
-    required List<String> phones,
-  }) async {
-    // 1️⃣ Same room check
-    final roomQuery = await FirebaseFirestore.instance
-        .collection('ENQUIRIES')
-        .where('LOCATION', isEqualTo: location)
-        .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('BUILDING_NAME', isEqualTo: building)
-        .where('FLOOR', isEqualTo: floor)
-        .where('ROOM_NUMBER', isEqualTo: room)
-        .limit(1)
-        .get();
 
-    final bool sameRoomExists = roomQuery.docs.isNotEmpty;
 
-    // 2️⃣ Phone-only check
-    final phoneFields = [
-      'WHATSAPP_NUMBER',
-      'CUSTOMER_PHONE_NUMBERS',
-      'CUSTOMER_PHONE',
-      'STAFF_PHONE',
-    ];
 
-    bool phoneExists = false;
 
-    for (final phone in phones) {
-      for (final field in phoneFields) {
-        final q = await FirebaseFirestore.instance
-            .collection('ENQUIRIES')
-            .where(field, isEqualTo: phone)
-            .limit(1)
-            .get();
 
-        if (q.docs.isNotEmpty) {
-          phoneExists = true;
-          break;
-        }
-      }
-      if (phoneExists) break;
-    }
 
-    return {
-      "sameRoom": sameRoomExists,
-      "phoneOnly": phoneExists,
-      "sameRoomAndPhone": sameRoomExists && phoneExists,
-    };
-  }
 
-  Future<void> checkRoomAvailability({
-    required String location,
-    required String route,
-    required String building,
-    required String floor,
-    required String room,
-  }) async {
-    if (room.isEmpty) return;
 
-    final phones = getAllEnteredPhoneNumbers();
-
-    isCheckingRoom = true;
-    notifyListeners();
-
-    final result = await checkRoomAndPhoneConflict(
-      location: location,
-      route: route,
-      building: building,
-      floor: floor,
-      room: room,
-      phones: phones, // 👈 pass list
-    );
-
-    if (result["sameRoomAndPhone"] == true) {
-      roomErrorMessage =
-      "This room already exists with the same mobile number";
-      isRoomAvailable = false;
-    } else if (result["sameRoom"] == true) {
-      roomErrorMessage = "This room already has a customer";
-      isRoomAvailable = false;
-    } else if (result["phoneOnly"] == true) {
-      roomErrorMessage = "This mobile number is already used";
-      isRoomAvailable = false;
-    } else {
-      roomErrorMessage = null;
-      isRoomAvailable = true;
-    }
-print(result);
-print("resultddddddddddd");
-    isCheckingRoom = false;
-    notifyListeners();
-  }
 
   /// shortage and excess, mark damage...............
 
