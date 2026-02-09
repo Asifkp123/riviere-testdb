@@ -1635,8 +1635,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void toggleSameAsMobileNumber(bool value) {
     isSameAsMobile = value;
+
     if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
       enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
+      validateRoomAndPhones(changedPhoneIndex: 999);
+
       print("eeeeeeeeeeeeeeeeeeee : ${enquiryCustomerWhatsappCt.text}");
     } else {
       enquiryCustomerWhatsappCt.clear();
