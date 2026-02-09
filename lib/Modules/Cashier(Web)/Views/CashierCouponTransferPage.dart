@@ -20,7 +20,6 @@ class CashierCouponTransferPage extends StatefulWidget {
   @override
   State<CashierCouponTransferPage> createState() => _CashierCouponTransferPageState();
 }
-
 class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
   @override
   void initState() {

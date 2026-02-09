@@ -1559,8 +1559,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      // syncCouponsToStaffProducts("1756891204994000","1756893124480");
-                      syncCouponsToAllStaffInRegion("1756891204994000",);
+                      syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");

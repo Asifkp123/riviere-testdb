@@ -1,0 +1,771 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../Controllers/casher_controller.dart';
+
+
+class CashierCouponTransferReportPage extends StatefulWidget {
+  final String cashierId;
+  final String regionId;
+
+  const CashierCouponTransferReportPage({
+    super.key,
+    required this.cashierId,
+    required this.regionId,
+  });
+
+  @override
+  State<CashierCouponTransferReportPage> createState() =>
+      _CashierCouponTransferReportPageState();
+}
+
+class _CashierCouponTransferReportPageState
+    extends State<CashierCouponTransferReportPage> {
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      appBar: AppBar(
+        title: Text('Coupon Transfer Report'),
+        backgroundColor: whiteFFFF,
+        elevation: 0,
+      ),
+      body: Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Date Picker Section
+                _buildDatePicker(provider),
+
+                SizedBox(height: 20),
+
+                // Tab Selection (All, Warehouse, Driver, etc.)
+                _buildTabSelection(provider),
+
+                SizedBox(height: 20),
+
+                // Staff Dropdown (if applicable for selected tab)
+                if (provider.selectedReportTab != 'All' &&
+                    provider.selectedReportTab != 'Warehouse')
+                  _buildStaffDropdown(provider),
+
+                if (provider.selectedReportTab != 'All' &&
+                    provider.selectedReportTab != 'Warehouse')
+                  SizedBox(height: 20),
+
+                // Coupon Dropdown Section
+                _buildCouponDropdown(provider),
+
+                SizedBox(height: 30),
+
+                // Report Results Section
+                if (provider.filteredReportData.isNotEmpty) ...[
+                  _buildReportResults(provider),
+                ] else if (!provider.isLoadingReport) ...[
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Text(
+                        'No data available',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+
+                if (provider.isLoadingReport)
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(40),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Date Picker Widget - Clean Design
+  Widget _buildDatePicker(CashierProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select Date',
+          style: TextStyle(
+            fontSize: 14,
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        SizedBox(height: 10),
+        InkWell(
+          onTap: () async {
+            DateTime? pickedDate = await showDatePicker(
+              context: context,
+              initialDate: provider.selectedReportDate ?? DateTime.now(),
+              firstDate: DateTime(2020),
+              lastDate: DateTime.now(),
+              builder: (context, child) {
+                return Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: ColorScheme.light(
+                      primary: blue3F9D,
+                      onPrimary: Colors.white,
+                      surface: Colors.white,
+                      onSurface: Colors.black,
+                    ),
+                  ),
+                  child: child!,
+                );
+              },
+            );
+
+            if (pickedDate != null) {
+              provider.selectReportDate(pickedDate);
+              // Fetch report with new date
+              await provider.fetchCouponTransferReport(
+                widget.cashierId,
+                widget.regionId,
+              );
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: greyEBEB, width: 1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  provider.selectedReportDate != null
+                      ? DateFormat('dd MMM yyyy')
+                      .format(provider.selectedReportDate!)
+                      : 'Select Date',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: provider.selectedReportDate != null
+                        ? black1111
+                        : Colors.grey,
+                  ),
+                ),
+                Icon(
+                  Icons.calendar_today,
+                  color: blue3F9D,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Tab Selection Widget - All, Warehouse, Driver, Salesman, Sales Executive
+  Widget _buildTabSelection(CashierProvider provider) {
+    List<String> tabs = ['All', 'Warehouse', 'Driver', 'Salesman', 'Sales Executive'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Filter by Type',
+          style: TextStyle(
+            fontSize: 14,
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: tabs.map((tab) {
+            bool isSelected = provider.selectedReportTab == tab;
+            return GestureDetector(
+              onTap: () {
+                provider.selectReportTab(tab);
+                provider.filterReportData();
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isSelected ? Color(0xFF008ED0) : Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isSelected ? Color(0xFF008ED0) : greyEBEB,
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  tab,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  // Staff Dropdown - For Driver/Salesman/Sales Executive tabs
+  Widget _buildStaffDropdown(CashierProvider provider) {
+    // Get appropriate staff list based on selected tab
+    List<StaffModel> staffList = [];
+    String tabType = provider.selectedReportTab;
+
+    if (tabType == 'Driver') {
+      staffList = provider.driverList;
+    } else if (tabType == 'Salesman') {
+      staffList = provider.salesManList;
+    } else if (tabType == 'Sales Executive') {
+      staffList = provider.salesExecutiveList;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select $tabType',
+          style: TextStyle(
+            fontSize: 14,
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        SizedBox(height: 10),
+
+        // If a specific staff is selected (not 'All')
+        provider.selectedReportStaff != 'All' && provider.selectedReportStaff != null
+            ? Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.blue.shade200),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      staffList.firstWhere(
+                            (s) => s.staffId == provider.selectedReportStaff,
+                        orElse: () => StaffModel(
+                          staffId: '',
+                          staffName: 'Unknown',
+                          staffJobRole: '',
+                          staffJobRoleId: '',
+                          staffPhoneNumber: '',
+                          staffRegionId: '',
+                          staffRegion: '',
+                        ),
+                      ).staffName,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      staffList.firstWhere(
+                            (s) => s.staffId == provider.selectedReportStaff,
+                        orElse: () => StaffModel(
+                          staffId: '',
+                          staffName: '',
+                          staffJobRole: '',
+                          staffJobRoleId: '',
+                          staffPhoneNumber: 'N/A',
+                          staffRegionId: '',
+                          staffRegion: '',
+                        ),
+                      ).staffPhoneNumber,
+                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.red),
+                onPressed: () {
+                  provider.selectReportStaff('All');
+                  provider.filterReportData();
+                },
+              ),
+            ],
+          ),
+        )
+            : Autocomplete<StaffModel>(
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return staffList;
+            }
+            return staffList.where((staff) {
+              return staff.staffName
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          displayStringForOption: (StaffModel staff) => staff.staffName,
+          onSelected: (StaffModel staff) {
+            provider.selectReportStaff(staff.staffId);
+            provider.filterReportData();
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                hintText: 'Search $tabType by name...',
+                hintStyle: TextStyle(color: Colors.grey),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: greyEBEB, width: 1),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: greyEBEB, width: 1),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: blue3F9D, width: 1.5),
+                ),
+                prefixIcon: Icon(Icons.search, color: grey5454),
+                contentPadding:
+                EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: MediaQuery.of(context).size.width - 32,
+                  constraints: BoxConstraints(maxHeight: 250),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    itemBuilder: (context, index) {
+                      final staff = options.elementAt(index);
+                      return ListTile(
+                        title: Text(
+                          staff.staffName,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 15,
+                          ),
+                        ),
+                        subtitle: Text(
+                          staff.staffPhoneNumber,
+                          style: TextStyle(fontSize: 13),
+                        ),
+                        onTap: () => onSelected(staff),
+                        hoverColor: Colors.blue.shade50,
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // Coupon Dropdown - Works with reportCouponList
+  Widget _buildCouponDropdown(CashierProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select Coupon',
+          style: TextStyle(
+            fontSize: 14,
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        SizedBox(height: 10),
+
+        // If specific coupon is selected (not 'All')
+        provider.selectedReportCoupon != 'All'
+            ? Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.purple.shade50,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.purple.shade200),
+          ),
+          child: Row(
+            children: [
+              // Coupon Image
+              Container(
+                width: 45,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/coupen_Img.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              SizedBox(width: 12),
+
+              // Coupon Details
+              Expanded(
+                child: Text(
+                  provider.reportCouponList.firstWhere(
+                        (c) => c['couponId'] == provider.selectedReportCoupon,
+                    orElse: () => {'name': 'Unknown'},
+                  )['name'] ?? 'Unknown',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.red),
+                onPressed: () {
+                  provider.selectReportCoupon('All');
+                  provider.filterReportData();
+                },
+              ),
+            ],
+          ),
+        )
+            : Autocomplete<Map<String, dynamic>>(
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return provider.reportCouponList;
+            }
+            return provider.reportCouponList.where((coupon) {
+              return (coupon['name'] ?? '')
+                  .toString()
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          displayStringForOption: (Map<String, dynamic> coupon) =>
+          coupon['name'] ?? '',
+          onSelected: (Map<String, dynamic> coupon) {
+            provider.selectReportCoupon(coupon['couponId']);
+            provider.filterReportData();
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                hintText: 'Search coupon by name...',
+                hintStyle: TextStyle(color: Colors.grey),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: greyEBEB, width: 1),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: greyEBEB, width: 1),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: blue3F9D, width: 1.5),
+                ),
+                prefixIcon: Icon(Icons.confirmation_number_outlined,
+                    color: grey5454),
+                contentPadding:
+                EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: MediaQuery.of(context).size.width - 32,
+                  constraints: BoxConstraints(maxHeight: 250),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: options.length,
+                    itemBuilder: (context, index) {
+                      final coupon = options.elementAt(index);
+                      return ListTile(
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.asset(
+                              'assets/coupen_Img.png',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          coupon['name'] ?? 'Unknown',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 15,
+                          ),
+                        ),
+                        onTap: () => onSelected(coupon),
+                        hoverColor: Colors.purple.shade50,
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // Report Results Section - TABLE VIEW
+  Widget _buildReportResults(CashierProvider provider) {
+    // Get unique coupon names for table columns
+    List<String> couponColumns = [];
+    if (provider.selectedReportCoupon == 'All') {
+      // Show all coupons as columns
+      couponColumns = provider.reportCouponList
+          .map((c) => c['name'].toString())
+          .toList();
+    } else {
+      // Show only selected coupon
+      var selectedCoupon = provider.reportCouponList.firstWhere(
+            (c) => c['couponId'] == provider.selectedReportCoupon,
+        orElse: () => {'name': 'Unknown'},
+      );
+      couponColumns = [selectedCoupon['name'].toString()];
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(thickness: 1, color: greyEBEB),
+        SizedBox(height: 20),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Report Results',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: black1111,
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: blue3F9D.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '${provider.filteredReportData.length} Records',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: blue3F9D,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 15),
+
+        // TABLE
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: greyEBEB),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              headingRowColor: MaterialStateProperty.all(
+                Color(0xFFF7F7F7),
+              ),
+              border: TableBorder(
+                horizontalInside: BorderSide(color: greyEBEB, width: 1),
+                verticalInside: BorderSide(color: greyEBEB, width: 1),
+              ),
+              columnSpacing: 30,
+              columns: [
+                DataColumn(
+                  label: Text(
+                    'Date',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Time',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'Particular',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+                // Dynamic Coupon Columns
+                ...couponColumns.map(
+                      (couponName) => DataColumn(
+                    label: Container(
+                      constraints: BoxConstraints(maxWidth: 120),
+                      child: Text(
+                        couponName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.purple,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              rows: provider.filteredReportData.map((reportItem) {
+                return DataRow(
+                  cells: [
+                    // Date Cell
+                    DataCell(
+                      Text(
+                        reportItem['date'] ?? 'N/A',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                    // Time Cell
+                    DataCell(
+                      Text(
+                        reportItem['time'] ?? 'N/A',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                    // Particular Cell (Staff Name or Store Manager)
+                    DataCell(
+                      Text(
+                        reportItem['particular'] ?? 'N/A',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    // Coupon Count Cells
+                    ...couponColumns.map((couponName) {
+                      // Check if this row has this coupon
+                      String count = '0';
+                      if (reportItem['couponName'] == couponName) {
+                        count = reportItem['count'].toString();
+                      }
+                      return DataCell(
+                        Center(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: count != '0'
+                                  ? Colors.purple.shade50
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              count,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: count != '0'
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: count != '0'
+                                    ? Colors.purple.shade700
+                                    : Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

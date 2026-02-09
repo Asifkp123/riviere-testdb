@@ -1965,7 +1965,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           final coupons = await showMultiCouponDialog(
                                             context,
                                             salesmanPro.couponPurchaseList,
-                                            salesmanPro.selectedCoupons,
+                                            salesmanPro.selectedCoupons,widget.addedById
                                           );
 
                                           if (coupons != null) {
@@ -3349,6 +3349,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
+      String staffId,
       ) {
     TextEditingController countController = TextEditingController();
 
@@ -3569,7 +3570,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                   child: const Text("Cancel"),
                 ),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     // AUTO-ADD pending coupon if fields are filled
                     if (selectedCoupon != null && countController.text.trim().isNotEmpty) {
                       int qty = int.tryParse(countController.text.trim()) ?? 0;
@@ -3637,6 +3638,22 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     // -------------------------------
                     // 4️⃣ Close with final list
                     // -------------------------------
+                    Map<String, dynamic> stockResult = await context.read<SalesManProvider>().validateCouponStock(
+                      staffId,
+                      selectedCoupons,
+                    );
+
+                    if (!stockResult['success']) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(stockResult['message']),
+                          backgroundColor: Colors.red,
+                          duration: Duration(seconds: 3),
+                        ),
+                      );
+                      return;
+                    }
+
                     Navigator.pop(context, selectedCoupons);
                   },
 

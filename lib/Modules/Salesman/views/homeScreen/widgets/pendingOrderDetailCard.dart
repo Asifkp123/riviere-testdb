@@ -95,7 +95,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
             onTap: () => runOnce(() async {
-print('**********in pending order detail card **********');
+print('**********in pending order detail carwwwwwwwwwwwwwwd **********');
+print(widget.addedById);
           if (salesmanPro.customerDetailsLoading) {
             showCustomLoader(context);
             return;
@@ -114,8 +115,12 @@ print('**********in pending order detail card **********');
                 final prefs = await SharedPreferences.getInstance();
                 final region = prefs.getString('regionId');
 
-                if (region != null && region.isNotEmpty) {
-                  salesmanPro.fetchCoupons(region);
+                // if (region != null && region.isNotEmpty) {
+                //   salesmanPro.fetchCoupons(region);
+                // }
+
+                if (widget.addedById != null && widget.addedById.isNotEmpty) {
+                  salesmanPro.fetchCouponsStaff(widget.addedById);
                 }
 
                 salesmanPro.toggleDismiss();
