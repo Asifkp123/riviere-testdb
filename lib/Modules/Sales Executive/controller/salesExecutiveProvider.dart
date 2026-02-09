@@ -3652,14 +3652,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
-      // if(loginUserJobRole=="Sales Executive"){
-      //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-      //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-      // }
-      // else{
-      //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-      //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-      // }
     }
     print("rhfffffffffff " + loginRegionId!);
 
@@ -3676,15 +3668,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         'CATEGORY': accessories.productCategory,
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
-      // if(loginUserJobRole=="Sales Executive"){
-      //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-      //       .doc(accessories.productId).
-      //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-      // }else {
-      //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-      //       .doc(accessories.productId).
-      //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-      // }
+
     }
     print("likuyjthgrfsdfghjkjhgf " + loginRegionId!);
 
@@ -4207,7 +4191,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }
-    if (loginJobRole == "Salesman") {
+    if (loginJobRole == "Salesman" ||loginJobRole == "Driver" ) {
       await db
           .collection("STOCKS")
           .doc(staffRouteId!.first)
