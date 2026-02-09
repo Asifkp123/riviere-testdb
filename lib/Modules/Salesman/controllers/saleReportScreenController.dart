@@ -1076,12 +1076,30 @@ print(1111111111111);
 
   List<Map<String, dynamic>> aggregatedProductsList = [];
 
+  // void aggregateProductsFromSalesByCash() {
+  //   aggregatedProductsList.clear();
+  //   notifyListeners();
+  //
+  //   Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCashList);
+  //   aggregatedProductsList = aggregated.values.toList();
+  //   aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+  //
+  //   notifyListeners();
+  // }
+
   void aggregateProductsFromSalesByCash() {
     aggregatedProductsList.clear();
     notifyListeners();
 
-    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCashList);
-    aggregatedProductsList = aggregated.values.toList();
+    Map<String, Map<String, dynamic>> aggregatedProducts = aggregateProducts(filterSalesByCashList);
+
+    Map<String, Map<String, dynamic>> aggregateCoupons = aggregateCouponsForCash(filterSalesByCashList);
+
+    aggregatedProductsList = [
+      ...aggregatedProducts.values.toList(),
+      ...aggregateCoupons.values.toList(),
+    ];
+
     aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();
@@ -1106,6 +1124,35 @@ print(1111111111111);
     }
 
     return aggregatedProducts;
+  }
+
+  Map<String, Map<String, dynamic>> aggregateCouponsForCash(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+      if (sale.couponData.isNotEmpty) {
+        sale.couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            String couponName = value['NAME'] ?? '';
+
+            if (aggregatedCoupons.containsKey(couponName)) {
+              aggregatedCoupons[couponName]!['qty'] += (value['QUANTITY'] ?? 0).toDouble();
+              aggregatedCoupons[couponName]!['totalAmount'] += (value['TOTAL_AMOUNT'] ?? 0).toDouble();
+            } else {
+              aggregatedCoupons[couponName] = {
+                'productName': couponName,
+                'qty': (value['QUANTITY'] ?? 0).toDouble(),
+                'totalAmount': (value['TOTAL_AMOUNT'] ?? 0).toDouble(),
+                'price': (value['PRICE'] ?? 0).toDouble(),
+                'type': 'coupon',
+              };
+            }
+          }
+        });
+      }
+    }
+
+    return aggregatedCoupons;
   }
 
   bool showSalesByCashProductList = false;
@@ -1203,8 +1250,15 @@ int totalCardPaymentsCount=0;
     aggregatedProductsList.clear();
     notifyListeners();
 
-    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCardList);
-    aggregatedProductsList = aggregated.values.toList();
+    Map<String, Map<String, dynamic>> aggregatedProducts = aggregateProducts(filterSalesByCardList);
+
+    Map<String, Map<String, dynamic>> aggregateCoupons = aggregateCouponsForCash(filterSalesByCardList);
+
+    aggregatedProductsList = [
+      ...aggregatedProducts.values.toList(),
+      ...aggregateCoupons.values.toList(),
+    ];
+
     aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();

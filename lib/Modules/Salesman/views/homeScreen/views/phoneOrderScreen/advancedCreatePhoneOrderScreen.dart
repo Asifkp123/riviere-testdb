@@ -399,7 +399,7 @@ Widget _buildFilterSection(BuildContext context, double width,
                   },
                   onClear: (_) {
                     salesPro.setSelectedServiceDayForCustomerReport('');
-                    salesPro.serviceDayCt.clear();
+                    // salesPro.serviceDayCt.clear();
                     onChanged();
                   },
                 ),
