@@ -5866,7 +5866,10 @@ print("userId");
         //   paymentTypeListNew.add("CASH");
         // }
       }
-      paymentTypeListNew = paymentTypeListNew.toSet().toList();
+      // Add COUPON to payment type if coupons are used
+      if (totalCouponsCount > 0 && !paymentTypeListNew.contains("COUPON")) {
+        paymentTypeListNew.add("COUPON");
+      }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';
