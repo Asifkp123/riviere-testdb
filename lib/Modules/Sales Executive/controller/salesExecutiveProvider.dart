@@ -4104,6 +4104,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     final int couponCount =
         int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
 
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+    double totalCouponDiscount = selectedCoupons.fold(0.0, (sum, c) {
+      return sum + (c.redeemedCount * c.leafPrice);
+    });
+
+    print('Total Bottles ${(depositQuantity + facilityQuantity)} With Coupons $totalCouponUnits Coupon Price ${customerData.customerPrice} Amount : ${totalCouponDiscount}');
+
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
@@ -4150,7 +4160,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY": saleGrandTotalAmount,
+      "SALES_AMOUNT_TOTAL_ONLY": (((depositQuantity + facilityQuantity)-totalCouponUnits)*customerData.customerPrice)+totalCouponDiscount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
