@@ -12021,8 +12021,9 @@ class ServiceAgreementsPdfExportInDb {
 
     // Check if coupons are used as payment
     final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
+    print('${summaryData.paymentsTypes} KJFRKJRNRF ');
     final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
-    
+    print('${hasCouponPayment} RMFKRJFRJFR ');
     // Calculate water quantity excluding coupon payments (coupons are prepaid)
     int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
     if (hasCouponPayment) {

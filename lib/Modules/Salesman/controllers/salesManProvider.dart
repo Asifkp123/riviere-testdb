@@ -2753,6 +2753,11 @@ class SalesManProvider extends ChangeNotifier {
 
     final int enteredReturnCount = int.tryParse(returnDsrCt.text) ?? 0;
 
+    if(enteredReturnCount == 0){
+      selectedPaymentTypes.clear();
+      selectedCoupons.clear();
+    }
+
     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
     int lostQty = lostDepositQuantity;
     int returnQty = fiveGallonReturnQuantity;
@@ -5844,11 +5849,11 @@ print("userId");
                 paymentTypeListNew.add("COUPON");
                 salesMap[paymentType.toUpperCase()] =
                     parsedValue * customerData.customerPrice;
-                salesMap['COUPON_ID'] = couponIDController.text;
-                salesMap['COUPON_NAME'] = couponNameController.text;
-                salesMap['COUPON_COUNT'] = parsedValue;
-                salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
-                salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
+                // salesMap['COUPON_ID'] = couponIDController.text;
+                // salesMap['COUPON_NAME'] = couponNameController.text;
+                // salesMap['COUPON_COUNT'] = parsedValue;
+                // salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
+                // salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
               }
             }
 
@@ -5860,7 +5865,10 @@ print("userId");
         //   paymentTypeListNew.add("CASH");
         // }
       }
-      paymentTypeListNew = paymentTypeListNew.toSet().toList();
+      // Add COUPON to payment type if coupons are used
+      if (totalCouponsCount > 0 && !paymentTypeListNew.contains("COUPON")) {
+        paymentTypeListNew.add("COUPON");
+      }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';
@@ -6200,7 +6208,11 @@ print("userId");
             .doc("${customerData.route}_$key")
             .set(salesMap);
         await salesExecutiveProvider.updateFiveGallonStock(
-            loginUserId: loginUserId, billId: "${customerData.route}_$key");
+            loginUserId: loginUserId, billId: "${customerData.route}_$key",
+
+
+
+        );
       } else {
         await db
             .collection("STOCKS")

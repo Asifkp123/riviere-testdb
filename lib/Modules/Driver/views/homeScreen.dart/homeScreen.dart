@@ -669,6 +669,7 @@ class HomeScreen_Driver extends StatelessWidget {
                       Consumer<DriverProvider>(
                           builder: (context12,driverPro,child) {
                             final status = driverPro.driverCurrentStatus;
+                            print("status:1111111111111 $status");
                             if (status == null) {
                               return const Center(
                                 child: SizedBox(
@@ -1086,7 +1087,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               ),
                                               sizedBoxWT10,
                                               Text_Widget(
-                                                text: 'Product wise sasles ',
+                                                text: 'Product wise sales ',
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                                 color: whiteFFFF,

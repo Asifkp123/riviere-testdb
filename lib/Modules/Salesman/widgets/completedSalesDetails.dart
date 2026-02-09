@@ -476,7 +476,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context55, index) {
                           SummaryDetailsModel summary = widget.summaryData[index];
-
+                          
                           return Column(
                             children: [
                               // Agreement Section

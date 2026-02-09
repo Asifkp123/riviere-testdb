@@ -1830,14 +1830,13 @@ class _CustomerSalesDetailsScreenState
                   // Hide payment type only if:
                   // 1. Credit customer (always hide)
                   // 2. No deposit AND no facility AND FOC approved (only FOC, nothing else)
-                  final bool hasDepositOrFacility =
-                      value1.depositQuantity > 0 || value1.facilityQuantity > 0;
-                  final bool shouldHide =
-                      widget.customerData.approvedCreditCustomer == "YES" ||
-                          (!hasDepositOrFacility &&
-                              value1.approvedFocBottles > 0 &&
-                              value1.approvedMarketingFocBottles <= 0);
-        
+                      final bool hasDepositOrFacility =
+                          value1.depositQuantity > 0 || value1.facilityQuantity > 0;
+
+                      final bool shouldHide =
+                          widget.customerData.approvedCreditCustomer == "YES" ||
+                              (!hasDepositOrFacility &&
+                                  (value1.approvedFocBottles > 0 || value1.approvedMarketingFocBottles > 0));
                   return shouldHide
                       ? const SizedBox.shrink()
                       :
@@ -1864,44 +1863,6 @@ class _CustomerSalesDetailsScreenState
                                 ],
                               ),
                               sizedBoxHT10,
-                              // Row(
-                              // mainAxisAlignment: MainAxisAlignment.start,
-                              // children: <Widget>[
-                              //   Transform.scale(
-                              //     scale: 1.3,
-                              //     child: Radio<String>(
-                              //       value: 'Cash',
-                              //       activeColor: blue8ED0,
-                              //       groupValue: value1.salesPaymentType,
-                              //       onChanged:(String? value){
-                              //         value1.setSelectedPaymentType(value);
-                              //       },
-                              //     ),
-                              //   ),
-                              //   Text_Widget(
-                              //     text: 'Cash',
-                              //     fontSize: font14,
-                              //     fontweight: wt600,
-                              //   ),
-                              //   sizedBoxWT50,
-                              //   Transform.scale(
-                              //     scale: 1.3,
-                              //     child: Radio<String>(
-                              //       value: 'Card',
-                              //       activeColor: blue8ED0,
-                              //       groupValue: value1.salesPaymentType,
-                              //       onChanged:(String? value){
-                              //         value1.setSelectedPaymentType(value);
-                              //       },
-                              //     ),
-                              //   ),
-                              //   Text_Widget(
-                              //     text: 'Card',
-                              //     fontSize: font14,
-                              //     fontweight: wt600,
-                              //   ),
-                              // ],
-                              //                         ),
                               GridView.count(
                                 shrinkWrap: true,
                                 crossAxisCount: 2,
