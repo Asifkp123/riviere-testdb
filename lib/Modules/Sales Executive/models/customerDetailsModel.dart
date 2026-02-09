@@ -82,6 +82,7 @@ class CustomerDetailsModel {
   final int? marketingFocBottlesCount;
   final int? approvedMarketingFocBottles;
   final String? marketingFocStatus;
+  final String? sameCustomerStatus;
 
 
   // final String? section;
@@ -165,6 +166,7 @@ class CustomerDetailsModel {
     this.marketingFocBottlesCount,
     this.approvedMarketingFocBottles,
     this.marketingFocStatus,
+    this.sameCustomerStatus,
 
   });
 
@@ -200,6 +202,7 @@ class CustomerDetailsModel {
       customerPrice: 0,
       totalAmount: 0,
       totalVatAmount: 0,
+      sameCustomerStatus: "",
 
 
     );
@@ -394,6 +397,7 @@ class CustomerDetailsModel {
     int? marketingFocBottlesCount,
     int? approvedMarketingFocBottles,
     String? marketingFocStatus,
+    String? sameCustomerStatus,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -477,6 +481,7 @@ class CustomerDetailsModel {
       marketingFocBottlesCount: marketingFocBottlesCount ?? this.marketingFocBottlesCount,
       approvedMarketingFocBottles: approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus ?? this.marketingFocStatus,
+      sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
     );
   }
 
@@ -634,6 +639,7 @@ class CustomerDetailsModel {
       marketingFocBottlesCount: marketingFocBottlesCount,
       approvedMarketingFocBottles: approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus,
+      sameCustomerStatus: sameCustomerStatus,
     );
   }
 
@@ -832,6 +838,7 @@ class CustomerDetailsModel {
       marketingFocBottlesCount: _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
       approvedMarketingFocBottles: _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
+      sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
     );
   }
 
@@ -921,6 +928,7 @@ class CustomerDetailsModel {
       'NUMBER_OF_MARKETING_FOC_BOTTLES': marketingFocBottlesCount,
       'APPROVED_MARKETING_FOC_BOTTLES': approvedMarketingFocBottles,
       'MARKETING_FOC_STATUS': marketingFocStatus,
+      'SAME_CUSTOMER_STATUS': sameCustomerStatus,
     };
   }
 }

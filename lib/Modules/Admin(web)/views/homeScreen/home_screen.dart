@@ -57,6 +57,7 @@ import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
+import '../same_customers/same_customers_screen.dart';
 
 
 class HomeScreenForAdmin extends StatefulWidget {
@@ -83,6 +84,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       NewEnquiresForAdmin(),
       // ComingSoonScreen(),
       PhoneOrdersHomeForAdmin(),
+      SameCustomersScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
       // CouponsScreen(),

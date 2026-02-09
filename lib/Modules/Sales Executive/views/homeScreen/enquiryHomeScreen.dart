@@ -10,6 +10,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../models/customerDetailsModel.dart';
 import '../../salesDetails_Screen.dart';
@@ -128,7 +129,35 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     Navigator.pop(context);
 
                     if (customerDetailsModel != null) {
+                      final String? rawStatus = customerDetailsModel!.sameCustomerStatus;
+
+                      final String? sameCustomerStatus =
+                      (rawStatus == null || rawStatus.trim().isEmpty)
+                          ? null
+                          : rawStatus;
+                      final bool canProceed =
+                          sameCustomerStatus == null || sameCustomerStatus == "APPROVED";
                       if (item.enquiryStatus != "SALE") {
+                        if (!canProceed) {
+                          String message = "Same customer request was rejected.";
+                          Color bgColor = Colors.red;
+
+                          if (sameCustomerStatus == "REQUESTED") {
+                            message = "This same customer request is already submitted and awaiting approval.";
+                            bgColor = blue8ED0;
+                          }else if(sameCustomerStatus == "REJECTED"){
+                            message = "Same customer request was rejected.";
+                            bgColor = Colors.red;
+                          }
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(message),
+                              backgroundColor: bgColor,
+                            ),
+                          );
+                          return;
+                        }
                         provider.getCustomerWiseBottlePrice(item.enquiryId, 'ENQUIRY');
                         provider.fetchPetBottlesAndAccessories(region);
                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);

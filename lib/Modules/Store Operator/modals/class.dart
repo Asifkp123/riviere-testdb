@@ -177,6 +177,7 @@ class DriverStock {
   final List<StockItem> petBottles;
   final List<StockItem> accessories;
   final List<StockItem> others;
+  final List<CouponItem> coupons;
   final DateTime lastUpdated;
 
   DriverStock({
@@ -191,10 +192,35 @@ class DriverStock {
     required this.petBottles,
     required this.accessories,
     required this.others,
+    required this.coupons,
     required this.lastUpdated,
   });
 }
+class CouponItem {
+  final String couponId;
+  final String name;
+  final String serialNumber;
+  final int leafCount;
+  final int stock;
 
+  CouponItem({
+    required this.couponId,
+    required this.name,
+    required this.serialNumber,
+    required this.leafCount,
+    required this.stock,
+  });
+
+  factory CouponItem.fromMap(Map<String, dynamic> map) {
+    return CouponItem(
+      couponId: map['COUPON_ID'] ?? '',
+      name: map['NAME'] ?? '',
+      serialNumber: map['SERIAL_NUMBER'] ?? '',
+      leafCount: map['LEAF_COUNT'] ?? 0,
+      stock: map['STOCK'] ?? 0,
+    );
+  }
+}
 
 
 // for manager.......Pending ....
