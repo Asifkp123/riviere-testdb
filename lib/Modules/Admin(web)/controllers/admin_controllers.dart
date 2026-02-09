@@ -22,6 +22,7 @@ import 'dart:developer';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
+import '../../Sales Executive/models/EnquiryModel.dart' hide CustomerTypeModel;
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
@@ -21710,5 +21711,221 @@ String _searchQuery='';
     fetchBanners();
     notifyListeners();
   }
+///same customer section
+  int pendingCount = 0;
+  int approvedCount = 0;
+  int rejectedCount = 0;
+
+  bool isLoadingEnquiries = false;
+
+  int enquiryPageSize = 50;
+  int enquiryDocCount = 0;
+  int enquiryCurrentPageIndex = 0;
+
+  DocumentSnapshot? enquiryLastDocument;
+  List<List<DocumentSnapshot>> enquiryPages = [];
+
+  List<EnquiryModel> enquiryList = [];
+  List<EnquiryModel> filterEnquiryList = [];
+  String selectedSameCustomerStatus = 'REQUESTED';
+  void sameCusRefresh(){
+    selectedSameCustomerStatus = 'REQUESTED';
+    enquiryPageSize = 50;
+    notifyListeners();
+
+  }
+  void selectSameCustomerStatus(String status) {
+    selectedSameCustomerStatus = status;
+    fetchInitialSameCustomers();
+    notifyListeners();
+  }
+  Future<void> fetchInitialSameCustomers() async {
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = FirebaseFirestore.instance
+          .collection("SAME_CUSTOMERS")
+          .orderBy("ENQUIRY_DATE", descending: true);
+
+      /// 🔹 STATUS FILTER
+      if (selectedSameCustomerStatus != ''||selectedSameCustomerStatus.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          'SAME_CUSTOMER_STATUS',
+          isEqualTo: selectedSameCustomerStatus,
+        );
+      }
+
+      /// 📊 COUNT
+      final countSnap =
+      await baseQuery.count().get(source: AggregateSource.server);
+      enquiryDocCount = countSnap.count ?? 0;
+
+      /// 📥 FIRST PAGE
+      final snap = await baseQuery.limit(enquiryPageSize).get();
+
+      enquiryPages.clear();
+      enquiryList.clear();
+      filterEnquiryList.clear();
+
+      if (snap.docs.isNotEmpty) {
+        enquiryPages.add(snap.docs);
+        enquiryLastDocument = snap.docs.last;
+        enquiryCurrentPageIndex = 0;
+        _processFetchedEnquiries(snap.docs);
+      }
+    } catch (e) {
+      debugPrint("fetchInitialSameCustomers error: $e");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+
+  void setSameCustomerStatus(String status) {
+    selectedSameCustomerStatus = status;
+    fetchInitialSameCustomers();
+  }
+
+  Future<void> fetchNextEnquiries() async {
+    if (enquiryLastDocument == null) return;
+
+    try {
+      dynamic query = FirebaseFirestore.instance
+          .collection("ENQUIRIES")
+          .orderBy("ENQUIRY_DATE", descending: true)
+          .startAfterDocument(enquiryLastDocument!)
+          .limit(enquiryPageSize);
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        enquiryPages.add(snap.docs);
+        enquiryLastDocument = snap.docs.last;
+
+        if (enquiryCurrentPageIndex == enquiryPages.length - 1) {
+          _processFetchedEnquiries(snap.docs);
+        }
+      }
+    } catch (e) {
+      debugPrint("fetchNextEnquiries error: $e");
+    }
+
+    notifyListeners();
+  }
+  Future<void> fetchEnquiriesAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
+
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < enquiryPages.length) {
+        enquiryCurrentPageIndex = pageIndex;
+        _processFetchedEnquiries(enquiryPages[pageIndex]);
+      }
+
+      for (int i = enquiryPages.length; i <= pageIndex; i++) {
+        await fetchNextEnquiries();
+      }
+
+      enquiryCurrentPageIndex = pageIndex;
+      _processFetchedEnquiries(enquiryPages[pageIndex]);
+    } catch (e) {
+      debugPrint("fetchEnquiriesAtPage error: $e");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+  void _processFetchedEnquiries(List<DocumentSnapshot> docs) {
+    enquiryList.clear();
+    filterEnquiryList.clear();
+
+    int startSl = enquiryCurrentPageIndex * enquiryPageSize + 1;
+
+    for (int i = 0; i < docs.length; i++) {
+      try {
+        final data = docs[i].data();
+        if (data == null || data is! Map<String, dynamic>) continue;
+
+        final model = EnquiryModel.fromMap(data)
+        ;
+
+        enquiryList.add(model);
+      } catch (e) {
+        debugPrint(
+          "Error parsing enquiry ${docs[i].id} : $e",
+        );
+      }
+    }
+
+    filterEnquiryList = List.from(enquiryList);
+    notifyListeners();
+  }
+  Future<void> updateSameCustomerStatus({
+    required BuildContext context,
+    required String sameCustomerDocId,
+    required String enquiryId,
+    required bool isApproved,
+    required String actionByName,
+  }) async {
+    try {
+      final now = Timestamp.now();
+
+      final sameCustomerRef =
+      db.collection('SAME_CUSTOMERS').doc(sameCustomerDocId);
+
+      final enquiryRef =
+      db.collection('ENQUIRIES').doc(enquiryId);
+
+      final batch = FirebaseFirestore.instance.batch();
+
+      batch.set(
+        sameCustomerRef,
+        {
+          'SAME_CUSTOMER_STATUS': isApproved ? 'APPROVED' : 'REJECTED',
+          isApproved ? 'APPROVED_BY' : 'REJECTED_BY': actionByName,
+          isApproved ? 'APPROVED_DATE' : 'REJECTED_DATE': now,
+          'ACTION_TYPE': isApproved ? 'APPROVE' : 'REJECT',
+        },
+        SetOptions(merge: true),
+      );
+
+      batch.set(
+        enquiryRef,
+        {
+          'SAME_CUSTOMER_STATUS': isApproved ? 'APPROVED' : 'REJECTED',
+          'sameCustomerUpdatedAt': now,
+        },
+        SetOptions(merge: true),
+      );
+
+      await batch.commit();
+fetchInitialSameCustomers();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isApproved
+                ? 'Customer approved successfully'
+                : 'Customer rejected successfully',
+          ),
+          backgroundColor:
+          isApproved ? const Color(0xff34C759) : const Color(0xffFF3B30),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Something went wrong'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      rethrow;
+    }
+  }
+
+
 
 }

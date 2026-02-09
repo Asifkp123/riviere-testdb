@@ -233,8 +233,36 @@ class SalesmanEnquiriesList extends StatelessWidget {
         if (item.enquiryStatus != "SALE") {
           salesExPro.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
           salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+            final String? rawStatus = customerDetailsModel!.sameCustomerStatus;
+
+            final String? sameCustomerStatus =
+            (rawStatus == null || rawStatus.trim().isEmpty)
+                ? null
+                : rawStatus;
+            final bool canProceed =
+                sameCustomerStatus == null || sameCustomerStatus == "APPROVED";
             if (customerDetailsModel != null) {
               // if (item.customerCategor/y == "Watchman") {
+              if (!canProceed) {
+                String message = "Same customer request was rejected.";
+                Color bgColor = Colors.red;
+
+                if (sameCustomerStatus == "REQUESTED") {
+                  message =  "This same customer request is already submitted and awaiting approval.";
+                  bgColor = blue8ED0;
+                }else if(sameCustomerStatus == "REJECTED"){
+                  message = "Same customer request was rejected.";
+                  bgColor = Colors.red;
+                }
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(message),
+                    backgroundColor: bgColor,
+                  ),
+                );
+                return;
+              }
                 salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
               // }
               callNext(

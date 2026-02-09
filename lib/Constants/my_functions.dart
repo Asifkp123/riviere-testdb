@@ -634,6 +634,66 @@ class CapitalizeFirstLetterFormatter extends TextInputFormatter {
 }
 
 
+void showEnquiryAlert(
+    BuildContext context, {
+      required String title,
+      required String message,
+    }) {
+  showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      title: Text(
+        title,
+        style: GoogleFonts.poppins(
+          fontSize: 16,
+          color: Colors.black87,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      content: Text(
+        message,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          color: Colors.black87,
+          fontWeight: FontWeight.w500,
+          height: 1.4,
+        ),
+      ),
+      actions: [
+        SizedBox(
+          width: double.infinity,
+          child: TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.blue.shade600,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+            child: Text(
+              'OK',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+      backgroundColor: Colors.white,
+      elevation: 8,
+      contentPadding:
+      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    ),
+  );
+}
 
 void showRoomAlreadyEnquiredAlert(BuildContext context,) {
   showDialog(
