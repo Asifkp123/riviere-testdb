@@ -2072,11 +2072,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 ),
 
                                                 // TOTAL AMOUNT
-                                                // Text(
-                                                //   "₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
-                                                //   style: const TextStyle(
-                                                //       fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
-                                                // ),
+                                                Text(
+                                                  "₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                                  style: const TextStyle(
+                                                      fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
+                                                ),
 
                                                 const SizedBox(width: 10),
 
@@ -2112,68 +2112,68 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       // ---------------------------------------------------
                                       // EXISTING PAYMENT FIELDS LOOP
                                       // ---------------------------------------------------
-                                      ...salesmanPro.selectedPaymentTypes.map((payment) {
-                                        // Skip generating a text field for coupon
-                                        if (payment == "Coupon") {
-                                          return const SizedBox.shrink();
-                                        }
-
-                                        return Padding(
-                                          padding: const EdgeInsets.only(top: 10),
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius: BorderRadius.circular(14.0),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.1),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-
-                                            child: TextFormField(
-                                              controller: salesmanPro.paymentControllers[payment],
-                                              decoration: InputDecoration(
-                                                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                                hintText: "Enter $payment Amount",
-                                                hintStyle: TextStyle(
-                                                  fontSize: font14,
-                                                  fontWeight: wt400,
-                                                  color: Colors.black54,
-                                                ),
-                                                border: const OutlineInputBorder(
-                                                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                                                  borderSide: BorderSide(color: Colors.black12),
-                                                ),
-                                                errorText: payment == "Cash"
-                                                    ? salesmanPro.errorText1
-                                                    : payment == "Card"
-                                                    ? salesmanPro.errorText2
-                                                    : salesmanPro.errorText3,
-                                              ),
-
-                                              onChanged: (value) {
-                                                salesmanPro.checkGrandTotalAmount(
-                                                  context,
-                                                  payment,
-                                                  widget.customerData,
-                                                  widget.fromWhere,
-                                                );
-                                              },
-
-                                              keyboardType: TextInputType.number,
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter.deny(RegExp(r'[-,]')),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
                                     ],
                                   ),
+                                ...salesmanPro.selectedPaymentTypes.map((payment) {
+                                  // Skip generating a text field for coupon
+                                  if (payment == "Coupon") {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 10),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14.0),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.1),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+
+                                      child: TextFormField(
+                                        controller: salesmanPro.paymentControllers[payment],
+                                        decoration: InputDecoration(
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                          hintText: "Enter $payment Amount",
+                                          hintStyle: TextStyle(
+                                            fontSize: font14,
+                                            fontWeight: wt400,
+                                            color: Colors.black54,
+                                          ),
+                                          border: const OutlineInputBorder(
+                                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                                            borderSide: BorderSide(color: Colors.black12),
+                                          ),
+                                          errorText: payment == "Cash"
+                                              ? salesmanPro.errorText1
+                                              : payment == "Card"
+                                              ? salesmanPro.errorText2
+                                              : salesmanPro.errorText3,
+                                        ),
+
+                                        onChanged: (value) {
+                                          salesmanPro.checkGrandTotalAmount(
+                                            context,
+                                            payment,
+                                            widget.customerData,
+                                            widget.fromWhere,
+                                          );
+                                        },
+
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.deny(RegExp(r'[-,]')),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
 
                               ],
                             ),

@@ -1004,6 +1004,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     // 🔹 Step 2: Calculate combined total
     final int totalUsed = value + depositQuantity;
 
+    if(value==0){
+      selectedCoupons.clear();
+    }
     // 🔹 Step 3: Validate
     if (totalUsed > stockCount) {
       showWarningSnackBar(
@@ -4107,6 +4110,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     final int couponCount =
         int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
 
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+    double totalCouponDiscount = selectedCoupons.fold(0.0, (sum, c) {
+      return sum + (c.redeemedCount * c.leafPrice);
+    });
+
+    print('Total Bottles ${(depositQuantity + facilityQuantity)} With Coupons $totalCouponUnits Coupon Price ${customerData.customerPrice} Amount : ${totalCouponDiscount}');
+
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
@@ -4153,7 +4166,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY": saleGrandTotalAmount,
+      "SALES_AMOUNT_TOTAL_ONLY": (((depositQuantity + facilityQuantity)-totalCouponUnits)*customerData.customerPrice)+totalCouponDiscount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -8070,12 +8083,47 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     return aggregatedProducts;
   }
+
+  Map<String, Map<String, dynamic>> aggregateCouponsForCash(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+      if (sale.couponData.isNotEmpty) {
+        sale.couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            String couponName = value['NAME'] ?? '';
+
+            if (aggregatedCoupons.containsKey(couponName)) {
+              aggregatedCoupons[couponName]!['qty'] += (value['QUANTITY'] ?? 0).toDouble();
+              aggregatedCoupons[couponName]!['totalAmount'] += (value['TOTAL_AMOUNT'] ?? 0).toDouble();
+            } else {
+              aggregatedCoupons[couponName] = {
+                'productName': couponName,
+                'qty': (value['QUANTITY'] ?? 0).toDouble(),
+                'totalAmount': (value['TOTAL_AMOUNT'] ?? 0).toDouble(),
+                'price': (value['PRICE'] ?? 0).toDouble(),
+                'type': 'coupon',
+              };
+            }
+          }
+        });
+      }
+    }
+
+    return aggregatedCoupons;
+  }
   void aggregateProductsFromSalesByCashOrCard() {
     aggregatedProductsList.clear();
     notifyListeners();
 
-    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesReportListForSe);
-    aggregatedProductsList = aggregated.values.toList();
+    Map<String, Map<String, dynamic>> aggregatedProducts = aggregateProducts(filterSalesReportListForSe);
+
+    Map<String, Map<String, dynamic>> aggregateCoupons = aggregateCouponsForCash(filterSalesReportListForSe);
+
+    aggregatedProductsList = [
+      ...aggregatedProducts.values.toList(),
+      ...aggregateCoupons.values.toList(),
+    ];
     aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();
