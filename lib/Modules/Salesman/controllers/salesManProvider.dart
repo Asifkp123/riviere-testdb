@@ -5836,8 +5836,7 @@ print("userId");
           else{
             for (var paymentType in selectedPaymentTypes) {
               String textValue = paymentControllers[paymentType]?.text ?? '0';
-              double parsedValue =
-              textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+              double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
               if (paymentType.toUpperCase() == "COUPON") {
                 paymentTypeListNew.add("COUPON");
                 salesMap[paymentType.toUpperCase()] =
@@ -11234,6 +11233,47 @@ print("11111");
       notifyListeners();
     }
   }
+  Future<void> fetchCouponsStaff(String salesmanId) async {
+    couponsDataList.clear();
+    notifyListeners();
+
+    try {
+      final stockQuery = await db
+          .collection("STOCKS")
+          .doc(salesmanId)
+          .collection("PRODUCTS")
+          .get();
+
+      if (stockQuery.docs.isNotEmpty) {
+        couponsDataList.clear();
+
+        for (var stockDoc in stockQuery.docs) {
+          Map<dynamic, dynamic> map = stockDoc.data();
+
+          if (map["COUPON_ID"] != null && map["COUPON_ID"].toString().isNotEmpty) {
+            couponsDataList.add(CouponDetailsModel(
+              map["COUPON_ID"] ?? "",
+              map["COUPON_IMAGE"] ?? "",
+              map["NAME"] ?? "",
+              map["SYMBOL"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["DESCRIPTION"] ?? "",
+              false,
+              map["COUPON_PRICE"] ?? 0,
+              map["COUPON_OFFER_PRICE"] ?? 0,
+              map["BOTTLE_COUNT"] ?? 0,
+              map["LEAF_COUNT"] ?? 0,
+            ));
+          }
+        }
+
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching salesman coupons: $e");
+    }
+  }
 
 
   String dailyClosingStatus = "";
@@ -15503,7 +15543,11 @@ print(room);
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => Center(child: CircularProgressIndicator()),
+        builder: (context) {
+          return Center(
+            child: Image.asset('assets/loading.gif', scale: 4.5),
+          );
+        },
       );
 
       await FirebaseFirestore.instance
@@ -15612,7 +15656,11 @@ print(room);
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => Center(child: CircularProgressIndicator()),
+        builder: (context) {
+          return Center(
+            child: Image.asset('assets/loading.gif', scale: 4.5),
+          );
+        },
       );
 
       await FirebaseFirestore.instance

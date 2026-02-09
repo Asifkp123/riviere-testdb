@@ -179,7 +179,6 @@ class CashierCouponStockPage extends StatelessWidget {
     return CashierCouponListWidget(selectedTab: category,staffId: staffId,);
   }
 }
-
 class CashierCouponListWidget extends StatelessWidget {
   final String selectedTab;
   final String staffId;

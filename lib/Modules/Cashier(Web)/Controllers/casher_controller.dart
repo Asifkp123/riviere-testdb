@@ -13524,22 +13524,18 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           .doc(transferId)
           .set(transferData);
 
-      final stocksQuery = await db
-          .collection("STOCKS")
-          .where("TYPE_ID", isEqualTo: cashierId)
-          .limit(1)
-          .get();
-
-      if (stocksQuery.docs.isNotEmpty) {
-        String stockDocId = stocksQuery.docs.first.id;
-
-        await db
-            .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('STOCK_TRANSFER')
-            .doc(transferId)
-            .set(transferData);
-      }
+      await db
+          .collection('STOCKS')
+          .doc(cashierId)
+          .collection('STOCK_TRANSFER')
+          .doc(transferId)
+          .set(transferData);
+      await db
+          .collection('STOCKS')
+          .doc(selectedStaff!.staffId)
+          .collection('STOCK_TRANSFER')
+          .doc(transferId)
+          .set(transferData);
 
       for (var controller in couponControllers.values) {
         controller.clear();
