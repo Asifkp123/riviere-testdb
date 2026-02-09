@@ -6198,7 +6198,11 @@ print("userId");
             .doc("${customerData.route}_$key")
             .set(salesMap);
         await salesExecutiveProvider.updateFiveGallonStock(
-            loginUserId: loginUserId, billId: "${customerData.route}_$key");
+            loginUserId: loginUserId, billId: "${customerData.route}_$key",
+
+
+
+        );
       } else {
         await db
             .collection("STOCKS")
