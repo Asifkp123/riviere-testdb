@@ -413,13 +413,13 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       onPressed: ()=>runOnce(() {
                         if (salesManPro.phoneOrderSelectDatetime != null) {
                           if (salesManPro.selectedDeliveryTime.isNotEmpty) {
-                            if (salesManPro.phoneOrderDsrSaleCount > 0) {
+                            // if (salesManPro.phoneOrderDsrSaleCount > 0) {
                               salesManPro.createPhoneOrderBySalesManOrDriver(
                                 customerData, addedById, addedByName, addedByPhone,fromWhere);
                               showConfirmationDialog(context, addedById,addedByName,addedByPhone,fromWhere,userDesignation);
-                            } else {
-                              showSnackbar(context, "Please select sales count");
-                            }
+                            // } else {
+                            //   showSnackbar(context, "Please select sales count");
+                            // }
                           } else {
                             showSnackbar(context, "Please select delivery time");
                           }

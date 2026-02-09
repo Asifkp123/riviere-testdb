@@ -9575,12 +9575,14 @@ print("11111");
       filterRouteFloorNumbersList.clear();
       filterRouteBuildingNumberList.clear();
       filterRouteRoomNumbersList.clear();
+      serviceDayCt.clear();
       selectedServiceDayForReport="";
       notifyListeners();
     } catch (e) {
       print("Error: $e");
     }
   }
+
 
   Future<void> fetchBuildingsRouteWise(String regionId, String routeNumber) async {
     try {
