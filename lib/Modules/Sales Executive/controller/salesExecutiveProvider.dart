@@ -1003,6 +1003,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     // 🔹 Step 2: Calculate combined total
     final int totalUsed = value + depositQuantity;
 
+    if(value==0){
+      selectedCoupons.clear();
+    }
     // 🔹 Step 3: Validate
     if (totalUsed > stockCount) {
       showWarningSnackBar(

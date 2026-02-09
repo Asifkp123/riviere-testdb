@@ -2753,6 +2753,11 @@ class SalesManProvider extends ChangeNotifier {
 
     final int enteredReturnCount = int.tryParse(returnDsrCt.text) ?? 0;
 
+    if(enteredReturnCount == 0){
+      selectedPaymentTypes.clear();
+      selectedCoupons.clear();
+    }
+
     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
     int lostQty = lostDepositQuantity;
     int returnQty = fiveGallonReturnQuantity;
@@ -5845,11 +5850,11 @@ print("userId");
                 paymentTypeListNew.add("COUPON");
                 salesMap[paymentType.toUpperCase()] =
                     parsedValue * customerData.customerPrice;
-                salesMap['COUPON_ID'] = couponIDController.text;
-                salesMap['COUPON_NAME'] = couponNameController.text;
-                salesMap['COUPON_COUNT'] = parsedValue;
-                salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
-                salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
+                // salesMap['COUPON_ID'] = couponIDController.text;
+                // salesMap['COUPON_NAME'] = couponNameController.text;
+                // salesMap['COUPON_COUNT'] = parsedValue;
+                // salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
+                // salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
               }
             }
 
