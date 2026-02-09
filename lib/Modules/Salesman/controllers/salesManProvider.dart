@@ -15849,4 +15849,43 @@ print(room);
     }
   }
 
+
+  /// coupon stock cheking...........
+  Future<Map<String, dynamic>> validateCouponStock(
+      String salesmanId,
+      List<SelectedCouponModel> selectedCoupons,
+      ) async {
+    try {
+      for (var selectedCoupon in selectedCoupons) {
+        var stockDoc = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(salesmanId)
+            .collection("PRODUCTS")
+            .doc(selectedCoupon.couponId)
+            .get();
+
+        if (!stockDoc.exists) {
+          return {
+            'success': false,
+            'message': "Stock not found for ${selectedCoupon.couponName}"
+          };
+        }
+
+        int availableStock = stockDoc.data()?['STOCK'] ?? 0;
+
+        if (selectedCoupon.redeemedCount > availableStock) {
+          return {
+            'success': false,
+            'message': "Insufficient stock for ${selectedCoupon.couponName}!\nAvailable: $availableStock, Required: ${selectedCoupon.redeemedCount}"
+          };
+        }
+      }
+
+      return {'success': true, 'message': 'Stock available'};
+
+    } catch (e) {
+      return {'success': false, 'message': 'Error checking stock: $e'};
+    }
+  }
+
 }
