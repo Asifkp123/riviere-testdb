@@ -5746,15 +5746,8 @@ print("userId");
 
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
-      print("pasedcouponnnnnnnnnnnnnn"+parsedCoupon.toString());
 
-
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly - (parsedCoupon * customerData.customerPrice);
-      print("startttttttttttttt");
-      print(totalSalesOnly - (parsedCoupon * customerData.customerPrice));
-      print(totalSalesOnly);
-      print((parsedCoupon * customerData.customerPrice));
-      print("sales amount total onlyyyyyyyyyyy");
+      // salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly - (parsedCoupon * customerData.customerPrice);
       salesMap["CREDIT_CUSTOMER_STATUS"] = customerData.creditCustomerStatus;
       ///asif
 
@@ -5778,6 +5771,16 @@ print("userId");
       int totalDsrBottles = customerData.dsrBottles + extraFiveGallonFacilityQty + extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
+
+      int totalCouponsCount = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount,);
+
+      double totalCouponDiscount = selectedCoupons.fold(0.0, (sum, c) {
+        return sum + (c.redeemedCount * c.leafPrice);
+      });
+
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = ((dsrSaleCount - totalCouponsCount)*customerData.customerPrice) + totalCouponDiscount;
+
+      print('Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
       // if(customerData.classification=="Corporate Customer"){
       if (isCancelAgreement != "YES") {
