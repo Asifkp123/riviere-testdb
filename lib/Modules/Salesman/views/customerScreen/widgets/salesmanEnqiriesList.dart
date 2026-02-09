@@ -240,18 +240,18 @@ class SalesmanEnquiriesList extends StatelessWidget {
                 ? null
                 : rawStatus;
             final bool canProceed =
-                sameCustomerStatus == null || sameCustomerStatus == "ACCEPTED";
+                sameCustomerStatus == null || sameCustomerStatus == "APPROVED";
             if (customerDetailsModel != null) {
               // if (item.customerCategor/y == "Watchman") {
               if (!canProceed) {
-                String message = "Room request was rejected";
+                String message = "Same customer request was rejected.";
                 Color bgColor = Colors.red;
 
                 if (sameCustomerStatus == "REQUESTED") {
-                  message = "Room request is already sent and pending approval";
+                  message =  "This same customer request is already submitted and awaiting approval.";
                   bgColor = blue8ED0;
                 }else if(sameCustomerStatus == "REJECTED"){
-                  message = "Room request was rejected";
+                  message = "Same customer request was rejected.";
                   bgColor = Colors.red;
                 }
 

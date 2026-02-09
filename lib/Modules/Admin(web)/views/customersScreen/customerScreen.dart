@@ -76,293 +76,6 @@ class CustomerScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Text_Widget(
-            text: "Customers",
-            fontweight: FontWeight.w500,
-            fontSize: 22,
-          ),
-          const Spacer(),
-          CustomSearchField(
-              controller: adminPro.searchCustomerController,
-              hintText: 'Search here'),
-          const SizedBox(width: 15),
-          SearchButton(onTap: () {
-            adminPro.fetchInitialCustomersDetailsReport(
-              queryText: adminPro.searchCustomerController.text,
-              regionQuery:
-                  adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
-              routeNumber: adminPro.selectedRouteNoForReport != "Route"
-                  ? adminPro.selectedRouteNoForReport
-                  : null,
-              customerTypeQuery:
-                  adminPro.selectedCustomerTypeForReport != "Customer Type"
-                      ? adminPro.selectedCustomerTypeForReport
-                      : null,
-            );
-          }),
-          const SizedBox(width: 15),
-          // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
-          //   builder: (context46,adminPro,v,child) {
-          //     return PrimaryButton_Widget(
-          //       height: 50,
-          //       width: 250,
-          //       text: 'Add Existing Customer',
-          //       fontweight: FontWeight.w500,
-          //       fontSize: 16.5,
-          //       onPressed: () {
-          //         print("d");
-          //         v.showAddCustomerScreen();
-          //
-          //         // adminPro.setSelectedIndex(1);
-          //         // callNext(
-          //         //   const AddNewCustomerScreenAdmin(
-          //         //     // adminName: adminName,
-          //         //     // adminPhone: adminPhone,
-          //         //   ),
-          //         //   context,
-          //         // );
-          //       }
-          //     );
-          //   }
-          // ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildCustomerFiltersRow(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, dbProvider, child) {
-        // Prepend "All" as a RegionModel instance
-        List<RegionModel> regions = [
-          // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
-          ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
-              r.regionName, dbProvider.selectedCity == r.regionName)),
-        ];
-
-        return Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: cl000000.withValues(alpha: 0.10),
-                spreadRadius: 0,
-                blurRadius: 15,
-                offset: const Offset(1, 4),
-              ),
-            ],
-          ),
-          child: Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...regions.map((region) {
-                final isSelected = dbProvider.selectedCity == region.regionName;
-                return ChoiceChip(
-                  showCheckmark: false,
-                  padding: const EdgeInsets.all(11),
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        region.regionName,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: isSelected
-                              ? clFFFFFF
-                              : (region.regionName == "All"
-                                  ? black1111
-                                  : grey5454),
-                        ),
-                      ),
-                      if (isSelected) const SizedBox(width: 5),
-                      // if (isSelected)
-                      //   Container(
-                      //     decoration: BoxDecoration(
-                      //       color: clFFFFFF.withValues(alpha: 0.15),
-                      //       borderRadius: BorderRadius.circular(18),
-                      //     ),
-                      //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
-                      //     child: Text(
-                      //       dbProvider.customersCount.toString() ?? '0',
-                      //       style: GoogleFonts.poppins(
-                      //         fontSize: 14,
-                      //         fontWeight: FontWeight.w400,
-                      //         color: clFFFFFF,
-                      //       ),
-                      //     ),
-                      //   ),
-                    ],
-                  ),
-                  selected: isSelected,
-                  onSelected: (_) async {
-                    dbProvider.setSelectedCity(region.regionName);
-                    await dbProvider.fetchInitialCustomersDetailsReport(
-                      regionQuery:
-                          region.regionName == "All" ? null : region.regionName,
-                      routeNumber:
-                          dbProvider.selectedRouteNoForReport != "Route"
-                              ? dbProvider.selectedRouteNoForReport
-                              : null,
-                      queryText: dbProvider.searchCustomerController.text,
-                      customerTypeQuery:
-                          dbProvider.selectedCustomerTypeForReport !=
-                                  "Customer Type"
-                              ? dbProvider.selectedCustomerTypeForReport
-                              : null,
-                    );
-                  },
-                  selectedColor: const Color(0xff2C3F9D),
-                  backgroundColor: clFFFFFF,
-                  elevation: 4,
-                  shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    side: BorderSide(
-                      width: 1,
-                      color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                    ),
-                  ),
-                );
-              }).toList(),
-              CustomDropdownButton(
-                height: 45,
-                width: 185,
-                key: ValueKey(dbProvider.selectedCity),
-                onChanged: (v) =>
-                    dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
-                hintText: "Route",
-                options: dbProvider.getRoutesByRegion(
-                  context,
-                  dbProvider.selectedCity,
-                ),
-                onSelected: (String? selection) async {
-                  if (selection != null) {
-                    dbProvider.setSelectedRouteForCustomerReport(selection);
-                    await dbProvider.fetchInitialCustomersDetailsReport(
-                      queryText: dbProvider.searchCustomerController.text,
-                      regionQuery: dbProvider.selectedCity != "All"
-                          ? dbProvider.selectedCity
-                          : null,
-                      routeNumber: selection != "Route" ? selection : null,
-                      customerTypeQuery:
-                          dbProvider.selectedCustomerTypeForReport !=
-                                  "Customer Type"
-                              ? dbProvider.selectedCustomerTypeForReport
-                              : null,
-                    );
-                  }
-                },
-              ),
-              CustomDropdownButton(
-                options: const [
-                  'Residence Customer',
-                  'Corporate customer',
-                  'Watch Man',
-                  'Shop',
-                ],
-                initialValue: dbProvider.selectedCustomerTypeForReport,
-                hintText: "Customer Type",
-                width: 185,
-                height: 45,
-                onSelected: (String? selection) async {
-                  if (selection != null) {
-                    dbProvider
-                        .setSelecteedCustomerTypeForCustomerReport(selection);
-                    await dbProvider.fetchInitialCustomersDetailsReport(
-                      queryText: dbProvider.searchCustomerController.text,
-                      regionQuery: dbProvider.selectedCity != "All"
-                          ? dbProvider.selectedCity
-                          : null,
-                      routeNumber:
-                          dbProvider.selectedRouteNoForReport != "Route"
-                              ? dbProvider.selectedRouteNoForReport
-                              : null,
-                      customerTypeQuery:
-                          selection != "Customer Type" ? selection : null,
-                    );
-                  }
-                },
-              ),
-              RefreshButton(onTap: dbProvider.refreshCustomerReport),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget buildTableHeader() {
-    final headers = [
-      {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
-      {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
-      {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-      {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
-      {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
-      {'icon': 'assets/images/bed.png', 'text': 'Room'},
-      {'icon': 'assets/images/location.png', 'text': 'Region'},
-      {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-      {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-      {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-      {'icon': 'assets/icons/price.png', 'text': 'Price'},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
-        color: clFFFFFF,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: whiteEBEB),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: headers
-              .map((header) => Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Row(
-                      children: [
-                        Image.asset(header['icon']!, width: 24),
-                        const SizedBox(width: 5),
-                        Text(
-                          header['text']!,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: cl000000,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                    ),
-                  ))
-              .toList(),
-        ),
-      ),
-    );
-  }
-
   Widget buildCustomersList(BuildContext context, AdminProvider dbProvider) {
     if (dbProvider.isLoadingCustomers) {
       return const Center(
@@ -490,38 +203,38 @@ class CustomerScreen extends StatelessWidget {
                   children: [
                     Consumer<AdminProvider>(
                         builder: (context, value10, child) {
-                      return InkWell(
-                          onTap: () async {
-                            value10.initCustomerEdit(customer);
-                            callNext(CustomerEditDetailScreen(customer: customer,), context);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: blue8ED0,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Image.asset('assets/icons/editbutton.png',
-                                    width: 16, height: 16, color: clFFFFFF),
-                                // Icon(Icons.edit, size: 14, color: textColor),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Edit',
-                                  style: GoogleFonts.poppins(
-                                    color: clFFFFFF,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                          return InkWell(
+                              onTap: () async {
+                                value10.initCustomerEdit(customer);
+                                callNext(CustomerEditDetailScreen(customer: customer,), context);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: blue8ED0,
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
-                              ],
-                            ),
-                          ));
-                    }),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Image.asset('assets/icons/editbutton.png',
+                                        width: 16, height: 16, color: clFFFFFF),
+                                    // Icon(Icons.edit, size: 14, color: textColor),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Edit',
+                                      style: GoogleFonts.poppins(
+                                        color: clFFFFFF,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ));
+                        }),
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
@@ -575,7 +288,294 @@ class CustomerScreen extends StatelessWidget {
       },
     );
   }
+  Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Text_Widget(
+            text: "Customers",
+            fontweight: FontWeight.w500,
+            fontSize: 22,
+          ),
+          const Spacer(),
+          CustomSearchField(
+              controller: adminPro.searchCustomerController,
+              hintText: 'Search here'),
+          const SizedBox(width: 15),
+          SearchButton(onTap: () {
+            adminPro.fetchInitialCustomersDetailsReport(
+              queryText: adminPro.searchCustomerController.text,
+              regionQuery:
+              adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+              routeNumber: adminPro.selectedRouteNoForReport != "Route"
+                  ? adminPro.selectedRouteNoForReport
+                  : null,
+              customerTypeQuery:
+              adminPro.selectedCustomerTypeForReport != "Customer Type"
+                  ? adminPro.selectedCustomerTypeForReport
+                  : null,
+            );
+          }),
+          const SizedBox(width: 15),
+          // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
+          //   builder: (context46,adminPro,v,child) {
+          //     return PrimaryButton_Widget(
+          //       height: 50,
+          //       width: 250,
+          //       text: 'Add Existing Customer',
+          //       fontweight: FontWeight.w500,
+          //       fontSize: 16.5,
+          //       onPressed: () {
+          //         print("d");
+          //         v.showAddCustomerScreen();
+          //
+          //         // adminPro.setSelectedIndex(1);
+          //         // callNext(
+          //         //   const AddNewCustomerScreenAdmin(
+          //         //     // adminName: adminName,
+          //         //     // adminPhone: adminPhone,
+          //         //   ),
+          //         //   context,
+          //         // );
+          //       }
+          //     );
+          //   }
+          // ),
+        ],
+      ),
+    );
+  }
+
 }
+
+Widget buildCustomerFiltersRow(BuildContext context) {
+  return Consumer<AdminProvider>(
+    builder: (context, dbProvider, child) {
+      // Prepend "All" as a RegionModel instance
+      List<RegionModel> regions = [
+        // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
+        ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
+            r.regionName, dbProvider.selectedCity == r.regionName)),
+      ];
+
+      return Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          boxShadow: [
+            BoxShadow(
+              color: cl000000.withValues(alpha: 0.10),
+              spreadRadius: 0,
+              blurRadius: 15,
+              offset: const Offset(1, 4),
+            ),
+          ],
+        ),
+        child: Wrap(
+          spacing: 14,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ...regions.map((region) {
+              final isSelected = dbProvider.selectedCity == region.regionName;
+              return ChoiceChip(
+                showCheckmark: false,
+                padding: const EdgeInsets.all(11),
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      region.regionName,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: isSelected
+                            ? clFFFFFF
+                            : (region.regionName == "All"
+                            ? black1111
+                            : grey5454),
+                      ),
+                    ),
+                    if (isSelected) const SizedBox(width: 5),
+                    // if (isSelected)
+                    //   Container(
+                    //     decoration: BoxDecoration(
+                    //       color: clFFFFFF.withValues(alpha: 0.15),
+                    //       borderRadius: BorderRadius.circular(18),
+                    //     ),
+                    //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                    //     child: Text(
+                    //       dbProvider.customersCount.toString() ?? '0',
+                    //       style: GoogleFonts.poppins(
+                    //         fontSize: 14,
+                    //         fontWeight: FontWeight.w400,
+                    //         color: clFFFFFF,
+                    //       ),
+                    //     ),
+                    //   ),
+                  ],
+                ),
+                selected: isSelected,
+                onSelected: (_) async {
+                  dbProvider.setSelectedCity(region.regionName);
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    regionQuery:
+                    region.regionName == "All" ? null : region.regionName,
+                    routeNumber:
+                    dbProvider.selectedRouteNoForReport != "Route"
+                        ? dbProvider.selectedRouteNoForReport
+                        : null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    customerTypeQuery:
+                    dbProvider.selectedCustomerTypeForReport !=
+                        "Customer Type"
+                        ? dbProvider.selectedCustomerTypeForReport
+                        : null,
+                  );
+                },
+                selectedColor: const Color(0xff2C3F9D),
+                backgroundColor: clFFFFFF,
+                elevation: 4,
+                shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  side: BorderSide(
+                    width: 1,
+                    color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                  ),
+                ),
+              );
+            }).toList(),
+            CustomDropdownButton(
+              height: 45,
+              width: 185,
+              key: ValueKey(dbProvider.selectedCity),
+              onChanged: (v) =>
+                  dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
+              hintText: "Route",
+              options: dbProvider.getRoutesByRegion(
+                context,
+                dbProvider.selectedCity,
+              ),
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedRouteForCustomerReport(selection);
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    queryText: dbProvider.searchCustomerController.text,
+                    regionQuery: dbProvider.selectedCity != "All"
+                        ? dbProvider.selectedCity
+                        : null,
+                    routeNumber: selection != "Route" ? selection : null,
+                    customerTypeQuery:
+                    dbProvider.selectedCustomerTypeForReport !=
+                        "Customer Type"
+                        ? dbProvider.selectedCustomerTypeForReport
+                        : null,
+                  );
+                }
+              },
+            ),
+            CustomDropdownButton(
+              options: const [
+                'Residence Customer',
+                'Corporate customer',
+                'Watch Man',
+                'Shop',
+              ],
+              initialValue: dbProvider.selectedCustomerTypeForReport,
+              hintText: "Customer Type",
+              width: 185,
+              height: 45,
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider
+                      .setSelecteedCustomerTypeForCustomerReport(selection);
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    queryText: dbProvider.searchCustomerController.text,
+                    regionQuery: dbProvider.selectedCity != "All"
+                        ? dbProvider.selectedCity
+                        : null,
+                    routeNumber:
+                    dbProvider.selectedRouteNoForReport != "Route"
+                        ? dbProvider.selectedRouteNoForReport
+                        : null,
+                    customerTypeQuery:
+                    selection != "Customer Type" ? selection : null,
+                  );
+                }
+              },
+            ),
+            RefreshButton(onTap: dbProvider.refreshCustomerReport),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Widget buildTableHeader() {
+  final headers = [
+    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
+    {'icon': 'assets/icons/call.png', 'text': 'Phone'},
+    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
+    {'icon': 'assets/images/bed.png', 'text': 'Room'},
+    {'icon': 'assets/images/location.png', 'text': 'Region'},
+    {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
+    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+  ];
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    decoration: BoxDecoration(
+      color: clFFFFFF,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: whiteEBEB),
+    ),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: headers
+            .map((header) => Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: Row(
+            children: [
+              Image.asset(header['icon']!, width: 24),
+              const SizedBox(width: 5),
+              Text(
+                header['text']!,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: cl000000,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+        ))
+            .toList(),
+      ),
+    ),
+  );
+}
+
 
 class PaginationCustomerDetailsWidget extends StatelessWidget {
   const PaginationCustomerDetailsWidget({super.key});

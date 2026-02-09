@@ -2508,6 +2508,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("ENQUIRIES")
         .doc(enquiryId)
         .set(enquiryMap, SetOptions(merge: true));
+    if ( roomExists || hasAnyPhoneConflict) {
+      await db
+          .collection("SAME_CUSTOMERS")
+          .doc(enquiryId)
+          .set(enquiryMap, SetOptions(merge: true));
+    }
+
 
     if (isFromTask &&
         logId.isNotEmpty &&
