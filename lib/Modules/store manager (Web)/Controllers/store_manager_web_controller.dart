@@ -13293,7 +13293,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 
-   /// FETHC COUPONS FOR INVENTORY,,,,,,,,,,,,,,,,
+   /// FETCH COUPONS FOR INVENTORY,,,,,,,,,,,,,,,,
 
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
