@@ -43,6 +43,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     String taxCategory;
     double vatAmount;
     int focBottles;
+    int mfocBottles;
     final List<Map<String, dynamic>> couponDetails;
 
 
@@ -84,6 +85,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       this.taxCategory = 'INCLUDING',
       this.vatAmount = 0,
       this.focBottles = 0,
+      this.mfocBottles = 0,
       required this.couponDetails,
     }) : fiveGallonBottle = fiveGallonBottle ??
         FiveGallonBottleModel(
@@ -274,7 +276,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         couponData: map["COUPON_DATA"] ?? {},
         taxCategory: _parseTaxCategory(map["TAX_CATEGORY"]),
         vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
-        focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() + (map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toInt(),
+        focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() ,
+        mfocBottles: (map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toInt() ,
         couponDetails: couponDetailsList
       );
     }
