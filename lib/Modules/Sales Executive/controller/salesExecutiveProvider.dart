@@ -7755,12 +7755,47 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     return aggregatedProducts;
   }
+
+  Map<String, Map<String, dynamic>> aggregateCouponsForCash(List<SalesReportModelForSe> salesList) {
+    Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+
+    for (var sale in salesList) {
+      if (sale.couponData.isNotEmpty) {
+        sale.couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            String couponName = value['NAME'] ?? '';
+
+            if (aggregatedCoupons.containsKey(couponName)) {
+              aggregatedCoupons[couponName]!['qty'] += (value['QUANTITY'] ?? 0).toDouble();
+              aggregatedCoupons[couponName]!['totalAmount'] += (value['TOTAL_AMOUNT'] ?? 0).toDouble();
+            } else {
+              aggregatedCoupons[couponName] = {
+                'productName': couponName,
+                'qty': (value['QUANTITY'] ?? 0).toDouble(),
+                'totalAmount': (value['TOTAL_AMOUNT'] ?? 0).toDouble(),
+                'price': (value['PRICE'] ?? 0).toDouble(),
+                'type': 'coupon',
+              };
+            }
+          }
+        });
+      }
+    }
+
+    return aggregatedCoupons;
+  }
   void aggregateProductsFromSalesByCashOrCard() {
     aggregatedProductsList.clear();
     notifyListeners();
 
-    Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesReportListForSe);
-    aggregatedProductsList = aggregated.values.toList();
+    Map<String, Map<String, dynamic>> aggregatedProducts = aggregateProducts(filterSalesReportListForSe);
+
+    Map<String, Map<String, dynamic>> aggregateCoupons = aggregateCouponsForCash(filterSalesReportListForSe);
+
+    aggregatedProductsList = [
+      ...aggregatedProducts.values.toList(),
+      ...aggregateCoupons.values.toList(),
+    ];
     aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();
