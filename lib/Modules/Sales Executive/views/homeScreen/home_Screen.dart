@@ -675,7 +675,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                                       .homeSelectedRoute,
                                               fromWhere: 'SALES_EXECUTIVE',
                                               userDesignation:
-                                                  'Sales Executive',
+                                                  'Sales Executive',isFromPhoneOrder: 'YES',
                                             ),
                                             context);
                                         await salesManPro
