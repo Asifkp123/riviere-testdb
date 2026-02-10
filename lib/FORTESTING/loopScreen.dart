@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
     .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
     WriteBatch batch = db.batch();
@@ -387,7 +387,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
     WriteBatch batch = db.batch();
@@ -1559,7 +1559,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      // syncCouponsToStaffProducts("1756891204994000","1756893124480");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -1575,8 +1575,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
-                       // deleteCustomersWhereKottappadiSerive();
+                       deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();
                        // deleteCustomersWhereKottappadiSerive101Ser();
