@@ -185,7 +185,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
-                                    text: 'Active',
+                                    text: data!.customerStatus,
                                     fontSize: font16,
                                     fontweight: wt700,
                                     color: greenCB00,

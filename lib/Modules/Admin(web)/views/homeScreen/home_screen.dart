@@ -236,7 +236,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sidebarProvider.selectedIndex == 7
+                sidebarProvider.selectedIndex == 8
                     ? IconSidebarForAdmin()
                     : SidebarForAdmin(adminName: widget.addedByName),
                 sizedBoxWT10,

@@ -2139,11 +2139,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     if ( roomExists || hasAnyPhoneConflict) {
       enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
     }
-    enquiryMap['SEARCHABLE_FIELD'] = [
+    enquiryMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
       enquiryCustomerNameCt.text.toLowerCase(),
       phoneNumbers.first,
       customerId.toLowerCase(),
-    ];
+    );
+
     if (isSameAsMobile) {
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     } else {
@@ -2647,7 +2648,29 @@ class SalesExecutiveProvider with ChangeNotifier {
       await docRef.set(enquiryMap, SetOptions(merge: true));
     }
   }
+  List<String> generateSearchKeywords(
+      String name,
+      String phone,
+      String employeId,
+      ) {
+    List<String> keywords = [];
 
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    String lowerCasePlace = employeId.toLowerCase();
+    for (int i = 1; i <= lowerCasePlace.length; i++) {
+      keywords.add(lowerCasePlace.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+
+    return keywords;
+  }
   addEnquiryForExistingCustomer(
       BuildContext context,
       String route,
