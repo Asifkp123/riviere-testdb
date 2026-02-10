@@ -3231,7 +3231,7 @@ Future<void> deleteExcelCustomers() async {
     );
   }
 
-  print("Deletion complete.");
+  print("Deletion completeeeeee.");
 }
 
 
