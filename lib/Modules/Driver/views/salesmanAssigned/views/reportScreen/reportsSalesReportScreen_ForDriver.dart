@@ -152,7 +152,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                   ),
                                   if (!item.isExpandedList)
                                     Text_Widget(
-                                      text:  item.couponCount == 0?  "${item.totalBillAmount.toStringAsFixed(2)} AED":"${item.couponCount} ",
+                                      text:  item.couponCount == 0?  "${item.totalBillAmount.toStringAsFixed(2)} AED":"${item.couponCount} (Coupon)",
                                       // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                       //     ?
                                       // "${formatAmount(item.totalBillAmount)} AED",
