@@ -22,11 +22,16 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
       'Balance',
       'Damage',
       'Total Sales',
+      'Total Sales Amount',
       'Empty',
       'Empty Return',
       'New Agreements',
       'Extra Agreements',
+      'Deposit',
+      'Deposit Amount',
       'Return Agreements',
+      'Deposit Return',
+      'Deposit Return Amount',
       'Cancel Agreements',
       'Lost Agreements',
       'Missing',
@@ -59,11 +64,16 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           route['balance']?.toString() ?? '0',
           route['damage']?.toString() ?? '0',
           route['totalSales']?.toString() ?? '0',
+          (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
           route['empty']?.toString() ?? '0',
           route['emptyUnloaded']?.toString() ?? '0',
           route['newAgreements']?.toString() ?? '0',
           route['extraAgreements']?.toString() ?? '0',
+          route['depositCount']?.toString() ?? '0',
+          (route['depositAmount'] as double? ?? 0.0).toStringAsFixed(2),
           route['returnAgreements']?.toString() ?? '0',
+          route['depositReturnCount']?.toString() ?? '0',
+          (route['depositReturnAmount'] as double? ?? 0.0).toStringAsFixed(2),
           route['cancelAgreements']?.toString() ?? '0',
           route['lostAgreements']?.toString() ?? '0',
           route['missing']?.toString() ?? '0',
@@ -78,11 +88,16 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           'balance': filteredRouteData.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
           'damage': filteredRouteData.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
           'totalSales': filteredRouteData.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+          'totalSalesAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
           'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
           'emptyUnloaded': filteredRouteData.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
           'newAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
           'extraAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+          'depositCount': filteredRouteData.fold(0, (sum, route) => sum + (route['depositCount'] as int? ?? 0)),
+          'depositAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
           'returnAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+          'depositReturnCount': filteredRouteData.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+          'depositReturnAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
           'cancelAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
           'lostAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
           'missing': filteredRouteData.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
@@ -95,11 +110,16 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           calculatedTotal['balance']?.toString() ?? '0',
           calculatedTotal['damage']?.toString() ?? '0',
           calculatedTotal['totalSales']?.toString() ?? '0',
+          calculatedTotal['totalSalesAmount']?.toStringAsFixed(2) ?? '0',
           calculatedTotal['empty']?.toString() ?? '0',
           calculatedTotal['emptyUnloaded']?.toString() ?? '0',
           calculatedTotal['newAgreements']?.toString() ?? '0',
           calculatedTotal['extraAgreements']?.toString() ?? '0',
+          calculatedTotal['depositCount']?.toString() ?? '0',
+          calculatedTotal['depositAmount']?.toStringAsFixed(2) ?? '0',
           calculatedTotal['returnAgreements']?.toString() ?? '0',
+          calculatedTotal['depositReturnCount']?.toString() ?? '0',
+          calculatedTotal['depositReturnAmount']?.toStringAsFixed(2) ?? '0',
           calculatedTotal['cancelAgreements']?.toString() ?? '0',
           calculatedTotal['lostAgreements']?.toString() ?? '0',
           calculatedTotal['missing']?.toString() ?? '0',
@@ -793,7 +813,7 @@ class ProductsReportScreen extends StatelessWidget {
     List<String> columns = [
       'SL',
       'Route',
-      ...productNames.expand((product) => ['Issued $product', 'Return $product']).toList(),
+      ...productNames.expand((product) => [product, 'Return','Sales','Facility','Amount']).toList(),
     ];
 
     List<List<String>> rows = filteredProductData.map((routeData) {
@@ -803,6 +823,9 @@ class ProductsReportScreen extends StatelessWidget {
         ...productNames.expand((product) => [
           routeData['issued_$product']?.toString() ?? '0',
           routeData['return_$product']?.toString() ?? '0',
+          routeData['sales_$product']?.toString()    ?? '0',
+          routeData['facility_$product']?.toString() ?? '0',
+          (routeData['amount_$product'] as num?)?.toStringAsFixed(2) ?? '0.00',
         ]).toList(),
       ];
     }).toList();
@@ -813,14 +836,23 @@ class ProductsReportScreen extends StatelessWidget {
       for (String product in productNames) {
         int issuedTotal = 0;
         int returnTotal = 0;
+        int sales = 0;
+        int facility = 0;
+        num amount = 0.0;
 
         for (var routeData in filteredProductData) {
           issuedTotal += routeData['issued_$product'] as int? ?? 0;
           returnTotal += routeData['return_$product'] as int? ?? 0;
+          sales += routeData['sales_$product'] as int? ?? 0;
+          facility += routeData['facility_$product'] as int? ?? 0;
+          amount += routeData['amount_$product'] as num? ?? 0;
         }
 
         calculatedTotalRow['issued_$product'] = issuedTotal;
         calculatedTotalRow['return_$product'] = returnTotal;
+        calculatedTotalRow['sales_$product'] = sales;
+        calculatedTotalRow['facility_$product'] = facility;
+        calculatedTotalRow['amount_$product'] = amount;
       }
 
 
@@ -830,6 +862,9 @@ class ProductsReportScreen extends StatelessWidget {
         ...productNames.expand((product) => [
           calculatedTotalRow['issued_$product']?.toString() ?? '0',
           calculatedTotalRow['return_$product']?.toString() ?? '0',
+          calculatedTotalRow['sales_$product']?.toString() ?? '0',
+          calculatedTotalRow['facility_$product']?.toString() ?? '0',
+          calculatedTotalRow['amount_$product']?.toStringAsFixed(2) ?? '0.00',
         ]).toList(),
       ]);
     }
