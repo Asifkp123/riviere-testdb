@@ -15901,4 +15901,12 @@ print(room);
     }
   }
 
+
+  bool isPhoneOrdersLoading = false;
+
+  void setPhoneOrdersLoading(bool value) {
+    isPhoneOrdersLoading = value;
+    notifyListeners();
+  }
+
 }
