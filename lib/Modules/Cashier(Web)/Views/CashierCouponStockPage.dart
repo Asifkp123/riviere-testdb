@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -12,13 +13,16 @@ import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
 import '../Controllers/casher_controller.dart';
+import 'CashierCouponTransferReportPage.dart';
 
 class CashierCouponStockPage extends StatelessWidget {
   final String staffId;
+  final String regionId;
 
   const CashierCouponStockPage({
     super.key,
     required this.staffId,
+    required this.regionId,
   });
 
   @override
@@ -60,8 +64,39 @@ class CashierCouponStockPage extends StatelessWidget {
                     Expanded(
                       flex: 1,
                       child: InkWell(
-                        onTap: () {
+                        onTap: () async {
+                          // Show loading dialog
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (context) => Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
 
+                          // 1️⃣ Fetch staff lists for dropdowns
+                          await controller.fetchAllStaff(regionId);
+
+                          // 2️⃣ Fetch coupons for dropdown
+                          await controller.fetchCoupons(regionId);
+
+                          // 3️⃣ Set default date to today
+                          controller.selectedReportDate = DateTime.now();
+
+                          // 4️⃣ Fetch report data
+                          await controller.fetchCouponTransferReport(staffId, regionId);
+
+                          // Close loading dialog
+                          Navigator.pop(context);
+
+                          // Navigate to report page
+                          callNext(
+                            CashierCouponTransferReportPage(
+                              regionId: regionId,
+                              cashierId: staffId,
+                            ),
+                            context,
+                          );
                         },
                         child: Container(
                           height: 45,
@@ -179,7 +214,6 @@ class CashierCouponStockPage extends StatelessWidget {
     return CashierCouponListWidget(selectedTab: category,staffId: staffId,);
   }
 }
-
 class CashierCouponListWidget extends StatelessWidget {
   final String selectedTab;
   final String staffId;

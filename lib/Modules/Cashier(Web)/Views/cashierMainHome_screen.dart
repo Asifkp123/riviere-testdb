@@ -397,7 +397,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               await cashierPro.getCashierPendingCoupons(userId);
 
                               callNext(
-                                CashierCouponStockPage(staffId: userId),
+                                CashierCouponStockPage(staffId: userId,regionId: regionId,),
                                 context,
                               );
                             },

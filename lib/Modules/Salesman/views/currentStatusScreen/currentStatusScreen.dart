@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
+import '../CouponPage/SalesmanCouponListingPage.dart';
 import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
 import 'couponBookReport.dart';
 
@@ -364,48 +365,59 @@ class CurrentStatusScreen extends StatelessWidget {
                               }
                           ),
                           sizedBoxHT16,
-                          Consumer2<SaleReportScreenProvider,SalesManProvider>(
-                              builder: (context13,salesReportPro,salesmanPro,child) {
-                                return InkWell(
-                                  onTap: () async {
-                                    // callNext(ProductWiseSaleScreen(userId: userId, routeId:routeId.first ,), context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      color: blue8ED0,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: width / 20,
-                                          height: height / 40,
-                                          alignment: Alignment.center,
-                                          child: Icon(
-                                            CupertinoIcons.ticket_fill,
-                                            color: Colors.white,
-                                            size: width / 20,
-                                          ),
-                                        ),
-                                        sizedBoxWT10,
-                                        Text_Widget(
-                                          text: 'Coupons',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                          color: whiteFFFF,
-                                        ),
-                                        Spacer(),
-                                        const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: Icon(Icons.navigate_next_outlined,
-                                              color: whiteFFFF, size: 20),
-                                        ),
-                                      ],
-                                    ),
+                          Consumer2<SaleReportScreenProvider, SalesManProvider>(
+                            builder: (context13, salesReportPro, salesmanPro, child) {
+                              return salesmanPro.isLoadingSalesmanCouponPending
+                                  ? Center(
+                                child: Image.asset('assets/loading.gif', scale: 4.5),
+                              )
+                                  : InkWell(
+                                onTap: () async {
+                                  await salesmanPro.getSalesmanPendingCoupons(userId);
+                                  callNext(
+                                    SalesmanCouponListingPage(salesmanId: userId),
+                                    context,
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: blue8ED0,
                                   ),
-                                );
-                              }
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: width / 20,
+                                        height: height / 40,
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          CupertinoIcons.ticket_fill,
+                                          color: Colors.white,
+                                          size: width / 20,
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
+                                      Text_Widget(
+                                        text: 'Coupons',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                        color: whiteFFFF,
+                                      ),
+                                      const Spacer(),
+                                      const Padding(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: Icon(
+                                          Icons.navigate_next_outlined,
+                                          color: whiteFFFF,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           sizedBoxHT16,
                           Text_Widget(

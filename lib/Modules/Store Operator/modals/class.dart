@@ -195,6 +195,30 @@ class DriverStock {
     required this.coupons,
     required this.lastUpdated,
   });
+
+  @override
+  String toString() {
+    return '''
+DriverStock Details:
+-----------------------------------
+Driver: $driverName ($driverId)
+Region: $regionName ($regionId)
+Routes: ${routes.join(', ')}
+Route IDs: ${routeIds.join(', ')}
+-----------------------------------
+Stock - 5 Gallon:
+  Filledddddddddddddd: $filledFiveGallonStock
+  Empty:  $emptyFiveGallonStock
+-----------------------------------
+Lists:
+  Pet Bottles: ${petBottles.length} items
+  Accessories: ${accessories.length} items
+  Others:      ${others.length} items
+  Coupons:     ${coupons.length} items
+Last Updated: ${lastUpdated.toLocal()}
+-----------------------------------
+''';
+  }
 }
 class CouponItem {
   final String couponId;
