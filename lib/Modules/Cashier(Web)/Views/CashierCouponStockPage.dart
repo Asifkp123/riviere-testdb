@@ -65,7 +65,6 @@ class CashierCouponStockPage extends StatelessWidget {
                       flex: 1,
                       child: InkWell(
                         onTap: () async {
-                          // Show loading dialog
                           showDialog(
                             context: context,
                             barrierDismissible: false,
@@ -74,22 +73,11 @@ class CashierCouponStockPage extends StatelessWidget {
                             ),
                           );
 
-                          // 1️⃣ Fetch staff lists for dropdowns
                           await controller.fetchAllStaff(regionId);
-
-                          // 2️⃣ Fetch coupons for dropdown
                           await controller.fetchCoupons(regionId);
-
-                          // 3️⃣ Set default date to today
                           controller.selectedReportDate = DateTime.now();
-
-                          // 4️⃣ Fetch report data
                           await controller.fetchCouponTransferReport(staffId, regionId);
-
-                          // Close loading dialog
                           Navigator.pop(context);
-
-                          // Navigate to report page
                           callNext(
                             CashierCouponTransferReportPage(
                               regionId: regionId,
