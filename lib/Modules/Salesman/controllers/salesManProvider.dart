@@ -5244,7 +5244,8 @@ print("userId");
     
     isUpdatingProduct = true;
     notifyListeners();
-    
+
+    print('${stockId[0]} kFMLERKFJEROIF ');
     try {
       final availableStock = await getStockCount(stockId[0], item.productId);
       if (item.salesCount < availableStock) {
@@ -5273,7 +5274,7 @@ print("userId");
     
     isUpdatingProduct = true;
     notifyListeners();
-    
+
     try {
       final availableStock = await getStockCount(stockId[0], item.productId);
 
@@ -15898,6 +15899,14 @@ print(room);
     } catch (e) {
       return {'success': false, 'message': 'Error checking stock: $e'};
     }
+  }
+
+
+  bool isPhoneOrdersLoading = false;
+
+  void setPhoneOrdersLoading(bool value) {
+    isPhoneOrdersLoading = value;
+    notifyListeners();
   }
 
 }

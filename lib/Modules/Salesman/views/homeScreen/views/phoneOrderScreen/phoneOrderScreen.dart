@@ -200,6 +200,7 @@ class PhoneOrderScreen extends StatelessWidget {
   String userRouteNumber;
   String fromWhere;
   String userDesignation;
+  String? isFromPhoneOrder;
 
   PhoneOrderScreen({
     super.key,
@@ -209,6 +210,7 @@ class PhoneOrderScreen extends StatelessWidget {
     required this.userRouteNumber,
     required this.fromWhere,
     required this.userDesignation,
+    this.isFromPhoneOrder,
   });
 
   @override

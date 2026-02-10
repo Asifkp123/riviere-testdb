@@ -25,6 +25,44 @@ class CustomersScreen extends StatelessWidget {
     SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
     return SafeArea(
       child: Scaffold(
+        appBar: fromWhere == 'DRIVER'
+            ? AppBar(
+          elevation: 0,
+          backgroundColor: Colors.white,
+          leadingWidth: 48,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back_ios_new, color: Colors.black87,size: 20,),
+            onPressed: () => finish(context),
+          ),
+          titleSpacing: 0,
+          title: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.person, size: 26, color: Colors.blue),
+              ),
+              SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$userName',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '$route',
+                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        )
+            : null,
         backgroundColor: whiteF7F7,
         floatingActionButton: Visibility(visible: fromWhere!='BRANCH_MANAGER',
           child: Consumer<SalesManProvider>(
@@ -49,7 +87,7 @@ class CustomersScreen extends StatelessWidget {
 
                   callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                     regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
-      
+
                 },
                 backgroundColor: blue3F9D,
                 shape: const CircleBorder(),
@@ -105,11 +143,11 @@ class CustomersScreen extends StatelessWidget {
                                break;
                                case 'Follow-Up':
                                  salesExPro.clearCalenderVariables();
-      
+
                                  // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                                  // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-      
-      
+
+
                                  DateTime day = DateTime.now();
                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -118,7 +156,7 @@ class CustomersScreen extends StatelessWidget {
                                default:
                                  salesExPro.clearCalenderVariables();
                                break;
-      
+
                            }
                           },
                           CustomerCount: salesExPro.searchAllCustomersList.length,
@@ -130,7 +168,7 @@ class CustomersScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-      
+
                   sizedBoxHT10,
                   Expanded(
                       child: Consumer<SalesManProvider>(

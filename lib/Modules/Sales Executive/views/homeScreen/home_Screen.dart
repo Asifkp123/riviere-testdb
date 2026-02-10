@@ -635,83 +635,97 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             int notViewedCount = snapshot.data ?? 0;
                             return Stack(
                               children: [
-                                Consumer2<SalesManProvider,
-                                        SalesmenHomescreenProvider>(
-                                    builder: (context58, salesManPro,
-                                        salesHomePro, child) {
-                                  return Container(
-                                    // color: Colors.red,
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: InkWell(
-                                      onTap: () => runOnce(() async {
-                                        salesManPro.buildingSearchClear();
-                                        DateTime now = DateTime.now();
-                                        DateTime firstDate = DateTime(
-                                            now.year, now.month, now.day);
-                                        DateTime endDate = firstDate.add(
-                                            const Duration(
-                                                hours: 23,
-                                                minutes: 59,
-                                                seconds: 59));
-                                        salesManPro.updatePhoneOrderDate(now);
-                                        await salesManPro
-                                            .fetchPhoneOrdersForSalesMan(
-                                                regionId,
-                                                'Sales Executive',
-                                                salesExecutiveProvider
-                                                    .homeSelectedRoute,
-                                                "PENDING",
-                                                firstDate,
-                                                endDate);
-                                        salesHomePro.selectCategoryPhoneOrder(
-                                            'Pending');
-                                        callNext(
-                                            PhoneOrderScreen(
-                                              addedByName: userName,
-                                              addedById: userId,
-                                              addedByPhone: userPhone,
-                                              userRouteNumber:
-                                                  salesExecutiveProvider
-                                                      .homeSelectedRoute,
-                                              fromWhere: 'SALES_EXECUTIVE',
-                                              userDesignation:
-                                                  'Sales Executive',
-                                            ),
-                                            context);
-                                        await salesManPro
-                                            .markOrdersAsViewed(userId);
-                                      }),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 9, horizontal: 9),
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 6),
-                                        decoration: BoxDecoration(
-                                          color: blue8ED0,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                            builder: (context58, salesManPro, salesHomePro, child) {
+                              final bool isLoading = salesManPro.isPhoneOrdersLoading;
+
+                              return Container(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: InkWell(
+                                  onTap: isLoading
+                                      ? null
+                                      : () => runOnce(() async {
+                                    salesManPro.setPhoneOrdersLoading(true);
+
+                                    try {
+                                      salesManPro.buildingSearchClear();
+                                      DateTime now = DateTime.now();
+                                      DateTime firstDate =
+                                      DateTime(now.year, now.month, now.day);
+                                      DateTime endDate = firstDate.add(
+                                        const Duration(hours: 23, minutes: 59, seconds: 59),
+                                      );
+
+                                      salesManPro.updatePhoneOrderDate(now);
+
+                                      await salesManPro.fetchPhoneOrdersForSalesMan(
+                                        regionId,
+                                        'Sales Executive',
+                                        salesExecutiveProvider.homeSelectedRoute,
+                                        "PENDING",
+                                        firstDate,
+                                        endDate,
+                                      );
+
+                                      salesHomePro.selectCategoryPhoneOrder('Pending');
+
+                                      callNext(
+                                        PhoneOrderScreen(
+                                          addedByName: userName,
+                                          addedById: userId,
+                                          addedByPhone: userPhone,
+                                          userRouteNumber:
+                                          salesExecutiveProvider.homeSelectedRoute,
+                                          fromWhere: 'SALES_EXECUTIVE',
+                                          userDesignation: 'Sales Executive',
+                                          isFromPhoneOrder: 'YES',
                                         ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                              'assets/icons/order.png',
-                                              scale: 1.5,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text_Widget(
-                                              text: "Phone Orders",
-                                              fontSize: 14,
-                                              fontweight: wt400,
-                                              color: whiteFFFF,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                        context,
+                                      );
+
+                                      await salesManPro.markOrdersAsViewed(userId);
+                                    } catch (e) {
+                                      print("Error: $e");
+                                    } finally {
+                                      salesManPro.setPhoneOrdersLoading(false);
+                                    }
+                                  }),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 9),
+                                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                  );
-                                }),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        if (isLoading) ...[
+                                          SizedBox(
+                                            height: 20,
+                                            width: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ] else ...[
+                                          Image.asset('assets/icons/order.png', scale: 1.5),
+                                        ],
+                                        const SizedBox(width: 8),
+                                        Text_Widget(
+                                          text: isLoading ? "Loading..." : "Phone Orders",
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                            ),
                                 if (notViewedCount > 0)
                                   Positioned(
                                     right: 3,

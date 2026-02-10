@@ -13614,7 +13614,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
 
 
-  /// report code...................
+  /// OPTIMIZED report code...................
 
   DateTime? selectedReportDate;
   String selectedReportTab = 'All';
@@ -13625,32 +13625,27 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   List<Map<String, dynamic>> filteredReportData = [];
   bool isLoadingReport = false;
 
-// Select Date
   void selectReportDate(DateTime date) {
     selectedReportDate = date;
     notifyListeners();
   }
 
-// Select Tab
   void selectReportTab(String tab) {
     selectedReportTab = tab;
-    selectedReportStaff = 'All'; // Reset staff selection
+    selectedReportStaff = 'All';
     notifyListeners();
   }
 
-// Select Coupon
   void selectReportCoupon(String couponId) {
     selectedReportCoupon = couponId;
     notifyListeners();
   }
 
-// Select Staff
   void selectReportStaff(String staffId) {
     selectedReportStaff = staffId;
     notifyListeners();
   }
 
-// Fetch Report Data
   Future<void> fetchCouponTransferReport(String cashierId, String regionId) async {
     if (isLoadingReport) return;
 
@@ -13662,7 +13657,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       DateTime startDate = DateTime(targetDate.year, targetDate.month, targetDate.day);
       DateTime endDate = startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
 
-      // Fetch all approved transfers
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
@@ -13677,15 +13671,16 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       for (var doc in snapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
         List coupons = data['COUPONS'] ?? [];
+
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
 
           allReportData.add({
             'date': DateFormat('dd/MM/yyyy').format((data['ADDED_DATE'] as Timestamp).toDate()),
             'time': DateFormat('hh:mm a').format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'particular': data['TRANSFER_TO_CASHIER_NAME'] ??
+            'particular': data['TRANSFER_TO_STAFF_NAME'] ??
+                data['TRANSFER_TO_CASHIER_NAME'] ??
                 data['ADDED_BY_NAME'] ??
                 'Unknown',
             'jobRole': data['ADDED_BY_TYPE'] ?? '',
@@ -13699,14 +13694,25 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       }
 
       reportCouponList.clear();
-      for (String couponId in couponIds) {
-        var couponDoc = await db.collection('COUPONS').doc(couponId).get();
-        if (couponDoc.exists) {
-          Map<String, dynamic> couponData = couponDoc.data()!;
-          reportCouponList.add({
-            'couponId': couponId,
-            'name': couponData['NAME'] ?? '',
-          });
+
+      if (couponIds.isNotEmpty) {
+        List<String> couponIdsList = couponIds.toList();
+
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIdsList) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+            reportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
         }
       }
 
@@ -13722,8 +13728,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
   void filterReportData() {
     filteredReportData = allReportData.where((data) {
-
       bool tabMatch = true;
+
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
       } else if (selectedReportTab == 'Driver' ||
@@ -13741,6 +13747,4 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     }).toList();
 
     notifyListeners();
-  }
-
-}
+  }}
