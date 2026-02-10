@@ -139,7 +139,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                 ),
               ),
 
-              // Loading overlay
+
               if (provider.isSubmittingCouponTransfer)
                 Container(
                   color: Colors.black26,
@@ -232,7 +232,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         provider.selectedStaff != null
             ? Column(
           children: [
-            // Staff Details Container
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -275,8 +274,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
             ),
 
             SizedBox(height: 12),
-
-            // In-Hand Coupons Container
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(12),
@@ -585,7 +582,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                               ),
                               const SizedBox(width: 15),
 
-                              // Coupon Details (Name, Serial, Leaf)
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,7 +608,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                                 ),
                               ),
 
-                              // Transfer Quantity
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                 decoration: BoxDecoration(
@@ -638,7 +633,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
 
                 const SizedBox(height: 25),
 
-                // Action Buttons
                 Row(
                   children: [
                     Expanded(

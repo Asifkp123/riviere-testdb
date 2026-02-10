@@ -5,7 +5,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
 import '../Controllers/casher_controller.dart';
 
-
 class CashierCouponTransferReportPage extends StatefulWidget {
   final String cashierId;
   final String regionId;
@@ -35,62 +34,94 @@ class _CashierCouponTransferReportPageState
       ),
       body: Consumer<CashierProvider>(
         builder: (context, provider, child) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Date Picker Section
-                _buildDatePicker(provider),
+          return Stack(
+            children: [
+              // Main Content
+              SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Date Picker Section
+                    _buildDatePicker(provider),
 
-                SizedBox(height: 20),
+                    SizedBox(height: 20),
 
-                // Tab Selection (All, Warehouse, Driver, etc.)
-                _buildTabSelection(provider),
+                    // Tab Selection (All, Warehouse, Driver, etc.)
+                    _buildTabSelection(provider),
 
-                SizedBox(height: 20),
+                    SizedBox(height: 20),
 
-                // Staff Dropdown (if applicable for selected tab)
-                if (provider.selectedReportTab != 'All' &&
-                    provider.selectedReportTab != 'Warehouse')
-                  _buildStaffDropdown(provider),
+                    // Staff Dropdown (if applicable for selected tab)
+                    if (provider.selectedReportTab != 'All' &&
+                        provider.selectedReportTab != 'Warehouse')
+                      _buildStaffDropdown(provider),
 
-                if (provider.selectedReportTab != 'All' &&
-                    provider.selectedReportTab != 'Warehouse')
-                  SizedBox(height: 20),
+                    if (provider.selectedReportTab != 'All' &&
+                        provider.selectedReportTab != 'Warehouse')
+                      SizedBox(height: 20),
 
-                // Coupon Dropdown Section
-                _buildCouponDropdown(provider),
+                    // Coupon Dropdown Section
+                    _buildCouponDropdown(provider),
 
-                SizedBox(height: 30),
+                    SizedBox(height: 30),
 
-                // Report Results Section
-                if (provider.filteredReportData.isNotEmpty) ...[
-                  _buildReportResults(provider),
-                ] else if (!provider.isLoadingReport) ...[
-                  Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Text(
-                        'No data available',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey,
+                    // Report Results Section
+                    if (provider.filteredReportData.isNotEmpty) ...[
+                      _buildReportResults(provider),
+                    ] else if (!provider.isLoadingReport) ...[
+                      Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(40),
+                          child: Text(
+                            'No data available',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              // Loading Overlay - CENTER OF SCREEN
+              if (provider.isLoadingReport)
+                Container(
+                  color: Colors.black.withOpacity(0.3),
+                  child: Center(
+                    child: Card(
+                      elevation: 8,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(
+                              color: blue3F9D,
+                              strokeWidth: 3,
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              'Loading Report...',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: black1111,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ],
-
-                if (provider.isLoadingReport)
-                  Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-              ],
-            ),
+                ),
+            ],
           );
         },
       ),
