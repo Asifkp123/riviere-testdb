@@ -248,7 +248,16 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];
 
-                            final totalCount = provider.depositQuantity + provider.facilityQuantity - (int.tryParse(provider.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0);
+                            final totalRedeemedCouponQty = provider.selectedCoupons.fold<int>(
+                              0,
+                                  (sum, c) => sum + c.redeemedCount,
+                            );
+
+
+                            final totalCount = provider.depositQuantity +
+                                provider.facilityQuantity -
+                                totalRedeemedCouponQty;
+
                             final totalWaterPrice = provider.waterPrice * totalCount;
                      // if(totalCount>0){
                        items.add({
