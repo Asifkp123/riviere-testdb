@@ -2139,11 +2139,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     if ( roomExists || hasAnyPhoneConflict) {
       enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
     }
-    enquiryMap['SEARCHABLE_FIELD'] = [
+    enquiryMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
       enquiryCustomerNameCt.text.toLowerCase(),
       phoneNumbers.first,
       customerId.toLowerCase(),
-    ];
+    );
+
     if (isSameAsMobile) {
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     } else {
@@ -2647,7 +2648,29 @@ class SalesExecutiveProvider with ChangeNotifier {
       await docRef.set(enquiryMap, SetOptions(merge: true));
     }
   }
+  List<String> generateSearchKeywords(
+      String name,
+      String phone,
+      String employeId,
+      ) {
+    List<String> keywords = [];
 
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    String lowerCasePlace = employeId.toLowerCase();
+    for (int i = 1; i <= lowerCasePlace.length; i++) {
+      keywords.add(lowerCasePlace.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+
+    return keywords;
+  }
   addEnquiryForExistingCustomer(
       BuildContext context,
       String route,
@@ -3652,14 +3675,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
-      // if(loginUserJobRole=="Sales Executive"){
-      //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-      //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-      // }
-      // else{
-      //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-      //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-      // }
     }
     print("rhfffffffffff " + loginRegionId!);
 
@@ -3676,15 +3691,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         'CATEGORY': accessories.productCategory,
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
-      // if(loginUserJobRole=="Sales Executive"){
-      //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-      //       .doc(accessories.productId).
-      //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-      // }else {
-      //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-      //       .doc(accessories.productId).
-      //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-      // }
+
     }
     print("likuyjthgrfsdfghjkjhgf " + loginRegionId!);
 
@@ -4207,7 +4214,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }
-    if (loginJobRole == "Salesman") {
+    if (loginJobRole == "Salesman" ||loginJobRole == "Driver" ) {
       await db
           .collection("STOCKS")
           .doc(staffRouteId!.first)

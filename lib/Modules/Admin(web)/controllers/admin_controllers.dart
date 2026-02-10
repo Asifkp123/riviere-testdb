@@ -21725,8 +21725,8 @@ String _searchQuery='';
   DocumentSnapshot? enquiryLastDocument;
   List<List<DocumentSnapshot>> enquiryPages = [];
 
-  List<EnquiryModel> enquiryList = [];
-  List<EnquiryModel> filterEnquiryList = [];
+  List<CustomerModel> enquiryList = [];
+  List<CustomerModel> filterEnquiryList = [];
   String selectedSameCustomerStatus = 'REQUESTED';
   void sameCusRefresh(){
     selectedSameCustomerStatus = 'REQUESTED';
@@ -21739,7 +21739,54 @@ String _searchQuery='';
     fetchInitialSameCustomers();
     notifyListeners();
   }
-  Future<void> fetchInitialSameCustomers() async {
+  String normalizePhone(String phone) {
+    return phone.replaceAll(RegExp(r'\D'), '');
+  }
+  List<String> getCustomerPhonesFromModel(CustomerModel customer) {
+    final Set<String> phones = {};
+
+    String normalize(String v) =>
+        v.replaceAll(RegExp(r'\D'), '');
+
+    void add(String? v) {
+      if (v == null || v.trim().isEmpty) return;
+      final p = normalize(v);
+      if (p.isNotEmpty) phones.add(p);
+    }
+
+    // 🔹 Single fields
+    add(customer.customerPhone);
+    add(customer.whatsappNumber);
+    // add(customer.staffPhone);
+
+    // 🔹 Array field
+    if (customer.customerPhoneNumbers != null) {
+      for (final p in customer.customerPhoneNumbers!) {
+        add(p);
+      }
+    }
+
+    return phones.toList();
+  }
+  DateTime? sameCustomerStartDate;
+  DateTime? sameCustomerEndDate;
+  String selectedSameCustomerRegion = "All";
+  TextEditingController searchSameCustomerController =
+  TextEditingController();
+
+
+
+
+  Future<void> fetchInitialSameCustomers({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     isLoadingEnquiries = true;
     notifyListeners();
 
@@ -21748,20 +21795,112 @@ String _searchQuery='';
           .collection("SAME_CUSTOMERS")
           .orderBy("ENQUIRY_DATE", descending: true);
 
-      /// 🔹 STATUS FILTER
-      if (selectedSameCustomerStatus != ''||selectedSameCustomerStatus.isNotEmpty) {
+      Query countQuery =
+      FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+
+      /// 🔹 STATUS
+      if (statusQuery != null && statusQuery.isNotEmpty) {
         baseQuery = baseQuery.where(
-          'SAME_CUSTOMER_STATUS',
-          isEqualTo: selectedSameCustomerStatus,
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
+        countQuery = countQuery.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
         );
       }
 
-      /// 📊 COUNT
+      /// 🔹 REGION
+      if (regionQuery != null && regionQuery.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          "REGION_NAME",
+          isEqualTo: regionQuery,
+        );
+        countQuery = countQuery.where(
+          "REGION_NAME",
+          isEqualTo: regionQuery,
+        );
+      }
+
+      /// 🔹 ROUTE
+      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'Route') {
+        baseQuery = baseQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+        countQuery = countQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+      }
+
+      /// 🔹 ENQUIRY BY (ADMIN / STAFF)
+      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          'ADDED_ADMIN_TYPE',
+          isEqualTo: enquiryByQuery,
+        );
+        countQuery = countQuery.where(
+          'ADDED_ADMIN_TYPE',
+          isEqualTo: enquiryByQuery,
+        );
+      }
+
+      /// 🔹 EXECUTIVE
+      if (executiveQuery != null && executiveQuery.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          'ADDED_BY_NAME',
+          isEqualTo: executiveQuery,
+        );
+        countQuery = countQuery.where(
+          'ADDED_BY_NAME',
+          isEqualTo: executiveQuery,
+        );
+      }
+
+      /// 🔹 DATE RANGE
+      if (fromDate != null && toDate != null) {
+        final start = Timestamp.fromDate(fromDate);
+        final end = Timestamp.fromDate(
+          DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+          ),
+        );
+
+        baseQuery = baseQuery
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+
+        countQuery = countQuery
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+      }
+
+      /// 🔹 SEARCH
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final text = queryText.toLowerCase().trim();
+
+        baseQuery = baseQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+        countQuery = countQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+      }
+
+      /// 🔹 COUNT
       final countSnap =
-      await baseQuery.count().get(source: AggregateSource.server);
+      await countQuery.count().get(source: AggregateSource.server);
       enquiryDocCount = countSnap.count ?? 0;
 
-      /// 📥 FIRST PAGE
+      /// 🔹 FIRST PAGE
       final snap = await baseQuery.limit(enquiryPageSize).get();
 
       enquiryPages.clear();
@@ -21782,20 +21921,223 @@ String _searchQuery='';
     }
   }
 
+
+  Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
+    required String room,
+    required String location,
+    required String route,
+    required String building,
+    required String floor,
+    required List<String> phones,
+  }) async {
+    print("🔍 ===== FIND EXISTING CUSTOMER START =====");
+    print("📍 Location : $location");
+    print("🛣 Route    : $route");
+    print("🏢 Building : $building");
+    print("🪜 Floor    : $floor");
+    print("🚪 Room     : $room");
+    print("📞 Phones   : $phones");
+
+    /// 1️⃣ ROOM MATCH (HIGHEST PRIORITY)
+    final roomQuery = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('LOCATION', isEqualTo: location)
+        .where('ROUTE_NUMBER', isEqualTo: route)
+        .where('BUILDING_NAME', isEqualTo: building)
+        .where('FLOOR', isEqualTo: floor)
+        .where('ROOM_NUMBER', isEqualTo: room)
+        .limit(1)
+        .get();
+
+    if (roomQuery.docs.isNotEmpty) {
+      final doc = roomQuery.docs.first;
+      print("✅ ROOM MATCHED → customerId: ${doc.id}");
+
+      return CustomerDetailsModel.fromMap(
+        doc.data(),
+        doc.id,
+      );
+    }
+
+    /// 2️⃣ PHONE MATCH (GLOBAL)
+    for (final phone in phones) {
+      final phoneQuery = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_PHONE_NUMBERS', arrayContains: phone)
+          .limit(1)
+          .get();
+
+      if (phoneQuery.docs.isNotEmpty) {
+        final doc = phoneQuery.docs.first;
+        print("✅ PHONE MATCHED → customerId: ${doc.id}");
+
+        return CustomerDetailsModel.fromMap(
+          doc.data(),
+          doc.id,
+        );
+      }
+    }
+
+    print("🛑 NO ROOM OR PHONE MATCH → REJECTED");
+    return null;
+  }
+
+
+
+
+
+  Future<bool> checkPhoneExistsAnywhere(String phone) async {
+    final firestore = FirebaseFirestore.instance;
+    final normalizedPhone = normalizePhone(phone);
+
+    /// 🔹 String fields
+    final stringFields = [
+      'WHATSAPP_NUMBER',
+      'CUSTOMER_PHONE',
+      'STAFF_PHONE',
+    ];
+
+    // 1️⃣ Check STRING fields
+    for (final field in stringFields) {
+      final q = await firestore
+          .collection('CUSTOMERS')
+          .where(field, isEqualTo: normalizedPhone)
+          .limit(1)
+          .get();
+
+      if (q.docs.isNotEmpty) {
+        return true; // 🔥 FOUND
+      }
+    }
+
+    // 2️⃣ Check ARRAY field
+    final arrayQuery = await firestore
+        .collection('CUSTOMERS')
+        .where(
+      'CUSTOMER_PHONE_NUMBERS',
+      arrayContains: normalizedPhone,
+    )
+        .limit(1)
+        .get();
+
+    if (arrayQuery.docs.isNotEmpty) {
+      return true; // 🔥 FOUND
+    }
+
+    return false; // ❌ NOT FOUND
+  }
+
   void setSameCustomerStatus(String status) {
     selectedSameCustomerStatus = status;
     fetchInitialSameCustomers();
   }
+  Query _buildSameCustomerQuery({
+    required Query query,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    if (statusQuery != null && statusQuery.isNotEmpty) {
+      query = query.where(
+        "SAME_CUSTOMER_STATUS",
+        isEqualTo: statusQuery,
+      );
+    }
 
-  Future<void> fetchNextEnquiries() async {
+    if (regionQuery != null && regionQuery.isNotEmpty) {
+      query = query.where(
+        "REGION_NAME",
+        isEqualTo: regionQuery,
+      );
+    }
+
+    if (routeQuery != null &&
+        routeQuery.isNotEmpty &&
+        routeQuery != 'Route') {
+      query = query.where(
+        "ROUTE_NUMBER",
+        isEqualTo: routeQuery,
+      );
+    }
+
+    if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+      query = query.where(
+        "ADDED_ADMIN_TYPE",
+        isEqualTo: enquiryByQuery,
+      );
+    }
+
+    if (executiveQuery != null && executiveQuery.isNotEmpty) {
+      query = query.where(
+        "ADDED_BY_NAME",
+        isEqualTo: executiveQuery,
+      );
+    }
+
+    if (fromDate != null && toDate != null) {
+      final start = Timestamp.fromDate(fromDate);
+      final end = Timestamp.fromDate(
+        DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+        ),
+      );
+
+      query = query
+          .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+    }
+
+    if (queryText != null && queryText.trim().isNotEmpty) {
+      final text = queryText.toLowerCase().trim();
+      query = query.where(
+        "SEARCHABLE_FIELD",
+        arrayContains: text,
+      );
+    }
+
+    return query;
+  }
+
+  Future<void> fetchNextEnquiries({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (enquiryLastDocument == null) return;
 
     try {
-      dynamic query = FirebaseFirestore.instance
-          .collection("ENQUIRIES")
+      Query query = FirebaseFirestore.instance
+          .collection("SAME_CUSTOMERS")
           .orderBy("ENQUIRY_DATE", descending: true)
           .startAfterDocument(enquiryLastDocument!)
           .limit(enquiryPageSize);
+
+      query = _buildSameCustomerQuery(
+        query: query,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        statusQuery: statusQuery,
+        enquiryByQuery: enquiryByQuery,
+        executiveQuery: executiveQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
       final snap = await query.get();
 
@@ -21813,7 +22155,18 @@ String _searchQuery='';
 
     notifyListeners();
   }
-  Future<void> fetchEnquiriesAtPage(int pageIndex) async {
+
+  Future<void> fetchEnquiriesAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? statusQuery,
+        String? enquiryByQuery,
+        String? executiveQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (pageIndex < 0 ||
         pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
 
@@ -21824,10 +22177,20 @@ String _searchQuery='';
       if (pageIndex < enquiryPages.length) {
         enquiryCurrentPageIndex = pageIndex;
         _processFetchedEnquiries(enquiryPages[pageIndex]);
+        return;
       }
 
       for (int i = enquiryPages.length; i <= pageIndex; i++) {
-        await fetchNextEnquiries();
+        await fetchNextEnquiries(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          statusQuery: statusQuery,
+          enquiryByQuery: enquiryByQuery,
+          executiveQuery: executiveQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
       }
 
       enquiryCurrentPageIndex = pageIndex;
@@ -21839,6 +22202,7 @@ String _searchQuery='';
       notifyListeners();
     }
   }
+
   void _processFetchedEnquiries(List<DocumentSnapshot> docs) {
     enquiryList.clear();
     filterEnquiryList.clear();
@@ -21850,7 +22214,7 @@ String _searchQuery='';
         final data = docs[i].data();
         if (data == null || data is! Map<String, dynamic>) continue;
 
-        final model = EnquiryModel.fromMap(data)
+        final model = CustomerModel.fromJson(data)
         ;
 
         enquiryList.add(model);
