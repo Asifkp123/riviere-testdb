@@ -237,6 +237,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // String billId = timestampMillis.toString();
                             String agreementId = "Nw$billId";
 
+                            print('${provider.selectedCoupons.length}  RMFKMRFRN ');
                             await provider.enquiryToBillsFromContinue(
                               billId,
                               customerDetailsModel,

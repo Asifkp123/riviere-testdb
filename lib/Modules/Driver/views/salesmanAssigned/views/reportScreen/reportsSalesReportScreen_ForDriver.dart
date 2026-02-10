@@ -112,6 +112,18 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (!item.isExpandedList&&item.couponCount>0)
+                                Align(alignment: Alignment.topRight,
+                                  child: Text_Widget(
+                                    text:   "${item.totalBillAmount.toStringAsFixed(2)} AED",
+                                    // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
+                                    //     ?
+                                    // "${formatAmount(item.totalBillAmount)} AED",
+                                    //                 "${item.totalBillAmount.toStringAsFixed(2)} AED",
+                                    // : "${item.totalAmount} AED",
+
+                                    fontSize: font12,fontweight: FontWeight.w600,),
+                                ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -148,6 +160,8 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                       // : "${item.totalAmount} AED",
 
                                       fontSize: font12,fontweight: FontWeight.w600,),
+
+
 
                                 ],
                               ),
