@@ -348,7 +348,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "${customerData.customerPrice} AED",
+                                                text: "${customerData.customerPrice.toStringAsFixed(2)} AED",
                                                 fontSize: font14),
                                           ],
                                         ),

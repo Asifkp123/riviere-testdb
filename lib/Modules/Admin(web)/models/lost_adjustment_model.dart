@@ -1,0 +1,119 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class LostAdjustmentCustomerReportModel {
+  int? serialNo;
+
+  final String region;
+  final String route;
+  final DateTime dateTime;
+  final String staff;
+  final String salesExecutive;
+  final String customerType;
+  final String customerName;
+  final String customerId;
+  final String phoneNumber;
+  final String serviceDay;
+  final int dsrBottles;
+  final String buildingName;
+  final String floor;
+  final String roomNumber;
+
+  // 🔥 LOST PRODUCTS
+  final List<LostProductModel> lostProducts;
+
+  LostAdjustmentCustomerReportModel({
+    required this.region,
+    required this.route,
+    required this.dateTime,
+    required this.staff,
+    required this.salesExecutive,
+    required this.customerType,
+    required this.customerName,
+    required this.customerId,
+    required this.phoneNumber,
+    required this.serviceDay,
+    required this.dsrBottles,
+    required this.buildingName,
+    required this.floor,
+    required this.roomNumber,
+    required this.lostProducts,
+    this.serialNo,
+  });
+
+  factory LostAdjustmentCustomerReportModel.fromMap(
+      Map<String, dynamic> map) {
+    final lostProductMap =
+    Map<String, dynamic>.from(map['LOST_PRODUCTS_NOT_GIVEN'] ?? {});
+
+    final lostProducts = lostProductMap.values
+        .map((e) =>
+        LostProductModel.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+
+    return LostAdjustmentCustomerReportModel(
+      region: _str(map['REGION']),
+      route: _str(map['ROUTE']),
+      dateTime: _date(map['CREATED_AT']),
+      staff: _str(map['ADDED_ADMIN_TYPE']),
+      salesExecutive: _str(map['ADDED_BY_NAME']),
+      customerType: _str(map['CUSTOMER_CATEGORY']),
+      customerName: _str(map['CUSTOMER_NAME']),
+      customerId: _str(map['CUSTOMER_ID']),
+      phoneNumber: _str(map['CUSTOMER_PHONE']),
+      serviceDay: _str(map['DELIVERY_DAY']),
+      dsrBottles: _int(map['DSR_BOTTLES']),
+      buildingName: _str(map['BUILDING_NAME']),
+      floor: _str(map['FLOOR']),
+      roomNumber: _str(map['ROOM_NUMBER']),
+      lostProducts: lostProducts,
+    );
+  }
+
+  static String _str(dynamic v) => v?.toString() ?? '-';
+
+  static int _int(dynamic v) =>
+      v is int ? v : int.tryParse(v.toString()) ?? 0;
+
+  static DateTime _date(dynamic v) {
+    if (v is Timestamp) return v.toDate();
+    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+    return DateTime.now();
+  }
+}
+
+
+
+class LostProductModel {
+  final String productId;
+  final String productName;
+  final int quantity;
+  final int notGivenQuantity;
+  final int facilityQuantity;
+  final double price;
+
+  LostProductModel({
+    required this.productId,
+    required this.productName,
+    required this.quantity,
+    required this.notGivenQuantity,
+    required this.facilityQuantity,
+    required this.price,
+  });
+
+  factory LostProductModel.fromMap(Map<String, dynamic> map) {
+    return LostProductModel(
+      productId: map['PRODUCT_ID']?.toString() ?? '',
+      productName: map['PRODUCT_NAME']?.toString() ?? '-',
+      quantity: _toInt(map['QUANTITY']),
+      notGivenQuantity: _toInt(map['NOT_GIVEN_QUANTITY']),
+      facilityQuantity: _toInt(map['FACILITY_QUANTITY']),
+      price: _toDouble(map['PRICE']),
+    );
+  }
+
+  static int _toInt(dynamic v) =>
+      v is int ? v : int.tryParse(v.toString()) ?? 0;
+
+  static double _toDouble(dynamic v) =>
+      v is double ? v : double.tryParse(v.toString()) ?? 0.0;
+}

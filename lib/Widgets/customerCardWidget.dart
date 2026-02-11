@@ -216,7 +216,7 @@ class CustomerCardWidget extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                                  "${enquiry.customerPrice.toStringAsFixed(1)} AED",
+                                  "${enquiry.customerPrice.toStringAsFixed(2)} AED",
                               fontSize: 13.5,
                               fontweight: wt600,
                               color: blue3F9D,
@@ -536,7 +536,7 @@ class CustomerCardWidgetAdmin extends StatelessWidget {
                             ],
                           ),
                         Text(
-                          "${enquiry.customerPrice.toStringAsFixed(1)} AED",
+                          "${enquiry.customerPrice.toStringAsFixed(2)} AED",
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: wt600,

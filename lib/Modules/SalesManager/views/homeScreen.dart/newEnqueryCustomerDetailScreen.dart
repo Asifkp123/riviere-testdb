@@ -312,7 +312,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: enquiry.customerPrice.toString(), fontSize: font14),
+                                              text: enquiry.customerPrice.toStringAsFixed(2), fontSize: font14),
                                         ],
                                       ),
                                     ),

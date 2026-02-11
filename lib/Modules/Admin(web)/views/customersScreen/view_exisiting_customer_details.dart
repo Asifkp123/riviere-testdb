@@ -51,7 +51,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Customer Details ',
+        title: 'Existing Customer Details ',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -83,684 +83,309 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            children: [
-                              sizedBoxHT10,
-                              const CircleAvatar(
-                                radius: 22,
-                                backgroundColor: whiteFFFF,
-                                backgroundImage:
-                                AssetImage('assets/icons/person2_Icon.png'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: data!.customerName??'-',
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                              Text_Widget(
-                                text: data!.customerPhone??'-',
-                                fontSize: font14,
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_2_outlined,
-                                      color: blue3F9D,
-                                      size: 12,
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 2),
-                                      child: Text_Widget(
-                                        text: data!.classification??'-',
-                                        fontSize: font10,
-                                        color: blue3F9D,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          Spacer(),
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context, value, child) {
-                              if (value.isEditFOC) return SizedBox();
 
-                              return IconTextButton_Widget(
-                                image: 'assets/icons/edit_Icon.png',
-                                label: 'Edit',
-                                onPressed: () {
-                                  value.setFoc( data!.approvedFocBottles.toString());
 
-                                  value.toggleFOCEdit(true);
-                                },
-                                backgroundColor: blue8ED0,
-                                iconColor: whiteFFFF,
-                                width: 70,
-                                height: 30,
-                                borderRadius: 4,
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+
                       Row(
                         children: [
+                          /// CUSTOMER STATUS
                           Expanded(
-                            flex: 1,
-                            child: Container(
-                              margin: const EdgeInsets.only(top: 16),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 11, horizontal: 5),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: greyF4F5,
-                              ),
-                              child: Column(
-                                children: [
-                                  Text_Widget(
-                                      text: 'Customer Status',
-                                      fontSize: font10),
-                                  sizedBoxHT3,
-                                  Text_Widget(
-                                    text: data!.customerStatus??'-',
-                                    fontSize: font16,
-                                    fontweight: wt700,
-                                    color: greenCB00,
-                                  )
-                                ],
-                              ),
+                            child: _summaryCard(
+                              title: "Customer Status",
+                              value: data!.customerStatus ?? "-",
+                              valueColor: greenCB00,
                             ),
                           ),
-                          sizedBoxWT5,
+                          sizedBoxWT8,
+
+                          /// WEEKLY AVG
                           Expanded(
-                            flex: 1,
-                            child: Container(
-                              margin: const EdgeInsets.only(top: 16),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 11, horizontal: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: greyF4F5,
-                              ),
-                              child: Column(
-                                children: [
-                                  Text_Widget(
-                                      text: 'Weekly Average Consumption',
-                                      fontSize: font10),
-                                  sizedBoxHT3,
-                                  Consumer<CustomerDetailsProvider>(
-                                      builder: (context58, cPro, _) {
-                                        return Text_Widget(
-                                          text: cPro.weeklyAverage.toString(),
-                                          fontSize: font16,
-                                          fontweight: wt700,
-                                          color: blue8ED0,
-                                        );
-                                      }),
-                                ],
-                              ),
+                            child: _summaryCard(
+                              title: "Weekly Average Consumption",
+                              value: context
+                                  .watch<CustomerDetailsProvider>()
+                                  .weeklyAverage
+                                  .toString(),
+                              valueColor: blue8ED0,
+                            ),
+                          ),
+                          sizedBoxWT8,
+
+                          /// CUSTOMER PRICE  ✅ NEW (like image)
+                          Expanded(
+                            child: _summaryCard(
+                              title: "Customer Price",
+                              value: "${data!.customerPrice.toStringAsFixed(2)} AED",
+                              valueColor: blue3F9D,
                             ),
                           ),
                         ],
                       ),
+
                       sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(
-                            width: width / 2.5,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                    text: "Building Name",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.buildingName??'-', fontSize: font14),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT14,
-                          SizedBox(
-                            width: width / 2.5,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text_Widget(
-                                    text: "Building Number",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.buildingNumber??'-',
-                                    fontSize: font14),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context, value4, child) {
-                          if (!value4.isEditFOC) return SizedBox();
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isWide = constraints.maxWidth > 600;
 
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          return Wrap(
+                            spacing: 20,
+                            runSpacing: 16,
                             children: [
-                              Expanded(
-                                flex: 3,
-                                child: TextFormField_Widget(
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
-                                  ],
-                                  keyboardType: TextInputType.number,
-                                  controller: value4.enquiryCustomerFOCBottleCt,
-                                  title: "FOC Bottles",
-                                  onChanged: (String value) {
-                                    value4.fetchBottlePriceCalculation(value);
-                                  },
-                                  validator: (value) {
-                                    return null;
-                                  },
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Building Name",
+                                  value: data!.buildingName ?? '-',
                                 ),
                               ),
-                              SizedBox(width: 15),
-                              Consumer<SalesExecutiveProvider>(
-                                builder: (context, value, child) {
-                                  if (!value.isEditFOC) return const SizedBox();
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Building Number",
+                                  value: data!.buildingNumber ?? '-',
+                                ),
+                              ),
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Region",
+                                  value: data!.region ?? '-',
+                                ),
+                              ),
 
-                                  return Expanded(
-                                    flex: 1,
-                                    child: Column(
-                                      children: [
-                                        const SizedBox(height: 30),
-                                        value.isSavingFOC
-                                            ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.blue,
-                                          ),
-                                        ):IconTextButton_Widget(
-                                          label: value.isSavingFOC ? '' : 'Save',
-                                          onPressed: () async {
-                                            final foc = int.tryParse(value.enquiryCustomerFOCBottleCt.text) ?? 0;
-
-                                            if (foc <= 0) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('Please enter FOC bottle count'),
-                                                  backgroundColor: Colors.red,
-                                                ),
-                                              );
-                                              return;
-                                            }
-
-                                            if (foc == data!.approvedFocBottles) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('This FOC bottle count is already approved'),
-                                                  backgroundColor: Colors.orange,
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            await value.saveFocBottleDetails(
-                                              requestedBottles: data!.focBottlesCount!,
-
-                                              context: context,
-                                              customerId:
-                                              data!.customerId,
-                                              enquiryId:
-                                              data!.enquiryId,
-                                              userName:addedByName,
-                                              userPhone:addedByPhone,
-                                              userId:addedById,);
-
-                                            // ✅ Then close edit mode
-                                            value.toggleFOCEdit(false);
-                                          },
-                                          backgroundColor: blue8ED0,
-                                          iconColor: whiteFFFF,
-                                          width: 70,
-                                          height: 40,
-                                          borderRadius: 4,
-                                          image: 'assets/icons/edit_Icon.png',
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Route",
+                                  value: data!.route ?? '-',
+                                ),
+                              ),
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Floor",
+                                  value: data!.floor,
+                                ),
+                              ),
+                              SizedBox(
+                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Room Number",
+                                  value: data!.roomNumber,
+                                ),
                               ),
                             ],
                           );
                         },
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Region",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.region??'-', fontSize: font14),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Route",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.route??'-',fontSize: font14),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Floor",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.floor, fontSize: font14),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Room Number",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.roomNumber, fontSize: font14),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                      sizedBoxHT10,
+
 
                       // Expanded content
                       if (value.isExpanded)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Bottle Price",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "${data!.customerPrice} AED",
-                                          fontSize: font14),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Customer ID",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: data!.customerId ?? "Nil",
-                                          fontSize: font14),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Service Day",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: data!.serviceDay,
-                                          fontSize: font14),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Next Service Date",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                        // text: "12/12/2024",
-                                          text: calculateNextServiceDate(),
-                                          fontSize: font14),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: data!.customerPhoneNumbers.length > 1
-                                  ? data!.customerPhoneNumbers
-                                  .asMap()
-                                  .entries
-                                  .where((entry) => entry.key > 0)
-                                  .map((entry) {
-                                final index = entry.key;
-                                final number = entry.value;
-                                final label = index == 1
-                                    ? "Second Mobile Number"
-                                    : index == 2
-                                    ? "Third Mobile Number"
-                                    : index == 3
-                                    ? "Fourth Mobile Number"
-                                    : "Mobile Number ${index + 1}";
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isWide = constraints.maxWidth > 700;
+                            final itemWidth =
+                            isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth;
 
-                                return Column(
-                                  crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: label,
-                                      fontSize: font12,
-                                      color: grey9B9B,
-                                    ),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                      text: number,
-                                      fontSize: font14,
-                                    ),
-                                    sizedBoxHT10,
-                                  ],
-                                );
-                              }).toList()
-                                  : [],
-                            ),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "WhatsApp Number",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.whatsappNumber, fontSize: font14),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Email ID",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.email.isNotEmpty
-                                    ? data!.email
-                                    : "NIL",
-                                fontSize: font14),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Location",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(text: data!.location, fontSize: font14),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Building Location",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            if (data!.classification == "Corporate Customer")
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                                text: "Credit Limit",
-                                                color: grey9B9B,
-                                                fontSize: font12),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                                text: data!.creditLimit,
-                                                fontSize: font14),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                                text: "Payment Mode",
-                                                color: grey9B9B,
-                                                fontSize: font12),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                                text: data!.paymentMode,
-                                                fontSize: font14),
-                                          ],
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Payment Terms",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                      text: data!.paymentTerm,
-                                      fontSize: font14),
-                                  sizedBoxHT10,
-                                ],
-                              ),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.buildingLocation.isNotEmpty
-                                    ? data!.buildingLocation
-                                    : "Nil",
-                                fontSize: font14),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Street Name",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.streetName, fontSize: font14),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Main Road",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(text: data!.mainRoad, fontSize: font14),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            return Wrap(
+                              spacing: 20,
+                              runSpacing: 16,
                               children: [
+
+                                /// --- BASIC DETAILS ---
                                 SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Salesman",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "N/A", fontSize: font14),
-                                    ],
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Bottle Price",
+                                    value: "${data!.customerPrice.toStringAsFixed(2)} AED",
                                   ),
                                 ),
                                 SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Sales Executive",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: data!.addedByName,
-                                          fontSize: font14),
-                                    ],
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Customer ID",
+                                    value: data!.customerId ?? "Nil",
                                   ),
-                                )
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Previous Supplier",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: data!.previousSupplier, fontSize: font14),
-                            if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Requested Bottles",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                // Text_Widget(
-                                //     text: customerData.focBottlesCount.toString(),
-                                //     fontSize: font14),
-                                Text_Widget(
-                                  text: v10.enquiryCustomerFOCBottleCt.text,
-                                  fontSize: font14,
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Service Day",
+                                    value: data!.serviceDay,
+                                  ),
                                 ),
 
-                              ],
-                            ),
-                            if (data!.approvedFocBottles > 0)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Total FOC Bottles",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  // Text_Widget(
-                                  //     text: data!.focBottlesCount.toString(), fontSize: font14),
-                                  Text_Widget(
-                                      text: data!.approvedFocBottles != 0
-                                          ? data!.approvedFocBottles.toString()
-                                          : data!.focBottlesCount.toString(),
-                                      fontSize: font14),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Next Service Date",
+                                    value: calculateNextServiceDate(),
+                                  ),
+                                ),
+
+                                /// --- PHONE NUMBERS ---
+                                ...data!.customerPhoneNumbers.length > 1
+                                    ? data!.customerPhoneNumbers
+                                    .asMap()
+                                    .entries
+                                    .where((e) => e.key > 0)
+                                    .map((entry) {
+                                  final index = entry.key;
+                                  final label = index == 1
+                                      ? "Second Mobile Number"
+                                      : index == 2
+                                      ? "Third Mobile Number"
+                                      : index == 3
+                                      ? "Fourth Mobile Number"
+                                      : "Mobile Number ${index + 1}";
+                                  return SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: label,
+                                      value: entry.value,
+                                    ),
+                                  );
+                                }).toList()
+                                    : [],
+
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "WhatsApp Number",
+                                    value: data!.whatsappNumber,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Email ID",
+                                    value: data!.email.isNotEmpty ? data!.email : "NIL",
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Location",
+                                    value: data!.location,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Building Location",
+                                    value: data!.buildingLocation.isNotEmpty
+                                        ? data!.buildingLocation
+                                        : "Nil",
+                                  ),
+                                ),
+
+                                /// --- CORPORATE CUSTOMER ---
+                                if (data!.classification == "Corporate Customer") ...[
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Credit Limit",
+                                      value: data!.creditLimit,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Payment Mode",
+                                      value: data!.paymentMode,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Payment Terms",
+                                      value: data!.paymentTerm,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Credit Customer",
+                                      value: data!.isCreditCustomer,
+                                    ),
+                                  ),
                                 ],
-                              ),
-                            data!.classification == "Corporate Customer"
-                                ? Column(
-                              crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Credit Customer",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                Text_Widget(
-                                    text: data!.isCreditCustomer,
-                                    fontSize: font14),
+
+                                /// --- ADDRESS ---
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Street Name",
+                                    value: data!.streetName,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Main Road",
+                                    value: data!.mainRoad,
+                                  ),
+                                ),
+
+                                /// --- SALES ---
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Salesman",
+                                    value: "N/A",
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Sales Executive",
+                                    value: data!.addedByName,
+                                  ),
+                                ),
+
+                                /// --- SUPPLIER ---
+                                SizedBox(
+                                  width: itemWidth,
+                                  child: infoTile(
+                                    title: "Previous Supplier",
+                                    value: data!.previousSupplier,
+                                  ),
+                                ),
+
+                                /// --- FOC ---
+                                if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=
+                                    data!.approvedFocBottles)
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Requested Bottles",
+                                      value: v10.enquiryCustomerFOCBottleCt.text,
+                                    ),
+                                  ),
+
+                                if (data!.approvedFocBottles > 0)
+                                  SizedBox(
+                                    width: itemWidth,
+                                    child: infoTile(
+                                      title: "Total FOC Bottles",
+                                      value: data!.approvedFocBottles.toString(),
+                                    ),
+                                  ),
+
+                                /// --- REMARKS (FULL WIDTH) ---
+                                SizedBox(
+                                  width: constraints.maxWidth,
+                                  child: infoTile(
+                                    title: "Remarks",
+                                    value: data!.remarks,
+                                  ),
+                                ),
                               ],
-                            )
-                                : SizedBox(),
-                            sizedBoxHT10,
-                            Text_Widget(
-                                text: "Remarks",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(text: data!.remarks, fontSize: font14),
-                          ],
+                            );
+                          },
                         ),
+
 
                       Align(
                         alignment: Alignment.center,
@@ -839,94 +464,90 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
               }),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                          builder: (context25, customerPro, child) {
-                            return InkWell(
-                              onTap: () {
-                                customerPro
-                                    .fetchCustomerActivities(data!.customerId);
-                                callNext(CustomerDetailsActivity(), context);
+                    Consumer<CustomerDetailsProvider>(
+                        builder: (context25, customerPro, child) {
+                          return InkWell(
+                            onTap: () {
+                              customerPro
+                                  .fetchCustomerActivities(data!.customerId);
+                              callNext(CustomerDetailsActivity(), context);
 
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //       builder: (context) => ActivityScreen()),
-                                // );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.only(left: 15),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: whiteFFFF,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Activity",
-                                      fontSize: font14,
-                                    ),
-                                    const Spacer(),
-                                    const Padding(
-                                      padding: EdgeInsets.all(10),
-                                      child: Icon(
-                                        Icons.navigate_next_outlined,
-                                      ),
-                                    )
-                                  ],
-                                ),
+                              // Navigator.push(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //       builder: (context) => ActivityScreen()),
+                              // );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.only(left: 15),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
                               ),
-                            );
-                          }),
-                    ),
-                    sizedBoxWT8,
-                    Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                          builder: (context25, customerPro, child) {
-                            return InkWell(
-                              onTap: () {
-                                DateTime day = DateTime.now();
-                                DateTime firstDate =
-                                DateTime(day.year, day.month, day.day);
-                                DateTime endDate = DateTime(
-                                    day.year, day.month, day.day, 23, 59, 59, 999);
-                                customerPro.setSalesFromDate(day);
-                                customerPro.setSalesToDate(day);
-                                customerPro.fetchSalesForCustomer(
-                                    data!.customerId ?? "", firstDate, endDate);
-                                callNext(
-                                    SalesScreenForSalesman(
-                                      customerId: data!.customerId ?? "",
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: "Activity",
+                                    fontSize: font14,
+                                  ),
+                                  const Spacer(),
+                                  const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Icon(
+                                      Icons.navigate_next_outlined,
                                     ),
-                                    context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.only(left: 15),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: whiteFFFF,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Sales",
-                                      fontSize: font14,
-                                    ),
-                                    const Spacer(),
-                                    const Padding(
-                                      padding: EdgeInsets.all(10),
-                                      child: Icon(
-                                        Icons.navigate_next_outlined,
-                                      ),
-                                    )
-                                  ],
-                                ),
+                                  )
+                                ],
                               ),
-                            );
-                          }),
-                    ),
+                            ),
+                          );
+                        }),
+                    sizedBoxHT20,
+                    Consumer<CustomerDetailsProvider>(
+                        builder: (context25, customerPro, child) {
+                          return InkWell(
+                            onTap: () {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate =
+                              DateTime(day.year, day.month, day.day);
+                              DateTime endDate = DateTime(
+                                  day.year, day.month, day.day, 23, 59, 59, 999);
+                              customerPro.setSalesFromDate(day);
+                              customerPro.setSalesToDate(day);
+                              customerPro.fetchSalesForCustomer(
+                                  data!.customerId ?? "", firstDate, endDate);
+                              callNext(
+                                  SalesScreenForSalesman(
+                                    customerId: data!.customerId ?? "",
+                                  ),
+                                  context);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.only(left: 15),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: "Sales",
+                                    fontSize: font14,
+                                  ),
+                                  const Spacer(),
+                                  const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Icon(
+                                      Icons.navigate_next_outlined,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
                   ],
                 ),
               ),
@@ -1081,49 +702,6 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
               //     ),
               //   ),
               // ),
-              ///mark vacations
-              Visibility(
-                visible: fromWhere != 'BRANCH_MANAGER' &&
-                    fromWhere != 'SalesManager',
-                child: InkWell(
-                  onTap: () {
-                    showMarkVacationForSMDialog(context, data!);
-                    // showMarkVacationDialog(context);
-                  },
-                  child: Container(
-                    margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: yellowFBE6,
-                          child: ImageIcon(
-                              AssetImage('assets/icons/markVacation_Img.png'),
-                              color: yellowD300,
-                              size: 20),
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: "Mark Vacation",
-                          fontSize: font14,
-                        ),
-                        const Spacer(),
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
 
               ///service agreement
               Consumer<ServiceAgreementProviderForSE>(
@@ -1217,55 +795,33 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       ),
                     );
                   }),
-              Visibility(
-                visible: fromWhere != 'BRANCH_MANAGER' &&
-                    fromWhere != 'SalesManager',
-                child: InkWell(
-                  onTap: () {
-                    showRegisterComplaintDialog(
-                      context,
-                      data!,
-                    );
-                  },
-                  child: Container(
-                    margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: violet00DA,
-                          child: ImageIcon(
-                              AssetImage('assets/images/complaints.png'),
-                              color: violet100DA,
-                              size: 20),
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: "Register Complaint",
-                          fontSize: font14,
-                        ),
-                        const Spacer(),
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+
               sizedBoxHT10,
             ],
           ),
         ),
       ),
+    );
+  }
+  Widget infoTile({
+    required String title,
+    required String value,
+    CrossAxisAlignment align = CrossAxisAlignment.start,
+  }) {
+    return Column(
+      crossAxisAlignment: align,
+      children: [
+        Text_Widget(
+          text: title,
+          color: grey9B9B,
+          fontSize: font12,
+        ),
+        sizedBoxHT5,
+        Text_Widget(
+          text: value.isNotEmpty ? value : "Nil",
+          fontSize: font14,
+        ),
+      ],
     );
   }
 
@@ -3906,4 +3462,26 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
 //     ),
 //   );
 // }
+}
+Widget _summaryCard({
+  required String title,
+  required String value,
+  Color valueColor = Colors.black,
+}) {
+  return Column(
+    children: [
+      Text_Widget(
+        text: title,
+        fontSize: font10,
+        color: grey9B9B,
+      ),
+      sizedBoxHT4,
+      Text_Widget(
+        text: value,
+        fontSize: font16,
+        fontweight: wt700,
+        color: valueColor,
+      ),
+    ],
+  );
 }

@@ -772,7 +772,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       [
         _buildInfoItem(
           label: 'Customer Price',
-          value: customer.customerPrice.toString(),
+          value: customer.customerPrice.toStringAsFixed(2),
           valueColor: blue3F9D,
           valueWeight: wt700,
         ),
@@ -1513,7 +1513,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
       [
         _buildInfoItem(
           label: 'Customer Price',
-          value: customer.customerPrice.toString(),
+          value: customer.customerPrice.toStringAsFixed(2),
           valueColor: blue3F9D,
           valueWeight: wt700,
         ),

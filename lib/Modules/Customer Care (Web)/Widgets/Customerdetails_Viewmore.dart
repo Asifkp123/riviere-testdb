@@ -2222,7 +2222,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 // text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
-                                text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
+                                text:
+                                "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
+
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: blue3F9D,
@@ -2912,7 +2914,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
+                                text:
+                                "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
+
+                                // text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: blue3F9D,

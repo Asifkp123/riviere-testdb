@@ -2572,6 +2572,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2582,6 +2583,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2592,6 +2594,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -2600,6 +2603,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('STATUS', isEqualTo: 'COMPLETED')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -2609,6 +2613,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Shortage')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2618,6 +2623,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Excess')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2627,6 +2633,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -2636,6 +2643,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2666,6 +2674,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             'balance': 0,
             'damage': 0,
             'totalSales': 0,
+            'totalSalesAmount': 0,
+            'depositCount': 0,
+            'depositAmount': 0,
+            'depositReturnCount': 0,
+            'depositReturnAmount': 0,
             'empty': 0,
             'emptyUnloaded': 0,
             'newAgreements': 0,
@@ -2739,13 +2752,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       int totalSalesSum = 0;
+      double totalSalesAmountSum = 0.0;
+      double totalDepositCountSum = 0.0;
+      double totalDepositAmountSum = 0.0;
       for (var doc in (futures[5] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        double billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
 
         int totalSaleWithFoc = sales + foc;
         totalSalesSum += totalSaleWithFoc;
+        totalSalesAmountSum += billAmount;
+
         String? routeNumber;
         if (data['ROUTE_NUMBER'] != null) {
           routeNumber = data['ROUTE_NUMBER'].toString();
@@ -2753,6 +2772,27 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
           routeDataMap[routeNumber]!['totalSales'] =   (routeDataMap[routeNumber]!['totalSales'] as int) + totalSaleWithFoc;
+          routeDataMap[routeNumber]!['totalSalesAmount'] =
+          (routeDataMap[routeNumber]!['totalSalesAmount'] as double) + billAmount;
+        }
+        if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+          if (agreementType == "NEW" || agreementType == "EXTRA") {
+            double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+            double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+            double depositAmount = deposit * depositPrice;
+
+            totalDepositCountSum += deposit;
+            totalDepositAmountSum += depositAmount;
+
+            if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+              routeDataMap[routeNumber]!['depositCount'] =
+                  (routeDataMap[routeNumber]!['depositCount'] as double) + deposit;
+              routeDataMap[routeNumber]!['depositAmount'] =
+                  (routeDataMap[routeNumber]!['depositAmount'] as double) + depositAmount;
+            }
+          }
         }
       }
 
@@ -2793,6 +2833,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       int returnAgreementsSum = 0;
       int cancelAgreementsSum = 0;
       int lostAgreementsSum = 0;
+      int depositReturnCountSum = 0;
+      double depositReturnAmountSum = 0.0;
 
       for (var doc in (futures[8] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -2803,6 +2845,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (data['FIVE_GALLON_BOTTLE'] != null && data['FIVE_GALLON_BOTTLE'] is Map) {
           bottles = ((data['FIVE_GALLON_BOTTLE'] as Map)['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
         }
+        double returnAmount = -((data['TOTAL_PRICE'] ?? 0).toDouble());
 
         switch (agreementType) {
           case 'NEW':
@@ -2813,9 +2856,13 @@ class StoreManagerWebProvider with ChangeNotifier {
             break;
           case 'RETURN':
             returnAgreementsSum += bottles;
+            depositReturnCountSum += bottles;
+            depositReturnAmountSum += returnAmount;
             break;
           case 'CANCEL':
             cancelAgreementsSum += bottles;
+            depositReturnCountSum += bottles;
+            depositReturnAmountSum += returnAmount;
             break;
           case 'LOST':
             lostAgreementsSum += bottles;
@@ -2835,10 +2882,14 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'RETURN':
               routeDataMap[routeNumber]!['returnAgreements'] =
                   (routeDataMap[routeNumber]!['returnAgreements'] as int) + bottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] = (routeDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+              routeDataMap[routeNumber]!['depositReturnAmount'] = (routeDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
               break;
             case 'CANCEL':
               routeDataMap[routeNumber]!['cancelAgreements'] =
                   (routeDataMap[routeNumber]!['cancelAgreements'] as int) + bottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] = (routeDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+              routeDataMap[routeNumber]!['depositReturnAmount'] = (routeDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
               break;
             case 'LOST':
               routeDataMap[routeNumber]!['lostAgreements'] =
@@ -2883,6 +2934,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         'balance': totalBalance,
         'damage': damageSum,
         'totalSales':totalSalesSum,
+        'totalSalesAmount':totalSalesAmountSum,
+        'depositCount': totalDepositCountSum,    // ADD THIS
+        'depositAmount': totalDepositAmountSum,
+        'depositReturnCount': depositReturnCountSum,    // ADD THIS
+        'depositReturnAmount': depositReturnAmountSum,
         'empty': totalEmpty,
         'emptyUnloaded': emptyUnloadedSum,
         'newAgreements': newAgreementsSum,
@@ -2940,20 +2996,34 @@ class StoreManagerWebProvider with ChangeNotifier {
       final loadedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          // .orderBy("ADDED_DATE")
           .get();
 
       final unloadedSnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          // .orderBy("ADDED_DATE")
           .get();
+
+      final billsSnapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          // .orderBy("ADDED_BY_DESIGNATION")
+          .get();
+
 
       if (routesSnapshot.docs.isNotEmpty) {
         lastRouteDocument = routesSnapshot.docs.last;
@@ -2985,6 +3055,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
       }
+
+      for (var doc in billsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        if (data['PRODUCTS'] is Map) {
+          Map<String, dynamic> products = Map<String, dynamic>.from(data['PRODUCTS']);
+          for (var productEntry in products.values) {
+            String name = productEntry['NAME']?.toString() ?? '';
+            if (name.isNotEmpty) uniqueProducts.add(name);
+          }
+        }
+      }
+
       productNames = uniqueProducts.toList()..sort();
       Map<String, Map<String, dynamic>> routeDataMap = {};
       for (var doc in routesSnapshot.docs) {
@@ -2996,6 +3078,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             'routeName': routeNumber,
             ...Map.fromIterable(productNames, key: (p) => 'issued_$p', value: (p) => 0),
             ...Map.fromIterable(productNames, key: (p) => 'return_$p', value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'sales_$p',    value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'facility_$p', value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'amount_$p',   value: (p) => 0.0),
           };
         }
       }
@@ -3036,16 +3121,53 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+    for (var doc in billsSnapshot.docs) {
+      Map<String, dynamic> data = doc.data();
+      String? routeNumber = data['ROUTE_NUMBER']?.toString();
+      if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+      if (data['PRODUCTS'] is Map) {
+        Map<String, dynamic> products = Map<String, dynamic>.from(data['PRODUCTS']);
+        for (var productEntry in products.values) {
+          String plan       = productEntry['PLAN']?.toString() ?? '';
+          String name       = productEntry['NAME']?.toString() ?? '';
+          int    quantity   = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+          double amount     = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+
+          if (name.isEmpty || !productNames.contains(name)) continue;
+
+          if (plan == "Sale") {
+            routeDataMap[routeNumber]!['sales_$name'] =
+                (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+            routeDataMap[routeNumber]!['amount_$name'] =
+                (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+          }
+          if (plan == "Facility") {
+            routeDataMap[routeNumber]!['facility_$name'] =
+                (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+          }
+        }
+      }
+    }
+
       Map<String, dynamic> totals = {'routeName': 'Total'};
       for (String product in productNames) {
         int issuedTotal = 0;
         int returnTotal = 0;
+        int salesTotal    = 0;
+        int facilityTotal = 0;
+        double amountTotal = 0.0;
         for (var routeData in routeDataMap.values) {
           issuedTotal += routeData['issued_$product'] as int;
           returnTotal += routeData['return_$product'] as int;
+          salesTotal    += routeData['sales_$product']    as int?    ?? 0;
+          facilityTotal += routeData['facility_$product'] as int?    ?? 0;
+          amountTotal   += (routeData['amount_$product']  as num?)?.toDouble() ?? 0.0;
         }
         totals['issued_$product'] = issuedTotal;
         totals['return_$product'] = returnTotal;
+        totals['sales_$product']    = salesTotal;
+        totals['facility_$product'] = facilityTotal;
+        totals['amount_$product']   = amountTotal;
       }
 
       productDataList = routeDataMap.values.toList();
@@ -3104,6 +3226,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             'balance': 0,
             'damage': 0,
             'totalSales': 0,
+            'totalSalesAmount': 0.00,
+            'depositCount': 0,
+            'depositAmount': 0.00,
+            'depositReturnCount': 0,
+            'depositReturnAmount': 0.00,
             'empty': 0,
             'emptyUnloaded': 0,
             'newAgreements': 0,
@@ -3131,6 +3258,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -3139,12 +3267,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
         FirebaseFirestore.instance
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('STATUS', isEqualTo: 'COMPLETED')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -3152,6 +3282,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Shortage')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3159,6 +3290,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Excess')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3166,12 +3298,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -3218,10 +3352,27 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var doc in (futures[3] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        double billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
         String? routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
           newRouteDataMap[routeNumber]!['totalSales'] =
               (newRouteDataMap[routeNumber]!['totalSales'] as int) + sales;
+          newRouteDataMap[routeNumber]!['totalSalesAmount'] =
+              (newRouteDataMap[routeNumber]!['totalSalesAmount'] as double) + billAmount;
+        }
+        if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+          if (agreementType == "NEW" || agreementType == "EXTRA") {
+            double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+            double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+            double depositAmount = deposit * depositPrice;
+
+            newRouteDataMap[routeNumber]!['depositCount'] =
+                (newRouteDataMap[routeNumber]!['depositCount'] as double) + deposit;
+            newRouteDataMap[routeNumber]!['depositAmount'] =
+                (newRouteDataMap[routeNumber]!['depositAmount'] as double) + depositAmount;
+          }
         }
       }
 
@@ -3262,6 +3413,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (data['FIVE_GALLON_BOTTLE'] != null && data['FIVE_GALLON_BOTTLE'] is Map) {
           bottles = ((data['FIVE_GALLON_BOTTLE'] as Map)['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
         }
+        double returnAmount = -((data['TOTAL_PRICE'] ?? 0).toDouble());
+
         if (routeNumber.isNotEmpty && newRouteDataMap.containsKey(routeNumber)) {
           switch (agreementType) {
             case 'NEW':
@@ -3279,10 +3432,22 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'RETURN':
               newRouteDataMap[routeNumber]!['returnAgreements'] =
                   (newRouteDataMap[routeNumber]!['returnAgreements'] as int) + bottles;
+
+              newRouteDataMap[routeNumber]!['depositReturnCount'] =
+                  (newRouteDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+
+              newRouteDataMap[routeNumber]!['depositReturnAmount'] =
+                  (newRouteDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
+
               break;
             case 'CANCEL':
               newRouteDataMap[routeNumber]!['cancelAgreements'] =
                   (newRouteDataMap[routeNumber]!['cancelAgreements'] as int) + bottles;
+              newRouteDataMap[routeNumber]!['depositReturnCount'] =
+                  (newRouteDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+
+              newRouteDataMap[routeNumber]!['depositReturnAmount'] =
+                  (newRouteDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
               break;
             case 'LOST':
               newRouteDataMap[routeNumber]!['lostAgreements'] =
@@ -3356,6 +3521,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             'routeName': routeNumber,
             ...Map.fromIterable(productNames, key: (p) => 'issued_$p', value: (p) => 0),
             ...Map.fromIterable(productNames, key: (p) => 'return_$p', value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'sales_$p',    value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'facility_$p', value: (p) => 0),
+            ...Map.fromIterable(productNames, key: (p) => 'amount_$p',   value: (p) => 0.0),
           };
         }
       }
@@ -3376,6 +3544,14 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+            // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            // .orderBy("ADDED_BY_DESIGNATION")
             .get(),
       ]);
 
@@ -3417,6 +3593,34 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      for (var doc in (futures[2] as QuerySnapshot).docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String? routeNumber = data['ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (data['PRODUCTS'] is Map) {
+          Map<String, dynamic> products = Map<String, dynamic>.from(data['PRODUCTS']);
+          for (var productEntry in products.values) {
+            String plan     = productEntry['PLAN']?.toString() ?? '';
+            String name     = productEntry['NAME']?.toString() ?? '';
+            int    quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+            double amount   = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+
+            if (name.isEmpty || !productNames.contains(name)) continue;
+
+            if (plan == "Sale") {
+              newRouteDataMap[routeNumber]!['sales_$name'] =
+                  (newRouteDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+              newRouteDataMap[routeNumber]!['amount_$name'] =
+                  (newRouteDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+            }
+            if (plan == "Facility") {
+              newRouteDataMap[routeNumber]!['facility_$name'] =
+                  (newRouteDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
       List<Map<String, dynamic>> newRoutes = newRouteDataMap.values.toList();
       productDataList.addAll(newRoutes);
 
@@ -3424,12 +3628,21 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (String product in productNames) {
         int issuedTotal = 0;
         int returnTotal = 0;
+        int    salesTotal    = 0;
+        int    facilityTotal = 0;
+        double amountTotal   = 0.0;
         for (var routeData in productDataList) {
           issuedTotal += routeData['issued_$product'] as int;
           returnTotal += routeData['return_$product'] as int;
+          salesTotal    += routeData['sales_$product']    as int?    ?? 0;
+          facilityTotal += routeData['facility_$product'] as int?    ?? 0;
+          amountTotal   += (routeData['amount_$product']  as num?)?.toDouble() ?? 0.0;
         }
         totals['issued_$product'] = issuedTotal;
         totals['return_$product'] = returnTotal;
+        totals['sales_$product']    = salesTotal;
+        totals['facility_$product'] = facilityTotal;
+        totals['amount_$product']   = amountTotal;
       }
       productTotalRow = totals;
 

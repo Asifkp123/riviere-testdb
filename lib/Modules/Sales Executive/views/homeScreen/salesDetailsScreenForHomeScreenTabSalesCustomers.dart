@@ -435,7 +435,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "${widget.customerData.customerPrice} AED",
+                                                text: "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
                                                 fontSize: font14),
                                           ],
                                         ),

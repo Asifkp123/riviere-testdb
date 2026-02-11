@@ -262,7 +262,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${customerData.customerPrice.toStringAsFixed(1)} AED", fontSize: font14),
+                                          text: "${customerData.customerPrice.toStringAsFixed(2)} AED", fontSize: font14),
                                     ],
                                   ),
                                 ),

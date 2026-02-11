@@ -654,7 +654,7 @@ class CustomerCard extends StatelessWidget {
                                     ],
                                   ),
                                   Text(
-                                    "${customer.customerPrice.toStringAsFixed(1)} AED",
+                                    "${customer.customerPrice.toStringAsFixed(2)} AED",
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
