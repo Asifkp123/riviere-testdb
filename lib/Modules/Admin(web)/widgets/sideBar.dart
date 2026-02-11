@@ -863,6 +863,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 11,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(11);
+                reportsPro.refreshLostAdjustmentReport(adminPro);
 
               // sidebarProvider.setSelectedIndex(3);
               },

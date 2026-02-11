@@ -44,7 +44,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
-    // fetchRegionsFromFirestore();
+    fetchRegionsFromFirestore();
     fetchStaffTypes();
     getAllProducts();
     fetchAllRegions();

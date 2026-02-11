@@ -42,17 +42,28 @@ class LostAdjustmentCustomerReportModel {
 
   factory LostAdjustmentCustomerReportModel.fromMap(
       Map<String, dynamic> map) {
-    final lostProductMap =
-    Map<String, dynamic>.from(map['LOST_PRODUCTS_NOT_GIVEN'] ?? {});
 
-    final lostProducts = lostProductMap.values
-        .map((e) =>
-        LostProductModel.fromMap(Map<String, dynamic>.from(e)))
-        .toList();
+    final rawMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+
+    List<LostProductModel> lostProducts = [];
+
+    if (rawMap != null && rawMap is Map) {
+      final lostProductMap = Map<String, dynamic>.from(rawMap);
+
+      lostProducts = lostProductMap.entries.map((entry) {
+        final productId = entry.key; // 🔥 map key is productId
+        final productData = Map<String, dynamic>.from(entry.value);
+
+        return LostProductModel.fromMap({
+          ...productData,
+          'PRODUCT_ID': productId, // ensure id is always set
+        });
+      }).toList();
+    }
 
     return LostAdjustmentCustomerReportModel(
       region: _str(map['REGION']),
-      route: _str(map['ROUTE']),
+      route: _str(map['ROUTE_NUMBER']),
       dateTime: _date(map['CREATED_AT']),
       staff: _str(map['ADDED_ADMIN_TYPE']),
       salesExecutive: _str(map['ADDED_BY_NAME']),
@@ -68,6 +79,8 @@ class LostAdjustmentCustomerReportModel {
       lostProducts: lostProducts,
     );
   }
+
+
 
   static String _str(dynamic v) => v?.toString() ?? '-';
 
