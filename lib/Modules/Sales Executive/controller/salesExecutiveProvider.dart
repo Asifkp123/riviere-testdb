@@ -8035,6 +8035,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       String userId, String fromWhere, var startDate, var endDate) async {
     salesByTypeAmount = 0;
     salesByCardTypeCount = 0;
+    aggregatedProductsList.clear();
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
@@ -8250,6 +8251,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   fetchSalesByCoupon(String userId, var startDate, var endDate) async {
     salesByCouponAmount = 0;
     salesByCouponCount = 0;
+    aggregatedCouponsList.clear();
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     filterSalesCouponReportListForSe.clear();

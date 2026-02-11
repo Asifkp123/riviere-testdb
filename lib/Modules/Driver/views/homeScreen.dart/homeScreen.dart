@@ -1050,7 +1050,131 @@ class HomeScreen_Driver extends StatelessWidget {
                                     );
                                   },
                                 ),
+                                const SizedBox(
+                                  height: 20,
+                                ),
+                                Text_Widget(
+                                  text: 'Coupons',
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                ),
+                                const SizedBox(height: 13),
+
+                                driverPro.staffCoupons.isEmpty
+                                    ? Container(
+                                  padding: const EdgeInsets.all(16),
+                                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'No Coupons Available',
+                                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                                    ),
+                                  ),
+                                )
+                                    : ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: driverPro.staffCoupons.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context, int index) {
+                                    final coupon = driverPro.staffCoupons[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(15),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            // Coupon Image
+                                            Container(
+                                              height: 40,
+                                              width: 40,
+                                              margin: EdgeInsets.only(right: 10),
+                                              padding: EdgeInsets.all(6),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Image.asset(
+                                                'assets/coupen_Img.png',
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+
+                                            // Coupon Details
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: coupon.name,
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                  SizedBox(height: 4),
+                                                  Row(
+                                                    children: [
+                                                      Text(
+                                                        'Serial: ${coupon.serialNumber}',
+                                                        style: TextStyle(
+                                                          fontSize: 11,
+                                                          color: Colors.grey.shade600,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 10),
+                                                      Text(
+                                                        'Leafs: ${coupon.leafCount}',
+                                                        style: TextStyle(
+                                                          fontSize: 11,
+                                                          color: Colors.grey.shade600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+
+                                            // Stock Count
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: greenFFBA.withOpacity(0.2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: driverProvider.istockLoading
+                                                  ? Text(
+                                                "Loading...",
+                                                style: TextStyle(color: Colors.green, fontSize: 13),
+                                              )
+                                                  : Text_Widget(
+                                                text: '${coupon.stock}',
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                                color: Colors.green,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                                 sizedBoxHT25,
+
                                 Consumer2<SaleReportScreenProvider,SalesManProvider>(
                                     builder: (context13,salesReportPro,salesmanPro,child) {
                                       return InkWell(

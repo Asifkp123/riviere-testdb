@@ -339,22 +339,6 @@ class Dashboardsection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 InkWell(
-                  // onTap: () async {
-                  //   DateTime? pickedDate = await showDatePicker(
-                  //     context: context,
-                  //     initialDate: dateProvider.selectedDate,
-                  //     firstDate: DateTime(2000),
-                  //     lastDate: DateTime.now(),
-                  //   );
-                  //   if (pickedDate != null) {
-                  //     dateProvider.updateDate(pickedDate);
-                  //     final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-                  //
-                  //     DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
-                  //     await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
-                  //
-                  //   }
-                  // },
                   onTap: () async {
                     DateTime? pickedDate = await showDatePicker(
                       context: context,

@@ -1022,6 +1022,7 @@ print(1111111111111);
       notifyCashPaymentsLoader(true);
       // Clear lists at beginning of function
       filterSalesByCashList.clear();
+      aggregatedProductsList.clear();
       salesByCashList.clear();
       totalCashPayments = 0;
       totalCashPaymentsCount = 0;
@@ -1193,6 +1194,7 @@ int totalCardPaymentsCount=0;
       ) async {
     try {
       // Start loading state
+      aggregatedProductsList.clear();
       notifyCardPaymentsLoader(true);
 
       // Clear lists at beginning of function
@@ -1503,6 +1505,8 @@ for(var item in filterCorporateReportList){
       DateTime endDate,
       )
   async {
+    aggregatedCouponsList.clear();
+    notifyListeners();
     try {
       final results = await Future.wait([
       db.collection("BILLS")
@@ -1599,6 +1603,8 @@ for(var item in filterCorporateReportList){
   bool showCouponsList = false;
 
   void aggregateCouponsFromSales() {
+    aggregatedCouponsList.clear();
+    notifyListeners();
     Map<String, Map<String, dynamic>> aggregated = aggregateCoupons(filterCouponReportList);
     aggregatedCouponsList = aggregated.values.toList();
 

@@ -118,11 +118,14 @@ class stockTransferScreenForDriver extends StatelessWidget {
                               provider.setTabIndex(index);
 
                               if (index == 0) {
-                             // await   provider.getStockTransferPending();
+                                await provider.getDriverPendingCoupons(addedById);
+                                // await   provider.getStockTransferPending();
                               } else if (index == 1) {
                                 await provider.getStockTransferApproved();
+                                await provider.getDriverApprovedCoupons(addedById);
                               }else if (index == 2) {
                                 await provider.getStockTransferRejected();
+                                await provider.getDriverRejectedCoupons(addedById);
                               }
                             },
                             isScrollable: false,
@@ -168,10 +171,10 @@ class stockTransferScreenForDriver extends StatelessWidget {
                         builder: (context5, provider, _) {
                           return IndexedStack(
                             index: provider.currentTabIndex,
-                            children: const [
-                              StockTransferPendingScreenForDriver(),
-                              StockTransferApprovedScreenForDriver(),
-                              Rejectedstocktransfersscreen(),
+                            children: [
+                              StockTransferPendingScreenForDriver(driverId: addedById,),
+                              const StockTransferApprovedScreenForDriver(),
+                              const Rejectedstocktransfersscreen(),
                             ],
                           );
                         },

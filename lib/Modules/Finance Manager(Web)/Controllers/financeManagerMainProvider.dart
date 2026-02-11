@@ -6050,7 +6050,8 @@ print("starting the sectoin....................");
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -6059,7 +6060,9 @@ print("starting the sectoin....................");
       totalDsrBottles += netFilled;
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc; 
+      // totalMfocBottles += mfoc; 
+
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -6102,6 +6105,29 @@ print("starting the sectoin....................");
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -6288,6 +6314,9 @@ print("starting the sectoin....................");
     double totalDsrBottles=0.0;
     double totalDsrBottlesAmount=0.0;
     double actualGrandTotal = 0.0; // Added this line
+    double totalFocBottles = 0.0;
+    double totalMfocBottles = 0.0;
+
     totalSalesProductsHistory.clear();
     QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_ID", isEqualTo: staffId)
@@ -6299,6 +6328,14 @@ print("starting the sectoin....................");
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+      
+      totalFocBottles += foc;
+      totalMfocBottles += mfoc;
+
+
       /// vat added............
       totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
@@ -6395,6 +6432,25 @@ print("starting the sectoin....................");
       'category': 'Five Gallon Facility',
     });
 
+    if (totalFocBottles > 0) {
+      totalSalesProductsHistory.add({
+        'name': 'FOC Bottles',
+        'count': totalFocBottles,
+        'totalAmount': 0,
+        'category': 'FOC',
+      });
+    }
+
+    if (totalMfocBottles > 0) {
+      print("added mfoc");
+      totalSalesProductsHistory.add({
+        'name': 'M-FOC Bottles',
+        'count': totalMfocBottles,
+        'totalAmount': 0,
+        'category': 'M-FOC',
+      });
+    }
+
     totalSalesProductsHistory.add({
       'name': 'Total',
       'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['count']??0.0),
@@ -6405,6 +6461,8 @@ print("starting the sectoin....................");
       "Water",
       "Five Gallon Deposit",
       "Five Gallon Facility",
+      "FOC",
+      "M-FOC",
       "Coupon",
       "Accessories",
       "Pet Bottles",
@@ -6468,7 +6526,8 @@ print("starting the sectoin....................");
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -6477,7 +6536,9 @@ print("starting the sectoin....................");
       totalDsrBottles += netFilled;
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc; 
+      // totalMfocBottles += mfoc; 
+
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -6520,6 +6581,29 @@ print("starting the sectoin....................");
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -6724,7 +6808,8 @@ print("starting the sectoin....................");
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -6733,7 +6818,9 @@ print("starting the sectoin....................");
       totalDsrBottles += netFilled;
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc; 
+      // totalMfocBottles += mfoc; 
+
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -6776,6 +6863,29 @@ print("starting the sectoin....................");
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -7037,6 +7147,23 @@ print("starting the sectoin....................");
             'price':0.0,
 
             'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
             'agreementType': agreementType,
             'plan': "",
             'productId': "",
@@ -7724,6 +7851,23 @@ print("starting the sectoin....................");
             'price':0.0,
 
             'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
             'agreementType': agreementType,
             'plan': "",
             'productId': "",
@@ -8794,14 +8938,53 @@ print("starting the sectoin....................");
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+      final agreementType = data["AGREEMENT_TYPE"] ?? "";
+
+      List<Map<String, dynamic>> productsList = [];
+
+      if (data.containsKey("FOC_BOTTLES")) {
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+        if (foc > 0) {
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category': "FOC Bottle",
+            'price': 0.0,
+            'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
       customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': data["GRAND_TOTAL"] ?? 0,
         'time': data["ADDED_BY_DATE"].toDate(),
+        'products': productsList,
       });
     }
     notifyListeners();
@@ -8922,6 +9105,23 @@ print("starting the sectoin....................");
             'price':0.0,
 
             'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
             'agreementType': agreementType,
             'plan': "",
             'productId': "",
@@ -9690,6 +9890,23 @@ print("starting the sectoin....................");
             'price':0.0,
 
             'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
             'agreementType': agreementType,
             'plan': "",
             'productId': "",

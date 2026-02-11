@@ -353,6 +353,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash',
       'Card',
       'Coupon',
+      'FOC',
+      'M-FOC',
       'Total',
       'Time'
     ];
@@ -369,6 +371,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1,
       'Card': 1.1,
       'Coupon': 1.1,
+      'FOC': 1.1,
+      'M-FOC': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -426,6 +430,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1,
       'Card': 1.1,
       'Coupon': 1.1,
+      'FOC': 1.1,
+      'M-FOC': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -449,6 +455,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             ? ((row['by card'] ?? 0) * (productTotal / productsGrandTotal))
             : 0.0;
         double couponShare = (row['by coupon'] ?? 0);
+        double focShare = productsGrandTotal > 0
+            ? ((row['by foc'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
+        double mfocShare = productsGrandTotal > 0
+            ? ((row['by m-foc'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
 
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -495,8 +507,14 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                     : '0.00',
                 flexMap['Coupon']!,
               ),
-
-
+              _buildCell(
+                focShare > 0 ? '${focShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['FOC']!,
+              ),
+              _buildCell(
+                mfocShare > 0 ? '${mfocShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['M-FOC']!,
+              ),
               _buildCell(
                   i == 0
                       ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'

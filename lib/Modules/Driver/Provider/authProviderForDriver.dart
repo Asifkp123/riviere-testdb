@@ -585,7 +585,6 @@ class AuthProviderForDriver with ChangeNotifier {
         if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
           position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 
-          // 🔁 Update Firestore with lat/lng
           await db.collection("STAFF_DETAILS").doc(driverId).update({
             "STAFF_LATITUDE": position.latitude,
             "STAFF_LONGITUDE": position.longitude,
@@ -610,6 +609,7 @@ class AuthProviderForDriver with ChangeNotifier {
       print("jcnjnusuvbsuhvbshub ");
       // driverProvider.getDamageDataHome();
       driverProvider.loadSalesExecutives(driverRegionId);
+      driverProvider.getStaffCouponsHome(driverId);
       // driverProvider.fetchDailyClosingStatus(driverRouteId);
       driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);

@@ -2572,7 +2572,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2580,21 +2580,21 @@ class StoreManagerWebProvider with ChangeNotifier {
             .get(),
 
         // [3] Empty Sum from STOCK_TRANSFER
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
-            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
+        // FirebaseFirestore.instance
+        //     .collection('STOCK_TRANSFER')
+        //     .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+        //     .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
+        //     .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        //     .get(),
 
         // [4] Damage Sum
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where('ADDED_BY_TYPE', whereIn: ['Salesman','Driver'])
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -2603,7 +2603,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
             .where('STATUS', isEqualTo: 'COMPLETED')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -2613,7 +2613,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where('ADDED_BY_TYPE', whereIn: ['Salesman','Driver'])
             .where('TYPE', isEqualTo: 'Shortage')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2623,7 +2623,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where('ADDED_BY_TYPE', whereIn: ['Salesman','Driver'])
             .where('TYPE', isEqualTo: 'Excess')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2633,7 +2633,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN','DRIVER'])
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -2643,7 +2643,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-          .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+          // .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN','DRIVER'])
           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -2736,7 +2736,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       int damageSum = 0;
-      for (var doc in (futures[4] as QuerySnapshot).docs) {
+      for (var doc in (futures[3] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         damageSum += damage;
@@ -2755,7 +2755,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       double totalSalesAmountSum = 0.0;
       double totalDepositCountSum = 0.0;
       double totalDepositAmountSum = 0.0;
-      for (var doc in (futures[5] as QuerySnapshot).docs) {
+      for (var doc in (futures[4] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
@@ -2797,7 +2797,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       int missingSum = 0;
-      for (var doc in (futures[6] as QuerySnapshot).docs) {
+      for (var doc in (futures[5] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         missingSum += missing;
@@ -2813,7 +2813,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       int excessSum = 0;
-      for (var doc in (futures[7] as QuerySnapshot).docs) {
+      for (var doc in (futures[6] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         int excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         excessSum += excess;
@@ -2836,7 +2836,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       int depositReturnCountSum = 0;
       double depositReturnAmountSum = 0.0;
 
-      for (var doc in (futures[8] as QuerySnapshot).docs) {
+      for (var doc in (futures[7] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         String routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
         String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
@@ -2901,7 +2901,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       int emptyUnloadedSum = 0;
-      for (var doc in (futures[9] as QuerySnapshot).docs) {
+      for (var doc in (futures[8] as QuerySnapshot).docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         int emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
@@ -2967,6 +2967,424 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  // Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate) async {
+  //   isLoadingTable = true;
+  //   lastRouteDocument = null;
+  //   hasMoreRoutes = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     routeDataList.clear();
+  //     totalRowData = null;
+  //
+  //     if (currentStaffDetails?.staffRegionId == null) {
+  //       print("No staff region found. Aborting fetch.");
+  //       return;
+  //     }
+  //
+  //     final regionId = currentStaffDetails!.staffRegionId;
+  //     final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+  //     final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+  //     final fs = FirebaseFirestore.instance;
+  //
+  //     // ─── Base query references (reused for both .get() and .aggregate()) ───
+  //     final loadedTransferQuery = fs
+  //         .collection('STOCK_TRANSFER')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+  //         .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //         .where('TRANSFER_STATUS', isEqualTo: "Approved")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+  //
+  //     final damageQuery = fs
+  //         .collection('MARK_DAMAGE')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_BY_TYPE', whereIn: ['Salesman', 'Driver'])
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+  //
+  //     final shortageQuery = fs
+  //         .collection('SHORTAGE_OR_EXCESS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ADDED_BY_TYPE', whereIn: ['Salesman', 'Driver'])
+  //         .where('TYPE', isEqualTo: 'Shortage')
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+  //
+  //     final excessQuery = fs
+  //         .collection('SHORTAGE_OR_EXCESS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ADDED_BY_TYPE', whereIn: ['Salesman', 'Driver'])
+  //         .where('TYPE', isEqualTo: 'Excess')
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+  //
+  //     final unloadedTransferQuery = fs
+  //         .collection('STOCK_TRANSFER')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN', 'DRIVER'])
+  //         .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //         .where('TRANSFER_STATUS', isEqualTo: "Approved")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+  //
+  //     // ─── Run document fetches AND aggregate queries fully in parallel ───────
+  //     final futures = await Future.wait([
+  //       // [0] Routes — must fetch docs to build the routeDataMap
+  //       fs.collection('ROUTES')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .limit(10)
+  //           .get(),
+  //
+  //       // [1] Balance per-route from STOCKS (doc fetch for per-route assignment)
+  //       fs.collection('STOCKS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('TYPE', isEqualTo: 'Route')
+  //           .get(),
+  //
+  //       // [2] Loaded transfers — doc fetch for per-route assignment
+  //       loadedTransferQuery.get(),
+  //
+  //       // [3] Damage — doc fetch for per-route assignment
+  //       damageQuery.get(),
+  //
+  //       // [4] Bills — doc fetch required (complex deposit logic needs full doc)
+  //       fs.collection('BILLS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+  //           .where('STATUS', isEqualTo: 'COMPLETED')
+  //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // [5] Shortage — doc fetch for per-route assignment
+  //       shortageQuery.get(),
+  //
+  //       // [6] Excess — doc fetch for per-route assignment
+  //       excessQuery.get(),
+  //
+  //       // [7] Service agreements — doc fetch required (5-way switch logic)
+  //       fs.collection('SERVICE_AGREEMENTS')
+  //           .where("REGION_ID", isEqualTo: regionId)
+  //           .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN', 'DRIVER'])
+  //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // [8] Unloaded transfers — doc fetch for per-route assignment
+  //       unloadedTransferQuery.get(),
+  //
+  //       // ── Aggregate queries for global totals (run in parallel, no doc download) ──
+  //
+  //       // [9]  Total balance sum
+  //       fs.collection('STOCKS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('TYPE', isEqualTo: 'Route')
+  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE_STOCK'))
+  //           .get(),
+  //
+  //       // [10] Total load sum
+  //       loadedTransferQuery
+  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //
+  //       // [11] Total empty (loaded stage) sum
+  //       loadedTransferQuery
+  //           .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //
+  //       // [12] Damage sum
+  //       damageQuery
+  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //
+  //       // [13] Missing sum
+  //       shortageQuery
+  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //
+  //       // [14] Excess sum
+  //       excessQuery
+  //           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //
+  //       // [15] Unloaded empty sum
+  //       unloadedTransferQuery
+  //           .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+  //           .get(),
+  //     ]);
+  //
+  //     // ─── [0] Build routeDataMap ───────────────────────────────────────────────
+  //     final routesSnapshot = futures[0] as QuerySnapshot;
+  //     hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
+  //     if (hasMoreRoutes) lastRouteDocument = routesSnapshot.docs.last;
+  //
+  //     Map<String, Map<String, dynamic>> routeDataMap = {};
+  //     for (var doc in routesSnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeNumber = data['ROUTE_NO']?.toString() ?? '';
+  //       if (routeNumber.isNotEmpty) {
+  //         routeDataMap[routeNumber] = {
+  //           'routeId': doc.id,
+  //           'routeName': routeNumber,
+  //           'totalLoad': 0, 'balance': 0, 'damage': 0,
+  //           'totalSales': 0, 'totalSalesAmount': 0.0,
+  //           'depositCount': 0.0, 'depositAmount': 0.0,
+  //           'depositReturnCount': 0, 'depositReturnAmount': 0.0,
+  //           'empty': 0, 'emptyUnloaded': 0,
+  //           'newAgreements': 0, 'extraAgreements': 0,
+  //           'returnAgreements': 0, 'cancelAgreements': 0,
+  //           'lostAgreements': 0, 'missing': 0, 'excess': 0,
+  //         };
+  //       }
+  //     }
+  //
+  //     // Build reverse lookup: routeId → routeNumber
+  //     final Map<String, String> routeIdToNumber = {
+  //       for (var e in routeDataMap.entries) e.value['routeId'] as String: e.key
+  //     };
+  //
+  //     // ─── [1] Balance — per-route assignment only (total comes from aggregate [9]) ─
+  //     for (var doc in (futures[1] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeId = data['TYPE_ID']?.toString() ?? '';
+  //       final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+  //       if (routeIdToNumber.containsKey(routeId)) {
+  //         routeDataMap[routeIdToNumber[routeId]!]!['balance'] = balance;
+  //       }
+  //     }
+  //
+  //     // ─── [2] Loaded transfers — per-route only ────────────────────────────────
+  //     for (var doc in (futures[2] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['totalLoad'] =
+  //             (routeDataMap[routeNumber]!['totalLoad'] as int) +
+  //                 ((data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //         routeDataMap[routeNumber]!['empty'] =
+  //             (routeDataMap[routeNumber]!['empty'] as int) +
+  //                 ((data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //       }
+  //     }
+  //
+  //     // ─── [3] Damage — per-route only ─────────────────────────────────────────
+  //     for (var doc in (futures[3] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeList = data['ROUTE_NUMBER'];
+  //       final routeNumber = (routeList is List && routeList.isNotEmpty)
+  //           ? routeList[0].toString()
+  //           : null;
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['damage'] =
+  //             (routeDataMap[routeNumber]!['damage'] as int) +
+  //                 ((data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //       }
+  //     }
+  //
+  //     // ─── [4] Bills — per-route + deposit logic ───────────────────────────────
+  //     double totalSalesAmountSum = 0.0;
+  //     double totalDepositCountSum = 0.0;
+  //     double totalDepositAmountSum = 0.0;
+  //     int totalSalesSum = 0;
+  //
+  //     for (var doc in (futures[4] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+  //       final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+  //       final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+  //       final totalSaleWithFoc = sales + foc;
+  //       final routeNumber = data['ROUTE_NUMBER']?.toString();
+  //
+  //       // Totals — still needed here since BILLS has no simple sum field for sales+foc
+  //       totalSalesSum += totalSaleWithFoc;
+  //       totalSalesAmountSum += billAmount;
+  //
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['totalSales'] =
+  //             (routeDataMap[routeNumber]!['totalSales'] as int) + totalSaleWithFoc;
+  //         routeDataMap[routeNumber]!['totalSalesAmount'] =
+  //             (routeDataMap[routeNumber]!['totalSalesAmount'] as double) + billAmount;
+  //       }
+  //
+  //       // Deposit logic — cannot be aggregated (conditional on AGREEMENT_TYPE)
+  //       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+  //         final bottleData = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>;
+  //         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+  //         if (agreementType == "NEW" || agreementType == "EXTRA") {
+  //           final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+  //           final depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+  //           final depositAmount = deposit * depositPrice;
+  //           totalDepositCountSum += deposit;
+  //           totalDepositAmountSum += depositAmount;
+  //           if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //             routeDataMap[routeNumber]!['depositCount'] =
+  //                 (routeDataMap[routeNumber]!['depositCount'] as double) + deposit;
+  //             routeDataMap[routeNumber]!['depositAmount'] =
+  //                 (routeDataMap[routeNumber]!['depositAmount'] as double) + depositAmount;
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // ─── [5] Shortage — per-route only ───────────────────────────────────────
+  //     for (var doc in (futures[5] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeList = data['ROUTE_NUMBER'];
+  //       final routeNumber = (routeList is List && routeList.isNotEmpty)
+  //           ? routeList[0].toString()
+  //           : null;
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['missing'] =
+  //             (routeDataMap[routeNumber]!['missing'] as int) +
+  //                 ((data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //       }
+  //     }
+  //
+  //     // ─── [6] Excess — per-route only ─────────────────────────────────────────
+  //     for (var doc in (futures[6] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeList = data['ROUTE_NUMBER'];
+  //       final routeNumber = (routeList is List && routeList.isNotEmpty)
+  //           ? routeList[0].toString()
+  //           : null;
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['excess'] =
+  //             (routeDataMap[routeNumber]!['excess'] as int) +
+  //                 ((data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //       }
+  //     }
+  //
+  //     // ─── [7] Service agreements — per-route (5-way switch, can't aggregate) ──
+  //     int newAgreementsSum = 0, extraAgreementsSum = 0, returnAgreementsSum = 0;
+  //     int cancelAgreementsSum = 0, lostAgreementsSum = 0;
+  //     int depositReturnCountSum = 0;
+  //     double depositReturnAmountSum = 0.0;
+  //
+  //     for (var doc in (futures[7] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
+  //       final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
+  //       final bottles = ((data['FIVE_GALLON_BOTTLE'] as Map?)?['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
+  //       final returnAmount = -((data['TOTAL_PRICE'] ?? 0).toDouble());
+  //
+  //       switch (agreementType) {
+  //         case 'NEW':
+  //           newAgreementsSum += bottles;
+  //           break;
+  //         case 'EXTRA':
+  //           extraAgreementsSum += bottles;
+  //           break;
+  //         case 'RETURN':
+  //           returnAgreementsSum += bottles;
+  //           depositReturnCountSum += bottles;
+  //           depositReturnAmountSum += returnAmount;
+  //           break;
+  //         case 'CANCEL':
+  //           cancelAgreementsSum += bottles;
+  //           depositReturnCountSum += bottles;
+  //           depositReturnAmountSum += returnAmount;
+  //           break;
+  //         case 'LOST':
+  //           lostAgreementsSum += bottles;
+  //           break;
+  //       }
+  //
+  //       if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
+  //         switch (agreementType) {
+  //           case 'NEW':
+  //             routeDataMap[routeNumber]!['newAgreements'] =
+  //                 (routeDataMap[routeNumber]!['newAgreements'] as int) + bottles;
+  //             break;
+  //           case 'EXTRA':
+  //             routeDataMap[routeNumber]!['extraAgreements'] =
+  //                 (routeDataMap[routeNumber]!['extraAgreements'] as int) + bottles;
+  //             break;
+  //           case 'RETURN':
+  //             routeDataMap[routeNumber]!['returnAgreements'] =
+  //                 (routeDataMap[routeNumber]!['returnAgreements'] as int) + bottles;
+  //             routeDataMap[routeNumber]!['depositReturnCount'] =
+  //                 (routeDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+  //             routeDataMap[routeNumber]!['depositReturnAmount'] =
+  //                 (routeDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
+  //             break;
+  //           case 'CANCEL':
+  //             routeDataMap[routeNumber]!['cancelAgreements'] =
+  //                 (routeDataMap[routeNumber]!['cancelAgreements'] as int) + bottles;
+  //             routeDataMap[routeNumber]!['depositReturnCount'] =
+  //                 (routeDataMap[routeNumber]!['depositReturnCount'] as int) + bottles;
+  //             routeDataMap[routeNumber]!['depositReturnAmount'] =
+  //                 (routeDataMap[routeNumber]!['depositReturnAmount'] as double) + returnAmount;
+  //             break;
+  //           case 'LOST':
+  //             routeDataMap[routeNumber]!['lostAgreements'] =
+  //                 (routeDataMap[routeNumber]!['lostAgreements'] as int) + bottles;
+  //             break;
+  //         }
+  //       }
+  //     }
+  //
+  //     // ─── [8] Unloaded transfers — per-route only ─────────────────────────────
+  //     for (var doc in (futures[8] as QuerySnapshot).docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+  //       if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+  //         routeDataMap[routeNumber]!['emptyUnloaded'] =
+  //             (routeDataMap[routeNumber]!['emptyUnloaded'] as int) +
+  //                 ((data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0);
+  //       }
+  //     }
+  //
+  //     // ─── Read aggregate results (indices 9–15) ────────────────────────────────
+  //     final totalBalance =
+  //     ((futures[9] as AggregateQuerySnapshot).getSum('FILLED_FIVE_GALLON_BOTTLE_STOCK') ?? 0).toInt();
+  //     final totalLoadSum =
+  //     ((futures[10] as AggregateQuerySnapshot).getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //     final totalEmpty =
+  //     ((futures[11] as AggregateQuerySnapshot).getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //     final damageSum =
+  //     ((futures[12] as AggregateQuerySnapshot).getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //     final missingSum =
+  //     ((futures[13] as AggregateQuerySnapshot).getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //     final excessSum =
+  //     ((futures[14] as AggregateQuerySnapshot).getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //     final emptyUnloadedSum =
+  //     ((futures[15] as AggregateQuerySnapshot).getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+  //
+  //     // ─── Finalize ─────────────────────────────────────────────────────────────
+  //     routeDataList = routeDataMap.values.toList();
+  //     totalRowData = {
+  //       'routeName': 'Total',
+  //       'totalLoad': totalLoadSum,
+  //       'balance': totalBalance,
+  //       'damage': damageSum,
+  //       'totalSales': totalSalesSum,
+  //       'totalSalesAmount': totalSalesAmountSum,
+  //       'depositCount': totalDepositCountSum,
+  //       'depositAmount': totalDepositAmountSum,
+  //       'depositReturnCount': depositReturnCountSum,
+  //       'depositReturnAmount': depositReturnAmountSum,
+  //       'empty': totalEmpty,
+  //       'emptyUnloaded': emptyUnloadedSum,
+  //       'newAgreements': newAgreementsSum,
+  //       'extraAgreements': extraAgreementsSum,
+  //       'returnAgreements': returnAgreementsSum,
+  //       'cancelAgreements': cancelAgreementsSum,
+  //       'lostAgreements': lostAgreementsSum,
+  //       'missing': missingSum,
+  //       'excess': excessSum,
+  //     };
+  //
+  //     isLoadingTable = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error in getDeliveryOrder: $e");
+  //     isLoadingTable = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> getProductsReport(DateTime fromDate, DateTime toDate) async {
     isLoadingTable = true;
     lastRouteDocument = null;
@@ -3258,7 +3676,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -3274,7 +3692,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('STATUS', isEqualTo: 'COMPLETED')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -3282,7 +3700,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Shortage')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3290,7 +3708,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('TYPE', isEqualTo: 'Excess')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3298,14 +3716,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-            .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
+            // .where("ADDED_BY_DESIGNATION", isNotEqualTo: 'SALES EXECUTIVE')
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: "Approved")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)

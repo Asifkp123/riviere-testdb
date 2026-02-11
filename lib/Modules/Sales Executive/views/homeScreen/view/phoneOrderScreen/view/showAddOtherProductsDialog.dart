@@ -88,9 +88,10 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 String? stockId ='';
                                 if(newFrom!=null&&newFrom=='SALES_EXECUTIVE'){
                                   stockId =   await PrefsHelper.getSelectedId();
-                                  print('$stockId LKFMLERKJFRE ');
+                                  print('$stockId Executive Stock ');
                                 }else{
                                   stockId = await salesmanPro.getUnifiedRouteId(context)!;
+                                  print('$stockId SockID ');
                                 }
 
 
@@ -155,63 +156,6 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         fontSize: font12,
                                       ),
                                       const Spacer(),
-                                      // Text_Widget(
-                                      //   text: '${item.price} AED',
-                                      //   fontSize: font12,
-                                      // )
-
-
-                              // Consumer<SalesManProvider>(
-                              //   builder: (context,sPro,child) {
-                              //     final controller = item.priceController;
-                              //     return SizedBox(
-                              //       height: 40,
-                              //       width: 88,
-                              //       child: TextField(
-                              //       controller: controller,
-                              //         inputFormatters: [
-                              //           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                              //           TextInputFormatter.withFunction((oldValue, newValue) {
-                              //             if (newValue.text.isEmpty) return newValue;
-                              //
-                              //             final text = newValue.text;
-                              //
-                              //             // Allow "1" (could be typing "10")
-                              //             if (text == "1") return newValue;
-                              //
-                              //             final value = double.tryParse(text);
-                              //             if (value == null) return oldValue;
-                              //
-                              //             // Check range 8-10
-                              //             if (value < 8 || value > 10) {
-                              //               return oldValue;
-                              //             }
-                              //
-                              //             return newValue;
-                              //           }),
-                              //
-                              //         ],
-                              //       style: GoogleFonts.poppins(
-                              //         fontSize: 12,
-                              //       ),
-                              //       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              //       textAlign: TextAlign.right,
-                              //       decoration: InputDecoration(
-                              //         suffixText: 'AED',
-                              //         contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-                              //         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                              //       ),
-                              //       onChanged: (value) {
-                              //         // Allow any number while typing
-                              //         double? newPrice = double.tryParse(value);
-                              //         if (newPrice != null) {
-                              //           salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
-                              //         }
-                              //       },
-                              //          ),
-                              //     );
-                              //   }
-                              // )
                                       Consumer<SalesManProvider>(
                                           builder: (context, sPro, child) {
                                             final controller = item.priceController;
@@ -253,114 +197,6 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                     }
                 ),
                 sizedBoxHT15,
-                // Consumer<SalesManProvider>(
-                //     builder: (context56, salesmanPro,child) {
-                //   return Padding(
-                //     padding: const EdgeInsets.symmetric(
-                //         horizontal: 16.0, vertical: 10),
-                //     child: PrimaryButton_Widget(
-                //       width: double.maxFinite,
-                //       text: "Continue",
-                //       onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
-                //           ? () {
-                //         salesmanPro.salesDetailsGrandTotalSum(customerData);
-                //               Navigator.pop(context);
-                //             }
-                //           : () {},
-                //
-                //       // Disable button if nothing is selected
-                //     ),
-                //   );
-                // }),
-            
-                // Accessories Section
-                // Padding(
-                //   padding: const EdgeInsets.symmetric(
-                //       horizontal: 16, vertical: 10),
-                //   child: Align(
-                //     alignment: Alignment.centerLeft,
-                //     child: Text_Widget(
-                //       text: 'Accessories',
-                //       fontSize: font12,
-                //       color: grey5454,
-                //     ),
-                //   ),
-                // ),
-                // ListView.builder(
-                //     physics: NeverScrollableScrollPhysics(),
-                //     itemCount: productename.length,
-                //     shrinkWrap: true,
-                //     itemBuilder: (BuildContext context, int index) {
-                //       bool isSelected =
-                //           saleValue.selectedAccessories.contains(index);
-                //       return InkWell(
-                //         onTap: () {
-                //           if (isSelected) {
-                //             saleValue.removeSelectedAccessory(index);
-                //           } else {
-                //             if (productename[index] == "Hot & Cool Dispenser") {
-                //               homeProvider.selectHotCoolDispenser();
-                //               print("Clicked Hot & Cool Dispenser");
-                //             } else if (productename[index] == "Bottle Rak") {
-                //               homeProvider.selectBottleRak();
-                //               print("ClickedBottle Rak");
-                //             } else if (productename[index] ==
-                //                 "Mini Water Dispenser") {
-                //               homeProvider.selectMiniWaterDispenser();
-                //             } else if (productename[index] == "Manual Pump") {
-                //               homeProvider.selectManualPamp();
-                //             } else if (productename[index] ==
-                //                 "Tissue 1*5 150 double ply") {
-                //               homeProvider.selectTissueDoublePly();
-                //             }
-                //             saleValue.addSelectedAccessory(index);
-                //           }
-                //         },
-                //         child: Container(
-                //             padding: const EdgeInsets.symmetric(
-                //                 vertical: 10, horizontal: 10),
-                //             margin: EdgeInsets.symmetric(
-                //                 horizontal: 16, vertical: 5),
-                //             width: width / 1.1,
-                //             decoration: BoxDecoration(
-                //               borderRadius: BorderRadius.circular(15),
-                //               color: isSelected ? blueF3FF : whiteFFFF,
-                //               border: isSelected
-                //                   ? Border.all(color: blue3F9D, width: 1)
-                //                   : null,
-                //             ),
-                //             child: Row(
-                //               children: [
-                //                 Container(
-                //                     height: height / 19,
-                //                     width: width / 8,
-                //                     margin: EdgeInsets.only(right: 10),
-                //                     padding: EdgeInsets.all(6),
-                //                     decoration: BoxDecoration(
-                //                       borderRadius: BorderRadius.circular(10),
-                //                       boxShadow: const [
-                //                         BoxShadow(
-                //                           color: grey0D0D,
-                //                           blurRadius: 1,
-                //                           spreadRadius: 1,
-                //                         ),
-                //                       ],
-                //                       color: whiteFFFF,
-                //                     ),
-                //                     child: Image.asset(productimage[index])),
-                //                 Text_Widget(
-                //                   text: productename[index],
-                //                   fontSize: font12,
-                //                 ),
-                //                 Spacer(),
-                //                 Text_Widget(
-                //                   text: '${productAmount[index]} AED',
-                //                   fontSize: font12,
-                //                 )
-                //               ],
-                //             )),
-                //       );
-                //     }),
               ],
             ),
           ),

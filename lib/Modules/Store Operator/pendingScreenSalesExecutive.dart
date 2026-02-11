@@ -568,10 +568,10 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
 
                                   List<Map<String, dynamic>> productsWithStock = await provider.checkExecutiveStock(exeId);
                                   Navigator.of(context).pop();
-                                  if (productsWithStock.isNotEmpty) {
-                                    showStockAlertDialog(context, productsWithStock);
-                                    return;
-                                  }
+                                  // if (productsWithStock.isNotEmpty) {
+                                  //   showStockAlertDialog(context, productsWithStock);
+                                  //   return;
+                                  // }
                                   provider.fetchAllStockTransferData(executiveId: exeId,);
                                   provider.fetchDailyFinalClosingCountsExecutive(executiveId: exeId);
               

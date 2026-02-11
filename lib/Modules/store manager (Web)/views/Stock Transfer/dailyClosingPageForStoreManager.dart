@@ -938,7 +938,11 @@ class BottleTrackerTable extends StatelessWidget {
                       //
                       // _buildDataRow('Balance',
                       //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
-
+                      _buildDataRow(
+                          'New Customer',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.newCustomerCount.toString()),
                       _buildDataRow(
                           'New Agreement',
                           dbprovider.isLoadingDailyClosingRoute
@@ -2011,6 +2015,11 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                       // _buildDataRow('Balance',
                       //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
 
+                      _buildDataRow(
+                          'New Customer',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.newCustomerCount.toString()),
                       _buildDataRow(
                           'New Agreement',
                           dbprovider.isLoadingDailyClosingRoute

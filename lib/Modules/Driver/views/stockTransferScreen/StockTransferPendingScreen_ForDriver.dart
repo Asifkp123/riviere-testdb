@@ -21,10 +21,12 @@ import '../../../store manager (Web)/Controllers/store_manager_web_controller.da
 class StockTransferPendingScreenForDriver extends StatelessWidget {
   const StockTransferPendingScreenForDriver(
       {super.key,
+        required this.driverId,
       this.warehouseBackground,
       this.routBackground,
       this.warehouseinnerCardBackground,
       this.routinnerCardBackground});
+  final String driverId;
   final Color? warehouseBackground;
   final Color? warehouseinnerCardBackground;
   final Color? routBackground;
@@ -118,7 +120,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               // loaded list..........
           
                 sizedBoxHT5,
-          
               Consumer<DriverProvider>(
                   builder: (context1,value1,child) {
                     print("dncjdvndvduvn ${value1.isProcessing}");
@@ -128,7 +129,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         'assets/loading.gif',
                         scale: 10,
                       )):
-                    value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty
+                    value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty&&value1.driverCouponPendingList.isEmpty
                       ? const Center(child: Padding(
                         padding: EdgeInsets.only(top: 80),
                         child: Text("Pending list empty"),
@@ -639,7 +640,172 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   return SizedBox.shrink();
                 },
               ): SizedBox.shrink(),
-          
+
+
+              sizedBoxHT10,
+
+              value1.driverCouponPendingList.isEmpty
+                  ? Center(child: Text("No pending coupon transfers"))
+                  : ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: value1.driverCouponPendingList.length,
+                itemBuilder: (context, index) {
+                  final transfer = value1.driverCouponPendingList[index];
+
+                  DateTime addedDate = value1.getFormattedDateTime(transfer.addedDate);
+                  String formattedDate = value1.formatDateForUI(addedDate);
+                  String formattedTime = value1.formatTimeForUI(addedDate);
+
+                  return Container(
+                    margin: EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: Colors.purple.withOpacity(0.3),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                ),
+                                Text_Widget(
+                                  text: formattedDate,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                  text: transfer.transferStatus ?? 'No Status',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: Colors.orange,
+                                ),
+                                Text_Widget(
+                                  text: formattedTime,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+
+                        // Coupon Container
+                        StockTransferContainer_Widget_Coupon(
+                          title: 'Coupon Transfer',
+                          items: [
+                            if (transfer.coupons != null)
+                              ...List.generate(
+                                (transfer.coupons as List).length,
+                                    (couponIndex) {
+                                  var coupon = (transfer.coupons as List)[couponIndex];
+                                  return {
+                                    'label': coupon['couponName'] ?? 'Unknown Coupon',
+                                    'count': (coupon['quantity'] ?? 0).toString(),
+                                  };
+                                },
+                              ),
+                          ],
+                          icon: CupertinoIcons.ticket_fill,
+                          color: Colors.purple,
+                          backgroundColor: Color.fromRGBO(230, 200, 255, 0.5),
+                        ),
+
+                        sizedBoxHT15,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 40,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    value1.rejectDriverCouponTransfer(
+                                      context,
+                                      transfer,
+                                      driverId,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red.shade400,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    elevation: 2,
+                                  ),
+                                  child: Text(
+                                    'Reject',
+                                    style: TextStyle(
+                                      color: whiteFFFF,
+                                      fontSize: font14,
+                                      fontWeight: wt600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: SizedBox(
+                                height: 40,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    value1.approveDriverCouponTransfer(
+                                      context,
+                                      transfer,
+                                      driverId,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    elevation: 2,
+                                  ),
+                                  child: Text(
+                                    'Approve',
+                                    style: TextStyle(
+                                      color: whiteFFFF,
+                                      fontSize: font14,
+                                      fontWeight: wt600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
               if (value1.searchQuery.isNotEmpty &&
                   value1.filteredLoadedOnlyList.isEmpty &&
                   value1.filteredUnloadedOnlyList.isEmpty &&
