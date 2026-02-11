@@ -16,11 +16,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../Models/productModel.dart';
+import '../../../../../../../Services/PrefsHelper.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class ShowAddOtherProductDialoge extends StatelessWidget {
   CustomerDetailsModel customerData;
-   ShowAddOtherProductDialoge({super.key,required this.customerData});
+  String newFrom ;
+   ShowAddOtherProductDialoge({super.key,required this.customerData,required this.newFrom});
   FocusNode priceFocusNode = FocusNode();
 
   @override
@@ -83,7 +85,15 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                   return;
                                 }
 
-                                final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                String? stockId ='';
+                                if(newFrom!=null&&newFrom=='SALES_EXECUTIVE'){
+                                  stockId =   await PrefsHelper.getSelectedId();
+                                  print('$stockId LKFMLERKJFRE ');
+                                }else{
+                                  stockId = await salesmanPro.getUnifiedRouteId(context)!;
+                                }
+
+
                                 if (stockId == null) return;
 
                                 final int stockCount = await salesmanPro.getStockCount(
@@ -427,7 +437,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                               return InkWell(
                                   onTap: () async {
                                     print('${item.productId} RFfrfr');
-      
+
                                     // ✅ Get route ID safely (works for both Salesman & Driver)
                                     final stockId = await salesmanPro.getUnifiedRouteId(context);
                                     if (stockId == null) return;

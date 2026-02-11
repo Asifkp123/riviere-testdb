@@ -3796,6 +3796,8 @@ resetFocDate(){
 
   num fiveGallonBottleCountForSm = 0;
   num focBottlesCountForSm = 0;
+  num mFocBottlesCountForSm  = 0;
+
   double totalPriceAmount = 0;
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
@@ -3831,6 +3833,7 @@ resetFocDate(){
       others.clear();
       fiveGallonBottleCountForSm = 0;
       focBottlesCountForSm = 0;
+      mFocBottlesCountForSm  = 0;
       totalPriceAmount = 0;
       notifyListeners();
 
@@ -3959,17 +3962,33 @@ resetFocDate(){
           print("Processing bill ID: ${bill.id}");
           final billData = bill.data();
           final billId = bill.id;
+// FOC bottles
+          final focBottleCount =
+          _safeIntConversion(billData["FOC_BOTTLES"]);
 
-          // print("Processing Bill: $billId");
+// Manual FOC bottles
+          final mFocBottleCount =
+          _safeIntConversion(billData["M_FOC_BOTTLES"]);
 
-          final focBottleData = billData["FOC_BOTTLES"];
-          final focBottleCount = _safeIntConversion(focBottleData);
+// Store separately
           focBottlesCountForSm += focBottleCount;
-          print("FOC Bottles in Bill $billId: $focBottleCount");
-          // Step 4: Process Five Gallon Bottles - FIXED
+          mFocBottlesCountForSm += mFocBottleCount;
+
+// Combined FOC for five gallon calculation
+          final totalFocBottleCount =
+              focBottleCount + mFocBottleCount;
+
+          print(
+              "Bill $billId | FOC: $focBottleCount | M_FOC: $mFocBottleCount"
+          );
+
+// Step 4: Process Five Gallon Bottles
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
           final bottleCount = _safeIntConversion(bottleData);
-          fiveGallonBottleCountForSm += (bottleCount + focBottleCount);
+
+// Five gallon includes sold + all FOC
+          fiveGallonBottleCountForSm += (bottleCount + totalFocBottleCount);
+
 
 
 

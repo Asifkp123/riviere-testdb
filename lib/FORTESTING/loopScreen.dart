@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
     .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .where("ROUTE_NUMBER", isEqualTo: "")
         .get();
 
     WriteBatch batch = db.batch();
@@ -3204,7 +3204,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "303")
+      .where("ROUTE_NUMBER", isEqualTo: "5353")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -3219,7 +3219,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "303")
+      .where("ROUTE_NUMBER", isEqualTo: "5353")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {
@@ -3231,7 +3231,7 @@ Future<void> deleteExcelCustomers() async {
     );
   }
 
-  print("Deletion complete.");
+  print("Deletion completeeeeee.");
 }
 
 

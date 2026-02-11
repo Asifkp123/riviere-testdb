@@ -3869,7 +3869,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       String enquiryId,
       BuildContext context)
   async {
-    print("enquiryToBillsFromContinue called");
+    print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
     final String documentId = key;
     // final userData = await getUserData();
@@ -3981,9 +3981,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
-    salesMap["COUPON_AMOUNT"] = salesManProvider
-        .getSelectedCouponItems()
-        .fold(0.0, (total, product) => total + (product.couponPrice));
+    // Total coupon units from multi-selection
+    int totalCouponUnitsNew = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+
+// Coupon discount = Units × Water Price
+    double couponDiscount = totalCouponUnitsNew * customerData.customerPrice;
+    print(' FIRJFJRF $totalCouponUnitsNew');
+    salesMap["COUPON_AMOUNT"] = couponDiscount;
+    salesMap["COUPON"] = couponDiscount;
+    salesMap["NUMBER_OF_COUPONS"] = totalCouponUnitsNew;                // NEW
+    salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnitsNew;               // NEW
+    salesMap["COUPON_TOTAL_AMOUNT"] = couponDiscount;                // NEW
+
     salesMap["CASH"] = 0.0;
     salesMap["CREDIT"] = 0.0;
     salesMap["CARD"] = 0.0;
@@ -4147,7 +4159,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
       "LAST_SERVICE_DATE": DateTime.now(),
       "RETURN_BOTTLES": 0,
-      "NUMBER_OF_COUPONS": numberOfCoupons,
+      "NUMBER_OF_COUPONS": totalCouponUnitsNew,
       "TOTAL_FIVE_GALLON_BOTTLE_PRICE":
           customerData.customerPrice * (depositQuantity + facilityQuantity),
       "CUSTOMER_ID": customerData.customerId,
@@ -4189,6 +4201,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       "VAT_AMOUNT": vatValue,
       "DEPOSIT_TOTAL": depositTotal,
       "TAXABLE_TOTAL": taxableTotal,
+
+    "COUPON_AMOUNT":couponDiscount,
+    "COUPON":couponDiscount,
+    "NUMBER_OF_COUPONS":totalCouponUnitsNew,                // NEW
+    "COUPON_TOTAL_UNITS":totalCouponUnitsNew,               // NEW
+    "COUPON_TOTAL_AMOUNT":couponDiscount,
     });
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);

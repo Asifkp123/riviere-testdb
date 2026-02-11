@@ -677,6 +677,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
                   callNext(SalesDetailsScreen(
+                    newfrom: fromWhere,
                     customerData: customerDetailsModel,
                     addedByPhone: addedByPhone,
                     addedById: addedById,

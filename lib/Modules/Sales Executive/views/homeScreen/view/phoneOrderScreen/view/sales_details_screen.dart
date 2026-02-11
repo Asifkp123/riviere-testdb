@@ -30,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../../Models/couponModel.dart';
+import '../../../../../../../Services/PrefsHelper.dart';
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Driver/Provider/Driver_provider.dart';
 import '../../../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
@@ -69,7 +70,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
 
 
-
+    print('${widget.newfrom} IFOIERJEF ');
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -592,8 +593,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                             return;
                                           }
-
-                                          final stockId = await salesManPro.getUnifiedRouteId(context);
+                                          var stockId ='';
+                                          if(widget.newfrom!=null&&widget.newfrom=='SALES_EXECUTIVE'){
+                                            stockId =   await PrefsHelper.getSelectedId();
+                                          }else{
+                                            stockId = (await salesManPro.getUnifiedRouteId(context))!;
+                                          }
                                           if (stockId == null) return;
                                           salesManPro.decrementSale(
                                             widget.customerData.dsrBottles,
@@ -635,8 +640,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                               return;
                                             }
-                                            final stockId = await salesManPro.getUnifiedRouteId(context);
-                                            if (stockId == null) return; // 🚫 Prevents null/empty crash
+                                            var stockId ='';
+                                            if(widget.newfrom!=null&&widget.newfrom=='SALES_EXECUTIVE'){
+                                              stockId =   await PrefsHelper.getSelectedId();
+                                            }else{
+                                              stockId = (await salesManPro.getUnifiedRouteId(context))!;
+                                            }                                            if (stockId == null) return; // 🚫 Prevents null/empty crash
                                             final int combinedCount = int.tryParse(value) ?? 0;
 
                                             // 🔹 Fetch stock count from Firestore
@@ -687,91 +696,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       ),
                                       const SizedBox(width: 8),
                                       InkWell(
-                                        // onTap: () async {
-                                      //   // 🔒 Prevent multiple simultaneous taps
-                                      //   if (salesManPro.isIncrementSaleLoading) return;
-                                      //   salesManPro.isIncrementSaleLoading = true;
-                                      //   salesManPro.notifyListeners();
-                                      //
-                                      //   try {
-                                      //     final stockId = await salesManPro.getUnifiedRouteId(context);
-                                      //     if (stockId == null) {
-                                      //       salesManPro.isIncrementSaleLoading = false;
-                                      //       salesManPro.notifyListeners();
-                                      //       return;
-                                      //     }
-                                      //
-                                      //     // 🔹 Get current return count from controller (FIRST CHECK)
-                                      //     final currentReturnText = salesManPro.sumOfDsrAndFOC().text;
-                                      //     final int currentCount = int.tryParse(currentReturnText) ?? 0;
-                                      //     final int newCount = currentCount + 1;
-                                      //
-                                      //     // 🔹 Fetch stock count from Firestore
-                                      //     final int stockCount = await salesManPro.getStockCount(
-                                      //       stockId,
-                                      //       salesManPro.fiveGallonList.first.productId,
-                                      //     );
-                                      //
-                                      //     // 🔹 Calculate max return possible
-                                      //     final int maxPossible = customerData.dsrBottles;
-                                      //
-                                      //     // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
-                                      //     final int recheckCount = int.tryParse(salesManPro.sumOfDsrAndFOC().text) ?? 0;
-                                      //     final int recheckNewCount = recheckCount + 1;
-                                      //
-                                      //     // 🔹 Stock-based restriction
-                                      //     if (recheckNewCount > stockCount) {
-                                      //       showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
-                                      //       salesManPro.resetSaleAndReturnCounts();
-                                      //       return;
-                                      //     }
-                                      //
-                                      //     // 🔹 Logical restriction based on bottles count
-                                      //     if (maxPossible >= recheckNewCount) {
-                                      //       // ✅ Valid input - proceed with increment
-                                      //       salesManPro.incrementSale(
-                                      //         customerData.dsrBottles,
-                                      //         customerData.approvedFocBottles,
-                                      //         stockId,
-                                      //         salesManPro.fiveGallonList.first.productId,
-                                      //         salesManPro.selectedSaleAgreements,
-                                      //         customerData,
-                                      //         context,
-                                      //       );
-                                      //     } else {
-                                      //       // ❌ Input exceeds available bottles
-                                      //       showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
-                                      //     }
-                                      //   } finally {
-                                      //     // 🔓 Release lock
-                                      //     salesManPro.isIncrementSaleLoading = false;
-                                      //     salesManPro.notifyListeners();
-                                      //   }
-                                      // // }
-                                      // //   print(' FIRJFRF '+salesManPro.fiveGallonList.first.productId);
-                                      // //
-                                      // //   final stockId = await salesManPro.getUnifiedRouteId(context);
-                                      // //   if (stockId == null) return;
-                                      // //
-                                      // //   salesManPro.incrementSale(
-                                      // //     customerData.dsrBottles,
-                                      // //     customerData.approvedFocBottles,
-                                      // //     stockId,
-                                      // //     salesManPro.fiveGallonList.first.productId,
-                                      // //     salesManPro.selectedSaleAgreements,customerData,
-                                      // //     context,
-                                      // //   );
-                                      // //   // salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      // // }
-                                      // // ,
-                                      // // onTap: () {
-                                      // //  if(customerData.dsrBottles>=0){
-                                      // //  showSnackbar(context, "Please create an Extra agreement before making a sale");
-                                      // //  }else{
-                                      // //    salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
-                                      // //    salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      // //  }
-                                      // },
                                 onTap: () async {
                                   print("hiii");
 
@@ -792,8 +716,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                     return;
                                   }
-                                final stockId = await salesManPro.getUnifiedRouteId(context);
-                                if (stockId == null) {
+
+                                  var stockId ='';
+                                  if(widget.newfrom!=null&&widget.newfrom=='SALES_EXECUTIVE'){
+                                    stockId =   await PrefsHelper.getSelectedId();
+                                    print('$stockId LFRKFNRJKFNR ');
+                                  }else{
+                                    stockId = (await salesManPro.getUnifiedRouteId(context))!;
+                                  }                                if (stockId == null) {
                                   salesManPro.isIncrementSaleLoading = false;
                                   salesManPro.notifyListeners();
                                   return;
@@ -1184,9 +1114,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         builder: (context58, salesmanPro, child) {
                                                           return InkWell(
                                                             onTap: () async {
-                                                              final prefs = await SharedPreferences.getInstance();
-                                                              final staffRouteId = prefs.getStringList('routeId');
-                                                              await salesmanPro.decrementProduct(context, item, staffRouteId!);
+                                                              List<String> staffRouteId = [];
+
+                                                              if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                                // It returns a String → convert to List<String>
+                                                                final selectedId = await PrefsHelper.getSelectedId(); // String
+                                                                staffRouteId = selectedId != null ? [selectedId] : [];
+                                                              } else {
+                                                                final prefs = await SharedPreferences.getInstance();
+                                                                staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                              }
+
+                                                              await salesmanPro.decrementProduct(context, item, staffRouteId);
+
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                               salesmanPro.clearPaymentSelections();
                                                             salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);},
@@ -1273,8 +1213,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         builder: (context58, salesmanPro, child) {
                                                           return InkWell(
                                                             onTap: () async {
-                                                              final prefs = await SharedPreferences.getInstance();
-                                                              final staffRouteId = prefs.getStringList('routeId');
+                                                              List<String> staffRouteId = [];
+
+                                                              if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                                // It returns a String → convert to List<String>
+                                                                final selectedId = await PrefsHelper.getSelectedId(); // String
+                                                                staffRouteId = selectedId != null ? [selectedId] : [];
+                                                              } else {
+                                                                final prefs = await SharedPreferences.getInstance();
+                                                                staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                              }
                                                               await salesmanPro.incrementProduct(context, item, staffRouteId!);
                                                               salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                                               salesmanPro.clearPaymentSelections();
@@ -1413,7 +1361,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(20.0),
                                             ),
-                                            child:ShowAddOtherProductDialoge(customerData: widget.customerData,));
+                                            child:ShowAddOtherProductDialoge(customerData: widget.customerData,newFrom: widget.newfrom.toString(),));
                                       });
                                 }),
                           ),
