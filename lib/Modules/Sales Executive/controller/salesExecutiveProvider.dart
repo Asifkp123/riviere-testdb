@@ -4138,7 +4138,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     });
 
     print('Total Bottles ${(depositQuantity + facilityQuantity)} With Coupons $totalCouponUnits Coupon Price ${customerData.customerPrice} Amount : ${totalCouponDiscount}');
-
+    if (couponMap.isNotEmpty) {
+      salesMap["COUPON_BOOK"] = "YES";
+    } else {
+      salesMap["COUPON_BOOK"] = "NO";
+    }
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
@@ -4612,471 +4616,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
-//   Future<void> updateFiveGallonStock({
-//     required String loginUserId,
-//     required String billId,
-//   })
-//   async {
-//     final now = DateTime.now();
-//     final startOfToday = DateTime(now.year, now.month, now.day);
-//     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-//
-//     // Get preferences once
-//     final prefs = await SharedPreferences.getInstance();
-//     final List<String>? staffRouteId = prefs.getStringList('routeId');
-//     final String? route = prefs.getString('route');
-//     final String? loginJobRole = prefs.getString('job_role');
-//     final String? regionId = prefs.getString('regionId');
-//
-//     print("jobrole ................${loginJobRole ?? ""}");
-//
-//     // Determine user type and query parameters
-//     final String docId;
-//     final String billField;
-//     final String addedByType;
-//     final String billValue;
-//     final String transferField;
-//     final String transferValue;
-//     final bool isSalesman = loginJobRole == "Salesman";
-// print(loginUserId);
-// print("loginUserId");
-//     if (!isSalesman) {
-//       docId = loginUserId;
-//       billField = 'ADDED_BY_ID';
-//       billValue = loginUserId;
-//       addedByType = "Sales Executive";
-//       transferField = 'TRANSFER_TO_EXECUTIVE_ID';
-//       transferValue = loginUserId;
-//     } else {
-//       if (staffRouteId == null || staffRouteId.isEmpty) {
-//         print("No route ID available for this staff.");
-//         return;
-//       }
-//       docId = staffRouteId.first;
-//       billField = 'ROUTE_NUMBER';
-//       billValue = route!;
-//       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
-//       transferValue = route;
-//       addedByType = "Driver";
-//     }
-//
-//     try {
-//       // Build base bill query
-//       var baseBillQuery = db
-//           .collection('STOCK_TRANSFER')
-//           .where('REGION_ID', isEqualTo: regionId)
-//           .where(billField, isEqualTo: billValue)
-//           .where('ADDED_BY_DATE',
-//               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//           .where('ADDED_BY_DATE',
-//               isLessThan: Timestamp.fromDate(startOfTomorrow));
-//
-//       if (isSalesman) {
-//         baseBillQuery = baseBillQuery
-//             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
-//       }
-//
-//       ///  damage queries....
-//
-//       var damageFilledQuery = db
-//           .collection('MARK_DAMAGE')
-//           .where('REGION_ID', isEqualTo: regionId)
-//           .where('ADDED_BY_TYPE', isEqualTo: addedByType)
-//           .where('ADDED_DATE',
-//               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
-//       if (!isSalesman) {
-//         damageFilledQuery =
-//             damageFilledQuery.where('ADDED_BY', isEqualTo: loginUserId);
-//       } else {
-//         damageFilledQuery =
-//             damageFilledQuery.where('ROUTE_NUMBER', arrayContains: route);
-//       }
-//
-//       var damageEmptyQuery = db
-//           .collection('MARK_DAMAGE')
-//           .where('REGION_ID', isEqualTo: regionId)
-//           .where('ADDED_BY_TYPE', isEqualTo: addedByType)
-//           .where('ADDED_DATE',
-//               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
-//
-//       if (!isSalesman) {
-//         damageEmptyQuery =
-//             damageEmptyQuery.where('ADDED_BY', isEqualTo: loginUserId);
-//       } else {
-//         damageEmptyQuery =
-//             damageEmptyQuery.where('ROUTE_NUMBER', arrayContains: route);
-//       }
-//
-//       // Execute all queries in parallel for maximum speed
-//       final futures = await Future.wait([
-//         // Query 1: Stock document
-//         db.collection("STOCKS").doc(docId).get(),
-//
-//         // loded TRANSFERS
-//         db
-//             .collection('STOCK_TRANSFER')
-//             .where(transferField, isEqualTo: transferValue)
-//             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-//             .where('REGION_ID', isEqualTo: regionId)
-//             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-//             .where('ADDED_DATE',
-//                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//             .where('ADDED_DATE',
-//                 isLessThan: Timestamp.fromDate(startOfTomorrow))
-//             .get(),
-//
-//         // unloded TRANSFERS
-//         db
-//             .collection('STOCK_TRANSFER')
-//             .where(transferField, isEqualTo: transferValue)
-//             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-//             .where('REGION_ID', isEqualTo: regionId)
-//             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-//             .where('ADDED_DATE',
-//                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//             .where('ADDED_DATE',
-//                 isLessThan: Timestamp.fromDate(startOfTomorrow))
-//             .get(),
-//
-//         db
-//             .collection('STOCK_TRANSFER')
-//             .where('ADDED_BY', isEqualTo: loginUserId)
-//             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-//             .where('REGION_ID', isEqualTo: regionId)
-//             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-//             .where('ADDED_DATE',
-//                 isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-//             .where('ADDED_DATE',
-//                 isLessThan: Timestamp.fromDate(startOfTomorrow))
-//             .get(),
-//
-//         // Query 4: All bills for processing
-//         baseBillQuery.get(),
-//
-//         // Query 5: Aggregate five gallon bottle sales
-//         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(),
-//         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(),
-//         baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(),
-//         baseBillQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
-//       ]);
-//       final damageFilledAgg = await damageFilledQuery
-//           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-//           .get();
-//       final damageEmptyAgg = await damageEmptyQuery
-//           .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
-//           .get();
-//
-//       final stockDoc = futures[0] as DocumentSnapshot;
-//       final transferQuery = futures[1] as QuerySnapshot;
-//       final unloadedTransferQuery = futures[2] as QuerySnapshot;
-//       final sentTransferQuery = futures[3] as QuerySnapshot;
-//       final billDocs = futures[4] as QuerySnapshot;
-//       final fiveGallonResult = futures[5] as AggregateQuerySnapshot;
-//       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
-//       final focBottleResult = futures[7] as AggregateQuerySnapshot;
-//       final mfocBottleResult = futures[8] as AggregateQuerySnapshot;
-//       if (!stockDoc.exists) {
-//         print("Stock document not found for docId: $docId");
-//         return;
-//       }
-//
-//       final stockData = stockDoc.data()! as Map<String, dynamic>;
-//       final String filledFiveGallonId =
-//           stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-//       final String emptyFiveGallonId =
-//           stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
-//       if (filledFiveGallonId.isEmpty) {
-//         print("Error: Filled gallon ID not found in stock document");
-//         return;
-//       }
-//
-//       print("jobrole second fetch ................${loginJobRole ?? ""}");
-//       print(
-//           "${isSalesman ? 'route' : 'executive'} loaded stock fetch ................");
-//
-//       // Process loaded transfers - single loop
-//       Map<String, int> productStockMap = {};
-//       int totalFilledGallonStock = 0;
-//       int totalEmptyGallonStock = 0;
-//
-//       for (var doc in transferQuery.docs) {
-//         final data = doc.data() as Map<String, dynamic>;
-//
-//         totalFilledGallonStock +=
-//             (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//         totalEmptyGallonStock +=
-//             (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//
-//         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-//         if (otherProducts != null) {
-//           for (var productData in otherProducts) {
-//             final productMap = productData as Map<String, dynamic>;
-//             final String productId = productMap['productId'] ?? '';
-//             final int quantity = productMap['quantity'] ?? 0;
-//
-//             if (productId.isNotEmpty) {
-//               productStockMap[productId] =
-//                   (productStockMap[productId] ?? 0) + quantity;
-//             }
-//           }
-//         }
-//       }
-//
-//       print(
-//           "${isSalesman ? 'route' : 'executive'} unloaded stock fetch ................");
-//
-//       // Process unloaded transfers - single loop
-//       Map<String, int> unloadedProductStockMap = {};
-//       int totalUnloadedFilledGallonStock = 0;
-//       int totalUnloadedEmptyGallonStock = 0;
-//
-//       for (var doc in unloadedTransferQuery.docs) {
-//         final data = doc.data() as Map<String, dynamic>;
-//
-//         totalUnloadedFilledGallonStock +=
-//             (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//         totalUnloadedEmptyGallonStock +=
-//             (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//
-//         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-//         if (otherProducts != null) {
-//           for (var productData in otherProducts) {
-//             final productMap = productData as Map<String, dynamic>;
-//             final String productId = productMap['productId'] ?? '';
-//             final int quantity = productMap['quantity'] ?? 0;
-//
-//             if (productId.isNotEmpty) {
-//               unloadedProductStockMap[productId] =
-//                   (unloadedProductStockMap[productId] ?? 0) + quantity;
-//             }
-//           }
-//         }
-//       }
-//
-//       Map<String, int> sentProductStockMap = {};
-//       int totalSentFilledGallonStock = 0;
-//       int totalSentEmptyGallonStock = 0;
-//
-//       for (var doc in sentTransferQuery.docs) {
-//         final data = doc.data() as Map<String, dynamic>;
-//         totalSentFilledGallonStock +=
-//             (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//         totalSentEmptyGallonStock +=
-//             (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-//
-//         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-//         if (otherProducts != null) {
-//           for (var productData in otherProducts) {
-//             final productMap = productData as Map<String, dynamic>;
-//             final String productId = productMap['productId'] ?? '';
-//             final int quantity = productMap['quantity'] ?? 0;
-//
-//             if (productId.isNotEmpty) {
-//               sentProductStockMap[productId] =
-//                   (sentProductStockMap[productId] ?? 0) + quantity;
-//             }
-//           }
-//         }
-//       }
-//
-//       final int damageFilledSum =
-//           (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
-//       final int damageEmptySum =
-//           (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
-//
-//       final int actualFilledGallonStock = totalFilledGallonStock -
-//           (totalUnloadedFilledGallonStock + totalSentFilledGallonStock);
-//       final int actualEmptyGallonStock = totalEmptyGallonStock -
-//           (totalUnloadedEmptyGallonStock + totalSentEmptyGallonStock);
-//
-//       final int fiveGallonBottleCount =
-//           fiveGallonResult.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-//       final int emptyGallonBottleCount =
-//           emptyGallonResult.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
-//       final int focBottleCount =
-//           focBottleResult.getSum('FOC_BOTTLES')?.toInt() ?? 0;
-//  final int mfocBottleCount =
-//           mfocBottleResult.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
-//
-//       final int updatedStock = actualFilledGallonStock -
-//           (fiveGallonBottleCount + damageFilledSum + focBottleCount+mfocBottleCount);
-//       // final int updatedEmptyStock = actualEmptyGallonStock - (emptyGallonBottleCount + damageEmptySum);
-//       final int updatedEmptyStock =
-//           actualEmptyGallonStock + (emptyGallonBottleCount - damageEmptySum);
-//
-//       print("updatedStock Filled Gallon Stock: $updatedStock");
-//       print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
-//       print("actualFilledGallonStock Stock: $actualFilledGallonStock");
-//       print("mfocBottleCount Stock: $mfocBottleCount");
-//       print("updatedStock Filled Gallon Stock: $updatedStock");
-//
-//
-//       // Process bills and collect product data in single loop
-//       Map<String, String> allBillProducts = {};
-//       Map<String, int> productSalesMap = {};
-//       int couponPlusCoolerQuantity = 0;
-//
-//       for (var doc in billDocs.docs) {
-//         final data = doc.data() as Map<String, dynamic>;
-//
-//         // Process regular products
-//         final productsMap = data['PRODUCTS'] as Map<String, dynamic>?;
-//         if (productsMap != null) {
-//           for (var entry in productsMap.entries) {
-//             final productData = entry.value as Map<String, dynamic>;
-//             final String productId = productData['PRODUCT_ID'] ?? '';
-//             final String returnProductId =
-//                 productData['RETURN_PRODUCT_ID'] ?? '';
-//             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
-//             final int quantity = (productData['QUANTITY'] is int)
-//                 ? productData['QUANTITY']
-//                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
-//
-//             // if (productId.isNotEmpty) {
-//             //   allBillProducts[productId] = "NEW";
-//
-//             if (productId.isNotEmpty && agreementType.isNotEmpty) {
-//               String targetProductId = productId;
-//
-//               if ((agreementType == "RETURN" || agreementType == "CANCEL") &&
-//                   returnProductId.isNotEmpty) {
-//                 targetProductId = returnProductId;
-//               }
-//               allBillProducts[targetProductId] = agreementType;
-//
-//               // Calculate sales in same loop
-//               final int currentSales = productSalesMap[targetProductId] ?? 0;
-//               switch (agreementType) {
-//                 case "RETURN":
-//                 case "CANCEL":
-//                   productSalesMap[targetProductId] = currentSales - quantity;
-//                   break;
-//                 case "EXTRA":
-//                 case "NIL":
-//                 case "NEW":
-//                   productSalesMap[targetProductId] = currentSales + quantity;
-//                   break;
-//               }
-//             }
-//           }
-//         }
-//
-//         // Process coupons
-//         // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
-//         // if (couponsMap != null) {
-//         //   for (var entry in couponsMap.entries) {
-//         //     final couponData = entry.value as Map<String, dynamic>;
-//         //     final String couponId = couponData['COUPON_ID'] ?? '';
-//         //     final int quantity = (couponData['QUANTITY'] is int)
-//         //         ? couponData['QUANTITY']
-//         //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-//         //
-//         //     if (couponId == couponPlusCooler) {
-//         //       allBillProducts[freshCoolerProductId] = "NIL";
-//         //       couponPlusCoolerQuantity += quantity;
-//         //     }
-//         //   }
-//         // }
-//         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
-//         if (couponsMap != null) {
-//           for (var entry in couponsMap.entries) {
-//             final couponData = entry.value as Map<String, dynamic>;
-//             final String couponId = couponData['COUPON_ID'] ?? '';
-//             final String name = couponData['NAME'] ?? '';
-//
-//             final int quantity = (couponData['QUANTITY'] is int)
-//                 ? couponData['QUANTITY']
-//                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-//             if (name.contains('J Coupon- 28+Cooler') ||
-//                 name.contains('U Coupon Cooler - 11')) {
-//               allBillProducts[freshCoolerProductId] = "NIL";
-//               couponPlusCoolerQuantity += quantity;
-//               print("bjcubcuuceb enteredddddd " +
-//                   couponPlusCoolerQuantity.toString());
-//             }
-//           }
-//         }
-//       }
-//
-//       // Add coupon quantity for specific product
-//       if (allBillProducts.containsKey(freshCoolerProductId)) {
-//         productSalesMap[freshCoolerProductId] =
-//             (productSalesMap[freshCoolerProductId] ?? 0) +
-//                 couponPlusCoolerQuantity;
-//       }
-//
-//       // Use batch writes for all database updates
-//       final WriteBatch batch = db.batch();
-//
-//       // Update filled gallon stock
-//       batch.set(
-//           db
-//               .collection("STOCKS")
-//               .doc(docId)
-//               .collection("PRODUCTS")
-//               .doc(filledFiveGallonId),
-//           {"STOCK": updatedStock},
-//           SetOptions(merge: true));
-//
-//       batch.set(
-//           db.collection("STOCKS").doc(docId),
-//           {"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock},
-//           SetOptions(merge: true));
-//
-//       batch.set(
-//           db
-//               .collection("STOCKS")
-//               .doc(docId)
-//               .collection("PRODUCTS")
-//               .doc(emptyFiveGallonId),
-//           {"STOCK": updatedEmptyStock},
-//           SetOptions(merge: true));
-//
-//       batch.set(
-//           db.collection("STOCKS").doc(docId),
-//           {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
-//           SetOptions(merge: true));
-//
-//       // Update other products
-//       for (String productId in allBillProducts.keys) {
-//         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
-//         final int totalUnloadedQuantity =
-//             unloadedProductStockMap[productId] ?? 0;
-//         final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
-//         final int actualTransferQuantity =
-//             totalLoadedQuantity - totalUnloadedQuantity - totalSentQuantity;
-//         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
-//         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
-//
-//         batch.set(
-//             db
-//                 .collection("STOCKS")
-//                 .doc(docId)
-//                 .collection("PRODUCTS")
-//                 .doc(productId),
-//             {"STOCK": remainingStock},
-//             SetOptions(merge: true));
-//       }
-//
-//       // Execute all updates and final function in parallel
-//       await Future.wait([
-//         batch.commit(),
-//         lastBillStockUpdate(loginUserId, billId),
-//       ]);
-//     } catch (e) {
-//       print("Error while updating five gallon stock: $e");
-//       rethrow;
-//     }
-//   }
-
-
   Future<void> updateFiveGallonStock({
     required String loginUserId,
     required String billId,
      BuildContext? context,
-  }) async {
+  })
+  async {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -5192,6 +4737,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(), // 6
         baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(), // 7
         baseBillQuery.aggregate(sum('M_FOC_BOTTLES')).get(), // 8
+        db.collection('STOCK_TRANSFER') // 9: Coupon Transfer
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: loginUserId)
+            .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .get(),
       ]);
 
       final damageFilledAgg = await damageFilledQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get();
@@ -5206,7 +4756,23 @@ class SalesExecutiveProvider with ChangeNotifier {
       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
       final focBottleResult = futures[7] as AggregateQuerySnapshot;
       final mfocBottleResult = futures[8] as AggregateQuerySnapshot;
+      final couponTransferQuery = futures[9] as QuerySnapshot;
 
+      Map<String, int> receivedCouponMap = {};
+      for (var doc in couponTransferQuery.docs) {
+        final Map<String, dynamic>? docData = doc.data() as Map<String, dynamic>?;
+        final List? docCoupons = docData?['COUPONS'] as List?;
+        if (docCoupons != null) {
+          for (var coupon in docCoupons) {
+            final String couponId = coupon['couponId'] ?? '';
+            final int qty = coupon['quantity'] ?? 0;
+            if (couponId.isNotEmpty) {
+              receivedCouponMap[couponId] = (receivedCouponMap[couponId] ?? 0) + qty;
+              print("  → COUPON RECEIVED | id: $couponId | qty: $qty | total: ${receivedCouponMap[couponId]}");
+            }
+          }
+        }
+      }
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -5330,9 +4896,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
+            print("Processing coupon entry: ${entry.key}");
             final couponData = entry.value as Map<String, dynamic>;
+            final String couponId = couponData['COUPON_ID'] ?? '';
             final String name = couponData['NAME'] ?? '';
-            final int quantity = (couponData['QUANTITY'] is int) ? couponData['QUANTITY'] : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+            final int quantity = (couponData['QUANTITY'] is int)
+                ? couponData['QUANTITY']
+                : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+            print("  → couponId: $couponId | name: $name | quantity: $quantity");
+            print("  → productSalesMap BEFORE: ${productSalesMap[couponId]}");
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              allBillProducts[couponId] = 'NIL';
+              productSalesMap[couponId] = (productSalesMap[couponId] ?? 0) + quantity;
+            }
+            print("  → productSalesMap AFTER: ${productSalesMap[couponId]}");
             if (name.contains('J Coupon- 28+Cooler') || name.contains('U Coupon Cooler - 11')) {
               allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
@@ -5354,12 +4932,29 @@ class SalesExecutiveProvider with ChangeNotifier {
       batch.set(stockRef.collection("PRODUCTS").doc(emptyFiveGallonId), {"STOCK": updatedEmptyStock}, SetOptions(merge: true));
       batch.set(stockRef, {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock}, SetOptions(merge: true));
 
+      // for (String productId in allBillProducts.keys) {
+      //   final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
+      //   final int remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
+      //   batch.set(stockRef.collection("PRODUCTS").doc(productId), {"STOCK": remainingStock}, SetOptions(merge: true));
+      // }
       for (String productId in allBillProducts.keys) {
-        final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
-        final int remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
+        final bool isCoupon = allBillProducts[productId] == 'NIL';
+
+        int remainingStock;
+
+        if (isCoupon) {
+
+          final int totalReceived = receivedCouponMap[productId] ?? 0;
+          final int totalSold = productSalesMap[productId] ?? 0;
+          remainingStock = totalReceived - totalSold;
+          print("  → COUPON STOCK | productId: $productId | received: $totalReceived | sold: $totalSold | remaining: $remainingStock");
+        } else {
+          final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
+          remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
+        }
+
         batch.set(stockRef.collection("PRODUCTS").doc(productId), {"STOCK": remainingStock}, SetOptions(merge: true));
       }
-
       await Future.wait([batch.commit(), lastBillStockUpdate(loginUserId, billId)]);
       // --- PROTECTED CONTEXT USAGE ---
       if (loginJobRole == "Driver" && context != null) {
@@ -19909,6 +19504,684 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+  /// Executive coupon approve .............
+
+  List<TransferModel> executiveCouponPendingList = [];
+  List<TransferModel> executiveCouponApprovedList = [];
+  List<TransferModel> executiveCouponRejectedList = [];
+  bool isLoadingExecutiveCouponPending = false;
+  bool isLoadingExecutiveCouponApproved = false;
+  bool isLoadingExecutiveCouponRejected = false;
+  Future<void> getExecutivePendingCoupons(String executiveId) async {
+    if (isLoadingExecutiveCouponPending) return;
+    isLoadingExecutiveCouponPending = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("TRANSFER_TO_STAFF_ID", isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      executiveCouponPendingList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        executiveCouponPendingList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching executive pending coupons: $e");
+    } finally {
+      isLoadingExecutiveCouponPending = false;
+      notifyListeners();
+    }
+  }
+  Future<void> getExecutiveApprovedCoupons(String executiveId) async {
+    if (isLoadingExecutiveCouponApproved) return;
+    isLoadingExecutiveCouponApproved = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_STAFF_ID", isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      executiveCouponApprovedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        executiveCouponApprovedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching executive approved coupons: $e");
+    } finally {
+      isLoadingExecutiveCouponApproved = false;
+      notifyListeners();
+    }
+  }
+  Future<void> getExecutiveRejectedCoupons(String executiveId) async {
+    if (isLoadingExecutiveCouponRejected) return;
+    isLoadingExecutiveCouponRejected = true;
+    notifyListeners();
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where("TRANSFER_TO_STAFF_ID", isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      executiveCouponRejectedList.clear();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        executiveCouponRejectedList.add(transfer);
+      }
+    } catch (e) {
+      print("Error fetching executive rejected coupons: $e");
+    } finally {
+      isLoadingExecutiveCouponRejected = false;
+      notifyListeners();
+    }
+  }
+  Future<void> approveExecutiveCouponTransfer(
+      BuildContext context,
+      TransferModel transfer,
+      String currentExecutiveId,
+      )
+  async {
+    bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Approval'),
+          content: Text('Are you sure you want to approve this coupon transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          return Center(
+            child: Image.asset('assets/loading.gif', scale: 4.5),
+          );
+        },
+      );
+
+      await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Approved',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      String cashierId = transfer.addedBy!;
+
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(cashierId)
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Approved',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(currentExecutiveId)
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Approved',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      final stockBatch = FirebaseFirestore.instance.batch();
+
+      await updateCashierStockForExecutive(
+        stockBatch,
+        cashierId,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await updateExecutiveStock(
+        stockBatch,
+        currentExecutiveId,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await stockBatch.commit();
+      Navigator.of(context).pop();
+      executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
+      transfer.transferStatus = 'Approved';
+      transfer.approvedBy = currentExecutiveId;
+      executiveCouponApprovedList.insert(0, transfer);
+
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Coupon transfer approved successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      print("Error approving transfer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
+  Future<void> rejectExecutiveCouponTransfer(
+      BuildContext context,
+      TransferModel transfer,
+      String currentExecutiveId,
+      )
+  async {
+    bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Rejection'),
+          content: Text('Are you sure you want to reject this coupon transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          return Center(
+            child: Image.asset('assets/loading.gif', scale: 4.5),
+          );
+        },
+      );
+
+      await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Rejected',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      String cashierId = transfer.addedBy!;
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(cashierId)
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Rejected',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(currentExecutiveId)
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .set({
+        'TRANSFER_STATUS': 'Rejected',
+        'APPROVED_BY': currentExecutiveId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      Navigator.of(context).pop();
+
+      executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
+      transfer.transferStatus = 'Rejected';
+      executiveCouponRejectedList.insert(0, transfer);
+
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Coupon transfer rejected'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      print("Error rejecting transfer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
+  Future<void> updateCashierStockForExecutive(
+      WriteBatch batch,
+      String cashierId,
+      String regionId,
+      List coupons,
+      )
+  async {
+    final receivedSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    final sentSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ADDED_BY', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    Map<String, int> receivedTotals = {};
+    Map<String, int> sentTotals = {};
+
+    for (var doc in receivedSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in sentSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          sentTotals[couponId] = (sentTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var coupon in coupons) {
+      String couponId = coupon['couponId'] ?? '';
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSent = sentTotals[couponId] ?? 0;
+      int currentStock = totalReceived - totalSent;
+
+      final stockDoc = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(cashierId)
+          .collection('PRODUCTS')
+          .doc(couponId);
+
+      batch.set(
+        stockDoc,
+        {
+          'STOCK': currentStock,
+          'LAST_UPDATE': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    }
+  }
+  Future<void> updateExecutiveStock(
+      WriteBatch batch,
+      String executiveId,
+      String regionId,
+      List coupons,
+      )
+  async {
+    final approvedSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_STAFF_ID', isEqualTo: executiveId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    Map<String, int> receivedTotals = {};
+    for (var doc in approvedSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+    final billsSnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ADDED_BY_ID', isEqualTo: executiveId)
+        .where('BILL_TYPE', isEqualTo: 'SALE')
+        .where('COUPON_BOOK', isEqualTo: 'YES')
+        .get();
+
+    Map<String, int> soldTotals = {};
+    for (var billDoc in billsSnapshot.docs) {
+      Map<String, dynamic> billData = billDoc.data();
+
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
+        couponData.forEach((couponName, couponDetails) {
+          if (couponDetails is Map) {
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            int quantity = couponDetails['QUANTITY'] ?? 0;
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
+            }
+          }
+        });
+      }
+    }
+
+    for (var coupon in coupons) {
+      String couponId = coupon['couponId'] ?? '';
+
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSold = soldTotals[couponId] ?? 0;
+      int finalStock = totalReceived - totalSold;
+
+      final stockDoc = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(executiveId)
+          .collection('PRODUCTS')
+          .doc(couponId);
+
+      batch.set(
+        stockDoc,
+        {
+          'STOCK': finalStock,
+          'LAST_UPDATE': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    }
+  }
+
+  /// EXECUTIVE COUPON REPORT ..................
+
+  DateTime? executiveSelectedReportDate;
+  String executiveSelectedReportCoupon = 'All';
+  List<Map<String, dynamic>> executiveReportCouponList = [];
+  List<Map<String, dynamic>> executiveAllReportData = [];
+  List<Map<String, dynamic>> executiveFilteredReportData = [];
+  bool isExecutiveLoadingReport = false;
+  void selectExecutiveReportDate(DateTime date) {
+    executiveSelectedReportDate = date;
+    notifyListeners();
+  }
+  void selectExecutiveReportCoupon(String couponId) {
+    executiveSelectedReportCoupon = couponId;
+    notifyListeners();
+  }
+  Future<void> fetchExecutiveCouponReport(String executiveId) async {
+    if (isExecutiveLoadingReport) return;
+
+    isExecutiveLoadingReport = true;
+    notifyListeners();
+
+    try {
+      DateTime targetDate = executiveSelectedReportDate ?? DateTime.now();
+      DateTime startDate = DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate = startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TO_STAFF_ID', isEqualTo: executiveId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      executiveAllReportData.clear();
+      Set<String> couponIds = {};
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List coupons = data['COUPONS'] ?? [];
+
+        for (var coupon in coupons) {
+          couponIds.add(coupon['couponId']);
+
+          executiveAllReportData.add({
+            'date': DateFormat('dd/MM/yyyy').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'time': DateFormat('hh:mm a').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'from': data['ADDED_BY_NAME'] ?? 'Cashier',
+            'count': coupon['quantity'],
+            'couponId': coupon['couponId'],
+            'couponName': coupon['couponName'],
+          });
+        }
+      }
+
+      executiveReportCouponList.clear();
+
+      if (couponIds.isNotEmpty) {
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIds) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+            executiveReportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
+        }
+      }
+
+      filterExecutiveReportData();
+
+    } catch (e) {
+      print('Error fetching executive report: $e');
+    } finally {
+      isExecutiveLoadingReport = false;
+      notifyListeners();
+    }
+  }
+  void filterExecutiveReportData() {
+    executiveFilteredReportData = executiveAllReportData.where((data) {
+      bool couponMatch = executiveSelectedReportCoupon == 'All' ||
+          data['couponId'] == executiveSelectedReportCoupon;
+
+      return couponMatch;
+    }).toList();
+
+    notifyListeners();
+  }
+  List<CouponItem> staffCoupons = [];
+  Future<void> getStaffCoupons(String staffId) async {
+    try {
+      QuerySnapshot productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(staffId)
+          .collection("PRODUCTS")
+          .get();
+
+      staffCoupons.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          if (productData.containsKey('COUPON_ID') &&
+              productData['COUPON_ID'] != null &&
+              productData['COUPON_ID'].toString().isNotEmpty) {
+            CouponItem couponItem = CouponItem.fromMap(productData);
+            staffCoupons.add(couponItem);
+          }
+        } catch (e) {
+          print("Error parsing coupon: $e");
+        }
+      }
+
+      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+    }
+  }
+
+
+
+  DateTime getFormattedDateTime(dynamic firestoreDate) {
+    try {
+
+      if (firestoreDate is DateTime) {
+        return firestoreDate;
+      }
+
+      else if (firestoreDate is Timestamp) {
+        return firestoreDate.toDate();
+      }
+
+
+      else if (firestoreDate is int) {
+        return DateTime.fromMillisecondsSinceEpoch(firestoreDate);
+      }
+
+
+      else if (firestoreDate is String && firestoreDate.isNotEmpty) {
+
+        try {
+
+          return DateTime.parse(firestoreDate);
+        } catch (_) {
+          try {
+
+            final parts = firestoreDate.split(' at ');
+            if (parts.length == 2) {
+              final datePart = parts[0];
+              String timePart = parts[1];
+
+              // Parse date
+              final dateComponents = datePart.split(' ');
+              final month = _getMonthNumber(dateComponents[0]);
+              final day = int.parse(dateComponents[1].replaceAll(',', ''));
+              final year = int.parse(dateComponents[2]);
+
+              // Parse time
+              final timeComponents = timePart.split(' ');
+              final timePieces = timeComponents[0].split(':');
+              int hour = int.parse(timePieces[0]);
+              final minute = int.parse(timePieces[1]);
+              final second = int.parse(timePieces[2]);
+
+              // Adjust for AM/PM
+              if (timeComponents[1] == 'PM' && hour < 12) {
+                hour += 12;
+              } else if (timeComponents[1] == 'AM' && hour == 12) {
+                hour = 0;
+              }
+
+
+              return DateTime(year, month, day, hour, minute, second);
+            }
+          } catch (_) {
+
+            print('Failed to parse date string: $firestoreDate');
+          }
+        }
+      }
+
+
+      return DateTime.now();
+    } catch (e) {
+      print('Error parsing date: $e');
+      return DateTime.now();
+    }
+  }
+  int _getMonthNumber(String monthName) {
+    final months = {
+      'January': 1, 'February': 2, 'March': 3, 'April': 4,
+      'May': 5, 'June': 6, 'July': 7, 'August': 8,
+      'September': 9, 'October': 10, 'November': 11, 'December': 12
+    };
+    return months[monthName] ?? 1;
+  }
+  String formatDateForUI(DateTime date) {
+    return "${date.day}/${date.month}/${date.year}";
+  }
+  String formatTimeForUI(DateTime date) {
+    final hour = date.hour;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    return "$displayHour:$minute $period";
+  }
+
+
 
 
 }
