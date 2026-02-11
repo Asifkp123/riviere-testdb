@@ -228,7 +228,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         ),
 
                         Selector<SalesExecutiveProvider, bool>(
-                          selector: (_, p) => p.phoneExistsMap[0] ?? false,
+                          selector: (_, p) => (p.phoneExistsMap[0] ?? false) && !p.isExistingCustomer,
                           builder: (_, exists, __) {
                             return exists
                                 ? _phoneErrorText()
@@ -288,7 +288,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                               },
                             ),
                             Selector<SalesExecutiveProvider, bool>(
-                              selector: (_, p) => p.phoneExistsMap[realIndex] ?? false,
+                              selector: (_, p) => (p.phoneExistsMap[realIndex] ?? false) && !p.isExistingCustomer,
                               builder: (_, exists, __) {
                                 return exists
                                     ? _phoneErrorText()
@@ -344,7 +344,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                     },
                   ),
                   Selector<SalesExecutiveProvider, bool>(
-                    selector: (_, p) => p.phoneExistsMap[999] ?? false,
+                    selector: (_, p) =>( p.phoneExistsMap[999] ?? false) && !p.isExistingCustomer,
                     builder: (_, exists, __) {
                       return exists
                           ? _phoneErrorText()

@@ -408,7 +408,7 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
                                           ),
 
                                           Text_Widget(
-                                            text:"${item.customerPrice.toStringAsFixed(1)} AED" ,
+                                            text:"${item.customerPrice.toStringAsFixed(2)} AED" ,
                                             fontSize: 13.5,
                                             fontweight: wt600,
                                             color: blue3F9D,
@@ -838,7 +838,7 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
                                               ),
 
                                               Text_Widget(
-                                                text:"${item.customerPrice.toStringAsFixed(1)} AED" ,
+                                                text:"${item.customerPrice.toStringAsFixed(2)} AED" ,
                                                 fontSize: 13.5,
                                                 fontweight: wt600,
                                                 color: blue3F9D,
@@ -1266,7 +1266,7 @@ Widget rescheduleForPhoneOrders(BuildContext context,String userName,String rout
                                                   ),
 
                                                   Text_Widget(
-                                                    text:"${item.customerPrice.toStringAsFixed(1)} AED" ,
+                                                    text:"${item.customerPrice.toStringAsFixed(2)} AED" ,
                                                     fontSize: 13.5,
                                                     fontweight: wt600,
                                                     color: blue3F9D,
@@ -1701,7 +1701,7 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
                                               ),
 
                                               Text_Widget(
-                                                text:"${item.customerPrice.toStringAsFixed(1)} AED" ,
+                                                text:"${item.customerPrice.toStringAsFixed(2)} AED" ,
                                                 fontSize: 13.5,
                                                 fontweight: wt600,
                                                 color: blue3F9D,

@@ -339,7 +339,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${data!.customerPrice} AED", fontSize: font14),
+                                          text: "${data!.customerPrice.toStringAsFixed(2)} AED", fontSize: font14),
                                     ],
                                   ),
                                 ),

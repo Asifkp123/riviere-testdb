@@ -426,8 +426,8 @@ class CustomerCardWidget extends StatelessWidget {
                             ),
                             Text_Widget(
                               text: isSalesExecutive ?
-                              "${items!.customerPrice.toStringAsFixed(1)} AED" :
-                              "${items!.customerPrice.toStringAsFixed(1)} AED",
+                              "${items!.customerPrice.toStringAsFixed(2)} AED" :
+                              "${items!.customerPrice.toStringAsFixed(2)} AED",
                               fontSize: 13.5,
                               fontweight: wt600,
                               color: blue3F9D,

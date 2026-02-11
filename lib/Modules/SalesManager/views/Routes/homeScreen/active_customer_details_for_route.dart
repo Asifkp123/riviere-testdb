@@ -250,7 +250,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                               ),
                               sizedBoxHT5,
                               Text_Widget(
-                                text: '${customerData!.customerPrice} AED',
+                                text: '${customerData!.customerPrice.toStringAsFixed(2)} AED',
                                 fontSize: 14,
                                 fontweight: wt400,
                                 color: black1111,

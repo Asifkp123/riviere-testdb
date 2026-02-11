@@ -316,7 +316,7 @@ class Techinnovationgen extends StatelessWidget {
       [
         _buildInfoItem(
           label: 'Customer Price',
-          value: '4 AED',
+          value: '4.0 AED',
           valueColor: blue3F9D,
           valueWeight: wt700,
         ),

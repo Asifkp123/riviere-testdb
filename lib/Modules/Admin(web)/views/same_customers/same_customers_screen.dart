@@ -53,8 +53,7 @@ class SameCustomersScreen extends StatelessWidget {
               buildCustomerHeader(context, adminPro),
               const SizedBox(height: 16),
               buildCustomerFiltersRow(context),
-              const SizedBox(height: 16),
-              buildStatusTabs(adminPro),
+
               const SizedBox(height: 16),
               buildTableHeader(),
               const SizedBox(height: 16),
@@ -68,7 +67,7 @@ class SameCustomersScreen extends StatelessWidget {
                 child: Consumer<AdminProvider>(builder: (context, va, child) {
                   return Padding(
                       padding: const EdgeInsets.all(16),
-                      child: va.isLoadingCustomers
+                      child: va.isLoadingEnquiries
                           ? const SizedBox(
                         width: 24,
                         height: 24,
@@ -77,7 +76,7 @@ class SameCustomersScreen extends StatelessWidget {
                           // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                         ),
                       )
-                          : PaginationCustomerDetailsWidget());
+                          : PaginationSameCustomerDetailsWidget());
                 }),
               ),
             ],
@@ -93,7 +92,7 @@ class SameCustomersScreen extends StatelessWidget {
       builder: (context, dbProvider,adminController, child) {
         // Prepend "All" as a RegionModel instance
         List<RegionModel> regions = [
-          RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
+          // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
           ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
               r.regionName, dbProvider.selectedCity == r.regionName)),
         ];
@@ -112,263 +111,268 @@ class SameCustomersScreen extends StatelessWidget {
               ),
             ],
           ),
-          child: Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: Column(
             children: [
-              ...regions.map((region) {
-                final isSelected = dbProvider.selectedCity == region.regionName;
-                return ChoiceChip(
-                  showCheckmark: false,
-                  padding: const EdgeInsets.all(11),
-                  label: Row(
+              Wrap(
+                spacing: 14,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...regions.map((region) {
+                    final isSelected = dbProvider.selectedCity == region.regionName;
+                    return ChoiceChip(
+                      showCheckmark: false,
+                      padding: const EdgeInsets.all(11),
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            region.regionName,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: isSelected
+                                  ? clFFFFFF
+                                  : (region.regionName == "All"
+                                  ? black1111
+                                  : grey5454),
+                            ),
+                          ),
+                          if (isSelected) const SizedBox(width: 5),
+                          // if (isSelected)
+                          //   Container(
+                          //     decoration: BoxDecoration(
+                          //       color: clFFFFFF.withValues(alpha: 0.15),
+                          //       borderRadius: BorderRadius.circular(18),
+                          //     ),
+                          //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                          //     child: Text(
+                          //       dbProvider.customersCount.toString() ?? '0',
+                          //       style: GoogleFonts.poppins(
+                          //         fontSize: 14,
+                          //         fontWeight: FontWeight.w400,
+                          //         color: clFFFFFF,
+                          //       ),
+                          //     ),
+                          //   ),
+                        ],
+                      ),
+                      selected: isSelected,
+                      onSelected: (_) async {
+                        dbProvider.setSelectedCity(region.regionName);
+
+                      },
+                      selectedColor: const Color(0xff2C3F9D),
+                      backgroundColor: clFFFFFF,
+                      elevation: 4,
+                      shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        side: BorderSide(
+                          width: 1,
+                          color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  CustomDropdownButton(
+                    height: 45,
+                    width: 185,
+                    key: ValueKey(dbProvider.selectedCity),
+                    onChanged: (v) =>
+                        dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
+                    hintText: "Route",
+                    options: dbProvider.getRoutesByRegion(
+                      context,
+                      dbProvider.selectedCity,
+                    ),
+                    onSelected: (String? selection) async {
+                      if (selection != null) {
+                        dbProvider.setSelectedRouteForCustomerReport(selection);
+
+                      }
+                    },
+                  ),
+                  // Enquiry By Dropdown
+                  SizedBox(
+                    width: 210,
+                    height: 50,
+                    child: CustomDropdownWidget(
+                      title: '',
+                      showTitle: false,
+                      borderColor: grey9B9B,
+                      borderRadius: 30,
+                      width: 250,
+                      label: 'Enquiry By',
+                      textColor: grey5454,
+                      fontSize: 16,
+                      fontWeight: wt400,
+                      selectedValue:
+                      adminController.selectedEnquiryBy,
+                      onChanged: (val) async {
+                        adminController
+                            .setSelectedEnquiryBy(val);
+                        await adminController
+                            .fetchExecutivesByRegion(
+                            adminController.selectedCityRegion, val!);
+                      },
+                      items: const [
+                        "Salesman","Driver","Sales Executive",
+
+                      ],
+                      showShadow: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 210,
+                    height: 50,
+                    child: CustomDropdownWidget(
+                      title: '',
+                      showTitle: false,
+                      borderColor: grey9B9B,
+                      borderRadius: 30, width: 250,
+                      label: 'Search Staff Name',
+                      textColor: grey5454, fontSize: 16,
+                      fontWeight: wt400,
+                      selectedValue: adminController.selectedExecutive,
+                      onChanged: (val) => adminController.setSelectedExecutive(val),
+                      items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
+
+                  ),
+                  Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        region.regionName,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: isSelected
-                              ? clFFFFFF
-                              : (region.regionName == "All"
-                              ? black1111
-                              : grey5454),
+                      GestureDetector(
+                        onTap: () {
+                          adminController.selectFromDate(context);
+                        },
+                        child: Container(
+                          width: width / 6.90,
+                          padding: EdgeInsets.only(
+                              top: width / 128,
+                              bottom: width / 128,
+                              left: width / 80,
+                              right: width / 80),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                                color: grey9B9B, width: 1),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                            color: Colors.white,
+                          ),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              // mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text_Widget(
+                                  text: adminController
+                                      .fromEnquiryDate !=
+                                      null
+                                      ? DateFormat('dd/MM/yyyy')
+                                      .format(adminController
+                                      .fromEnquiryDate!)
+                                      : 'From Date',
+                                  fontSize: width / 91.83,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxWT10,
+                                Icon(
+                                  Icons.calendar_month,
+                                  size: width / 53.33,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                      if (isSelected) const SizedBox(width: 5),
-                      // if (isSelected)
-                      //   Container(
-                      //     decoration: BoxDecoration(
-                      //       color: clFFFFFF.withValues(alpha: 0.15),
-                      //       borderRadius: BorderRadius.circular(18),
-                      //     ),
-                      //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
-                      //     child: Text(
-                      //       dbProvider.customersCount.toString() ?? '0',
-                      //       style: GoogleFonts.poppins(
-                      //         fontSize: 14,
-                      //         fontWeight: FontWeight.w400,
-                      //         color: clFFFFFF,
-                      //       ),
-                      //     ),
-                      //   ),
+                      sizedBoxWT10,
+                      GestureDetector(
+                        onTap: () {
+                          adminController.selectToDate(context);
+                        },
+                        child: Container(
+                          width: width / 6.90,
+                          padding: EdgeInsets.only(
+                              top: width / 128,
+                              bottom: width / 128,
+                              left: width / 80,
+                              right: width / 80),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                                color: grey9B9B, width: 1),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                            color: Colors.white,
+                          ),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              // mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text_Widget(
+                                  text: adminController
+                                      .toEnquiryDate !=
+                                      null
+                                      ? DateFormat('dd/MM/yyyy')
+                                      .format(adminController
+                                      .toEnquiryDate!)
+                                      : 'To Date',
+                                  fontSize: width / 91.83,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxWT10,
+                                Icon(
+                                  Icons.calendar_month,
+                                  size: width / 53.33,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  selected: isSelected,
-                  onSelected: (_) async {
-                    dbProvider.setSelectedCity(region.regionName);
 
-                  },
-                  selectedColor: const Color(0xff2C3F9D),
-                  backgroundColor: clFFFFFF,
-                  elevation: 4,
-                  shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    side: BorderSide(
-                      width: 1,
-                      color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                    ),
-                  ),
-                );
-              }).toList(),
-              CustomDropdownButton(
-                height: 45,
-                width: 185,
-                key: ValueKey(dbProvider.selectedCity),
-                onChanged: (v) =>
-                    dbProvider.setSelectedRouteForCustomerReport(v ?? 'Route'),
-                hintText: "Route",
-                options: dbProvider.getRoutesByRegion(
-                  context,
-                  dbProvider.selectedCity,
-                ),
-                onSelected: (String? selection) async {
-                  if (selection != null) {
-                    dbProvider.setSelectedRouteForCustomerReport(selection);
-                    await dbProvider.fetchInitialSameCustomers(
-
-                    );
-                  }
-                },
-              ),
-              // Enquiry By Dropdown
-              SizedBox(
-                width: 210,
-                height: 50,
-                child: CustomDropdownWidget(
-                  title: '',
-                  showTitle: false,
-                  borderColor: grey9B9B,
-                  borderRadius: 30,
-                  width: 250,
-                  label: 'Enquiry By',
-                  textColor: grey5454,
-                  fontSize: 16,
-                  fontWeight: wt400,
-                  selectedValue:
-                  adminController.selectedEnquiryBy,
-                  onChanged: (val) async {
-                    adminController
-                        .setSelectedEnquiryBy(val);
-                    await adminController
-                        .fetchExecutivesByRegion(
-                        adminController.selectedCityRegion, val!);
-                  },
-                  items: const [
-                    'Sales Executive',
-                    'Customer Care',
-                    'Salesman',
-                  ],
-                  showShadow: true,
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 210,
-                height: 50,
-                child: CustomDropdownWidget(
-                  title: '',
-                  showTitle: false,
-                  borderColor: grey9B9B,
-                  borderRadius: 30, width: 250,
-                  label: 'Search Staff Name',
-                  textColor: grey5454, fontSize: 16,
-                  fontWeight: wt400,
-                  selectedValue: adminController.selectedExecutive,
-                  onChanged: (val) => adminController.setSelectedExecutive(val),
-                  items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
-
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      adminController.selectFromDate(context);
-                    },
-                    child: Container(
-                      width: width / 6.90,
-                      padding: EdgeInsets.only(
-                          top: width / 128,
-                          bottom: width / 128,
-                          left: width / 80,
-                          right: width / 80),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                            color: grey9B9B, width: 1),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1A000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                        color: Colors.white,
-                      ),
-                      child: Center(
-                        child: Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                          // mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text_Widget(
-                              text: adminController
-                                  .fromEnquiryDate !=
-                                  null
-                                  ? DateFormat('dd/MM/yyyy')
-                                  .format(adminController
-                                  .fromEnquiryDate!)
-                                  : 'From Date',
-                              fontSize: width / 91.83,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                            sizedBoxWT10,
-                            Icon(
-                              Icons.calendar_month,
-                              size: width / 53.33,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  GestureDetector(
-                    onTap: () {
-                      adminController.selectToDate(context);
-                    },
-                    child: Container(
-                      width: width / 6.90,
-                      padding: EdgeInsets.only(
-                          top: width / 128,
-                          bottom: width / 128,
-                          left: width / 80,
-                          right: width / 80),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                            color: grey9B9B, width: 1),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1A000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                        color: Colors.white,
-                      ),
-                      child: Center(
-                        child: Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                          // mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text_Widget(
-                              text: adminController
-                                  .toEnquiryDate !=
-                                  null
-                                  ? DateFormat('dd/MM/yyyy')
-                                  .format(adminController
-                                  .toEnquiryDate!)
-                                  : 'To Date',
-                              fontSize: width / 91.83,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                            sizedBoxWT10,
-                            Icon(
-                              Icons.calendar_month,
-                              size: width / 53.33,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  RefreshButton(onTap: (){
+                    dbProvider.sameCusRefresh(adminController);
+                  }),
                 ],
               ),
-
-              RefreshButton(onTap: dbProvider.refreshCustomerReport),
+              const SizedBox(height: 16),
+              buildStatusTabs(dbProvider),
             ],
           ),
         );
@@ -401,7 +405,7 @@ class SameCustomersScreen extends StatelessWidget {
               ),
               const Spacer(),
               CustomSearchField(
-                  controller: adminPro.searchCustomerController,
+                  controller: adminPro.searchSameCustomerController,
                   hintText: 'Search here'),
               const SizedBox(width: 15),
               SearchButton(onTap: () {
@@ -422,30 +426,24 @@ class SameCustomersScreen extends StatelessWidget {
                 );
               }),
               const SizedBox(width: 15),
-              Consumer2<CustomerCareWebMainProvider,AdminProvider>(
-                builder: (context46,adminPro,v,child) {
-                  return PrimaryButton_Widget(
-                    height: 50,
-                    width: 250,
-                    text: 'Add Existing Customer',
-                    fontweight: FontWeight.w500,
-                    fontSize: 16.5,
-                    onPressed: () {
-                      print("d");
-                      v.showAddCustomerScreen();
+          ExcelDownloadButton(
+            onTap: () async {
+              // await adminPro.fetchInitialSameCustomers(
+              //   enquiryByQuery: adminController.selectedEnquiryBy,
+              //   executiveQuery: adminController.selectedExecutive,
+              //   statusQuery: adminPro.selectedSameCustomerStatus,
+              //   queryText: adminPro.searchSameCustomerController.text,
+              //   regionQuery: adminPro.selectedCity,
+              //   fromDate: adminController.fromEnquiryDate,
+              //   toDate: adminController.toEnquiryDate,
+              //   routeQuery: adminPro.selectedRouteNoForReport != "Route"
+              //       ? adminPro.selectedRouteNoForReport
+              //       : null,
+              // );
 
-                      // adminPro.setSelectedIndex(1);
-                      // callNext(
-                      //   const AddNewCustomerScreenAdmin(
-                      //     // adminName: adminName,
-                      //     // adminPhone: adminPhone,
-                      //   ),
-                      //   context,
-                      // );
-                    }
-                  );
-                }
-              ),
+              adminPro.createExcelSameCustomersReport(adminPro.filterEnquiryList);
+            },
+          ),
             ],
           ),
         );
@@ -568,59 +566,6 @@ class SameCustomersScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Consumer3<SalesExecutiveProvider, MainProvider, AdminProvider>(
-                        builder: (context15, salesExPro, mainPro, ad, child) {
-
-                          return _actionButton(
-                            "View Existing Customer",
-                            const Color(0xffFF3B30),
-                            onPressed: () async {
-                              mainPro.toggleDismiss();
-                              salesExPro.clearPickUpControllers();
-                              salesExPro.toggleFOCEdit(false);
-
-                              final phones = ad.getCustomerPhonesFromModel(customer!);
-
-                              final customerDetails =
-                              await ad.getCustomerDetailsByRoomAndPhone(
-
-                                room: customer.roomNumber,
-                                location: customer.location,
-                                route: customer.routeNumber,
-                                building: customer.buildingName,
-                                floor: customer.floor,
-                                phones: phones,
-                              );
-
-                              if (customerDetails != null) {
-                                final customDetailPro =
-                                Provider.of<CustomerDetailsProvider>(context, listen: false);
-
-                                // await customDetailPro.weeklyAverageConsumption(
-                                //   customerDetails.customerId,
-                                // );
-
-                                callNext(
-                                  ViewExisitingCustomerDetails(
-                                    data: customerDetails,
-                                    addedById: customerDetails.addedById ?? '',
-                                    addedByName: customerDetails.addedByName ?? '',
-                                    addedByPhone: customerDetails.addedByPhone ?? '',
-                                    fromWhere: '', // 🔥 FIXED
-                                  ),
-                                  context,
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('No existing customer found'),
-                                  ),
-                                );
-                              }
-                            },
-                          );
-                        },
-                      ),
 
                       const SizedBox(height: 10),
                       Row(
@@ -638,30 +583,61 @@ class SameCustomersScreen extends StatelessWidget {
                   children: [
 
                     const SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 5, horizontal: 10),
-                      child: Row(
-                        children: [
-                          Icon(
-                            size: 14,
-                            Icons.person_outline,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            customer.customerCategory,
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
+                    Consumer3<SalesExecutiveProvider, MainProvider, AdminProvider>(
+                      builder: (context15, salesExPro, mainPro, ad, child) {
+
+                        return _actionButtonNew(
+                          "View Existing Customer",
+                          Colors.black,
+                          onPressed: () async {
+                            mainPro.toggleDismiss();
+                            salesExPro.clearPickUpControllers();
+                            salesExPro.toggleFOCEdit(false);
+
+                            final phones = ad.getCustomerPhonesFromModel(customer!);
+
+                            final customerDetails =
+                            await ad.getCustomerDetailsByRoomAndPhone(
+
+                              room: customer.roomNumber,
+                              location: customer.location,
+                              route: customer.routeNumber,
+                              building: customer.buildingName,
+                              floor: customer.floor,
+                              phones: phones,
+                            );
+
+                            if (customerDetails != null) {
+                              final customDetailPro =
+                              Provider.of<CustomerDetailsProvider>(context, listen: false);
+
+                              // await customDetailPro.weeklyAverageConsumption(
+                              //   customerDetails.customerId,
+                              // );
+
+                              callNext(
+                                ViewExisitingCustomerDetails(
+                                  data: customerDetails,
+                                  addedById: customerDetails.addedById ?? '',
+                                  addedByName: customerDetails.addedByName ?? '',
+                                  addedByPhone: customerDetails.addedByPhone ?? '',
+                                  fromWhere: '', // 🔥 FIXED
+                                ),
+                                context,
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('No existing customer found'),
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      },
                     ),
+
+
                     const SizedBox(height: 25),
                     Row(
                       children: [
@@ -790,7 +766,9 @@ Widget buildStatusTabs(AdminProvider p) {
         "Pending",
         p.pendingCount,
         p.selectedSameCustomerStatus == 'REQUESTED',
-            () => p.selectSameCustomerStatus('REQUESTED'),
+            () {
+              p.selectSameCustomerStatus('REQUESTED');            }
+
       ),
       _statusChip(
         "Approved",
@@ -820,11 +798,13 @@ Widget _statusChip(
     onTap: onTap,
     child: Container(
       margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9.5),
       decoration: BoxDecoration(
-        color: selected ? blue3F9D : grey9B9B,
-        borderRadius: BorderRadius.circular(20),
+        color: selected ? blue3F9D : greyF3F3,
+        borderRadius: BorderRadius.circular(10),
       ),
+
       child: Text(
         "$label ",
         style: GoogleFonts.poppins(
@@ -838,6 +818,49 @@ Widget _statusChip(
 
 
 
+Widget _actionButtonNew(
+    String text,
+    Color arrowColor, {
+      required VoidCallback onPressed,
+    }) {
+  return InkWell(
+    onTap: onPressed,
+    borderRadius: BorderRadius.circular(30),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xffF3F3F3), // light grey like image
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Icon(
+            Icons.arrow_forward_ios,
+            size: 14,
+            color:Colors.black87, // red arrow like image
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 Widget _actionButton(String text, Color color,{required void Function()? onPressed}) {
   return OutlinedButton(
@@ -851,4 +874,74 @@ Widget _actionButton(String text, Color color,{required void Function()? onPress
     onPressed: onPressed,
     child: Text(text),
   );
+}
+class PaginationSameCustomerDetailsWidget extends StatelessWidget {
+  const PaginationSameCustomerDetailsWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<AdminProvider,AdminWebProvider>(
+      builder: (context, provider,adminController, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.enquiryDocCount,
+          pageSize: provider.enquiryPageSize,
+          currentPageIndex: provider.enquiryCurrentPageIndex,
+          isLoading: provider.isLoadingEnquiries,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchEnquiriesAtPage(
+              pageIndex,
+              regionQuery: provider.selectedCity,
+              enquiryByQuery: adminController.selectedEnquiryBy,
+              executiveQuery:adminController.selectedExecutive,
+              toDate:adminController
+                  .toEnquiryDate,statusQuery: provider.selectedSameCustomerStatus,
+              queryText: provider.searchSameCustomerController.text,
+
+              routeQuery: provider.selectedRouteNoForReport != "Route"
+                  ? provider.selectedRouteNoForReport
+                  : null,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchEnquiriesAtPage(
+              provider.customersCurrentPageIndex - 1,
+              regionQuery: provider.selectedCity,
+              enquiryByQuery: adminController.selectedEnquiryBy,
+              executiveQuery:adminController.selectedExecutive,
+              toDate:adminController
+                  .toEnquiryDate,statusQuery: provider.selectedSameCustomerStatus,
+              queryText: provider.searchSameCustomerController.text,
+
+              routeQuery: provider.selectedRouteNoForReport != "Route"
+                  ? provider.selectedRouteNoForReport
+                  : null,
+            );
+
+          },
+          onNextPage: (callType) {
+            provider.fetchEnquiriesAtPage(
+              provider.customersCurrentPageIndex + 1,
+            regionQuery: provider.selectedCity,
+            enquiryByQuery: adminController.selectedEnquiryBy,
+            executiveQuery:adminController.selectedExecutive,
+            toDate:adminController
+                .toEnquiryDate,statusQuery: provider.selectedSameCustomerStatus,
+            queryText: provider.searchSameCustomerController.text,
+
+            routeQuery: provider.selectedRouteNoForReport != "Route"
+            ? provider.selectedRouteNoForReport
+                : null,
+            );
+
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
 }

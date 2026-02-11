@@ -16488,6 +16488,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     return phoneExistsMap.values.any((v) => v == true);
   }
   Future<void> validateRoomAndPhones({int? changedPhoneIndex}) async {
+
+    if (isExistingCustomer == true) {
+      print("⏭ Skipping room & phone validation (Existing Customer)");
+
+      roomErrorMessage = null;
+      roomExists = false;
+      isCheckingRoom = false;
+      phoneExistsMap.updateAll((key, value) => false);
+
+      notifyListeners();
+      return;
+    }
+
     final room = enquiryCustomerRoomNumberCt.text.trim();
     final location = enquiryCustomerLocationCt.text.trim();
     final route = selectedRoute;
