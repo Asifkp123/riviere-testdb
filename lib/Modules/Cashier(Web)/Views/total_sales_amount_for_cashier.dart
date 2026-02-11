@@ -359,8 +359,10 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    print(row);
     final isTotal = row["name"] == "Total";
     final isFOC = row["name"] == "FOC Bottles";
+    final isMFOC = row["name"] == "M-FOC Bottles";
     final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
     print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
@@ -421,8 +423,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                           fontSize: 14,
                           fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
                           color:
-                          // isFOC ?
-                          // Colors.orange.shade800 :
+                          // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
                           Colors.black,
                         ),
                       ),
@@ -443,6 +445,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                           fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
                           color:
                           // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
                           Colors.black,
                         ),
                       ),
@@ -458,6 +461,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                     child: Text(
                       isFOC
                           ? 'FOC'
+                          : isMFOC ? 'M-FOC'
                           : '${row['totalAmount'].toStringAsFixed(2)} AED',
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
@@ -466,6 +470,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                           FontWeight.w500,
                           color:
                           // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
                           Colors.black,
                         ),
                       ),
@@ -478,13 +483,13 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         ),
 
         // EXPANDED DETAILS SECTION
-        if (isExpanded) _buildExpandedDetails(row, isFOC),
+        if (isExpanded) _buildExpandedDetails(row, isFOC, isMFOC),
       ],
     );
   }
 
 
-  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC) {
+  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC, bool isMFOC) {
 
     List details = (row['details'] ?? []).where((d) {
       final qty = (d['quantity'] ?? d['deposit'] ?? 0);
@@ -496,6 +501,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       width: double.infinity,
       color:
       // isFOC ? Colors.orange.shade50 :
+      // isMFOC ? Colors.blue.shade50 :
       Colors.grey.shade100,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Column(
@@ -509,6 +515,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                 fontWeight: FontWeight.w600,
                 color:
                 // isFOC ? Colors.orange.shade800 :
+                // isMFOC ? Colors.blue.shade800 :
                 Colors.black54,
               ),
             ),
@@ -547,6 +554,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       child: Text(
                           isFOC
                               ? 'FOC'
+                              : isMFOC ? 'M-FOC'
                               : '${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED'
                       )
                   ),
@@ -555,6 +563,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       child: Text(
                           isFOC
                               ? 'FOC'
+                              : isMFOC ? 'M-FOC'
                               : '${(d['amount'] ?? 0).toStringAsFixed(2)} AED'
                       )
                   ),
