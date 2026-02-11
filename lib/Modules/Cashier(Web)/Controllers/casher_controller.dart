@@ -209,7 +209,8 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -218,7 +219,8 @@ class CashierProvider with ChangeNotifier {
       totalDsrBottles += netFilled;
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc; 
+      // totalMfocBottles += mfoc; // If you want to track it separately in a variable
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -261,6 +263,29 @@ class CashierProvider with ChangeNotifier {
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -506,7 +531,8 @@ class CashierProvider with ChangeNotifier {
       final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble() + (data["M_FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -515,7 +541,8 @@ class CashierProvider with ChangeNotifier {
       totalDsrBottles += netFilled;
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc; 
+      // totalMfocBottles += mfoc; // If you want to track it separately in a variable
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -558,6 +585,29 @@ class CashierProvider with ChangeNotifier {
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -1564,6 +1614,25 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
+
+        // ---------------- M_FOC BOTTLES (Added) ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+          if (mFoc > 0) {
+            productsList.add({
+              'productName': "M FOC Bottle",
+              'category': "FOC Bottle",
+              'price': 0.0,
+              'qty': mFoc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -1757,6 +1826,8 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -1833,6 +1904,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -1908,6 +1981,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -1986,6 +2061,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -2017,6 +2094,25 @@ class CashierProvider with ChangeNotifier {
               'category': "FOC Bottle",
               'price': 0.0,
               'qty': foc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        // ---------------- M-FOC ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
+              'price': 0.0,
+              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -2152,6 +2248,8 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -2288,6 +2386,25 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
+
+        // ---------------- M_FOC BOTTLES (New Addition) ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+          if (mFoc > 0) {
+            productsList.add({
+              'productName': "M FOC Bottle",
+              'category': "FOC Bottle",
+              'price': 0.0,
+              'qty': mFoc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -2481,6 +2598,8 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -2557,6 +2676,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -2632,6 +2753,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -2710,6 +2833,8 @@ class CashierProvider with ChangeNotifier {
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -2741,6 +2866,25 @@ class CashierProvider with ChangeNotifier {
               'category': "FOC Bottle",
               'price': 0.0,
               'qty': foc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        // ---------------- M-FOC ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
+              'price': 0.0,
+              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -2876,6 +3020,8 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -5605,6 +5751,7 @@ class CashierProvider with ChangeNotifier {
     double totalDsrBottles = 0.0;
     double totalDsrBottlesAmount = 0.0;
     double totalFocBottles = 0.0; // ADD THIS
+    double totalMfocBottles = 0.0;
     totalSalesProductsHistory.clear();
 
     DateTime startDate = DateTime(selectedCashierDateTime.year,
@@ -5632,6 +5779,7 @@ class CashierProvider with ChangeNotifier {
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -5641,6 +5789,7 @@ class CashierProvider with ChangeNotifier {
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
       totalFocBottles += foc; // ADD THIS
+      totalMfocBottles += mfoc;
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -5683,6 +5832,29 @@ class CashierProvider with ChangeNotifier {
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -5877,6 +6049,7 @@ class CashierProvider with ChangeNotifier {
     double totalDsrBottles = 0.0;
     double totalDsrBottlesAmount = 0.0;
     double totalFocBottles = 0.0;
+    double totalMfocBottles = 0.0;
     totalSalesProductsHistory.clear();
     DateTime startDate = DateTime(selectedCashierDateTime.year,
         selectedCashierDateTime.month, selectedCashierDateTime.day);
@@ -5906,6 +6079,7 @@ class CashierProvider with ChangeNotifier {
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
@@ -5915,6 +6089,7 @@ class CashierProvider with ChangeNotifier {
       // totalDsrBottlesAmount += waterAmount;
       totalDsrBottlesAmount += fiveGallonVatAmount;
       totalFocBottles += foc; // ADD THIS
+      totalMfocBottles += mfoc;
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -5957,6 +6132,29 @@ class CashierProvider with ChangeNotifier {
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
           'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
+
+      // ---- ADD M-FOC BOTTLES TRACKING ----
+      if (mfoc > 0) {
+        if (!productMap.containsKey("M-FOC Bottles")) {
+          productMap["M-FOC Bottles"] = {
+            'name': "M-FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "M-FOC",
+            'details': []
+          };
+        }
+
+        productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0; // M-FOC = no amount
+        productMap["M-FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': mfoc,
           'unitPrice': 0,
           'amount': 0,
         });
@@ -6910,7 +7108,23 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           });
         }
       }
-
+// ---------------- M_FOC BOTTLES (Added) ----------------
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mFoc > 0) {
+          productsList.add({
+            'productName': "M FOC Bottle",
+            'category': "FOC Bottle", // Grouping under same category
+            'price': 0.0,
+            'qty': mFoc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -7685,6 +7899,25 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
         }
 
+        // ---------------- M-FOC ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
+              'price': 0.0,
+              'qty': mfoc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -7879,6 +8112,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -8035,6 +8270,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8111,6 +8348,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8191,6 +8430,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8455,6 +8696,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
         List<Map<String, dynamic>> productsList = [];
 
+        // ---------------- FOC ---------------- 
         if (data.containsKey("FOC_BOTTLES")) {
 
           final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -8467,6 +8709,25 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               'price':0.0,
 
               'qty': foc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        // ---------------- M-FOC ---------------- 
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
+              'price': 0.0,
+              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -8670,6 +8931,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -8745,6 +9008,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8820,6 +9085,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8899,6 +9166,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
+            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
                 ? data["ADDED_BY_DATE"].toDate()
@@ -8928,6 +9197,25 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               'category': "FOC Bottle",
               'price': 0.0,
               'qty': foc,
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        // ---------------- M-FOC ----------------
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
+              'price': 0.0,
+              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -9064,6 +9352,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0  ,
+          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() * (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
@@ -9336,6 +9626,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         }
 
 
+
+
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
               (data["PRODUCTS"] is Map<String, dynamic>)
@@ -9500,9 +9792,28 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
               'productId': "",
               'returnProductId': "",
               'imageUrl': "",
+            }
+            );
+          }
+        }
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "FOC Bottle",
+              'category':"FOC Bottle",
+              'price':0.0,
+              'qty': mfoc,
+              'agreementType': '',
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
             });
           }
         }
+
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
           (data["PRODUCTS"] is Map<String, dynamic>)
@@ -9659,16 +9970,30 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           }
         }
         if (data.containsKey("FOC_BOTTLES")) {
-
           final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
           if (foc > 0) {
-
             productsList.add({
               'productName': "FOC Bottle",
               'category':"FOC Bottle",
               'price':0.0,
               'qty': foc,
+              'agreementType': '',
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        if (data.containsKey("M_FOC_BOTTLES")) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+          if (mfoc > 0) {
+            productsList.add({
+              'productName': "M-FOC Bottle",
+              'category':"M-FOC Bottle",
+              'price':0.0,
+              'qty': mfoc,
               'agreementType': '',
               'plan': "",
               'productId': "",
