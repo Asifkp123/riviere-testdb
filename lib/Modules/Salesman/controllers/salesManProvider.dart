@@ -5905,6 +5905,11 @@ print("userId");
       }
 
       salesMap["COUPON_DATA"] = couponMap;
+      if (couponMap.isNotEmpty) {
+        salesMap["COUPON_BOOK"] = "YES";
+      } else {
+        salesMap["COUPON_BOOK"] = "NO";
+      }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
