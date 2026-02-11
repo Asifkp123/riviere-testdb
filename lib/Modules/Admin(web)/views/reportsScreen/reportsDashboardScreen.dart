@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/companyAdjustmentScreen/lostAdjustmentTabScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/DSRClearanceReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/accessoriesTrackingReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart';
@@ -24,7 +25,9 @@ import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../../../../Constants/comingSoon_view.dart';
 import '../../controllers/admin_controllers.dart';
+import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import 'existing_customers_screen.dart';
+import 'lost_adjustment_report_screen.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
@@ -59,6 +62,7 @@ class ReportsDashboardScreen extends StatelessWidget {
     // CouponIssueReport(),
     // DSRClearanceReportScreen(),
     StoreReportScreen(),
+    LostAdjustmentReportScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),

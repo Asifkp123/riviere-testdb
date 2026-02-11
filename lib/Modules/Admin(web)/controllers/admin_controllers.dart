@@ -40,7 +40,8 @@ import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
 import 'dart:ui' as ui;
 import '../../Sales Executive/models/customerDetailsModel.dart';
-
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as web_file;
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
     // fetchRegionsFromFirestore();
@@ -21728,15 +21729,44 @@ String _searchQuery='';
   List<CustomerModel> enquiryList = [];
   List<CustomerModel> filterEnquiryList = [];
   String selectedSameCustomerStatus = 'REQUESTED';
-  void sameCusRefresh(){
+  void sameCusRefresh(AdminWebProvider adminController) {
+    debugPrint("🔄 SAME CUSTOMER REFRESH START");
+
+    /// 🔹 Filters
     selectedSameCustomerStatus = 'REQUESTED';
+    _selectedCity = '';
+    _selectedRouteNoForReport = 'Route';
+    adminController.selectedEnquiryBy = '';
+    adminController.selectedExecutive = '';
+    adminController.   selectedEnquiryBy = null;
+    adminController.selectedExecutive = null;
+
+    /// 🔹 Dates
+    adminController.fromEnquiryDate = null;
+    adminController.toEnquiryDate = null;
+
+    /// 🔹 Search
+    searchSameCustomerController.clear();
+
+    /// 🔹 Pagination
     enquiryPageSize = 50;
+    enquiryCurrentPageIndex = 0;
+    enquiryDocCount = 0;
+    enquiryLastDocument = null;
+
+    /// 🔹 Lists
+    enquiryPages.clear();
+    enquiryList.clear();
+    filterEnquiryList.clear();
+
     notifyListeners();
 
+    debugPrint("✅ SAME CUSTOMER FILTERS RESET");
   }
+
   void selectSameCustomerStatus(String status) {
     selectedSameCustomerStatus = status;
-    fetchInitialSameCustomers();
+
     notifyListeners();
   }
   String normalizePhone(String phone) {
@@ -21775,7 +21805,14 @@ String _searchQuery='';
   TextEditingController();
 
 
+  ValueNotifier<String> isClassesScreen = ValueNotifier("SameCustomer");
 
+  changeClasses(String value) {
+    isClassesScreen.value = value;
+    print("fffffffffffffff ${isClassesScreen.value}");
+    // fromPage.value = from;
+    notifyListeners();
+  }
 
   Future<void> fetchInitialSameCustomers({
     String? queryText,
@@ -21790,86 +21827,71 @@ String _searchQuery='';
     isLoadingEnquiries = true;
     notifyListeners();
 
-    try {
-      Query baseQuery = FirebaseFirestore.instance
-          .collection("SAME_CUSTOMERS")
-          .orderBy("ENQUIRY_DATE", descending: true);
+    debugPrint("🚀 fetchInitialSameCustomers START");
 
-      Query countQuery =
+    try {
+      Query<Map<String, dynamic>> baseQuery =
+      FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+
+      Query<Map<String, dynamic>> countQuery =
       FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
 
       /// 🔹 STATUS
       if (statusQuery != null && statusQuery.isNotEmpty) {
-        baseQuery = baseQuery.where(
-          "SAME_CUSTOMER_STATUS",
-          isEqualTo: statusQuery,
-        );
-        countQuery = countQuery.where(
-          "SAME_CUSTOMER_STATUS",
-          isEqualTo: statusQuery,
-        );
+        debugPrint("🔎 STATUS filter → $statusQuery");
+
+        baseQuery =
+            baseQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+        countQuery =
+            countQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
       }
 
       /// 🔹 REGION
-      if (regionQuery != null && regionQuery.isNotEmpty) {
-        baseQuery = baseQuery.where(
-          "REGION_NAME",
-          isEqualTo: regionQuery,
-        );
-        countQuery = countQuery.where(
-          "REGION_NAME",
-          isEqualTo: regionQuery,
-        );
+      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+        final region = regionQuery.trim();
+        debugPrint("🌍 REGION filter → '$region'");
+
+        baseQuery = baseQuery.where("REGION", isEqualTo: region);
+        countQuery = countQuery.where("REGION", isEqualTo: region);
+      } else {
+        debugPrint("⚠️ REGION filter skipped");
       }
 
       /// 🔹 ROUTE
       if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'Route') {
-        baseQuery = baseQuery.where(
-          "ROUTE_NUMBER",
-          isEqualTo: routeQuery,
-        );
-        countQuery = countQuery.where(
-          "ROUTE_NUMBER",
-          isEqualTo: routeQuery,
-        );
+        debugPrint("🛣️ ROUTE filter → $routeQuery");
+
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
       }
 
-      /// 🔹 ENQUIRY BY (ADMIN / STAFF)
+      /// 🔹 ENQUIRY BY
       if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
-        baseQuery = baseQuery.where(
-          'ADDED_ADMIN_TYPE',
-          isEqualTo: enquiryByQuery,
-        );
-        countQuery = countQuery.where(
-          'ADDED_ADMIN_TYPE',
-          isEqualTo: enquiryByQuery,
-        );
+        debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
+
+        baseQuery =
+            baseQuery.where("ADDED_ADMIN_TYPE", isEqualTo: enquiryByQuery.toLowerCase().trim());
+        countQuery =
+            countQuery.where("ADDED_ADMIN_TYPE", isEqualTo:  enquiryByQuery.toLowerCase().trim());
       }
 
       /// 🔹 EXECUTIVE
       if (executiveQuery != null && executiveQuery.isNotEmpty) {
-        baseQuery = baseQuery.where(
-          'ADDED_BY_NAME',
-          isEqualTo: executiveQuery,
-        );
-        countQuery = countQuery.where(
-          'ADDED_BY_NAME',
-          isEqualTo: executiveQuery,
-        );
+        debugPrint("🧑 EXECUTIVE → $executiveQuery");
+
+        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+        countQuery = countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
       }
 
       /// 🔹 DATE RANGE
       if (fromDate != null && toDate != null) {
+        debugPrint(
+          "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}",
+        );
+
         final start = Timestamp.fromDate(fromDate);
         final end = Timestamp.fromDate(
-          DateTime(
-            toDate.year,
-            toDate.month,
-            toDate.day,
-            23,
-            59,
-            59,
-          ),
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
         );
 
         baseQuery = baseQuery
@@ -21883,25 +21905,34 @@ String _searchQuery='';
 
       /// 🔹 SEARCH
       if (queryText != null && queryText.trim().isNotEmpty) {
-        final text = queryText.toLowerCase().trim();
+        final text = queryText.trim().toLowerCase();
+        debugPrint("🔍 SEARCH → '$text'");
 
-        baseQuery = baseQuery.where(
-          "SEARCHABLE_FIELD",
-          arrayContains: text,
-        );
-        countQuery = countQuery.where(
-          "SEARCHABLE_FIELD",
-          arrayContains: text,
-        );
+        baseQuery =
+            baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+        countQuery =
+            countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
       }
 
+      /// 🔹 ORDER
+      debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
+      baseQuery =
+          baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+
       /// 🔹 COUNT
+      debugPrint("📊 COUNT QUERY START");
       final countSnap =
       await countQuery.count().get(source: AggregateSource.server);
-      enquiryDocCount = countSnap.count ?? 0;
 
-      /// 🔹 FIRST PAGE
+      enquiryDocCount = countSnap.count ?? 0;
+      debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
+
+      /// 🔹 FETCH FIRST PAGE
+      debugPrint("📥 FETCH FIRST PAGE → limit $enquiryPageSize");
+
       final snap = await baseQuery.limit(enquiryPageSize).get();
+
+      debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
 
       enquiryPages.clear();
       enquiryList.clear();
@@ -21911,15 +21942,23 @@ String _searchQuery='';
         enquiryPages.add(snap.docs);
         enquiryLastDocument = snap.docs.last;
         enquiryCurrentPageIndex = 0;
+
+        debugPrint("📄 LAST DOC ID → ${enquiryLastDocument!.id}");
+
         _processFetchedEnquiries(snap.docs);
+      } else {
+        debugPrint("⚠️ NO DOCUMENTS FOUND");
       }
-    } catch (e) {
-      debugPrint("fetchInitialSameCustomers error: $e");
+    } catch (e, s) {
+      debugPrint("❌ ERROR → $e");
+      debugPrintStack(stackTrace: s);
     } finally {
       isLoadingEnquiries = false;
       notifyListeners();
+      debugPrint("✅ fetchInitialSameCustomers END");
     }
   }
+
 
 
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
@@ -22029,7 +22068,6 @@ String _searchQuery='';
 
   void setSameCustomerStatus(String status) {
     selectedSameCustomerStatus = status;
-    fetchInitialSameCustomers();
   }
   Query _buildSameCustomerQuery({
     required Query query,
@@ -22228,6 +22266,103 @@ String _searchQuery='';
     filterEnquiryList = List.from(enquiryList);
     notifyListeners();
   }
+
+  Future<void> createExcelSameCustomersReport(
+      List<CustomerModel> sameCustomers,
+      ) async {
+    if (sameCustomers.isEmpty) {
+      debugPrint("❌ No data to export");
+      return;
+    }
+
+    debugPrint("📤 Exporting ${sameCustomers.length} Same Customers");
+
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
+
+    /// 🔹 HEADERS
+    final List<Object> headers = [
+      'Sl',
+      'Date',
+      'Customer Name',
+      'Phone',
+      'Region',
+      'Route',
+      'Added By',
+      'Building Name',
+      'Building No',
+      'Floor',
+      'Room',
+      'Status',
+    ];
+
+    const int headerRow = 1;
+    const int firstColumn = 1;
+    const bool isVertical = false;
+
+    sheet.importList(headers, headerRow, firstColumn, isVertical);
+
+    /// 🔹 DATA
+    int rowIndex = headerRow;
+    int sl = 0;
+
+    for (final customer in sameCustomers) {
+      rowIndex++;
+      sl++;
+
+      final List<Object> row = [
+        sl,
+        DateFormat('dd/MM/yyyy')
+            .format(customer.enquiryDate.toDate()),
+        customer.customerName,
+        customer.customerPhone,
+        customer.region,
+        customer.routeNumber,
+        customer.addedByName,
+        customer.buildingName,
+        customer.buildingNumber,
+        customer.floor,
+        customer.roomNumber,
+        customer.enquiryStatus,
+      ];
+
+      sheet.importList(row, rowIndex, firstColumn, isVertical);
+    }
+
+    /// 🔹 COLUMN WIDTH
+    for (int col = 1; col <= headers.length; col++) {
+      sheet.getRangeByIndex(1, col).columnWidth = 20;
+    }
+
+    /// 🔹 AUTO FIT
+    sheet
+        .getRangeByIndex(1, 1, rowIndex, headers.length)
+        .autoFitColumns();
+
+    /// 🔹 EXTRA WIDTH FOR DATE
+    sheet.getRangeByIndex(1, 2).columnWidth = 22;
+
+    /// 🔹 SAVE (WEB)
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = web_file.Blob(
+      [bytes],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'native',
+    );
+
+    web_file.AnchorElement(
+      href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
+    )
+      ..setAttribute("download", "Same_Customers_Report.xlsx")
+      ..click();
+
+    debugPrint("✅ Same Customers Excel downloaded");
+  }
+
+
+
   Future<void> updateSameCustomerStatus({
     required BuildContext context,
     required String sameCustomerDocId,

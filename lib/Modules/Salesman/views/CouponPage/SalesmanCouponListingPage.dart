@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -16,6 +17,8 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
 import '../../controllers/salesManProvider.dart';
 import 'package:flutter/cupertino.dart';
+
+import 'SalesmanCouponReportPage.dart';
 
 class SalesmanCouponListingPage extends StatefulWidget {
   final String salesmanId;
@@ -62,7 +65,11 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                     flex: 1,
                     child: InkWell(
                       onTap: () {
-                        // Report functionality
+                        controller.salesmanSelectedReportDate = DateTime.now();
+                        controller.salesmanSelectedReportCoupon = 'All'; // Coupon reset
+                        controller.salesmanFilteredReportData.clear(); // Filtered data clear
+                        controller.salesmanReportCouponList.clear();
+                        callNext(SalesmanCouponReportPage(salesmanId: widget.salesmanId,), context);
                       },
                       child: Container(
                         height: 40,

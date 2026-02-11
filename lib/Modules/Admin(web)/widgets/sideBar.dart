@@ -110,8 +110,10 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedIndex(2);
-                adminProvider.sameCusRefresh();
-                adminProvider.fetchInitialSameCustomers();
+                adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.changeClasses("SameCustomer");
+
+                // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
               },
@@ -442,8 +444,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedIndex(2);
-                adminProvider.sameCusRefresh();
-                adminProvider.fetchInitialSameCustomers();
+                adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.changeClasses("SameCustomer");
+                // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
               },
@@ -853,6 +856,14 @@ class ReportSidebarForAdmin extends StatelessWidget {
               adminPro2. getAllProductsForCurrentReport();
               adminPro2. fetchRegions();
               adminPro2. fetchProductionUnits();
+              // sidebarProvider.setSelectedIndex(3);
+              },
+            ),ReportSidebarItemForAdmin(
+              label: 'Lost Adjustment Report',
+              selected: sidebarProvider.selectedReportIndex == 11,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(11);
+
               // sidebarProvider.setSelectedIndex(3);
               },
             ),

@@ -350,69 +350,75 @@ class _LoopScreenState extends State<LoopScreen> {
   }
 
   Future<void> deleteCustomersWhereKottappadi() async {
-    print("clicked");
+    print("🔥 Deleting CUSTOMERS...");
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-    .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "")
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
+    print("Total CUSTOMERS docs found: ${snap.docs.length}");
+
     WriteBatch batch = db.batch();
-    int operationCount = 0;
+    int count = 0;
     int totalDeleted = 0;
 
     for (var doc in snap.docs) {
       batch.delete(doc.reference);
-      operationCount++;
+      count++;
       totalDeleted++;
 
-      if (operationCount == 400) { // 👈 keep margin (NOT 500)
-        await batch.commit();       // ✅ commit one by one
+      if (count == 250) {
+        await batch.commit();
+        await Future.delayed(const Duration(milliseconds: 300));
         batch = db.batch();
-        operationCount = 0;
-        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
+        count = 0;
       }
     }
 
-    if (operationCount > 0) {
+    if (count > 0) {
       await batch.commit();
     }
 
-    print("✅ Deleted $totalDeleted customers safely.");
+    print("✅ CUSTOMERS deleted: $totalDeleted");
   }
-  Future<void> deleteCustomersWhereKottappadiSerive() async {
-    print("clicked");
+  Future<void> deleteCustomersWhereKottappadiService() async {
+    print("🔥 Deleting SERVICE_AGREEMENTS...");
     final db = FirebaseFirestore.instance;
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "616")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
+    print("Total SERVICE docs found: ${snap.docs.length}");
+
     WriteBatch batch = db.batch();
-    int operationCount = 0;
+    int count = 0;
     int totalDeleted = 0;
 
     for (var doc in snap.docs) {
       batch.delete(doc.reference);
-      operationCount++;
+      count++;
       totalDeleted++;
 
-      if (operationCount == 400) { // 👈 keep margin (NOT 500)
-        await batch.commit();       // ✅ commit one by one
+      if (count == 250) {
+        await batch.commit();
+        await Future.delayed(const Duration(milliseconds: 300));
         batch = db.batch();
-        operationCount = 0;
-        await Future.delayed(const Duration(milliseconds: 100)); // optional throttle
+        count = 0;
       }
     }
 
-    if (operationCount > 0) {
+    if (count > 0) {
       await batch.commit();
     }
 
-    print("✅ Deleted $totalDeleted customers service safely.");
+    print("✅ SERVICE deleted: $totalDeleted");
   }
+
+
   Future<void> deleteCustomersWhereKottappadiSerive101() async {
     print("clicked");
     final db = FirebaseFirestore.instance;
@@ -1559,7 +1565,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      // syncCouponsToStaffProducts("1756891204994000","1770642584911865");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -1575,7 +1581,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadiService();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();
@@ -3204,7 +3211,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "5353")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -3219,7 +3226,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "5353")
+      .where("ROUTE_NUMBER", isEqualTo: "303")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {
@@ -3231,7 +3238,7 @@ Future<void> deleteExcelCustomers() async {
     );
   }
 
-  print("Deletion completeeeeee.");
+  print("Deletion complete.");
 }
 
 

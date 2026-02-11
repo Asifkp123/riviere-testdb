@@ -42,17 +42,13 @@ class _CashierCouponTransferReportPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Date Picker Section
                     _buildDatePicker(provider),
 
                     SizedBox(height: 20),
 
-                    // Tab Selection (All, Warehouse, Driver, etc.)
                     _buildTabSelection(provider),
 
                     SizedBox(height: 20),
-
-                    // Staff Dropdown (if applicable for selected tab)
                     if (provider.selectedReportTab != 'All' &&
                         provider.selectedReportTab != 'Warehouse')
                       _buildStaffDropdown(provider),
@@ -61,12 +57,10 @@ class _CashierCouponTransferReportPageState
                         provider.selectedReportTab != 'Warehouse')
                       SizedBox(height: 20),
 
-                    // Coupon Dropdown Section
                     _buildCouponDropdown(provider),
 
                     SizedBox(height: 30),
 
-                    // Report Results Section
                     if (provider.filteredReportData.isNotEmpty) ...[
                       _buildReportResults(provider),
                     ] else if (!provider.isLoadingReport) ...[
@@ -87,7 +81,6 @@ class _CashierCouponTransferReportPageState
                 ),
               ),
 
-              // Loading Overlay - CENTER OF SCREEN
               if (provider.isLoadingReport)
                 Container(
                   color: Colors.black.withOpacity(0.3),
@@ -128,7 +121,6 @@ class _CashierCouponTransferReportPageState
     );
   }
 
-  // Date Picker Widget - Clean Design
   Widget _buildDatePicker(CashierProvider provider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +158,6 @@ class _CashierCouponTransferReportPageState
 
             if (pickedDate != null) {
               provider.selectReportDate(pickedDate);
-              // Fetch report with new date
               await provider.fetchCouponTransferReport(
                 widget.cashierId,
                 widget.regionId,
@@ -452,7 +443,6 @@ class _CashierCouponTransferReportPageState
         ),
         SizedBox(height: 10),
 
-        // If specific coupon is selected (not 'All')
         provider.selectedReportCoupon != 'All'
             ? Container(
           padding: EdgeInsets.all(12),

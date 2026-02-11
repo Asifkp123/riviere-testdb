@@ -75,7 +75,7 @@ class StockTransfer extends StatelessWidget {
                             routinnerCardBackground:
                                 Color.fromARGB(255, 219, 243, 255),
                             routBackground: whiteFFFF,
-                            warehouseBackground: whiteFFFF,
+                            warehouseBackground: whiteFFFF,driverId: '',
                           ),
                           StockTransferApprovedScreenForDriver(
                             warehouseinnerCardBackground:

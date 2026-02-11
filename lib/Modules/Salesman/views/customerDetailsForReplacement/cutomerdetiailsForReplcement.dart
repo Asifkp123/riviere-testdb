@@ -310,7 +310,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             ),
 
                                             Text_Widget(
-                                              text:"${customerData.customerPrice.toStringAsFixed(1)} AED" ,
+                                              text:"${customerData.customerPrice.toStringAsFixed(2)} AED" ,
                                               fontSize: 13.5,
                                               fontweight: wt600,
                                               color: blue3F9D,

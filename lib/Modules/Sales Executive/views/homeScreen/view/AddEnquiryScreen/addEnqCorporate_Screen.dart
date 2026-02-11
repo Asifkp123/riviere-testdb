@@ -152,6 +152,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           value: value.isExistingCustomer,
                           onChanged: (bool? value1) {
                             value.existingCustomer(value1!);
+                            value.validateRoomAndPhones();
                           },
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
@@ -233,7 +234,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         ),
 
                         Selector<SalesExecutiveProvider, bool>(
-                          selector: (_, p) => p.phoneExistsMap[0] ?? false,
+                          selector: (_, p) =>     (p.phoneExistsMap[0] ?? false) && !p.isExistingCustomer,
                           builder: (_, exists, __) {
                             return exists
                                 ? _phoneErrorText()
@@ -295,7 +296,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                               },
                             ),
                             Selector<SalesExecutiveProvider, bool>(
-                              selector: (_, p) => p.phoneExistsMap[realIndex] ?? false,
+                              selector: (_, p) => (p.phoneExistsMap[realIndex] ?? false) && !p.isExistingCustomer,
                               builder: (_, exists, __) {
                                 return exists
                                     ? _phoneErrorText()
@@ -350,7 +351,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                     },
                   ),
                   Selector<SalesExecutiveProvider, bool>(
-                    selector: (_, p) => p.phoneExistsMap[999] ?? false,
+                    selector: (_, p) => (p.phoneExistsMap[999] ?? false) && !p.isExistingCustomer,
                     builder: (_, exists, __) {
                       return exists
                           ? _phoneErrorText()
@@ -442,7 +443,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             );
           }),
           Selector<SalesExecutiveProvider, bool>(
-            selector: (_, p) => p.phoneExistsMap[3] ?? false,
+            selector: (_, p) => (p.phoneExistsMap[3] ?? false)&&  !p.isExistingCustomer,
             builder: (_, exists, __) {
               return exists
                   ? _phoneErrorText()

@@ -1966,7 +1966,7 @@ class TicketCard extends StatelessWidget {
                                 ),
                                 Text_Widget(
                                   text:
-                                      "${ticket.customerPrice.toStringAsFixed(1)} AED",
+                                      "${ticket.customerPrice.toStringAsFixed(2)} AED",
                                   fontSize: 13.5,
                                   fontweight: wt600,
                                   color: blue3F9D,

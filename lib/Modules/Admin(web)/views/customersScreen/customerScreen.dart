@@ -191,7 +191,7 @@ class CustomerScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice} AED",
+                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED",
                             style: GoogleFonts.poppins(fontSize: 16),
                           ),
                         ],

@@ -516,7 +516,7 @@ class DetailCard extends StatelessWidget {
 
                                 Text_Widget(
                                   text:
-                                  "${customerType.customerPrice.toStringAsFixed(1)} AED",
+                                  "${customerType.customerPrice.toStringAsFixed(2)} AED",
                                   fontSize: 13.5,
                                   fontweight: wt600,
                                   color: blue3F9D,
