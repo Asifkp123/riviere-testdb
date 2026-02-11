@@ -13660,6 +13660,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)

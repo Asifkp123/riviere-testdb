@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "7887")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "7887")
+        .where("ROUTE_NUMBER", isEqualTo: "5353")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -1565,7 +1565,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1764841272584");
                       // syncCouponsToProducts("1756891204994000");
-                      // syncCouponsToStaffProducts("1756891204994000","1756893124480");
+                      // syncCouponsToStaffProducts("1756891204994000","1770642584911865");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();

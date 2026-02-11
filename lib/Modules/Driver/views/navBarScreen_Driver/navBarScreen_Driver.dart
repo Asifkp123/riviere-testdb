@@ -324,6 +324,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                       switch (index) {
                         case 0:
                           value.fetchDailyClosingStatus();
+                          value.getStaffCouponsHome(userId);
                           value.getExcessShortageDataForSalesReport();
                           value.checkTodayClosingData();
                           // value.checkTodayDamageData();
@@ -335,6 +336,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         case 1:
                           value.setTabIndex(0);
                           value.getStockTransferPending();
+                          value.getDriverPendingCoupons(userId);
                           break;
                         case 2:
                           final mainPro = Provider.of<MainProvider>(context, listen: false);
