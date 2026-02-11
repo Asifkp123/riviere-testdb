@@ -5240,6 +5240,7 @@ print("Adding stock transfer for staff type: $staffType");
   int depositBottles = 0;
   int depositBottlesCount = 0;
   int cancelFocBottle = 0;
+  int newCustomerCount = 0;
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
@@ -5264,6 +5265,7 @@ print("Adding stock transfer for staff type: $staffType");
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    int? customerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     cancelFocBottle = 0;
@@ -5289,6 +5291,18 @@ print("Adding stock transfer for staff type: $staffType");
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
+
+    final customerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    customerCount = customerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -5412,6 +5426,7 @@ print("Adding stock transfer for staff type: $staffType");
     cancelAgreementCount=cancelAgreement;
     lostAgreementCount=lostAgreement;
     totalEmptybottleCount=emptybottle;
+    newCustomerCount = customerCount!;
 
 
     isLoadingDailyClosingRoute = false;
@@ -5441,6 +5456,7 @@ print("Adding stock transfer for staff type: $staffType");
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    int? customerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     // print('===== DEBUG VALUES =====');
@@ -5464,6 +5480,17 @@ print("Adding stock transfer for staff type: $staffType");
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
+
+    final customerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where("ADDED_BY_ID", isEqualTo: executiveId)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    customerCount = customerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -5580,6 +5607,7 @@ print("Adding stock transfer for staff type: $staffType");
     cancelAgreementCount=cancelAgreement;
     lostAgreementCount=lostAgreement;
     totalEmptybottleCount=emptybottle;
+    newCustomerCount = customerCount!;
 
     print("Total Loaded: $totalLoadedCount");
     print("Total Empty: $totalEmptyCount");
