@@ -183,7 +183,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     final List<Widget> column3BaseItems = [
       _buildInfoItem(
           label: 'Customer Price',
-          value: '${customer!.bottlePrice} AED',
+          value: '${customer!.bottlePrice.toStringAsFixed(2)} AED',
           valueColor: blue3F9D,
           valueWeight: wt700),
       _buildInfoItem(

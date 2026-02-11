@@ -157,7 +157,7 @@ class CustomerDetailsScreen extends StatelessWidget {
             'Weekly Consumption', '${customer.weeklyConsumption} bottles'),
         _buildInfoRow('Current Consumption',
             '${customer.currentWeeklyConsumption} bottles'),
-        _buildInfoRow('Bottle Price', '${customer.bottlePrice} AED'),
+        _buildInfoRow('Bottle Price', '${customer.bottlePrice.toStringAsFixed(2)} AED'),
         _buildInfoRow(
             'Number of Dispensers', customer.numberOfDispensers.toString()),
         _buildInfoRow('Current Supplier', customer.currentSupplier),

@@ -450,7 +450,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${data!.customerPrice} AED",
+                                          text: "${data!.customerPrice.toStringAsFixed(2)} AED",
                                           fontSize: font14),
                                     ],
                                   ),

@@ -10,6 +10,7 @@ import 'package:universal_html/html.dart' as html;
 
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../models/coupon_customers_model.dart';
+import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
 
@@ -992,5 +993,207 @@ TextEditingController quantityController=TextEditingController();
     }
   }
 ///
+///lost adjustment report
+  TextEditingController lostAdjustmentSearchController =
+  TextEditingController();
+
+  List<LostAdjustmentCustomerReportModel> lostAdjustmentReportList = [];
+  List<LostAdjustmentCustomerReportModel> filteredLostAdjustmentReportList = [];
+
+  int lostAdjustmentPageSize = 10;
+  int lostAdjustmentCurrentPageIndex = 0;
+  int lostAdjustmentTotalPages = 0;
+  int lostAdjustmentDocCount = 0;
+
+  bool isUsingLostAdjustmentAlgolia = false;
+  bool isLoadingLostAdjustment = false;
+
+  static final SearchClient _lostAdjustmentClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey:  'a636b6e723c7180ead590d0fc1ef3bc9'
+  );
+
+  bool hasLostAdjustmentActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      customerTypeQuery,
+      routeNumber,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+  Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+
+    debugPrint('🔍 ===== searchLostAdjustment START =====');
+
+    final List<String> filterParts = [
+      // 'CALL_TYPE:"LOST_ADJUSTMENT"',
+      'CALLED_STATUS:"Completed"',
+      // 'LOST_PRODUCTS_NOT_GIVEN:true',
+    ];
+
+    /// ✅ REGION
+    if (regionQuery != null &&
+        regionQuery.trim().isNotEmpty &&
+        regionQuery != 'Region') {
+      filterParts.add('REGION:"${regionQuery.trim()}"');
+      debugPrint('✔ REGION added');
+    } else {
+      debugPrint('⏭ REGION skipped');
+    }
+
+    /// ✅ CUSTOMER TYPE
+    if (customerTypeQuery != null &&
+        customerTypeQuery.trim().isNotEmpty &&
+        customerTypeQuery != 'Customer Type') {
+      filterParts.add('CUSTOMER_CATEGORY:"${customerTypeQuery.trim()}"');
+      debugPrint('✔ CUSTOMER TYPE added');
+    } else {
+      debugPrint('⏭ CUSTOMER TYPE skipped');
+    }
+
+    /// ✅ ROUTE
+    if (routeNumber != null &&
+        routeNumber.trim().isNotEmpty &&
+        routeNumber != 'Route') {
+      filterParts.add('ROUTE:"${routeNumber.trim()}"');
+      debugPrint('✔ ROUTE added');
+    } else {
+      debugPrint('⏭ ROUTE skipped');
+    }
+
+    /// ✅ DATE RANGE
+    if (fromDate != null && toDate != null) {
+      filterParts.add(
+        'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} '
+            'AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
+      );
+      debugPrint('✔ DATE RANGE added');
+    } else {
+      debugPrint('⏭ DATE skipped');
+    }
+
+    final filters = filterParts.join(' AND ');
+
+    debugPrint('🧠 FINAL FILTER STRING ↓↓↓');
+    debugPrint(filters);
+
+    final params = SearchForHits(
+      indexName: 'shifted customer report search',
+      query: queryText?.trim() ?? '',
+      hitsPerPage: lostAdjustmentPageSize,
+      page: page,
+      filters: filters,
+    );
+
+    final response = await _lostAdjustmentClient.search(
+      searchMethodParams: SearchMethodParams(requests: [params]),
+    );
+
+    final result = response.results.first;
+
+    lostAdjustmentDocCount = result['nbHits'];
+    lostAdjustmentTotalPages = result['nbPages'];
+    lostAdjustmentCurrentPageIndex = result['page'];
+
+    return (result['hits'] as List)
+        .map((e) => LostAdjustmentCustomerReportModel.fromMap(
+      Map<String, dynamic>.from(e),
+    ))
+        .toList();
+  }
+
+
+  Future<void> fetchInitialLostAdjustmentReport({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingLostAdjustment = true;
+    notifyListeners();
+
+    final results = await searchLostAdjustment(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: 0,
+    );
+
+    lostAdjustmentReportList = results;
+    filteredLostAdjustmentReportList = List.from(results);
+
+    isUsingLostAdjustmentAlgolia = true;
+    isLoadingLostAdjustment = false;
+    notifyListeners();
+  }
+  Future<void> fetchLostAdjustmentReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? customerTypeQuery,
+        String? routeNumber,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingLostAdjustmentAlgolia) return;
+
+    isLoadingLostAdjustment = true;
+    notifyListeners();
+
+    final results = await searchLostAdjustment(
+      page: pageIndex,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+
+    for (int i = 0; i < results.length; i++) {
+      results[i].serialNo =
+          pageIndex * lostAdjustmentPageSize + i + 1;
+    }
+
+    lostAdjustmentReportList = results;
+    filteredLostAdjustmentReportList = List.from(results);
+
+    isLoadingLostAdjustment = false;
+    notifyListeners();
+  }
+
+
+  void refreshLostAdjustmentReport() {
+    lostAdjustmentSearchController.clear();
+    lostAdjustmentReportList.clear();
+    filteredLostAdjustmentReportList.clear();
+    lostAdjustmentCurrentPageIndex = 0;
+    lostAdjustmentTotalPages = 0;
+    lostAdjustmentDocCount = 0;
+    isUsingLostAdjustmentAlgolia = false;
+    notifyListeners();
+  }
 
 }
