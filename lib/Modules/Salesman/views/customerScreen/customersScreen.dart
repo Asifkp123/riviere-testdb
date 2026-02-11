@@ -11,7 +11,13 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCu
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanEnqiriesList.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanFollowUpList.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanSalesList.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Driver/Provider/Driver_provider.dart';
+import '../../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import '../../controllers/customerDetailScreenController.dart';
 
 
@@ -61,6 +67,70 @@ class CustomersScreen extends StatelessWidget {
               ),
             ],
           ),
+          actions: [
+            sizedBoxWT10,
+            Consumer<DriverProvider>(
+                builder: (context4,value4,child) {
+                  return Stack(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          value4.markNotificationsAsRead();
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => NotificationScreen_Driver(),
+                              ));
+                        },
+                        child: const Icon(
+                          Icons.notifications_outlined,
+                          size: 32,
+                          color: blue3F9D,
+                        ),
+                      ),
+                      Consumer<DriverProvider>(
+                        builder: (context1, value, child) {
+                          if (value.unreadCount > 0) {
+                            return Positioned(
+                              right: 0,
+                              top: 0,
+                              child: CircleAvatar(
+                                radius: 7,
+                                backgroundColor: red3B30,
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: value.unreadCount.toString(),
+                                    fontSize: font10,
+                                    fontweight: wt400,
+                                    color: whiteFFFF,
+                                  ),
+                                ),
+                              ),
+                            );
+                          } else {
+                            return SizedBox.shrink();
+                          }
+                        },
+                      ),
+                    ],
+                  );
+                }
+            ),
+            sizedBoxWT5,
+            IconButton(
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Information_Screen(),
+                      ));
+                },
+                icon: const Icon(
+                  Icons.info_outline,
+                  color: blue3F9D,
+                  size: 28,
+                )),
+          ],
         )
             : null,
         backgroundColor: whiteF7F7,
