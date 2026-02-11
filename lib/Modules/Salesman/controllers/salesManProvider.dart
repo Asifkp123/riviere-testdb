@@ -2473,7 +2473,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
-    print('${productId} Product ID');
+    print('$stockId ${productId} Product ID');
     try {
       final docRef = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -2498,6 +2498,12 @@ class SalesManProvider extends ChangeNotifier {
       return 0;
     }
   }
+
+  void updateValidatedCount(ProductModel item,int availableStock){
+    item.salesCount = availableStock;
+    notifyListeners();
+  }
+
   clearAgreements() {
     if (selectedSaleAgreements.isNotEmpty) {
       dsrReturnCount = 0;
@@ -2642,20 +2648,20 @@ class SalesManProvider extends ChangeNotifier {
       
       // 🔹 Add back to Firestore stock (reverse the previous sale)
       // Only update stock if we actually decremented a sale (dsrSaleCount)
-      if (shouldUpdateStock) {
-        try {
-          await FirebaseFirestore.instance
-              .collection('STOCKS')
-              .doc(routeID)
-              .collection('PRODUCTS')
-              .doc(productID)
-              .update({'STOCK': FieldValue.increment(1)});
-          print('✅ Stock incremented by 1 for product $productID');
-        } catch (e) {
-          print('⚠️ Failed to update stock: $e');
-          showWarningSnackBar(context, '⚠️ Failed to update stock');
-        }
-      }
+      // if (shouldUpdateStock) {
+      //   try {
+      //     await FirebaseFirestore.instance
+      //         .collection('STOCKS')
+      //         .doc(routeID)
+      //         .collection('PRODUCTS')
+      //         .doc(productID)
+      //         .update({'STOCK': FieldValue.increment(1)});
+      //     print('✅ Stock incremented by 1 for product $productID');
+      //   } catch (e) {
+      //     print('⚠️ Failed to update stock: $e');
+      //     showWarningSnackBar(context, '⚠️ Failed to update stock');
+      //   }
+      // }
     } finally {
       // 🔓 Release lock and notify listeners
       isDecrementSaleLoading = false;
