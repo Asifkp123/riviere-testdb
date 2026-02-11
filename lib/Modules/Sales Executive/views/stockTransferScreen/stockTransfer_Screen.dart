@@ -73,7 +73,7 @@ class StockTransferScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Consumer<MainProvider>(builder: (context588, value, child) {
+              Consumer2<MainProvider,SalesExecutiveProvider>(builder: (context588, value,exe ,child) {
                 return Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
@@ -91,6 +91,7 @@ class StockTransferScreen extends StatelessWidget {
                             ),
                             onTap: () {
                               value.updateStockTransferTab('Pending');
+                              exe.getExecutivePendingCoupons(addedById);
                             },
                           ),
                           if (value.currentStockTransferTab == 'Pending')
@@ -121,6 +122,7 @@ class StockTransferScreen extends StatelessWidget {
                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                   salesExPro.setStockTransferDate(day);
                                   salesExPro.fetchApproveStockTransfer(addedById,firstDate,endDate);
+                                  salesExPro.getExecutiveApprovedCoupons(addedById);
                                   value.updateStockTransferTab('Approved');
                                 },
                               );
@@ -153,7 +155,8 @@ class StockTransferScreen extends StatelessWidget {
                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                   salesExPro.setStockTransferDate(day);
-                                  salesExPro.fetchRejectedStockTransfer(addedById,firstDate,endDate);
+                                  salesExPro.getExecutiveApprovedCoupons(addedById);
+                                  salesExPro.getExecutiveRejectedCoupons(addedById);
                                   value.updateStockTransferTab('Rejected');
         
                                   // OPTIONAL: if you want to fetch rejected list
@@ -179,7 +182,7 @@ class StockTransferScreen extends StatelessWidget {
               sizedBoxHT20,
               Consumer<MainProvider>(builder: (context56, value, child) {
                 return value.currentStockTransferTab == 'Pending'
-                    ? StockTransferPending_Screen(regionId:regionId,region:region,):
+                    ? StockTransferPending_Screen(regionId:regionId,region:region,userId:addedById,):
                 value.currentStockTransferTab == 'Approved'?
                     StockTransferApproved_Screen(regionId:regionId,userId:addedById,):
                 RejectedStock(regionId:regionId,userId:addedById,);

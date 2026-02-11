@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -24,6 +25,7 @@ import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/views/salesReportScreen.dart/views/product_wise_sale_screen.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
+import '../CouponPage/DriverCouponReportPage.dart';
 
 class HomeScreen_Driver extends StatelessWidget {
   String userId;
@@ -1192,7 +1194,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                           callNext(ProductWiseSaleScreen(userId: userId, routeId: routeId.first,), context);
                                         },
                                         child: Container(
-                                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                                          margin: const EdgeInsets.symmetric(horizontal: 5),
                                           padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(8),
@@ -1212,6 +1214,55 @@ class HomeScreen_Driver extends StatelessWidget {
                                               sizedBoxWT10,
                                               Text_Widget(
                                                 text: 'Product wise sales ',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                                color: whiteFFFF,
+                                              ),
+                                              Spacer(),
+                                              const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: Icon(Icons.navigate_next_outlined,
+                                                    color: whiteFFFF, size: 20),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                ),
+                                sizedBoxHT10,
+                                Consumer3<SaleReportScreenProvider,SalesManProvider,DriverProvider>(
+                                    builder: (context13,salesReportPro,salesmanPro,driver,child) {
+                                      return InkWell(
+                                        onTap: () async {
+                                          driver.driverSelectedReportDate = DateTime.now();
+                                          driver.driverSelectedReportCoupon = 'All';
+                                          driver.driverFilteredReportData.clear();
+                                          driver.driverReportCouponList.clear();
+                                          callNext(DriverCouponReportPage(driverId: userId), context);
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.symmetric(horizontal: 5),
+                                          padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            color: blue8ED0,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: width / 20,
+                                                height: height / 40,
+                                                alignment: Alignment.center,
+                                                child: Icon(
+                                                  CupertinoIcons.ticket_fill,
+                                                  color: CupertinoColors.white,
+                                                  size: height / 40,
+                                                ),
+                                              ),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: 'Coupon Report',
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                                 color: whiteFFFF,

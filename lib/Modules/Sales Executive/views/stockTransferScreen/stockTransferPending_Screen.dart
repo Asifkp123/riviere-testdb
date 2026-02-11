@@ -24,8 +24,8 @@ import '../../controller/salesExecutiveProvider.dart';
 import '../../models/stockTransferModel.dart';
 
 class StockTransferPending_Screen extends StatelessWidget {
-  String region,regionId;
-   StockTransferPending_Screen({super.key,required this.region,required this.regionId});
+  String region,regionId,userId;
+   StockTransferPending_Screen({super.key,required this.region,required this.regionId,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +112,7 @@ class StockTransferPending_Screen extends StatelessWidget {
         ),
         Consumer<SalesExecutiveProvider>(
             builder: (context12, saleExPro, child) {
-              return saleExPro.filterStockTransferList.isEmpty?
+              return saleExPro.filterStockTransferList.isEmpty && saleExPro.executiveCouponPendingList.isEmpty?
               SizedBox(
                 height: height/2,
                 child: Column(
@@ -356,6 +356,174 @@ class StockTransferPending_Screen extends StatelessWidget {
                 },
               );
             }),
+        sizedBoxHT5,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Consumer<SalesExecutiveProvider>(
+              builder: (context12, saleExPro, child) {
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: saleExPro.executiveCouponPendingList.length,
+                itemBuilder: (context, index) {
+                  final transfer = saleExPro.executiveCouponPendingList[index];
+
+                  DateTime addedDate = saleExPro.getFormattedDateTime(transfer.addedDate);
+                  String formattedDate = saleExPro.formatDateForUI(addedDate);
+                  String formattedTime = saleExPro.formatTimeForUI(addedDate);
+
+                  return Container(
+                    margin: EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: Colors.purple.withOpacity(0.3),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                ),
+                                Text_Widget(
+                                  text: formattedDate,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                  text: transfer.transferStatus ?? 'No Status',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: Colors.orange,
+                                ),
+                                Text_Widget(
+                                  text: formattedTime,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+
+                        // Coupon Container
+                        StockTransferContainer_Widget_Coupon(
+                          title: 'Coupon Transfer',
+                          items: [
+                            if (transfer.coupons != null)
+                              ...List.generate(
+                                (transfer.coupons as List).length,
+                                    (couponIndex) {
+                                  var coupon = (transfer.coupons as List)[couponIndex];
+                                  return {
+                                    'label': coupon['couponName'] ?? 'Unknown Coupon',
+                                    'count': (coupon['quantity'] ?? 0).toString(),
+                                  };
+                                },
+                              ),
+                          ],
+                          icon: CupertinoIcons.ticket_fill,
+                          color: Colors.purple,
+                          backgroundColor: Color.fromRGBO(230, 200, 255, 0.5),
+                        ),
+
+                        sizedBoxHT15,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 40,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    saleExPro.rejectExecutiveCouponTransfer(
+                                      context,
+                                      transfer,
+                                      userId,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red.shade400,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    elevation: 2,
+                                  ),
+                                  child: Text(
+                                    'Reject',
+                                    style: TextStyle(
+                                      color: whiteFFFF,
+                                      fontSize: font14,
+                                      fontWeight: wt600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: SizedBox(
+                                height: 40,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    saleExPro.approveExecutiveCouponTransfer(
+                                      context,
+                                      transfer,
+                                      userId,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    elevation: 2,
+                                  ),
+                                  child: Text(
+                                    'Approve',
+                                    style: TextStyle(
+                                      color: whiteFFFF,
+                                      fontSize: font14,
+                                      fontWeight: wt600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            }
+          ),
+        ),
         // sizedBoxHT15,
         // tranferListStockTranfer(context),
         sizedBoxHT20,

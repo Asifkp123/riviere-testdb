@@ -34,6 +34,7 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('userId in dashboard: ${userId}');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -344,64 +345,6 @@ class ReportDashboard_Screen extends StatelessWidget {
                 textColor: blue51C2);
           }),
         ),
-        // InkWell(
-        //   onTap: () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(
-        //           builder: (context) => saleByOnlineCouponScreen()),
-        //     );
-        //   },
-        //   child: const Container_Widget(
-        //       backgroundColor: yellowFFC1,
-        //       title: 'Sale by Online coupon',
-        //       paymentData: '340',
-        //       countData: '40',
-        //       textColor: yellowB500),
-        // ),
-        // InkWell(
-        //   onTap: () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(
-        //           builder: (context) => CorporateCustomersScreen()),
-        //     );
-        //   },
-        //   child: const Container_Widget(
-        //       backgroundColor: violetCCF0,
-        //       title: 'Corporate Customers',
-        //       paymentData: '170 AED',
-        //       countData: '20',
-        //       textColor: violet2E9E),
-        // ),
-
-        // SizedBox(
-        //   width: width / 1.11,
-        //   child: Row(
-        //     children: [
-        //       Expanded(
-        //         child: Container(
-        //           margin: const EdgeInsets.only(right: 10),
-        //           height: 1,
-        //           color: greyB2B2,
-        //         ),
-        //       ),
-        //       Text_Widget(
-        //         text: 'Cash Payments',
-        //         fontSize: font14,
-        //         fontweight: wt600,
-        //         color: black0000,
-        //       ),
-        //       Expanded(
-        //         child: Container(
-        //           margin: const EdgeInsets.only(left: 10),
-        //           height: 1,
-        //           color: greyB2B2,
-        //         ),
-        //       ),
-        //     ],
-        //   ),
-        // ),
 
         Consumer2<SalesExecutiveProvider, SalesExecutiveHomeScreenProvider>(
             builder: (context58, salesExPro, homePro, child) {

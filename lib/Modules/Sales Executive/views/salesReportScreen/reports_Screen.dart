@@ -19,6 +19,7 @@ class ReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("User ID in Report Screen: $userId");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 

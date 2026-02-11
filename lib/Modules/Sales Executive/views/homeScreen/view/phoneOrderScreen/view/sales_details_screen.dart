@@ -3586,22 +3586,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     // -------------------------------
                     // 4️⃣ Close with final list
                     // -------------------------------
-                    Map<String, dynamic> stockResult = await context.read<SalesManProvider>().validateCouponStock(
-                      staffId,
-                      selectedCoupons,
-                    );
-
-                    if (!stockResult['success']) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(stockResult['message']),
-                          backgroundColor: Colors.red,
-                          duration: Duration(seconds: 3),
-                        ),
-                      );
-                      return;
-                    }
-
                     Navigator.pop(context, selectedCoupons);
                   },
 

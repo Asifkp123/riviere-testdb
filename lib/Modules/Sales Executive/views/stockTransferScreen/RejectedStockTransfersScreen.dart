@@ -28,7 +28,7 @@ class RejectedStock extends StatelessWidget {
       children: [
         Consumer<SalesExecutiveProvider>(
           builder: (context12, saleExPro, child) {
-            return saleExPro.rejectedFilterStockTransferList.isNotEmpty?
+            return saleExPro.rejectedFilterStockTransferList.isNotEmpty||saleExPro.executiveCouponRejectedList.isNotEmpty?
             ListView.builder(
               shrinkWrap: true,
               physics: const ScrollPhysics(),
@@ -168,6 +168,113 @@ class RejectedStock extends StatelessWidget {
               ),
             );
           },
+        ),
+        sizedBoxHT5,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Consumer<SalesExecutiveProvider>(
+              builder: (context12, saleExPro, child) {
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: saleExPro.executiveCouponRejectedList.length,
+                itemBuilder: (context, index) {
+                  final transfer = saleExPro.executiveCouponRejectedList[index];
+
+                  DateTime addedDate = saleExPro.getFormattedDateTime(transfer.addedDate);
+                  String formattedDate = saleExPro.formatDateForUI(addedDate);
+                  String formattedTime = saleExPro.formatTimeForUI(addedDate);
+
+                  return Container(
+                    margin: EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: Colors.red.withOpacity(0.3),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Header Row
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                ),
+                                Text_Widget(
+                                  text: formattedDate,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                  text: transfer.transferStatus ?? 'No Status',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: red40000,
+                                ),
+                                Text_Widget(
+                                  text: formattedTime,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+
+                        sizedBoxHT10,
+
+                        // Coupon Container
+                        StockTransferContainer_Widget_Coupon(
+                          title: 'Coupon Transfer',
+                          items: [
+                            if (transfer.coupons != null)
+                              ...List.generate(
+                                (transfer.coupons as List).length,
+                                    (couponIndex) {
+                                  var coupon = (transfer.coupons as List)[couponIndex];
+                                  return {
+                                    'label': coupon['couponName'] ?? 'Unknown Coupon',
+                                    'count': (coupon['quantity'] ?? 0).toString(),
+                                  };
+                                },
+                              ),
+                          ],
+                          icon: CupertinoIcons.ticket_fill,
+                          color: red40000,
+                          backgroundColor: Color.fromRGBO(255, 220, 220, 0.5),
+                        ),
+
+                      ],
+                    ),
+                  );
+                },
+              );
+            }
+          ),
         ),
         sizedBoxHT20,
       ],
