@@ -930,7 +930,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                   item.salesCount = availableStock;
                                                                   showWarningSnackBar(
                                                                     context,
-                                                                    '⚠️ Only $availableStock items available in stock',
+                                                                    '⚠️ Only $availableStock items available in stock mmm',
                                                                   );
                                                                 }
                                                               },
