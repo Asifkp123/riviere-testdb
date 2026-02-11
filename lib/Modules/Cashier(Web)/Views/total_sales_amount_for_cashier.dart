@@ -62,7 +62,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                                     hcDPro.backToPreviousScreen();
                                     back(context);
                                   }
-
                                 },
                                 child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                               );
@@ -148,8 +147,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
               sizedBoxWT5,
               Consumer<CashierProvider>(
                   builder: (context32,cashierPro,child) {
-                    print("cashierPro.searchStaffRoute"+cashierPro.searchStaffRoute.toString());
-                    print("cashierPro.searchStaffRoute joinnnnnnnnn"+cashierPro.searchStaffRoute.join(','));
+
                     return Text_Widget(text: cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
                       fontSize: 14,fontweight: wt600,color: black1111,);
                   }
