@@ -7421,7 +7421,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
               .where('NAME_SEARCH',
                   isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
-              .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+              // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
               .get();
 
           final numberSnapshot = await db
@@ -7430,7 +7430,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               .where("ROUTE_NUMBER", isEqualTo: route)
               .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
               .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
-              .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+              // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
               .get();
 
           combinedResults = [...nameSnapshot.docs, ...numberSnapshot.docs];
