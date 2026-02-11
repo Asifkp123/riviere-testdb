@@ -15909,4 +15909,116 @@ print(room);
     notifyListeners();
   }
 
+
+/// coupon report.................
+
+  DateTime? salesmanSelectedReportDate;
+  String salesmanSelectedReportCoupon = 'All';
+  List<Map<String, dynamic>> salesmanReportCouponList = [];
+  List<Map<String, dynamic>> salesmanAllReportData = [];
+  List<Map<String, dynamic>> salesmanFilteredReportData = [];
+  bool isSalesmanLoadingReport = false;
+  void selectSalesmanReportDate(DateTime date) {
+    salesmanSelectedReportDate = date;
+    notifyListeners();
+  }
+  void selectSalesmanReportCoupon(String couponId) {
+    salesmanSelectedReportCoupon = couponId;
+    notifyListeners();
+  }
+  Future<void> fetchSalesmanCouponReport(String salesmanId) async {
+    if (isSalesmanLoadingReport) return;
+
+    isSalesmanLoadingReport = true;
+    notifyListeners();
+
+    try {
+      DateTime targetDate = salesmanSelectedReportDate ?? DateTime.now();
+      DateTime startDate = DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate = startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      salesmanAllReportData.clear();
+      Set<String> couponIds = {};
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List coupons = data['COUPONS'] ?? [];
+
+        for (var coupon in coupons) {
+          couponIds.add(coupon['couponId']);
+
+          salesmanAllReportData.add({
+            'date': DateFormat('dd/MM/yyyy').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'time': DateFormat('hh:mm a').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'from': data['ADDED_BY_NAME'] ?? 'Cashier',
+            'count': coupon['quantity'],
+            'couponId': coupon['couponId'],
+            'couponName': coupon['couponName'],
+          });
+        }
+      }
+
+      salesmanReportCouponList.clear();
+
+      if (couponIds.isNotEmpty) {
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIds) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+            salesmanReportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
+        }
+      }
+
+      filterSalesmanReportData();
+
+    } catch (e) {
+      print('Error fetching salesman report: $e');
+    } finally {
+      isSalesmanLoadingReport = false;
+      notifyListeners();
+    }
+  }
+  void filterSalesmanReportData() {
+    salesmanFilteredReportData = salesmanAllReportData.where((data) {
+      bool couponMatch = salesmanSelectedReportCoupon == 'All' ||
+          data['couponId'] == salesmanSelectedReportCoupon;
+
+      return couponMatch;
+    }).toList();
+
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

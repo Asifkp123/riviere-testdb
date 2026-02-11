@@ -13660,6 +13660,7 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -13680,11 +13681,10 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
             'date': DateFormat('dd/MM/yyyy').format((data['ADDED_DATE'] as Timestamp).toDate()),
             'time': DateFormat('hh:mm a').format((data['ADDED_DATE'] as Timestamp).toDate()),
             'particular': data['TRANSFER_TO_STAFF_NAME'] ??
-                data['TRANSFER_TO_CASHIER_NAME'] ??
-                data['ADDED_BY_NAME'] ??
+                data['ADDED_BY_TYPE'] ??
                 'Unknown',
             'jobRole': data['ADDED_BY_TYPE'] ?? '',
-            'transferToRole': data['TRANSFER_TO_CASHIER_ID'] != null ? 'Cashier' : 'Staff',
+            'transferToStaffType': data['TRANSFER_TO_STAFF_TYPE'] ?? '',
             'staffId': data['TRANSFER_TO_STAFF_ID'] ?? data['TRANSFER_TO_CASHIER_ID'],
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
@@ -13732,11 +13732,20 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
 
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
-      } else if (selectedReportTab == 'Driver' ||
-          selectedReportTab == 'Salesman' ||
-          selectedReportTab == 'Sales Executive') {
+      } else if (selectedReportTab == 'Driver') {
+        tabMatch = data['transferToStaffType'] == 'Driver';
         if (selectedReportStaff != 'All') {
-          tabMatch = data['staffId'] == selectedReportStaff;
+          tabMatch = tabMatch && data['staffId'] == selectedReportStaff;
+        }
+      } else if (selectedReportTab == 'Salesman') {
+        tabMatch = data['transferToStaffType'] == 'Salesman';
+        if (selectedReportStaff != 'All') {
+          tabMatch = tabMatch && data['staffId'] == selectedReportStaff;
+        }
+      } else if (selectedReportTab == 'Sales Executive') {
+        tabMatch = data['transferToStaffType'] == 'Sales Executive';
+        if (selectedReportStaff != 'All') {
+          tabMatch = tabMatch && data['staffId'] == selectedReportStaff;
         }
       }
 
@@ -13747,4 +13756,8 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
     }).toList();
 
     notifyListeners();
-  }}
+  }
+
+
+
+}
