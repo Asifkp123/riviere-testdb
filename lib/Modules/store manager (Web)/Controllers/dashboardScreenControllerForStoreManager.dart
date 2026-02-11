@@ -1334,17 +1334,43 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       Map<String, int> productQuantities = {};
 
+      Map<String, Map<String, dynamic>> productData = {};
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        final fiveGallonVatAmount =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
-          if (totalCount > 0) {
-            productQuantities["Filled Five Gallon Bottle"] =
-                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+          int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+          int coupon = (data["COUPON_COUNT"] ?? 0).toInt();
+          int netFilled = filled - coupon;
+
+          if (netFilled > 0) {
+            productData.putIfAbsent("Filled Five Gallon Bottle", () => {
+              'totalQuantity': 0,
+              'facilityQuantity': 0,
+              'normalQuantity': 0,
+              'totalAmount': 0.0,
+            });
+
+            productData["Filled Five Gallon Bottle"]!['totalQuantity'] += netFilled;
+            productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
+
+            // 🔥 Use VAT TOTAL like reference function
+            productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
+                fiveGallonVatAmount;
           }
         }
+
+
+        // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+        //   if (totalCount > 0) {
+        //     productQuantities["Filled Five Gallon Bottle"] =
+        //         (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+        //   }
+        // }
         if (data['FOC_BOTTLES'] != null) {
           int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
           if (focCount > 0) {
@@ -1352,6 +1378,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
           }
         }
+
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
           products.forEach((key, value) {
@@ -1360,7 +1387,29 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
               if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
+                String plan = value['PLAN']?.toString() ?? "";
+                double totalPrice =
+                (value['PRICE'] ?? 0).toDouble();
                 if (quantity > 0) {
+                  productData.putIfAbsent(productName, () => {
+                    'totalQuantity': 0,
+                    'facilityQuantity': 0,
+                    'normalQuantity': 0,
+                    'totalAmount': 0.0,
+                  });
+
+                  // Total count
+                  productData[productName]!['totalQuantity'] += quantity;
+
+                  // Facility count
+                  if (plan == "Facility") {
+                    productData[productName]!['facilityQuantity'] += quantity;
+                  } else {
+                    productData[productName]!['normalQuantity'] += quantity;
+                  }
+
+                  // Total amount (already VAT included total)
+                  productData[productName]!['totalAmount'] += totalPrice;
                   productQuantities[productName] =
                       (productQuantities[productName] ?? 0) + quantity;
                 }
@@ -1388,12 +1437,23 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       }
 
       salesDataList.clear();
-      productQuantities.forEach((productName, quantity) {
+
+      productData.forEach((productName, value) {
         salesDataList.add({
           'productName': productName,
-          'quantity': quantity,
+          'totalQuantity': value['totalQuantity'],
+          'facilityQuantity': value['facilityQuantity'],
+          'normalQuantity': value['normalQuantity'],
+          'totalAmount': value['totalAmount'],
         });
       });
+
+      // productQuantities.forEach((productName, quantity) {
+      //   salesDataList.add({
+      //     'productName': productName,
+      //     'quantity': quantity,
+      //   });
+      // });
       salesDataList.sort((a, b) => a['productName'].compareTo(b['productName']));
 
       notifyListeners();

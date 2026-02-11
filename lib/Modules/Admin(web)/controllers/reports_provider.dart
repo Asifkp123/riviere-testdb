@@ -1018,6 +1018,8 @@ TextEditingController quantityController=TextEditingController();
     String? regionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? deliveryDay,
+    String? staff,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -1026,72 +1028,81 @@ TextEditingController quantityController=TextEditingController();
       regionQuery,
       customerTypeQuery,
       routeNumber,
+      staff,
+      deliveryDay,
       fromDate,
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+  void assignLostSerialNumbers(List<LostAdjustmentCustomerReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
   }
   Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
     String? queryText,
     String? regionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? deliveryDay,
+    String? staff,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
   }) async {
-
+try{
     debugPrint('🔍 ===== searchLostAdjustment START =====');
+    final filterableFields = <String, dynamic?>{
+      'FROM':"LOST_ADJUSTMENT",
+      'CALLED_STATUS': "Completed",
+      'CALL_TYPE': "LostAdjustment",
+      'REGION': (regionQuery != null && regionQuery != "Region")
+          ? regionQuery
+          : null,
+      'CUSTOMER_CATEGORY':
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          ? customerTypeQuery
+          : null,
+      'ROUTE': (routeNumber != null &&
+          routeNumber.trim().isNotEmpty &&
+          routeNumber != "Route")
+          ? routeNumber
+          : null,
+      'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+          ? null
+          : deliveryDay,
+      // Sales Executive or Sales Man merged logic
+      'ADDED_BY_NAME': (() {
+        if (staff != null &&
+            staff != "Staff" &&
+            staff.trim().isNotEmpty) {
+          return staff;
+        }
+        return null;
+      })(),
+    };
 
-    final List<String> filterParts = [
-      // 'CALL_TYPE:"LOST_ADJUSTMENT"',
-      'CALLED_STATUS:"Completed"',
-      // 'LOST_PRODUCTS_NOT_GIVEN:true',
-    ];
-
-    /// ✅ REGION
-    if (regionQuery != null &&
-        regionQuery.trim().isNotEmpty &&
-        regionQuery != 'Region') {
-      filterParts.add('REGION:"${regionQuery.trim()}"');
-      debugPrint('✔ REGION added');
-    } else {
-      debugPrint('⏭ REGION skipped');
-    }
-
-    /// ✅ CUSTOMER TYPE
-    if (customerTypeQuery != null &&
-        customerTypeQuery.trim().isNotEmpty &&
-        customerTypeQuery != 'Customer Type') {
-      filterParts.add('CUSTOMER_CATEGORY:"${customerTypeQuery.trim()}"');
-      debugPrint('✔ CUSTOMER TYPE added');
-    } else {
-      debugPrint('⏭ CUSTOMER TYPE skipped');
-    }
-
-    /// ✅ ROUTE
-    if (routeNumber != null &&
-        routeNumber.trim().isNotEmpty &&
-        routeNumber != 'Route') {
-      filterParts.add('ROUTE:"${routeNumber.trim()}"');
-      debugPrint('✔ ROUTE added');
-    } else {
-      debugPrint('⏭ ROUTE skipped');
-    }
-
-    /// ✅ DATE RANGE
+    List<String> filtersList = [];
+    filterableFields.forEach((key, value) {
+      if (value != null && value.trim().isNotEmpty) {
+        filtersList.add('$key:"$value"');
+      }
+    });
     if (fromDate != null && toDate != null) {
-      filterParts.add(
-        'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} '
-            'AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
-      );
-      debugPrint('✔ DATE RANGE added');
-    } else {
-      debugPrint('⏭ DATE skipped');
+      final from = fromDate.millisecondsSinceEpoch;
+      final to = toDate.millisecondsSinceEpoch;
+      filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
+    }
+    final filters = filtersList.join(' AND ');
+
+    if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+      print(
+          "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+      return [];
     }
 
-    final filters = filterParts.join(' AND ');
-
-    debugPrint('🧠 FINAL FILTER STRING ↓↓↓');
+    print("📌 Final Filters sent to shifted customers Algolia: $filters");
     debugPrint(filters);
 
     final params = SearchForHits(
@@ -1107,46 +1118,101 @@ TextEditingController quantityController=TextEditingController();
     );
 
     final result = response.results.first;
+    final hits = result['hits'] as List;
 
     lostAdjustmentDocCount = result['nbHits'];
     lostAdjustmentTotalPages = result['nbPages'];
     lostAdjustmentCurrentPageIndex = result['page'];
+    // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
+    final filteredHits = hits.where((hit) {
+      final map = Map<String, dynamic>.from(hit as Map);
 
-    return (result['hits'] as List)
-        .map((e) => LostAdjustmentCustomerReportModel.fromMap(
-      Map<String, dynamic>.from(e),
+      if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
+        return false;
+      }
+
+      final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+
+      if (lostMap == null) return false;
+
+      if (lostMap is Map && lostMap.isEmpty) return false;
+
+      return true;
+    }).toList();
+
+    /// 🔥 Convert to Model
+    return filteredHits
+        .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+      Map<String, dynamic>.from(hit as Map),
     ))
         .toList();
+} catch (e, st) {
+  print("❌ Algolia ShiftedCustomer search error: $e\n$st");
+  return [];
+}
   }
 
+  void _processFetchedDataForLostAdjustment(
+      List<LostAdjustmentCustomerReportModel> results) {
+    lostAdjustmentReportList = results;
+    filteredLostAdjustmentReportList =
+    List<LostAdjustmentCustomerReportModel>.from(results);
+    notifyListeners();
+  }
 
   Future<void> fetchInitialLostAdjustmentReport({
     String? queryText,
     String? regionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? deliveryDay,
+    String? staff,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
     isLoadingLostAdjustment = true;
     notifyListeners();
-
-    final results = await searchLostAdjustment(
+    try{
+    final hasFilters = hasLostAdjustmentActiveFilters(
       queryText: queryText,
       regionQuery: regionQuery,
+      deliveryDay: deliveryDay,
+      staff: staff,
       customerTypeQuery: customerTypeQuery,
       routeNumber: routeNumber,
       fromDate: fromDate,
       toDate: toDate,
-      page: 0,
     );
-
-    lostAdjustmentReportList = results;
-    filteredLostAdjustmentReportList = List.from(results);
-
-    isUsingLostAdjustmentAlgolia = true;
-    isLoadingLostAdjustment = false;
-    notifyListeners();
+    if (!hasFilters) {
+      isUsingLostAdjustmentAlgolia = false;
+      lostAdjustmentReportList.clear();
+      filteredLostAdjustmentReportList.clear();
+      lostAdjustmentCurrentPageIndex = 0;
+      lostAdjustmentTotalPages = 0;
+      lostAdjustmentDocCount = 0;
+    } else {
+      isUsingLostAdjustmentAlgolia = true;
+      lostAdjustmentCurrentPageIndex = 0;
+      final results = await searchLostAdjustment(
+        staff: staff,
+        deliveryDay: deliveryDay,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: 0,
+      );
+      assignLostSerialNumbers(results,
+          start:
+          lostAdjustmentCurrentPageIndex * lostAdjustmentPageSize + 1);
+      _processFetchedDataForLostAdjustment(results);
+    }
+    } finally {
+      isLoadingLostAdjustment = false;
+      notifyListeners();
+    }
   }
   Future<void> fetchLostAdjustmentReportAtPage(
       int pageIndex, {
@@ -1154,17 +1220,22 @@ TextEditingController quantityController=TextEditingController();
         String? regionQuery,
         String? customerTypeQuery,
         String? routeNumber,
+        String? deliveryDay,
+        String? staff,
         DateTime? fromDate,
         DateTime? toDate,
       }) async {
     if (!isUsingLostAdjustmentAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= lostAdjustmentTotalPages) return;
 
     isLoadingLostAdjustment = true;
     notifyListeners();
-
+    try {
     final results = await searchLostAdjustment(
       page: pageIndex,
       queryText: queryText,
+      staff: staff,
+      deliveryDay: deliveryDay,
       regionQuery: regionQuery,
       customerTypeQuery: customerTypeQuery,
       routeNumber: routeNumber,
@@ -1172,20 +1243,28 @@ TextEditingController quantityController=TextEditingController();
       toDate: toDate,
     );
 
-    for (int i = 0; i < results.length; i++) {
-      results[i].serialNo =
-          pageIndex * lostAdjustmentPageSize + i + 1;
+    assignLostSerialNumbers(results,
+        start: pageIndex * lostAdjustmentPageSize + 1);
+    lostAdjustmentCurrentPageIndex = pageIndex;
+    _processFetchedDataForLostAdjustment(results);
+    } finally {
+      isLoadingLostAdjustment = false;
+      notifyListeners();
     }
-
-    lostAdjustmentReportList = results;
-    filteredLostAdjustmentReportList = List.from(results);
-
-    isLoadingLostAdjustment = false;
-    notifyListeners();
   }
 
 
-  void refreshLostAdjustmentReport() {
+  void refreshLostAdjustmentReport(AdminProvider adPro) {
+    adPro.selectedCustomerTypeForReport = '';
+    adPro.selectedValueforreport = '';
+    adPro.selectedExecutive = '';
+    adPro.selectedServiceDayForReport = '';
+    adPro.selectedRegionForCustomerReport = '';
+    adPro.selectedRegionForCustomerReport = '';
+    adPro.setSelectedRouteForCustomerReport('');
+    adPro.selectedCustomerTypeForReport = '';
+    adPro.fromEnquiryReportDate = null;
+    adPro.toEnquiryReportDate = null;
     lostAdjustmentSearchController.clear();
     lostAdjustmentReportList.clear();
     filteredLostAdjustmentReportList.clear();
