@@ -223,7 +223,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: 'Five Gallon Bottle ',
+                                text: 'Five Gallon Bottle  ',
                                 fontSize: font16,
                                 fontweight: wt500,
                                 color: blue3F9D,
@@ -927,6 +927,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                   FocusScope.of(context).requestFocus(FocusNode());
                                                                 } else {
                                                                   salesmanPro.updateValidatedCount(item,availableStock);
+                                                                  item.salesCount = availableStock;
                                                                   showWarningSnackBar(
                                                                     context,
                                                                     '⚠️ Only $availableStock items available in stock',
