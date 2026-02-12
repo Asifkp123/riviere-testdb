@@ -183,12 +183,12 @@ class BottleTrackerTable extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Expanded(
-                                    flex: 3,
+                                    flex: 2,
                                     child: Container(
                                       color: const Color(0xFF0099CC),
                                       child: const Center(
                                         child: Text(
-                                          'Sale',
+                                          'Products',
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
@@ -205,7 +205,39 @@ class BottleTrackerTable extends StatelessWidget {
                                       color: const Color(0xFF0099CC),
                                       child: const Center(
                                         child: Text(
-                                          'Quantity',
+                                          'Facility',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 1,
+                                    child: Container(
+                                      color: const Color(0xFF0099CC),
+                                      child: const Center(
+                                        child: Text(
+                                          'Sale',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 1,
+                                    child: Container(
+                                      color: const Color(0xFF0099CC),
+                                      child: const Center(
+                                        child: Text(
+                                          'Price',
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
@@ -252,7 +284,7 @@ class BottleTrackerTable extends StatelessWidget {
                                       children: [
                                         // Product name
                                         Expanded(
-                                          flex: 3,
+                                          flex: 2,
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                             decoration: BoxDecoration(
@@ -276,13 +308,37 @@ class BottleTrackerTable extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        // Quantity
                                         Expanded(
+                                          flex: 1,
+                                          child: Center(
+                                            child: Text(
+                                              salesItem['facilityQuantity'].toString(),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w900,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ),Expanded(
+                                          flex: 1,
+                                          child: Center(
+                                            child: Text(
+                                              salesItem['normalQuantity'].toString(),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w900,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ), Expanded(
                                           flex: 1,
                                           child: Container(
                                             child: Center(
                                               child: Text(
-                                                salesItem['quantity'].toString(),
+                                                (salesItem['totalAmount'] ?? 0.0).toStringAsFixed(2),
+
                                                 style: const TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w900,
@@ -1634,7 +1690,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                               child: Row(
                                 children: [
                                   Expanded(
-                                    flex: 3,
+                                    flex: 2,
                                     child: Container(
                                       color: const Color(0xFF0099CC),
                                       child: const Center(
@@ -1649,14 +1705,45 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                                       ),
                                     ),
                                   ),
-                                  // Quantity header
                                   Expanded(
                                     flex: 1,
                                     child: Container(
                                       color: const Color(0xFF0099CC),
                                       child: const Center(
                                         child: Text(
-                                          'Quantity',
+                                          'Facility',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ), // Quantity header
+                                  Expanded(
+                                    flex: 1,
+                                    child: Container(
+                                      color: const Color(0xFF0099CC),
+                                      child: const Center(
+                                        child: Text(
+                                          'Sale',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ), // Quantity header
+                                  Expanded(
+                                    flex: 1,
+                                    child: Container(
+                                      color: const Color(0xFF0099CC),
+                                      child: const Center(
+                                        child: Text(
+                                          'Price',
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
@@ -1703,7 +1790,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                                       children: [
                                         // Product name
                                         Expanded(
-                                          flex: 3,
+                                          flex: 2,
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                             decoration: BoxDecoration(
@@ -1727,13 +1814,37 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                                             ),
                                           ),
                                         ),
-                                        // Quantity
                                         Expanded(
+                                          flex: 1,
+                                          child: Center(
+                                            child: Text(
+                                              salesItem['facilityQuantity'].toString(),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w900,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ),Expanded(
+                                          flex: 1,
+                                          child: Center(
+                                            child: Text(
+                                              salesItem['normalQuantity'].toString(),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w900,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ), Expanded(
                                           flex: 1,
                                           child: Container(
                                             child: Center(
                                               child: Text(
-                                                salesItem['quantity'].toString(),
+                                                (salesItem['totalAmount'] ?? 0.0).toStringAsFixed(2),
+
                                                 style: const TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w900,
