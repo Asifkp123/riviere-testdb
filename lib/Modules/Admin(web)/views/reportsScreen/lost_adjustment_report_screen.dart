@@ -31,10 +31,8 @@ class LostAdjustmentReportScreen extends StatelessWidget {
     'Customer Name',
     'Customer ID',
     'Phone Number',
-    'Adjustment Type',
-    'Bottle Count',
-    'Reason',
-    'Remarks',
+    'Service Day',
+    'Lost Products (Not Given)',
   ];
 
   @override
@@ -158,6 +156,34 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                               },
                             ),
                             CustomDropdownButton(
+                              width: 130,
+
+                              options: const [
+                                'Monday',
+                                'Tuesday',
+                                'Wednesday',
+                                'Thursday',
+                                'Saturday',
+                                'Sunday',
+                              ],
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  adPro.setSelectedServiceDayForCustomerReport(
+                                      selection);
+                                }
+                              },
+                              initialValue: adPro.selectedServiceDayForReport,
+                              hintText:'Service Day',
+
+
+                            ),
+                            SizedBox(
+                              width: 180,
+                              child: CustomAutocompleteReportExampleBM(
+                                  initialValue:     adPro.selectedValueforreport
+                              ),
+                            ),
+                            CustomDropdownButton(
                               options:const [
                                 'Customer Type',
                                 'Residence Customer',
@@ -181,7 +207,10 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                             /// 🔍 ACTION BUTTONS
                             SearchButton(
                               onTap: () => adminPro
-                                  .fetchInitialLostAdjustmentReport(
+                                  .fetchInitialLostAdjustmentReport(staff: adPro.selectedValueforreport,
+                                deliveryDay:adPro.selectedServiceDayForReport,
+
+
                                 customerTypeQuery: adPro.selectedCustomerTypeForReport,
                                 regionQuery: adPro.selectedRegionForCustomerReport,
                                 fromDate: adPro.fromEnquiryReportDate,
@@ -196,7 +225,9 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 
                             RefreshButton(
                               onTap:
-                              adminPro.refreshLostAdjustmentReport,
+                              (){
+                                adminPro.refreshLostAdjustmentReport(adPro);
+                              },
                             ),
 
                             // ExcelDownloadButton(
@@ -253,86 +284,210 @@ class LostAdjustmentReportScreen extends StatelessWidget {
   /// 🔹 TABLE ROW MAPPER
   List<List<String>> _convertToRows(
       List<LostAdjustmentCustomerReportModel> list) {
-    return list.map((e) {
-      return [
-        e.serialNo.toString(),
-        e.dateTime != null
-            ? DateFormat('dd-MM-yyyy hh:mm a').format(e.dateTime!)
-            : '-',
-        e.region,
-        e.route,
-        "e.staffType",
-        "e.staffName",
-        e.customerName,
-        e.customerId,
-        "e.phone",
-        "e.adjustmentType",
-        "e.bottleCount.toString()",
-        "e.reason",
-        "e.remarks",
-      ];
-    }).toList();
+
+    List<List<String>> finalRows = [];
+
+    for (var entry in list.asMap().entries) {
+      int index = entry.key;
+      final e = entry.value;
+
+      // If no products → still show one row
+      if (e.lostProducts.isEmpty) {
+        finalRows.add([
+          e.serialNo.toString(),
+          DateFormat('dd-MM-yyyy hh:mm a').format(e.dateTime),
+          e.region,
+          e.route,
+          e.staff,
+          e.salesExecutive,
+          e.customerName,
+          e.customerId,
+          e.phoneNumber,
+          e.serviceDay,
+          '-', // No products
+        ]);
+      } else {
+
+        for (int i = 0; i < e.lostProducts.length; i++) {
+          final p = e.lostProducts[i];
+
+          finalRows.add([
+            i == 0 ? e.serialNo.toString() : '',
+            i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(e.dateTime) : '',
+            i == 0 ? e.region : '',
+            i == 0 ? e.route : '',
+            i == 0 ? e.staff : '',
+            i == 0 ? e.salesExecutive : '',
+            i == 0 ? e.customerName : '',
+            i == 0 ? e.customerId : '',
+            i == 0 ? e.phoneNumber : '',
+            i == 0 ? e.serviceDay : '',
+            "${p.productName} | Not Given: ${p.notGivenQuantity} | Facility: ${p.facilityQuantity} | Price: ${p.price}",
+          ]);
+        }
+      }
+    }
+
+    return finalRows;
   }
+
+
 
   /// 🔹 TABLE UI
   Widget _buildDataTable(
       List<String> columns,
       List<List<String>> rows,
       BuildContext context) {
+
     if (rows.isEmpty) {
-      return const Center(child: Text('No Data Found!'));
+      return SizedBox(
+        width: double.infinity,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+              'No Data Found!',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        headingRowColor: MaterialStateProperty.all(blueF3FF),
-        columnSpacing: 20,
-        columns: columns
-            .map((c) => DataColumn(
-          label: Text(
-            c,
-            style: GoogleFonts.poppins(
-                fontWeight: wt600, fontSize: 14),
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: MediaQuery.of(context).size.width - 32,
           ),
-        ))
-            .toList(),
-        rows: rows
-            .map(
-              (r) => DataRow(
-            cells: r
-                .map(
-                  (c) => DataCell(Text(
-                c,
-                style: GoogleFonts.poppins(fontSize: 15),
-              )),
-            )
-                .toList(),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                dataTextStyle: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
+                horizontalMargin: 12,
+                columnSpacing: 20,
+                dividerThickness: 0.5,
+                headingRowColor: MaterialStateProperty.all(blueF3FF),
+              ),
+            ),
+            child: DataTable(
+              border: TableBorder.all(
+                color: Colors.white,
+                width: 1.5,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
+              columns: columns
+                  .map(
+                    (column) => DataColumn(
+                  label: Text(
+                    column,
+                    style: GoogleFonts.poppins(
+                      color: black1111,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              )
+                  .toList(),
+              rows: List.generate(
+                rows.length,
+                    (index) => DataRow(
+                  color: MaterialStateProperty.all(
+                    index.isEven ? clFFFFFF : whiteF7F7,
+                  ),
+                  cells: rows[index]
+                      .map(
+                        (cell) => DataCell(
+                      Text(
+                        cell,
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 15,
+                        ),
+                        softWrap: true,
+                      ),
+                    ),
+                  )
+                      .toList(),
+                ),
+              ),
+            ),
           ),
-        )
-            .toList(),
+        ),
       ),
     );
   }
+
 }
 class PaginationLostAdjustmentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReportsProvider>(
-      builder: (context, p, _) {
+    return Consumer2<ReportsProvider,AdminProvider>(
+      builder: (context, p,ap, _) {
         return FirestorePaginationWidget(
           totalDocCount: p.lostAdjustmentDocCount,
           pageSize: p.lostAdjustmentPageSize,
           currentPageIndex: p.lostAdjustmentCurrentPageIndex,
           isLoading: p.isLoadingLostAdjustment,
           onPageSelected: (i, _) =>
-              p.fetchLostAdjustmentReportAtPage(i),
+              p.fetchLostAdjustmentReportAtPage(i, customerTypeQuery: ap.selectedCustomerTypeForReport,
+                regionQuery: ap.selectedRegionForCustomerReport,
+                fromDate: ap.fromEnquiryReportDate,
+                toDate: ap.toEnquiryReportDate,
+                routeNumber: ap.selectedRouteNoForReport,
+                staff: ap.selectedValueforreport,
+                deliveryDay:ap.selectedServiceDayForReport,
+
+                queryText: p
+                    .lostAdjustmentSearchController.text,),
           onPreviousPage: () =>
               p.fetchLostAdjustmentReportAtPage(
-                  p.lostAdjustmentCurrentPageIndex - 1),
+
+                  p.lostAdjustmentCurrentPageIndex - 1,
+                customerTypeQuery: ap.selectedCustomerTypeForReport,
+                regionQuery: ap.selectedRegionForCustomerReport,
+                fromDate: ap.fromEnquiryReportDate,
+                toDate: ap.toEnquiryReportDate,
+                routeNumber: ap.selectedRouteNoForReport,
+                staff: ap.selectedValueforreport,
+                deliveryDay:ap.selectedServiceDayForReport,
+
+                queryText: p
+                    .lostAdjustmentSearchController.text,),
           onNextPage: (_) =>
               p.fetchLostAdjustmentReportAtPage(
-                  p.lostAdjustmentCurrentPageIndex + 1), callType: '',
+                  p.lostAdjustmentCurrentPageIndex + 1,
+                customerTypeQuery: ap.selectedCustomerTypeForReport,
+                regionQuery: ap.selectedRegionForCustomerReport,
+                fromDate: ap.fromEnquiryReportDate,
+                toDate: ap.toEnquiryReportDate,
+                routeNumber: ap.selectedRouteNoForReport,
+                staff: ap.selectedValueforreport,
+                deliveryDay:ap.selectedServiceDayForReport,
+
+                queryText: p
+                    .lostAdjustmentSearchController.text,
+              ),
+          callType: '',
         );
       },
     );

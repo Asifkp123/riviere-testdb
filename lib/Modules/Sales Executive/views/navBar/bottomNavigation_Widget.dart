@@ -377,6 +377,7 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.checkTodayClosingData();
                             saleExPro.checkTodayDamageData();
                             saleExPro.fetchStockTransfer();
+                            saleExPro.getExecutivePendingCoupons(userId);
                             break;
                             case 4:
                             saleExPro.getDamageExe();
@@ -386,6 +387,7 @@ class BottomNavigation extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                             saleExPro.fetchVehicleStatus(userId);
+                            saleExPro.getStaffCoupons(userId);
                             saleExPro.fetchUnderExecutives();
                             saleExPro.checkTodayDamageData();
                             break;

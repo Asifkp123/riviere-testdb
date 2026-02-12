@@ -11248,23 +11248,49 @@ bool isShortageLoading = false;
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .get();
 
-    Map<String, int> driverStockTotals = {};
-
+    Map<String, int> receivedTotals = {};
     for (var doc in approvedSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          driverStockTotals[couponId] = (driverStockTotals[couponId] ?? 0) + quantity;
+          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
         }
+      }
+    }
+
+
+    final billsSnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ADDED_BY_ID', isEqualTo: driverId)
+        .where('COUPON_BOOK', isEqualTo: 'YES')
+        .where('BILL_TYPE', isEqualTo: 'SALE')
+        .get();
+
+    Map<String, int> soldTotals = {};
+    for (var billDoc in billsSnapshot.docs) {
+      Map<String, dynamic> billData = billDoc.data();
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
+        couponData.forEach((couponName, couponDetails) {
+          if (couponDetails is Map) {
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            int quantity = couponDetails['QUANTITY'] ?? 0;
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
+            }
+          }
+        });
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalStock = driverStockTotals[couponId] ?? 0;
-
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSold = soldTotals[couponId] ?? 0;
+      int finalStock = totalReceived - totalSold;
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(driverId)
@@ -11274,7 +11300,7 @@ bool isShortageLoading = false;
       batch.set(
         stockDoc,
         {
-          'STOCK': totalStock,
+          'STOCK': finalStock,
           'LAST_UPDATE': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
@@ -11283,7 +11309,104 @@ bool isShortageLoading = false;
   }
 
 
+/// COUPON REPORT ..................
 
+  DateTime? driverSelectedReportDate;
+  String driverSelectedReportCoupon = 'All';
+  List<Map<String, dynamic>> driverReportCouponList = [];
+  List<Map<String, dynamic>> driverAllReportData = [];
+  List<Map<String, dynamic>> driverFilteredReportData = [];
+  bool isDriverLoadingReport = false;
+  void selectDriverReportDate(DateTime date) {
+    driverSelectedReportDate = date;
+    notifyListeners();
+  }
+  void selectDriverReportCoupon(String couponId) {
+    driverSelectedReportCoupon = couponId;
+    notifyListeners();
+  }
+  Future<void> fetchDriverCouponReport(String driverId) async {
+    if (isDriverLoadingReport) return;
+
+    isDriverLoadingReport = true;
+    notifyListeners();
+
+    try {
+      DateTime targetDate = driverSelectedReportDate ?? DateTime.now();
+      DateTime startDate = DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate = startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId) // ← Driver ID ഇവിടെ
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      driverAllReportData.clear();
+      Set<String> couponIds = {};
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List coupons = data['COUPONS'] ?? [];
+
+        for (var coupon in coupons) {
+          couponIds.add(coupon['couponId']);
+
+          driverAllReportData.add({
+            'date': DateFormat('dd/MM/yyyy').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'time': DateFormat('hh:mm a').format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'from': data['ADDED_BY_NAME'] ?? 'Cashier',
+            'count': coupon['quantity'],
+            'couponId': coupon['couponId'],
+            'couponName': coupon['couponName'],
+          });
+        }
+      }
+
+      driverReportCouponList.clear();
+
+      if (couponIds.isNotEmpty) {
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIds) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+            driverReportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
+        }
+      }
+
+      filterDriverReportData();
+
+    } catch (e) {
+      print('Error fetching driver report: $e');
+    } finally {
+      isDriverLoadingReport = false;
+      notifyListeners();
+    }
+  }
+  void filterDriverReportData() {
+    driverFilteredReportData = driverAllReportData.where((data) {
+      bool couponMatch = driverSelectedReportCoupon == 'All' ||
+          data['couponId'] == driverSelectedReportCoupon;
+
+      return couponMatch;
+    }).toList();
+
+    notifyListeners();
+  }
 
 
 

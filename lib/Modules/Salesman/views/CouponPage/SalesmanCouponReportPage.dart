@@ -34,7 +34,7 @@ class _SalesmanCouponReportPageState extends State<SalesmanCouponReportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: whiteFFFF,
+      backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
         title: "Coupon Report",
         height: 66,

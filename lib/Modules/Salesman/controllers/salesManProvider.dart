@@ -5905,6 +5905,11 @@ print("userId");
       }
 
       salesMap["COUPON_DATA"] = couponMap;
+      if (couponMap.isNotEmpty) {
+        salesMap["COUPON_BOOK"] = "YES";
+      } else {
+        salesMap["COUPON_BOOK"] = "NO";
+      }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
@@ -15825,7 +15830,6 @@ print(room);
       List coupons,
       )
   async {
-
     final approvedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
@@ -15833,24 +15837,49 @@ print(room);
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .get();
 
-    Map<String, int> salesmanStockTotals = {};
-
+    Map<String, int> receivedTotals = {};
     for (var doc in approvedSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          salesmanStockTotals[couponId] =
-              (salesmanStockTotals[couponId] ?? 0) + quantity;
+          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
         }
+      }
+    }
+
+
+    final billsSnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ADDED_BY_ID', isEqualTo: salesmanId)
+        .where('COUPON_BOOK', isEqualTo: 'YES')
+        .where('BILL_TYPE', isEqualTo: 'SALE')
+        .get();
+
+    Map<String, int> soldTotals = {};
+    for (var billDoc in billsSnapshot.docs) {
+      Map<String, dynamic> billData = billDoc.data();
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
+        couponData.forEach((couponName, couponDetails) {
+          if (couponDetails is Map) {
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            int quantity = couponDetails['QUANTITY'] ?? 0;
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
+            }
+          }
+        });
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalStock = salesmanStockTotals[couponId] ?? 0;
-
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSold = soldTotals[couponId] ?? 0;
+      int finalStock = totalReceived - totalSold;
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(salesmanId)
@@ -15860,53 +15889,13 @@ print(room);
       batch.set(
         stockDoc,
         {
-          'STOCK': totalStock,
+          'STOCK': finalStock,
           'LAST_UPDATE': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
       );
     }
   }
-
-
-  /// coupon stock cheking...........
-  Future<Map<String, dynamic>> validateCouponStock(
-      String salesmanId,
-      List<SelectedCouponModel> selectedCoupons,
-      ) async {
-    try {
-      for (var selectedCoupon in selectedCoupons) {
-        var stockDoc = await FirebaseFirestore.instance
-            .collection("STOCKS")
-            .doc(salesmanId)
-            .collection("PRODUCTS")
-            .doc(selectedCoupon.couponId)
-            .get();
-
-        if (!stockDoc.exists) {
-          return {
-            'success': false,
-            'message': "Stock not found for ${selectedCoupon.couponName}"
-          };
-        }
-
-        int availableStock = stockDoc.data()?['STOCK'] ?? 0;
-
-        if (selectedCoupon.redeemedCount > availableStock) {
-          return {
-            'success': false,
-            'message': "Insufficient stock for ${selectedCoupon.couponName}!\nAvailable: $availableStock, Required: ${selectedCoupon.redeemedCount}"
-          };
-        }
-      }
-
-      return {'success': true, 'message': 'Stock available'};
-
-    } catch (e) {
-      return {'success': false, 'message': 'Error checking stock: $e'};
-    }
-  }
-
 
   bool isPhoneOrdersLoading = false;
 

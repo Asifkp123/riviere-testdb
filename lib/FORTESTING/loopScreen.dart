@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "5353")
+        .where("ROUTE_NUMBER", isEqualTo: "360")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "5353")
+        .where("ROUTE_NUMBER", isEqualTo: "360")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -417,6 +417,76 @@ class _LoopScreenState extends State<LoopScreen> {
 
     print("✅ SERVICE deleted: $totalDeleted");
   }
+
+  Future<void> deleteCustomersWhereKwottappadiNew() async {
+    print("🔥 Deleting CUSTOMERS...");
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("CUSTOMERS")
+        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .get();
+
+    print("Total CUSTOMERS docs found: ${snap.docs.length}");
+
+    WriteBatch batch = db.batch();
+    int count = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      batch.delete(doc.reference);
+      count++;
+      totalDeleted++;
+
+      if (count == 250) {
+        await batch.commit();
+        await Future.delayed(const Duration(milliseconds: 300));
+        batch = db.batch();
+        count = 0;
+      }
+    }
+
+    if (count > 0) {
+      await batch.commit();
+    }
+
+    print("✅ CUSTOMERS deleted: $totalDeleted");
+  }
+  Future<void> deleteCustomersWhereKottappadiServiceNew() async {
+    print("🔥 Deleting SERVICE_AGREEMENTS...");
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .get();
+
+    print("Total SERVICE docs found: ${snap.docs.length}");
+
+    WriteBatch batch = db.batch();
+    int count = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      batch.delete(doc.reference);
+      count++;
+      totalDeleted++;
+
+      if (count == 250) {
+        await batch.commit();
+        await Future.delayed(const Duration(milliseconds: 300));
+        batch = db.batch();
+        count = 0;
+      }
+    }
+
+    if (count > 0) {
+      await batch.commit();
+    }
+
+    print("✅ SERVICE deleted: $totalDeleted");
+  }
+
 
 
   Future<void> deleteCustomersWhereKottappadiSerive101() async {
@@ -1583,6 +1653,10 @@ class _LoopScreenState extends State<LoopScreen> {
 
                        deleteCustomersWhereKottappadi();
                        deleteCustomersWhereKottappadiService();
+
+
+                       deleteCustomersWhereKwottappadiNew();
+                       deleteCustomersWhereKottappadiServiceNew();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();
