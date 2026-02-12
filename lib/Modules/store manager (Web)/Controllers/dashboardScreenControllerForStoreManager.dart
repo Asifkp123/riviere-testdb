@@ -1002,8 +1002,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
-                double totalPrice =
-                (value['PRICE'] ?? 0).toDouble();
+                double price = (value['PRICE'] ?? 0).toDouble();
+
                 if (quantity > 0) {
                   productData.putIfAbsent(productName, () => {
                     'totalQuantity': 0,
@@ -1015,15 +1015,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                   productData[productName]!['totalQuantity'] += quantity;
 
                   // Facility count
+                  double itemTotal = 0.0;
                   if (plan == "Facility") {
                     productData[productName]!['facilityQuantity'] += quantity;
+                    itemTotal = 0.0;
+
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
+                    itemTotal = quantity * price;
                   }
 
-                  productData[productName]!['totalAmount'] += totalPrice;
-                  productQuantities[productName] =
-                      (productQuantities[productName] ?? 0) + quantity;
+                  productData[productName]!['totalAmount'] += itemTotal;
+                  // productQuantities[productName] =
+                  //     (productQuantities[productName] ?? 0) + quantity;
                   // productQuantities[productName] =
                   //     (productQuantities[productName] ?? 0) + quantity;
                 }
@@ -1052,12 +1056,21 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       }
 
       salesDataList.clear();
-      productQuantities.forEach((productName, quantity) {
+      productData.forEach((productName, value) {
         salesDataList.add({
           'productName': productName,
-          'quantity': quantity,
+          'totalQuantity': value['totalQuantity'],
+          'facilityQuantity': value['facilityQuantity'],
+          'normalQuantity': value['normalQuantity'],
+          'totalAmount': value['totalAmount'],
         });
       });
+      // productQuantities.forEach((productName, quantity) {
+      //   salesDataList.add({
+      //     'productName': productName,
+      //     'quantity': quantity,
+      //   });
+      // });
       salesDataList.sort((a, b) => a['productName'].compareTo(b['productName']));
 
       notifyListeners();
@@ -1434,8 +1447,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
-                double totalPrice =
-                (value['PRICE'] ?? 0).toDouble();
+                double price = (value['PRICE'] ?? 0).toDouble();
+
                 if (quantity > 0) {
                   productData.putIfAbsent(productName, () => {
                     'totalQuantity': 0,
@@ -1446,20 +1459,26 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
                   // Total count
                   productData[productName]!['totalQuantity'] += quantity;
-
-                  // Facility count
+                  double itemTotal = 0.0;
                   if (plan == "Facility") {
                     productData[productName]!['facilityQuantity'] += quantity;
+                    itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
+                    itemTotal = quantity * price;
                   }
 
-                  productData[productName]!['totalAmount'] += totalPrice;
-                  productQuantities[productName] =
-                      (productQuantities[productName] ?? 0) + quantity;
+                  productData[productName]!['totalAmount'] += itemTotal;
+
+                  // productQuantities[productName] =
+                  //     (productQuantities[productName] ?? 0) + quantity;
+                }
+
+
+
                 }
               }
-            }
+
           });
         }
         if (data['COUPON_DATA'] != null) {
