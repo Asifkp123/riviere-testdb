@@ -2063,6 +2063,12 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                   :  PrimaryButton_Widget(
                                   text: 'Continue',
                                   onPressed: () async {
+
+                                    String? currentExecutiveId = value1.selectedExecutiveId;
+                                    String? currentRouteNumber =value1.selectedRouteIdd;
+                                    print("Current Route id: $currentRouteNumber");
+                                    print("Current Executive ID: $currentExecutiveId");
+                                    print("Selected Staff Type: ${value1.staffType}");
                                     bool isSelectionValid = false;
 
                                     if (storeManagerProvider.staffType == "Sales Executive") {
@@ -2083,6 +2089,16 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
+                                      return;
+                                    }
+                                    bool yesterdayClosed = await value1.checkYesterdayStockClosed(
+                                        context,
+                                        value1.staffType,
+                                        currentRouteNumber,
+                                        currentExecutiveId
+                                    );
+
+                                    if (!yesterdayClosed) {
                                       return;
                                     }
                                     final providernew = Provider.of<StoreManagerWebProvider>(context, listen: false);
@@ -2299,7 +2315,11 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             text: 'Continue',
                             onPressed: () async {
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
+                              String? currentExecutiveId = value1.selectedExecutiveId;
+                              String? currentRouteNumber =value1.selectedRouteIdd;
+                              print("Current Route id: $currentRouteNumber");
+                              print("Current Executive ID: $currentExecutiveId");
+                              print("Selected Staff Type: ${value1.staffType}");
                               if (value1.staffType == null || value1.staffType.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -2308,6 +2328,15 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     backgroundColor: Colors.red,
                                   ),
                                 );
+                                return;
+                              }
+                              bool yesterdayClosed = await value1.checkYesterdayStockClosed(
+                                  context,
+                                  value1.staffType,
+                                  currentRouteNumber,
+                                  currentExecutiveId
+                              );
+                              if (!yesterdayClosed) {
                                 return;
                               }
                               bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
