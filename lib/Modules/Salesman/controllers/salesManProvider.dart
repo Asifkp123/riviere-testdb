@@ -6233,7 +6233,8 @@ print("userId");
             .doc("${customerData.route}_$key")
             .set(salesMap);
         print('$routeIdString --- ${userData["regionId"]} ---gggggggllllll-- ${routeForStockCalculation} ${customerData.route}_$key');
-        await decrementInStocks(routeIdString, userData["regionId"] ?? "", routeForStockCalculation, "${customerData.route}_$key");
+        print(userData["userId"] ?? "",);
+        await decrementInStocks(routeIdString, userData["regionId"] ?? "", routeForStockCalculation, "${customerData.route}_$key",userData["userId"] ?? "",);
       }
 
 
@@ -10430,14 +10431,13 @@ print("11111");
     }
   }
 
-  Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId)
+  Future<void> decrementInStocks(String routeId, String regionId, String routeNumber, String billId,String userId)
   async {
     if (kDebugMode) {
+      print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
       print("Routenumberrrrrrrrrrrr: $routeNumber, Region ID: $regionId");
     }
-
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -10572,6 +10572,18 @@ print("11111");
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: userId)
+            .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .get(),
+
+        db
+            .collection('BILLS')
+            .where('ADDED_BY_ID', isEqualTo: userId)
+            .where('COUPON_BOOK', isEqualTo: 'YES')
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -10585,7 +10597,14 @@ print("11111");
       final damageEmptyQuery = futures[8] as AggregateQuerySnapshot;
       final focBottleQuery = futures[9] as AggregateQuerySnapshot;
       final mfocBottleQuery = futures[10] as AggregateQuerySnapshot;
+      final couponTransferDocs = futures[11] as QuerySnapshot;
+      final couponBillDocs = futures[12] as QuerySnapshot;
+      print("==================DEBUG COUPON QUERIES==================");
 
+      print("userId: $userId");
+      print("Coupon Transfer Docs Count: ${couponTransferDocs.docs.length}");
+      print("Coupon Bill Docs Count: ${couponBillDocs.docs.length}");
+      print("========================================================");
       if (!stockDoc.exists) {
         print("Stock document not found for route: $routeId");
         return;
@@ -10684,6 +10703,44 @@ print("11111");
           }
         }
       }
+      // ← NEW: Process Coupon Transfers Approved ...........
+      Map<String, int> couponApprovedMap = {};
+      for (var doc in couponTransferDocs.docs) {
+        print("Processing coupon transfer document: ${doc.id}");
+        final data = doc.data() as Map<String, dynamic>;
+        List? coupons = data['COUPONS'] as List?;
+        if (coupons != null) {
+          for (var coupon in coupons) {
+            String couponId = coupon['couponId'] ?? '';
+            int quantity = coupon['quantity'] ?? 0;
+            if (couponId.isNotEmpty) {
+              couponApprovedMap[couponId] = (couponApprovedMap[couponId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+      // ← NEW: Process Coupon Bills Sold.........
+      Map<String, int> couponSoldMap = {};
+      for (var doc in couponBillDocs.docs) {
+        print("Processing coupon bill document: ${doc.id}");
+        final data = doc.data() as Map<String, dynamic>;
+
+        final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        if (couponsMap != null) {
+          for (var entry in couponsMap.entries) {
+            final couponData = entry.value as Map<String, dynamic>;
+            String couponId = couponData['COUPON_ID'] ?? '';
+            int quantity = (couponData['QUANTITY'] is int)
+                ? couponData['QUANTITY']
+                : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              couponSoldMap[couponId] = (couponSoldMap[couponId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
 
       final int actualFilledGallonStock = totalFilledGallonStock -
           totalUnloadedFilledGallonStock -
@@ -10778,24 +10835,6 @@ print("11111");
           }
         }
 
-        // Process coupons
-        // final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
-        // if (couponsMap != null) {
-        //   for (var entry in couponsMap.entries) {
-        //     final couponData = entry.value as Map<String, dynamic>;
-        //     final String couponId = couponData['COUPON_ID'] ?? '';
-        //     final int quantity = (couponData['QUANTITY'] is int)
-        //         ? couponData['QUANTITY']
-        //         : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-        //
-        //     if (couponId == salesExecutiveProvider.couponPlusCooler) {
-        //       allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
-        //           "NIL";
-        //       couponPlusCoolerQuantity += quantity;
-        //     }
-        //   }
-        // }
-        // Process coupons
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
@@ -10863,6 +10902,7 @@ print("11111");
 
       // Update other products
       for (String productId in allBillProducts.keys) {
+
         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
         final int totalUnloadedQuantity =
             unloadedProductStockMap[productId] ?? 0;
@@ -10880,6 +10920,26 @@ print("11111");
                 .doc(productId),
             {"STOCK": remainingStock},
             SetOptions(merge: true));
+      }
+      print(userId);
+      print('llllllllllllllll');
+      // ← NEW: Update Coupon Stock (Same as updateFiveGallonStock)
+      for (String couponId in couponApprovedMap.keys) {
+        final int approvedQty = couponApprovedMap[couponId] ?? 0;
+        final int soldQty = couponSoldMap[couponId] ?? 0;
+        final int finalCouponStock = approvedQty - soldQty;
+
+        batch.set(
+            db
+                .collection("STOCKS")
+                .doc(userId)
+                .collection("PRODUCTS")
+                .doc(couponId),
+            {"STOCK": finalCouponStock},
+            SetOptions(merge: true)
+        );
+
+        print("Couponfinalstock $couponId: Approved=$approvedQty, Sold=$soldQty, Final=$finalCouponStock");
       }
 
       // Execute all updates in single batch - MUCH FASTER
@@ -11093,7 +11153,7 @@ print("11111");
   Future<void> processStockOperations(String billId, String routeId,
       String regionId, String routeNumber) async {
     try {
-      await decrementInStocks(routeId, regionId, routeNumber, billId);
+      await decrementInStocks(routeId, regionId, routeNumber, billId,'');
       print("Decrement operation completed successfully");
 
       await Future.delayed(Duration(milliseconds: 500));
@@ -12534,7 +12594,7 @@ print("11111");
           .doc("${customerData.route}_$key")
           .set(salesMap);
       await decrementInStocks(routeId, userData["regionId"] ?? "",
-          customerData.route, "${customerData.route}_$key");
+          customerData.route, "${customerData.route}_$key",userData["userId"] ?? "",);
     } else {
       await db
           .collection("STOCKS")
@@ -12543,7 +12603,7 @@ print("11111");
           .doc("${customerData.route}_$key")
           .set(salesMap);
       await decrementInStocks(routeIdString, userData["regionId"] ?? "",
-          customerData.route, "${customerData.route}_$key");
+          customerData.route, "${customerData.route}_$key",userData["userId"] ?? "",);
     }
   }
 

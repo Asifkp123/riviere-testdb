@@ -853,7 +853,7 @@ class BottleTrackerTable extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        // Quantity
+
                                         Expanded(
                                           flex: 1,
                                           child: Center(

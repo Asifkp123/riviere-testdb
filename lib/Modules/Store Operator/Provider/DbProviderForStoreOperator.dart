@@ -7995,4 +7995,231 @@ bool isDashLoading = false;
     }
   }
 
+
+  /// check the stock closed yesterday ...................
+
+  Future<bool> checkYesterdayStockClosed(
+      BuildContext context,
+      String staffType,
+      String? routeId,
+      String? executiveId
+      )
+  async {
+    try {
+
+      DateTime today = DateTime.now();
+      DateTime yesterday = today.subtract(Duration(days: 1));
+
+      DateTime yesterdayStart = DateTime(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+          0, 0, 0
+      );
+      DateTime yesterdayEnd = DateTime(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+          23, 59, 59
+      );
+
+      QuerySnapshot? querySnapshot;
+
+
+      if (staffType == 'Sales Executive' && executiveId != null && executiveId.isNotEmpty) {
+        querySnapshot = await db
+            .collection('DAILY_CLOSING')
+            .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+            .orderBy('ADDED_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        print("Checking yesterday for Executive: $executiveId");
+
+      } else if (routeId != null && routeId.isNotEmpty) {
+        querySnapshot = await db
+            .collection('DAILY_CLOSING')
+            .where('ADDED_ROUTE_ID', isEqualTo: routeId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+            .orderBy('ADDED_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        print("Checking yesterday for Route: $routeId");
+      } else {
+        return false;
+      }
+
+      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
+        print(" No records for yesterday - First time loading, allowed");
+        return true;
+      }
+
+      var latestDoc = querySnapshot.docs.first;
+      String status = latestDoc.get('STATUS') ?? 'Pending';
+
+      print("Latest yesterday document status: $status");
+
+      if (status != 'Closed') {
+        String errorMessage = staffType == 'Sales Executive'
+            ? "Yesterday's Executive closing is pending!\n"
+            "Please change the date and complete the closing."
+            : "Yesterday's Route closing is pending!\n"
+            "Please change the date and complete the closing.";
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              errorMessage,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+            duration: Duration(seconds: 5),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: 'OK',
+              textColor: Colors.white,
+              onPressed: () {},
+            ),
+          ),
+        );
+
+        print("Yesterday NOT closed. Document ID: ${latestDoc.id}");
+        return false;
+      }
+
+      print("Yesterday is closed. Can proceed.");
+      return true;
+
+    } catch (e) {
+      print("Error checking yesterday status: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Status check error: $e"),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 4),
+        ),
+      );
+      return false;
+    }
+  }
+
+  Future<bool> checkYesterdayStockClosedStaff(
+      BuildContext context, {
+        String? routeId,
+        String? executiveId,
+      })
+  async {
+    try {
+      if ((routeId == null || routeId.isEmpty) &&
+          (executiveId == null || executiveId.isEmpty)) {
+        print("Neither route nor executive provided");
+        return false;
+      }
+
+      DateTime today = DateTime.now();
+      DateTime yesterday = today.subtract(Duration(days: 1));
+
+      DateTime yesterdayStart = DateTime(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+          0, 0, 0
+      );
+      DateTime yesterdayEnd = DateTime(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+          23, 59, 59
+      );
+
+      QuerySnapshot? querySnapshot;
+
+      if (executiveId != null && executiveId.isNotEmpty) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection('DAILY_CLOSING')
+            .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+            .orderBy('ADDED_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        print("✓ Checking yesterday for Executive ID: $executiveId");
+
+      } else if (routeId != null && routeId.isNotEmpty) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection('DAILY_CLOSING')
+            .where('ADDED_ROUTE_ID', isEqualTo: routeId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+            .orderBy('ADDED_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        print("✓ Checking yesterday for Route ID: $routeId");
+      }
+
+      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
+        print(" No records for yesterday - First time loading, allowed");
+        return true;
+      }
+      var latestDoc = querySnapshot.docs.first;
+      String status = latestDoc.get('STATUS') ?? 'Pending';
+
+      print("Latest yesterday document status: $status");
+
+      if (status != 'Closed') {
+        String errorMessage = executiveId != null
+            ? "Yesterday's Executive closing is pending!\n"
+            "Please change the date and complete the closing."
+            : "Yesterday's Route closing is pending!\n"
+            "Please change the date and complete the closing.";
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              errorMessage,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+            duration: Duration(seconds: 5),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: 'OK',
+              textColor: Colors.white,
+              onPressed: () {},
+            ),
+          ),
+        );
+
+        print("Yesterday NOT closed. Document ID: ${latestDoc.id}");
+        return false;
+      }
+
+      print("Yesterday is closed. Can proceed.");
+      return true;
+
+    } catch (e) {
+      print(" Error checking yesterday status: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Status check error: $e"),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 4),
+        ),
+      );
+      return false;
+    }
+  }
+
+
+
+
+
+
+
 }

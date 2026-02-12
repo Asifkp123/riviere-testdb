@@ -1876,10 +1876,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             text: 'Continue',
             onPressed: () async{
               final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-              bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
-              if (!isStockValid) {
-                return;
-              }
+              String? currentExecutiveId = provider.selectedExecutiveDetails?.staffId ?? '';
+              String? currentRouteNumber = provider.selectedRouteId;
+              print("Current Route id: $currentRouteNumber");
+              print("Current Executive ID: $currentExecutiveId");
+              print("Selected Staff Type: ${value.staffType}");
+
               if (value.staffType.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -1900,6 +1902,20 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     backgroundColor: Colors.red,
                   ),
                 );
+                return;
+              }
+              bool yesterdayClosed = await provider.checkYesterdayStockClosed(
+                  context,
+                  value.staffType,
+                  currentRouteNumber,
+                  currentExecutiveId
+              );
+
+              if (!yesterdayClosed) {
+                return;
+              }
+              bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+              if (!isStockValid) {
                 return;
               }
               bool hasAtLeastOneCount = false;
