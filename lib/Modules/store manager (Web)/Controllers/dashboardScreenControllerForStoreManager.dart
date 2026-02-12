@@ -1416,7 +1416,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
             productData["Filled Five Gallon Bottle"]!['totalQuantity'] += netFilled;
             productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
 
-            // 🔥 Use VAT TOTAL like reference function
             productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
                 fiveGallonVatAmount;
           }
