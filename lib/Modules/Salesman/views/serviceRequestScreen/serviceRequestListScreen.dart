@@ -248,6 +248,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     ),
                   ),
                 ),
+              sizedBoxHT10,
 
               Consumer<SalesManProvider>(
                 builder: (context,salesPro,_) {
@@ -274,7 +275,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Location Shift Customers",
+                                  "Location Shifted Customers",
                                   style: GoogleFonts.inter(
                                     fontSize: 14,
                                     color: black5454,
@@ -295,6 +296,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   );
                 }
               ),
+              sizedBoxHT10,
 
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
