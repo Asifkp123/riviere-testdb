@@ -543,7 +543,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                         MaterialPageRoute(
                                           builder: (context) => DetailsPageStockTransfer(
                                           addedByName:
-                                          addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,
+                                          addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,executiveId: exeId,
                                           ),
                                         )
                                     );
