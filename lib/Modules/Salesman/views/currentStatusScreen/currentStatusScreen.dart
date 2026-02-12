@@ -83,7 +83,7 @@ class CurrentStatusScreen extends StatelessWidget {
 
   Future<String> getCouponAssetImage(String couponName, String regionName) async {
 
-    SharedPreferences   prefs = await SharedPreferences.getInstance();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String? regionShared = prefs.getString("region");
 
@@ -92,6 +92,7 @@ class CurrentStatusScreen extends StatelessWidget {
     print(region);
     print(normalizedName);
     print("couponName1234");
+
     // Normalize region to folder name
     String folder = '';
     if (region.contains('abu dhabi')) {
@@ -103,91 +104,104 @@ class CurrentStatusScreen extends StatelessWidget {
     } else if (region.contains('dubai') || region.contains('sharjah') || region.contains('dxb') || region.contains('srj')) {
       folder = 'dxb and srj';
     } else if (region.contains('fujairah')) {
-      folder = 'Fujairah';
+      folder = 'fujairah';  // ← Changed to lowercase
     } else if (region.contains('al barsha')) {
-      folder = 'Al barsha';
+      folder = 'al_barsha';  // ← Changed to lowercase
     } else {
-      return 'assets/coupen_Img.png'; 
+      return 'assets/coupen_Img.png';
     }
 
-    // Helper to check for coupon type
+    // Helper to check for coupon type letter only
     bool isType(String type) {
-      // Split by any non-alphanumeric character to get words
-      // This handles "A-Coupon", "Book A", "A Coupon", "A(Coupon)" etc.
-      List<String> words = normalizedName.replaceAll(RegExp(r'[^a-zA-Z0-9]'), ' ').split(' ');
-      print("Check isType : $type in $words is ${words.contains(type)}");
-      return words.contains(type);
+      // Look for pattern: single letter followed by space and "coupon"
+      // OR "coupon" followed by space and single letter
+      RegExp couponPattern = RegExp(r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)', caseSensitive: false);
+      Match? match = couponPattern.firstMatch(normalizedName);
+      String? couponLetter = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+      print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
+      return couponLetter == type;
     }
+
+    print("Region: $region");
+    print("Folder value: '$folder'");
 
     if (folder == 'abudhabi') {
-      if (isType('a')) return 'assets/coupon offer-UPDATED/abudhabi/A-COUPON-AED65.jpg';
-      if (isType('b')) return 'assets/coupon offer-UPDATED/abudhabi/B-COUPON-AED160.jpg';
-      if (isType('c')) return 'assets/coupon offer-UPDATED/abudhabi/C-COUPON-AED320.jpg';
-      if (isType('j')) return 'assets/coupon offer-UPDATED/abudhabi/J-COUPON-AED425.jpg';
-      if (isType('n')) return 'assets/coupon offer-UPDATED/abudhabi/N-COUPON-AED250.jpeg'; 
-      if (isType('p')) return 'assets/coupon offer-UPDATED/abudhabi/P-COUPON-AED500.jpeg'; 
+      if (isType('a')) return 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg';
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/abudhabi/B-COUPON-AED160.jpg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/abudhabi/C-COUPON-AED320.jpg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/abudhabi/J-COUPON-AED425.jpg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/abudhabi/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/abudhabi/P-COUPON-AED500.jpeg';
     } else if (folder == 'ajman') {
-      if (isType('a')) return 'assets/coupon offer-UPDATED/ajman/A-COUPON-AED70.jpg';
-      if (isType('b')) return 'assets/coupon offer-UPDATED/ajman/B-COUPON-AED170.jpg';
-      if (isType('c')) return 'assets/coupon offer-UPDATED/ajman/C-COUPON-AED320.jpg';
-      if (isType('j')) return 'assets/coupon offer-UPDATED/ajman/J-COUPON-AED425.jpg';
-      if (isType('n')) return 'assets/coupon offer-UPDATED/ajman/N-COUPON-AED250.jpeg';
-      if (isType('p')) return 'assets/coupon offer-UPDATED/ajman/P-COUPON-AED500.jpeg';
+      if (isType('a')) return 'assets/coupon_offer_UPDATED/ajman/A-COUPON-AED70.jpg';
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/ajman/B-COUPON-AED170.jpg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/ajman/C-COUPON-AED320.jpg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/ajman/J-COUPON-AED425.jpg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
     } else if (folder == 'al ain') {
-       if (isType('a')) return 'assets/coupon offer-UPDATED/al ain/A-COUPON-AED60.jpg';
-       if (isType('b')) return 'assets/coupon offer-UPDATED/al ain/B-COUPON-AED150.jpg';
-       if (isType('c')) return 'assets/coupon offer-UPDATED/al ain/C-COUPON-AED300.jpg';
-       if (isType('j')) return 'assets/coupon offer-UPDATED/al ain/J-COUPON-AED375.jpg';
-       if (isType('n')) return 'assets/coupon offer-UPDATED/al ain/N-COUPON-AED250.jpeg';
-       if (isType('p')) return 'assets/coupon offer-UPDATED/al ain/P-COUPON-AED500.jpeg';
+      if (isType('a')) return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/al ain/B-COUPON-AED150.jpg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/al ain/C-COUPON-AED300.jpg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/al ain/J-COUPON-AED375.jpg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/al ain/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/al ain/P-COUPON-AED500.jpeg';
     } else if (folder == 'dxb and srj') {
-       if (isType('a')) return 'assets/coupon offer-UPDATED/dxb and srj/A-COUPON-AED70.jpg';
-       if (isType('b')) return 'assets/coupon offer-UPDATED/dxb and srj/B-COUPON-AED175.jpeg'; 
-       if (isType('c')) return 'assets/coupon offer-UPDATED/dxb and srj/C-COUPON-AED350.jpg';
-       if (isType('j')) return 'assets/coupon offer-UPDATED/dxb and srj/J-COUPON-AED425.jpg';
-       if (isType('n')) return 'assets/coupon offer-UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
-       if (isType('p')) return 'assets/coupon offer-UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'Fujairah') {
-       if (isType('a')) return 'assets/coupon offer-UPDATED/Fujairah/A-COUPON-AED65.jpeg'; 
-       if (isType('b')) return 'assets/coupon offer-UPDATED/Fujairah/B-COUPON-AED155.jpeg'; 
-       if (isType('c')) return 'assets/coupon offer-UPDATED/Fujairah/C-COUPON-AED315.jpeg'; 
-       if (isType('j')) return 'assets/coupon offer-UPDATED/Fujairah/J-COUPON-AED425.jpeg'; 
-       if (isType('n')) return 'assets/coupon offer-UPDATED/Fujairah/N-COUPON-AED250.jpeg'; 
-       if (isType('p')) return 'assets/coupon offer-UPDATED/Fujairah/P-COUPON-AED500.jpeg'; 
-    }else if (folder == 'Al barsha') {
-       // Since Al Barsha assets are not explicitly listed in previous steps, assuming they might share Fujairah or need their own. 
-       // For now, mapping to Fujairah as per user's copy-paste, but adding print to confirm entry.
-       if (isType('a')) return 'assets/coupon offer-UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-       if (isType('b')) return 'assets/coupon offer-UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-       if (isType('c')) return 'assets/coupon offer-UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-       if (isType('j')) {
-          // Special handling for mixed J types if needed, otherwise standard check
-          return 'assets/coupon offer-UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-       }
-       if (isType('n')) return 'assets/coupon offer-UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-       if (isType('p')) return 'assets/coupon offer-UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-       
-       // Heuristic mapping for other types based on common patterns
-       // Reordered to check C (Highest) -> B -> A (Lowest) to prevent lower value matches (e.g. 25 in 50+25) from triggering.
-       if (isType('50') || isType('m') || isType('t') || isType('y')) {
-          print("Heuristic C triggered for $normalizedName");
-          return 'assets/coupon offer-UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-       }
-       if (isType('25') || isType('20') || isType('l') || isType('s') || isType('w') || isType('x') || isType('v') || isType('q')) {
-          print("Heuristic B triggered for $normalizedName");
-          return 'assets/coupon offer-UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-       }
-       if (isType('10') || isType('g') || isType('k') || isType('r') || isType('u') || isType('11')) {
-          print("Heuristic A triggered for $normalizedName");
-          return 'assets/coupon offer-UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-       }
-       
-       print("Fallthrough for $normalizedName in Al barsha");
+      if (isType('a')) return 'assets/coupon_offer_UPDATED/dxb and srj/A-COUPON-AED70.jpg';
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/dxb and srj/B-COUPON-AED175.jpeg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/dxb and srj/C-COUPON-AED350.jpg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/dxb and srj/J-COUPON-AED425.jpg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
+    } else if (folder == 'fujairah') {  // ← Changed to lowercase
+      if (isType('a')) return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+    } else if (folder == 'al_barsha') {  // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+
+        // String path = 'assets/accessForGrid.png';
+        String path = 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b')) return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c')) return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j')) return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n')) return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p')) return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') || isType('s') || isType('w') || isType('x') || isType('v') || isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
     }
 
-    return 'assets/coupen_Img.png'; 
+    print("Returning default Al barsha A coupon");
+    String defaultPath = 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    print("Default path: $defaultPath");
+    return defaultPath;
   }
+
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -771,11 +785,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                       // Coupon Image
                                       Container(
                                         height: 40,
-                                        width: 40,
+                                        width: 50,
                                         margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(6),
+                                        // padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(5),
                                           boxShadow: const [
                                             BoxShadow(
                                               color: grey0D0D,
@@ -789,10 +803,15 @@ class CurrentStatusScreen extends StatelessWidget {
                                           future: getCouponAssetImage(coupon.name, driverPro.driverCurrentStatus?.regionName ?? ""),
                                           builder: (context, snapshot) {
                                             if (snapshot.hasData) {
+                                              String assetPath = snapshot.data!;
+                                              // print("Loading coupon asset: $assetPath");
                                               return Image.asset(
-                                                snapshot.data!,
-                                                fit: BoxFit.cover,
+                                                assetPath,
+                                                // fit: BoxFit.cover,
                                                 errorBuilder: (context, error, stackTrace) {
+                                                  // print("❌ Error loading asset: $assetPath");
+                                                  // print("Error details: $error");
+                                                  // print("Stack trace: $stackTrace");
                                                   return Image.asset(
                                                     'assets/coupen_Img.png',
                                                     fit: BoxFit.cover,

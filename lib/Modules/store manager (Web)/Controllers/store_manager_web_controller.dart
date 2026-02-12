@@ -1113,7 +1113,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool _isRouteSelected = false;
 
 
-  String get selectedRouteId {
+  String get selectedRouteIdFirst {
     if (selectedRoute.isNotEmpty && _routeIdMap.containsKey(selectedRoute)) {
       String routeId = _routeIdMap[selectedRoute] ?? '';
       print("Selected Route: $selectedRoute, Route ID: $routeId");
@@ -1133,7 +1133,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
   String _selectedRouteId = '';
-  String get selectedRouteIdd => _selectedRouteId;
+  String get selectedRouteIdSecond => _selectedRouteId;
   void setSelectedRouteId(String routeId) {
     _selectedRouteId = routeId;
     notifyListeners();
@@ -9152,7 +9152,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreManager() async {
     print("Selected Route: $selectedRoute");
-    print("Selected Route ID: $selectedRouteId");
+    print("Selected Route ID: $selectedRouteIdFirst");
     print("Staff Type: $staffType");
 
     try {
@@ -9168,9 +9168,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String currentRoute = this.selectedRoute;
-      String currentRouteId = this.selectedRouteIdd.isNotEmpty
-          ? this.selectedRouteIdd
-          : this.selectedRouteId;
+      String currentRouteId = this.selectedRouteIdSecond.isNotEmpty
+          ? this.selectedRouteIdSecond
+          : this.selectedRouteIdFirst;
       String LdocumentId = DateTime
           .now()
           .add(const Duration(milliseconds: 5))
@@ -13089,10 +13089,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
 
-      if (selectedRouteIdd.isNotEmpty) {
-        typeId = selectedRouteIdd;
-      } else if (selectedRouteId.isNotEmpty) {
-        typeId = selectedRouteId;
+      if (selectedRouteIdSecond.isNotEmpty) {
+        typeId = selectedRouteIdSecond;
+      } else if (selectedRouteIdFirst.isNotEmpty) {
+        typeId = selectedRouteIdFirst;
       } else {
         typeId = routeToUse;
       }
