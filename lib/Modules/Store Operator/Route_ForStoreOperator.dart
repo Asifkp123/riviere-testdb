@@ -27,6 +27,7 @@ class DetailsPageStockTransfer extends StatefulWidget {
   final String addedByName;
   final String addedByPhone;
   final String? executivename;
+  final String? executiveId;
 
   DetailsPageStockTransfer({
     super.key,
@@ -34,6 +35,7 @@ class DetailsPageStockTransfer extends StatefulWidget {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.executiveId,
   });
 
   @override
@@ -1824,13 +1826,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                     : PrimaryButton_Widget(
                   text: 'Continue',
                   onPressed: ()async {
-                    final provider = Provider.of<DbProviderForStoreOperator>(
-                        context,
-                        listen: false);
-                    bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
-                    if (!isStockValid) {
-                      return;
-                    }
+                    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                     if (value.staffType.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -1851,6 +1847,20 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                           backgroundColor: Colors.red,
                         ),
                       );
+                      return;
+                    }
+                    print(widget.executiveId);
+                    print("fdddddddddddddddddddddd");
+                    bool yesterdayClosed = await provider.checkYesterdayStockClosedStaff(
+                      context,
+                      executiveId: widget.executiveId,
+                    );
+
+                    if (!yesterdayClosed) {
+                      return;
+                    }
+                    bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+                    if (!isStockValid) {
                       return;
                     }
                     bool hasAtLeastOneCount = false;
@@ -2105,19 +2115,6 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //   provider.selectStaffType("Route");
-    //   provider.setSelectedRoute(routeNumber ?? "",routeId);
-    //   provider.setCurrentRouteNumber(routeNumber!);
-    // });
-    // final provider = Provider.of<DbProviderForStoreOperator>(context);
-    // if (provider.selectedRoute != (routeNumber ?? "")) {
-    //   print("Setting route in DetailsPage: ${routeNumber}, ID: ${routeId}");
-    //   provider.selectStaffType("Route");
-    //   provider.setSelectedRoute(routeNumber ?? "", routeId);
-    //   provider.setCurrentRouteNumber(routeNumber!);
-    // }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -3859,10 +3856,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                       final provider = Provider.of<DbProviderForStoreOperator>(
                           context,
                           listen: false);
-                      bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
-                      if (!isStockValid) {
-                        return;
-                      }
+
                       // Check if staffType is selected
                       if (value.staffType.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -3886,6 +3880,21 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         );
                         return;
                       }
+                      print(routeId);
+                      print("ffffffffffffffffffff");
+                      bool yesterdayClosed = await provider.checkYesterdayStockClosedStaff(
+                        context,
+                        routeId: routeId,
+                      );
+
+                      if (!yesterdayClosed) {
+                        return;
+                      }
+                      bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+                      if (!isStockValid) {
+                        return;
+                      }
+
                       bool hasAtLeastOneCount = false;
                 
                       if ((int.tryParse(

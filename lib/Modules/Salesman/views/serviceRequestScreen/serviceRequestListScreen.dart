@@ -25,6 +25,7 @@ import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
+import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/locationShiftCustomers.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/subserviceagreement_return.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
@@ -247,6 +248,53 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     ),
                   ),
                 ),
+
+              Consumer<SalesManProvider>(
+                builder: (context,salesPro,_) {
+                  return InkWell(
+                    onTap: (){
+                      callNext(const LocationShiftCustomers(), context);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 10),
+                      padding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
+                      width: width,
+                      decoration: BoxDecoration(
+                        color: clFFFFFF,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        children: [
+                          Image.asset('assets/icons/shiftLocation.png', scale: 3),
+                          sizedBoxWT8,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Location Shift Customers",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    color: black5454,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.black,
+                            size: 25,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+              ),
 
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),

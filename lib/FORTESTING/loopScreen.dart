@@ -1633,7 +1633,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1764841272584");
+                      clearStockById("1757324775472");
                       // syncCouponsToProducts("1756891204994000");
                       // syncCouponsToStaffProducts("1756891204994000","1770642584911865");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
@@ -1651,12 +1651,12 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
-                       deleteCustomersWhereKottappadiService();
-
-
-                       deleteCustomersWhereKwottappadiNew();
-                       deleteCustomersWhereKottappadiServiceNew();
+                       // deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadiService();
+                       //
+                       //
+                       // deleteCustomersWhereKwottappadiNew();
+                       // deleteCustomersWhereKottappadiServiceNew();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();

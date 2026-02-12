@@ -3871,6 +3871,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
+
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -3886,7 +3887,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
+    print(loginUserId);
     Map<String, dynamic> salesMap = {};
     Map<String, dynamic> productsMap = {};
     Map<String, dynamic> couponMap = {};
@@ -4737,10 +4738,17 @@ class SalesExecutiveProvider with ChangeNotifier {
         baseBillQuery.aggregate(sum('RETURN_BOTTLES')).get(), // 6
         baseBillQuery.aggregate(sum('FOC_BOTTLES')).get(), // 7
         baseBillQuery.aggregate(sum('M_FOC_BOTTLES')).get(), // 8
-        db.collection('STOCK_TRANSFER') // 9: Coupon Transfer
+
+
+        db.collection('STOCK_TRANSFER')
             .where('TRANSFER_TO_STAFF_ID', isEqualTo: loginUserId)
             .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .get(),
+
+        db.collection('BILLS')
+            .where('ADDED_BY_ID', isEqualTo: loginUserId)
+            .where('COUPON_BOOK', isEqualTo: 'YES')
             .get(),
       ]);
 
@@ -4756,23 +4764,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       final emptyGallonResult = futures[6] as AggregateQuerySnapshot;
       final focBottleResult = futures[7] as AggregateQuerySnapshot;
       final mfocBottleResult = futures[8] as AggregateQuerySnapshot;
-      final couponTransferQuery = futures[9] as QuerySnapshot;
-
-      Map<String, int> receivedCouponMap = {};
-      for (var doc in couponTransferQuery.docs) {
-        final Map<String, dynamic>? docData = doc.data() as Map<String, dynamic>?;
-        final List? docCoupons = docData?['COUPONS'] as List?;
-        if (docCoupons != null) {
-          for (var coupon in docCoupons) {
-            final String couponId = coupon['couponId'] ?? '';
-            final int qty = coupon['quantity'] ?? 0;
-            if (couponId.isNotEmpty) {
-              receivedCouponMap[couponId] = (receivedCouponMap[couponId] ?? 0) + qty;
-              print("  → COUPON RECEIVED | id: $couponId | qty: $qty | total: ${receivedCouponMap[couponId]}");
-            }
-          }
-        }
-      }
+      final couponTransferDocs = futures[9] as QuerySnapshot;
+      final couponBillDocs = futures[10] as QuerySnapshot;
       if (!stockDoc.exists) {
         print("Stock document not found for docId: $docId");
         return;
@@ -4839,6 +4832,45 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      // ← NEW: Process Coupon Transfers (Approved Quantity)
+      Map<String, int> couponApprovedMap = {};
+      for (var doc in couponTransferDocs.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        List? coupons = data['COUPONS'] as List?;
+        if (coupons != null) {
+          for (var coupon in coupons) {
+            String couponId = coupon['couponId'] ?? '';
+            int quantity = coupon['quantity'] ?? 0;
+            if (couponId.isNotEmpty) {
+              couponApprovedMap[couponId] = (couponApprovedMap[couponId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+      // ← NEW: Process Coupon Bills (Sold Quantity)
+      Map<String, int> couponSoldMap = {};
+      for (var doc in couponBillDocs.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Check COUPON_DATA
+        final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
+        if (couponsMap != null) {
+          for (var entry in couponsMap.entries) {
+            final couponData = entry.value as Map<String, dynamic>;
+            String couponId = couponData['COUPON_ID'] ?? '';
+            int quantity = (couponData['QUANTITY'] is int)
+                ? couponData['QUANTITY']
+                : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
+
+            if (couponId.isNotEmpty && quantity > 0) {
+              couponSoldMap[couponId] = (couponSoldMap[couponId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+
       // AGGREGATES
       final int damageFilledSum = (damageFilledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
       final int damageEmptySum = (damageEmptyAgg.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
@@ -4896,21 +4928,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         final couponsMap = data['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponsMap != null) {
           for (var entry in couponsMap.entries) {
-            print("Processing coupon entry: ${entry.key}");
             final couponData = entry.value as Map<String, dynamic>;
-            final String couponId = couponData['COUPON_ID'] ?? '';
             final String name = couponData['NAME'] ?? '';
-            final int quantity = (couponData['QUANTITY'] is int)
-                ? couponData['QUANTITY']
-                : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-            print("  → couponId: $couponId | name: $name | quantity: $quantity");
-            print("  → productSalesMap BEFORE: ${productSalesMap[couponId]}");
-
-            if (couponId.isNotEmpty && quantity > 0) {
-              allBillProducts[couponId] = 'NIL';
-              productSalesMap[couponId] = (productSalesMap[couponId] ?? 0) + quantity;
-            }
-            print("  → productSalesMap AFTER: ${productSalesMap[couponId]}");
+            final int quantity = (couponData['QUANTITY'] is int) ? couponData['QUANTITY'] : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
             if (name.contains('J Coupon- 28+Cooler') || name.contains('U Coupon Cooler - 11')) {
               allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
@@ -4932,28 +4952,28 @@ class SalesExecutiveProvider with ChangeNotifier {
       batch.set(stockRef.collection("PRODUCTS").doc(emptyFiveGallonId), {"STOCK": updatedEmptyStock}, SetOptions(merge: true));
       batch.set(stockRef, {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock}, SetOptions(merge: true));
 
-      // for (String productId in allBillProducts.keys) {
-      //   final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
-      //   final int remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
-      //   batch.set(stockRef.collection("PRODUCTS").doc(productId), {"STOCK": remainingStock}, SetOptions(merge: true));
-      // }
       for (String productId in allBillProducts.keys) {
-        final bool isCoupon = allBillProducts[productId] == 'NIL';
-
-        int remainingStock;
-
-        if (isCoupon) {
-
-          final int totalReceived = receivedCouponMap[productId] ?? 0;
-          final int totalSold = productSalesMap[productId] ?? 0;
-          remainingStock = totalReceived - totalSold;
-          print("  → COUPON STOCK | productId: $productId | received: $totalReceived | sold: $totalSold | remaining: $remainingStock");
-        } else {
-          final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
-          remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
-        }
-
+        final int actualTransferQuantity = (productStockMap[productId] ?? 0) - (unloadedProductStockMap[productId] ?? 0) - (sentProductStockMap[productId] ?? 0);
+        final int remainingStock = actualTransferQuantity - (productSalesMap[productId] ?? 0);
         batch.set(stockRef.collection("PRODUCTS").doc(productId), {"STOCK": remainingStock}, SetOptions(merge: true));
+      }
+      // ← NEW: Update Coupon Stock
+      for (String couponId in couponApprovedMap.keys) {
+        final int approvedQty = couponApprovedMap[couponId] ?? 0;
+        final int soldQty = couponSoldMap[couponId] ?? 0;
+        final int finalCouponStock = approvedQty - soldQty;
+
+        batch.set(
+            db
+                .collection("STOCKS")
+                .doc(loginUserId)
+                .collection("PRODUCTS")
+                .doc(couponId),
+            {"STOCK": finalCouponStock},
+            SetOptions(merge: true)
+        );
+          print("Couponfinalstock $couponId: Approved=$approvedQty, Sold=$soldQty, Final=$finalCouponStock");
+
       }
       await Future.wait([batch.commit(), lastBillStockUpdate(loginUserId, billId)]);
       // --- PROTECTED CONTEXT USAGE ---
