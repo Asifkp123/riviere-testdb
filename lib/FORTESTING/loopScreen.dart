@@ -1632,10 +1632,11 @@ class _LoopScreenState extends State<LoopScreen> {
                         backgroundColor:WidgetStatePropertyAll(Colors.amber)
                     ),
                     onPressed: (){
+                      print("cliked...............");
                       // resetAllStockValues();
-                      clearStockById("1757324775472");
+                      // clearStockById("1757324775472");
                       // syncCouponsToProducts("1756891204994000");
-                      // syncCouponsToStaffProducts("1756891204994000","1770642584911865");
+                      syncCouponsToStaffProducts("1756891204994000","1770814023691");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
