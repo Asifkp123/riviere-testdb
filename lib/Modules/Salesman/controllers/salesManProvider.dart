@@ -12014,6 +12014,61 @@ print("11111");
     notifyListeners();
   }
 
+
+  List<TicketModelSm> shiftedLocationTasks = [];
+
+  Future<void> fetchAssignedShiftedLocationTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId,
+      ) async {
+    print(regionId);
+    print(userId);
+    print("userId - Shifted Location");
+
+    shiftedLocationTasks.clear();
+    List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
+
+    if (fromWhere == "SALESMAN") {
+      final query1 = db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+
+      final query2 = db.collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+
+      snapshots = await Future.wait([query1, query2]);
+    } else {
+      final snapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .get();
+
+      snapshots.add(snapshot);
+    }
+
+    final Map<String, TicketModelSm> tempMap = {};
+
+    for (var snap in snapshots) {
+      for (var doc in snap.docs) {
+        tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+      }
+    }
+
+    shiftedLocationTasks = tempMap.values.toList();
+    notifyListeners();
+  }
+
   Future<void> updateTaskStatus(String docId,String callType) async {
     try {
       final prefs = await SharedPreferences.getInstance();
