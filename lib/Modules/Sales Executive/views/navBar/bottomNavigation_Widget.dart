@@ -141,6 +141,7 @@ class BottomNavigation extends StatelessWidget {
                              await saleExPro.fetchDeliveriesCount(regionId,'PENDING');
                               SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                               salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
+                              salesmanPro.fetchAssignedShiftedLocationTasks(regionId,'','SALES_EXECUTIVE',userId);
                               provider.setCategory('Pending');
 
                               // provider.fetchPendingServiceRequests(route);
