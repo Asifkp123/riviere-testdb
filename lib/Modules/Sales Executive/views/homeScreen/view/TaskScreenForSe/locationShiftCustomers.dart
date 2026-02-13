@@ -31,7 +31,8 @@ class LocationShiftCustomers extends StatelessWidget {
           Expanded(
             child: Consumer<SalesManProvider>(
                 builder: (context4,salesExPro,child) {
-                  return salesExPro.shiftedLocationTasks.isEmpty?const Center(child:  Text('Cancelled Deliveries is empty')):ListView.builder(
+                  return salesExPro.shiftedCustomerLoader?const Center(child: CircularProgressIndicator(color: blue3598,strokeWidth: 3,)):
+                  salesExPro.shiftedLocationTasks.isEmpty?const Center(child:  Text('Shifted Customers is empty')):ListView.builder(
                       shrinkWrap: true,
                       physics: ScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 15),
@@ -49,92 +50,96 @@ class LocationShiftCustomers extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                                        //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                                        decoration: BoxDecoration(
-                                          color: blueF3FF,
-                                          borderRadius: BorderRadius.circular(16),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 3),
-                                              child: items.customerCategory == 'Residence Customer'
-                                                  ? const ImageIcon(
-                                                AssetImage('assets/icons/person.png'),
-                                                color: blue3F9D,
-                                                size: 13,
-                                              )
-                                                  : items.customerCategory == 'Corporate Customer'
-                                                  ? const ImageIcon(
-                                                AssetImage('assets/icons/corporate.png'),
-                                                color: blue3F9D,
-                                                size: 13,
-                                              )
-                                                  : items.customerCategory == 'Shop'
-                                                  ? const ImageIcon(
-                                                AssetImage('assets/icons/shop.png'),
-                                                color: blue3F9D,
-                                                size: 13,
-                                              )
-                                                  : const ImageIcon(
-                                                AssetImage('assets/icons/watchman.png'),
-                                                color: blue3F9D,
-                                                size: 13,
-                                              ),
-                                            ),
-                                            Padding(
-                                              padding:
-                                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                                              child: Text_Widget(
-                                                text: items.customerCategory,
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                  IntrinsicWidth(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      decoration: BoxDecoration(
+                                        color: blueF3FF,
+                                        borderRadius: BorderRadius.circular(16),
                                       ),
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                    text: items.customerName,
-                                    fontSize: font14,
-                                    color: Colors.black,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min, // Important!
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 3),
+                                            child: items.customerCategory == 'Residence Customer'
+                                                ? const ImageIcon(
+                                              AssetImage('assets/icons/person.png'),
+                                              color: blue3F9D,
+                                              size: 13,
+                                            )
+                                                : items.customerCategory == 'Corporate Customer'
+                                                ? const ImageIcon(
+                                              AssetImage('assets/icons/corporate.png'),
+                                              color: blue3F9D,
+                                              size: 13,
+                                            )
+                                                : items.customerCategory == 'Shop'
+                                                ? const ImageIcon(
+                                              AssetImage('assets/icons/shop.png'),
+                                              color: blue3F9D,
+                                              size: 13,
+                                            )
+                                                : const ImageIcon(
+                                              AssetImage('assets/icons/watchman.png'),
+                                              color: blue3F9D,
+                                              size: 13,
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                                            child: Text_Widget(
+                                              text: items.customerCategory,
+                                              fontSize: font11,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                  sizedBoxHT10,
+                                  sizedBoxHT5,
+                                  SizedBox(
+                                    width: context.width/1.1,
+                                    child: Text_Widget(
+                                      text: items.customerName,
+                                      fontSize: font15,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
                                   Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: 'Previous Location : ',
-                                        fontSize: font12,
+                                        fontSize: font13,
                                         color: clr818181,
                                       ),
                                       SizedBox(
-                                        width: context.width/1.8,
+                                        width: context.width/2,
                                         child: Text_Widget(
                                           text: items.location,
-                                          fontSize: font12,
+                                          fontSize: font13,
                                           color: clr818181,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  sizedBoxHT10,
+                                  sizedBoxHT5,
                                   Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: 'Shift Location : ',
-                                        fontSize: font12,
+                                        text: 'Shifted Location : ',
+                                        fontSize: font13,
                                         color: clr818181,
                                       ),
                                       SizedBox(
-                                        width: context.width/1.8,
+                                        width: context.width/2,
                                         child: Text_Widget(
                                           text: items.shiftedLocation!,
-                                          fontSize: font12,
+                                          fontSize: font13,
                                           color: clr818181,
                                         ),
                                       ),

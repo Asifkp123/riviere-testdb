@@ -19,6 +19,7 @@ import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/locationShiftCustomers.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
@@ -1603,7 +1604,7 @@ class SpecialOrderSection extends StatelessWidget {
 }
 
 class NotificationScreen_Driver extends StatelessWidget {
-  NotificationScreen_Driver({super.key});
+  NotificationScreen_Driver({super.key,});
 
   @override
   Widget build(BuildContext context) {
@@ -1627,6 +1628,57 @@ class NotificationScreen_Driver extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  sizedBoxHT5,
+                  Consumer<SalesManProvider>(
+                      builder: (context,salesPro,_) {
+                        return InkWell(
+                          onTap: () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            String userId = prefs.getString('userId')??"";
+                            callNext(const LocationShiftCustomers(), context);
+                            salesPro.fetchAssignedShiftedLocationTasks(userId);
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 10),
+                            padding:
+                            const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
+                            width: context.width,
+                            decoration: BoxDecoration(
+                              color: clFFFFFF,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset('assets/icons/shiftLocation.png', scale: 3),
+                                sizedBoxWT8,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Location Shifted Customers",
+                                        style: GoogleFonts.inter(
+                                          fontSize: 14,
+                                          color: black5454,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  color: Colors.black,
+                                  size: 25,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                  ),
+                  sizedBoxHT10,
                   sizedBoxHT5,
                   value.notificationList.isEmpty
                       ? const Center(child: Text("No Notification"))

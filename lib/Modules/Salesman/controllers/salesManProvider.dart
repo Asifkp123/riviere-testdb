@@ -12016,56 +12016,30 @@ print("11111");
 
 
   List<TicketModelSm> shiftedLocationTasks = [];
+  bool shiftedCustomerLoader = false;
 
-  Future<void> fetchAssignedShiftedLocationTasks(
-      String regionId,
-      String routeNumber,
-      String fromWhere,
+   Future<void> fetchAssignedShiftedLocationTasks(
       String userId,
       ) async {
-    print(regionId);
-    print(userId);
-    print("userId - Shifted Location");
-
+     shiftedCustomerLoader = true;
     shiftedLocationTasks.clear();
-    List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
+     notifyListeners();
 
-    if (fromWhere == "SALESMAN") {
-      final query1 = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
-          .get();
-
-      final query2 = db.collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
-          .get();
-
-      snapshots = await Future.wait([query1, query2]);
-    } else {
-      final snapshot = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
-          .get();
-
-      snapshots.add(snapshot);
-    }
+    final snapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+        .where("CUSTOMER_ADDED_BY_ID", isEqualTo: userId)
+        .where("CALLED_STATUS", isEqualTo: "Completed")
+        .get();
 
     final Map<String, TicketModelSm> tempMap = {};
 
-    for (var snap in snapshots) {
-      for (var doc in snap.docs) {
-        tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
-      }
+    for (var doc in snapshot.docs) {
+      tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
     }
 
     shiftedLocationTasks = tempMap.values.toList();
+     shiftedCustomerLoader = false;
     notifyListeners();
   }
 
