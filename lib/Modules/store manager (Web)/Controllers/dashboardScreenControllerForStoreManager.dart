@@ -694,6 +694,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
 
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -701,9 +704,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
@@ -1210,15 +1213,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
+
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
           : 0;
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
