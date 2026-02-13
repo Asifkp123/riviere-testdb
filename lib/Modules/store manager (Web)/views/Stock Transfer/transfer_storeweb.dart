@@ -2065,7 +2065,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   onPressed: () async {
 
                                     String? currentExecutiveId = value1.selectedExecutiveId;
-                                    String? currentRouteNumber =value1.selectedRouteId;
+                                    String? currentRouteNumber = value1.selectedRouteId ?? value1.selectedRouteIdd;
                                     print("Current Route id: $currentRouteNumber");
                                     print("Current Executive ID: $currentExecutiveId");
                                     print("Selected Staff Type: ${value1.staffType}");
