@@ -7030,7 +7030,7 @@ print("userId");
       lostAgreementMap['TOTAL_BILL_AMOUNT'] = lostAmount;
       lostAgreementMap['TOTAL_PRICE'] = lostAmount;
       lostAgreementMap["LOST_PRODUCTS_NOT_GIVEN"] = lostProductsNotGiven;
-      print("✅ Lost amount set: $lostAmount");
+      print(" Lost amount set: $lostAmount");
       await createAgreementForLostAdjustment(
         salesMap,
         lostAgreementMap,
@@ -7652,7 +7652,6 @@ print("userId");
 
 
   /// for adjustment ........
-  //  NEW FUNCTION - Only for LostAdjustment
   Future<void> createAgreementForLostAdjustment(
       Map<String, dynamic> salesMap,
       Map<String, dynamic> lostAgreementMap,
