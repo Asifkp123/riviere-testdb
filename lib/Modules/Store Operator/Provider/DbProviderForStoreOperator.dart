@@ -5399,6 +5399,9 @@ print("Adding stock transfer for staff type: $staffType");
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
 
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -5406,9 +5409,9 @@ print("Adding stock transfer for staff type: $staffType");
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
@@ -5596,6 +5599,9 @@ print("Adding stock transfer for staff type: $staffType");
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
 
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -5603,9 +5609,9 @@ print("Adding stock transfer for staff type: $staffType");
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
