@@ -45,7 +45,6 @@ class RouteDetailsPageSM extends StatelessWidget {
 
     },
   ];
-
   final List<Map<String, dynamic>> accessoriesData = [
     {
       "image": 'assets/hot&Cool Dispenser.png',

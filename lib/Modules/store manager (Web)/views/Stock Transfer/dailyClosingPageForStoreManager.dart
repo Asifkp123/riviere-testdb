@@ -466,23 +466,12 @@ class BottleTrackerTableStoreManagerExe extends StatelessWidget {
           _buildDataRow('Damaged',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.damagedCount.toString()),
 
+          _buildDataRow('Customer Damage',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
+
           _buildDataRow('Balance',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
 
-          // _buildDataRow('New Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.newAgreementCount.toString()),
-          //
-          // _buildDataRow('Extra Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.extraAgreementCount.toString()),
-          //
-          // _buildDataRow('Return Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.returnAgreementCount.toString()),
-          //
-          // _buildDataRow('Cancel Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.cancelAgreementCount.toString()),
-          //
-          // _buildDataRow('Loss Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.lostAgreementCount.toString()),
 
           _buildDataRow('Short',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.shortageCount.toString()),
@@ -1005,6 +994,9 @@ class BottleTrackerTable extends StatelessWidget {
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.damagedCount.toString()),
+
+                      _buildDataRow('Customer Damage',
+                          dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
                       //
 
                       // _buildDataRow('Empty',
@@ -2031,30 +2023,6 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                               ? 'Loading...'
                               : dbprovider.depositBottlesCount.toString()),
 
-                      // _buildDataRow(
-                      //     'Extra Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.extraAgreementCount.toString()),
-                      //
-                      // _buildDataRow(
-                      //     'Return Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.returnAgreementCount.toString()),
-                      //
-                      // _buildDataRow(
-                      //     'Cancel Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.cancelAgreementCount.toString()),
-                      //
-                      // _buildDataRow(
-                      //     'Loss Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.lostAgreementCount.toString()),
-
                       _buildDataRow(
                           'Short',
                           dbprovider.isLoadingDailyClosingRoute
@@ -2072,6 +2040,9 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.damagedCount.toString()),
+
+                      _buildDataRow('Customer Damage',
+                          dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
                       //
 
                       // _buildDataRow('Empty',

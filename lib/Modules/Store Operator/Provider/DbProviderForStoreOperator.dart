@@ -5241,6 +5241,7 @@ print("Adding stock transfer for staff type: $staffType");
   int depositBottlesCount = 0;
   int cancelFocBottle = 0;
   int newCustomerCount = 0;
+  int customerDamage = 0;
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
@@ -5269,6 +5270,7 @@ print("Adding stock transfer for staff type: $staffType");
     totalDepositCount = 0;
     depositBottles = 0;
     cancelFocBottle = 0;
+    customerDamage = 0;
     // print('===== DEBUG VALUES =====');
     // print('empty = $empty');
     // print('emptybottle = $emptybottle');
@@ -5283,6 +5285,18 @@ print("Adding stock transfer for staff type: $staffType");
     // print('lostAgreement = $lostAgreement');
     // print('balance = $balance');
     // print('=========================');
+    final customerDamageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ROUTE_NUMBER', arrayContains: routeNumber)
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+        .where("FROM", isEqualTo: "SALESMAN_REPLACE")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+        .get();
+    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
@@ -5306,9 +5320,11 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled + empty;
+      if (data['FROM']?.toString() != "SALESMAN_REPLACE") {
+        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        damaged += filled + emptyVal;
+      }
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -5459,6 +5475,7 @@ print("Adding stock transfer for staff type: $staffType");
     int? customerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
+    customerDamage = 0;
     // print('===== DEBUG VALUES =====');
     // print('loaded = $loaded');
     // print('empty = $empty');
@@ -5474,6 +5491,16 @@ print("Adding stock transfer for staff type: $staffType");
     // print('lostAgreement = $lostAgreement');
     // print('balance = $balance');
     // print('=========================');
+    final customerDamageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ADDED_BY', isEqualTo: executiveId)
+        .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+        .get();
+    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
@@ -5494,9 +5521,11 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled + empty;
+      if (data['FROM']?.toString() != "SALES_EXECUTIVE_REPLACE") {
+        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        damaged += filled + emptyVal;
+      }
     }
 
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
