@@ -2900,6 +2900,227 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> addStaffDetails(BuildContext context, String addedBy) async {
+  //   try {
+  //     isStaffLoading = true;
+  //     notifyListeners();
+  //
+  //     final now = DateTime.now();
+  //     final timestampNow = Timestamp.fromDate(now);
+  //     final staffId = now.millisecondsSinceEpoch.toString();
+  //
+  //     // Roles definitions
+  //     final Set<String> nonFieldRoles = {
+  //       "Customer Care Manager",
+  //       "Finance Manager",
+  //       "General Manager",
+  //       "Customer Care Agent",
+  //       "Admin",
+  //     };
+  //
+  //     final Set<String> stockRoles = {"Salesman", "Sales Executive", "Driver"};
+  //
+  //     //
+  //     final regionByName = {
+  //       for (var r in regionModelList) r.regionName: r.regionId
+  //     };
+  //     final routeIdByNo = {
+  //       for (var r in routeDetailsList) r.routeNo: r.routeId
+  //     };
+  //     final jobRoleByTitle = {
+  //       for (var j in jobRollModelList) j.jobRollTitle: j.jobRollId
+  //     };
+  //
+  //     final regionId = regionByName[_selectedRegion] ?? '';
+  //     final selectedRouteIds = _selectedRoutes
+  //         .map((rNo) => routeIdByNo[rNo] ?? '')
+  //         .where((id) => id.isNotEmpty)
+  //         .toList();
+  //     final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
+  //
+  //     // Parallel upload + fetch
+  //
+  //     final results = await Future.wait([
+  //       uploadStaffImageToFirebase(),
+  //       db.collection('PRODUCTS').get(),
+  //     ]);
+  //
+  //     String staffImageUrl = "";
+  //     if (selectedStaffImage != null) {
+  //       staffImageUrl =results[0] as String;
+  //     }
+  //
+  //
+  //     final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+  //         results[1] as QuerySnapshot<Map<String, dynamic>>;
+  //
+  //     // Bottle product IDs
+  //     String filledBottleId = '';
+  //     String emptyBottleId = '';
+  //     for (var doc in productsSnapshot.docs) {
+  //       final p = doc.data();
+  //       final name = p['PRODUCT_NAME']?.toString() ?? '';
+  //       if (name == 'Filled Five Gallon Bottle')
+  //         filledBottleId = p['PRODUCT_ID'] ?? '';
+  //       if (name == 'Empty Five Gallon Bottle')
+  //         emptyBottleId = p['PRODUCT_ID'] ?? '';
+  //     }
+  //
+  //     // Base staff data
+  //     final Map<String, dynamic> staffDetails = {
+  //       "STAFF_JOB_ROLE": _selectedJobRole,
+  //       "STAFF_JOB_ROLE_ID": joroleId,
+  //       "STAFF_ID": staffId,
+  //       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
+  //       "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
+  //       "STAFF_NAME": staffNameController.text.trim(),
+  //       "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+  //       "STAFF_IMAGE": staffImageUrl,
+  //       "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
+  //       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
+  //       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
+  //       "CREDIT_LIMIT": 1000,
+  //       "ACTIVE_CUSTOMER": "YES",
+  //       "ADDED_BY": addedBy,
+  //       "ADDED_TIME": timestampNow,
+  //       "STATUS": "ACTIVE",
+  //       "SEARCHABLE_FIELD": generateSearchKeywords(
+  //         staffNameController.text.trim(),
+  //         staffPhoneNumberController.text.trim(),
+  //         staffEmployeeIdController.text.trim(),
+  //       ),
+  //     };
+  //
+  //     //  password only for Customer Care Agent
+  //     if (_selectedJobRole == "Customer Care") {
+  //       staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
+  //     }
+  //     // Add region/route only if role requires
+  //
+  //     if (!nonFieldRoles.contains(_selectedJobRole)) {
+  //       staffDetails.addAll({
+  //         "STAFF_REGION_ID": regionId,
+  //         "STAFF_REGION": _selectedRegion,
+  //         "STAFF_REGION_UPPERCASE":
+  //             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+  //         "STAFF_ROUTE": _selectedRoutes,
+  //         "STAFF_ROUTE_LOWERCASE":
+  //             _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+  //         "STAFF_ROUTE_ID": selectedRouteIds,
+  //       });
+  //     }
+  //
+  //     if (_selectedJobRole == "Salesman") {
+  //       staffDetails["SECTION"] = selectedSection;
+  //     }
+  //
+  //     await db
+  //         .collection("STAFF_DETAILS")
+  //         .doc(staffId)
+  //         .set(staffDetails, SetOptions(merge: true));
+  //
+  //     //admin section
+  //     if (_selectedJobRole == "Admin") {
+  //       final Map<String, dynamic> adminData = {
+  //         "ADMIN_NAME": staffNameController.text.trim(),
+  //         "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
+  //         "ADMIN_ID": staffId,
+  //         "ADDED_BY": addedBy,
+  //         "STATUS": "ACTIVE",
+  //         "ADDED_TIME": timestampNow,
+  //       };
+  //       await db
+  //           .collection("ADMINS")
+  //           .doc(staffId)
+  //           .set(adminData, SetOptions(merge: true));
+  //     }
+  //
+  //     //  create STOCKS for stockRoles
+  //     if (stockRoles.contains(_selectedJobRole)) {
+  //       final Map<String, dynamic> stockData = {
+  //         "TYPE": _selectedJobRole,
+  //         "TYPE_NAME": staffNameController.text.trim(),
+  //         "TYPE_ID": staffId,
+  //         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+  //         "TOTAL_FILLED_STOCK": 0,
+  //         "ADDED_TIME": timestampNow,
+  //       };
+  //
+  //       if (!nonFieldRoles.contains(_selectedJobRole)) {
+  //         stockData.addAll({
+  //           "REGION_NAME": _selectedRegion,
+  //           "REGION_ID": regionId,
+  //           "ROUTE": _selectedRoutes,
+  //           "ROUTE_ID": selectedRouteIds,
+  //         });
+  //       }
+  //
+  //       final stockDocRef = db.collection("STOCKS").doc(staffId);
+  //       final batch = db.batch();
+  //       batch.set(stockDocRef, stockData, SetOptions(merge: true));
+  //
+  //       int currentOps = 1;
+  //       const int batchLimit = 450;
+  //       WriteBatch currentBatch = batch;
+  //       List<WriteBatch> batches = [batch];
+  //
+  //       for (var doc in productsSnapshot.docs) {
+  //         final p = doc.data();
+  //         final productId = p['PRODUCT_ID']?.toString() ?? '';
+  //         if (productId.isEmpty) continue;
+  //
+  //         if (currentOps >= batchLimit) {
+  //           currentBatch = db.batch();
+  //           batches.add(currentBatch);
+  //           currentOps = 0;
+  //         }
+  //
+  //         final productDocRef =
+  //             stockDocRef.collection('PRODUCTS').doc(productId);
+  //         currentBatch.set(
+  //             productDocRef,
+  //             {
+  //               "PRODUCT_ID": productId,
+  //               "LAST_UPDATE": timestampNow,
+  //               "NAME": p['PRODUCT_NAME'] ?? '',
+  //               "PRODUCT_CATEGORY_ID": p['PRODUCT_CATEGORY_ID'] ?? '',
+  //               "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
+  //               "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
+  //               "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
+  //               "STOCK": 0,
+  //               "MINIMUM_STOCK": 0,
+  //               "TOTAL_STOCK": 0,
+  //             },
+  //             SetOptions(merge: true));
+  //
+  //         currentOps++;
+  //       }
+  //       for (var b in batches) {
+  //         await b.commit();
+  //       }
+  //     }
+  //
+  //     filteredStaffList.insert(0, StaffDetailsClass.fromMap(staffDetails));
+  //     finish(context);
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Staff details added successfully!'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //     clearStaffField();
+  //
+  //     print("✅ Staff added successfully: $staffId ($_selectedJobRole)");
+  //   } catch (e, st) {
+  //     print("❌ Error adding staff details: $e\n$st");
+  //   } finally {
+  //     isStaffLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
@@ -2938,21 +3159,23 @@ class AdminProvider with ChangeNotifier {
           .toList();
       final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
 
-      // Parallel upload + fetch
-
+      // Parallel upload + fetch PRODUCTS + fetch COUPONS
       final results = await Future.wait([
         uploadStaffImageToFirebase(),
         db.collection('PRODUCTS').get(),
+        db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
       ]);
 
       String staffImageUrl = "";
       if (selectedStaffImage != null) {
-        staffImageUrl =results[0] as String;
+        staffImageUrl = results[0] as String;
       }
 
-
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-          results[1] as QuerySnapshot<Map<String, dynamic>>;
+      results[1] as QuerySnapshot<Map<String, dynamic>>;
+
+      final QuerySnapshot<Map<String, dynamic>> couponsSnapshot =
+      results[2] as QuerySnapshot<Map<String, dynamic>>;
 
       // Bottle product IDs
       String filledBottleId = '';
@@ -2991,21 +3214,21 @@ class AdminProvider with ChangeNotifier {
         ),
       };
 
-      //  password only for Customer Care Agent
+      // password only for Customer Care Agent
       if (_selectedJobRole == "Customer Care") {
         staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
       }
-      // Add region/route only if role requires
 
+      // Add region/route only if role requires
       if (!nonFieldRoles.contains(_selectedJobRole)) {
         staffDetails.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
           "STAFF_REGION_UPPERCASE":
-              _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+          _selectedRegion.toUpperCase().replaceAll(' ', '_'),
           "STAFF_ROUTE": _selectedRoutes,
           "STAFF_ROUTE_LOWERCASE":
-              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+          _selectedRoutes.map((r) => r.toLowerCase()).toList(),
           "STAFF_ROUTE_ID": selectedRouteIds,
         });
       }
@@ -3035,7 +3258,7 @@ class AdminProvider with ChangeNotifier {
             .set(adminData, SetOptions(merge: true));
       }
 
-      //  create STOCKS for stockRoles
+      // create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
@@ -3067,6 +3290,7 @@ class AdminProvider with ChangeNotifier {
         WriteBatch currentBatch = batch;
         List<WriteBatch> batches = [batch];
 
+        // ADD PRODUCTS TO SUBCOLLECTION
         for (var doc in productsSnapshot.docs) {
           final p = doc.data();
           final productId = p['PRODUCT_ID']?.toString() ?? '';
@@ -3078,26 +3302,45 @@ class AdminProvider with ChangeNotifier {
             currentOps = 0;
           }
 
-          final productDocRef =
-              stockDocRef.collection('PRODUCTS').doc(productId);
+          final productDocRef = stockDocRef.collection('PRODUCTS').doc(productId);
           currentBatch.set(
               productDocRef,
               {
-                "PRODUCT_ID": productId,
-                "LAST_UPDATE": timestampNow,
-                "NAME": p['PRODUCT_NAME'] ?? '',
-                "PRODUCT_CATEGORY_ID": p['PRODUCT_CATEGORY_ID'] ?? '',
-                "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
-                "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
-                "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
+                ...p, // Spread all existing product data
                 "STOCK": 0,
                 "MINIMUM_STOCK": 0,
                 "TOTAL_STOCK": 0,
+                "LAST_UPDATE": timestampNow,
               },
               SetOptions(merge: true));
 
           currentOps++;
         }
+
+        // ADD COUPONS TO PRODUCTS SUBCOLLECTION
+        for (var doc in couponsSnapshot.docs) {
+          if (currentOps >= batchLimit) {
+            currentBatch = db.batch();
+            batches.add(currentBatch);
+            currentOps = 0;
+          }
+
+          final couponId = doc.id;
+          final couponMap = doc.data();
+
+          final couponDocRef = stockDocRef.collection('PRODUCTS').doc(couponId);
+          currentBatch.set(
+              couponDocRef,
+              {
+                ...couponMap, // Spread whole coupon doc
+                "STOCK": 0, // Add stock field as int
+                "LAST_UPDATE": timestampNow,
+              },
+              SetOptions(merge: true));
+
+          currentOps++;
+        }
+
         for (var b in batches) {
           await b.commit();
         }
@@ -3121,7 +3364,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   List<String> generateSearchKeywords(
     String name,
     String phone,
