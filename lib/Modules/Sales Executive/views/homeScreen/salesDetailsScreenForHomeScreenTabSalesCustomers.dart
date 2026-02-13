@@ -1677,25 +1677,25 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       // Build items list
       List<Map<String, dynamic>> items = [];
       final bottle = widget.customerData.fiveGallonBottle;
-      if(widget.customerData.approvedFocBottles>0){
-        items.add({
-          'name': 'FOC Bottle',
-          'type': 'Facility',
-          'quantity': widget.customerData.approvedFocBottles,
-          // 'rate': '6.5',
-          'rate':'0.0',
-          'amount': '0.0',
-        });
-      }
-      if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
-        items.add({
-          'name': 'M-FOC Bottle',
-          'type': 'Facility',
-          'quantity': widget.customerData.approvedMarketingFocBottles,
-          'rate':'0.0',
-          'amount': '0.0',
-        });
-      }
+      // if(widget.customerData.approvedFocBottles>0){
+      //   items.add({
+      //     'name': 'FOC Bottle',
+      //     'type': 'Facility',
+      //     'quantity': widget.customerData.approvedFocBottles,
+      //     // 'rate': '6.5',
+      //     'rate':'0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
+      // if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+      //   items.add({
+      //     'name': 'M-FOC Bottle',
+      //     'type': 'Facility',
+      //     'quantity': widget.customerData.approvedMarketingFocBottles,
+      //     'rate':'0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
         final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
@@ -1709,12 +1709,28 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         });
       }
 
-      // Five Gallon Bottle Facility
-      if (bottle.facility != 0) {
+      // // Five Gallon Bottle Facility
+      // if (bottle.facility != 0) {
+      //   items.add({
+      //     'name': 'Five Gallon Bottle',
+      //     'type': 'Facility',
+      //     'quantity': bottle.facility,
+      //     'rate': '0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
+      ///  Combine Facility + FOC + Marketing FOC
+
+      int totalFacilityBottles =
+          (bottle.facility ?? 0) +
+              (widget.customerData.approvedFocBottles ?? 0) +
+              (widget.customerData.approvedMarketingFocBottles ?? 0);
+
+      if (totalFacilityBottles > 0) {
         items.add({
           'name': 'Five Gallon Bottle',
           'type': 'Facility',
-          'quantity': bottle.facility,
+          'quantity': totalFacilityBottles,
           'rate': '0.0',
           'amount': '0.0',
         });
@@ -1795,25 +1811,25 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       // Build items list
       List<Map<String, dynamic>> items = [];
       final bottle = widget.customerData.fiveGallonBottle;
-      if(widget.customerData.approvedFocBottles>0){
-        items.add({
-          'name': 'FOC Bottle',
-          'type': 'Facility',
-          'quantity': widget.customerData.approvedFocBottles,
-          // 'rate': '6.5',
-          'rate':'0.0',
-          'amount': '0.0',
-        });
-      }
-      if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
-        items.add({
-          'name': 'M-FOC Bottle',
-          'type': 'Facility',
-          'quantity': widget.customerData.approvedMarketingFocBottles,
-          'rate':'0.0',
-          'amount': '0.0',
-        });
-      }
+      // if(widget.customerData.approvedFocBottles>0){
+      //   items.add({
+      //     'name': 'FOC Bottle',
+      //     'type': 'Facility',
+      //     'quantity': widget.customerData.approvedFocBottles,
+      //     // 'rate': '6.5',
+      //     'rate':'0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
+      // if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
+      //   items.add({
+      //     'name': 'M-FOC Bottle',
+      //     'type': 'Facility',
+      //     'quantity': widget.customerData.approvedMarketingFocBottles,
+      //     'rate':'0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
         final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
@@ -1826,17 +1842,32 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
         });
       }
 
-      // Five Gallon Bottle Facility
-      if (bottle.facility != 0) {
+      // // Five Gallon Bottle Facility
+      // if (bottle.facility != 0) {
+      //   items.add({
+      //     'name': 'Five Gallon Bottle',
+      //     'type': 'Facility',
+      //     'quantity': bottle.facility,
+      //     'rate': '0.0',
+      //     'amount': '0.0',
+      //   });
+      // }
+      /// Combine Facility + FOC + Marketing FOC
+
+      int totalFacilityBottles =
+          (bottle.facility ?? 0) +
+              (widget.customerData.approvedFocBottles ?? 0) +
+              (widget.customerData.approvedMarketingFocBottles ?? 0);
+
+      if (totalFacilityBottles > 0) {
         items.add({
           'name': 'Five Gallon Bottle',
           'type': 'Facility',
-          'quantity': bottle.facility,
+          'quantity': totalFacilityBottles,
           'rate': '0.0',
           'amount': '0.0',
         });
       }
-
       // Accessories
       widget.customerData.products.forEach((key, value) {
         if (value.productCategory == "Accessories" && value.plans != 'Sale') {

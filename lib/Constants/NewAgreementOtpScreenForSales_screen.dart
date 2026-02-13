@@ -313,43 +313,56 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
         // -- Five Gallon Bottle Facility --
-                            if (bottle.facility != 0) {
-                              const facilityAmount = 0.0;
-
-                              final facilityItem = {
+                            int totalFacilityBottles =
+                                bottle.facility +
+                                    provider.approvedFocBottles +
+                                    provider.approvedMarketingFocBottles;
+                            if (totalFacilityBottles > 0) {
+                              agreementItems.add({
                                 'name': 'Five Gallon Bottle',
                                 'type': 'Facility',
-                                'quantity': bottle.facility,
+                                'quantity': totalFacilityBottles,
                                 'rate': '0.0',
-                                'amount': facilityAmount.toString(),
-                              };
-
-                              // items.add(facilityItem);
-                              agreementItems
-                                  .add(facilityItem); // Add to agreementItems
+                                'amount': '0.0',
+                              });
                             }
+                            // if (bottle.facility != 0) {
+                            //   const facilityAmount = 0.0;
+                            //
+                            //   final facilityItem = {
+                            //     'name': 'Five Gallon Bottle',
+                            //     'type': 'Facility',
+                            //     'quantity': bottle.facility,
+                            //     'rate': '0.0',
+                            //     'amount': facilityAmount.toString(),
+                            //   };
+                            //
+                            //   // items.add(facilityItem);
+                            //   agreementItems
+                            //       .add(facilityItem); // Add to agreementItems
+                            // }
                             /// foc bottle
 
-                            if(provider.approvedFocBottles>0){
-                              agreementItems.add({
-                                'name': 'FOC Bottle',
-                                'type': 'Facility',
-                                'quantity': provider.approvedFocBottles,
-                                'rate': '0.0',
-                                'amount': '0.0',
-                              });
-                            }
-
-                            /// Marketing foc bottle
-                            if(provider.approvedMarketingFocBottles>0){
-                              agreementItems.add({
-                                'name': 'M-FOC Bottle',
-                                'type': 'Facility',
-                                'quantity': provider.approvedMarketingFocBottles,
-                                'rate': '0.0',
-                                'amount': '0.0',
-                              });
-                            }
+                            // if(provider.approvedFocBottles>0){
+                            //   agreementItems.add({
+                            //     'name': 'FOC Bottle',
+                            //     'type': 'Facility',
+                            //     'quantity': provider.approvedFocBottles,
+                            //     'rate': '0.0',
+                            //     'amount': '0.0',
+                            //   });
+                            // }
+                            //
+                            // /// Marketing foc bottle
+                            // if(provider.approvedMarketingFocBottles>0){
+                            //   agreementItems.add({
+                            //     'name': 'M-FOC Bottle',
+                            //     'type': 'Facility',
+                            //     'quantity': provider.approvedMarketingFocBottles,
+                            //     'rate': '0.0',
+                            //     'amount': '0.0',
+                            //   });
+                            // }
 
         // -- Other Products -
                             if (customerDetailsModel.products.isNotEmpty) {
