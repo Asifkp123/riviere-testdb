@@ -20,14 +20,14 @@ class ServiceAgreementModelForSalesman {
   double totalBillAmount;
   double totalSalesAmount;
   final FiveGallonBottleModel fiveGallonBottle;
-  final Map<String, AgreementProductModel> products; // ✅ now strongly typed map
+  final Map<String, AgreementProductModel> products;
   bool isExpanded;
   String serviceDay;
   String email;
   int focBottles;
   int filledFiveGallonBottle;
   String trn;
-
+  Map<String, dynamic>? lostProductsNotGiven;
   ServiceAgreementModelForSalesman({
     required this.agreementId,
     required this.billId,
@@ -55,6 +55,7 @@ class ServiceAgreementModelForSalesman {
     required this.focBottles,
     required this.filledFiveGallonBottle,
     required this.trn,
+    this.lostProductsNotGiven,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -106,6 +107,7 @@ class ServiceAgreementModelForSalesman {
       focBottles:0,
       filledFiveGallonBottle:0,
       trn: order.trnNumber,
+      lostProductsNotGiven: null,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -151,6 +153,7 @@ class ServiceAgreementModelForSalesman {
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
       agreementId: map["AGREEMENT_ID"]??"",
       trn: map["TRN_NUMBER"]??'',
+      lostProductsNotGiven: map["LOST_PRODUCTS_NOT_GIVEN"] as Map<String, dynamic>?,
 
     );
   }
@@ -183,6 +186,7 @@ class ServiceAgreementModelForSalesman {
       "DELIVERY_DAY": serviceDay,
       "EMAIL_ID": email,
       "FOC_BOTTLES": focBottles,
+      if (lostProductsNotGiven != null) "LOST_PRODUCTS_NOT_GIVEN": lostProductsNotGiven,
     };
   }
 }

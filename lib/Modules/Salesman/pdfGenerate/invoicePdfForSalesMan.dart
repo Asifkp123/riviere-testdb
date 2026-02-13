@@ -7693,8 +7693,75 @@ class CombinedPdfExport {
     List<List<String>> tableData = [];
     bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
 print("callType in tableeeeeeeeeeeeeeeeee: $callType");
+    // if (agreementType == "Lost") {
+    //   // Add sales items
+    //   if (salesmanPro.lostDepositFiveGallon != 0) {
+    //     tableData.add([
+    //       'Five Gallon',
+    //       'Deposit',
+    //       '0',
+    //       salesmanPro.lostDepositFiveGallon.toString(),
+    //       '0.0'
+    //     ]);
+    //   }
+    //   // Add facility items
+    //   // if (salesmanPro.lostFacilityFiveGallon != 0) {
+    //   //   tableData.add([
+    //   //     'Five Gallon',
+    //   //     'Facility',
+    //   //     customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+    //   //     salesmanPro.lostFacilityFiveGallon.toString(),
+    //   //     (customerData.fiveGallonBottle.depositPrice *
+    //   //             salesmanPro.lostFacilityFiveGallon)
+    //   //         .toStringAsFixed(2)
+    //   //   ]);
+    //   // }
+    //   // for (var item in salesmanPro.lostAccessoriesList) {
+    //   //   if (item.salesCount > 0) {
+    //   //     tableData.add([
+    //   //       item.productName,
+    //   //       item.plans,
+    //   //       item.price.toStringAsFixed(2),
+    //   //       item.salesCount.toString(),
+    //   //       (item.salesCount * item.price).toStringAsFixed(2),
+    //   //     ]);
+    //   //   }
+    //   // }
+    //   if (salesmanPro.lostFacilityFiveGallon != 0) {
+    //
+    //     String price = isLostAdjustment
+    //         ? '0'
+    //         : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
+    //
+    //     String amount = isLostAdjustment
+    //         ? '0.0'
+    //         : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
+    //
+    //     tableData.add([
+    //       'Five Gallon',
+    //       'Facility',
+    //       price,
+    //       salesmanPro.lostFacilityFiveGallon.toString(),
+    //       amount,
+    //     ]);
+    //   }
+    //
+    //   for (var item in salesmanPro.lostAccessoriesList) {
+    //     if (item.salesCount > 0) {
+    //       String price = isLostAdjustment ? '0' : item.price.toStringAsFixed(2);
+    //       String amount = isLostAdjustment ? '0.0' : (item.salesCount * item.price).toStringAsFixed(2);
+    //
+    //       tableData.add([
+    //         item.productName,
+    //         item.plans,
+    //         price,
+    //         item.salesCount.toString(),
+    //         amount,
+    //       ]);
+    //     }
+    //   }
+    // }
     if (agreementType == "Lost") {
-      // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
@@ -7704,35 +7771,11 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
           '0.0'
         ]);
       }
-      // Add facility items
-      // if (salesmanPro.lostFacilityFiveGallon != 0) {
-      //   tableData.add([
-      //     'Five Gallon',
-      //     'Facility',
-      //     customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
-      //     salesmanPro.lostFacilityFiveGallon.toString(),
-      //     (customerData.fiveGallonBottle.depositPrice *
-      //             salesmanPro.lostFacilityFiveGallon)
-      //         .toStringAsFixed(2)
-      //   ]);
-      // }
-      // for (var item in salesmanPro.lostAccessoriesList) {
-      //   if (item.salesCount > 0) {
-      //     tableData.add([
-      //       item.productName,
-      //       item.plans,
-      //       item.price.toStringAsFixed(2),
-      //       item.salesCount.toString(),
-      //       (item.salesCount * item.price).toStringAsFixed(2),
-      //     ]);
-      //   }
-      // }
-      if (salesmanPro.lostFacilityFiveGallon != 0) {
 
+      if (salesmanPro.lostFacilityFiveGallon != 0) {
         String price = isLostAdjustment
             ? '0'
             : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
-
         String amount = isLostAdjustment
             ? '0.0'
             : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
@@ -7760,8 +7803,38 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
           ]);
         }
       }
-    }
 
+      if (isLostAdjustment) {
+
+        if (salesmanPro.inHandFiveGallonQty > 0) {
+          tableData.add([
+            'Five Gallon (Adjusted)',
+            'Facility',
+            '0',
+            salesmanPro.inHandFiveGallonQty.toString(),
+            '0.0',
+          ]);
+        }
+
+        salesmanPro.inHandProductQty.forEach((productId, qty) {
+          if (qty > 0) {
+            final product = salesmanPro.cancelledAccessoriesList.firstWhere(
+                  (item) => item.productId == productId,
+              orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+            );
+
+            tableData.add([
+              '${product.productName} (Adjusted)',
+              product.plans,
+              '0',
+              qty.toString(),
+              '0.0',
+            ]);
+          }
+        });
+      }
+
+    }
     else {
       if (salesmanPro.cancelledFacilityFiveGallon != 0) {
         tableData.add([
@@ -8352,6 +8425,8 @@ class ServiceAgreementsPdfExportInDb {
       String agreementType) {
     List<List<String>> tableData = [];
     // Add table headers
+    bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
+        agreementData.lostProductsNotGiven!.isNotEmpty;
 
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
@@ -8421,6 +8496,40 @@ class ServiceAgreementsPdfExportInDb {
     //   data: tableData,
     // );
     //
+    if (agreementType == "Lost" && isLostAdjustment) {
+      if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
+        var fiveGallonNotGiven = agreementData.lostProductsNotGiven!["FIVE_GALLON"];
+        int adjustedQty = fiveGallonNotGiven["QUANTITY"] ?? 0;
+
+        if (adjustedQty > 0) {
+          tableData.add([
+            'Five Gallon (Adjusted)',
+            'Facility',
+            '0',
+            adjustedQty.toString(),
+            '0.00',
+          ]);
+        }
+      }
+
+      // Accessories (Adjusted)
+      agreementData.lostProductsNotGiven!.forEach((key, value) {
+        if (key != "FIVE_GALLON") {
+          int adjustedQty = value["QUANTITY"] ?? 0;
+          String productName = value["PRODUCT_NAME"] ?? "";
+
+          if (adjustedQty > 0) {
+            tableData.add([
+              '$productName (Adjusted)',
+              'Facility',
+              '0',
+              adjustedQty.toString(),
+              '0.00',
+            ]);
+          }
+        }
+      });
+    }
 
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
@@ -8534,7 +8643,8 @@ class ServiceAgreementsPdfExportInDb {
     required String agreementType,
     required String agreementId,
     required SummaryDetailsModel summaryData,
-  }) async {
+  })
+  async {
     try {
       print(agreementId);
       print("agreementId");
@@ -10055,36 +10165,6 @@ class ServiceAgreementsPdfExportInDb {
       String agreementType) {
     List<List<String>> tableData = [];
 
-    // if (agreementData.fiveGallonBottle.deposit != 0) {
-    //   tableData.add([
-    //     'Five Gallon',
-    //     'Deposit',
-    //     agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2), // Rate
-    //     agreementData.fiveGallonBottle.deposit.toString(),
-    //     (agreementData.fiveGallonBottle.deposit * agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2),
-    //   ]);
-    // }
-    // if (agreementData.fiveGallonBottle.facility != 0) {
-    //   tableData.add([
-    //     'Five Gallon',
-    //     'Facility',
-    //     '5.00', // Rate
-    //     agreementData.fiveGallonBottle.facility.toString(),
-    //     (agreementData.fiveGallonBottle.facility * 5.0).toStringAsFixed(2),
-    //   ]);
-    // }
-    //
-    // for (var item in agreementData.products.values) {
-    //   if (item.productCategory == "Accessories") {
-    //     tableData.add([
-    //       item.productName,
-    //       item.plans,
-    //       (item.price ?? 0).toStringAsFixed(2), // Rate
-    //       item.quantity.toString(),
-    //       (item.quantity * (item.price ?? 0)).toStringAsFixed(2),
-    //     ]);
-    //   }
-    // }
 
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
@@ -10101,23 +10181,6 @@ class ServiceAgreementsPdfExportInDb {
             : '0.00',
       ]);
     }
-    // if (agreementData.fiveGallonBottle.facility != 0) {
-    //   tableData.add([
-    //     'Five Gallon',
-    //     'Facility',
-    //     agreementType == "Lost"
-    //         ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
-    //         : '0',
-    //     agreementData.fiveGallonBottle.facility.toString(),
-    //     agreementType == "Lost"
-    //         ? (agreementData.fiveGallonBottle.facility *
-    //                 agreementData.fiveGallonBottle.depositPrice)
-    //             .toStringAsFixed(2)
-    //         : '0.00',
-    //   ]);
-    // }
-
-
     if (agreementData.fiveGallonBottle.facility != 0) {
       double facilityAmount = 0.0;
       int actualQuantity = agreementData.fiveGallonBottle.facility;
@@ -10206,6 +10269,47 @@ class ServiceAgreementsPdfExportInDb {
               ? accessoryAmount.toStringAsFixed(2)
               : '0.0',
         ]);
+      }
+    }
+    if (agreementType == "Lost") {
+
+
+      bool hasLostProductsNotGiven = agreementData.lostProductsNotGiven != null &&
+          agreementData.lostProductsNotGiven!.isNotEmpty;
+
+      if (hasLostProductsNotGiven) {
+
+        if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
+          var fiveGallonNotGiven = agreementData.lostProductsNotGiven!["FIVE_GALLON"];
+          int adjustedQty = fiveGallonNotGiven["QUANTITY"] ?? 0;
+
+          if (adjustedQty > 0) {
+            tableData.add([
+              'Five Gallon (Adjusted)',
+              'Facility',
+              '0',
+              adjustedQty.toString(),
+              '0.00',
+            ]);
+          }
+        }
+
+        agreementData.lostProductsNotGiven!.forEach((key, value) {
+          if (key != "FIVE_GALLON") {
+            int adjustedQty = value["QUANTITY"] ?? 0;
+            String productName = value["PRODUCT_NAME"] ?? "";
+
+            if (adjustedQty > 0) {
+              tableData.add([
+                '$productName (Adjusted)',
+                'Facility',
+                '0',
+                adjustedQty.toString(),
+                '0.00',
+              ]);
+            }
+          }
+        });
       }
     }
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {

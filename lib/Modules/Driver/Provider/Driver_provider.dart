@@ -1679,19 +1679,16 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> approveTransferForCalculation(String transferId) async {
     try {
-      // Get all transfer documents with this ID
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      // Process each transfer document
       for (var doc in transferDocs.docs) {
         var transferData = doc.data() as Map<String, dynamic>;
         await _processStockCalculation(transferData);
       }
 
-      // Refresh pending transfers
       await getStockTransferPending();
 
     } catch (e) {
@@ -1699,13 +1696,11 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  // Core calculation logic - Loaded minus Unloaded approach
   Future<void> _processStockCalculation(Map<String, dynamic> transferData) async {
     try {
       String transferTo = transferData["TRANSFER_TO"] ?? "";
       String addedByType = transferData["ADDED_BY_TYPE"] ?? "";
 
-      // Malayalam: Transfer type അനുസരിച്ച് calculation ചെയ്യുന്നു
       if (transferTo == "Route") {
         if (addedByType == "Driver") {
           await _calculateDriverToDriverTransfer(transferData);

@@ -532,6 +532,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int depositBottles = 0;
   int depositBottlesCount = 0;
   int cancelFocBottle = 0;
+  int customerDamage = 0;
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
@@ -557,6 +558,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     totalDepositCount = 0;
      depositBottles = 0;
     cancelFocBottle = 0;
+    customerDamage = 0;
     print('===== DEBUG VALUES =====');
     print('loaded = $loaded');
     print('empty = $empty');
@@ -572,6 +574,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     print('lostAgreement = $lostAgreement');
     print('balance = $balance');
     print('=========================');
+    final customerDamageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ROUTE_NUMBER', arrayContains: routeNumber)
+        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+        .where("FROM", isEqualTo: "SALESMAN_REPLACE")
+        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+        .get();
+    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
@@ -596,9 +609,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled + empty;
+      if (data['FROM']?.toString() != "SALESMAN_REPLACE") {
+        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        damaged += filled + emptyVal;
+      }
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -694,6 +709,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
 
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
@@ -701,9 +719,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
@@ -1119,6 +1137,16 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int? customerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
+    customerDamage = 0;
+    final customerDamageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ADDED_BY', isEqualTo: executive)
+        .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+        .get();
+    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executive)
@@ -1139,9 +1167,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final empty = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += filled + empty;
+      if (data['FROM']?.toString() != "SALES_EXECUTIVE_REPLACE") {
+        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        damaged += filled + emptyVal;
+      }
     }
     final shortageOrExcessSnapshot = await FirebaseFirestore.instance
         .collection('SHORTAGE_OR_EXCESS')
@@ -1210,15 +1240,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final totalCountForNewAndExtra = (fiveGallonBottle?['FACILITY'] is num)
+          ? (fiveGallonBottle!['FACILITY'] as num).toInt()
+          : 0;
+
       final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
           ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
           : 0;
 
       if (type == 'EXTRA') {
         depositBottles += depositCount;
-        extraAgreement += totalCount;
+        extraAgreement += totalCountForNewAndExtra;
       } else if (type == 'NEW') {
-        newAgreement += totalCount;
+        newAgreement += totalCountForNewAndExtra;
         depositBottles += depositCount;
       } else if (type == 'RETURN') {
         final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
