@@ -2065,8 +2065,11 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   onPressed: () async {
 
                                     String? currentExecutiveId = value1.selectedExecutiveId;
-                                    String? currentRouteNumber = value1.selectedRouteId ?? value1.selectedRouteIdd;
+                                    String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
+                                        ? value1.selectedRouteIdFirst
+                                        : value1.selectedRouteIdSecond;
                                     print("Current Route id: $currentRouteNumber");
+                                    print(value1.selectedRouteIdSecond);
                                     print("Current Executive ID: $currentExecutiveId");
                                     print("Selected Staff Type: ${value1.staffType}");
                                     bool isSelectionValid = false;
@@ -2316,8 +2319,11 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             onPressed: () async {
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
                               String? currentExecutiveId = value1.selectedExecutiveId;
-                              String? currentRouteNumber = value1.selectedRouteId ?? value1.selectedRouteIdd;
+                              String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
+                                  ? value1.selectedRouteIdFirst
+                                  : value1.selectedRouteIdSecond;
                               print("Current Route id: $currentRouteNumber");
+                              print(value1.selectedRouteIdSecond);
                               print("Current Executive ID: $currentExecutiveId");
                               print("Selected Staff Type: ${value1.staffType}");
                               if (value1.staffType == null || value1.staffType.isEmpty) {
