@@ -2979,7 +2979,6 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                     onPressed: () async {
                                       bool isValid = true;
                                       String errorMessage = 'Please fill in all required fields';
-                                      // Basic validation
                                       if (selectedComplaint.isEmpty) {
                                         isValid = false;
                                         errorMessage = 'Please select a complaint type';
@@ -2988,7 +2987,6 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                         isValid = false;
                                         errorMessage = 'Please enter complaint details';
                                       }
-                                      // Specific validations
                                       if (isReplacementSelected && (selectedBottleType == null ||
                                           selectedBottleType!.isEmpty || bottleCount == 0)) {
                                         isValid = false;

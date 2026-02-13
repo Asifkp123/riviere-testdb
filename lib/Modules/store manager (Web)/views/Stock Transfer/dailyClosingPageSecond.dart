@@ -384,15 +384,11 @@ class BottleTrackerTable extends StatelessWidget {
                         ),
                       ),
 
-                      // _buildDataRow('Total Loaded',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalLoadedCount.toString()),
-                      //
-                      // _buildDataRow('Total Sales',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalSalesCount.toString()),
-                      //
-                      // _buildDataRow('Balance',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
-
+                      _buildDataRow(
+                          'New Customer',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.newCustomerCount.toString()),
                       _buildDataRow(
                           'New Agreement',
                           dbprovider.isLoadingDailyClosingRoute
@@ -449,6 +445,8 @@ class BottleTrackerTable extends StatelessWidget {
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.damagedCount.toString()),
+                      _buildDataRow('Customer Damage',
+                          dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
                       //
 
                       // _buildDataRow('Empty',
@@ -1359,24 +1357,10 @@ class BottleTrackerTableStoreManagerExe extends StatelessWidget {
 
           _buildDataRow('Damaged',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.damagedCount.toString()),
-
+          _buildDataRow('Customer Damage',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
           _buildDataRow('Balance',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
-
-          // _buildDataRow('New Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.newAgreementCount.toString()),
-          //
-          // _buildDataRow('Extra Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.extraAgreementCount.toString()),
-          //
-          // _buildDataRow('Return Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.returnAgreementCount.toString()),
-          //
-          // _buildDataRow('Cancel Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.cancelAgreementCount.toString()),
-          //
-          // _buildDataRow('Loss Agreement',
-          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.lostAgreementCount.toString()),
 
           _buildDataRow('Short',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.shortageCount.toString()),
@@ -1890,15 +1874,11 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                         ),
                       ),
 
-                      // _buildDataRow('Total Loaded',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalLoadedCount.toString()),
-                      //
-                      // _buildDataRow('Total Sales',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalSalesCount.toString()),
-                      //
-                      // _buildDataRow('Balance',
-                      //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
-
+                      _buildDataRow(
+                          'New Customer',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.newCustomerCount.toString()),
                       _buildDataRow(
                           'New Agreement',
                           dbprovider.isLoadingDailyClosingRoute
@@ -1946,6 +1926,8 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.damagedCount.toString()),
+                      _buildDataRow('Customer Damage',
+                          dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.customerDamage.toString()),
                       //
 
                       // _buildDataRow('Empty',
