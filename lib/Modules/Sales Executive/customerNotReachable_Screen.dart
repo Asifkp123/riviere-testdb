@@ -240,30 +240,27 @@ class CustomerInactive_Screen extends StatelessWidget {
         builder: (context58, sePro, salesExPro,child) {
       return Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: SearchBar_Widget(
-              label: 'Search',
-              controller: salesExPro.searchController,
-              onSubmitted: (value) {
-                salesExPro.isTextFieldIsActivated = false;
-              },
-              onTap: () {
-                salesExPro.showSearchFilters();
-              },
-              onChanged: (text) {
-                salesExPro.showSearchFilters();
-                // Handle search functionality if needed
-              },
-              suffixIcon: salesExPro.isSearching
-                  ? IconButton(
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12, salesExPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: SearchBar_Widget(
+                    label: 'Search',
+                    controller: salesExPro.searchController,
+                    onChanged: (text) {
+                      salesExPro.searchCustomersList(text);
+                    },
+                    suffixIcon: salesExPro.isSearching
+                        ? IconButton(
                       icon: const Icon(Icons.close, color: blue3F9D),
                       onPressed: () {
                         salesExPro.clearCustomerSearch();
                       },
                     )
-                  : null,
-            ),
+                        : null,
+                  ),
+                );
+              }
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
