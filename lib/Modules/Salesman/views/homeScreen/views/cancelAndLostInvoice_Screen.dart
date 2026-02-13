@@ -558,51 +558,81 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                       }
                     }
 
-                    else{
+                    else {
+
                       if (salesManPro.lostDepositFiveGallon != 0) {
                         tableItems.add(
                           SalesTableItem(
                             itemName: 'Five Gallon',
                             saleType: 'Deposit',
-                            price:0,
+                            price: 0,
                             quantity: salesManPro.lostDepositFiveGallon,
-                            amount:0.0,
+                            amount: 0.0,
                           ),
                         );
                       }
-                      if (salesManPro.lostFacilityFiveGallon!= 0) {
+
+
+                      if (salesManPro.lostFacilityFiveGallon != 0) {
                         tableItems.add(
                           SalesTableItem(
                             itemName: 'Five Gallon',
                             saleType: 'Facility',
-                            // price: 0,
                             price: isLostAdjustment ? 0 : customerData.fiveGallonBottle.depositPrice,
                             quantity: salesManPro.lostFacilityFiveGallon,
-                            // amount: customerData.fiveGallonBottle.depositPrice*salesManPro.lostFacilityFiveGallon,
                             amount: isLostAdjustment ? 0.0 : (customerData.fiveGallonBottle.depositPrice * salesManPro.lostFacilityFiveGallon),
                           ),
                         );
                       }
+
                       for (var item in salesManPro.lostAccessoriesList) {
-                        // if(item.quantity>0||item.salesCount>0){
-                        if(item.salesCount>0){
+                        if(item.salesCount > 0) {
                           tableItems.add(
                             SalesTableItem(
                               itemName: item.productName,
                               saleType: item.plans,
-                              // price: item.plans == "Sale" ? 0:item.price,
-                                price: isLostAdjustment ? 0 : (item.plans == "Sale" ? 0 : item.price),
-                              quantity:  item.salesCount,
+                              price: isLostAdjustment ? 0 : (item.plans == "Sale" ? 0 : item.price),
+                              quantity: item.salesCount,
                               amount: isLostAdjustment ? 0.0 : (item.plans == "Sale" ? 0.0 : ((item.price * item.salesCount).toDouble())),
-                              // amount: item.plans == "Sale"?0.0:
-                              // ((item.price * item.salesCount).toDouble())
-
-
                             ),
                           );
                         }
                       }
 
+                      if (isLostAdjustment) {
+
+                        // Five Gallon (Adjusted)
+                        if (salesManPro.inHandFiveGallonQty > 0) {
+                          tableItems.add(
+                            SalesTableItem(
+                              itemName: 'Five Gallon (Adjusted)',
+                              saleType: 'Facility',
+                              price: 0,
+                              quantity: salesManPro.inHandFiveGallonQty,
+                              amount: 0.0,
+                            ),
+                          );
+                        }
+
+                        salesManPro.inHandProductQty.forEach((productId, qty) {
+                          if (qty > 0) {
+                            final product = salesManPro.cancelledAccessoriesList.firstWhere(
+                                  (item) => item.productId == productId,
+                              orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+                            );
+
+                            tableItems.add(
+                              SalesTableItem(
+                                itemName: '${product.productName} (Adjusted)',
+                                saleType: product.plans,
+                                price: 0,
+                                quantity: qty,
+                                amount: 0.0,
+                              ),
+                            );
+                          }
+                        });
+                      }
                     }
 
                     if (tableItems.isEmpty) {
