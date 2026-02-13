@@ -6947,7 +6947,7 @@ print("userId");
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
-
+    Map<String, dynamic> lostProductsNotGiven = {};
     if (selectedSaleAgreements.contains(AgreementType.lost)) {
       int index = 0;
       int baseTime = DateTime.now().millisecondsSinceEpoch;
@@ -6961,6 +6961,7 @@ print("userId");
         salesMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
         lostAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
+
 
       for (var accessory in getSelectedLostAgreementItems()
           .where((item) => item.salesCount > 0)) {
@@ -6982,6 +6983,39 @@ print("userId");
         index++;
       }
 
+      if (inHandFiveGallonQty > 0) {
+        String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : 'FIVE_GALLON';
+
+        lostProductsNotGiven["FIVE_GALLON"] = {
+          "PRODUCT_ID": fiveGallonId,
+          "PRODUCT_NAME": "Five Gallon Bottle",
+          "QUANTITY": inHandFiveGallonQty,
+          "FACILITY_QUANTITY": fiveGallonLostFacility,
+          "NOT_GIVEN_QUANTITY": (fiveGallonLostFacility - inHandFiveGallonQty) < 0
+              ? 0
+              : (fiveGallonLostFacility - inHandFiveGallonQty),
+          "PRICE": customerData.fiveGallonBottle.depositPrice,
+        };
+      }
+
+      inHandProductQty.forEach((productId, qty) {
+        if (qty > 0) {
+          final product = cancelledAccessoriesList.firstWhere(
+                (item) => item.productId == productId,
+            orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+          );
+          int facilityQty = product.salesCount ?? 0;
+
+          lostProductsNotGiven[productId] = {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": product.productName,
+            "FACILITY_QUANTITY": facilityQty,
+            "NOT_GIVEN_QUANTITY": (facilityQty - qty) < 0 ? 0 : (facilityQty - qty),
+            "QUANTITY": qty,
+            "PRICE": product.price,
+          };
+        }
+      });
 
       updateFiveGallonBottleForAdjustment(
         updateLostFiveGallonBottleMap,
@@ -6995,7 +7029,7 @@ print("userId");
       lostAgreementMap['GRAND_TOTAL'] = lostAmount;
       lostAgreementMap['TOTAL_BILL_AMOUNT'] = lostAmount;
       lostAgreementMap['TOTAL_PRICE'] = lostAmount;
-
+      lostAgreementMap["LOST_PRODUCTS_NOT_GIVEN"] = lostProductsNotGiven;
       print("✅ Lost amount set: $lostAmount");
       await createAgreementForLostAdjustment(
         salesMap,
@@ -9133,6 +9167,7 @@ print("11111");
               AgreementType.lost,
             );
           }
+          print("ffffffffffffffffffffffffff");
           addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
           // cancelGrandTotal(customerData);

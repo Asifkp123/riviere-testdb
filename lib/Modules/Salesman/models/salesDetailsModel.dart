@@ -47,7 +47,7 @@ class SummaryDetailsModel {
   double totalLostAmount;
   double totalBillAmount;
   double totalVatAmount;
-
+  Map<String, dynamic>? lostProductsNotGiven;
   SummaryDetailsModel({
     required this.billId,
     required this.agreementId,
@@ -68,6 +68,7 @@ class SummaryDetailsModel {
     required this.totalLostAmount,
     required this.totalBillAmount,
     required this.totalVatAmount,
+    this.lostProductsNotGiven,
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -162,6 +163,7 @@ class SummaryDetailsModel {
       totalLostAmount: safeDouble(map['LOST_AMOUNT']),
       totalBillAmount: safeDouble(map['TOTAL_BILL_AMOUNT']),
         totalVatAmount:safeDouble(map['VAT_AMOUNT']),
+      lostProductsNotGiven: map['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>?,
     );
   }
 
