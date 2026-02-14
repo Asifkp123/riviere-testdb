@@ -1,0 +1,802 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/damgeReportModel.dart';
+
+import '../../../Cashier(Web)/models/staff.dart';
+import '../../Controllers/StoreManagerNotificationController.dart';
+
+
+class DamageReportScreen extends StatefulWidget {
+  const DamageReportScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DamageReportScreen> createState() => _DamageReportScreenState();
+}
+
+class _DamageReportScreenState extends State<DamageReportScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<StoreManagerNotificationProvider>(context, listen: false).initialize();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StoreManagerNotificationProvider>(
+      builder: (context, provider, child) {
+        return Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 20),
+              _buildCustomTabBar(provider),
+              SizedBox(height: 20),
+
+              _buildFilters(provider),
+              SizedBox(height: 20),
+
+              Expanded(
+                child: _buildDataTable(provider),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCustomTabBar(StoreManagerNotificationProvider provider) {
+    return Row(
+      children: [
+        // Route Tab
+        Expanded(
+          child: InkWell(
+            onTap: () {
+              provider.setSelectedTab(0);
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                color: provider.selectedTabIndex == 0
+                    ? Color(0xFF3F9DBF)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: provider.selectedTabIndex == 0
+                      ? Color(0xFF3F9DBF)
+                      : Colors.grey[300]!,
+                  width: 1,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  'Driver',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: provider.selectedTabIndex == 0
+                        ? Colors.white
+                        : Colors.grey[700],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 12),
+        // Executive Tab
+        Expanded(
+          child: InkWell(
+            onTap: () {
+              provider.setSelectedTab(1);
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                color: provider.selectedTabIndex == 1
+                    ? Color(0xFF3F9DBF)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: provider.selectedTabIndex == 1
+                      ? Color(0xFF3F9DBF)
+                      : Colors.grey[300]!,
+                  width: 1,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  'Sales Executive',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: provider.selectedTabIndex == 1
+                        ? Colors.white
+                        : Colors.grey[700],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilters(StoreManagerNotificationProvider provider) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              // Route/Staff Dropdown
+              Expanded(
+                flex: 2,
+                child: provider.selectedTabIndex == 0
+                    ? _buildRouteDropdown(provider)
+                    : _buildStaffDropdown(provider),
+              ),
+              SizedBox(width: 16),
+
+              // Category Dropdown
+              Expanded(
+                child: _buildCategoryDropdown(provider),
+              ),
+              SizedBox(width: 16),
+
+              // Date Picker
+              Expanded(
+                child: _buildDatePicker(provider),
+              ),
+              SizedBox(width: 16),
+
+              // Clear Button
+              IconButton(
+                onPressed: () {
+                  provider.clearFilters();
+                  // Fetch all data without any filters
+                  provider.fetchDamageData();
+                },
+                icon: Icon(Icons.replay, color: Color(0xFF3F9DBF)),
+                tooltip: 'Clear Filters',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRouteDropdown(StoreManagerNotificationProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Route',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Autocomplete<RouteModel>(
+                  key: ValueKey(provider.selectedRoute?.routeId ?? 'empty_route'),
+                  initialValue: provider.selectedRoute != null
+                      ? TextEditingValue(
+                      text: '${provider.selectedRoute!.routeNo} - ${provider.selectedRoute!.routeDescription}')
+                      : TextEditingValue.empty,
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    if (textEditingValue.text.isEmpty) {
+                      return provider.routes;
+                    }
+                    return provider.routes.where((route) {
+                      return route.routeNo
+                          .toLowerCase()
+                          .contains(textEditingValue.text.toLowerCase()) ||
+                          route.routeDescription
+                              .toLowerCase()
+                              .contains(textEditingValue.text.toLowerCase());
+                    });
+                  },
+                  displayStringForOption: (RouteModel option) =>
+                  '${option.routeNo} - ${option.routeDescription}',
+                  onSelected: (RouteModel selection) {
+                    provider.setSelectedRoute(selection);
+                  },
+                  fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+                    return TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        hintText: 'Search route...',
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                    );
+                  },
+                  optionsViewBuilder: (context, onSelected, options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          width: 400,
+                          constraints: BoxConstraints(maxHeight: 200),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: provider.isLoadingRoutes
+                              ? Center(child: CircularProgressIndicator())
+                              : ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final route = options.elementAt(index);
+                              return ListTile(
+                                title: Text(
+                                  '${route.routeNo} - ${route.routeDescription}',
+                                ),
+                                subtitle: Text(route.regionName),
+                                onTap: () => onSelected(route),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (provider.selectedRoute != null)
+                IconButton(
+                  icon: Icon(Icons.close, size: 18),
+                  onPressed: () {
+                    provider.setSelectedRoute(null);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStaffDropdown(StoreManagerNotificationProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Executive',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Autocomplete<StaffModel>(
+                  key: ValueKey(provider.selectedStaff?.staffId ?? 'empty_staff'),
+                  initialValue: provider.selectedStaff != null
+                      ? TextEditingValue(
+                      text: '${provider.selectedStaff!.staffName} - ${provider.selectedStaff!.staffPhoneNumber}')
+                      : TextEditingValue.empty,
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    if (textEditingValue.text.isEmpty) {
+                      return provider.staffList;
+                    }
+                    return provider.staffList.where((staff) {
+                      return staff.staffName
+                          .toLowerCase()
+                          .contains(textEditingValue.text.toLowerCase()) ||
+                          staff.staffPhoneNumber.contains(textEditingValue.text);
+                    });
+                  },
+                  displayStringForOption: (StaffModel option) =>
+                  '${option.staffName} - ${option.staffPhoneNumber}',
+                  onSelected: (StaffModel selection) {
+                    provider.setSelectedStaff(selection);
+                  },
+                  fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+                    return TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        hintText: 'Search executive...',
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                    );
+                  },
+                  optionsViewBuilder: (context, onSelected, options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          width: 400,
+                          constraints: BoxConstraints(maxHeight: 200),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: provider.isLoadingStaff
+                              ? Center(child: CircularProgressIndicator())
+                              : ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final staff = options.elementAt(index);
+                              return ListTile(
+                                title: Text(staff.staffName),
+                                subtitle: Text(
+                                  '${staff.staffPhoneNumber} - ${staff.staffRegion}',
+                                ),
+                                onTap: () => onSelected(staff),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (provider.selectedStaff != null)
+                IconButton(
+                  icon: Icon(Icons.close, size: 18),
+                  onPressed: () {
+                    provider.setSelectedStaff(null);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCategoryDropdown(StoreManagerNotificationProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Category',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        SizedBox(height: 8),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: provider.selectedCategory,
+              items: provider.categoryOptions.map((category) {
+                return DropdownMenuItem(
+                  value: category,
+                  child: Text(category),
+                );
+              }).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  provider.setSelectedCategory(value);
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDatePicker(StoreManagerNotificationProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Date',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        SizedBox(height: 8),
+        InkWell(
+          onTap: () async {
+            DateTime? picked = await showDatePicker(
+              context: context,
+              initialDate: provider.selectedDate ?? DateTime.now(),
+              firstDate: DateTime(2020),
+              lastDate: DateTime.now(),
+            );
+            if (picked != null) {
+              provider.setSelectedDate(picked);
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey[300]!),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  provider.selectedDate != null
+                      ? DateFormat('dd/MM/yyyy').format(provider.selectedDate!)
+                      : 'Select date',
+                  style: TextStyle(
+                    color: provider.selectedDate != null
+                        ? Colors.black87
+                        : Colors.grey[600],
+                  ),
+                ),
+                Icon(Icons.calendar_today, size: 18, color: Colors.grey[600]),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDataTable(StoreManagerNotificationProvider provider) {
+    if (provider.isLoadingDamageData) {
+      return Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF3F9DBF),
+        ),
+      );
+    }
+
+    bool hasVehicleDamage = provider.vehicleDamageList.isNotEmpty;
+    bool hasCustomerDamage = provider.customerDamageList.isNotEmpty;
+
+    if (!hasVehicleDamage && !hasCustomerDamage) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox, size: 64, color: Colors.grey[400]),
+            SizedBox(height: 16),
+            Text(
+              'No damage records found',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Column(
+        children: [
+          // Table Header
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Color(0xFF3F9DBF).withOpacity(0.1),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(8),
+                topRight: Radius.circular(8),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    'SL No',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Date & Time',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                // Route or Staff Column
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    provider.selectedTabIndex == 0 ? 'Route' : 'Staff',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                // Type Column
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Type',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'Damage Items',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                // NEW: Quantity Column
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    'Quantity',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Table Body
+          Expanded(
+            child: ListView(
+              children: [
+                ...provider.vehicleDamageList.asMap().entries.map((entry) {
+                  return _buildVehicleDamageRow(
+                    entry.key + 1,
+                    entry.value,
+                    provider.selectedTabIndex,
+                  );
+                }).toList(),
+
+                ...provider.customerDamageList.asMap().entries.map((entry) {
+                  int startIndex = provider.vehicleDamageList.length + entry.key + 1;
+                  return _buildCustomerDamageRow(
+                    startIndex,
+                    entry.value,
+                    provider.selectedTabIndex,
+                  );
+                }).toList(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVehicleDamageRow(int slNo, VehicleDamageModel damage, int tabIndex) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey[300]!),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              slNo.toString(),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          // Route or Staff name
+          Expanded(
+            flex: 2,
+            child: Text(
+              tabIndex == 0
+                  ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+                  : (damage.addedByName ?? 'Executive'),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          // Type Column
+          Expanded(
+            flex: 2,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                // color: Colors.orange[100],
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                'Vehicle Damage',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.orange[900],
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: damage.damageItems.map((item) {
+                String cleanName = item.productName.replaceAll('Filled Damage Bottle - ', '');
+
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    'Filled 5 Gallon Bottles - $cleanName',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          // NEW: Quantity Column
+          Expanded(
+            flex: 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: damage.damageItems.map((item) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    item.quantity.toString(),
+                    style: TextStyle(fontSize: 14),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerDamageRow(int slNo, CustomerDamageModel damage, int tabIndex) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey[300]!),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              slNo.toString(),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          // Route or Staff name
+          Expanded(
+            flex: 2,
+            child: Text(
+              tabIndex == 0
+                  ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+                  : (damage.addedByName ?? 'Executive'),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          // Type Column
+          Expanded(
+            flex: 2,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                // color: Colors.red[100],
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                'Customer Damage',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.red[900],
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              'Filled 5 Gallon Bottles',
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          // NEW: Quantity Column
+          Expanded(
+            flex: 1,
+            child: Text(
+              damage.filledFiveGallonBottle.toString(),
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+
+
+
+
+
+

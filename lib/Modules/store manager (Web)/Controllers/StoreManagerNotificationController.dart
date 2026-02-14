@@ -2,8 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class StoreManagerNotificationProvider extends ChangeNotifier {
+import '../../Cashier(Web)/models/staff.dart';
+import '../modal/damgeReportModel.dart';
 
+class StoreManagerNotificationProvider extends ChangeNotifier {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
   List<Map<String, dynamic>> _notifications = [];
   List<Map<String, dynamic>> _adminNotifications = [];
@@ -202,6 +205,259 @@ Future<Stream<int>> listenNotificationCount() async {
       return dateB.compareTo(dateA);
     });
   }
+
+
+
+
+  /// Damage Report all funtoins.................
+
+  int _selectedTabIndex = 0;
+  int get selectedTabIndex => _selectedTabIndex;
+
+  void setSelectedTab(int index) {
+    _selectedTabIndex = index;
+    clearFilters();
+    notifyListeners();
+  }
+
+  bool _isLoadingRoutes = false;
+  bool _isLoadingStaff = false;
+  bool _isLoadingDamageData = false;
+
+  bool get isLoadingRoutes => _isLoadingRoutes;
+  bool get isLoadingStaff => _isLoadingStaff;
+  bool get isLoadingDamageData => _isLoadingDamageData;
+
+  List<RouteModel> _routes = [];
+  List<StaffModel> _staffList = [];
+  List<VehicleDamageModel> _vehicleDamageList = [];
+  List<CustomerDamageModel> _customerDamageList = [];
+
+  List<RouteModel> get routes => _routes;
+  List<StaffModel> get staffList => _staffList;
+  List<VehicleDamageModel> get vehicleDamageList => _vehicleDamageList;
+  List<CustomerDamageModel> get customerDamageList => _customerDamageList;
+
+  RouteModel? _selectedRoute;
+  StaffModel? _selectedStaff;
+  String _selectedCategory = 'All';
+  DateTime? _selectedDate;
+
+  RouteModel? get selectedRoute => _selectedRoute;
+  StaffModel? get selectedStaff => _selectedStaff;
+  String get selectedCategory => _selectedCategory;
+  DateTime? get selectedDate => _selectedDate;
+  final List<String> categoryOptions = ['All', 'Vehicle Damage', 'Customer Damage'];
+
+  Future<void> fetchRoutes() async {
+    try {
+      _isLoadingRoutes = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        _routes = [];
+        _isLoadingRoutes = false;
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot snapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      _routes = snapshot.docs
+          .map((doc) => RouteModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      _isLoadingRoutes = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching routes: $e');
+      _routes = [];
+      _isLoadingRoutes = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchStaff() async {
+    try {
+      _isLoadingStaff = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        _staffList = [];
+        _isLoadingStaff = false;
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot snapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      _staffList = snapshot.docs
+          .map((doc) => StaffModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      _isLoadingStaff = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching staff: $e');
+      _staffList = [];
+      _isLoadingStaff = false;
+      notifyListeners();
+    }
+  }
+  void setSelectedRoute(RouteModel? route) {
+    _selectedRoute = route;
+    fetchDamageData();
+  }
+  void setSelectedStaff(StaffModel? staff) {
+    _selectedStaff = staff;
+    fetchDamageData();
+  }
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    fetchDamageData();
+  }
+  void setSelectedDate(DateTime? date) {
+    _selectedDate = date;
+    fetchDamageData();
+  }
+  void clearFilters() {
+    _selectedRoute = null;
+    _selectedStaff = null;
+    _selectedCategory = 'All';
+    _selectedDate = null;
+    notifyListeners();
+    fetchDamageData();
+  }
+  Future<void> fetchDamageData() async {
+    try {
+      _isLoadingDamageData = true;
+      _vehicleDamageList = [];
+      _customerDamageList = [];
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        _isLoadingDamageData = false;
+        notifyListeners();
+        return;
+      }
+
+      if (_selectedTabIndex == 0) {
+        await fetchRouteBasedDamage(regionId);
+      } else {
+        await fetchExecutiveBasedDamage(regionId);
+      }
+
+      _isLoadingDamageData = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching damage data: $e');
+      _isLoadingDamageData = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchRouteBasedDamage(String regionId) async {
+    Query query = db.collection('MARK_DAMAGE');
+
+    query = query.where('REGION_ID', isEqualTo: regionId);
+
+    if (_selectedRoute != null) {
+      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
+    }
+    if (_selectedDate != null) {
+      DateTime startOfDay = DateTime(
+        _selectedDate!.year,
+        _selectedDate!.month,
+        _selectedDate!.day,
+      );
+      DateTime endOfDay = startOfDay.add(Duration(days: 1));
+
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThan: endOfDay);
+    }
+
+    QuerySnapshot snapshot = await query.get();
+
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (_selectedCategory == 'All' || _selectedCategory == 'Vehicle Damage') {
+          _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+        }
+      }
+      else if (data.containsKey('FROM')) {
+        String fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALESMAN_REPLACE') {
+          if (_selectedCategory == 'All' || _selectedCategory == 'Customer Damage') {
+            _customerDamageList.add(CustomerDamageModel.fromJson(data));
+          }
+        }
+      }
+    }
+  }
+  Future<void> fetchExecutiveBasedDamage(String regionId) async {
+    Query query = db.collection('MARK_DAMAGE');
+    query = query.where('REGION_ID', isEqualTo: regionId);
+    if (_selectedStaff != null) {
+      query = query.where('ADDED_BY', isEqualTo: _selectedStaff!.staffId);
+    } else {
+      query = query.where('ADDED_BY_TYPE', isEqualTo: 'Sales Executive');
+    }
+
+    if (_selectedDate != null) {
+      DateTime startOfDay = DateTime(
+        _selectedDate!.year,
+        _selectedDate!.month,
+        _selectedDate!.day,
+      );
+      DateTime endOfDay = startOfDay.add(Duration(days: 1));
+
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThan: endOfDay);
+    }
+
+    QuerySnapshot snapshot = await query.get();
+
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (_selectedCategory == 'All' || _selectedCategory == 'Vehicle Damage') {
+          _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+        }
+      }
+      else if (data.containsKey('FROM')) {
+        String fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALES_EXECUTIVE_REPLACE') {
+          if (_selectedCategory == 'All' || _selectedCategory == 'Customer Damage') {
+            _customerDamageList.add(CustomerDamageModel.fromJson(data));
+          }
+        }
+      }
+    }
+  }
+  Future<void> initialize() async {
+    await fetchRoutes();
+    await fetchStaff();
+    await fetchDamageData();
+  }
+
 
 
 
