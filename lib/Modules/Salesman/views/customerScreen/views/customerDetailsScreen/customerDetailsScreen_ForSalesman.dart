@@ -1157,47 +1157,128 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   );
                 }
               ),
-              if(fromWhere !='BRANCH_MANAGER') Consumer<Servicerequestcontrollers>(
-                  builder: (context8, pro, child) {
-                  return InkWell(
-                    onTap: () {
-                      pro.setSubmittingRequest(false);
-                      showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,
-                          customerData!.customerPhone,customerData!.classification,customerData!.route,addedByName,customerData);
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: Color(0xFFFFF5EC),
-                            child: ImageIcon(
-                                AssetImage('assets/icons/power-service.png'),
-                                color: red70000,
-                                size: 20),
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Service Request",
-                            fontSize: font14,
-                          ),
-                          const Spacer(),
-                          const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Icon(
-                              Icons.navigate_next_outlined,
+              // if(fromWhere !='BRANCH_MANAGER') Consumer<Servicerequestcontrollers>(
+              //     builder: (context8, pro, child) {
+              //     return InkWell(
+              //       onTap: () {
+              //         pro.setSubmittingRequest(false);
+              //         showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,
+              //             customerData!.customerPhone,customerData!.classification,customerData!.route,addedByName,customerData);
+              //       },
+              //       child: Container(
+              //         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              //         padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+              //         decoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(8),
+              //           color: whiteFFFF,
+              //         ),
+              //         child: Row(
+              //           children: [
+              //             const CircleAvatar(
+              //               backgroundColor: Color(0xFFFFF5EC),
+              //               child: ImageIcon(
+              //                   AssetImage('assets/icons/power-service.png'),
+              //                   color: red70000,
+              //                   size: 20),
+              //             ),
+              //             sizedBoxWT10,
+              //             Text_Widget(
+              //               text: "Service Request",
+              //               fontSize: font14,
+              //             ),
+              //             const Spacer(),
+              //             const Padding(
+              //               padding: EdgeInsets.all(8.0),
+              //               child: Icon(
+              //                 Icons.navigate_next_outlined,
+              //               ),
+              //             )
+              //           ],
+              //         ),
+              //       ),
+              //     );
+              //   }
+              // ),
+              if(fromWhere !='BRANCH_MANAGER') Consumer2<Servicerequestcontrollers, CustomerDetailsProvider>(
+                  builder: (context8, pro, customerPro, child) {
+                    return InkWell(
+                      onTap: () async {
+                        customerPro.inHandProductData = {};
+                        // print(" Service request tap");
+                        print("Current Customer ID: ${customerData!.customerId}");
+                        // print(" Force loading inHandProductData...");
+                        await customerPro.loadInHandProductData(customerData!.customerId);
+
+                        // print(inHandProductData: ${customerPro.inHandProductData}");
+
+                        bool hasRequiredProduct = false;
+                        var inHandData = customerPro.inHandProductData;
+
+                        if (inHandData != null && inHandData['products'] != null) {
+                          Map products = inHandData['products'];
+
+                          // print("Products keys: ${products.keys.toList()}");
+
+                          hasRequiredProduct = products.values.any((item) =>
+                          item['name'] == "Fresh Hot & Cool Dispenser"
+                          );
+
+                          // print("Has Fresh Hot & Cool Dispenser: $hasRequiredProduct");
+                        } else {
+                          // print(" inHandData or products is NULL!");
+                        }
+
+                        if (!hasRequiredProduct) {
+                          showToast('You do not have the Fresh Hot & Cool Dispenser product.');
+                          return;
+                        }
+
+                        pro.setSubmittingRequest(false);
+                        showServiceRequestForSMDialog(
+                            context,
+                            customerData!.customerId,
+                            customerData!.customerName,
+                            customerData!.customerPhone,
+                            customerData!.classification,
+                            customerData!.route,
+                            addedByName,
+                            customerData
+                        );
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: Color(0xFFFFF5EC),
+                              child: ImageIcon(
+                                  AssetImage('assets/icons/power-service.png'),
+                                  color: red70000,
+                                  size: 20
+                              ),
                             ),
-                          )
-                        ],
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Service Request",
+                              fontSize: font14,
+                            ),
+                            const Spacer(),
+                            const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Icon(
+                                Icons.navigate_next_outlined,
+                              ),
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }
+                    );
+                  }
               ),
               if(fromWhere !='BRANCH_MANAGER')InkWell(
                   onTap: () {
