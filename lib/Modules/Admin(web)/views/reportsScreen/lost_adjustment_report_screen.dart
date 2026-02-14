@@ -20,7 +20,6 @@ import '../../models/lost_adjustment_model.dart';
 
 class LostAdjustmentReportScreen extends StatelessWidget {
   LostAdjustmentReportScreen({super.key});
-
   final List<String> headings = [
     'SL',
     'Date & Time',
@@ -32,8 +31,10 @@ class LostAdjustmentReportScreen extends StatelessWidget {
     'Customer ID',
     'Phone Number',
     'Service Day',
-    'Lost Products (Not Given)',
+    'Product',
+    'Quantity',
   ];
+
 
   @override
   Widget build(BuildContext context) {
@@ -288,7 +289,6 @@ class LostAdjustmentReportScreen extends StatelessWidget {
     List<List<String>> finalRows = [];
 
     for (var entry in list.asMap().entries) {
-      int index = entry.key;
       final e = entry.value;
 
       // If no products → still show one row
@@ -304,12 +304,21 @@ class LostAdjustmentReportScreen extends StatelessWidget {
           e.customerId,
           e.phoneNumber,
           e.serviceDay,
-          '-', // No products
+          '-', // Product
+          '-', // Quantity
+          '-', // Price
         ]);
       } else {
 
         for (int i = 0; i < e.lostProducts.length; i++) {
           final p = e.lostProducts[i];
+
+          /// ✅ Quantity
+          int quantity = p.quantity ?? 0;
+
+          /// ✅ If facility quantity != 0 → price = 0
+          double totalPrice = 0;
+
 
           finalRows.add([
             i == 0 ? e.serialNo.toString() : '',
@@ -322,7 +331,8 @@ class LostAdjustmentReportScreen extends StatelessWidget {
             i == 0 ? e.customerId : '',
             i == 0 ? e.phoneNumber : '',
             i == 0 ? e.serviceDay : '',
-            "${p.productName} | Not Given: ${p.notGivenQuantity} | Facility: ${p.facilityQuantity} | Price: ${p.price}",
+            p.productName ?? '',
+            quantity.toString(),
           ]);
         }
       }
@@ -330,6 +340,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 
     return finalRows;
   }
+
 
 
 

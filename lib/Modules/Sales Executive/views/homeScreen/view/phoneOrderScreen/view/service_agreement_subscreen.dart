@@ -295,7 +295,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                                 Navigator.of(dialogContext).pop();
 
                                                 try {
-                                                  await salesmanPro.lostWithCancelAdd(
+                                                   salesmanPro.lostWithCancelAdd(
                                                     context,
                                                     customerData,
                                                     salesmanPro.requestRemarkController.text.trim(),
