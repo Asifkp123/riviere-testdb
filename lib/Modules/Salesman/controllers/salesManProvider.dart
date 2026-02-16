@@ -5094,7 +5094,7 @@ print("userId");
 
     // LOST AGREEMENT — FACILITY (Taxable)
     double lostFacility =
-        fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+        fiveGallonLostFacility * customerData.fiveGallonBottle.depositPrice;
 
     double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
@@ -5131,10 +5131,10 @@ print("userId");
 
     if (isExcludingTax && taxableAmount > 0) {
       vatAmount = taxableAmount * 0.05;
-      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility;
+      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility + lostDeposit + lostItemsDeposit;
     } else {
       // INCLUDING tax or zero taxable
-      totalAfterVat = baseTotal + lostAgreementTotalFacility;
+      totalAfterVat = baseTotal + lostAgreementTotalFacility + lostDeposit + lostItemsDeposit;
     }
 
     // ----------------------------------------
@@ -6253,7 +6253,11 @@ print("userId");
   }
 
   void removeCustomerFromFilter(String customerId) {
-    if (filterSalesBuildingsData == null) return;
+    print("🗑️ removeCustomerFromFilter called for: $customerId");
+    if (filterSalesBuildingsData == null) {
+      print("❌ filterSalesBuildingsData is NULL, cannot remove customer.");
+      return;
+    }
 
     final currentData = filterSalesBuildingsData!;
     bool found = false;
@@ -6266,11 +6270,16 @@ print("userId");
 
       for (final floorEntry in building.floors.entries) {
         final floor = floorEntry.value;
+        
+        // Debug: Check if customer exists in this floor
+        // bool exists = floor.enquiries.any((e) => e.customerId == customerId);
+        // if (exists) print("  ✅ Found customer in Building: ${building.name}, Floor: ${floor.name}");
 
         final newEnquiries =
             floor.enquiries.where((e) => e.customerId != customerId).toList();
 
         if (newEnquiries.length != floor.enquiries.length) {
+          print("  ✅ Removed customer from ${floor.name} in ${building.name}");
           found = true;
           if (newEnquiries.isEmpty) {
             updatedFloors.remove(floorEntry.key);
@@ -6293,6 +6302,17 @@ print("userId");
     if (found) {
       filterSalesBuildingsData =
           currentData.copyWith(buildings: updatedBuildings);
+      
+      // Also update the source of truth salesBuildingsData to prevent reappearance
+      if (salesBuildingsData != null) {
+          // If no search is active, we can simply sync the main data with the filtered data
+          if (searchQuery == null || searchQuery!.isEmpty) {
+             salesBuildingsData = filterSalesBuildingsData;
+          } 
+          // TODO: If search is active, we should also remove from salesBuildingsData
+          // For now, we rely on the next fetch to sync them if search is cleared.
+      }
+
       notifyListeners();
     }
   }
