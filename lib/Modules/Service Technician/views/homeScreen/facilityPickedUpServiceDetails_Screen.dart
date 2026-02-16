@@ -36,7 +36,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+print(from);
+print("fgdgdfgdg");
 
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
@@ -678,6 +679,18 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                 builder: (context,mainPro,_) {
                 return InkWell(
                   onTap: () async {
+                    // bool isUpdated = await serviceReqPro.updateServicePickupStatus(
+                    //   request.customerId,
+                    // );
+                    //
+                    // if (!isUpdated) {
+                    //   ScaffoldMessenger.of(context).showSnackBar(
+                    //     const SnackBar(
+                    //         backgroundColor: Colors.red,
+                    //         content: Text('Failed to update service pickup status')),
+                    //   );
+                    //   return;
+                    // }
                     callNextReplacement(ServiceTechnicianHomeScreen(
                         userName: userName,
                         userId: userId,
@@ -743,6 +756,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
               builder: (context, mainPro, _) {
                 return InkWell(
                   onTap: () async {
+                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                     final serviceReqPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                     if (from == 'Sales') {
                       // Handle Sales flow: Add service charges and set to Awaiting Approval
@@ -792,6 +806,18 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       );
                       return;
                     }
+                    // bool isUpdated = await serviceReqPro.updateServicePickupStatus(
+                    //   request.customerId,
+                    // );
+                    //
+                    // if (!isUpdated) {
+                    //   ScaffoldMessenger.of(context).showSnackBar(
+                    //     const SnackBar(
+                    //         backgroundColor: Colors.red,
+                    //         content: Text('Failed to update service pickup status')),
+                    //   );
+                    //   return;
+                    // }
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         // selectedServiceCategory: "In Progress",
@@ -807,7 +833,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       context,
                     );
                     await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
-                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                     final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
                     ServiceProductModel? productModel;
                     final products = request.products;
