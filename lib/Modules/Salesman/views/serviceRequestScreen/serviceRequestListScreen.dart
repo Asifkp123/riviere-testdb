@@ -46,6 +46,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String regionId;
   final String taskId;
   final String fromWhere;
+  final String routeId;
 
   const PendingTaskScreenForSalesMan({
     super.key,
@@ -57,6 +58,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     required this.regionId,
     required this.taskId,
     required this.fromWhere,
+    required this.routeId,
   });
 
   @override
@@ -307,6 +309,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   addedRoute: addedRoute,
                   region: region,
                   regionId: regionId,
+                  routeId: routeId,
                 ),
               ),
 

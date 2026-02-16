@@ -160,7 +160,7 @@ class IssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request: request,from:'Facility', fromWhere: '',
+            userPhoto: userPhoto,request: request,from:'Facility', fromWhere: '',routeId: '',
 
         );
       case 'SERVICE_PENDING':
@@ -789,7 +789,7 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,from:'Sales', fromWhere: '',
+          userPhoto: userPhoto,request: request,from:'Sales', fromWhere: '',routeId: '',
 
         );
       case 'Awaiting Customer Approval':
