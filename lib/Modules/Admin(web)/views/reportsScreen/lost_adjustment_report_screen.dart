@@ -297,7 +297,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
           e.customerId,
           e.phoneNumber,
           // e.serviceDay,
-          '-', // Product
+          // '-', // Product
           '-', // Quantity
           '-', // Price
         ]);
@@ -321,7 +321,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
             i == 0 ? e.customerName : '',
             i == 0 ? e.customerId : '',
             i == 0 ? e.phoneNumber : '',
-            i == 0 ? e.serviceDay : '',
+            // i == 0 ? e.serviceDay : '',
             p.productName ?? '',
             quantity.toString(),
           ]);

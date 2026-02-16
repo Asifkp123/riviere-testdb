@@ -973,30 +973,45 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        final fiveGallonVatAmount =
+        // FILLED FIVE GALLON BOTTLE
+
+        final int filled =
+        (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+
+        final int coupon =
+        (data["COUPON_COUNT"] ?? 0).toInt();
+
+        final double vatAmount =
         (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
-          int coupon = (data["COUPON_COUNT"] ?? 0).toInt();
-          int netFilled = filled - coupon;
+        // Prevent negative
+        final int netFilled =
+        (filled - coupon) > 0 ? (filled - coupon) : 0;
 
-          if (netFilled > 0) {
-            productData.putIfAbsent("Filled Five Gallon Bottle", () => {
-              'totalQuantity': 0,
-              'facilityQuantity': 0,
-              'normalQuantity': 0,
-              'totalAmount': 0.0,
-            });
+        if (filled > 0) {
 
-            productData["Filled Five Gallon Bottle"]!['totalQuantity'] += netFilled;
-            productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
+          productData.putIfAbsent("Filled Five Gallon Bottle", () => {
+            'totalQuantity': 0,
+            'facilityQuantity': 0,
+            'normalQuantity': 0,
+            'totalAmount': 0.0,
+          });
 
-            // 🔥 Use VAT TOTAL like reference function
-            productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
-                fiveGallonVatAmount;
-          }
+          //  Calculate unit price safely
+          final double unitPrice =
+          filled > 0 ? vatAmount / filled : 0;
+
+          //  Split amounts properly
+          final double normalAmount = netFilled * unitPrice;
+          final double couponAmount = coupon * unitPrice;
+
+          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += filled;
+          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += filled;
+
+          productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
+          (normalAmount + couponAmount);
         }
+
         // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
         //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
         //   if (totalCount > 0) {
@@ -1431,28 +1446,43 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final fiveGallonVatAmount =
+        // FILLED FIVE GALLON BOTTLE
+
+        final int filled =
+        (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+
+        final int coupon =
+        (data["COUPON_COUNT"] ?? 0).toInt();
+
+        final double vatAmount =
         (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
-          int coupon = (data["COUPON_COUNT"] ?? 0).toInt();
-          int netFilled = filled - coupon;
+        // Prevent negative
+        final int netFilled =
+        (filled - coupon) > 0 ? (filled - coupon) : 0;
 
-          if (netFilled > 0) {
-            productData.putIfAbsent("Filled Five Gallon Bottle", () => {
-              'totalQuantity': 0,
-              'facilityQuantity': 0,
-              'normalQuantity': 0,
-              'totalAmount': 0.0,
-            });
+        if (filled > 0) {
 
-            productData["Filled Five Gallon Bottle"]!['totalQuantity'] += netFilled;
-            productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
+          productData.putIfAbsent("Filled Five Gallon Bottle", () => {
+            'totalQuantity': 0,
+            'facilityQuantity': 0,
+            'normalQuantity': 0,
+            'totalAmount': 0.0,
+          });
 
-            productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
-                fiveGallonVatAmount;
-          }
+          //  Calculate unit price safely
+          final double unitPrice =
+          filled > 0 ? vatAmount / filled : 0;
+
+          //  Split amounts properly
+          final double normalAmount = netFilled * unitPrice;
+          final double couponAmount = coupon * unitPrice;
+
+          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += filled;
+          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += filled;
+
+          productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
+          (normalAmount + couponAmount);
         }
 
 
