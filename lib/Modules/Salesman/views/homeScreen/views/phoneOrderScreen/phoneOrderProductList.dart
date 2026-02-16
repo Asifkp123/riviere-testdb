@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
@@ -187,6 +188,26 @@ class CouponListItem extends StatelessWidget {
                     ),
                     IconButton(
                       onPressed: () {
+                        if (coupon.stock <= 0 || coupon.quantity >= coupon.stock) {
+
+                          final String message = coupon.stock <= 0
+                              ? "No stock available for ${coupon.name}"
+                              : "Stock limit reached for ${coupon.name}";
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                message,
+                                style: GoogleFonts.poppins(fontSize: 12),
+                              ),
+                              backgroundColor: Colors.red,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+
+                          return;
+                        }
+
                         provider.incrementCouponQuantity(index);
                       },
                       icon: const Icon(Icons.add),

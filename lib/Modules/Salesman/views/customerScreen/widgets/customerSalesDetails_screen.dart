@@ -72,7 +72,7 @@ class _CustomerSalesDetailsScreenState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      salesmanPro.fetchCoupons(widget.regionId);
+      // salesmanPro.fetchCoupons(widget.regionId);
       // Only fetch if list is empty to prevent unnecessary calls
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
@@ -1676,6 +1676,19 @@ class _CustomerSalesDetailsScreenState
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
+                                    if (item.stock <= 0) {
+
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                         SnackBar(
+                                          content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),
+                                          ),
+                                          backgroundColor: Colors.red,
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+
+                                      return;
+                                    }
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts =
                                         salesExPro.checkForQRRequiredCoupons(

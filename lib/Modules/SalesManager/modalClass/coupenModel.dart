@@ -87,6 +87,7 @@ class SimpleCouponModel {
   final String symbol;
 
   int quantity;
+  final int stock;
 
   SimpleCouponModel({
     required this.bottleCount,
@@ -100,7 +101,8 @@ class SimpleCouponModel {
     required this.regionId,
     required this.serialNumber,
     required this.symbol,
-    this.quantity = 0, // 🔥 default 0
+    this.quantity = 0,
+    required this.stock,
   });
 
   factory SimpleCouponModel.fromMap(Map<String, dynamic> map) {
@@ -117,6 +119,7 @@ class SimpleCouponModel {
       serialNumber: map['SERIAL_NUMBER'] ?? '',
       symbol: map['SYMBOL'] ?? '',
       quantity: 0,
+      stock: (map['STOCK'] as num?)?.toInt() ?? 0,
     );
   }
 }

@@ -11348,7 +11348,7 @@ print("11111");
           map["COUPON_PRICE"] ?? 0,
           map["COUPON_OFFER_PRICE"] ?? 0,
           map["BOTTLE_COUNT"] ?? 0,
-          map["LEAF_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,  map["STOCK"] ?? 0,
         ));
       }
       // print(couponsDataList.length);
@@ -11386,7 +11386,7 @@ print("11111");
               map["COUPON_PRICE"] ?? 0,
               map["COUPON_OFFER_PRICE"] ?? 0,
               map["BOTTLE_COUNT"] ?? 0,
-              map["LEAF_COUNT"] ?? 0,
+              map["LEAF_COUNT"] ?? 0,  map["STOCK"] ?? 0,
             ));
           }
         }
@@ -15470,23 +15470,29 @@ print(room);
   List<SimpleCouponModel> couponsByRegionList = [];
   bool isLoadingCoupons = false;
 
-  Future<void> fetchCouponsByRegion(String regionId) async {
+  Future<void> fetchCouponsByRegion(String salesmanId) async {
     try {
       isLoadingCoupons = true;
       couponsByRegionList.clear();
       notifyListeners();
 
       final snapshot = await FirebaseFirestore.instance
-          .collection('COUPONS')
-          .where('REGION_ID', isEqualTo: regionId)
+          .collection("STOCKS")
+          .doc(salesmanId)
+          .collection("PRODUCTS")
           .get();
+      if (snapshot.docs.isNotEmpty) {
+        couponsByRegionList.clear();
+        for (var doc in snapshot.docs) {
+          Map<dynamic, dynamic> map = doc.data();
+          if (map["COUPON_ID"] != null && map["COUPON_ID"].toString().isNotEmpty) {
+            couponsByRegionList.add(
+              SimpleCouponModel.fromMap(doc.data()),
+            );
+          }
 
-      for (var doc in snapshot.docs) {
-        couponsByRegionList.add(
-          SimpleCouponModel.fromMap(doc.data()),
-        );
+        }
       }
-
       isLoadingCoupons = false;
       notifyListeners();
     } catch (e) {
@@ -15495,7 +15501,6 @@ print(room);
       debugPrint('Error fetching coupons: $e');
     }
   }
-
   List<PhoneOrderProductModel> selectedProducts = [];
 
   void incrementQuantity(int index) {
@@ -15522,7 +15527,14 @@ print(room);
   // List<SimpleCouponModel> selectedCoupons = [];
 
   void incrementCouponQuantity(int index) {
-    couponsByRegionList[index].quantity++;
+    final coupon = couponsByRegionList[index];
+
+    if (coupon.quantity >= coupon.stock) {
+      return; // stop increment
+    }
+    // couponsByRegionList[index].quantity++;
+    coupon.quantity++;
+
     _updateSelectedCoupons();
     notifyListeners();
   }

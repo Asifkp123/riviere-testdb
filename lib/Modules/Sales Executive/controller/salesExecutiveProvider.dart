@@ -11889,7 +11889,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             product.couponPrice,
             product.couponOfferPrice,
             product.numberOfBottles,
-            product.leafCount,
+            product.leafCount,product.stock
           ));
         }
       }

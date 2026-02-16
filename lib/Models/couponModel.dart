@@ -11,6 +11,7 @@ class CouponDetailsModel {
   num couponOfferPrice;
   num numberOfBottles;
   num leafCount;
+  int stock;
 
   CouponDetailsModel(
       this.couponId,
@@ -25,6 +26,7 @@ class CouponDetailsModel {
       this.couponOfferPrice,
       this.numberOfBottles,
       this.leafCount,
+      this.stock,
       );
 
   CouponDetailsModel copyWith({
@@ -40,6 +42,7 @@ class CouponDetailsModel {
     num? couponOfferPrice,
     num? numberOfBottles,
     num? leafCount,
+    int? stock,
   }) {
     return CouponDetailsModel(
       couponId ?? this.couponId,
@@ -54,6 +57,7 @@ class CouponDetailsModel {
       couponOfferPrice ?? this.couponOfferPrice,
       numberOfBottles ?? this.numberOfBottles,
       leafCount ?? this.leafCount,
+      stock ?? this.stock,
     );
   }
 }
