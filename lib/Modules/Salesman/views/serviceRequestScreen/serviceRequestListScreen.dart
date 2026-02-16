@@ -311,27 +311,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               ),
 
               sizedBoxHT10,
-              // Consumer<Servicerequestcontrollers>(
-              //   builder: (context3,servicePro,child,) {
-              //     return servicePro.returnProductTaskList.isEmpty?const SizedBox.shrink():
-              //       Padding(
-              //         padding: const EdgeInsets.only(top: 15),
-              //         child: ListView.builder(
-              //         shrinkWrap: true,
-              //         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-              //         itemCount:servicePro.returnProductTaskList.length,
-              //         physics: const NeverScrollableScrollPhysics(),
-              //         itemBuilder: (BuildContext context52,int index) {
-              //           var item =servicePro.returnProductTaskList[index];
-              //           return ReturnProductTaskCard(
-              //             returnTask: item,
-              //           );
-              //         }
-              //                             ),
-              //       );
-              //   }
-              // ),
-
               Consumer<SalesManProvider>(builder: (
                 context3,
                 sPro,
@@ -423,46 +402,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         }
                                       });
                                       break;
-                                    // case "NEW_CONNECTION":
-                                    //   SalesExecutiveProvider provider =
-                                    //       Provider.of<SalesExecutiveProvider>(
-                                    //           context,
-                                    //           listen: false);
-                                    //
-                                    //   provider.clearCalenderController();
-                                    //   provider.setHomeRouteForEnquiryRoute();
-                                    //   provider.clearAddEnquiryControllers();
-                                    //   provider.fetchCouponRegionWise(region);
-                                    //   provider.fetchSuppliers();
-                                    //
-                                    //   // provider.fetchPetBottlesAndAccessories(region);
-                                    //   provider.fetchPetBottlesAndAccessories(
-                                    //       region);
-                                    //   provider.fetchLocation(
-                                    //       provider.homeSelectedRoute, region);
-                                    //   // provider.updateIndex('Residence Customer');
-                                    //   // provider.setSelectedCategory('Residence Customer');
-                                    //   provider.fetchWaterPriceByRegion();
-                                    //   provider.fetchEditEnquiryData(
-                                    //       myTicketModelSm.docId);
-                                    //
-                                    //   callNext(
-                                    //       EnquiryButtonTabScreen(
-                                    //         userId: userId,
-                                    //         userName: userName,
-                                    //         userPhone: userPhone,
-                                    //         region: region,
-                                    //         logId: myTicketModelSm.docId,
-                                    //         regionId: regionId,
-                                    //         fromWhere: 'NEW',
-                                    //         enquiryId: '',
-                                    //         userJobRole: 'Sales Executive',
-                                    //         taskId: taskId,
-                                    //         isFromTask: true,
-                                    //         customerId: '', callType:'NEW_CONNECTION',
-                                    //       ),
-                                    //       context);
-                                    //   break;
                                     case "ENQUIRY":
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(
@@ -703,18 +642,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       }
                                       break;
 
-                                    // case "LostAdjustment":
-                                    //   final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                                    //
-                                    //   final dataToUse = updatedCustomerData;
-                                    //   salesmanPro.clearLostControllers();
-                                    //   salesmanPro.setLostAccessoriesList(dataToUse!);
-                                    //   salesmanPro.setCancelledFiveGallon(dataToUse);
-                                    //   salesmanPro.setCancelAgreementItems(dataToUse);
-                                    //   salesmanPro.cancelGrandTotal(dataToUse);
-                                    //
-                                    //   callNext(LostAdjustment(customerData: dataToUse), context);
-                                    //   break;
                                     case "LostAdjustment":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {

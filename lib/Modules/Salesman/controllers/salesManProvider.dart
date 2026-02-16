@@ -6529,6 +6529,8 @@ print("userId");
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
       print("return agreement called");
       print("return agreement called FROM"+fromWhere);
+      salesMap["SERVICE_PICK_UP"] = "NO";
+      returnAgreementMap["SERVICE_PICK_UP"] = "NO";
       salesMap["AGREEMENTS"] = ["RETURN"];
       salesMap["AGREEMENTS_ID"] = ["Rt$key"];
       int index = 0;
@@ -12526,6 +12528,8 @@ print("11111");
     salesMap["AGREEMENTS"] = [agreementType];
     salesMap["AGREEMENTS_ID"] = ["Rt$key"];
     salesMap["TASK_ID"] = taskId;
+    salesMap["SERVICE_PICK_UP"] = "NO";
+    returnAgreementMap["SERVICE_PICK_UP"] = "NO";
     String routeIdString = userData["routeId"] ?? "";
     String loginUserId = userData["userId"] ?? "";
     int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility;

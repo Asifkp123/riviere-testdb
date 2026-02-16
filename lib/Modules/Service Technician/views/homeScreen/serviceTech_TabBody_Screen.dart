@@ -106,55 +106,6 @@ class ServiceTechTabAll extends StatelessWidget {
             );
           },
         ),
-
-        // resizeToAvoidBottomInset: false,
-        // floatingActionButton: Row(
-        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //   children: [
-        //     const SizedBox(),
-        //     Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
-        //       return ElevatedButton(
-        //           style: ElevatedButton.styleFrom(
-        //             padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-        //             elevation: 5,
-        //             backgroundColor: blue008E,
-        //             shape: RoundedRectangleBorder(
-        //               borderRadius: BorderRadius.circular(12),
-        //             ),
-        //           ),
-        //           onPressed: () {
-        //             print(userRegion+"Regionnnnn");
-        //             // mainPro.getRouteNumbers(userRegion); // Fetch
-        //             DateTime day=DateTime.now();
-        //             DateTime firstDate = DateTime(day.year, day.month, day.day);
-        //             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-        //             mainPro.fetchServiceReports(userRegionId,firstDate,endDate);
-        //             // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
-        //             print("Service Report Button clicked");
-        //             callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
-        //               userRegionId: userRegionId,), context);
-        //           },
-        //           child: Container(
-        //             child: Row(
-        //               mainAxisSize: MainAxisSize.min,
-        //               crossAxisAlignment: CrossAxisAlignment.center,
-        //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //               children: [
-        //                 Image.asset("assets/images/report.png", scale: 4),
-        //                 const SizedBox(width: 5),
-        //                 Text(
-        //                   "Service Report",
-        //                   style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
-        //                 ),
-        //               ],
-        //             ),
-        //           ),
-        //         );
-        //       }
-        //     ),
-        //   ],
-        // ),
-        // floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       );
   }
 }

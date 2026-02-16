@@ -743,6 +743,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
               builder: (context, mainPro, _) {
                 return InkWell(
                   onTap: () async {
+                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                     final serviceReqPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
                     if (from == 'Sales') {
                       // Handle Sales flow: Add service charges and set to Awaiting Approval
@@ -807,7 +808,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       context,
                     );
                     await serviceReqPro.inProgressRequest(request.serviceRequestId,request.serialNumber ,estimateDateTime);
-                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                     final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
                     ServiceProductModel? productModel;
                     final products = request.products;

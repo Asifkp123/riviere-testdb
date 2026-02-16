@@ -1135,7 +1135,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String userID,
       String userName,
       String userPhone,
-      String serviceRequestId) async {
+      String serviceRequestId)
+  async {
     // Validate customerId
     if (customerId == null || customerId.isEmpty) {
       print("Invalid customerId: $customerId");
@@ -1201,6 +1202,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["SERVICE_REQUESTID"] = serviceRequestId;
     serviceAgreementMap["AGREEMENT_TYPE"] = 'RETURN';
     serviceAgreementMap["AGREEMENT_ID"] = 'Rt$customerId';
+    serviceAgreementMap["SERVICE_PICK_UP"] = "NO";
 
     if (customerData.containsKey("ORDERED_PRODUCTS")) {
       serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
@@ -1567,8 +1569,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String status,
       String category,
       DateTime startDate,
-      DateTime endDate) async {
+      DateTime endDate)
+  async {
     try {
+      print("Fetching service requests for region: $regionId, status: $status, category: $category, startDate: $startDate, endDate: $endDate");
       _isLoading = true;
       _error = null;
       notifyListeners();

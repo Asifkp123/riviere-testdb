@@ -63,6 +63,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   }
   @override
   Widget build(BuildContext context) {
+    print(widget.fromWhere);
+    print("ffffffffffffffffff");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     // Future.delayed(const Duration(seconds: 2), () {
