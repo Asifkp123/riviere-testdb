@@ -1997,6 +1997,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   if (payment == "Coupon") {
                                     return const SizedBox.shrink();
                                   }
+                                  if (salesmanPro.selectedPaymentTypes.length == 1) {
+                                    return const SizedBox.shrink();
+                                  }
 
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 10),
@@ -2170,27 +2173,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ),
                         ),
-                          // Consumer<SalesManProvider>(
-                        //     builder: (context12,salesManPro,child) {
-                        //       return salesManPro.soldFocBottles>0?
-                        //         Padding(
-                        //           padding: const EdgeInsets.only(top:5,bottom: 5),
-                        //           child: Row(
-                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //           children: [
-                        //             Text_Widget(
-                        //               text: 'Foc Water (${salesManPro.soldFocBottles} Item)',
-                        //               fontSize: font14,
-                        //             ),
-                        //             Text_Widget(
-                        //               text:"0.0 AED",
-                        //               fontSize: font14,
-                        //             ),
-                        //           ],
-                        //                                         ),
-                        //         ):emptySizedBox;
-                        //     }
-                        // ),
+
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
                             return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)||salesmanPro.getSelectedCouponItems().isNotEmpty?
@@ -2546,7 +2529,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         color: Colors.black,
                                       ),
                                       Text_Widget(
-                                        text: '0 AED',
+                                        text: '${salesmanPro.fiveGallonLostDeposit*widget.customerData.fiveGallonBottle.depositPrice} AED',
                                         fontSize: font13,
                                         fontweight: wt400,
                                         color: Colors.black,
@@ -3041,6 +3024,25 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
     final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     categoryProvider.selectCategory("Pending");
+
+    // Force fetch pending customers to update the UI with the correct list
+    if (staffRouteId != null && staffRouteId.isNotEmpty) {
+      DateTime now = DateTime.now();
+      DateTime firstDate = DateTime(now.year, now.month, now.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String regionId = prefs.getString('regionId') ?? "";
+      String section = prefs.getString('section') ?? "";
+
+      salesmanPro.fetchSaleBuildings(
+          'pending', 
+          firstDate, 
+          endDate, 
+          staffRouteId.first, 
+          route ?? "", 
+          regionId, 
+          section
+      );
+    }
 
     Future.delayed(const Duration(seconds: 4), () async {
       if (salesmanPro.selectedPaymentTypes.length == 1 &&

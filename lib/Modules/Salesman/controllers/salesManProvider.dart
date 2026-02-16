@@ -5094,7 +5094,7 @@ print("userId");
 
     // LOST AGREEMENT — FACILITY (Taxable)
     double lostFacility =
-        fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+        fiveGallonLostFacility * customerData.fiveGallonBottle.depositPrice;
 
     double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
@@ -5131,10 +5131,10 @@ print("userId");
 
     if (isExcludingTax && taxableAmount > 0) {
       vatAmount = taxableAmount * 0.05;
-      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility;
+      totalAfterVat = baseTotal + vatAmount + lostAgreementTotalFacility + lostDeposit + lostItemsDeposit;
     } else {
       // INCLUDING tax or zero taxable
-      totalAfterVat = baseTotal + lostAgreementTotalFacility;
+      totalAfterVat = baseTotal + lostAgreementTotalFacility + lostDeposit + lostItemsDeposit;
     }
 
     // ----------------------------------------
@@ -6253,7 +6253,11 @@ print("userId");
   }
 
   void removeCustomerFromFilter(String customerId) {
-    if (filterSalesBuildingsData == null) return;
+    print("🗑️ removeCustomerFromFilter called for: $customerId");
+    if (filterSalesBuildingsData == null) {
+      print("❌ filterSalesBuildingsData is NULL, cannot remove customer.");
+      return;
+    }
 
     final currentData = filterSalesBuildingsData!;
     bool found = false;
@@ -6266,11 +6270,16 @@ print("userId");
 
       for (final floorEntry in building.floors.entries) {
         final floor = floorEntry.value;
+        
+        // Debug: Check if customer exists in this floor
+        // bool exists = floor.enquiries.any((e) => e.customerId == customerId);
+        // if (exists) print("  ✅ Found customer in Building: ${building.name}, Floor: ${floor.name}");
 
         final newEnquiries =
             floor.enquiries.where((e) => e.customerId != customerId).toList();
 
         if (newEnquiries.length != floor.enquiries.length) {
+          print("  ✅ Removed customer from ${floor.name} in ${building.name}");
           found = true;
           if (newEnquiries.isEmpty) {
             updatedFloors.remove(floorEntry.key);
@@ -6293,6 +6302,17 @@ print("userId");
     if (found) {
       filterSalesBuildingsData =
           currentData.copyWith(buildings: updatedBuildings);
+      
+      // Also update the source of truth salesBuildingsData to prevent reappearance
+      if (salesBuildingsData != null) {
+          // If no search is active, we can simply sync the main data with the filtered data
+          if (searchQuery == null || searchQuery!.isEmpty) {
+             salesBuildingsData = filterSalesBuildingsData;
+          } 
+          // TODO: If search is active, we should also remove from salesBuildingsData
+          // For now, we rely on the next fetch to sync them if search is cleared.
+      }
+
       notifyListeners();
     }
   }
@@ -6529,6 +6549,8 @@ print("userId");
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
       print("return agreement called");
       print("return agreement called FROM"+fromWhere);
+      salesMap["SERVICE_PICK_UP"] = "NO";
+      returnAgreementMap["SERVICE_PICK_UP"] = "NO";
       salesMap["AGREEMENTS"] = ["RETURN"];
       salesMap["AGREEMENTS_ID"] = ["Rt$key"];
       int index = 0;
@@ -10618,6 +10640,14 @@ print("11111");
             .where('ADDED_BY_ID', isEqualTo: userId)
             .where('COUPON_BOOK', isEqualTo: 'YES')
             .get(),
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('TRANSFER_TYPE', isEqualTo: 'SERVICE_RETURN')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -10633,6 +10663,7 @@ print("11111");
       final mfocBottleQuery = futures[10] as AggregateQuerySnapshot;
       final couponTransferDocs = futures[11] as QuerySnapshot;
       final couponBillDocs = futures[12] as QuerySnapshot;
+      final serviceReturnQuery = futures[13] as QuerySnapshot;
       print("==================DEBUG COUPON QUERIES==================");
 
       print("userId: $userId");
@@ -10934,15 +10965,37 @@ print("11111");
           {"EMPTY_FIVE_GALLON_BOTTLE_STOCK": updatedEmptyStock},
           SetOptions(merge: true));
 
+
+      Map<String, int> serviceReturnProductMap = {};
+
+      for (var doc in serviceReturnQuery.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+
+        if (otherProducts != null) {
+          for (var productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            final String productId = productMap['productId'] ?? '';
+            final int quantity = productMap['quantity'] ?? 0;
+
+            if (productId.isNotEmpty) {
+              allBillProducts[productId] = 'SERVICE_RETURN';
+              serviceReturnProductMap[productId] =
+                  (serviceReturnProductMap[productId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
       // Update other products
       for (String productId in allBillProducts.keys) {
 
         final int totalLoadedQuantity = productStockMap[productId] ?? 0;
-        final int totalUnloadedQuantity =
-            unloadedProductStockMap[productId] ?? 0;
+        final int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
         final int totalSentQuantity = sentProductStockMap[productId] ?? 0;
-        final int actualTransferQuantity =
-            totalLoadedQuantity - totalUnloadedQuantity - totalSentQuantity;
+        final int serviceReturnQuantity = serviceReturnProductMap[productId] ?? 0;
+
+        final int actualTransferQuantity = (totalLoadedQuantity - totalUnloadedQuantity - totalSentQuantity) + serviceReturnQuantity;
         final int totalSoldQuantity = productSalesMap[productId] ?? 0;
         final int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
@@ -10993,6 +11046,10 @@ print("11111");
 
 
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
+    if (billId.isEmpty) {
+      print('⚠️ billId is empty, skipping lastBillStockUpdateForDsr');
+      return;
+    }
     final addedDate = DateTime.now();
 
     // Fetch stock
@@ -12517,6 +12574,7 @@ print("11111");
       String agreementType,
       ServiceProductModel products)
   async {
+    print("customerDasdsdsdsdsdta ${customerData.customerName}");
     final userData = await getUserData();
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
@@ -12526,6 +12584,9 @@ print("11111");
     salesMap["AGREEMENTS"] = [agreementType];
     salesMap["AGREEMENTS_ID"] = ["Rt$key"];
     salesMap["TASK_ID"] = taskId;
+    salesMap["SERVICE_PICK_UP"] = "NO";
+    returnAgreementMap["SERVICE_PICK_UP"] = "NO";
+    returnAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
     String routeIdString = userData["routeId"] ?? "";
     String loginUserId = userData["userId"] ?? "";
     int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility;

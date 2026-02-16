@@ -512,84 +512,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ):const SizedBox(),
                       Row(
                         children: [
-                          // Visibility(visible:fromWhere != 'BRANCH_MANAGER',
-                          //   child: InkWell(
-                          //     onTap: () {
-                          //       print("ddddddddddddddddd");
-                          //       if (fromWhere == 'ROUTE') {
-                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                          //
-                          //         SearchSalesmanDetailsModel? selectedSalesman;
-                          //
-                          //         try {
-                          //           selectedSalesman = cashierProvider.searchedSalesMansList
-                          //               .firstWhere((element) => element.isSelected);
-                          //         } catch (e) {
-                          //           selectedSalesman = null;
-                          //         }
-                          //
-                          //         final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
-                          //         final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
-                          //         final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
-                          //         print("Selected Staff ID (ROUTE): $staffIdToUse");
-                          //         print("Selected Staff Name : $staffNameToUse");
-                          //         cashierProvider.creditSearchController.clear();
-                          //         cashierProvider.filterStartDate = null;
-                          //         cashierProvider.filterEndDate = null;
-                          //         callNext(CreditSettlementScreen(staffId: staffIdToUse,
-                          //           route: routeNumber,
-                          //           staffName: staffNameToUse,staffJobRole: staffJobRolee,
-                          //           routeList: routeList,
-                          //           isSelectedStaff: true,
-                          //           fromWhere: 'DASHBOARD',
-                          //           autoOpenDialog: true,
-                          //         ), context);
-                          //       } else if (fromWhere == 'SALES_EXECUTIVE') {
-                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                          //         cashierProvider.creditSearchController.clear();
-                          //         cashierProvider.filterStartDate = null;
-                          //         cashierProvider.filterEndDate = null;
-                          //         callNext(CreditSettlementScreen(staffId: docId,
-                          //           route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
-                          //           routeList: routeList,
-                          //           isSelectedStaff: true,
-                          //           fromWhere: 'DASHBOARD',
-                          //           autoOpenDialog: true,
-                          //         ), context);
-                          //       }
-                          //     },
-                          //     child: Container(
-                          //         height: 40,
-                          //         width: 185,
-                          //         decoration: BoxDecoration(
-                          //             borderRadius: BorderRadius.circular(9),
-                          //             image: const DecorationImage(
-                          //                 image: AssetImage(
-                          //                     "assets/images/settlebg.png"),
-                          //                 fit: BoxFit.cover)),
-                          //         child: Row(
-                          //           mainAxisAlignment: MainAxisAlignment.center,
-                          //           children: [
-                          //             const Icon(
-                          //               Icons.credit_card,
-                          //               color: whiteFFFF,
-                          //               size: 15,
-                          //             ),
-                          //             const SizedBox(
-                          //               width: 5,
-                          //             ),
-                          //             Text(
-                          //               "Credit Settlement",
-                          //               style: GoogleFonts.poppins(
-                          //                 fontWeight: FontWeight.w500,
-                          //                 fontSize: 14,
-                          //                 color: whiteFFFF,
-                          //               ),
-                          //             ),
-                          //           ],
-                          //         )),
-                          //   ),
-                          // ),
                           SizedBox(
                             width: width / 60,
                           ),
@@ -597,6 +519,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               builder: (context33, cashierPro, child) {
                               return InkWell(
                                 onTap: () {
+
                                   if(widget.fromWhere=="SALES_EXECUTIVE"){
                                     cashierPro.addToCashierSearchedTabList('SALES_EXECUTIVE',widget.docId,widget.searchedModel.staffName,widget.searchedModel.staffId,widget.searchedModel.staffPhone,widget.searchedModel.staffJobRole,
                                         widget.searchedModel.routeNumber,widget.queryId,widget.searchedModel.creditLimit,[]);
@@ -689,6 +612,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             hoverColor: Colors.transparent,
                                             onTap: () async {
                                               print(' code is printing here');
+                                              cashierPro.toggleExpand();
+                                              print(cashierPro.isExpanded);
                                               if (cashierPro.isFetchingSalesReport) return;
                                               if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                                 cashierPro.setDriverSelected(true);
@@ -1619,6 +1544,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
                                   if (index == 0) {
+                                    print(' First index clicked ........ ');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId),
                                       Future.delayed(const Duration(milliseconds: 500)),
@@ -3203,7 +3129,6 @@ Widget _buildSettlementRow(String label, String value, Color valueColor) {
   );
 }
 Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic> todayLostMap,) {
-  // Grouped data: key = itemName-modeOfSale-price
   final Map<String, Map<String, dynamic>> groupedData = {};
 
   print('📊 Processing ${todayBillsMap.length} bills...');
@@ -3211,7 +3136,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
   todayBillsMap.forEach((billId, billData) {
     print('\n🔍 Processing Bill: $billId');
 
-    // ✅ Get ALL payment types
     List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
     print('   Payment List: $paymentList');
 
@@ -3220,46 +3144,44 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       return;
     }
 
-    // Get bill-level tax category
     final String billTaxCategory = (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
 
-    // ✅ Get coupon information
-    final double couponCount = (billData['COUPON_COUNT'] ?? 0).toDouble();
-    double couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
-    print('   Coupon Count: $couponCount, Coupon Leaf Price: $couponLeafPrice');
+    // ✅ NEW: Read COUPON_DETAILS array for multi-coupon
+    final List<dynamic> couponDetailsList =
+        (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
 
-    // ✅ Check for FIVE_GALLON_BOTTLE data
+    // ✅ Total redeemed coupon count across all coupons
+    final double couponCount = couponDetailsList.fold(
+      0.0,
+          (sum, entry) =>
+      sum + ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num).toDouble(),
+    );
+
+    print('   Multi-Coupon Count (total redeemed): $couponCount');
+
     double totalQty = 0;
     double customerPrice = 0;
 
-    // Method 1: Check FIVE_GALLON_BOTTLE map
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       totalQty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
       customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
-      couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
-      print('   Found FIVE_GALLON_BOTTLE map: totalQty=$totalQty, customerPrice=$customerPrice, couponLeafPrice=$couponLeafPrice');
-    }
-    // Method 2: Check FILLED_FIVE_GALLON_BOTTLE field
-    else if (billData['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+      print('   Found FIVE_GALLON_BOTTLE map: totalQty=$totalQty, customerPrice=$customerPrice');
+    } else if (billData['FILLED_FIVE_GALLON_BOTTLE'] != null) {
       totalQty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
       customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
-      couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
-      print('   Found FILLED_FIVE_GALLON_BOTTLE: totalQty=$totalQty, customerPrice=$customerPrice, couponLeafPrice=$couponLeafPrice');
+      print('   Found FILLED_FIVE_GALLON_BOTTLE: totalQty=$totalQty, customerPrice=$customerPrice');
     }
 
-    // Process if we found five gallon data
     if (totalQty > 0) {
       const itemName = 'FIVE_GALLON_BOTTLE';
 
-      // ✅ Get deposit quantity to subtract (if needed)
       double depositQtyToSubtract = 0;
       if (billData['FIVE_GALLON_BOTTLE'] != null &&
           billData['FIVE_GALLON_BOTTLE'] is Map) {
         final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
 
-        // Check for RETURN agreement - if RETURN exists, don't subtract
         List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
         if (agreements.contains('RETURN')) {
           depositQtyToSubtract = 0;
@@ -3268,75 +3190,75 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
       print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
 
-      // ✅ Check if COUPON exists in payment list
+      // ✅ NEW: Handle each coupon entry from COUPON_DETAILS separately
       bool hasCoupon = paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
-      
-      // ✅ Handle COUPON payment separately (if exists)
-      if (hasCoupon && couponCount > 0) {
-        const couponMode = 'COUPON';
-        final  couponUnitPrice = couponLeafPrice;
-        final couponTaxable = couponCount * couponUnitPrice;
-        const couponVat = 0.0;
-        final couponNet = couponTaxable;
-        
-        final couponKey = '$itemName-$couponMode-$couponLeafPrice';
-        print('   → COUPON: qty=$couponCount, price=$couponLeafPrice');
-        
-        if (groupedData.containsKey(couponKey)) {
-          groupedData[couponKey]!['qty'] += couponCount;
-          groupedData[couponKey]!['taxable'] += couponTaxable;
-          groupedData[couponKey]!['vat'] += couponVat;
-          groupedData[couponKey]!['net'] += couponNet;
-        } else {
-          groupedData[couponKey] = {
-            'item': itemName,
-            'mode': couponMode,
-            'qty': couponCount,
-            'price': couponUnitPrice,
-            'taxable': couponTaxable,
-            'vat': couponVat,
-            'net': couponNet,
-          };
+
+      if (hasCoupon && couponDetailsList.isNotEmpty) {
+        for (var couponEntry in couponDetailsList) {
+          if (couponEntry is! Map) continue;
+
+          final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
+          final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
+          final double totalAmount = (couponEntry['total_amount'] ?? 0).toDouble();
+          final String couponName = (couponEntry['coupon_name'] ?? '').toString().trim();
+
+          if (redeemedCount <= 0) continue;
+
+          final double couponQty = redeemedCount.toDouble();
+          const couponMode = 'COUPON';
+          final double couponTaxable = couponQty * leafPrice;
+          const double couponVat = 0.0;
+          final double couponNet = couponTaxable;
+
+          // ✅ Key uses coupon name so different coupon types are separate rows
+          final couponKey = '$itemName-$couponMode-$leafPrice-$couponName';
+          print('   → COUPON: name=$couponName, qty=$couponQty, leafPrice=$leafPrice, total=$totalAmount');
+
+          if (groupedData.containsKey(couponKey)) {
+            groupedData[couponKey]!['qty'] += couponQty;
+            groupedData[couponKey]!['taxable'] += couponTaxable;
+            groupedData[couponKey]!['vat'] += couponVat;
+            groupedData[couponKey]!['net'] += couponNet;
+          } else {
+            groupedData[couponKey] = {
+              'item': couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
+              'mode': couponMode,
+              'qty': couponQty,
+              'price': leafPrice,
+              'taxable': couponTaxable,
+              'vat': couponVat,
+              'net': couponNet,
+            };
+          }
         }
       }
-      
-      // ✅ Check if CREDIT exists separately
+
       bool hasCredit = paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
-      
-      // ✅ Handle CREDIT payment separately (if exists)
+
       if (hasCredit) {
         final double creditQty = totalQty - couponCount;
-        
+
         if (creditQty > 0 && customerPrice > 0) {
           const creditMode = 'CREDIT';
           double unitPrice;
           double itemTaxable;
           double itemVat = 0;
           double itemNet = 0;
-          
+
           if (billTaxCategory == 'INCLUDING') {
             unitPrice = customerPrice / 1.05;
             itemTaxable = creditQty * unitPrice;
             itemNet = creditQty * customerPrice;
             itemVat = itemNet - itemTaxable;
-            print('   → CREDIT INCLUDING: qty=$creditQty, unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
-          } else if (billTaxCategory == 'EXCLUDING') {
-            unitPrice = customerPrice;
-            itemTaxable = creditQty * unitPrice;
-            itemVat = itemTaxable * 0.05;
-            itemNet = itemTaxable + itemVat;
-            print('   → CREDIT EXCLUDING: qty=$creditQty, VAT = $itemVat');
           } else {
             unitPrice = customerPrice;
             itemTaxable = creditQty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
-            print('   → CREDIT DEFAULT (EXCLUDING): qty=$creditQty, VAT = $itemVat');
           }
-          
+
           final key = '$itemName-$creditMode-$customerPrice';
-          print('   CREDIT Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
-          
+
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += creditQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -3355,53 +3277,41 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           }
         }
       }
-      
-      // ✅ Handle CASH/CARD payments - consolidate into one CASH entry
+
       bool hasCashOrCard = paymentList.any((p) {
         final mode = p.toString().toUpperCase();
         return mode == 'CASH' || mode == 'CARD';
       });
-      
+
       if (hasCashOrCard) {
-        // Calculate qty for cash/card payments (subtract coupon count from total)
         final double cashQty = totalQty - couponCount;
-        
+
         if (cashQty > 0 && customerPrice > 0) {
-          const cashMode = 'CASH'; // CARD is converted to CASH
+          const cashMode = 'CASH';
           double unitPrice;
           double itemTaxable;
           double itemVat = 0;
           double itemNet = 0;
-          
+
           if (billTaxCategory == 'INCLUDING') {
             unitPrice = customerPrice / 1.05;
             itemTaxable = cashQty * unitPrice;
             itemNet = cashQty * customerPrice;
             itemVat = itemNet - itemTaxable;
-            print('   → CASH INCLUDING: qty=$cashQty, unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
-          } else if (billTaxCategory == 'EXCLUDING') {
-            unitPrice = customerPrice;
-            itemTaxable = cashQty * unitPrice;
-            itemVat = itemTaxable * 0.05;
-            itemNet = itemTaxable + itemVat;
-            print('   → CASH EXCLUDING: qty=$cashQty, VAT = $itemVat');
           } else {
             unitPrice = customerPrice;
             itemTaxable = cashQty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
-            print('   → CASH DEFAULT (EXCLUDING): qty=$cashQty, VAT = $itemVat');
           }
-          
+
           final key = '$itemName-$cashMode-$customerPrice';
-          print('   CASH Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
-          
+
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += cashQty;
             groupedData[key]!['taxable'] += itemTaxable;
             groupedData[key]!['vat'] += itemVat;
             groupedData[key]!['net'] += itemNet;
-            print('   ✅ Added to existing group');
           } else {
             groupedData[key] = {
               'item': itemName,
@@ -3412,28 +3322,22 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               'vat': itemVat,
               'net': itemNet,
             };
-            print('   ✅ Created new group');
           }
         }
       }
     }
 
-    /// Process DEPOSIT and FACILITY data......................
+    /// Process DEPOSIT and FACILITY data
     if (billData['FIVE_GALLON_BOTTLE'] != null && billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
-      final double facilityPrice = (fiveGallonMap['FACILITY_PRICE'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
-
       bool hasReturnAgreement = agreements.contains('RETURN');
       bool hasLostAgreement = agreements.contains('LOST');
-
-      print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
-      print('   Facility Qty: $facilityQty, Facility Price: $facilityPrice');
 
       if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
@@ -3441,7 +3345,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         for (var payment in paymentList) {
           String mode = payment.toString().toUpperCase();
           if (mode == 'CARD') mode = 'CASH';
-
           if (mode != 'COUPON') {
             depositMode = mode;
             break;
@@ -3450,11 +3353,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
         if (depositMode != 'UNKNOWN') {
           final double depositTaxable = depositQty * depositPrice;
-          final double depositVat = 0;
+          const double depositVat = 0;
           final double depositNet = depositTaxable;
 
           final depositKey = '$depositItemName-$depositMode-$depositPrice';
-          print('   Deposit Key: $depositKey, qty=$depositQty, taxable=$depositTaxable');
 
           if (groupedData.containsKey(depositKey)) {
             groupedData[depositKey]!['qty'] += depositQty;
@@ -3473,21 +3375,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             };
           }
         }
-      } else if (hasReturnAgreement) {
-        print('   ⚠️ Skipping DEPOSIT - RETURN agreement found');
       }
 
-      // ✅ Process FACILITY data
-// ✅ Process FACILITY data
       if (facilityQty > 0 && !(hasReturnAgreement || hasLostAgreement)) {
         const facilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY)';
-
-        // Find non-COUPON payment type for facility
         String facilityMode = 'UNKNOWN';
         for (var payment in paymentList) {
           String mode = payment.toString().toUpperCase();
           if (mode == 'CARD') mode = 'CASH';
-
           if (mode != 'COUPON') {
             facilityMode = mode;
             break;
@@ -3495,11 +3390,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         }
 
         if (facilityMode != 'UNKNOWN') {
-          // 🚫 Facility should show only QTY, everything else is 0
-          final double facilityTaxable = 0;
-          final double facilityVat = 0;
-          final double facilityNet = 0;
-
           final facilityKey = '$facilityItemName-$facilityMode-0';
 
           if (groupedData.containsKey(facilityKey)) {
@@ -3519,46 +3409,35 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-    /// Process FOC_BOTTLES data......................
+    /// Process FOC_BOTTLES
     final double focBottles = (billData['FOC_BOTTLES'] ?? 0).toDouble();
     if (focBottles > 0) {
       const focItemName = 'FIVE_GALLON_BOTTLE';
       const focMode = 'FOC';
-      const double focPrice = 0;
-
-      print('   FOC Bottles: qty=$focBottles');
-
-      final double focTaxable = 0;
-      final double focVat = 0;
-      final double focNet = 0;
-
       final focKey = '$focItemName-$focMode-0';
-      print('   FOC Key: $focKey');
 
       if (groupedData.containsKey(focKey)) {
         groupedData[focKey]!['qty'] += focBottles;
-        print('   ✅ Added to existing FOC group');
       } else {
         groupedData[focKey] = {
           'item': focItemName,
           'mode': focMode,
           'qty': focBottles,
-          'price': focPrice,
-          'taxable': focTaxable,
-          'vat': focVat,
-          'net': focNet,
+          'price': 0,
+          'taxable': 0,
+          'vat': 0,
+          'net': 0,
         };
-        print('   ✅ Created new FOC group');
       }
     }
 
     // ✅ PRODUCTS
     if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
-      print('   Found ${productsMap.length} products');
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
       bool hasReturnAgreement = agreements.contains('RETURN');
       bool hasLostAgreement = agreements.contains('LOST');
+
       for (var entry in productsMap.entries) {
         final item = entry.value;
         if (item is Map && item['NAME'] != null) {
@@ -3567,23 +3446,17 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           final double price = (item['PRICE'] ?? 0).toDouble();
           final String plan = (item['PLAN'] ?? '').toString();
           final String? agreementType = item['AGREEMENT_TYPE']?.toString();
-          print('   Product: $itemName, qty=$qty, price=$price, plan=$plan');
+
           bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
           bool isLostProduct = agreementType == 'LOST';
 
-          if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement)) {
-            continue;
-          }
-
-          if (isLostProduct) {
-            continue;
-          }
+          if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement)) continue;
+          if (isLostProduct) continue;
 
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
             String mode = payment.toString().toUpperCase();
             if (mode == 'CARD') mode = 'CASH';
-
             if (mode != 'COUPON') {
               productModeOfSale = mode;
               break;
@@ -3596,48 +3469,29 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             double itemNet = 0;
             double unitPrice = 0;
 
-            // ✅ If PLAN is "Facility", only show qty
             if (plan.toUpperCase() == 'FACILITY') {
-              itemTaxable = 0;
-              itemVat = 0;
-              itemNet = 0;
-              unitPrice = 0;
               productModeOfSale = 'FACILITY';
-              print('   → Facility item: price/vat/net set to 0');
             } else {
               if (billTaxCategory == 'INCLUDING') {
-                // Extract base price from VAT-inclusive price
                 unitPrice = price / 1.05;
                 itemTaxable = qty * unitPrice;
-                itemNet = qty * price; // Net is the original price (includes VAT)
-                itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
-                print('   → Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet');
-              } else if (billTaxCategory == 'EXCLUDING') {
-                // Price is already base price
-                unitPrice = price;
-                itemTaxable = qty * unitPrice;
-                itemVat = itemTaxable * 0.05;
-                itemNet = itemTaxable + itemVat;
-                print('   → Tax EXCLUDING: calculated 5% VAT = $itemVat');
+                itemNet = qty * price;
+                itemVat = itemNet - itemTaxable;
               } else {
-                // Default to EXCLUDING if category is unknown
                 unitPrice = price;
                 itemTaxable = qty * unitPrice;
                 itemVat = itemTaxable * 0.05;
                 itemNet = itemTaxable + itemVat;
-                print('   → Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat');
               }
             }
 
             final key = '$itemName-$productModeOfSale-$price';
-            print('   → Product Key: $key (mode: $productModeOfSale)');
 
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
               groupedData[key]!['vat'] += itemVat;
               groupedData[key]!['net'] += itemNet;
-              print('   ✅ Added to existing group');
             } else {
               groupedData[key] = {
                 'item': itemName,
@@ -3648,97 +3502,86 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                 'vat': itemVat,
                 'net': itemNet,
               };
-              print('   ✅ Created new group');
             }
           }
         }
       }
     }
 
-    // ✅ COUPON_DATA - These are actual coupon products
-    if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
-      final couponsMap = billData['COUPON_DATA'] as Map<String, dynamic>;
-      print('   Found ${couponsMap.length} coupons');
+    // ✅ NEW: COUPON_DETAILS - coupon products sold (replacing old COUPON_DATA map)
+    if (couponDetailsList.isNotEmpty) {
+      print('   Processing ${couponDetailsList.length} COUPON_DETAILS entries');
 
-      for (var entry in couponsMap.entries) {
-        final coupon = entry.value;
-        if (coupon is Map && coupon['NAME'] != null) {
-          final itemName = coupon['NAME'].toString();
-          final double qty = (coupon['QUANTITY'] ?? 0).toDouble();
-          final double price = (coupon['PRICE'] ?? 0).toDouble();
+      // Find non-COUPON payment type for coupon product rows
+      String modeOfSale = 'UNKNOWN';
+      for (var payment in paymentList) {
+        String mode = payment.toString().toUpperCase();
+        if (mode == 'CARD') mode = 'CASH';
+        if (mode != 'COUPON') {
+          modeOfSale = mode;
+          break;
+        }
+      }
 
-          print('   Coupon: $itemName, qty=$qty, price=$price');
+      if (modeOfSale != 'UNKNOWN') {
+        for (var couponEntry in couponDetailsList) {
+          if (couponEntry is! Map) continue;
 
-          // Find non-COUPON payment type for coupon products
-          String modeOfSale = 'UNKNOWN';
-          for (var payment in paymentList) {
-            String mode = payment.toString().toUpperCase();
-            if (mode == 'CARD') mode = 'CASH';
+          final String couponName =
+          (couponEntry['coupon_name'] ?? '').toString().trim();
+          final int leafCount = (couponEntry['leaf_count'] ?? 0) as int;
+          final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
+          final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
 
-            if (mode != 'COUPON') {
-              modeOfSale = mode;
-              break;
-            }
+          // ✅ Coupon product = leaf_count (total leaves sold, not redeemed)
+          final double qty = leafCount.toDouble();
+          final double price = leafPrice;
+
+          if (qty <= 0 || couponName.isEmpty) continue;
+
+          print('   Coupon Product: $couponName, leafCount=$leafCount, leafPrice=$leafPrice, redeemed=$redeemedCount');
+
+          double unitPrice;
+          double itemTaxable;
+          double itemVat = 0;
+          double itemNet = 0;
+
+          if (billTaxCategory == 'INCLUDING') {
+            unitPrice = price / 1.05;
+            itemTaxable = qty * unitPrice;
+            itemNet = qty * price;
+            itemVat = itemNet - itemTaxable;
+          } else {
+            unitPrice = price;
+            itemTaxable = qty * unitPrice;
+            itemVat = itemTaxable * 0.05;
+            itemNet = itemTaxable + itemVat;
           }
 
-          if (modeOfSale != 'UNKNOWN') {
-            double unitPrice;
-            double itemTaxable;
-            double itemVat = 0;
-            double itemNet = 0;
+          final key = '$couponName-$modeOfSale-$price';
+          print('   → Coupon Product Key: $key');
 
-            if (billTaxCategory == 'INCLUDING') {
-              // Extract base price from VAT-inclusive price
-              unitPrice = price / 1.05;
-              itemTaxable = qty * unitPrice;
-              itemNet = qty * price; // Net is the original price (includes VAT)
-              itemVat = itemNet - itemTaxable; // VAT = Net - Taxable
-              print('   → Coupon Tax INCLUDING: unitPrice=$unitPrice, taxable=$itemTaxable, VAT=$itemVat, net=$itemNet $billId');
-            } else if (billTaxCategory == 'EXCLUDING') {
-              // Price is already base price
-              unitPrice = price;
-              itemTaxable = qty * unitPrice;
-              itemVat = itemTaxable * 0.05;
-              itemNet = itemTaxable + itemVat;
-              print('   → Coupon Tax EXCLUDING: calculated 5% VAT = $itemVat $billId');
-            } else {
-              // Default to EXCLUDING if category is unknown
-              unitPrice = price;
-              itemTaxable = qty * unitPrice;
-              itemVat = itemTaxable * 0.05;
-              itemNet = itemTaxable + itemVat;
-              print('   → Coupon Tax DEFAULT (EXCLUDING): calculated 5% VAT = $itemVat $billId');
-            }
-
-            final key = '$itemName-$modeOfSale-$price';
-            print('   → Coupon Key: $key (mode: $modeOfSale)');
-
-            if (groupedData.containsKey(key)) {
-              groupedData[key]!['qty'] += qty;
-              groupedData[key]!['taxable'] += itemTaxable;
-              groupedData[key]!['vat'] += itemVat;
-              groupedData[key]!['net'] += itemNet;
-              print('   ✅ Added to existing group');
-            } else {
-              groupedData[key] = {
-                'item': itemName,
-                'mode': modeOfSale,
-                'qty': qty,
-                'price': unitPrice,
-                'taxable': itemTaxable,
-                'vat': itemVat,
-                'net': itemNet,
-              };
-              print('   ✅ Created new group');
-            }
+          if (groupedData.containsKey(key)) {
+            groupedData[key]!['qty'] += qty;
+            groupedData[key]!['taxable'] += itemTaxable;
+            groupedData[key]!['vat'] += itemVat;
+            groupedData[key]!['net'] += itemNet;
+          } else {
+            groupedData[key] = {
+              'item': couponName,
+              'mode': modeOfSale,
+              'qty': qty,
+              'price': unitPrice,
+              'taxable': itemTaxable,
+              'vat': itemVat,
+              'net': itemNet,
+            };
           }
         }
       }
     }
 
-
-
-    /// Process LOST AGREEMENT data......................
+    /// Process LOST AGREEMENT data
     List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
     bool hasLostAgreement = agreements.contains('LOST');
 
@@ -3749,31 +3592,24 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       final double lostFacilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
       if (lostFacilityQty > 0) {
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
-
-        String facilityMode = 'CASH';
+        const facilityMode = 'CASH';
 
         final double facilityPrice = lostFacilityQty * 20;
-        final double facilityTaxable = facilityPrice;
-        final double facilityVat = 0;  // NO VAT
-        final double facilityNet = facilityTaxable;
-
         final facilityKey = '$lostFacilityItemName-$facilityMode-20';
-        print('   LOST Facility Key: $facilityKey, qty=$lostFacilityQty, price=$facilityPrice');
 
         if (groupedData.containsKey(facilityKey)) {
           groupedData[facilityKey]!['qty'] += lostFacilityQty;
-          groupedData[facilityKey]!['taxable'] += facilityTaxable;
-          groupedData[facilityKey]!['vat'] += facilityVat;
-          groupedData[facilityKey]!['net'] += facilityNet;
+          groupedData[facilityKey]!['taxable'] += facilityPrice;
+          groupedData[facilityKey]!['net'] += facilityPrice;
         } else {
           groupedData[facilityKey] = {
             'item': lostFacilityItemName,
             'mode': facilityMode,
             'qty': lostFacilityQty,
             'price': 20,
-            'taxable': facilityTaxable,
-            'vat': facilityVat,
-            'net': facilityNet,
+            'taxable': facilityPrice,
+            'vat': 0,
+            'net': facilityPrice,
           };
         }
       }
@@ -3781,11 +3617,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       final double lostDepositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       if (lostDepositQty > 0) {
         const lostDepositItemName = 'FIVE_GALLON_BOTTLE (DEPOSIT) - LOST';
-
-        String depositMode = 'CASH';
-
+        const depositMode = 'CASH';
         final depositKey = '$lostDepositItemName-$depositMode-0';
-        print('   LOST Deposit Key: $depositKey, qty=$lostDepositQty');
 
         if (groupedData.containsKey(depositKey)) {
           groupedData[depositKey]!['qty'] += lostDepositQty;
@@ -3803,10 +3636,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-
     if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
-      print('   Found ${productsMap.length} LOST products');
 
       for (var entry in productsMap.entries) {
         final item = entry.value;
@@ -3814,23 +3645,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           final itemName = '${item['NAME'].toString()} - LOST';
           final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double price = (item['PRICE'] ?? 0).toDouble();
-
-          print('   LOST Product: $itemName, qty=$qty, price=$price');
-          String productMode = 'CASH';
+          const productMode = 'CASH';
 
           if (qty > 0 && price > 0) {
             final double itemTaxable = qty * price;
-            final double itemVat = 0;
-            final double itemNet = itemTaxable;
-
             final key = '$itemName-$productMode-$price';
-            print('   LOST Product Key: $key, taxable=$itemTaxable');
 
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
-              groupedData[key]!['vat'] += itemVat;
-              groupedData[key]!['net'] += itemNet;
+              groupedData[key]!['net'] += itemTaxable;
             } else {
               groupedData[key] = {
                 'item': itemName,
@@ -3838,35 +3662,30 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                 'qty': qty,
                 'price': price,
                 'taxable': itemTaxable,
-                'vat': itemVat,
-                'net': itemNet,
+                'vat': 0,
+                'net': itemTaxable,
               };
             }
           }
         }
       }
     }
-
   });
+
   todayLostMap.forEach((docId, lostData) {
     final String callType = lostData['CALL_TYPE'] ?? '';
-    print('   CALL_TYPE: $callType');
 
     if (callType == 'LostAgreement') {
       if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_GIVEN'] is Map) {
-
-        final lostProductsGiven = lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
-        // print('   Found LOST_PRODUCTS_GIVEN: ${lostProductsGiven.keys.length} items');
+        final lostProductsGiven =
+        lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
 
         lostProductsGiven.forEach((productKey, productData) {
           if (productData is Map) {
-            final String productId = productData['PRODUCT_ID'] ?? '';
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
-            // print('   Product: $productName, qty=$quantity, price=$price');
 
             if (quantity > 0) {
               String itemName;
@@ -3881,19 +3700,13 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               }
 
               const mode = 'CASH';
-              final double totalAmount = quantity * finalPrice;
-              final double taxable = totalAmount;
-              final double vat = 0;
-              final double net = taxable;
-
+              final double taxable = quantity * finalPrice;
               final key = '$itemName-$mode-$finalPrice';
-
 
               if (groupedData.containsKey(key)) {
                 groupedData[key]!['qty'] += quantity;
                 groupedData[key]!['taxable'] += taxable;
-                groupedData[key]!['vat'] += vat;
-                groupedData[key]!['net'] += net;
+                groupedData[key]!['net'] += taxable;
               } else {
                 groupedData[key] = {
                   'item': itemName,
@@ -3901,52 +3714,37 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                   'qty': quantity,
                   'price': finalPrice,
                   'taxable': taxable,
-                  'vat': vat,
-                  'net': net,
+                  'vat': 0,
+                  'net': taxable,
                 };
-
               }
             }
           }
         });
-      } else {
-        print('  No LOST_PRODUCTS_GIVEN found');
       }
-    }
-
-    else if (callType == 'LostAdjustment') {
-
+    } else if (callType == 'LostAdjustment') {
       if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
-
-        final lostProductsNotGiven = lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
-        // print('   Found LOST_PRODUCTS_NOT_GIVEN: ${lostProductsNotGiven.keys.length} items');
+        final lostProductsNotGiven =
+        lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
 
         lostProductsNotGiven.forEach((productKey, productData) {
           if (productData is Map) {
             final String productName = productData['PRODUCT_NAME'] ?? '';
-            final double notGivenQty = (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+            final double notGivenQty =
+            (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
-            // print('   Product: $productName, NOT_GIVEN_QTY=$notGivenQty, price=$price');
 
             if (notGivenQty > 0) {
               final String itemName = '$productName - LOST';
               const mode = 'CASH';
-
-              final double totalAmount = notGivenQty * price;
-              final double taxable = totalAmount;
-              final double vat = 0;
-              final double net = taxable;
-
+              final double taxable = notGivenQty * price;
               final key = '$itemName-$mode-$price';
-              // print('   → Key: $key, Amount: ₹$totalAmount');
 
               if (groupedData.containsKey(key)) {
                 groupedData[key]!['qty'] += notGivenQty;
                 groupedData[key]!['taxable'] += taxable;
-                groupedData[key]!['vat'] += vat;
-                groupedData[key]!['net'] += net;
+                groupedData[key]!['net'] += taxable;
               } else {
                 groupedData[key] = {
                   'item': itemName,
@@ -3954,26 +3752,18 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
                   'qty': notGivenQty,
                   'price': price,
                   'taxable': taxable,
-                  'vat': vat,
-                  'net': net,
+                  'vat': 0,
+                  'net': taxable,
                 };
               }
-            } else {
-              print('  Skipped - NOT_GIVEN_QUANTITY is 0');
             }
           }
         });
-      } else {
-        print('No LOST_PRODUCTS_NOT_GIVEN found');
       }
     }
   });
+
   print('\n📈 Final grouped data: ${groupedData.length} entries');
-  groupedData.forEach((key, value) {
-    print('   $key: ${value['qty']} qty, mode=${value['mode']}, taxable=${value['taxable']}, vat=${value['vat']}, net=${value['net']}');
-  });
-
-
 
   if (groupedData.isEmpty) {
     return const Center(
@@ -3985,76 +3775,41 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
   int _getCategoryOrder(String itemName) {
     String upperItem = itemName.toUpperCase().replaceAll(' ', '_');
-
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY')) {
-      return 1;
-    }
-
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT')) {
-      return 2;
-    }
-
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY')) return 1;
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT')) return 2;
     if (upperItem.contains('FIVE_GALLON') &&
         !upperItem.contains('FACILITY') &&
         !upperItem.contains('DEPOSIT') &&
-        !upperItem.contains('FOC')) {
-      return 3;
-    }
-
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) {
-      return 4;
-    }
-
+        !upperItem.contains('FOC')) return 3;
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) return 4;
     if (itemName.contains('ml') || itemName.contains('ML') ||
-        itemName.contains('pcs') || itemName.contains('Pcs')) {
-      return 5;
-    }
-
+        itemName.contains('pcs') || itemName.contains('Pcs')) return 5;
     return 6;
   }
 
   int _getModeOrder(String mode) {
     switch (mode.toUpperCase()) {
-      case 'CASH':
-        return 1;
-      case 'CARD':
-        return 2;
-      case 'COUPON':
-        return 3;
-      case 'CREDIT':
-        return 4;
-      case 'FOC':
-        return 5;
-      case 'FACILITY':
-        return 6;
-      default:
-        return 7;
+      case 'CASH': return 1;
+      case 'CARD': return 2;
+      case 'COUPON': return 3;
+      case 'CREDIT': return 4;
+      case 'FOC': return 5;
+      case 'FACILITY': return 6;
+      default: return 7;
     }
   }
 
   itemDetails.sort((a, b) {
     int categoryA = _getCategoryOrder(a['item']);
     int categoryB = _getCategoryOrder(b['item']);
+    if (categoryA != categoryB) return categoryA.compareTo(categoryB);
 
-    if (categoryA != categoryB) {
-      return categoryA.compareTo(categoryB);
-    }
+    int nameComparison = (a['item'] as String).compareTo(b['item'] as String);
+    if (nameComparison != 0) return nameComparison;
 
-    String itemNameA = a['item'] as String;
-    String itemNameB = b['item'] as String;
-    int nameComparison = itemNameA.compareTo(itemNameB);
-
-    if (nameComparison != 0) {
-      return nameComparison;
-    }
-
-    int modeA = _getModeOrder(a['mode']);
-    int modeB = _getModeOrder(b['mode']);
-
-    return modeA.compareTo(modeB);
+    return _getModeOrder(a['mode']).compareTo(_getModeOrder(b['mode']));
   });
 
-  // Calculate the total net amount
   double totalNetAmount = 0;
   for (var item in itemDetails) {
     totalNetAmount += (item['net'] ?? 0);
@@ -4064,33 +3819,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
     columnSpacing: 20,
     columns: const [
-      DataColumn(
-        label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Mode of Sale', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Qty', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Taxable Amount', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('VAT', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      DataColumn(
-        label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
+      DataColumn(label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Mode of Sale', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Qty', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Taxable Amount', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('VAT', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold))),
     ],
     rows: [
-      // Regular data rows
       ...List.generate(itemDetails.length, (index) {
         final data = itemDetails[index];
         return DataRow(cells: [
@@ -4104,7 +3842,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
         ]);
       }),
-      // Total row
       DataRow(
         color: WidgetStateProperty.all(Colors.white),
         cells: [
@@ -4114,15 +3851,11 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
-          const DataCell(
-            Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          ),
-          DataCell(
-            Text(
-              totalNetAmount.toStringAsFixed(2),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-          ),
+          const DataCell(Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+          DataCell(Text(
+            totalNetAmount.toStringAsFixed(2),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          )),
         ],
       ),
     ],

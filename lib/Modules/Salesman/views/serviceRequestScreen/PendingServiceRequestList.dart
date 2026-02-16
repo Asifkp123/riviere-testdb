@@ -26,6 +26,7 @@ class Pendingservicerequestlist extends StatelessWidget {
   final String addedRoute;
   final String region;
   final String regionId;
+  final String routeId;
 
   const Pendingservicerequestlist({
     super.key,
@@ -35,6 +36,7 @@ class Pendingservicerequestlist extends StatelessWidget {
     required this.addedRoute,
     required this.region,
     required this.regionId,
+    required this.routeId,
   });
 
   @override
@@ -42,7 +44,7 @@ class Pendingservicerequestlist extends StatelessWidget {
     return IssueListScreen(
       addedById: addedById,
       addedByName: addedByName,
-      addedByPhone: addedByPhone, region: region, regionId: regionId,
+      addedByPhone: addedByPhone, region: region, regionId: regionId,routeId: routeId,
     );
   }
 }
@@ -53,6 +55,7 @@ class IssueListScreen extends StatelessWidget {
   final String addedByPhone;
   final String region;
   final String regionId;
+  final String routeId;
 
   const IssueListScreen({
     super.key,
@@ -61,6 +64,7 @@ class IssueListScreen extends StatelessWidget {
     required this.addedByPhone,
     required this.region,
     required this.regionId,
+    required this.routeId,
   });
 
   @override
@@ -108,7 +112,7 @@ class IssueListScreen extends StatelessWidget {
                       userRegionId: regionId,
                       userRegion: region,
                       userDesignation: jobRole,
-                      userPhoto: '',request: request,from:'Sales', fromWhere: 'SERVICED',
+                      userPhoto: '',request: request,from:'Sales', fromWhere: 'SERVICED',routeId: routeId,
 
                     ),context);
 
