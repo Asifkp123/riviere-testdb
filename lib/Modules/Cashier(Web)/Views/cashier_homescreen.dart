@@ -1614,7 +1614,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                 try {
 
-                                  print(index.toString()+' INDEXXX 1212121221');
                                   DateTime day = cashierPro.selectedCashierDateTime;
                                   DateTime startDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
