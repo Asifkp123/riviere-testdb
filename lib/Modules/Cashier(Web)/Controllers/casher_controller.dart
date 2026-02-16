@@ -5859,34 +5859,47 @@ class CashierProvider with ChangeNotifier {
           'amount': 0,
         });
       }
-      if (data["PAYMENT_TYPE"] != null && (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-        
-        String couponName = (data["COUPON_NAME"] ?? "").toString();
-        if (couponName.isEmpty && couponCount > 0) {
-           couponName = "Coupon"; // Fallback if name is missing
+// OLD single-coupon block → REPLACE with this
+      if (data["PAYMENT_TYPE"] != null &&
+          (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+        if (couponDetailsList.isEmpty) {
+          print("DEBUG: BillId: $billId, COUPON in PAYMENT_TYPE but COUPON_DETAILS is empty");
         }
-        
-        print("DEBUG: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName', DB_Name: '${data["COUPON_NAME"]}'");
 
-        if (couponCount > 0) {
-          final couponWaterAmount = couponCount * unitPrice;
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> couponMap =
+          couponEntry as Map<String, dynamic>;
 
-          productMap["Water"]!['count'] += couponCount;
-          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
+          final double totalAmount = (couponMap["total_amount"] ?? 0).toDouble();
+          String couponName = (couponMap["coupon_name"] ?? "").toString().trim();
+
+          if (couponName.isEmpty) couponName = "Coupon"; // fallback
+
+          print("DEBUG: BillId: $billId, CouponName: '$couponName', "
+              "RedeemedCount: $redeemedCount, LeafPrice: $unitPrice, Total: $totalAmount");
+
+          if (redeemedCount <= 0) continue;
+
+          // ✅ Add redeemed coupon bottles to Water count
+          productMap["Water"]!['count'] += redeemedCount.toDouble();
+          productMap["Water"]!['totalAmount'] += totalAmount;
 
           productMap["Water"]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
-            'quantity': couponCount,
+            'quantity': redeemedCount.toDouble(),
             'unitPrice': unitPrice,
-            'amount': couponWaterAmount,
-            'couponName': couponName, 
+            'amount': totalAmount,
+            'couponName': couponName,
           });
         }
-      }
-      // ----------------------------------------------------------
+      }      // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
       if (data['PRODUCTS'] is Map<String, dynamic>) {
@@ -11990,10 +12003,12 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
   double totalCouponPrice = 0.0;
   int totalUniqueCustomers = 0;
 
-  Future<void> fetchCouponReportsByRoute(String routeNumber, DateTime startOfDay, DateTime endOfDay, String staffID,
-
-      )
-  async {
+  Future<void> fetchCouponReportsByRoute(
+      String routeNumber,
+      DateTime startOfDay,
+      DateTime endOfDay,
+      String staffID,
+      ) async {
     try {
       couponLeafWiseReportMap.clear();
 
@@ -12006,8 +12021,6 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       Set<String> uniqueCustomerPhones = {};
 
       print('$routeNumber LKFROLIFJROFJR $staffID');
-
-
 
       QuerySnapshot snap = await FirebaseFirestore.instance
           .collection("BILLS")
@@ -12022,22 +12035,18 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
         print(doc.id + ' KRRJKFRFR ' + staffID);
         final data = doc.data() as Map<String, dynamic>;
 
-        // ✅ Extract coupon data directly from document (matching second function)
-        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
-        final String couponName =
-            (data["COUPON_NAME"]?.toString() ?? "").trim();
-        final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-        final String customerPhone =
-            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+        // ✅ Extract COUPON_DETAILS array (new multi-coupon structure)
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
-        if (couponCount == 0 || couponName.isEmpty) {
-          print(
-              "⚠️ Skipping bill ${data["BILL_ID"]}: couponCount=$couponCount, couponName='$couponName'");
+        if (couponDetailsList.isEmpty) {
+          print("⚠️ Skipping bill ${data["BILL_ID"]}: no COUPON_DETAILS found");
           continue;
         }
 
-        final double lineTotal = couponCount * unitPrice;
+        final String customerPhone =
+        (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+        final String customerName = data["CUSTOMER_NAME"] ?? "Unknown";
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
         // ✅ Add to unique customers set
@@ -12045,47 +12054,70 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
           uniqueCustomerPhones.add(customerPhone);
         }
 
-        // ✅ Create bill detail
-        final billDetail = BillDetail(
-          customerName: data["CUSTOMER_NAME"] ?? "Unknown",
-          customerPhone: customerPhone,
-          quantity: couponCount,
-          totalPrice: lineTotal,
-          time: saleDate,
-        );
+        // ✅ Iterate each coupon entry in the array
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> couponMap =
+          couponEntry as Map<String, dynamic>;
 
-        final String key =
-            "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+          final String couponId =
+          (couponMap["coupon_id"]?.toString() ?? "").trim();
+          final String couponName =
+          (couponMap["coupon_name"]?.toString() ?? "").trim();
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          final double unitPrice =
+          (couponMap["leaf_price"] ?? 0).toDouble();
+          final double lineTotal =
+          (couponMap["total_amount"] ?? 0).toDouble();
 
-        print('$key JJFKRJFKRFJR ');
+          if (redeemedCount == 0 || couponName.isEmpty) {
+            print(
+                "⚠️ Skipping coupon entry in bill ${data["BILL_ID"]}: "
+                    "redeemedCount=$redeemedCount, couponName='$couponName'");
+            continue;
+          }
 
-        if (couponLeafWiseReportMap.containsKey(key)) {
-          final existing = couponLeafWiseReportMap[key]!;
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: existing.billId,
-            couponId: existing.couponId,
-            couponName: existing.couponName,
-            unitPrice: existing.unitPrice,
-            couponCount: existing.couponCount + couponCount,
-            totalPrice: existing.totalPrice + lineTotal,
-            saleDate: saleDate,
-            billDetails: [...existing.billDetails, billDetail],
-          );
-        } else {
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: data["BILL_ID"] ?? "",
-            couponId: couponId,
-            couponName: couponName,
-            unitPrice: unitPrice,
-            couponCount: couponCount,
+          // ✅ Create bill detail for this coupon entry
+          final billDetail = BillDetail(
+            customerName: customerName,
+            customerPhone: customerPhone,
+            quantity: redeemedCount,
             totalPrice: lineTotal,
-            saleDate: saleDate,
-            billDetails: [billDetail],
+            time: saleDate,
           );
+
+          final String key =
+              "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+
+          print('$key JJFKRJFKRFJR');
+
+          if (couponLeafWiseReportMap.containsKey(key)) {
+            final existing = couponLeafWiseReportMap[key]!;
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: existing.billId,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              unitPrice: existing.unitPrice,
+              couponCount: existing.couponCount + redeemedCount,
+              totalPrice: existing.totalPrice + lineTotal,
+              saleDate: saleDate,
+              billDetails: [...existing.billDetails, billDetail],
+            );
+          } else {
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: data["BILL_ID"] ?? "",
+              couponId: couponId,
+              couponName: couponName,
+              unitPrice: unitPrice,
+              couponCount: redeemedCount,
+              totalPrice: lineTotal,
+              saleDate: saleDate,
+              billDetails: [billDetail],
+            );
+          }
         }
       }
 
-      // ✅ Calculate totals from aggregated data
+      // ✅ Calculate totals from aggregated map
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, item) => sum + item.couponCount);
 
@@ -12095,16 +12127,18 @@ if(agreementType == "CANCEL"&&fromWhere!="LOST"){
       totalUniqueCustomers = uniqueCustomerPhones.length;
 
       print(
-          "✅ Aggregated ${snap.docs.length} bills into ${couponLeafWiseReportMap.length} unique coupons");
+          "✅ Aggregated ${snap.docs.length} bills into "
+              "${couponLeafWiseReportMap.length} unique coupon types");
       print(
-          "📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
+          "📊 Total Qty: $totalCouponQuantity | "
+              "Total Price: ${totalCouponPrice.toStringAsFixed(2)} | "
+              "Unique Customers: $totalUniqueCustomers");
 
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
-  }
-  Future<void> fetchCouponReportsByRoute2(
+  }  Future<void> fetchCouponReportsByRoute2(
       String routeNumber,
       DateTime startOfDay,
       DateTime endOfDay,
