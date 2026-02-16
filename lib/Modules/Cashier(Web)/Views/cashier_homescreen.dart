@@ -1619,6 +1619,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
                                   if (index == 0) {
+                                    print(' First index clicked ........ ');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId),
                                       Future.delayed(const Duration(milliseconds: 500)),
