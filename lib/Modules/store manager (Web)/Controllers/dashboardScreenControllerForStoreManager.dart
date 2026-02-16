@@ -1584,11 +1584,25 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       }
 
       DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
+
       QuerySnapshot products = await stockDoc.reference
           .collection('PRODUCTS')
           .get();
 
       for (var product in products.docs) {
+        final productData = product.data() as Map<String, dynamic>;
+
+        print("🛒 Product Data: $productData");
+
+        // if COUPON_ID exists
+        if (productData.containsKey('COUPON_ID') &&
+            productData['COUPON_ID'] != null &&
+            productData['COUPON_ID'].toString().trim().isNotEmpty) {
+
+          print("🚫 Skipping product because COUPON_ID exists");
+          continue;
+        }
+
         int stock = product.get('STOCK') ?? 0;
         if (stock > 0) {
           productsWithStock.add({
