@@ -363,7 +363,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.6,
       'Customer Id': 1.5,
-      'Product': 1.8,
+      'Product': 2.8,
       'Price': 1.0,
       'Qty': 0.9,
       'Cash': 1.1,
@@ -405,13 +405,23 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
+
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    List<Map<String, dynamic>> productList = [];
+    if (row['products'] != null && row['products'] is List) {
+      productList = List<Map<String, dynamic>>.from(row['products']);
+    }
+
+    if (productList.isEmpty) {
+      productList.add({'productName': '', 'price': 0.0, 'qty': 0});
+    }
+
     final flexMap = {
       'SL No.': 0.7,
       'Customer Name': 2.0,
       'Mobile number': 1.6,
       'Customer Id': 1.5,
-      'Product': 1.8,
+      'Product': 2.8,
       'Price': 1.0,
       'Qty': 0.9,
       'Cash': 1.1,
@@ -421,55 +431,83 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Time': 1.2,
     };
 
-    final double totalCash = (row['by cash'] ?? 0).toDouble();
-    final double totalCard = (row['by card'] ?? 0).toDouble();
-    final double totalCoupon = (row['by coupon'] ?? 0).toDouble();
+    return Column(
+      children: List.generate(productList.length, (i) {
+        final product = productList[i];
+        final double productsGrandTotal = productList.fold(
+          0.0,
+              (sum, p) => sum + ((p['price'] ?? 0) * (p['qty'] ?? 0)),
+        );
 
-    // ✅ Extract only WATER product
-    List<Map<String, dynamic>> products = [];
-    if (row['products'] != null && row['products'] is List) {
-      products = List<Map<String, dynamic>>.from(row['products']);
-    }
+        double productTotal =
+            (product['price'] ?? 0) * (product['qty'] ?? 0);
 
-    Map<String, dynamic>? waterProduct;
+        double cashShare = productsGrandTotal > 0
+            ? ((row['by cash'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
 
-    for (var p in products) {
-      if ((p['category'] ?? '').toString().toLowerCase() == "water") {
-        waterProduct = p;
-        break; // only first water
-      }
-    }
+        double cardShare = productsGrandTotal > 0
+            ? ((row['by card'] ?? 0) * (productTotal / productsGrandTotal))
+            : 0.0;
+        double couponShare = (row['by coupon'] ?? 0);
 
-    final String productName = waterProduct?['productName'] ?? '';
-    final double productPrice =
-    (waterProduct?['price'] ?? 0).toDouble();
-    final double productQty =
-    (waterProduct?['qty'] ?? 0).toDouble();
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
+          ),
+          child: Row(
+            children: [
+              _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
+                  flexMap['Customer Name']!,
+                  alignLeft: true),
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
+                  flexMap['Mobile number']!),
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
+                  flexMap['Customer Id']!),
+              _buildCell(product['productName'] ?? '', flexMap['Product']!,
+                  alignLeft: true),
+              _buildCell((product['price'] ?? 0).toStringAsFixed(2),
+                  flexMap['Price']!),
+              _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+              // _buildCell(
+              //     i == 0
+              //         ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
+              //         : '',
+              //     flexMap['Cash']!),
+              _buildCell(
+                cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['Cash']!,
+              ),
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
-      ),
-      child: Row(
-        children: [
-          _buildCell('${index + 1}', flexMap['SL No.']!),
-          _buildCell(row['customer name'] ?? '', flexMap['Customer Name']!, alignLeft: true),
-          _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
-          _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
-
-          // ✅ Only WATER shown
-          _buildCell(productName, flexMap['Product']!, alignLeft: true),
-          _buildCell(productPrice.toStringAsFixed(2), flexMap['Price']!),
-          _buildCell(productQty.toStringAsFixed(0), flexMap['Qty']!),
-
-          _buildCell('${totalCash.toStringAsFixed(2)} AED', flexMap['Cash']!),
-          _buildCell('${totalCard.toStringAsFixed(2)} AED', flexMap['Card']!),
-          _buildCell('${totalCoupon.toStringAsFixed(2)} AED', flexMap['Coupon']!),
-          _buildCell('${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED', flexMap['Total']!),
-          _buildCell(outputTimeFormat.format(row['time']), flexMap['Time']!),
-        ],
-      ),
+              // _buildCell(
+              //     i == 0
+              //         ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
+              //         : '',
+              //     flexMap['Card']!),
+              _buildCell(
+                cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00',
+                flexMap['Card']!,
+              ),
+              _buildCell(
+                couponShare > 0
+                    ? '${couponShare.toStringAsFixed(2)} AED'
+                    : '0.00',
+                flexMap['Coupon']!,
+              ),
+              _buildCell(
+                  i == 0
+                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+                      : '',
+                  flexMap['Total']!),
+              _buildCell(
+                  i == 0 ? outputTimeFormat.format(row['time']) : '',
+                  flexMap['Time']!),
+            ],
+          ),
+        );
+      }),
     );
   }
 

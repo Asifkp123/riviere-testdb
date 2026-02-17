@@ -272,7 +272,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         addedById: widget.userId,
                         addedbyName: widget.userName,
                         addedbyPhone: widget.userPhone,
-                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'', fromWhere: 'SM',
+                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'', fromWhere: 'SM',routeId: widget.routeId,
                       ), context);
                     },
                     icon: Badge.count(

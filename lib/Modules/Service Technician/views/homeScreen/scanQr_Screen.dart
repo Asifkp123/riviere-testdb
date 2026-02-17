@@ -37,10 +37,11 @@ class ScanQrScreen extends StatefulWidget {
   String userPhoto;
   String from;
   String fromWhere;
+  String routeId;
 
    ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,
      required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,
-     required this.userPhoto,required this.request,required this.from,required this.fromWhere});
+     required this.userPhoto,required this.request,required this.from,required this.fromWhere,required this.routeId});
 
   @override
   State<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -63,6 +64,11 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   }
   @override
   Widget build(BuildContext context) {
+    print(widget.fromWhere);
+    print("ffffffffffffffffff");
+    print("Route Numberrrrrrrrrrrr: ${widget.userRouteNumber}");
+    print("regionIdd: ${widget.userRegionId}");
+    print("Route IDddddddddddddddddd: ${widget.routeId}");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     // Future.delayed(const Duration(seconds: 2), () {
@@ -218,24 +224,70 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                 height: 47,
                                 width: width / 1.1,
                                 fontweight: wt400,
-                                onPressed:() async {
-                                  if(widget.fromWhere=="SERVICED"){
-                                    bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
-                                    if(serialNumber){
+                                // onPressed:() async {
+                                  // if(widget.fromWhere=="SERVICED"){
+                                  //   bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
+                                  //   if(serialNumber){
+                                  //     servicedSuccessDialogForSm(context);
+                                  //     serviceReqPro.returnedFromStore(widget.request.serviceRequestId,serviceReqPro.pickedUpProductSerialCt.text);
+                                  //   }
+                                  //   else {
+                                  //     if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+                                  //       showSnackbar(context, 'Please enter or scan serial number');
+                                  //     }else{
+                                  //       print("Serial number does not match");
+                                  //       showSnackbar(context, 'Serial number does not match');
+                                  //     }
+                                  //
+                                  //   }
+                                  //
+                                  // }
+                                onPressed: () async {
+                                  if(widget.fromWhere == "SERVICED") {
+                                    bool serialNumber = serviceReqPro.isProductSerialNumberEqual(
+                                        widget.request.serialNumber,
+                                        serviceReqPro.pickedUpProductSerialCt.text
+                                    );
+
+                                    if(serialNumber) {
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                            child:Center(child: Image.asset('assets/loading.gif', scale: 5)),
+                                          );
+                                        },
+                                      );
+
+                                      await serviceReqPro.returnedFromStore(
+                                          widget.request.serviceRequestId,
+                                          serviceReqPro.pickedUpProductSerialCt.text
+                                      );
+
+                                      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                      await salesmanPro.decrementInStocks(
+                                          widget.routeId,
+                                          widget.userRegionId,
+                                          widget.userRouteNumber,
+                                          '',
+                                          widget.userId
+                                      );
+
+                                      Navigator.pop(context);
+
                                       servicedSuccessDialogForSm(context);
-                                      serviceReqPro.returnedFromStore(widget.request.serviceRequestId,serviceReqPro.pickedUpProductSerialCt.text);
-                                    }
-                                    else {
-                                      if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
+
+                                    } else {
+                                      if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty) {
                                         showSnackbar(context, 'Please enter or scan serial number');
-                                      }else{
+                                      } else {
                                         print("Serial number does not match");
                                         showSnackbar(context, 'Serial number does not match');
                                       }
-          
                                     }
-          
-                                  }else{
+                                  }
+                                  else{
                                     final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
                                     serviceTechPro.clearEstimateDateTime();
                                     bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
@@ -260,23 +312,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
           
                                     }
                                   }
-          
-                
-                                  // if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
-                                  //   salesmanPro.isLoadingPickUp(true);
-                                  //
-                                  //   final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
-                                  //   if (product != null) {
-                                  //
-                                  //     print("✅ Found product: ${product.productName}, price: ${product.price}");
-                                  //     alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
-                                  //     salesmanPro.isLoadingPickUp(false);
-                                  //   } else {
-                                  //     print("❌ Product not found or not active");
-                                  //     showSnackbar(context, 'Product not found or not active');
-                                  //     salesmanPro.isLoadingPickUp(false);
-                                  //   }
-                                  // }
+
                 
                                 }),
                           );

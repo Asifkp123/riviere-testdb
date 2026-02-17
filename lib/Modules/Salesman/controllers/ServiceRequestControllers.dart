@@ -1135,7 +1135,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String userID,
       String userName,
       String userPhone,
-      String serviceRequestId) async {
+      String serviceRequestId)
+  async {
     // Validate customerId
     if (customerId == null || customerId.isEmpty) {
       print("Invalid customerId: $customerId");
@@ -1201,6 +1202,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["SERVICE_REQUESTID"] = serviceRequestId;
     serviceAgreementMap["AGREEMENT_TYPE"] = 'RETURN';
     serviceAgreementMap["AGREEMENT_ID"] = 'Rt$customerId';
+    serviceAgreementMap["SERVICE_PICK_UP"] = "NO";
+    serviceAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
 
     if (customerData.containsKey("ORDERED_PRODUCTS")) {
       serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
@@ -1439,6 +1442,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> returnedFromStore(String requestId,String serialNo) async {
+    print("Returning request $requestId with serial $serialNo");
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
@@ -1466,6 +1470,53 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'STATUS_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
+    final serviceRequestDoc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
+
+    if (serviceRequestDoc.exists) {
+      final serviceData = serviceRequestDoc.data() as Map<String, dynamic>;
+      final String routeNumber = serviceData['ROUTE_NUMBER'] ?? '';
+      final String regionId = serviceData['REGION_ID'] ?? '';
+      final String customerId = serviceData['CUSTOMER_ID'] ?? '';
+      final String customerName = serviceData['CUSTOMER_NAME'] ?? '';
+
+      final String servicedProductId = '1771058873499';
+      final String servicedProductName = 'Serviced Hot and Cool Dispenser';
+      final String servicedProductCategory = 'Accessories';
+      final String productCategoryId = '1739006945144';
+      final int quantity = 1;
+
+      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      final billId = 'SR_$transferId';
+      final Map<String, dynamic> serviceReturnData = {
+        'BILL_ID': billId,
+        'TRANSFER_ID': transferId,
+        'TRANSFER_TYPE': 'SERVICE_RETURN',
+        'ROUTE_NUMBER': routeNumber,
+        'REGION_ID': regionId,
+        'ADDED_BY_ID': userId,
+        'ADDED_BY_NAME': userName,
+        'ADDED_BY_PHONE': userPhone,
+        'ADDED_BY_DESIGNATION': 'SERVICE TECHNICIAN',
+        'ADDED_BY_DATE': FieldValue.serverTimestamp(),
+        'SERVICE_REQUEST_ID': requestId,
+        'SERIAL_NUMBER': serialNo,
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerName,
+        'OTHER_PRODUCTS': [
+          {
+            'productId': servicedProductId,
+            'productName': servicedProductName,
+            'productCategory': servicedProductCategory,
+            'productCategory_id': productCategoryId,
+            'quantity': quantity,
+          }
+        ],
+      };
+
+      await db.collection('STOCK_TRANSFER').doc(billId).set(serviceReturnData);
+      await db.collection('BILLS').doc(billId).set(serviceReturnData);
+    }
+
     pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
 
     notifyListeners();
@@ -1567,8 +1618,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String status,
       String category,
       DateTime startDate,
-      DateTime endDate) async {
+      DateTime endDate)
+  async {
     try {
+      print("Fetching service requests for region: $regionId, status: $status, category: $category, startDate: $startDate, endDate: $endDate");
       _isLoading = true;
       _error = null;
       notifyListeners();
@@ -2756,6 +2809,45 @@ clearSerialNumber(){
     }
   }
 
+
+  /// update agrements status ............
+
+
+  Future<bool> updateServicePickupStatus(String customerId) async {
+    try {
+      final now = DateTime.now();
+      final todayStart = DateTime(now.year, now.month, now.day);
+      final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final querySnapshot = await db
+          .collection('SERVICE_AGREEMENTS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
+          .where('SERVICE_PICK_UP', isEqualTo: 'NO')
+          .where('SERVICE_PICK_UP_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where('SERVICE_PICK_UP_DATE', isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print(' No matching agreement found for customerId: $customerId');
+        return false;
+      }
+      final agreementDoc = querySnapshot.docs.first;
+
+      await agreementDoc.reference.set({
+        'SERVICE_PICK_UP': 'YES',
+      }, SetOptions(merge: true));
+
+      print('SERVICE_PICK_UP updated to YES for agreement: ${agreementDoc.id}');
+      return true;
+
+    } catch (e) {
+      print('Error updating service pickup status: $e');
+      return false;
+    }
+  }
+
+
+
 }
 
 // Add this extension at the top of your file if not already present
@@ -2763,4 +2855,9 @@ extension StringExtension on String {
   String capitalize() {
     return "${this[0].toUpperCase()}${substring(1).toLowerCase()}";
   }
+
+
+
+
+
 }

@@ -442,8 +442,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 case "Pending":
                   final prefs = await SharedPreferences.getInstance();
                   final region = prefs.getString('regionId');
-                  if (region != null && region.isNotEmpty) {
-                    salesmanPro.fetchCoupons(region);
+                  if (addedById != null && addedById.isNotEmpty) {
+                    salesmanPro.fetchCouponsStaff(addedById);
                   }
 
                   salesmanPro.toggleDismiss();

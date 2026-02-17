@@ -75,7 +75,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ),
               child: Center(
                 child: Text(
-                  'Driver',
+                  'Route',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,

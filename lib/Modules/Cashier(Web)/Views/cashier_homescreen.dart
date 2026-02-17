@@ -512,84 +512,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ):const SizedBox(),
                       Row(
                         children: [
-                          // Visibility(visible:fromWhere != 'BRANCH_MANAGER',
-                          //   child: InkWell(
-                          //     onTap: () {
-                          //       print("ddddddddddddddddd");
-                          //       if (fromWhere == 'ROUTE') {
-                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                          //
-                          //         SearchSalesmanDetailsModel? selectedSalesman;
-                          //
-                          //         try {
-                          //           selectedSalesman = cashierProvider.searchedSalesMansList
-                          //               .firstWhere((element) => element.isSelected);
-                          //         } catch (e) {
-                          //           selectedSalesman = null;
-                          //         }
-                          //
-                          //         final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
-                          //         final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
-                          //         final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
-                          //         print("Selected Staff ID (ROUTE): $staffIdToUse");
-                          //         print("Selected Staff Name : $staffNameToUse");
-                          //         cashierProvider.creditSearchController.clear();
-                          //         cashierProvider.filterStartDate = null;
-                          //         cashierProvider.filterEndDate = null;
-                          //         callNext(CreditSettlementScreen(staffId: staffIdToUse,
-                          //           route: routeNumber,
-                          //           staffName: staffNameToUse,staffJobRole: staffJobRolee,
-                          //           routeList: routeList,
-                          //           isSelectedStaff: true,
-                          //           fromWhere: 'DASHBOARD',
-                          //           autoOpenDialog: true,
-                          //         ), context);
-                          //       } else if (fromWhere == 'SALES_EXECUTIVE') {
-                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                          //         cashierProvider.creditSearchController.clear();
-                          //         cashierProvider.filterStartDate = null;
-                          //         cashierProvider.filterEndDate = null;
-                          //         callNext(CreditSettlementScreen(staffId: docId,
-                          //           route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
-                          //           routeList: routeList,
-                          //           isSelectedStaff: true,
-                          //           fromWhere: 'DASHBOARD',
-                          //           autoOpenDialog: true,
-                          //         ), context);
-                          //       }
-                          //     },
-                          //     child: Container(
-                          //         height: 40,
-                          //         width: 185,
-                          //         decoration: BoxDecoration(
-                          //             borderRadius: BorderRadius.circular(9),
-                          //             image: const DecorationImage(
-                          //                 image: AssetImage(
-                          //                     "assets/images/settlebg.png"),
-                          //                 fit: BoxFit.cover)),
-                          //         child: Row(
-                          //           mainAxisAlignment: MainAxisAlignment.center,
-                          //           children: [
-                          //             const Icon(
-                          //               Icons.credit_card,
-                          //               color: whiteFFFF,
-                          //               size: 15,
-                          //             ),
-                          //             const SizedBox(
-                          //               width: 5,
-                          //             ),
-                          //             Text(
-                          //               "Credit Settlement",
-                          //               style: GoogleFonts.poppins(
-                          //                 fontWeight: FontWeight.w500,
-                          //                 fontSize: 14,
-                          //                 color: whiteFFFF,
-                          //               ),
-                          //             ),
-                          //           ],
-                          //         )),
-                          //   ),
-                          // ),
                           SizedBox(
                             width: width / 60,
                           ),
@@ -597,6 +519,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               builder: (context33, cashierPro, child) {
                               return InkWell(
                                 onTap: () {
+
                                   if(widget.fromWhere=="SALES_EXECUTIVE"){
                                     cashierPro.addToCashierSearchedTabList('SALES_EXECUTIVE',widget.docId,widget.searchedModel.staffName,widget.searchedModel.staffId,widget.searchedModel.staffPhone,widget.searchedModel.staffJobRole,
                                         widget.searchedModel.routeNumber,widget.queryId,widget.searchedModel.creditLimit,[]);
@@ -688,7 +611,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             splashColor: Colors.transparent,
                                             hoverColor: Colors.transparent,
                                             onTap: () async {
-                                              print(' code is printing here');
+                                              cashierPro.closeExpandedtoggle();
                                               if (cashierPro.isFetchingSalesReport) return;
                                               if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                                 cashierPro.setDriverSelected(true);
@@ -1487,6 +1410,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
                                   if (index == 0) {
+                                    print(' KJRFNJKRNERF ${widget.docId}');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsByRouteFromTotalSales(widget.routeNumber,widget.regionId),
                                       Future.delayed(const Duration(milliseconds: 500)),
@@ -1619,8 +1543,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
                                   if (index == 0) {
+                                    print(' First index clicked ........ ');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId),
+                                      // cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchStaffId,startDate,endDate),
                                       Future.delayed(const Duration(milliseconds: 500)),
                                     ]);
                                     Navigator.pop(context);
