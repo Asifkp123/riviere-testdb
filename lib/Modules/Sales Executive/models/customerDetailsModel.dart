@@ -76,14 +76,13 @@ class CustomerDetailsModel {
   final int? focBottlesCount;
   bool? enableDndStatus;
   final String? customerTaxCategory;
-    final String? poNumber;
+  final String? poNumber;
   double totalVatAmount;
   final String? priceChangeStatus;
   final int? marketingFocBottlesCount;
   final int? approvedMarketingFocBottles;
   final String? marketingFocStatus;
   final String? sameCustomerStatus;
-
 
   // final String? section;
 
@@ -160,14 +159,13 @@ class CustomerDetailsModel {
     this.focBottlesCount,
     this.enableDndStatus,
     this.customerTaxCategory,
-     this.poNumber,
-     required this.totalVatAmount,
+    this.poNumber,
+    required this.totalVatAmount,
     this.priceChangeStatus,
     this.marketingFocBottlesCount,
     this.approvedMarketingFocBottles,
     this.marketingFocStatus,
     this.sameCustomerStatus,
-
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -203,8 +201,6 @@ class CustomerDetailsModel {
       totalAmount: 0,
       totalVatAmount: 0,
       sameCustomerStatus: "",
-
-
     );
   }
 
@@ -303,7 +299,6 @@ class CustomerDetailsModel {
             offerPercentage: '10',
             isSelected: true,
             couponVatAmountTotal: 10,
-
           ),
         },
         totalAmount: 124.0,
@@ -313,8 +308,7 @@ class CustomerDetailsModel {
         lastServiceDate: DateTime.now(),
         inActiveDate: DateTime.now(),
         section: "Section A",
-    totalVatAmount: 0
-    );
+        totalVatAmount: 0);
   }
 
   // Enhanced copyWith method to update specific fields
@@ -390,7 +384,7 @@ class CustomerDetailsModel {
     final String? section,
     final int? focBottlesCount,
     bool? enableDndStatus,
-     String? poNumber,
+    String? poNumber,
     String? customerTaxCategory,
     double? totalVatAmount,
     String? priceChangeStatus,
@@ -400,86 +394,87 @@ class CustomerDetailsModel {
     String? sameCustomerStatus,
   }) {
     return CustomerDetailsModel(
-        agreementID: agreementID ?? this.agreementID,
-        addedByName: addedByName ?? this.addedByName,
-        addedById: addedById ?? this.addedById,
-        addedByPhone: addedByPhone ?? this.addedByPhone,
-        addedByType: addedByType ?? this.addedByType,
-        enquiryId: enquiryId ?? this.enquiryId,
-        customerId: customerId ?? this.customerId,
-        customerName: name ?? this.customerName,
-        customerPhone: phone ?? this.customerPhone,
-        customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
-        classification: classification ?? this.classification,
-        isBachelor: isBachelor ?? this.isBachelor,
-        isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
-        isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
-        approvedCreditCustomer:
-            approvedCreditCustomer ?? this.approvedCreditCustomer,
-        creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
-        customerPrice: customerPrice ?? this.customerPrice,
-        buildingName: buildingName ?? this.buildingName,
-        buildingNumber: buildingNumber ?? this.buildingNumber,
-        buildingId: buildingId ?? this.buildingId,
-        location: location ?? this.location,
-        region: region ?? this.region,
-        regionId: regionId ?? this.regionId,
-        route: route ?? this.route,
-        routeId: routeId ?? this.routeId,
-        floor: floor ?? this.floor,
-        roomNumber: roomNumber ?? this.roomNumber,
-        followUpDate: followUpDate ?? this.followUpDate,
-        whatsappNumber: whatsappNumber ?? this.whatsappNumber,
-        email: email ?? this.email,
-        buildingLocation: buildingLocation ?? this.buildingLocation,
-        trnNumber: trnNumber ?? this.trnNumber,
-        streetName: streetName ?? this.streetName,
-        mainRoad: mainRoad ?? this.mainRoad,
-        landMark: landMark ?? this.landMark,
-        serviceDay: serviceDay ?? this.serviceDay,
-        latitude: latitude ?? this.latitude,
-        longitude: longitude ?? this.longitude,
-        requiredBottles: requiredBottles ?? this.requiredBottles,
-        noOfDispensers: noOfDispensers ?? this.noOfDispensers,
-        previousSupplier: previousSupplier ?? this.previousSupplier,
-        previousSupplierId: previousSupplierId ?? this.previousSupplierId,
-        currentPrice: currentPrice ?? this.currentPrice,
-        weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
-        dndStatus: dndStatus ?? this.dndStatus,
-        remarks: remarks ?? this.remarks,
-        authorityName: authorityName ?? this.authorityName,
-        designation: designation ?? this.designation,
-        staffPhone: staffPhone ?? this.staffPhone,
-        paymentMode: paymentMode ?? this.paymentMode,
-        paymentTerm: paymentTerm ?? this.paymentTerm,
-        creditLimit: creditLimit ?? this.creditLimit,
-        paymentType: paymentType ?? this.paymentType,
-        customerStatus: customerStatus ?? this.customerStatus,
-        vacationFrom: vacationFrom ?? this.vacationFrom,
-        vacationTo: vacationTo ?? this.vacationTo,
-        vacationRemarks: vacationRemarks ?? this.vacationRemarks,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        followUpHistoryList:
-            followUpHistoryList ?? List.from(this.followUpHistoryList),
-        fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
-        products:
-            products != null ? Map.from(products) : Map.from(this.products),
-        coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
-        totalAmount: totalAmount ?? this.totalAmount,
-        dsrBottles: dsrBottles ?? this.dsrBottles,
-        approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
-        lastServiceDate: lastServiceDate ?? this.lastServiceDate,
-        inActiveDate: lastServiceDate ?? this.lastServiceDate,
-        section: section ?? this.section,
-        focBottlesCount: focBottlesCount ?? this.focBottlesCount,
-        enableDndStatus: enableDndStatus ?? this.enableDndStatus,
-      poNumber: poNumber??this.poNumber,
+      agreementID: agreementID ?? this.agreementID,
+      addedByName: addedByName ?? this.addedByName,
+      addedById: addedById ?? this.addedById,
+      addedByPhone: addedByPhone ?? this.addedByPhone,
+      addedByType: addedByType ?? this.addedByType,
+      enquiryId: enquiryId ?? this.enquiryId,
+      customerId: customerId ?? this.customerId,
+      customerName: name ?? this.customerName,
+      customerPhone: phone ?? this.customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
+      classification: classification ?? this.classification,
+      isBachelor: isBachelor ?? this.isBachelor,
+      isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+      isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
+      approvedCreditCustomer:
+          approvedCreditCustomer ?? this.approvedCreditCustomer,
+      creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
+      customerPrice: customerPrice ?? this.customerPrice,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      buildingId: buildingId ?? this.buildingId,
+      location: location ?? this.location,
+      region: region ?? this.region,
+      regionId: regionId ?? this.regionId,
+      route: route ?? this.route,
+      routeId: routeId ?? this.routeId,
+      floor: floor ?? this.floor,
+      roomNumber: roomNumber ?? this.roomNumber,
+      followUpDate: followUpDate ?? this.followUpDate,
+      whatsappNumber: whatsappNumber ?? this.whatsappNumber,
+      email: email ?? this.email,
+      buildingLocation: buildingLocation ?? this.buildingLocation,
+      trnNumber: trnNumber ?? this.trnNumber,
+      streetName: streetName ?? this.streetName,
+      mainRoad: mainRoad ?? this.mainRoad,
+      landMark: landMark ?? this.landMark,
+      serviceDay: serviceDay ?? this.serviceDay,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      requiredBottles: requiredBottles ?? this.requiredBottles,
+      noOfDispensers: noOfDispensers ?? this.noOfDispensers,
+      previousSupplier: previousSupplier ?? this.previousSupplier,
+      previousSupplierId: previousSupplierId ?? this.previousSupplierId,
+      currentPrice: currentPrice ?? this.currentPrice,
+      weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
+      dndStatus: dndStatus ?? this.dndStatus,
+      remarks: remarks ?? this.remarks,
+      authorityName: authorityName ?? this.authorityName,
+      designation: designation ?? this.designation,
+      staffPhone: staffPhone ?? this.staffPhone,
+      paymentMode: paymentMode ?? this.paymentMode,
+      paymentTerm: paymentTerm ?? this.paymentTerm,
+      creditLimit: creditLimit ?? this.creditLimit,
+      paymentType: paymentType ?? this.paymentType,
+      customerStatus: customerStatus ?? this.customerStatus,
+      vacationFrom: vacationFrom ?? this.vacationFrom,
+      vacationTo: vacationTo ?? this.vacationTo,
+      vacationRemarks: vacationRemarks ?? this.vacationRemarks,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      followUpHistoryList:
+          followUpHistoryList ?? List.from(this.followUpHistoryList),
+      fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
+      products: products != null ? Map.from(products) : Map.from(this.products),
+      coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
+      totalAmount: totalAmount ?? this.totalAmount,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
+      lastServiceDate: lastServiceDate ?? this.lastServiceDate,
+      inActiveDate: lastServiceDate ?? this.lastServiceDate,
+      section: section ?? this.section,
+      focBottlesCount: focBottlesCount ?? this.focBottlesCount,
+      enableDndStatus: enableDndStatus ?? this.enableDndStatus,
+      poNumber: poNumber ?? this.poNumber,
       customerTaxCategory: customerTaxCategory ?? this.customerTaxCategory,
-      totalVatAmount: totalVatAmount??this.totalVatAmount,
+      totalVatAmount: totalVatAmount ?? this.totalVatAmount,
       priceChangeStatus: priceChangeStatus ?? this.priceChangeStatus,
-      marketingFocBottlesCount: marketingFocBottlesCount ?? this.marketingFocBottlesCount,
-      approvedMarketingFocBottles: approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
+      marketingFocBottlesCount:
+          marketingFocBottlesCount ?? this.marketingFocBottlesCount,
+      approvedMarketingFocBottles:
+          approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus ?? this.marketingFocStatus,
       sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
     );
@@ -521,23 +516,11 @@ class CustomerDetailsModel {
       }
     });
 
-    // Deep copy of coupons
+    // Deep copy of coupons - keep as raw Maps to preserve all database fields
     final Map<String, dynamic> clonedCoupons = {};
     coupons.forEach((key, value) {
-      if (value is CouponModel) {
-        clonedCoupons[key] = CouponModel(
-          qty: value.qty,
-          couponId: value.couponId,
-          name: value.name,
-          price: value.price,
-          symbol: value.symbol,
-          offerPrice: value.offerPrice,
-          offer: value.offer,
-          region: value.region,
-          offerPercentage: value.offerPercentage,
-          isSelected: value.isSelected,
-          couponVatAmountTotal: value.couponVatAmountTotal,
-        );
+      if (value is Map<String, dynamic>) {
+        clonedCoupons[key] = Map<String, dynamic>.from(value);
       }
     });
 
@@ -732,12 +715,15 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-    Map<String, CouponModel> coupons = {};
+    // Keep coupons as raw Map data to preserve all fields from database
+    // CouponModel.fromJson() has incorrect field mappings (expects QUANTITY instead of LEAF_COUNT)
+    Map<String, dynamic> coupons = {};
     if (map['COUPONS'] != null) {
       try {
         final couponMap = map['COUPONS'] as Map<String, dynamic>;
         couponMap.forEach((key, value) {
-          coupons[key] = CouponModel.fromJson(value as Map<String, dynamic>);
+          // Store the raw map data to preserve all database fields
+          coupons[key] = value as Map<String, dynamic>;
         });
       } catch (e) {
         print('Error parsing COUPONS: $e');
@@ -753,7 +739,11 @@ class CustomerDetailsModel {
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? "",
       customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
-      classification:map["CUSTOMER_CATEGORY"]=="Residence" ?"Residence Customer":map["CUSTOMER_CATEGORY"]=="shop" ?"Shop":map["CUSTOMER_CATEGORY"]??'Residence Customer',
+      classification: map["CUSTOMER_CATEGORY"] == "Residence"
+          ? "Residence Customer"
+          : map["CUSTOMER_CATEGORY"] == "shop"
+              ? "Shop"
+              : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
@@ -832,11 +822,13 @@ class CustomerDetailsModel {
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'] ?? 'INCLUDING',
-      poNumber: map['PO_NUMBER']??'-',
-        totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
+      poNumber: map['PO_NUMBER'] ?? '-',
+      totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
       priceChangeStatus: map['PRICE_CHANGE_STATUS'] ?? '',
-      marketingFocBottlesCount: _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
-      approvedMarketingFocBottles: _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
+      marketingFocBottlesCount:
+          _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
+      approvedMarketingFocBottles:
+          _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
     );
@@ -923,7 +915,7 @@ class CustomerDetailsModel {
       "SECTION": section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
       "CUSTOMER_TAX_CATEGORY": customerTaxCategory,
-      "PO_NUMBER":poNumber,
+      "PO_NUMBER": poNumber,
       'PRICE_CHANGE_STATUS': priceChangeStatus,
       'NUMBER_OF_MARKETING_FOC_BOTTLES': marketingFocBottlesCount,
       'APPROVED_MARKETING_FOC_BOTTLES': approvedMarketingFocBottles,
