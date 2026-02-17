@@ -72,7 +72,7 @@ class _CustomerSalesDetailsScreenState
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      // salesmanPro.fetchCoupons(widget.regionId);
+      salesmanPro.fetchCouponsStaff(widget.userId);
       // Only fetch if list is empty to prevent unnecessary calls
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
