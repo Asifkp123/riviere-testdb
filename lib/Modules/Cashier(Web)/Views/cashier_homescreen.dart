@@ -1412,6 +1412,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
                                   if (index == 0) {
+                                    print(' KJRFNJKRNERF ${widget.docId}');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsByRouteFromTotalSales(widget.routeNumber,widget.regionId),
                                       Future.delayed(const Duration(milliseconds: 500)),
@@ -1547,6 +1548,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     print(' First index clicked ........ ');
                                     await Future.wait([
                                       cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId),
+                                      // cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchStaffId,startDate,endDate),
                                       Future.delayed(const Duration(milliseconds: 500)),
                                     ]);
                                     Navigator.pop(context);

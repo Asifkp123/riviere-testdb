@@ -168,39 +168,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: wt500,
-                  color: grey5454,
-                ),
-              )
-          ),
-          sizedBoxHT3,
-          Text(
-              value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt500,
-                  color: valueColor,
-                ),
-              )
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildSalesByCardHeader() {
     return Container(
@@ -260,7 +227,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           )
               : Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
-              print("total amountttttttttt"+cashierPro.totalSalesAmount.toString());
+              print("total amountttttttttt ${cashierPro.saleByCouponAmount} "+cashierPro.totalSalesAmount.toString());
               return Text_Widget(
                 text: "${amountFormat(cashierPro.totalSalesAmount+cashierPro.saleByCouponAmount)} AED",
                 fontSize: 32,
@@ -282,20 +249,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-  BoxDecoration _buildBoxDecoration() {
-    return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          offset: const Offset(0, 4),
-          blurRadius: 10,
-          spreadRadius: -2,
-        ),
-      ],
-    );
-  }
 
   Widget _buildMainTableSection(BuildContext context) {
     return Column(
@@ -329,40 +282,25 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
   }
 
   Widget _buildTableHeader() {
-    const headers = [
-      'Sl No',
-      'Product',
-      'Qty',
-      'Cash',
-      'Card',
-      'Coupon',
-      'Total'
-    ];
-
+    const headers = ['Sl No', 'Product', 'Count', 'Total Amount'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
           final isProductColumn = header == 'Product';
-
+          final isSlNoColumn = header == 'Sl No';
           return Expanded(
             flex: isProductColumn ? 2 : 1,
             child: Align(
-              alignment:
-              isProductColumn ? Alignment.centerLeft : Alignment.center,
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
               child: Padding(
-                padding: isProductColumn
-                    ? const EdgeInsets.only(left: 12)
-                    : EdgeInsets.zero,
+                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
                 child: Text(
                   header,
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: black1111,
-                    ),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                   ),
                 ),
               ),
@@ -374,28 +312,17 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    final bool hasDetails =
-        (row['couponDetails'] ?? []).isNotEmpty;
-
+    print(row);
+    final isTotal = row["name"] == "Total";
+    final isFOC = row["name"] == "FOC Bottles";
+    final isMFOC = row["name"] == "M-FOC Bottles";
+    final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
-
-    final double cashAmount =
-    (row['cashAmount'] ?? row['by cash'] ?? 0).toDouble();
-
-    final double cardAmount =
-    (row['cardAmount'] ?? row['by card'] ?? 0).toDouble();
-
-    final double couponAmount =
-    (row['couponAmount'] ?? row['by coupon'] ?? 0).toDouble();
-
-    final double totalAmount =
-    (row['totalAmount'] ?? 0).toDouble();
-
-    final double qty =
-    (row['qty'] ?? row['count'] ?? 0).toDouble();
+    print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
 
     return Column(
       children: [
+        // MAIN ROW
         InkWell(
           onTap: hasDetails
               ? () {
@@ -409,101 +336,97 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           }
               : null,
           child: Container(
-            padding:
-            const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            color: isTotal
+                ? const Color(0xFFF0F0F0)
+                : Colors.transparent,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             child: Row(
               children: [
-                // SL NO
+                // SL NO + ▼ ICON
                 Expanded(
                   flex: 1,
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      hasDetails
+                      isTotal
+                          ? ''
+                          : hasDetails
                           ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
                           : '${index + 1}',
                       style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(fontSize: 13),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:  Colors.black,
+                        ),
                       ),
                     ),
                   ),
                 ),
 
-                // PRODUCT
+                // PRODUCT NAME
                 Expanded(
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      row['name'] ?? row['productName'] ?? '',
+                      row['name'] ?? '',
                       style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(fontSize: 13),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
+                          Colors.black,
+                        ),
                       ),
                     ),
                   ),
                 ),
 
-                // QTY
+                // COUNT
                 Expanded(
                   flex: 1,
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment.center,
                     child: Text(
-                      qty.toStringAsFixed(0),
+                      '${row['count']}',
                       style: GoogleFonts.poppins(
-                          textStyle:
-                          const TextStyle(fontSize: 13)),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
+                          Colors.black,
+                        ),
+                      ),
                     ),
                   ),
                 ),
 
-                // CASH
+                // TOTAL AMOUNT
                 Expanded(
                   flex: 1,
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment.center,
                     child: Text(
-                      cashAmount.toStringAsFixed(2),
+                      isFOC
+                          ? 'FOC'
+                          : isMFOC ? 'M-FOC'
+                          : '${row['totalAmount'].toStringAsFixed(2)} AED',
                       style: GoogleFonts.poppins(
-                          textStyle:
-                          const TextStyle(fontSize: 13)),
-                    ),
-                  ),
-                ),
-
-                // CARD
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Text(
-                      cardAmount.toStringAsFixed(2),
-                      style: GoogleFonts.poppins(
-                          textStyle:
-                          const TextStyle(fontSize: 13)),
-                    ),
-                  ),
-                ),
-
-                // COUPON
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Text(
-                      couponAmount.toStringAsFixed(2),
-                      style: GoogleFonts.poppins(
-                          textStyle:
-                          const TextStyle(fontSize: 13)),
-                    ),
-                  ),
-                ),
-
-                // TOTAL
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Text(
-                      totalAmount.toStringAsFixed(2),
-                      style: GoogleFonts.poppins(
-                          textStyle:
-                          const TextStyle(fontSize: 13)),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: (isTotal) ? FontWeight.w600 :
+                          FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          // isMFOC ? Colors.blue.shade800 :
+                          Colors.black,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -512,88 +435,91 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           ),
         ),
 
-        if (isExpanded)
-          _buildExpandedDetails(row),
+        // EXPANDED DETAILS SECTION
+        if (isExpanded) _buildExpandedDetails(row, isFOC, isMFOC),
       ],
     );
   }
 
 
+  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC, bool isMFOC) {
 
-  Widget _buildExpandedDetails(Map<String, dynamic> row) {
-    List couponDetails =
-        row['couponDetails'] ?? [];
-
-    if (couponDetails.isEmpty) return const SizedBox();
+    List details = (row['details'] ?? []).where((d) {
+      final qty = (d['quantity'] ?? d['deposit'] ?? 0);
+      final amount = (d['amount'] ?? 0);
+      return qty > 0 || amount > 0;
+    }).toList();
 
     return Container(
       width: double.infinity,
-      color: Colors.grey.shade100,
-      padding:
-      const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      color:
+      // isFOC ? Colors.orange.shade50 :
+      // isMFOC ? Colors.blue.shade50 :
+      Colors.grey.shade100,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Coupon Details",
+            "EXPANDED DETAILS - ${row['name']}",
             style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
+              textStyle: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Colors.black54,
+                color:
+                // isFOC ? Colors.orange.shade800 :
+                // isMFOC ? Colors.blue.shade800 :
+                Colors.black54,
               ),
             ),
           ),
           const SizedBox(height: 8),
 
           // HEADER
-          Row(
-            children: const [
-              Expanded(flex: 1, child: Text("Sl No")),
-              Expanded(flex: 2, child: Text("Coupon")),
-              Expanded(flex: 1, child: Text("Qty")),
-              Expanded(flex: 1, child: Text("Unit")),
-              Expanded(flex: 1, child: Text("Amount")),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: const [
+                Expanded(flex: 1, child: Text("Sl No")),
+                Expanded(flex: 1, child: Text("Qty")),
+                Expanded(flex: 1, child: Text("Unit Price")),
+                Expanded(flex: 1, child: Text("Amount")),
+              ],
+            ),
           ),
-
           const Divider(),
 
-          ...couponDetails.asMap().entries.map((entry) {
+          // DETAILS LIST
+          ...details.asMap().entries.map((entry) {
+            print("ENTRYssss = ${entry.value}");
             int index = entry.key + 1;
             var d = entry.value;
 
             return Padding(
-              padding:
-              const EdgeInsets.symmetric(vertical: 4.0),
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
               child: Row(
                 children: [
-                  Expanded(
-                      flex: 1,
-                      child: Text(index.toString())),
-
-                  Expanded(
-                      flex: 2,
-                      child: Text(
-                          d['couponName'] ?? '')),
-
+                  Expanded(flex: 1, child: Text(index.toString())),
+                  Expanded(flex: 1, child: Text(d['couponName']!=null&&d['couponName'].toString().isNotEmpty?
+                  '${d['quantity'] ?? d['deposit'] ?? "-"} (${d['couponName']})':'${d['quantity'] ?? d['deposit'] ?? "-"}')),
                   Expanded(
                       flex: 1,
                       child: Text(
-                          (d['quantity'] ?? 0)
-                              .toString())),
-
+                          isFOC
+                              ? 'FOC'
+                              : isMFOC ? 'M-FOC'
+                              : '${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
                   Expanded(
                       flex: 1,
                       child: Text(
-                          (d['unitPrice'] ?? 0)
-                              .toStringAsFixed(2))),
-
-                  Expanded(
-                      flex: 1,
-                      child: Text(
-                          (d['amount'] ?? 0)
-                              .toStringAsFixed(2))),
+                          isFOC
+                              ? 'FOC'
+                              : isMFOC ? 'M-FOC'
+                              : '${(d['amount'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
                 ],
               ),
             );
@@ -603,21 +529,4 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-
-  // Helper method to prepare your data list including FOC bottles
-  List<Map<String, dynamic>> _preparePaymentData(List<Map<String, dynamic>> originalData, Map<String, dynamic>? focBottlesData) {
-    List<Map<String, dynamic>> result = List.from(originalData);
-
-    // Add FOC Bottles row if FOC_BOTTLES > 0
-    if (focBottlesData != null && (focBottlesData['count'] ?? 0) > 0) {
-      result.add({
-        'name': 'FOC Bottles',
-        'count': focBottlesData['count'],
-        'totalAmount': 0, // FOC items have no amount
-        'details': focBottlesData['details'] ?? [],
-      });
-    }
-
-    return result;
-  }
 }
