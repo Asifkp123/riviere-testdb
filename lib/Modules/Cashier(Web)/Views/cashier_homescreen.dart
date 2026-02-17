@@ -611,9 +611,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             splashColor: Colors.transparent,
                                             hoverColor: Colors.transparent,
                                             onTap: () async {
-                                              print(' code is printing here');
-                                              cashierPro.toggleExpand();
-                                              print(cashierPro.isExpanded);
+                                              cashierPro.closeExpandedtoggle();
                                               if (cashierPro.isFetchingSalesReport) return;
                                               if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                                 cashierPro.setDriverSelected(true);
