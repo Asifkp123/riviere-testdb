@@ -3464,7 +3464,8 @@ class _CreditSheetState extends State<CreditSheet> {
                           context, DateTime.now(), DateTime.now());
                     }
                   },
-                  child:  provider.isDownloadingPdf?CircularProgressIndicator(color: Colors.blue,): Container(
+                  child:  provider.isDownloadingPdf?CircularProgressIndicator(color: Colors.blue,):
+                  Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
@@ -3498,7 +3499,8 @@ class _CreditSheetState extends State<CreditSheet> {
                     context.read<CashierProvider>()
                         .downloadCreditSheetAsExcel(context, fromDate!, toDate!);
                   },
-                  child: provider.isDownloadingExcel?CircularProgressIndicator(color: Colors.blue,):Container(
+                  child: provider.isDownloadingExcel?CircularProgressIndicator(color: Colors.blue,):
+                  Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
