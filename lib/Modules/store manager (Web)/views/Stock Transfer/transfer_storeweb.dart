@@ -1000,7 +1000,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ),
                                 /// Serviced Products loaded list......
                                 sizedBoxHT10,
-                                Consumer<DbProviderForStoreOperator>(
+                                Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
                                     return Container(
                                       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
