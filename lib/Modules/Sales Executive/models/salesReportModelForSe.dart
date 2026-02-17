@@ -45,6 +45,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     int focBottles;
     int mfocBottles;
     final List<Map<String, dynamic>> couponDetails;
+    String addedByName;
 
 
     SalesReportModelForSe({
@@ -87,6 +88,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       this.focBottles = 0,
       this.mfocBottles = 0,
       required this.couponDetails,
+      required this.addedByName,
     }) : fiveGallonBottle = fiveGallonBottle ??
         FiveGallonBottleModel(
           deposit: 0,
@@ -278,7 +280,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
         focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() ,
         mfocBottles: (map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toInt() ,
-        couponDetails: couponDetailsList
+        couponDetails: couponDetailsList, addedByName: map["ADDED_BY_NAME"] ?? "",
       );
     }
 
