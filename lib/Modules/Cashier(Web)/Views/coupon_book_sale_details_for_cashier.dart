@@ -12,6 +12,7 @@ import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
+import '../Services/coupon_sale_pdf_service.dart';
 
 class CouponBookSaleForCashier extends StatefulWidget {
   final String fromWhere;
@@ -48,11 +49,12 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                               hcDashPro.backToPreviousScreen();
                             } else if (widget.fromWhere == "FINANCE") {
                               dashPro.backSale();
-                            } else if (widget.fromWhere == "BM"||widget.fromWhere=="GM") {
+                            } else if (widget.fromWhere == "BM" ||
+                                widget.fromWhere == "GM") {
                               back(context);
                             } else if (widget.fromWhere == "sale") {
                               back(context);
-                            }else {
+                            } else {
                               back(context);
                             }
                           },
@@ -101,7 +103,8 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                           ),
                           child: Consumer<CashierProvider>(
                             builder: (context, cashierPro, child) {
-                              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
+                              final summaries = _buildCouponSummaries(
+                                  cashierPro.couponBookSaleReportList);
                               if (_selectedCouponName != null &&
                                   summaries.every((element) =>
                                       element.couponName !=
@@ -116,18 +119,207 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                   },
                                 );
                               }
-                              final selectedSummary = _selectedCouponName == null
-                                  ? null
-                                  : summaries.firstWhere(
-                                      (element) =>
-                                          element.couponName ==
-                                          _selectedCouponName,
-                                      orElse: () => _CouponSummary(
-                                          couponName: _selectedCouponName!),
-                                    );
+                              final selectedSummary =
+                                  _selectedCouponName == null
+                                      ? null
+                                      : summaries.firstWhere(
+                                          (element) =>
+                                              element.couponName ==
+                                              _selectedCouponName,
+                                          orElse: () => _CouponSummary(
+                                              couponName: _selectedCouponName!,
+                                              addedBy: ''),
+                                        );
 
                               return Column(
                                 children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black
+                                                    .withOpacity(0.2),
+                                                offset: Offset(0, 4),
+                                                blurRadius: 8,
+                                                spreadRadius: 0,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: InkWell(
+                                              onTap: () {
+                                                try {
+                                                  // 1. Get Date
+                                                  String dateText =
+                                                      cashierPro.showFilterDate;
+                                                  if (dateText ==
+                                                          'Select Date' ||
+                                                      dateText.isEmpty) {
+                                                    // Fallback: Try to get date from first report or use today
+                                                    if (cashierPro
+                                                        .couponBookSaleReportList
+                                                        .isNotEmpty) {
+                                                      final firstDate = cashierPro
+                                                          .couponBookSaleReportList
+                                                          .first
+                                                          .saleDate;
+                                                      dateText = DateFormat(
+                                                              'dd-MM-yyyy')
+                                                          .format(firstDate);
+                                                    } else {
+                                                      dateText = DateFormat(
+                                                              'dd-MM-yyyy')
+                                                          .format(
+                                                              DateTime.now());
+                                                    }
+                                                  }
+
+                                                  // 2. Get Route
+                                                  String routeNumber = '';
+                                                  if (cashierPro
+                                                      .searchStaffRoute
+                                                      .isNotEmpty) {
+                                                    routeNumber = cashierPro
+                                                        .searchStaffRoute
+                                                        .join(', ');
+                                                  } else if (cashierPro
+                                                      .selectedRouteNumber
+                                                      .isNotEmpty) {
+                                                    routeNumber = cashierPro
+                                                        .selectedRouteNumber;
+                                                  } else {
+                                                    // Fallback: Check reports for route info if available (not in model currently, but can check elsewhere if needed)
+                                                    routeNumber = '-';
+                                                  }
+
+                                                  // 3. Generate PDF
+                                                  CouponSalePdfService()
+                                                      .generateCouponBookSalePDF(
+                                                    reports: cashierPro
+                                                        .couponBookSaleReportList,
+                                                    dateText: dateText,
+                                                    routeNumber: routeNumber,
+                                                  );
+                                                } catch (e) {
+                                                  print(
+                                                      "Error generating PDF: $e");
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    SnackBar(
+                                                        content: Text(
+                                                            'Error generating PDF: $e')),
+                                                  );
+                                                }
+                                              },
+                                              child: Image.asset(
+                                                "assets/images/vscode-icons_file-type-pdf2.png",
+                                                scale: 4,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 15,
+                                        ),
+                                        Consumer<CashierProvider>(builder:
+                                            (context, cashierPro, child) {
+                                          return GestureDetector(
+                                            onTap: () async {
+                                              try {
+                                                // 1. Get Date
+                                                String dateText =
+                                                    cashierPro.showFilterDate;
+                                                if (dateText == 'Select Date' ||
+                                                    dateText.isEmpty) {
+                                                  if (cashierPro
+                                                      .couponBookSaleReportList
+                                                      .isNotEmpty) {
+                                                    final firstDate = cashierPro
+                                                        .couponBookSaleReportList
+                                                        .first
+                                                        .saleDate;
+                                                    dateText =
+                                                        DateFormat('dd-MM-yyyy')
+                                                            .format(firstDate);
+                                                  } else {
+                                                    dateText = DateFormat(
+                                                            'dd-MM-yyyy')
+                                                        .format(DateTime.now());
+                                                  }
+                                                }
+
+                                                // 2. Get Route
+                                                String routeNumber = '';
+                                                if (cashierPro.searchStaffRoute
+                                                    .isNotEmpty) {
+                                                  routeNumber = cashierPro
+                                                      .searchStaffRoute
+                                                      .join(', ');
+                                                } else if (cashierPro
+                                                    .selectedRouteNumber
+                                                    .isNotEmpty) {
+                                                  routeNumber = cashierPro
+                                                      .selectedRouteNumber;
+                                                } else {
+                                                  routeNumber = '-';
+                                                }
+
+                                                await cashierPro
+                                                    .generateCouponBookSaleExcel(
+                                                  reports: cashierPro
+                                                      .couponBookSaleReportList,
+                                                  dateText: dateText,
+                                                  routeNumber: routeNumber,
+                                                );
+                                              } catch (e) {
+                                                print(
+                                                    "Error generating Excel: $e");
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                      content: Text(
+                                                          'Error generating Excel: $e')),
+                                                );
+                                              }
+                                            },
+                                            child: Container(
+                                              width: 44,
+                                              height: 44,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black
+                                                        .withOpacity(0.2),
+                                                    offset: Offset(0, 4),
+                                                    blurRadius: 8,
+                                                    spreadRadius: 0,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Center(
+                                                  child: Image.asset(
+                                                "assets/images/vscode-icons_file-type-excel.png",
+                                                scale: 4,
+                                              )),
+                                            ),
+                                          );
+                                        }),
+                                      ],
+                                    ),
+                                  ),
                                   _buildSummaryTableHeader(),
                                   Expanded(
                                     child: summaries.isEmpty
@@ -142,18 +334,15 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                           )
                                         : ListView.separated(
                                             itemBuilder: (context, index) {
-                                              final summary =
-                                                  summaries[index];
+                                              final summary = summaries[index];
                                               final isSelected =
                                                   summary.couponName ==
                                                       _selectedCouponName;
-                                              final details =
-                                                  summary.details;
+                                              final details = summary.details;
 
                                               return Column(
                                                 crossAxisAlignment:
-                                                    CrossAxisAlignment
-                                                        .stretch,
+                                                    CrossAxisAlignment.stretch,
                                                 children: [
                                                   InkWell(
                                                     onTap: () {
@@ -167,11 +356,10 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                                     },
                                                     child: Container(
                                                       padding: const EdgeInsets
-                                                              .symmetric(
+                                                          .symmetric(
                                                           vertical: 12,
                                                           horizontal: 12),
-                                                      decoration:
-                                                          BoxDecoration(
+                                                      decoration: BoxDecoration(
                                                         color: isSelected
                                                             ? blueE0F4
                                                                 .withOpacity(
@@ -202,11 +390,10 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                                             center: true,
                                                           ),
                                                           _buildSummaryCell(
-                                                            _formatNumber(
-                                                                summary
-                                                                    .totalAmount),
+                                                            _formatNumber(summary
+                                                                .totalQuantity),
                                                             flex: 1.4,
-                                                            right: true,
+                                                            center: true,
                                                           ),
                                                         ],
                                                       ),
@@ -225,8 +412,8 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                                 ],
                                               );
                                             },
-                                            separatorBuilder:
-                                                (_, __) => const Divider(
+                                            separatorBuilder: (_, __) =>
+                                                const Divider(
                                                     color: greyDADA, height: 1),
                                             itemCount: summaries.length,
                                           ),
@@ -292,11 +479,13 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
               if ((cashierPro.searchStaffName ?? '').isEmpty) {
                 return const SizedBox();
               }
-              return cashierPro.isRouteReportSelected?SizedBox():_buildSalesmanCard(
-                cashierPro.searchStaffType,
-                cashierPro.searchStaffName ?? '',
-                Colors.black,
-              );
+              return cashierPro.isRouteReportSelected
+                  ? SizedBox()
+                  : _buildSalesmanCard(
+                      cashierPro.searchStaffType,
+                      cashierPro.searchStaffName ?? '',
+                      Colors.black,
+                    );
             },
           ),
         ],
@@ -393,13 +582,14 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
           const SizedBox(height: 15),
           Consumer<CashierProvider>(
             builder: (context, cashierPro, child) {
-              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
+              final summaries =
+                  _buildCouponSummaries(cashierPro.couponBookSaleReportList);
               // Calculate total from summaries (includes VAT for EXCLUDING items)
               final double totalAmountWithVat = summaries.fold<double>(
                 0.0,
                 (sum, summary) => sum + summary.totalAmount,
               );
-              
+
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -487,8 +677,8 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         children: [
           _buildHeaderCell('SL No.', flex: 0.6),
           _buildHeaderCell('Coupon Name', flex: 2, left: true),
-          _buildHeaderCell('Count', flex: 1.2),
-          _buildHeaderCell('Total Amount', flex: 1.4, right: true),
+          _buildHeaderCell('Quantity', flex: 1.2),
+          _buildHeaderCell('Total Quantity', flex: 1.4, right: true),
         ],
       ),
     );
@@ -501,20 +691,20 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         color: blueF3FF,
         borderRadius: BorderRadius.circular(12),
       ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Customers – ${summary.couponName}',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: black1111,
-                      ),
-                    ),
-                  ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Customers – ${summary.couponName}',
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
                 ),
+              ),
+            ),
+          ),
           Text(
             'Total Qty: ${_formatNumber(summary.totalQuantity)}  |  Amount: ${amountFormat(summary.totalAmount)} AED',
             style: GoogleFonts.poppins(
@@ -696,7 +886,10 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
   }
 
   Widget _buildDetailCell(String text,
-      {required double flex, bool left = false, bool center = false, bool right = false}) {
+      {required double flex,
+      bool left = false,
+      bool center = false,
+      bool right = false}) {
     return Expanded(
       flex: (flex * 10).round(),
       child: Align(
@@ -793,6 +986,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
 
   List<_CouponSummary> _buildCouponSummaries(
       List<SalesReportModelForSe> reports) {
+    // Key: "couponName_addedBy"
     final Map<String, _CouponSummary> summaryMap = {};
 
     for (final report in reports) {
@@ -802,17 +996,17 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
       double couponSubtotal = 0;
       for (final entry in couponMap.entries) {
         final couponData = Map<String, dynamic>.from(entry.value);
-        couponSubtotal += _toDouble(couponData['QUANTITY']) *
-            _toDouble(couponData['PRICE']);
+        couponSubtotal +=
+            _toDouble(couponData['QUANTITY']) * _toDouble(couponData['PRICE']);
       }
 
-      final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+      final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
       final bool isExcluding = taxCategory == 'EXCLUDING';
-
-      final double vatRate = 0.05;
+      final double vatAmount = report.vatAmount;
 
       for (final entry in couponMap.entries) {
-        print('Processing coupon entry: ${entry.key}');
         final couponData = Map<String, dynamic>.from(entry.value);
         final name = (couponData['NAME'] ?? '').toString();
         if (name.isEmpty) continue;
@@ -822,15 +1016,20 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         final double couponAmount = quantity * price;
 
         double lineTotal;
-        if (isExcluding) {
-          final double vatAmount = couponAmount * vatRate;
-          lineTotal = couponAmount + vatAmount;
+        // Calculate proportionate VAT for this line item if EXCLUDING
+        if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+          final double lineVat = vatAmount * (couponAmount / couponSubtotal);
+          lineTotal = couponAmount + lineVat;
         } else {
           lineTotal = couponAmount;
         }
 
-        final summary =
-        summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
+        final addedBy =
+            report.addedByName.isNotEmpty ? report.addedByName : "-";
+        final key = "${name}_$addedBy";
+
+        final summary = summaryMap.putIfAbsent(
+            key, () => _CouponSummary(couponName: name, addedBy: addedBy));
         summary.customerCount += 1;
         summary.totalQuantity += quantity;
         summary.totalAmount += lineTotal;
@@ -848,7 +1047,11 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
     }
 
     final list = summaryMap.values.toList()
-      ..sort((a, b) => a.couponName.compareTo(b.couponName));
+      ..sort((a, b) {
+        int cmp = a.couponName.compareTo(b.couponName);
+        if (cmp != 0) return cmp;
+        return a.addedBy.compareTo(b.addedBy);
+      });
     return list;
   }
 
@@ -869,12 +1072,14 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
 }
 
 class _CouponSummary {
-  _CouponSummary({required this.couponName});
+  _CouponSummary({required this.couponName, required this.addedBy});
 
   final String couponName;
+  final String addedBy;
   int customerCount = 0;
   double totalQuantity = 0;
   double totalAmount = 0;
+
   final List<_CouponSaleDetail> details = [];
 }
 
