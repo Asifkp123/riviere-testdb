@@ -3707,6 +3707,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'SYMBOL': coupon.symbol,
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
+        'LEAF_COUNT': coupon.leafCount,
+        'USED_LEAF_COUNT': 0,
       };
     }
     print("trewdfrgthyjujhtgfedfghjj " + loginRegionId!);

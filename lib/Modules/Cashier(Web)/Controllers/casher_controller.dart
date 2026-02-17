@@ -11195,6 +11195,10 @@ class CashierProvider with ChangeNotifier {
     _isExpanded = !_isExpanded;
     notifyListeners();
   }
+  void closeExpandedtoggle(){
+    _isExpanded=false;
+    notifyListeners();
+  }
 
   void makeExpandableFalse() {
     _isExpanded = false;
