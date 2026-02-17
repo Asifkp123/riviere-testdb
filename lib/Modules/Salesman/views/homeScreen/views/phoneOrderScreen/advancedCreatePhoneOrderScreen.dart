@@ -253,7 +253,7 @@ class _AdvancedCreatePhoneOrderScreenState
                               if (customerDetailsModel != null) {
                                 pro.clearPhoneOrderProductSelection();
                                 pro.getAllProductsForPhoneOrder(customerDetailsModel.region);
-                                pro.fetchCouponsByRegion(customerDetailsModel.regionId);
+                                pro.fetchCouponsByRegion( widget.addedById);
                                 callNextReplacement(
                                     PhoneOrderScreen2(
                                       customerType: customerDetailsModel.customerId,

@@ -53,7 +53,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      salesmanPro.fetchCoupons(widget.regionId);
+      salesmanPro.fetchCouponsStaff(widget.userId);
       // Only fetch if list is empty to prevent unnecessary calls
       if (salesmanPro.allCouponsList.isEmpty) {
         salesmanPro.getAllCoupons();
@@ -66,7 +66,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
   }
   @override
   Widget build(BuildContext context) {
-    print("dddddddddddddddddddddddd");
+
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
 
@@ -1951,6 +1951,19 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                           );
                                         },
                                         onTap: () {
+                                          if (item.stock <= 0) {
+
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                               SnackBar(
+                                                content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                                duration: Duration(seconds: 2),
+                                              ),
+                                            );
+
+                                            return;
+                                          }
                                           salesManPro.selectCoupon(item.couponId);
                                           bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList,);
                                           if (hasQRProducts) {

@@ -629,7 +629,9 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();
                      salesExecutiveProvider.freshCoolerIdInDb();
-                    salesManProvider.fetchCoupons(staffRegionId,);
+      if (staffId != null && staffId.isNotEmpty) {
+        salesManProvider.fetchCouponsStaff(staffId);
+      }
       salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     // await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
