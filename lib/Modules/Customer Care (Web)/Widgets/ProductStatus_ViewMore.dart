@@ -34,275 +34,282 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
         children: [
           _isDropdownVisible
               ?
-              //  sizedBoxHT25,
-              // if (_isDropdownVisible)
+          //  sizedBoxHT25,
+          // if (_isDropdownVisible)
 
-              Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(
+                    text: "Product Status",
+                    fontSize: font14,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                  InkWell(
+                    onTap: _toggleDropdown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text_Widget(
-                          text: "Product Status",
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: black1111,
-                        ),
-                        InkWell(
-                          onTap: _toggleDropdown,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _isDropdownVisible
-                                  ? Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View Less",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_up,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    )
-                                  : Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View More",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    ),
-                            ],
-                          ),
+                        _isDropdownVisible
+                            ? Row(
+                          children: [
+                            Text_Widget(
+                              text: "View Less",
+                              fontSize: font11,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_up,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                          ],
+                        )
+                            : Row(
+                          children: [
+                            Text_Widget(
+                              text: "View More",
+                              fontSize: font11,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_down,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    sizedBoxHT10,
-                    //1st Row
-                    Consumer<CustomerDetailsProvider>(
-                      builder: (context32,customerPro,child) {
-                        return ProductGridView(
-                          inHandProductData: customerPro.inHandProductData,
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
+              //1st Row
+              Consumer<CustomerDetailsProvider>(
+                  builder: (context32, customerPro, child) {
+                    return ProductGridView(
+                      inHandProductData: customerPro.inHandProductData,
+                    );
+                  })
+            ],
+          )
+              : Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(
+                    text: "Product Status",
+                    fontSize: font14,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                  InkWell(
+                    onTap: _toggleDropdown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _isDropdownVisible
+                            ? Row(
+                          children: [
+                            Text_Widget(
+                              text: "View Less",
+                              fontSize: font11,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            Icon(
+                              Icons.keyboard_arrow_up,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                          ],
+                        )
+                            : Row(
+                          children: [
+                            Text_Widget(
+                              text: "View More",
+                              fontSize: font11,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            Icon(
+                              Icons.keyboard_arrow_down,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
+              //                 Padding(
+              //                   padding: const EdgeInsets.symmetric(horizontal: 20),
+              //                   child: Row(
+              //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                     children: [
+              //
+              //
+              //
+              // ],
+              //                   ),
+              //                 ),
+
+              Consumer<CustomerDetailsProvider>(
+                builder: (context2, customerPro, child) {
+                  final inHandData = customerPro.inHandProductData;
+
+                  if (inHandData == null || inHandData.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "No products available",
+                          fontSize: font14,
+                          color: black1111,
+                          fontweight: wt400,
+                        ),
+                      ),
+                    );
+                  }
+
+                  List<Widget> productColumns = [];
+
+                  try {
+                    // Add Five Gallon Bottle if it exists and has count > 0
+                    final fiveGallonData = inHandData['fiveGallonBottle'];
+                    if (fiveGallonData != null) {
+                      final depositData = fiveGallonData['deposit'];
+                      final facilityData = fiveGallonData['facility'];
+
+                      final depositNet = (depositData is Map &&
+                          depositData.containsKey('net'))
+                          ? (depositData['net'] ?? 0.0).toDouble()
+                          : 0.0;
+                      final facilityNet = (facilityData is Map &&
+                          facilityData.containsKey('net'))
+                          ? (facilityData['net'] ?? 0.0).toDouble()
+                          : 0.0;
+                      final totalCount =
+                      (depositNet + facilityNet).toInt();
+
+                      if (totalCount > 0) {
+                        productColumns.add(
+                          _buildProductColumn(
+                              imagePath: "assets/bottle_Img.png",
+                              count:
+                              totalCount.toString().padLeft(2, '0'),
+                              name: "Five Gallon",
+                              scale: 3.0,
+                              isNetworkImage: false),
                         );
                       }
-                    )
-                  ],
-                )
-              : Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: "Product Status",
+                    }
+
+                    // Add Products from database
+                    final products = inHandData['products'];
+                    if (products != null && products is Map) {
+                      products.forEach((productId, productData) {
+                        if (productData is Map) {
+                          final productName =
+                              productData['name']?.toString() ??
+                                  'Unknown Product';
+                          final imageUrl =
+                              productData['image']?.toString() ?? '';
+                          final totalCount =
+                          (productData['totalCount'] ?? 0.0).toInt();
+
+                          if (totalCount > 0) {
+                            // Use network image if available, otherwise use a default asset
+                            // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+                            // String imagePath = getProductImage(productName);
+                            // String imagePath = imageUrl;
+                            // ? imageUrl
+                            // : getProductImage(productName);
+                            // bool isNetworkImage = imageUrl.isNotEmpty;
+
+                            productColumns.add(
+                              _buildProductColumn(
+                                imagePath: imageUrl,
+                                count:
+                                totalCount.toString().padLeft(2, '0'),
+                                name: productName,
+                                scale: 5,
+                                isNetworkImage: true,
+                              ),
+                            );
+                          }
+                        }
+                      });
+                    }
+                  } catch (e) {
+                    debugPrint(
+                        'Error processing in-hand products data: $e');
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Error loading products",
                           fontSize: font14,
-                          fontweight: wt600,
+                          color: Colors.red,
+                          fontweight: wt400,
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (productColumns.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "No products in hand",
+                          fontSize: font14,
                           color: black1111,
+                          fontweight: wt400,
                         ),
-                        InkWell(
-                          onTap: _toggleDropdown,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _isDropdownVisible
-                                  ? Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View Less",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        Icon(
-                                          Icons.keyboard_arrow_up,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    )
-                                  : Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View More",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
+                    );
+                  }
+
+                  // If there are too many products for a single row, use a wrap or scrollable row
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: productColumns.length <= 6
+                        ? Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: productColumns,
+                    )
+                        : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.center,
+                        children: productColumns
+                            .map((column) => Padding(
+                          padding: const EdgeInsets.only(
+                              right: 15),
+                          child: column,
+                        ))
+                            .toList(),
+                      ),
                     ),
-                    sizedBoxHT10,
-    //                 Padding(
-    //                   padding: const EdgeInsets.symmetric(horizontal: 20),
-    //                   child: Row(
-    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //                     children: [
-    //
-    //
-    //
-    // ],
-    //                   ),
-    //                 ),
-
-                    Consumer<CustomerDetailsProvider>(
-                      builder: (context2,customerPro,child) {
-                        final inHandData = customerPro.inHandProductData;
-
-                        if (inHandData == null || inHandData.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "No products available",
-                                fontSize: font14,
-                                color: black1111,
-                                fontweight: wt400,
-                              ),
-                            ),
-                          );
-                        }
-
-                        List<Widget> productColumns = [];
-
-                        try {
-                          // Add Five Gallon Bottle if it exists and has count > 0
-                          final fiveGallonData = inHandData['fiveGallonBottle'];
-                          if (fiveGallonData != null) {
-                            final depositData = fiveGallonData['deposit'];
-                            final facilityData = fiveGallonData['facility'];
-
-                            final depositNet = (depositData is Map && depositData.containsKey('net'))
-                                ? (depositData['net'] ?? 0.0).toDouble()
-                                : 0.0;
-                            final facilityNet = (facilityData is Map && facilityData.containsKey('net'))
-                                ? (facilityData['net'] ?? 0.0).toDouble()
-                                : 0.0;
-                            final totalCount = (depositNet + facilityNet).toInt();
-
-                            if (totalCount > 0) {
-                              productColumns.add(
-                                _buildProductColumn(
-                                    imagePath: "assets/bottle_Img.png",
-                                    count: totalCount.toString().padLeft(2, '0'),
-                                    name: "Five Gallon",
-                                    scale: 3.0,
-                                    isNetworkImage: false
-                                ),
-                              );
-                            }
-                          }
-
-                          // Add Products from database
-                          final products = inHandData['products'];
-                          if (products != null && products is Map) {
-                            products.forEach((productId, productData) {
-                              if (productData is Map) {
-                                final productName = productData['name']?.toString() ?? 'Unknown Product';
-                                final imageUrl = productData['image']?.toString() ?? '';
-                                final totalCount = (productData['totalCount'] ?? 0.0).toInt();
-
-                                if (totalCount > 0) {
-                                  // Use network image if available, otherwise use a default asset
-                                  // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
-                                  // String imagePath = getProductImage(productName);
-                                  // String imagePath = imageUrl;
-                                  // ? imageUrl
-                                  // : getProductImage(productName);
-                                  // bool isNetworkImage = imageUrl.isNotEmpty;
-
-                                  productColumns.add(
-                                    _buildProductColumn(
-                                      imagePath: imageUrl,
-                                      count: totalCount.toString().padLeft(2, '0'),
-                                      name: productName,
-                                      scale: 5,
-                                      isNetworkImage: true,
-                                    ),
-                                  );
-                                }
-                              }
-                            });
-                          }
-                        } catch (e) {
-                          debugPrint('Error processing in-hand products data: $e');
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "Error loading products",
-                                fontSize: font14,
-                                color: Colors.red,
-                                fontweight: wt400,
-                              ),
-                            ),
-                          );
-                        }
-
-                        if (productColumns.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "No products in hand",
-                                fontSize: font14,
-                                color: black1111,
-                                fontweight: wt400,
-                              ),
-                            ),
-                          );
-                        }
-
-                        // If there are too many products for a single row, use a wrap or scrollable row
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          child:
-                          productColumns.length <= 6
-                              ? Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: productColumns,
-                          ) :
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: productColumns
-                                  .map((column) => Padding(
-                                padding: const EdgeInsets.only(right: 15),
-                                child: column,
-                              ))
-                                  .toList(),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-
-
-                  ],
-                )
+                  );
+                },
+              ),
+            ],
+          )
         ],
       ),
     );
@@ -315,15 +322,31 @@ Widget _buildProductItem({
   required String count,
   required bool isAsset,
 }) {
-  return Column( children: [
-    Row( children: [
-      Image.asset(imagePath,   scale: 3,  ),
-    Text_Widget( text: count, fontSize: font18,
-      color: black1111,fontweight: wt600,  ) ], ),
-    Text_Widget(  text: productName,  fontSize: font9,               color: black1111,
-      fontweight: wt400,) ], );
+  return Column(
+    children: [
+      Row(
+        children: [
+          Image.asset(
+            imagePath,
+            scale: 3,
+          ),
+          Text_Widget(
+            text: count,
+            fontSize: font18,
+            color: black1111,
+            fontweight: wt600,
+          )
+        ],
+      ),
+      Text_Widget(
+        text: productName,
+        fontSize: font9,
+        color: black1111,
+        fontweight: wt400,
+      )
+    ],
+  );
 }
-
 
 class ProductDisplayWidget extends StatelessWidget {
   final String productName;
@@ -478,15 +501,13 @@ class ProductDisplayWidget extends StatelessWidget {
                           // Facility Row (only if secondRowLabel is not "Deposit")
                           if (secondRowLabel != "Deposit")
                             buildDataRow("facility", facilityData, width),
-                          if (secondRowLabel != "Deposit")
-                            SizedBox(height: 3),
+                          if (secondRowLabel != "Deposit") SizedBox(height: 3),
 
                           // Second Row (Deposit/Sale)
                           buildDataRow(secondRowLabel, secondRowData, width),
 
                           // Facility Row (only if secondRowLabel is "Deposit")
-                          if (secondRowLabel == "Deposit")
-                            SizedBox(height: 3),
+                          if (secondRowLabel == "Deposit") SizedBox(height: 3),
                           if (secondRowLabel == "Deposit")
                             buildDataRow("Facility ", facilityData, width),
                         ],
@@ -500,14 +521,17 @@ class ProductDisplayWidget extends StatelessWidget {
                   children: [
                     SizedBox(height: 20),
                     Text_Widget(
-                      text:productName == "Five Gallon Bottle"? "Deposit":"Total",
+                      text: productName == "Five Gallon Bottle"
+                          ? "Deposit"
+                          : "Total",
                       fontSize: font9,
                       color: grey5454,
                       fontweight: wt500,
                     ),
                     SizedBox(height: 5),
                     Text_Widget(
-                      text: "${total.toStringAsFixed(total.truncateToDouble() == total ? 0 : 1)}\nAED",
+                      text:
+                      "${total.toStringAsFixed(total.truncateToDouble() == total ? 0 : 1)}\nAED",
                       textAlign: TextAlign.center,
                       fontSize: font10,
                       color: blue3F9D,
@@ -561,7 +585,8 @@ class ProductDisplayWidget extends StatelessWidget {
 class ProductGridView extends StatelessWidget {
   final Map<String, dynamic> inHandProductData;
 
-  const ProductGridView({Key? key, required this.inHandProductData}) : super(key: key);
+  const ProductGridView({Key? key, required this.inHandProductData})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -610,7 +635,8 @@ class ProductGridView extends StatelessWidget {
         rowChildren.add(allProducts[i + 1]);
       } else {
         // Add empty space if odd number of products
-        rowChildren.add(SizedBox(width: MediaQuery.of(context).size.width / 4.5));
+        rowChildren
+            .add(SizedBox(width: MediaQuery.of(context).size.width / 4.5));
       }
 
       rows.add(
@@ -631,6 +657,7 @@ class ProductGridView extends StatelessWidget {
     );
   }
 }
+
 String getProductImage(String productName) {
   switch (productName) {
     case 'Mini Water Dispenser':
@@ -645,6 +672,7 @@ String getProductImage(String productName) {
       return 'assets/bottleRak.png'; // Return empty string if no match
   }
 }
+
 Widget _buildProductColumn({
   required String imagePath,
   required String count,
@@ -652,11 +680,9 @@ Widget _buildProductColumn({
   required double scale,
   bool isNetworkImage = false,
 }) {
-
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-
-  children: [
+    children: [
       Row(
         // crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
