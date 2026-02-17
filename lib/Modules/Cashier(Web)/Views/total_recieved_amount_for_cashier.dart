@@ -16,47 +16,47 @@ import '../Controllers/casher_controller.dart';
 class TotalReceivedAmountForCashier extends StatelessWidget {
   String fromWhere;
   final bool isHeadCashier;
-   TotalReceivedAmountForCashier({super.key,required this.fromWhere,this.isHeadCashier = false,});
+  TotalReceivedAmountForCashier({super.key,required this.fromWhere,this.isHeadCashier = false,});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context,BoxConstraints constraints) {
-        return Scaffold(
-          backgroundColor: whiteFFFF,
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child:Column(
+        builder: (context,BoxConstraints constraints) {
+          return Scaffold(
+            backgroundColor: whiteFFFF,
+            body: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child:Column(
                   children: [
                     Row(
                       children: [
                         Consumer2<HeadCashierDashboardScreenProvider,DashboardScreenProvider>(
-                          builder: (context21,hcDPro,dashPro,child) {
-                            print("frome............"+fromWhere);
-                            return InkWell(
-                              onTap: () {
-                                if(fromWhere=="CASHIER"){
-                                  back(context);
-                                }else if(fromWhere=="DASHBOARD"){
-                                  print("print...........");
-                                  hcDPro.backToPreviousScreen();
+                            builder: (context21,hcDPro,dashPro,child) {
+                              print("frome............"+fromWhere);
+                              return InkWell(
+                                onTap: () {
+                                  if(fromWhere=="CASHIER"){
+                                    back(context);
+                                  }else if(fromWhere=="DASHBOARD"){
+                                    print("print...........");
+                                    hcDPro.backToPreviousScreen();
                                   }else if(fromWhere=="HC"){
-                                  hcDPro.showBackHeadCashierInfoRc();
-                                }else if(fromWhere=="FINANCE"){
-                                  dashPro.backSale();
-                                }else if(fromWhere=="BM") {
-                                  back(context);
-                                }else if(fromWhere=="GM") {
-                                  back(context);
-                                }else if(fromWhere=="sale"){
-                                  back(context);
-                                }
-                                else{
-                                  hcDPro.backToPreviousScreen();
-                                }
-                              },
-                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
-                            );
-                          }
+                                    hcDPro.showBackHeadCashierInfoRc();
+                                  }else if(fromWhere=="FINANCE"){
+                                    dashPro.backSale();
+                                  }else if(fromWhere=="BM") {
+                                    back(context);
+                                  }else if(fromWhere=="GM") {
+                                    back(context);
+                                  }else if(fromWhere=="sale"){
+                                    back(context);
+                                  }
+                                  else{
+                                    hcDPro.backToPreviousScreen();
+                                  }
+                                },
+                                child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                              );
+                            }
                         ),
                         sizedBoxWT10,
                         Text_Widget(
@@ -67,7 +67,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                         ),
                       ],
                     ),
-                   sizedBoxHT10,
+                    sizedBoxHT10,
                     Expanded(
                       child: Row(
                         children: [
@@ -96,7 +96,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                               ),
                               child: Column(
                                 children: [
-                                   Expanded(child: _buildMainTableSection(context))
+                                  Expanded(child: _buildMainTableSection(context))
                                 ],
                               ),
                             ),
@@ -106,9 +106,9 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                     ),
                   ],
                 )
-          ),
-        );
-      }
+            ),
+          );
+        }
     );
   }
   Widget _buildSummarySection() {
@@ -145,7 +145,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           _buildSalesByCardHeader(),
           sizedBoxHT10,
           fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM"|| fromWhere=="GM"||fromWhere=="sale" ?
-              SizedBox():
+          SizedBox():
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
                 print("object "+ cashierPro.searchStaffName,);
@@ -168,25 +168,25 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
-            style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                fontSize: 12,
-                fontWeight: wt500,
-                color: grey5454,
-              ),
-            )
+              title,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: wt500,
+                  color: grey5454,
+                ),
+              )
           ),
           sizedBoxHT3,
           Text(
-            value,
-            style:GoogleFonts.poppins(
-              textStyle:  TextStyle(
-                fontSize: 14,
-                fontWeight: wt500,
-                color: valueColor,
-              ),
-            )
+              value,
+              style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight: wt500,
+                  color: valueColor,
+                ),
+              )
           ),
         ],
       ),
@@ -240,16 +240,16 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             },
           ): fromWhere == "HC"?
           Consumer<HeadCashierMainProvider>(
-            builder: (context32,cashier,child) {
-              return Text_Widget(
-                text: "${amountFormat(
-                    cashier.cashReceived ?? 0.0
-                )} AED",
-                fontSize: 32,
-                fontweight: wt800,
-                color: greenCB00,
-              );
-            }
+              builder: (context32,cashier,child) {
+                return Text_Widget(
+                  text: "${amountFormat(
+                      cashier.cashReceived ?? 0.0
+                  )} AED",
+                  fontSize: 32,
+                  fontweight: wt800,
+                  color: greenCB00,
+                );
+              }
           ):
           Consumer<CashierProvider>(
               builder: (context32,cashier,child) {
@@ -321,7 +321,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
                 return cashierPro.customersByCashReceivedList.isNotEmpty?
-                  ListView.separated(
+                ListView.separated(
                   itemCount: cashierPro.customersByCashReceivedList.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
                   itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
@@ -353,6 +353,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash',
       'Card',
       'Coupon',
+      // 'FOC',
+      // 'M-FOC',
       'Total',
       'Time'
     ];
@@ -369,6 +371,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1,
       'Card': 1.1,
       'Coupon': 1.1,
+      // 'FOC': 1.1,
+      // 'M-FOC': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -405,51 +409,75 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
-
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
     }
-
     if (productList.isEmpty) {
-      productList.add({'productName': '', 'price': 0.0, 'qty': 0});
+      productList.add({'productName': '', 'price': 0.0, 'qty': 0, 'category': ''});
     }
 
     final flexMap = {
-      'SL No.': 0.7,
-      'Customer Name': 2.0,
-      'Mobile number': 1.6,
-      'Customer Id': 1.5,
-      'Product': 2.8,
-      'Price': 1.0,
-      'Qty': 0.9,
-      'Cash': 1.1,
-      'Card': 1.1,
-      'Coupon': 1.1,
-      'Total': 1.2,
-      'Time': 1.2,
+      'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,
+      'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
+      'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
+
+    // ✅ EXCLUDE both "coupon" and "couponbook" from proportioning
+    // → CouponBook payment is already inside CASH, so Water gets full cash share
+    final double nonCouponGrandTotal = productList.fold(0.0, (sum, p) {
+      final cat = (p['category'] ?? '').toString().toLowerCase();
+      if (cat == 'coupon' || cat == 'couponbook') return sum; // ← exclude both
+      return sum +
+          ((p['price'] ?? 0) as num).toDouble() *
+              ((p['qty'] ?? 0) as num).toDouble();
+    });
+
+    // COUPON_DETAILS detection (unchanged)
+    final bool hasCouponProductRows = productList.any(
+          (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
+    );
+    final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
-        final double productsGrandTotal = productList.fold(
-          0.0,
-              (sum, p) => sum + ((p['price'] ?? 0) * (p['qty'] ?? 0)),
-        );
+        final cat = (product['category'] ?? '').toString().toLowerCase();
 
-        double productTotal =
-            (product['price'] ?? 0) * (product['qty'] ?? 0);
+        final bool isCouponRow = cat == 'coupon';         // COUPON_DETAILS row
+        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA row ← NEW
 
-        double cashShare = productsGrandTotal > 0
-            ? ((row['by cash'] ?? 0) * (productTotal / productsGrandTotal))
+        final double productTotal =
+            ((product['price'] ?? 0) as num).toDouble() *
+                ((product['qty'] ?? 0) as num).toDouble();
+
+        // ✅ CouponBook rows get 0 — their payment is already summed in CASH
+        final double cashShare =
+        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
+            ? ((row['by cash'] ?? 0) as num).toDouble() *
+            (productTotal / nonCouponGrandTotal)
             : 0.0;
 
-        double cardShare = productsGrandTotal > 0
-            ? ((row['by card'] ?? 0) * (productTotal / productsGrandTotal))
+        final double cardShare =
+        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
+            ? ((row['by card'] ?? 0) as num).toDouble() *
+            (productTotal / nonCouponGrandTotal)
             : 0.0;
-        double couponShare = (row['by coupon'] ?? 0);
+
+        // ✅ Coupon column:
+        //   CouponBook row  → always 0.00 (payment already in cash)
+        //   COUPON_DETAILS  → show by coupon on first non-couponbook row
+        double couponColValue;
+        if (isCouponBookRow) {
+          couponColValue = 0.0;
+        } else if (isCouponRow) {
+          couponColValue = productTotal;
+        } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
+          couponColValue = byCoupon; // COUPON_DETAILS case
+        } else {
+          couponColValue = 0.0;
+        }
 
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -459,51 +487,17 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           child: Row(
             children: [
               _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
-              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                  flexMap['Customer Name']!,
-                  alignLeft: true),
-              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
-                  flexMap['Mobile number']!),
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
-                  flexMap['Customer Id']!),
-              _buildCell(product['productName'] ?? '', flexMap['Product']!,
-                  alignLeft: true),
-              _buildCell((product['price'] ?? 0).toStringAsFixed(2),
-                  flexMap['Price']!),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flexMap['Customer Id']!),
+              _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
+              _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
-              // _buildCell(
-              //     i == 0
-              //         ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
-              //         : '',
-              //     flexMap['Cash']!),
-              _buildCell(
-                cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['Cash']!,
-              ),
-
-              // _buildCell(
-              //     i == 0
-              //         ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
-              //         : '',
-              //     flexMap['Card']!),
-              _buildCell(
-                cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['Card']!,
-              ),
-              _buildCell(
-                couponShare > 0
-                    ? '${couponShare.toStringAsFixed(2)} AED'
-                    : '0.00',
-                flexMap['Coupon']!,
-              ),
-              _buildCell(
-                  i == 0
-                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
-                      : '',
-                  flexMap['Total']!),
-              _buildCell(
-                  i == 0 ? outputTimeFormat.format(row['time']) : '',
-                  flexMap['Time']!),
+              _buildCell(cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Cash']!),
+              _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
+              _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
+              _buildCell(i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '', flexMap['Total']!),
+              _buildCell(i == 0 ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
             ],
           ),
         );

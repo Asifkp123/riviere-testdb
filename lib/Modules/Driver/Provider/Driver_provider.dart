@@ -2011,6 +2011,14 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .where('TRANSFER_TYPE', isEqualTo: 'SERVICE_RETURN')
+            .where('ROUTE_NUMBER', isEqualTo: transferToRouteNumber)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
       ];
 
       final results = await Future.wait(futures);
@@ -2019,7 +2027,7 @@ class DriverProvider with ChangeNotifier {
       final sentSnapshot = results[2];
       final damageSnapshot = results[3];
       final salesSnapshot = results[4];
-
+      final serviceReturnSnapshot = results[5];
       // LOADED stock processing
       for (final d in loadedSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
@@ -2329,7 +2337,6 @@ class DriverProvider with ChangeNotifier {
         finalStock[productId] = (finalStock[productId] ?? 0) + calculatedQuantity;
         print("Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
       }
-
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
 
       // BATCH WRITE OPERATIONS
@@ -2378,6 +2385,84 @@ class DriverProvider with ChangeNotifier {
           }
         }
       }
+
+
+
+
+      // ✅ NEW: SERVICE_RETURN processing
+      final Map<String, int> serviceReturnProducts = {};
+
+      for (final serviceReturnDoc in serviceReturnSnapshot.docs) {
+        final serviceReturnData = serviceReturnDoc.data() as Map<String, dynamic>;
+        print("Processing service return document: ${serviceReturnDoc.id}");
+
+        final otherProducts = serviceReturnData['OTHER_PRODUCTS'] as List<dynamic>?;
+        if (otherProducts != null) {
+          for (final productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            final String productId = productMap['productId'] ?? '';
+            final int quantity = productMap['quantity'] ?? 0;
+
+            if (productId.isNotEmpty) {
+              serviceReturnProducts[productId] = (serviceReturnProducts[productId] ?? 0) + quantity;
+              print("SERVICE_RETURN - product: $productId, qty: $quantity");
+            }
+          }
+        }
+      }
+      print("Service return products processed: ${serviceReturnProducts.length}");
+
+      // ✅ NEW: SERVICE_RETURN final calculation
+      for (final entry in serviceReturnProducts.entries) {
+        final productId = entry.key;
+        final returnQuantity = entry.value;
+
+        if (loadedStock.containsKey(productId)) {
+          finalStock[productId] = (finalStock[productId] ?? 0) + returnQuantity;
+          print("SERVICE_RETURN (loaded exists): $productId → ${finalStock[productId]}");
+        } else {
+          finalStock[productId] = 0;
+          print("SERVICE_RETURN (not loaded): $productId → 0");
+        }
+      }
+
+      // ✅ NEW: SERVICE_RETURN stock batch update
+      if (serviceReturnProducts.isNotEmpty) {
+        final serviceReturnProductIds = serviceReturnProducts.keys.toList();
+        final serviceReturnQueries = <Future<QuerySnapshot>>[];
+
+        for (final productId in serviceReturnProductIds) {
+          serviceReturnQueries.add(
+              FirebaseFirestore.instance
+                  .collection('STOCKS')
+                  .doc(stockDocId)
+                  .collection('PRODUCTS')
+                  .where('PRODUCT_ID', isEqualTo: productId)
+                  .get()
+          );
+        }
+
+        final serviceReturnResults = await Future.wait(serviceReturnQueries);
+
+        for (int i = 0; i < serviceReturnResults.length; i++) {
+          final productQuery = serviceReturnResults[i];
+          final productId = serviceReturnProductIds[i];
+
+          final int stockValue = loadedStock.containsKey(productId)
+              ? (finalStock[productId] ?? 0)
+              : 0;
+
+          print("SERVICE_RETURN stock update: $productId → $stockValue");
+
+          if (productQuery.docs.isNotEmpty) {
+            batch.update(productQuery.docs.first.reference, {
+              'STOCK': stockValue,
+              'LAST_UPDATE': Timestamp.now(),
+            });
+          }
+        }
+      }
+
 
       await batch.commit();
 
