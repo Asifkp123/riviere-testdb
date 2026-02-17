@@ -638,9 +638,9 @@ class RouteDetailsPageSM extends StatelessWidget {
 
                                       Navigator.of(context).pop();
 
-                                      if (productsWithStock.isNotEmpty) {
-                                        showStockAlertDialog(context, productsWithStock);
-                                      } else {
+                                      // if (productsWithStock.isNotEmpty) {
+                                      //   showStockAlertDialog(context, productsWithStock);
+                                      // } else {
                                         if (executive) {
                                           provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId ?? '');
                                           provider.fetchAllStockTransferDataExe(executiveId: executiveId ?? '');
@@ -663,7 +663,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                             passRouteId: routeId,
                                           );
                                         }
-                                      }
+                                      // }
                                     } catch (e) {
                                       Navigator.of(context).pop();
                                       print("Error checking stock: $e");
