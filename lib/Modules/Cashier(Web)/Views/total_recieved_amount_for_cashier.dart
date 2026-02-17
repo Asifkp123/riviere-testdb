@@ -353,8 +353,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash',
       'Card',
       'Coupon',
-      'FOC',
-      'M-FOC',
+      // 'FOC',
+      // 'M-FOC',
       'Total',
       'Time'
     ];
@@ -371,8 +371,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1,
       'Card': 1.1,
       'Coupon': 1.1,
-      'FOC': 1.1,
-      'M-FOC': 1.1,
+      // 'FOC': 1.1,
+      // 'M-FOC': 1.1,
       'Total': 1.2,
       'Time': 1.2,
     };
@@ -414,87 +414,67 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
     }
-
     if (productList.isEmpty) {
       productList.add({'productName': '', 'price': 0.0, 'qty': 0, 'category': ''});
     }
 
     final flexMap = {
-      'SL No.': 0.7,
-      'Customer Name': 2.0,
-      'Mobile number': 1.6,
-      'Customer Id': 1.5,
-      'Product': 2.8,
-      'Price': 1.0,
-      'Qty': 0.9,
-      'Cash': 1.1,
-      'Card': 1.1,
-      'Coupon': 1.1,
-      'FOC': 1.1,
-      'M-FOC': 1.1,
-      'Total': 1.2,
-      'Time': 1.2,
+      'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,
+      'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
+      'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
 
-    // Grand total of NON-coupon products only (for proportioning cash/card/foc/mfoc)
+    // ✅ EXCLUDE both "coupon" and "couponbook" from proportioning
+    // → CouponBook payment is already inside CASH, so Water gets full cash share
     final double nonCouponGrandTotal = productList.fold(0.0, (sum, p) {
-      final isC = (p['category'] ?? '').toString().toLowerCase() == 'coupon';
-      if (isC) return sum;
+      final cat = (p['category'] ?? '').toString().toLowerCase();
+      if (cat == 'coupon' || cat == 'couponbook') return sum; // ← exclude both
       return sum +
           ((p['price'] ?? 0) as num).toDouble() *
               ((p['qty'] ?? 0) as num).toDouble();
     });
 
-    // Does this row have any COUPON_DATA product rows already?
-    // If YES → each coupon row shows its own amount in Coupon column (COUPON_DATA case)
-    // If NO  → by coupon (from COUPON_DETAILS) is shown on the first product row
+    // COUPON_DETAILS detection (unchanged)
     final bool hasCouponProductRows = productList.any(
           (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
     );
-
     final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
-        final bool isCouponRow =
-            (product['category'] ?? '').toString().toLowerCase() == 'coupon';
+        final cat = (product['category'] ?? '').toString().toLowerCase();
+
+        final bool isCouponRow = cat == 'coupon';         // COUPON_DETAILS row
+        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA row ← NEW
 
         final double productTotal =
             ((product['price'] ?? 0) as num).toDouble() *
                 ((product['qty'] ?? 0) as num).toDouble();
 
-        // Cash & Card proportioned only across non-coupon products
-        final double cashShare = (!isCouponRow && nonCouponGrandTotal > 0)
+        // ✅ CouponBook rows get 0 — their payment is already summed in CASH
+        final double cashShare =
+        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
             ? ((row['by cash'] ?? 0) as num).toDouble() *
             (productTotal / nonCouponGrandTotal)
             : 0.0;
 
-        final double cardShare = (!isCouponRow && nonCouponGrandTotal > 0)
+        final double cardShare =
+        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
             ? ((row['by card'] ?? 0) as num).toDouble() *
             (productTotal / nonCouponGrandTotal)
             : 0.0;
 
-        final double focShare = (!isCouponRow && nonCouponGrandTotal > 0)
-            ? ((row['by foc'] ?? 0) as num).toDouble() *
-            (productTotal / nonCouponGrandTotal)
-            : 0.0;
-
-        final double mfocShare = (!isCouponRow && nonCouponGrandTotal > 0)
-            ? ((row['by m-foc'] ?? 0) as num).toDouble() *
-            (productTotal / nonCouponGrandTotal)
-            : 0.0;
-
-        // Coupon column logic:
-        //   COUPON_DATA case  → coupon product rows exist → show each row's own price*qty
-        //   COUPON_DETAILS case → no coupon product rows → show by coupon on first row only
+        // ✅ Coupon column:
+        //   CouponBook row  → always 0.00 (payment already in cash)
+        //   COUPON_DETAILS  → show by coupon on first non-couponbook row
         double couponColValue;
-        if (isCouponRow) {
-          // COUPON_DATA: this is a coupon product row — show its own amount
+        if (isCouponBookRow) {
+          couponColValue = 0.0;
+        } else if (isCouponRow) {
           couponColValue = productTotal;
         } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
-          // COUPON_DETAILS: no coupon product rows exist, show by coupon on first row
-          couponColValue = byCoupon;
+          couponColValue = byCoupon; // COUPON_DETAILS case
         } else {
           couponColValue = 0.0;
         }
@@ -507,80 +487,17 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           child: Row(
             children: [
               _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
-              _buildCell(
-                i == 0 ? (row['customer name'] ?? '') : '',
-                flexMap['Customer Name']!,
-                alignLeft: true,
-              ),
-              _buildCell(
-                i == 0 ? (row['customer phone'] ?? '') : '',
-                flexMap['Mobile number']!,
-              ),
-              _buildCell(
-                i == 0 ? (row['customer id'] ?? '') : '',
-                flexMap['Customer Id']!,
-              ),
-              _buildCell(
-                product['productName'] ?? '',
-                flexMap['Product']!,
-                alignLeft: true,
-              ),
-              _buildCell(
-                ((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2),
-                flexMap['Price']!,
-              ),
-              _buildCell(
-                (product['qty'] ?? 0).toString(),
-                flexMap['Qty']!,
-              ),
-
-              // Cash — 0 on coupon rows, proportioned on regular rows
-              _buildCell(
-                cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['Cash']!,
-              ),
-
-              // Card — 0 on coupon rows, proportioned on regular rows
-              _buildCell(
-                cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['Card']!,
-              ),
-
-              // Coupon:
-              //   COUPON_DATA  → each coupon product row shows price*qty
-              //   COUPON_DETAILS → first product row shows by coupon total
-              _buildCell(
-                couponColValue > 0
-                    ? '${couponColValue.toStringAsFixed(2)} AED'
-                    : '0.00',
-                flexMap['Coupon']!,
-              ),
-
-              // FOC — 0 on coupon rows
-              _buildCell(
-                focShare > 0 ? '${focShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['FOC']!,
-              ),
-
-              // M-FOC — 0 on coupon rows
-              _buildCell(
-                mfocShare > 0 ? '${mfocShare.toStringAsFixed(2)} AED' : '0.00',
-                flexMap['M-FOC']!,
-              ),
-
-              // Total — first row only
-              _buildCell(
-                i == 0
-                    ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
-                    : '',
-                flexMap['Total']!,
-              ),
-
-              // Time — first row only
-              _buildCell(
-                i == 0 ? outputTimeFormat.format(row['time']) : '',
-                flexMap['Time']!,
-              ),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flexMap['Customer Id']!),
+              _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
+              _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
+              _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+              _buildCell(cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Cash']!),
+              _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
+              _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
+              _buildCell(i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '', flexMap['Total']!),
+              _buildCell(i == 0 ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
             ],
           ),
         );
