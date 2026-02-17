@@ -998,7 +998,91 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     );
                                   },
                                 ),
-
+                                /// Serviced Products loaded list......
+                                sizedBoxHT10,
+                                Consumer<DbProviderForStoreOperator>(
+                                  builder: (context, value, child) {
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Serviced Products",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
+                                                ),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("serviced", sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: black1111),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration: const Duration(milliseconds: 300),
+                                                    child: Icon(
+                                                      value.isItemExpanded("serviced", sectionType: "loaded")
+                                                          ? Icons.keyboard_arrow_up
+                                                          : Icons.keyboard_arrow_down,
+                                                      key: ValueKey(value.isItemExpanded("serviced", sectionType: "loaded")),
+                                                      color: black1111,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("serviced", sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final servicedLoadingList = value.loadingList
+                                                      .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
+                                                      .toList();
+                                                  final item = servicedLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
                             ),
 
@@ -2030,7 +2114,91 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     );
                                   },
                                 ),
-
+                                /// Serviced Products unloaded list......
+                                sizedBoxHT10,
+                                Consumer<DbProviderForStoreOperator>(
+                                  builder: (context, value, child) {
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Serviced Products",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
+                                                ),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("serviced", sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: black1111),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration: const Duration(milliseconds: 300),
+                                                    child: Icon(
+                                                      value.isItemExpanded("serviced", sectionType: "unloaded")
+                                                          ? Icons.keyboard_arrow_up
+                                                          : Icons.keyboard_arrow_down,
+                                                      key: ValueKey(value.isItemExpanded("serviced", sectionType: "unloaded")),
+                                                      color: black1111,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("serviced", sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final servicedUnloadingList = value.unloadedList
+                                                      .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
+                                                      .toList();
+                                                  final item = servicedUnloadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidgetUnlo(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
 
                             ),
