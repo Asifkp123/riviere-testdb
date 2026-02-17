@@ -1596,6 +1596,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       );
                                     },
                                     onTap: () {
+                                      if (item.stock <= 0) {
+
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),
+                                            ),
+                                            backgroundColor: Colors.red,
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+
+                                        return;
+                                      }
                                       salesManPro.selectCoupon(item.couponId);
                                       bool hasQRProducts = salesExecutivePro
                                           .checkForQRRequiredCoupons(salesManPro.couponsDataList);
