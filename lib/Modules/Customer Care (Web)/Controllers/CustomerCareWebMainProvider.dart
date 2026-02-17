@@ -7241,7 +7241,7 @@ void setBuildingRoute(String routeNumber){
 //       notifyListeners();
 //     }
 //   }
-
+  Map<String, dynamic> couponData = {};
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
       String phoneNumber, BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
@@ -7368,6 +7368,13 @@ void setBuildingRoute(String routeNumber){
             customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
         pro.selectedCustomerRegion =
             customerDataForNewStructireHome[0]['REGION'] ?? '';
+
+        // Extract coupon data from customer document
+        couponData = customerDataForNewStructireHome[0]['COUPONS']
+                as Map<String, dynamic>? ??
+            {};
+        print("✅ Extracted coupon data: $couponData");
+
         await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
       } else {
         pro.selectedCustomerID = '';
