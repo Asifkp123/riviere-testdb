@@ -1184,7 +1184,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 break;
                             }
                           },
-                          // activeThumbColor: Colors.red,
+                          activeColor: Colors.red,
                         ),
                       ],
                     ),

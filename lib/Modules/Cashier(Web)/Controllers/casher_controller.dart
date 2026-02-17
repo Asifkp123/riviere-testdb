@@ -11492,14 +11492,13 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponReportsByRoute2(
-    String routeNumber,
-    DateTime startOfDay,
-    DateTime endOfDay,
-    String staffID,
-    bool? routeSelected,
-  ) async {
+      String routeNumber,
+      DateTime startOfDay,
+      DateTime endOfDay,
+      String staffID,
+      bool? routeSelected,
+      ) async {
     try {
-      // Clear previous data
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
       totalCouponPrice = 0.0;
@@ -11514,98 +11513,107 @@ class CashierProvider with ChangeNotifier {
 
       // ---------------- QUERY LOGIC ----------------
       if (routeSelected == true) {
-        // Route only
         snap = await FirebaseFirestore.instance
             .collection("BILLS")
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("PAYMENT_TYPE", arrayContains: "COUPON")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
             .where("ADDED_BY_DATE", isLessThan: endOfDay)
             .get();
       } else {
-        // Route + Staff
         snap = await FirebaseFirestore.instance
             .collection("BILLS")
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_ID", isEqualTo: staffID)
-            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("PAYMENT_TYPE", arrayContains: "COUPON")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
             .where("ADDED_BY_DATE", isLessThan: endOfDay)
             .get();
       }
-      // ------------------------------------------------
 
-      // Process each bill
+      // ---------------- PROCESS BILLS ----------------
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
-        final String couponName =
-            (data["COUPON_NAME"]?.toString() ?? "").trim();
-        final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone =
-            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+        (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
-        // Skip invalid coupons
-        if (couponCount == 0 || couponName.isEmpty) {
-          print("⚠️ Skipping bill ${data["BILL_ID"]}");
-          continue;
-        }
+        final DateTime saleDate =
+        (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
-        final double lineTotal = couponCount * unitPrice;
-        final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
-
-        // Track unique customer
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
         }
 
-        final billDetail = BillDetail(
-          customerName: data["CUSTOMER_NAME"] ?? "Unknown",
-          customerPhone: customerPhone,
-          quantity: couponCount,
-          totalPrice: lineTotal,
-          time: saleDate,
-        );
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
-        // Aggregation key (coupon + unit price)
-        final String key =
-            "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> coupon =
+          couponEntry as Map<String, dynamic>;
 
-        // Merge into aggregation map
-        if (couponLeafWiseReportMap.containsKey(key)) {
-          final existing = couponLeafWiseReportMap[key]!;
+          final String couponId =
+          (coupon["coupon_id"]?.toString() ?? "").trim();
 
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: existing.billId,
-            couponId: existing.couponId,
-            couponName: existing.couponName,
-            unitPrice: existing.unitPrice,
-            couponCount: existing.couponCount + couponCount,
-            totalPrice: existing.totalPrice + lineTotal,
-            saleDate: saleDate,
-            billDetails: [...existing.billDetails, billDetail],
-          );
-        } else {
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: data["BILL_ID"] ?? "",
-            couponId: couponId,
-            couponName: couponName,
-            unitPrice: unitPrice,
-            couponCount: couponCount,
+          final String couponName =
+          (coupon["coupon_name"]?.toString() ?? "").trim();
+
+          final int redeemedCount =
+          (coupon["redeemed_count"] ?? 0);
+
+          final double unitPrice =
+          (coupon["leaf_price"] ?? 0).toDouble();
+
+          if (redeemedCount <= 0 || couponName.isEmpty) continue;
+
+          final double lineTotal = redeemedCount * unitPrice;
+
+          final billDetail = BillDetail(
+            customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+            customerPhone: customerPhone,
+            quantity: redeemedCount,
             totalPrice: lineTotal,
-            saleDate: saleDate,
-            billDetails: [billDetail],
+            time: saleDate,
           );
+
+          final String key =
+              "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
+
+          if (couponLeafWiseReportMap.containsKey(key)) {
+            final existing = couponLeafWiseReportMap[key]!;
+
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: existing.billId,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              unitPrice: existing.unitPrice,
+              couponCount: existing.couponCount + redeemedCount,
+              totalPrice: existing.totalPrice + lineTotal,
+              saleDate: saleDate,
+              billDetails: [...existing.billDetails, billDetail],
+            );
+          } else {
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: data["BILL_ID"] ?? "",
+              couponId: couponId,
+              couponName: couponName,
+              unitPrice: unitPrice,
+              couponCount: redeemedCount,
+              totalPrice: lineTotal,
+              saleDate: saleDate,
+              billDetails: [billDetail],
+            );
+          }
         }
       }
 
-      // Totals
+      // ---------------- TOTALS ----------------
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, e) => sum + e.couponCount);
+
       totalCouponPrice = couponLeafWiseReportMap.values
           .fold(0.0, (sum, e) => sum + e.totalPrice);
+
       totalUniqueCustomers = uniqueCustomerPhones.length;
 
       print("✅ Bills: ${snap.docs.length}");
