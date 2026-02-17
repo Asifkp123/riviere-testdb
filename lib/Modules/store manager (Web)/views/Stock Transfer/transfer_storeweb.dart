@@ -2116,7 +2116,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ),
                                 /// Serviced Products unloaded list......
                                 sizedBoxHT10,
-                                Consumer<DbProviderForStoreOperator>(
+                                Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
                                     return Container(
                                       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -2180,7 +2180,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                   final item = servicedUnloadingList[index];
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
-                                                    child: ProductsWidgetUnlo(
+                                                    child: ProductsWidget(
                                                       controller: item.controller,
                                                       iconData: Icons.arrow_downward_sharp,
                                                       productColor: redD0CA,
