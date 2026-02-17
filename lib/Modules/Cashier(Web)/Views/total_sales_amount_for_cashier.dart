@@ -329,25 +329,40 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Sl No', 'Product', 'Count', 'Total Amount'];
+    const headers = [
+      'Sl No',
+      'Product',
+      'Qty',
+      'Cash',
+      'Card',
+      'Coupon',
+      'Total'
+    ];
+
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
           final isProductColumn = header == 'Product';
-          final isSlNoColumn = header == 'Sl No';
+
           return Expanded(
             flex: isProductColumn ? 2 : 1,
             child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              alignment:
+              isProductColumn ? Alignment.centerLeft : Alignment.center,
               child: Padding(
-                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
+                padding: isProductColumn
+                    ? const EdgeInsets.only(left: 12)
+                    : EdgeInsets.zero,
                 child: Text(
                   header,
-                  textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
                   ),
                 ),
               ),
@@ -359,17 +374,28 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    print(row);
-    final isTotal = row["name"] == "Total";
-    final isFOC = row["name"] == "FOC Bottles";
-    final isMFOC = row["name"] == "M-FOC Bottles";
-    final bool hasDetails = (row['details'] ?? []).isNotEmpty;
+    final bool hasDetails =
+        (row['couponDetails'] ?? []).isNotEmpty;
+
     final bool isExpanded = expandedItems.contains(index);
-    print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
+
+    final double cashAmount =
+    (row['cashAmount'] ?? row['by cash'] ?? 0).toDouble();
+
+    final double cardAmount =
+    (row['cardAmount'] ?? row['by card'] ?? 0).toDouble();
+
+    final double couponAmount =
+    (row['couponAmount'] ?? row['by coupon'] ?? 0).toDouble();
+
+    final double totalAmount =
+    (row['totalAmount'] ?? 0).toDouble();
+
+    final double qty =
+    (row['qty'] ?? row['count'] ?? 0).toDouble();
 
     return Column(
       children: [
-        // MAIN ROW
         InkWell(
           onTap: hasDetails
               ? () {
@@ -383,97 +409,101 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           }
               : null,
           child: Container(
-            color: isTotal
-                ? const Color(0xFFF0F0F0)
-                : Colors.transparent,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            padding:
+            const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             child: Row(
               children: [
-                // SL NO + ▼ ICON
+                // SL NO
                 Expanded(
                   flex: 1,
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      isTotal
-                          ? ''
-                          : hasDetails
+                      hasDetails
                           ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
                           : '${index + 1}',
                       style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
-                          color:  Colors.black,
-                        ),
+                        textStyle: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ),
                 ),
 
-                // PRODUCT NAME
+                // PRODUCT
                 Expanded(
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      row['name'] ?? '',
+                      row['name'] ?? row['productName'] ?? '',
                       style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
-                          color:
-                          // isFOC ? Colors.orange.shade800 :
-                          // isMFOC ? Colors.blue.shade800 :
-                          Colors.black,
-                        ),
+                        textStyle: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ),
                 ),
 
-                // COUNT
+                // QTY
                 Expanded(
                   flex: 1,
-                  child: Align(
-                    alignment: Alignment.center,
+                  child: Center(
                     child: Text(
-                      '${row['count']}',
+                      qty.toStringAsFixed(0),
                       style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
-                          color:
-                          // isFOC ? Colors.orange.shade800 :
-                          // isMFOC ? Colors.blue.shade800 :
-                          Colors.black,
-                        ),
-                      ),
+                          textStyle:
+                          const TextStyle(fontSize: 13)),
                     ),
                   ),
                 ),
 
-                // TOTAL AMOUNT
+                // CASH
                 Expanded(
                   flex: 1,
-                  child: Align(
-                    alignment: Alignment.center,
+                  child: Center(
                     child: Text(
-                      isFOC
-                          ? 'FOC'
-                          : isMFOC ? 'M-FOC'
-                          : '${row['totalAmount'].toStringAsFixed(2)} AED',
+                      cashAmount.toStringAsFixed(2),
                       style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: (isTotal) ? FontWeight.w600 :
-                          FontWeight.w500,
-                          color:
-                          // isFOC ? Colors.orange.shade800 :
-                          // isMFOC ? Colors.blue.shade800 :
-                          Colors.black,
-                        ),
-                      ),
+                          textStyle:
+                          const TextStyle(fontSize: 13)),
+                    ),
+                  ),
+                ),
+
+                // CARD
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Text(
+                      cardAmount.toStringAsFixed(2),
+                      style: GoogleFonts.poppins(
+                          textStyle:
+                          const TextStyle(fontSize: 13)),
+                    ),
+                  ),
+                ),
+
+                // COUPON
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Text(
+                      couponAmount.toStringAsFixed(2),
+                      style: GoogleFonts.poppins(
+                          textStyle:
+                          const TextStyle(fontSize: 13)),
+                    ),
+                  ),
+                ),
+
+                // TOTAL
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Text(
+                      totalAmount.toStringAsFixed(2),
+                      style: GoogleFonts.poppins(
+                          textStyle:
+                          const TextStyle(fontSize: 13)),
                     ),
                   ),
                 ),
@@ -482,91 +512,88 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           ),
         ),
 
-        // EXPANDED DETAILS SECTION
-        if (isExpanded) _buildExpandedDetails(row, isFOC, isMFOC),
+        if (isExpanded)
+          _buildExpandedDetails(row),
       ],
     );
   }
 
 
-  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC, bool isMFOC) {
 
-    List details = (row['details'] ?? []).where((d) {
-      final qty = (d['quantity'] ?? d['deposit'] ?? 0);
-      final amount = (d['amount'] ?? 0);
-      return qty > 0 || amount > 0;
-    }).toList();
+  Widget _buildExpandedDetails(Map<String, dynamic> row) {
+    List couponDetails =
+        row['couponDetails'] ?? [];
+
+    if (couponDetails.isEmpty) return const SizedBox();
 
     return Container(
       width: double.infinity,
-      color:
-      // isFOC ? Colors.orange.shade50 :
-      // isMFOC ? Colors.blue.shade50 :
-      Colors.grey.shade100,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      color: Colors.grey.shade100,
+      padding:
+      const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "EXPANDED DETAILS - ${row['name']}",
+            "Coupon Details",
             style: GoogleFonts.poppins(
-              textStyle: TextStyle(
+              textStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color:
-                // isFOC ? Colors.orange.shade800 :
-                // isMFOC ? Colors.blue.shade800 :
-                Colors.black54,
+                color: Colors.black54,
               ),
             ),
           ),
           const SizedBox(height: 8),
 
           // HEADER
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: const [
-                Expanded(flex: 1, child: Text("Sl No")),
-                Expanded(flex: 1, child: Text("Qty")),
-                Expanded(flex: 1, child: Text("Unit Price")),
-                Expanded(flex: 1, child: Text("Amount")),
-              ],
-            ),
+          Row(
+            children: const [
+              Expanded(flex: 1, child: Text("Sl No")),
+              Expanded(flex: 2, child: Text("Coupon")),
+              Expanded(flex: 1, child: Text("Qty")),
+              Expanded(flex: 1, child: Text("Unit")),
+              Expanded(flex: 1, child: Text("Amount")),
+            ],
           ),
+
           const Divider(),
 
-          // DETAILS LIST
-          ...details.asMap().entries.map((entry) {
-            print("ENTRYssss = ${entry.value}");
+          ...couponDetails.asMap().entries.map((entry) {
             int index = entry.key + 1;
             var d = entry.value;
 
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4.0),
+              padding:
+              const EdgeInsets.symmetric(vertical: 4.0),
               child: Row(
                 children: [
-                  Expanded(flex: 1, child: Text(index.toString())),
-                  Expanded(flex: 1, child: Text(d['couponName']!=null&&d['couponName'].toString().isNotEmpty?
-                  '${d['quantity'] ?? d['deposit'] ?? "-"} (${d['couponName']})':'${d['quantity'] ?? d['deposit'] ?? "-"}')),
+                  Expanded(
+                      flex: 1,
+                      child: Text(index.toString())),
+
+                  Expanded(
+                      flex: 2,
+                      child: Text(
+                          d['couponName'] ?? '')),
+
                   Expanded(
                       flex: 1,
                       child: Text(
-                          isFOC
-                              ? 'FOC'
-                              : isMFOC ? 'M-FOC'
-                              : '${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED'
-                      )
-                  ),
+                          (d['quantity'] ?? 0)
+                              .toString())),
+
                   Expanded(
                       flex: 1,
                       child: Text(
-                          isFOC
-                              ? 'FOC'
-                              : isMFOC ? 'M-FOC'
-                              : '${(d['amount'] ?? 0).toStringAsFixed(2)} AED'
-                      )
-                  ),
+                          (d['unitPrice'] ?? 0)
+                              .toStringAsFixed(2))),
+
+                  Expanded(
+                      flex: 1,
+                      child: Text(
+                          (d['amount'] ?? 0)
+                              .toStringAsFixed(2))),
                 ],
               ),
             );
@@ -575,6 +602,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       ),
     );
   }
+
 
   // Helper method to prepare your data list including FOC bottles
   List<Map<String, dynamic>> _preparePaymentData(List<Map<String, dynamic>> originalData, Map<String, dynamic>? focBottlesData) {
