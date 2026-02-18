@@ -1954,7 +1954,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         },
                                         onTap: () {
                                           if (item.stock <= 0) {
-
+                                            print("No stock available for ${item.couponName}");
                                             ScaffoldMessenger.of(context).showSnackBar(
                                                SnackBar(
                                                 content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),

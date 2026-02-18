@@ -13790,7 +13790,8 @@ print("status");
   bool submitServiceRequestloader = false;
 
   Future<TicketResult> submitServiceRequest(
-      BuildContext context, String customerId) async {
+      BuildContext context, String customerId)
+  async {
     submitServiceRequestloader = true;
     notifyListeners();
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
@@ -14009,7 +14010,8 @@ print("status");
   }
 
   Future<TicketResult> updateServiceRequest(
-      BuildContext context, String requestId, String customerId) async {
+      BuildContext context, String requestId, String customerId)
+  async {
     print("Updating service request: $requestId");
     submitServiceRequestloader = true;
     notifyListeners();

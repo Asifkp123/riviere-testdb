@@ -424,57 +424,82 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
 
-    // ✅ EXCLUDE both "coupon" and "couponbook" from proportioning
-    // → CouponBook payment is already inside CASH, so Water gets full cash share
-    final double nonCouponGrandTotal = productList.fold(0.0, (sum, p) {
+    final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
+    final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
+    final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
+
+    // ✅ Step 1: Sum all CouponBook product totals
+    final double couponBookTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
-      if (cat == 'coupon' || cat == 'couponbook') return sum; // ← exclude both
+      if (cat != 'couponbook') return sum;
       return sum +
           ((p['price'] ?? 0) as num).toDouble() *
               ((p['qty'] ?? 0) as num).toDouble();
     });
 
-    // COUPON_DETAILS detection (unchanged)
+    // ✅ Step 2: Figure out how much of coupon book was covered by cash vs card
+    // Cash covers coupon book first, card covers the rest
+    final double couponBookCashCovered =
+    couponBookTotal <= totalCash ? couponBookTotal : totalCash;
+    final double couponBookCardCovered =
+        couponBookTotal - couponBookCashCovered;
+
+    // ✅ Step 3: Remaining cash/card for regular products
+    final double remainingCash = totalCash - couponBookCashCovered;
+    final double remainingCard = totalCard - couponBookCardCovered;
+
+    // ✅ Step 4: Total of regular products for proportioning
+    final double otherProductsTotal = productList.fold(0.0, (sum, p) {
+      final cat = (p['category'] ?? '').toString().toLowerCase();
+      if (cat == 'coupon' || cat == 'couponbook') return sum;
+      return sum +
+          ((p['price'] ?? 0) as num).toDouble() *
+              ((p['qty'] ?? 0) as num).toDouble();
+    });
+
     final bool hasCouponProductRows = productList.any(
           (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
     );
-    final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
         final cat = (product['category'] ?? '').toString().toLowerCase();
 
-        final bool isCouponRow = cat == 'coupon';         // COUPON_DETAILS row
-        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA row ← NEW
+        final bool isCouponRow = cat == 'coupon';
+        final bool isCouponBookRow = cat == 'couponbook';
 
         final double productTotal =
             ((product['price'] ?? 0) as num).toDouble() *
                 ((product['qty'] ?? 0) as num).toDouble();
 
-        // ✅ CouponBook rows get 0 — their payment is already summed in CASH
-        final double cashShare =
-        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
-            ? ((row['by cash'] ?? 0) as num).toDouble() *
-            (productTotal / nonCouponGrandTotal)
-            : 0.0;
+        double cashShare;
+        double cardShare;
 
-        final double cardShare =
-        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
-            ? ((row['by card'] ?? 0) as num).toDouble() *
-            (productTotal / nonCouponGrandTotal)
-            : 0.0;
+        if (isCouponBookRow) {
+          // ✅ CouponBook always displays as cash (full price), card = 0
+          cashShare = productTotal;
+          cardShare = 0.0;
+        } else if (isCouponRow) {
+          cashShare = 0.0;
+          cardShare = 0.0;
+        } else {
+          // ✅ Regular products: proportion from REMAINING cash/card
+          cashShare = otherProductsTotal > 0
+              ? remainingCash * (productTotal / otherProductsTotal)
+              : 0.0;
+          cardShare = otherProductsTotal > 0
+              ? remainingCard * (productTotal / otherProductsTotal)
+              : 0.0;
+        }
 
-        // ✅ Coupon column:
-        //   CouponBook row  → always 0.00 (payment already in cash)
-        //   COUPON_DETAILS  → show by coupon on first non-couponbook row
         double couponColValue;
         if (isCouponBookRow) {
           couponColValue = 0.0;
         } else if (isCouponRow) {
           couponColValue = productTotal;
         } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
-          couponColValue = byCoupon; // COUPON_DETAILS case
+          couponColValue = byCoupon;
         } else {
           couponColValue = 0.0;
         }
@@ -504,7 +529,6 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       }),
     );
   }
-
   Widget _buildCell(String text, double flex,
       {bool alignLeft = false, double fontSize = 13}) {
     return Expanded(

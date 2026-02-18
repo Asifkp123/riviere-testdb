@@ -5389,7 +5389,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String route,
       String location, {
         bool fromLoc = false,
-      }) async {
+      })
+  async {
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -5611,11 +5612,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (matchedBuilding != null) {
         enquiryCustomerLocationCt.text = matchedBuilding.location;
       } else {
-        enquiryCustomerLocationCt.clear();
+        // enquiryCustomerLocationCt.clear();
       }
     } else {
       // New building → no existing location
-      enquiryCustomerLocationCt.clear();
+      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
@@ -5712,7 +5713,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
       enquiryCustomerLocationCt.text = matchedBuilding.location;
     } else {
-      enquiryCustomerLocationCt.clear();
+      print("elsecoming not clear.......................");
+      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();

@@ -1,7 +1,9 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../models/CouponReportModel.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/salesReportModelForSe.dart';
+
 import 'package:universal_html/html.dart' as html;
 
 class CouponSalePdfService {
@@ -187,5 +189,131 @@ class CouponSalePdfService {
   String _getInitials(String name) {
     if (name.trim().isEmpty) return "";
     return name.trim()[0].toUpperCase();
+  }
+
+  Future<void> generateSaleByCouponPDF({
+    required Map<String, CouponReportModelNew> data,
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    final pdf = pw.Document();
+    final font = await PdfGoogleFonts.poppinsRegular();
+    final boldFont = await PdfGoogleFonts.poppinsBold();
+
+    // Process Data
+    final List<CouponReportModelNew> couponList = data.values.toList();
+
+    // Calculate Totals
+    int totalQty = 0;
+    double totalPrice = 0.0;
+
+    for (var item in couponList) {
+      totalQty += item.couponCount;
+      totalPrice += item.totalPrice;
+    }
+
+    // Build PDF
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(20),
+        build: (context) {
+          return [
+            pw.Header(
+              level: 0,
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Text('RIVIERE MINERAL WATER',
+                            style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                        pw.Text('Sale by coupon',
+                            style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                      ]),
+                  pw.SizedBox(height: 5),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Text('Date: $dateText',
+                          style: pw.TextStyle(font: font, fontSize: 12)),
+                      pw.Text('Route: $routeNumber',
+                          style: pw.TextStyle(font: font, fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 20),
+
+            // Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              children: [
+                // Header Row
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+                  children: [
+                    _cell('Sl No', boldFont, align: pw.TextAlign.center),
+                    _cell('Coupon Name', boldFont, align: pw.TextAlign.center),
+                    _cell('Unit Price', boldFont, align: pw.TextAlign.center),
+                    _cell('Qty', boldFont, align: pw.TextAlign.center),
+                    _cell('Total', boldFont, align: pw.TextAlign.center),
+                  ],
+                ),
+
+                // Data Rows
+                ...couponList.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final item = entry.value;
+                  return pw.TableRow(
+                    children: [
+                      _cell('${index + 1}', font, align: pw.TextAlign.center),
+                      _cell(item.couponName, font),
+                      _cell(item.unitPrice.toStringAsFixed(2), font,
+                          align: pw.TextAlign.right),
+                      _cell(item.couponCount.toString(), font,
+                          align: pw.TextAlign.center),
+                      _cell(item.totalPrice.toStringAsFixed(2), font,
+                          align: pw.TextAlign.right),
+                    ],
+                  );
+                }).toList(),
+
+                // Footer Row (Totals)
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    _cell('', font),
+                    _cell('Total', boldFont),
+                    _cell('', font),
+                    _cell(totalQty.toString(), boldFont,
+                        align: pw.TextAlign.center),
+                    _cell(totalPrice.toStringAsFixed(2), boldFont,
+                        align: pw.TextAlign.right),
+                  ],
+                ),
+              ],
+            ),
+          ];
+        },
+      ),
+    );
+
+    // Save/Download PDF
+    final bytes = await pdf.save();
+
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement()
+      ..href = url
+      ..style.display = 'none'
+      ..download = 'Sale_By_Coupon_${dateText.replaceAll('/', '-')}.pdf';
+
+    html.document.body?.children.add(anchor);
+    anchor.click();
+    html.document.body?.children.remove(anchor);
+    html.Url.revokeObjectUrl(url);
   }
 }
