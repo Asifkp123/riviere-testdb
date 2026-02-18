@@ -495,7 +495,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
     await salesManProvider.fetchPetBottlesAndTissue();
-    salesManProvider.fetchCoupons(staffRegionId);
+    salesManProvider.fetchCouponsStaff(staffId);
 // Call void-returning methods separately
     salesExecutiveProvider.couponPlusCoolerInDb();
     salesExecutiveProvider.freshCoolerIdInDb();
