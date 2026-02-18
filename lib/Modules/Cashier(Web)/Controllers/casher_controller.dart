@@ -10219,6 +10219,112 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchCouponBookSales(
+  //     String userOrRouteId, DateTime startDate, DateTime endDate,
+  //     {bool isRoute = false})
+  // async {
+  //   isLoadingCouponBookSales = true;
+  //   notifyListeners();
+  //   print(
+  //       "Fetching coupon book sales for ${isRoute ? "route" : "user"} ID: $userOrRouteId from $startDate to $endDate");
+  //
+  //   try {
+  //     final countSnapshot = await db
+  //         .collection("BILLS")
+  //         .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+  //             isEqualTo: userOrRouteId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .count()
+  //         .get();
+  //
+  //     final amountSnapshot = await db
+  //         .collection("BILLS")
+  //         .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+  //             isEqualTo: userOrRouteId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .aggregate(sum('COUPON_AMOUNT'))
+  //         .get();
+  //
+  //     final listSnapshot = await db
+  //         .collection("BILLS")
+  //         .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+  //             isEqualTo: userOrRouteId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     totalCouponBookSaleCount = countSnapshot.count ?? 0;
+  //
+  //     couponBookSaleReportList.clear();
+  //     couponBookSaleReportList = listSnapshot.docs
+  //         .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
+  //         .toList();
+  //
+  //     couponBookSaleReportList.sort((a, b) => b.saleDate.compareTo(a.saleDate));
+  //
+  //     // Calculate VAT-inclusive total amount
+  //     double totalAmountWithVat = 0.0;
+  //     if (couponBookSaleReportList.isNotEmpty) {
+  //       for (final report in couponBookSaleReportList) {
+  //         // Use couponAmountBook directly if available, otherwise calculate from couponData
+  //         double itemAmount = report.couponAmountBook;
+  //
+  //         if (itemAmount == 0 && report.couponData.isNotEmpty) {
+  //           // Fallback: calculate from couponData
+  //           final couponMap = Map<String, dynamic>.from(report.couponData);
+  //           double couponSubtotal = 0;
+  //           for (final entry in couponMap.entries) {
+  //             final couponData = Map<String, dynamic>.from(entry.value);
+  //             final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+  //             final price = (couponData['PRICE'] ?? 0).toDouble();
+  //             couponSubtotal += quantity * price;
+  //           }
+  //           itemAmount = couponSubtotal;
+  //         }
+  //
+  //         final String taxCategory =
+  //             (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+  //                 .toUpperCase();
+  //         final bool isExcluding = taxCategory == 'EXCLUDING';
+  //         final double vatAmount = itemAmount * 0.05;
+  //
+  //         if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+  //           totalAmountWithVat += itemAmount + vatAmount;
+  //         } else {
+  //           totalAmountWithVat += itemAmount;
+  //         }
+  //       }
+  //     }
+  //
+  //     // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
+  //     // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
+  //     if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
+  //       totalCouponBookSaleAmount = totalAmountWithVat;
+  //     } else {
+  //       // Fallback to aggregate (without VAT) when list is empty
+  //       totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+  //     }
+  //
+  //     print(
+  //         "couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
+  //     print("totalAmountWithVat: $totalAmountWithVat");
+  //     print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
+  //     print("isRoute: $isRoute, userOrRouteId: $userOrRouteId");
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+  //   } finally {
+  //     isLoadingCouponBookSales = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> fetchCouponBookSales(
       String userOrRouteId, DateTime startDate, DateTime endDate,
       {bool isRoute = false}) async {
@@ -10228,37 +10334,29 @@ class CashierProvider with ChangeNotifier {
         "Fetching coupon book sales for ${isRoute ? "route" : "user"} ID: $userOrRouteId from $startDate to $endDate");
 
     try {
-      final countSnapshot = await db
-          .collection("BILLS")
-          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
-              isEqualTo: userOrRouteId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .count()
-          .get();
+      Query<Map<String, dynamic>> buildQuery() {
+        Query<Map<String, dynamic>> query = db.collection("BILLS");
 
-      final amountSnapshot = await db
-          .collection("BILLS")
-          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
-              isEqualTo: userOrRouteId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .aggregate(sum('COUPON_AMOUNT'))
-          .get();
+        if (isRoute) {
+          query = query.where('ADDED_BY_DESIGNATION',
+              whereIn: ['SALESMAN', 'DRIVER']);
+        } else {
+          query = query.where("ADDED_BY_ID", isEqualTo: userOrRouteId);
+        }
 
-      final listSnapshot = await db
-          .collection("BILLS")
-          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
-              isEqualTo: userOrRouteId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
+        return query
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final countSnapshot = await buildQuery().count().get();
+
+      final amountSnapshot =
+      await buildQuery().aggregate(sum('COUPON_AMOUNT')).get();
+
+      final listSnapshot = await buildQuery().get();
 
       totalCouponBookSaleCount = countSnapshot.count ?? 0;
 
@@ -10290,8 +10388,8 @@ class CashierProvider with ChangeNotifier {
           }
 
           final String taxCategory =
-              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-                  .toUpperCase();
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = itemAmount * 0.05;
 
@@ -10324,7 +10422,6 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<void> fetchCouponBookSalesForCash(
     String regionId,
     String routeNumber,
