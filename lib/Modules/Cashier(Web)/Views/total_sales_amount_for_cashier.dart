@@ -227,8 +227,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           )
               : Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
-              print("total amountttttttttt ${cashierPro.saleByCouponAmount} "+cashierPro.totalSalesAmount.toString());
               return Text_Widget(
+                // text: "${amountFormat(cashierPro.totalSalesAmount)} AEDKKK",
                 text: "${amountFormat(cashierPro.totalSalesAmount+cashierPro.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
@@ -319,6 +319,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
     print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
+    print("ROW FULL DATA = ${row}");
 
     return Column(
       children: [
