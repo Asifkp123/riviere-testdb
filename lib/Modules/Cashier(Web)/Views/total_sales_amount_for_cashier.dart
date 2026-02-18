@@ -258,6 +258,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
+                print("hereeeee111111111");
                 return ListView.separated(
                   itemCount: cashierPro.totalSalesProductsHistory.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
@@ -269,6 +270,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
+                print("hereeeee");
                 return ListView.separated(
                   itemCount: cashierPro.totalSalesProductsHistory.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
