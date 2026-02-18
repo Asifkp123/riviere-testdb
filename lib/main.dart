@@ -435,7 +435,7 @@ class _MyAppState extends State<MyApp> {
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-             home: SplashScreenForAdmin(),
+            //  home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
