@@ -189,6 +189,11 @@ class InventoryIn extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedById: addedById,
                     addedByName: addedByName,
+                    userRoute: '',
+                    userRegionId: '',
+                    userRegion: '',
+                    userDesignation: '',
+                    userRouteId: '',
                   );
                 },
               );

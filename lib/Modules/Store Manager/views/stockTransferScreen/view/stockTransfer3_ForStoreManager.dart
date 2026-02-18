@@ -184,6 +184,11 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                       stockTransferScreenForStoreManagerWeb: false,
                       stockInventoryTransferScreenForStoreManagerWeb: false,
                       addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                      userRoute: '',
+                      userRegionId: '',
+                      userRegion: '',
+                      userDesignation: '',
+                      userRouteId: '',
                     );
                   },
                 );

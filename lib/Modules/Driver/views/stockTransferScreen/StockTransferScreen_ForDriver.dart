@@ -41,6 +41,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
   String userRegionId;
   String userRegion;
   String userRouteId;
+  String userDesignation;
 
   stockTransferScreenForDriver({
     super.key,
@@ -51,6 +52,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
     required this.userRegionId,
     required this.userRegion,
     required this.userRouteId,
+    required this.userDesignation,
   });
 
   @override
@@ -92,7 +94,11 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                           addedByPhone: addedByPhone,
                                           addedById: addedById,
                                           addedByName: addedByName,
-                                          userRoute: userRoute, userRegionId: '', userRegion: '', userRouteId: '',
+                                          userRoute: userRoute,
+                                          userRegionId: userRegionId,
+                                          userRegion: userRegion,
+                                          userRouteId: userRouteId,
+                                          userDesignation: userDesignation,
                                         )
                                     ),
                                   );
