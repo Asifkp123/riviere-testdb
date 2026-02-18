@@ -1482,12 +1482,14 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                                       Consumer<SalesExecutiveProvider>(
                                                           builder: (context5, value, child) {
                                                             return InkWell(
-                                                              onTap: () async {
+                                                              onTap: value.isIncrementingAccessory
+                                                                  ? null
+                                                                  : () async {
                                                                 await value.incrementAccessoriesSale(context, item.productName);
-                                                                await Future.delayed(const Duration(milliseconds: 80));
-                                                                if (value.isShowingQRDialog && context.mounted) {
-                                                                  value.showQRScannerDialog(context, provider.accessoriesList);
-                                                                }
+                                                                // await Future.delayed(const Duration(milliseconds: 80));
+                                                                // if (value.isShowingQRDialog && context.mounted) {
+                                                                //   value.showQRScannerDialog(context, provider.accessoriesList);
+                                                                // }
                                                                 value.calculateOrderTotal(context);
                                                                 value.clearPaymentSelections();
                                                               },

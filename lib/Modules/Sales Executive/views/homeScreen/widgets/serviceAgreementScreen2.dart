@@ -16,7 +16,7 @@ class Serviceagreementscreen2 extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Service Agreement",
+        title: "Service Agreesdment",
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {
