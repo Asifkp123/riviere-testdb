@@ -428,7 +428,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
     final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
-    // ✅ Step 1: Sum up coupon book product totals (they always get full cash)
+    // ✅ Step 1: CouponBook rows claim their full product total from cash first
     final double couponBookTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
       if (cat != 'couponbook') return sum;
@@ -437,11 +437,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               ((p['qty'] ?? 0) as num).toDouble();
     });
 
-    // ✅ Step 2: Remaining cash/card after coupon book takes its share
+    // ✅ Step 2: What's left for regular products
     final double remainingCash = totalCash - couponBookTotal;
-    final double remainingCard = totalCard; // card is unaffected by coupon books
+    final double remainingCard = totalCard;
 
-    // ✅ Step 3: Grand total of non-coupon, non-couponbook products for proportioning
+    // ✅ Step 3: Total of regular (non-coupon, non-couponbook) products
     final double otherProductsTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
       if (cat == 'coupon' || cat == 'couponbook') return sum;
@@ -459,8 +459,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         final product = productList[i];
         final cat = (product['category'] ?? '').toString().toLowerCase();
 
-        final bool isCouponRow = cat == 'coupon';
-        final bool isCouponBookRow = cat == 'couponbook';
+        final bool isCouponRow = cat == 'coupon';       // COUPON_DETAILS redeemed
+        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA purchased
 
         final double productTotal =
             ((product['price'] ?? 0) as num).toDouble() *
@@ -470,14 +470,15 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         double cardShare;
 
         if (isCouponBookRow) {
-          // ✅ Coupon book always shows its full product total as cash
+          // ✅ Coupon book: always show full price as cash
           cashShare = productTotal;
           cardShare = 0.0;
         } else if (isCouponRow) {
+          // ✅ Redeemed coupon leaf: cash/card = 0
           cashShare = 0.0;
           cardShare = 0.0;
         } else {
-          // ✅ Other products proportion from the *remaining* cash/card
+          // ✅ Regular products: proportion from REMAINING cash/card
           cashShare = otherProductsTotal > 0
               ? remainingCash * (productTotal / otherProductsTotal)
               : 0.0;
@@ -490,8 +491,10 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         if (isCouponBookRow) {
           couponColValue = 0.0;
         } else if (isCouponRow) {
+          // Redeemed coupon leaf → show in Coupon column
           couponColValue = productTotal;
         } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
+          // No explicit coupon rows → show byCoupon on first row
           couponColValue = byCoupon;
         } else {
           couponColValue = 0.0;
