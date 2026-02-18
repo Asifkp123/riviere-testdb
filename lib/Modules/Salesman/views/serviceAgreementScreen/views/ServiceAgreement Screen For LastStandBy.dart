@@ -38,7 +38,7 @@ class ServiceAgreementForPhoneOrderLastStandBy extends StatelessWidget {
           icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
         ),
         title: const Text(
-          "Service Agreemsdent",
+          "Service Agreement",
           style: TextStyle(
             color: Colors.black,
             fontSize: 15,
