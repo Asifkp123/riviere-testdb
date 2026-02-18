@@ -3851,8 +3851,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                   BorderRadius.circular(5),
                   border:
                   Border.all(color: grey.shade300)),
-              child:Consumer<SalesManProvider>(
-                  builder: (context11, salesManPro, child) {
+              child:Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+                  builder: (context11, salesManPro,agreementPro, child) {
                     List<SalesTableItem> tableItems = [];
                     if (salesManPro.extraFiveGallonDepositQty != 0) {
                       tableItems.add(
@@ -3878,16 +3878,30 @@ class ServiceAgreementContainer extends StatelessWidget {
                     }
 
                     for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                      if(item.plans != "Sale"){
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: item.productName,
-                            saleType: item.plans,
-                            price: item.plans == "Sale" ? item.price : 0,
-                            quantity: item.salesCount,
-                            amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                          ),
-                        );
+                      if(agreementPro.serviceAgreementCategory == "Extra"){
+                          tableItems.add(
+                            SalesTableItem(
+                              itemName: item.productName,
+                              saleType: item.plans,
+                              price: item.plans == "Sale" ? item.price : 0,
+                              quantity: item.salesCount,
+                              amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
+                            ),
+                          );
+                        }
+                      else {
+                        if (item.plans != "Sale") {
+                          tableItems.add(
+                            SalesTableItem(
+                              itemName: item.productName,
+                              saleType: item.plans,
+                              price: item.plans == "Sale" ? item.price : 0,
+                              quantity: item.salesCount,
+                              amount: item.plans == "Sale" ? item.price *
+                                  item.salesCount : 0,
+                            ),
+                          );
+                        }
                       }
 
                     }

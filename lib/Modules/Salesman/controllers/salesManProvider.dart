@@ -8639,13 +8639,23 @@ print("userId");
     notifyListeners();
   }
 
+  bool _isIncrementing = false;
+  bool get isIncrementing => _isIncrementing;
+
   Future<void> incrementExtraAccessoriesSale(
       BuildContext context,
-      ProductModel item,
+      ProductModel item,  SalesExecutiveProvider salesExPro,
       ) async {
+    if (_isIncrementing) return;
+    _isIncrementing = true;
+    notifyListeners();
     // ✅ Step 1: Get route ID (works for Salesman & Driver)
     final stockId = await getUnifiedRouteId(context);
-    if (stockId == null) return;
+    if (stockId == null) {
+      _isIncrementing = false;
+      notifyListeners();
+      return;
+    }
 
     // ✅ Step 2: Fetch available stock count
     final int stockCount = await getStockCount(stockId, item.productId);
@@ -8656,12 +8666,25 @@ print("userId");
         context,
         '⚠️ Only $stockCount items available in stock',
       );
+      _isIncrementing = false;
+      notifyListeners();
       return;
     }
 
     // ✅ Step 4: Safe to increment
     item.salesCount++;
     extraGrandTotal();
+    notifyListeners();
+
+    // ✅ Start QR AFTER increment
+    final selectedProducts = getSelectedExtraAgreementItems();
+    salesExPro.startQRScanningProcess(selectedProducts);
+
+    if (salesExPro.isShowingQRDialog) {
+      await salesExPro.showQRDialog(context, selectedProducts);
+    }
+
+    _isIncrementing = false; // ✅ unlock
     notifyListeners();
   }
 
@@ -11641,6 +11664,7 @@ print("11111");
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
+        // ||fiveGallonLostFacility>0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(

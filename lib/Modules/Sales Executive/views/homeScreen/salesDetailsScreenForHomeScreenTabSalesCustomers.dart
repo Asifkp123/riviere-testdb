@@ -2231,19 +2231,37 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
 
       // Accessories
       widget.customerData.products.forEach((key, value) {
-        if (value.productCategory == "Accessories" && value.plans != 'Sale') {
-          final planType = value.plans ?? 'Sale';
-          final amount =
-              planType == 'Facility' ? 0.0 : value.price * value.quantity;
-          final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+        if(widget.customerData.isExistingCustomer!="YES") {
+          if (value.productCategory == "Accessories") {
+            final planType = value.plans ?? 'Sale';
+            final amount = planType == 'Facility' ? 0.0 : value.price *
+                value.quantity;
+            final rate = planType == 'Facility' ? '0.0' : value.price
+                .toString();
 
-          items.add({
-            'name': value.productName,
-            'type': planType,
-            'quantity': value.quantity,
-            'rate': rate,
-            'amount': amount.toString(),
-          });
+            items.add({
+              'name': value.productName,
+              'type': planType,
+              'quantity': value.quantity,
+              'rate': rate,
+              'amount': amount.toString(),
+            });
+          }
+        }
+        else{
+          if (value.productCategory == "Accessories" && value.plans != 'Sale') {
+            final planType = value.plans ?? 'Sale';
+            final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
+            final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+
+            items.add({
+              'name': value.productName,
+              'type': planType,
+              'quantity': value.quantity,
+              'rate': rate,
+              'amount': amount.toString(),
+            });
+          }
         }
       });
 
@@ -2366,19 +2384,40 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       }
       // Accessories
       widget.customerData.products.forEach((key, value) {
-        if (value.productCategory == "Accessories" && value.plans != 'Sale') {
-          final planType = value.plans ?? 'Sale';
-          final amount =
-              planType == 'Facility' ? 0.0 : value.price * value.quantity;
-          final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+        if(widget.customerData.isExistingCustomer!="YES"){
+          if (value.productCategory == "Accessories") {
+            final planType = value.plans ?? 'Sale';
+            final amount = planType == 'Facility' ? 0.0 : value.price *
+                value.quantity;
+            final rate = planType == 'Facility' ? '0.0' : value.price
+                .toString();
 
-          items.add({
-            'name': value.productName,
-            'type': planType,
-            'quantity': value.quantity,
-            'rate': rate,
-            'amount': amount.toString(),
-          });
+            items.add({
+              'name': value.productName,
+              'type': planType,
+              'quantity': value.quantity,
+              'rate': rate,
+              'amount': amount.toString(),
+            });
+          }
+
+        }
+        else {
+          if (value.productCategory == "Accessories" && value.plans != 'Sale') {
+            final planType = value.plans ?? 'Sale';
+            final amount = planType == 'Facility' ? 0.0 : value.price *
+                value.quantity;
+            final rate = planType == 'Facility' ? '0.0' : value.price
+                .toString();
+
+            items.add({
+              'name': value.productName,
+              'type': planType,
+              'quantity': value.quantity,
+              'rate': rate,
+              'amount': amount.toString(),
+            });
+          }
         }
       });
 

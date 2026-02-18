@@ -8459,16 +8459,29 @@ class ServiceAgreementsPdfExportInDb {
       ]);
     }
     for (var item in agreementData.products.values) {
-      if (item.productCategory == "Accessories" && item.plans == "Facility") {
-        tableData.add([
-          item.productName,
-          item.plans,
-          agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
-          item.quantity.toString(),
-          agreementType == "Lost"
-              ? (item.price * item.quantity).toStringAsFixed(2)
-              : '0.0',
-        ]);
+      if (agreementType == "Extra") {
+        if (item.productCategory == "Accessories") {
+          tableData.add([
+            item.productName,
+            item.plans,
+            item.plans == "Facility" ? '0': item.price.toStringAsFixed(2),
+            item.quantity.toString(),
+            item.plans == "Facility" ? '0.0': (item.price * item.quantity).toStringAsFixed(2),
+          ]);
+        }
+      }
+      else{
+        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+          tableData.add([
+            item.productName,
+            item.plans,
+            agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
+            item.quantity.toString(),
+            agreementType == "Lost"
+                ? (item.price * item.quantity).toStringAsFixed(2)
+                : '0.0',
+          ]);
+        }
       }
     }
     // return pw.Table.fromTextArray(
@@ -10248,27 +10261,40 @@ class ServiceAgreementsPdfExportInDb {
       }
     }
     for (var item in agreementData.products.values) {
-      if (item.productCategory == "Accessories" && item.plans == "Facility") {
-        double accessoryAmount = 0.0;
-
-        if (agreementType == "Lost") {
-          if (item.lostQuantity == item.quantity) {
-            accessoryAmount = 0.0;
-          } else {
-            int remainingQty = item.quantity - item.lostQuantity;
-            accessoryAmount = remainingQty * item.price;
-          }
+      if(agreementType == 'New'||agreementType == 'Extra') {
+        if (item.productCategory == "Accessories") {
+          tableData.add([
+            item.productName,
+            item.plans ?? "",
+            item.plans == "Facility" ? '0': item.price.toStringAsFixed(2),
+            item.quantity.toString(),
+            item.plans == "Facility" ? '0.0':  (item.price*item.quantity).toStringAsFixed(2),
+          ]);
         }
+      }
+      else {
+        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+          double accessoryAmount = 0.0;
 
-        tableData.add([
-          item.productName,
-          item.plans ?? "",
-          agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
-          item.quantity.toString(),
-          agreementType == "Lost"
-              ? accessoryAmount.toStringAsFixed(2)
-              : '0.0',
-        ]);
+          if (agreementType == "Lost") {
+            if (item.lostQuantity == item.quantity) {
+              accessoryAmount = 0.0;
+            } else {
+              int remainingQty = item.quantity - item.lostQuantity;
+              accessoryAmount = remainingQty * item.price;
+            }
+          }
+
+          tableData.add([
+            item.productName,
+            item.plans ?? "",
+            agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
+            item.quantity.toString(),
+            agreementType == "Lost"
+                ? accessoryAmount.toStringAsFixed(2)
+                : '0.0',
+          ]);
+        }
       }
     }
     if (agreementType == "Lost") {

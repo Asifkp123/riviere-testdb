@@ -1202,7 +1202,9 @@ class _CustomerSalesDetailsScreenState
                                                     builder:
                                                         (context5, value, child) {
                                                   return InkWell(
-                                                    onTap: () async{
+                                                    onTap:  value.isIncrementingAccessory
+                                                        ? null
+                                                        : () async{
                                                       await   value
                                                           .incrementAccessoriesSale(
                                                               context,
