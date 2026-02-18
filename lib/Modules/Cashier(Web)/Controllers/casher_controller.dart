@@ -6254,10 +6254,7 @@ class CashierProvider with ChangeNotifier {
         }
       }      // ----------------------------------------------------------
       // PRODUCTS
-      // ----------------------------------------------------------
-// ----------------------------------------------------------
-// PRODUCTS
-// ----------------------------------------------------------
+
       if (data['PRODUCTS'] != null) {
         final rawProducts = data['PRODUCTS'];
         final Map<String, dynamic> productsMapInDoc = {};
@@ -6306,11 +6303,11 @@ class CashierProvider with ChangeNotifier {
             };
           }
 
-          double lineAmount = (category.toLowerCase() == "facility" ||
-                  plan.toLowerCase() == "facility")
-              ? 0
-              // : quantity * price;
-              : productVatAmount;
+          // double lineAmount = (category.toLowerCase() == "facility" ||
+          //         plan.toLowerCase() == "facility")
+          //     ? 0
+          //     // : quantity * price;
+          //     : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
           productMap[name]!['isFacility'] = isFacilityProduct;
