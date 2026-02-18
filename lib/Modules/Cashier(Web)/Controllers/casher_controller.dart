@@ -33,6 +33,7 @@ import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
 import '../models/CouponReportModel.dart';
 import '../Services/coupon_sale_pdf_service.dart';
+import '../Services/cashier_homescreen_pdf_service.dart';
 
 class CashierProvider with ChangeNotifier {
   CashierProvider() {
@@ -4339,6 +4340,34 @@ class CashierProvider with ChangeNotifier {
   }
 
 // Clear selected filter
+  Future<void> downloadCashierHomePDF(BuildContext context) async {
+    try {
+      if (searchedSalesMansList.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No data available to download'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        return;
+      }
+
+      final dateText = DateFormat('dd/MM/yyyy').format(selectedCashierDateTime);
+        await CashierHomeScreenPdfService().generateCashierHomePDF(
+        staffList: searchedSalesMansList,
+        dateText: dateText,
+      );
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error generating PDF: $e'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
   void clearSearchFilter() {
     selectedSearchFilter = '';
     notifyListeners();
@@ -5835,17 +5864,19 @@ class CashierProvider with ChangeNotifier {
 
       // ---- Add WATER details ----
       // ---- Add WATER details ----
-      double waterLineAmount = netFilled * waterPrice; // used for unit price display
+      double waterLineAmount =
+          netFilled * waterPrice; // used for unit price display
 
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;  // ✅ use VAT amount, not raw price
+      productMap["Water"]!['totalAmount'] +=
+          fiveGallonVatAmount; // ✅ use VAT amount, not raw price
 
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': fiveGallonVatAmount,  // ✅ show 12.6, not 12.0
+        'amount': fiveGallonVatAmount, // ✅ show 12.6, not 12.0
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
@@ -6215,22 +6246,24 @@ class CashierProvider with ChangeNotifier {
 // NEW (matching staff version) - REPLACE WITH THIS:
       if (data["PAYMENT_TYPE"] != null &&
           (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
-
         final List<dynamic> couponDetailsList =
             (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
         if (couponDetailsList.isEmpty) {
-          print("DEBUG_ROUTE: BillId: $billId, COUPON in PAYMENT_TYPE but COUPON_DETAILS is empty");
+          print(
+              "DEBUG_ROUTE: BillId: $billId, COUPON in PAYMENT_TYPE but COUPON_DETAILS is empty");
         }
 
         for (var couponEntry in couponDetailsList) {
           final Map<String, dynamic> couponMap =
-          couponEntry as Map<String, dynamic>;
+              couponEntry as Map<String, dynamic>;
 
           final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
           final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
-          final double totalAmount = (couponMap["total_amount"] ?? 0).toDouble();
-          String couponName = (couponMap["coupon_name"] ?? "").toString().trim();
+          final double totalAmount =
+              (couponMap["total_amount"] ?? 0).toDouble();
+          String couponName =
+              (couponMap["coupon_name"] ?? "").toString().trim();
 
           if (couponName.isEmpty) couponName = "Coupon";
 
@@ -6252,7 +6285,7 @@ class CashierProvider with ChangeNotifier {
             'couponName': couponName,
           });
         }
-      }      // ----------------------------------------------------------
+      } // ----------------------------------------------------------
       // PRODUCTS
 
       if (data['PRODUCTS'] != null) {
@@ -6267,7 +6300,8 @@ class CashierProvider with ChangeNotifier {
           });
         }
 
-        print("DEBUG_ROUTE PRODUCTS keys: ${productsMapInDoc.keys.toList()}"); // ← debug
+        print(
+            "DEBUG_ROUTE PRODUCTS keys: ${productsMapInDoc.keys.toList()}"); // ← debug
 
         for (var entry in productsMapInDoc.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
@@ -6279,7 +6313,8 @@ class CashierProvider with ChangeNotifier {
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount =
-              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();print("DEBUG_ROUTE PRODUCT: name=$name, qty=$quantity, "
+              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+          print("DEBUG_ROUTE PRODUCT: name=$name, qty=$quantity, "
               "category=$category, agreement=$agreement, plan=$plan, vat=$productVatAmount");
           if (name.isEmpty) continue;
           if (category == "Accessories" && plan == "Facility") continue;
@@ -6287,8 +6322,9 @@ class CashierProvider with ChangeNotifier {
               agreement == "EXTRA" ||
               agreement == "NIL")) continue;
 
-          final bool isFacilityProduct = (category.toLowerCase() == "facility" ||
-              plan.toLowerCase() == "facility");
+          final bool isFacilityProduct =
+              (category.toLowerCase() == "facility" ||
+                  plan.toLowerCase() == "facility");
 
           double lineAmount = isFacilityProduct ? 0 : productVatAmount;
 
@@ -6298,7 +6334,7 @@ class CashierProvider with ChangeNotifier {
               'count': 0.0,
               'totalAmount': 0.0,
               'category': category,
-              'isFacility': isFacilityProduct,   // ← tag it
+              'isFacility': isFacilityProduct, // ← tag it
               'details': []
             };
           }
@@ -6318,7 +6354,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': quantity,
             'unitPrice': price,
             'amount': lineAmount,
-            'isFacility': isFacilityProduct,     // ← tag detail too
+            'isFacility': isFacilityProduct, // ← tag detail too
           });
         }
       }
@@ -6409,8 +6445,10 @@ class CashierProvider with ChangeNotifier {
     });
 
     // Convert map to list (hide zeros)
-    totalSalesProductsHistory =
-        productMap.values.where((item) => (item['count'] ?? 0) > 0|| (item['totalAmount'] ?? 0) > 0).toList();
+    totalSalesProductsHistory = productMap.values
+        .where((item) =>
+            (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+        .toList();
 
     // Add summary row at the end
     totalSalesProductsHistory.add({
@@ -7912,7 +7950,9 @@ class CashierProvider with ChangeNotifier {
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
         final billType = data["BILL_TYPE"] ?? "";
 
-        if (agreementType != "NEW" && agreementType != "EXTRA" && billType != "SALE") {
+        if (agreementType != "NEW" &&
+            agreementType != "EXTRA" &&
+            billType != "SALE") {
           if ((isCouponOnlySale && agreementType != "RETURN") ||
               agreementType == "CANCEL" ||
               (isCancelled && isLost)) {
@@ -7921,9 +7961,9 @@ class CashierProvider with ChangeNotifier {
         }
 
         final Map<String, dynamic> productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -8098,11 +8138,11 @@ class CashierProvider with ChangeNotifier {
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? (product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble())
                   : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -8122,7 +8162,7 @@ class CashierProvider with ChangeNotifier {
               final coupon = Map<String, dynamic>.from(value);
               productsList.add({
                 'productName': coupon["NAME"] ?? key,
-                'category': "CouponBook",         // ← FIX: UI will show 0.00 everywhere
+                'category': "CouponBook", // ← FIX: UI will show 0.00 everywhere
                 'price': (coupon["PRICE"] ?? 0).toDouble(),
                 'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': "",
@@ -8151,10 +8191,12 @@ class CashierProvider with ChangeNotifier {
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
           'by coupon': () {
             double couponTotal = 0.0;
-            if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
+            if (data["COUPON_DETAILS"] != null &&
+                data["COUPON_DETAILS"] is List) {
               for (var entry in (data["COUPON_DETAILS"] as List)) {
                 if (entry is Map) {
-                  couponTotal += ((entry["total_amount"] ?? 0) as num).toDouble();
+                  couponTotal +=
+                      ((entry["total_amount"] ?? 0) as num).toDouble();
                 }
               }
             }
@@ -8193,7 +8235,7 @@ class CashierProvider with ChangeNotifier {
           Map<String, dynamic>? existingCustomer;
           try {
             existingCustomer = customersByCashReceivedList.firstWhere(
-                  (item) => item['customer id'] == customerId,
+              (item) => item['customer id'] == customerId,
             );
           } catch (e) {
             existingCustomer = null;
@@ -8201,7 +8243,7 @@ class CashierProvider with ChangeNotifier {
 
           if (existingCustomer != null) {
             List<Map<String, dynamic>> existingProducts =
-            existingCustomer['products'];
+                existingCustomer['products'];
 
             if (data.containsKey("FIVE_GALLON_BOTTLE")) {
               final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
@@ -8239,9 +8281,9 @@ class CashierProvider with ChangeNotifier {
             }
 
             final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+                (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                    ? Map<String, dynamic>.from(data["PRODUCTS"])
+                    : {};
 
             productsMap.forEach((key, value) {
               if (value is Map) {
@@ -8256,8 +8298,9 @@ class CashierProvider with ChangeNotifier {
                 existingProducts.add({
                   'productName': "$productName(Lost)",
                   'category': product["CATEGORY"] ?? "",
-                  'price':
-                  plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble(),
+                  'price': plan == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble(),
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': "LOST",
                   'plan': plan,
@@ -8296,9 +8339,9 @@ class CashierProvider with ChangeNotifier {
           }
 
           final productsMap =
-          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-              ? Map<String, dynamic>.from(data["PRODUCTS"])
-              : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -8378,9 +8421,9 @@ class CashierProvider with ChangeNotifier {
           }
 
           final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -8457,9 +8500,9 @@ class CashierProvider with ChangeNotifier {
           }
 
           final productsMap =
-          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-              ? Map<String, dynamic>.from(data["PRODUCTS"])
-              : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -8618,9 +8661,9 @@ class CashierProvider with ChangeNotifier {
         }
 
         final productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -8635,16 +8678,18 @@ class CashierProvider with ChangeNotifier {
             final displayName = agreementType == "CANCEL"
                 ? "$productName(cancel)"
                 : agreementType == "LOST"
-                ? "$productName(Lost)"
-                : productName;
+                    ? "$productName(Lost)"
+                    : productName;
             productsList.add({
               'productName': displayName,
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
-                  ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
+                  ? (plan == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -14829,11 +14874,10 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> downloadSaleByCouponExcel(
-      Map<String, CouponReportModelNew> data,
-      String dateText,
-      String routeNumber,
-      ) async {
-
+    Map<String, CouponReportModelNew> data,
+    String dateText,
+    String routeNumber,
+  ) async {
     /// ================================
     /// CREATE EXCEL (WEB SAFE)
     /// ================================
@@ -14959,7 +15003,6 @@ class CashierProvider with ChangeNotifier {
       }
     }
 
-
     sheetObject.appendRow([
       '',
       'Total',
@@ -14983,8 +15026,6 @@ class CashierProvider with ChangeNotifier {
     sheetObject.setColWidth(3, 10);
     sheetObject.setColWidth(4, 15);
 
-
-
     var fileBytes = excel.save();
 
     if (fileBytes != null) {
@@ -14997,8 +15038,7 @@ class CashierProvider with ChangeNotifier {
         final url = html.Url.createObjectUrlFromBlob(blob);
 
         html.AnchorElement(href: url)
-          ..setAttribute(
-              "download", "Coupon_Sales_Report_$routeNumber.xlsx")
+          ..setAttribute("download", "Coupon_Sales_Report_$routeNumber.xlsx")
           ..click();
 
         html.Url.revokeObjectUrl(url);
@@ -15017,7 +15057,4 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
-
-
 }
-
