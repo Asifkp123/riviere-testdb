@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +34,7 @@ class Transfer extends StatelessWidget {
   String userRegionId;
   String userRegion;
   String userRouteId;
+  String userDesignation;
   Transfer(
       {super.key,
       required this.addedById,
@@ -43,6 +44,7 @@ class Transfer extends StatelessWidget {
         required this.userRegionId,
         required this.userRegion,
         required this.userRouteId,
+        required this.userDesignation,
       });
 
   @override
@@ -70,7 +72,7 @@ class Transfer extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                 callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,
-                  userRouteNumber: userRoute, userRegionId: '', userRegion: '', userDesignation: '', userRouteId:driverRouteId,), context);
+                  userRouteNumber: userRoute, userRegionId: userRegionId, userRegion: userRegion, userDesignation: userDesignation, userRouteId:driverRouteId,), context);
               },
               height: height / 12.7,
             ),
@@ -93,14 +95,14 @@ class Transfer extends StatelessWidget {
                               height: 40,
                               decoration: BoxDecoration(
                                 color: value.staffType == 'Route'
-                                    ? Color(0xFF008ED0)
+                                    ? const Color(0xFF008ED0)
                                     : Colors.white,
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.12),
                                     blurRadius: 5,
-                                    offset: Offset(0, 2),
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -110,7 +112,7 @@ class Transfer extends StatelessWidget {
                                   style: TextStyle(
                                     color: value.staffType == 'Route'
                                         ? Colors.white
-                                        : Color(0xFF111111),
+                                        : const Color(0xFF111111),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -126,14 +128,14 @@ class Transfer extends StatelessWidget {
                               height: 40,
                               decoration: BoxDecoration(
                                 color: value.staffType == 'Sales Executive'
-                                    ? Color(0xFF008ED0)
+                                    ? const Color(0xFF008ED0)
                                     : Colors.white,
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.12),
                                     blurRadius: 5,
-                                    offset: Offset(0, 2),
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -143,7 +145,7 @@ class Transfer extends StatelessWidget {
                                   style: TextStyle(
                                     color: value.staffType == 'Sales Executive'
                                         ? Colors.white
-                                        : Color(0xFF111111),
+                                        : const Color(0xFF111111),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -172,7 +174,7 @@ class Transfer extends StatelessWidget {
                         Row(
                           children: [
                             InkWell(
-                              child: Icon(
+                              child: const Icon(
                                 CupertinoIcons.arrow_up_circle_fill,
                                 color: Colors.green,
                               ),
@@ -218,7 +220,7 @@ class Transfer extends StatelessWidget {
                         ),
                         sizedBoxHT20,
                         Container(
-                          padding: EdgeInsets.symmetric(vertical: 5),
+                          padding: const EdgeInsets.symmetric(vertical: 5),
                           decoration: BoxDecoration(
                             color: Colors.grey.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(23),
@@ -226,7 +228,7 @@ class Transfer extends StatelessWidget {
                           child: InkWell(
                             onTap: value.toggleDropdown,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -333,7 +335,7 @@ class Transfer extends StatelessWidget {
                               ),
                             ],
                           ),
-                        SizedBox(
+                        const SizedBox(
                           height: 25,
                         ),
               
@@ -361,7 +363,7 @@ class Transfer extends StatelessWidget {
                       // Check if staffType is selected
                       if (value.staffType.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text("Please select Route or Executive"),
                             duration: Duration(seconds: 3),
                             backgroundColor: Colors.red,
@@ -373,7 +375,7 @@ class Transfer extends StatelessWidget {
                       if (value.selectedRoute.isEmpty &&
                           value.selectedExecutive.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text("Please select assigned values"),
                             duration: Duration(seconds: 3),
                             backgroundColor: Colors.red,
@@ -384,7 +386,7 @@ class Transfer extends StatelessWidget {
                       if ((value.staffType == 'Sales Executive' && value.selectedExecutive.isEmpty) ||
                           (value.staffType == 'Route' && value.selectedRoute.isEmpty)) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text("Please select assigned values"),
                             duration: Duration(seconds: 3),
                             backgroundColor: Colors.red,
@@ -582,12 +584,18 @@ class Transfer extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (_) => TransferpreviewScreen(
+
                                     addedByName: addedByName,
                                     addedById: addedById,
-                                    addedByPhone: addedByPhone)));
+                                    addedByPhone: addedByPhone,
+                                    userRoute: userRoute,
+                                    userRegionId: userRegionId,
+                                    userRegion: userRegion,
+                                    userDesignation: userDesignation,
+                                    userRouteId: userRouteId)));
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text("Please enter at least one Stock"),
                             duration: Duration(seconds: 3),
                             backgroundColor: Colors.red,
@@ -674,7 +682,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
                     borderSide: BorderSide.none,
                   ),
                   hintText: "Select Sales Executive",
-                  hintStyle: TextStyle(
+                  hintStyle: const TextStyle(
                     color: Colors.black, 
                     fontSize: 14,
                     fontFamily: 'Poppins',
@@ -724,7 +732,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
                         size: 19, color: Colors.grey),
                   ),
                 ),
-                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
               );
             },
             onSelected: (String selection) {

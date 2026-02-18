@@ -1202,7 +1202,9 @@ class _CustomerSalesDetailsScreenState
                                                     builder:
                                                         (context5, value, child) {
                                                   return InkWell(
-                                                    onTap: () async{
+                                                    onTap:  value.isIncrementingAccessory
+                                                        ? null
+                                                        : () async{
                                                       await   value
                                                           .incrementAccessoriesSale(
                                                               context,
@@ -1677,7 +1679,7 @@ class _CustomerSalesDetailsScreenState
                                   },
                                   onTap: () {
                                     if (item.stock <= 0) {
-
+                                      print("No stock available for ${item.couponName}");
                                       ScaffoldMessenger.of(context).showSnackBar(
                                          SnackBar(
                                           content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),

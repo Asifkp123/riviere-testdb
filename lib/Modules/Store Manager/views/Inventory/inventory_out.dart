@@ -159,6 +159,11 @@ class InventoryOut extends StatelessWidget {
                     addedByName: addedByName,
                     addedById: addedById,
                     addedByPhone: addedByPhone,
+                    userRoute: '',
+                    userRegionId: '',
+                    userRegion: '',
+                    userDesignation: '',
+                    userRouteId: '',
                   );
                 },
               );

@@ -321,7 +321,7 @@ String userId;
                                   cashierPro.fetchCreditAmount(item.staffId);
                                   cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
-                                  await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                  await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate, isSalesmenRequired: true);
                                   cashierPro.updatePendingAmountAfterFetch();
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();

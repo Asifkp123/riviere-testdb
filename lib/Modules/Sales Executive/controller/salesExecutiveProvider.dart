@@ -1226,12 +1226,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   }
   //   notifyListeners();
   // }
-
+  bool _isIncrementingAccessory = false;
+  bool get isIncrementingAccessory => _isIncrementingAccessory;
   Future<void> incrementAccessoriesSale(
     BuildContext context,
     String product,
   )
   async {
+    if (_isIncrementingAccessory) return;
+    _isIncrementingAccessory = true;
+    notifyListeners();
+
     salesPaymentType = [];
 
     // ✅ Step 1: Find the product
@@ -1239,6 +1244,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         accessoriesList.indexWhere((element) => element.productName == product);
     if (index == -1) {
       showWarningSnackBar(context, '⚠️ Product not found in accessories list');
+      _isIncrementingAccessory = false;
+      notifyListeners();
       return;
     }
 
@@ -1260,6 +1267,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         context,
         '⚠️ Only $stockCount items available in stock',
       );
+      _isIncrementingAccessory = false;
+      notifyListeners();
       return;
     }
 
@@ -1278,12 +1287,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         .contains(qrProduct.trim().toLowerCase()));
 
     if (isQRRequired) {
-      _selectedProductsForQR.clear();
-      _selectedProductsForQR.add(currentProduct);
-      _currentQRIndex = 0;
-      _isShowingQRDialog = true;
-    }
+      if (!_isShowingQRDialog) {
+        _selectedProductsForQR.clear();
+        _selectedProductsForQR.add(currentProduct);
+        _currentQRIndex = 0;
+        _isShowingQRDialog = true;
+        notifyListeners();
 
+        // ✅ Directly open dialog from here
+        await showQRDialog(context, accessoriesList);
+      }
+    }
+    _isIncrementingAccessory = false;
     notifyListeners();
   }
 
@@ -5374,7 +5389,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String route,
       String location, {
         bool fromLoc = false,
-      }) async {
+      })
+  async {
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
@@ -5596,11 +5612,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (matchedBuilding != null) {
         enquiryCustomerLocationCt.text = matchedBuilding.location;
       } else {
-        enquiryCustomerLocationCt.clear();
+        // enquiryCustomerLocationCt.clear();
       }
     } else {
       // New building → no existing location
-      enquiryCustomerLocationCt.clear();
+      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
@@ -5697,7 +5713,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
       enquiryCustomerLocationCt.text = matchedBuilding.location;
     } else {
-      enquiryCustomerLocationCt.clear();
+      print("elsecoming not clear.......................");
+      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
@@ -11075,6 +11092,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void startQRScanningProcess(List<ProductModel> productsList) {
+
+    if (_isShowingQRDialog) return;
     _selectedProductsForQR.clear();
 
     List<String> qrRequiredProducts = [
@@ -11532,37 +11551,38 @@ class SalesExecutiveProvider with ChangeNotifier {
                       ),
 
                       const SizedBox(width: 12),
-                      if (_currentQRIndex < _selectedProductsForQR.length - 1)
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              _skipCurrentProduct(context, productsList);
-                            },
-                            onLongPressStart: (details) {
-                              _showSkipTooltip(context, details.globalPosition);
-                            },
-                            onLongPressEnd: (details) {
-                              _hideSkipTooltip();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.red),
-                                color: Colors.transparent,
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'Skip',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      ///commented on 18/2/2026 dont need
+                    // if (_currentQRIndex < _selectedProductsForQR.length - 1)
+                      //   Expanded(
+                      //     child: GestureDetector(
+                      //       onTap: () {
+                      //         _skipCurrentProduct(context, productsList);
+                      //       },
+                      //       onLongPressStart: (details) {
+                      //         _showSkipTooltip(context, details.globalPosition);
+                      //       },
+                      //       onLongPressEnd: (details) {
+                      //         _hideSkipTooltip();
+                      //       },
+                      //       child: Container(
+                      //         padding: const EdgeInsets.symmetric(vertical: 12),
+                      //         decoration: BoxDecoration(
+                      //           borderRadius: BorderRadius.circular(8),
+                      //           border: Border.all(color: Colors.red),
+                      //           color: Colors.transparent,
+                      //         ),
+                      //         child: const Center(
+                      //           child: Text(
+                      //             'Skip',
+                      //             style: TextStyle(
+                      //               fontSize: 14,
+                      //               color: Colors.red,
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
 
                       const SizedBox(width: 12),
 

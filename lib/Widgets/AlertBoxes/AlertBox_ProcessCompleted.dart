@@ -28,6 +28,11 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userRoute;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userRouteId;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
@@ -37,7 +42,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     required this.stockTransferScreenForSalesExecutive,
     required this.stockTransferScreenForStoreManagerWeb,
     required this.stockInventoryTransferScreenForStoreManagerWeb,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,
+    required this.userRoute,required this.userRegionId,required this.userRegion,
+    required this.userDesignation,required this.userRouteId,
   });
 
   @override
