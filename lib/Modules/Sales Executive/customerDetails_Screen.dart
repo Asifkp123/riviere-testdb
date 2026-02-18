@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showShiftLocationDialog.dart';
+import 'package:riviere/Modules/Salesman/widgets/coupone_section_in_customer_details.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Constants/fontSize.dart';
@@ -934,6 +935,19 @@ class CustomerDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              sizedBoxHT8,
+             Container(
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: CustomerDetailsCoupons(
+                  couponsData: data!.coupons,
+                ),
+              ),
+              
               sizedBoxHT8,
               Consumer<CustomerDetailsProvider>(
                   builder: (context25, customerPro, child) {
