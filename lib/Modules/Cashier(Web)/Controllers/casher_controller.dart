@@ -5833,17 +5833,18 @@ class CashierProvider with ChangeNotifier {
       }
 
       // ---- Add WATER details ----
-      double waterLineAmount = netFilled * waterPrice;
+      // ---- Add WATER details ----
+      double waterLineAmount = netFilled * waterPrice; // used for unit price display
 
-      productMap["Water"]!['count'] += netFilled;          // ✅ ADD THIS LINE
-      productMap["Water"]!['totalAmount'] += waterLineAmount;
+      productMap["Water"]!['count'] += netFilled;
+      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;  // ✅ use VAT amount, not raw price
 
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': waterLineAmount,
+        'amount': fiveGallonVatAmount,  // ✅ show 12.6, not 12.0
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
