@@ -305,6 +305,15 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.getSupplierForAdmin();
               },
             ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'Update Agreement',
+              selected: sidebarProvider.selectedIndex == 17,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(17);
+                adminProvider.refreshUpdatedCustomerReport();
+              },
+            ),
             // SidebarItemForAdmin(
             //   unselectedicon: "assets/adminImages/zones.png",
             //   label: 'Zone',
@@ -355,7 +364,7 @@ class SidebarForAdmin extends StatelessWidget {
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 17, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 18, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -594,42 +603,14 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.getSupplierForAdmin();
               },
             ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/zones.png",
-            //   selected: sidebarProvider.selectedIndex == 21,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(21);
-            //     adminProvider.resetSelectionZones();
-            //     // adminProvider.getZonesForAdmin();
-            //     adminProvider.getRegionsForAdmin();
-            //   },
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon:  "assets/adminImages/unavailable.png",
-            //   selected: sidebarProvider.selectedIndex == 22,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(22);
-            //     adminProvider.fetchDsrStatusCounts();
-            //     adminProvider.fetchAdminRoutes();
-            //     adminProvider.fetchAllRegions();
-            //     adminProvider.fetchDsrClearanceRequestsAdmin(
-            //       "PENDING",
-            //       selectedRegion: "All",
-            //     );
-            //   },
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/route.png",
-            //   selected: sidebarProvider.selectedIndex == 23,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(23);
-            //   },
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/bulk_change.png",
-            //   selected: sidebarProvider.selectedIndex == 23,
-            //   onTap: () => sidebarProvider.setSelectedIndex(23),
-            // ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 17,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(17);
+                adminProvider.refreshUpdatedCustomerReport();
+              },
+            ),
           ],
         ),
       ),
