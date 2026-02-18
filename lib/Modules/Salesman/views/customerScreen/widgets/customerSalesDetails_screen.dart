@@ -1677,7 +1677,7 @@ class _CustomerSalesDetailsScreenState
                                   },
                                   onTap: () {
                                     if (item.stock <= 0) {
-
+                                      print("No stock available for ${item.couponName}");
                                       ScaffoldMessenger.of(context).showSnackBar(
                                          SnackBar(
                                           content: Text("No stock available for ${item.couponName}",                                style: GoogleFonts.poppins(fontSize: 12),

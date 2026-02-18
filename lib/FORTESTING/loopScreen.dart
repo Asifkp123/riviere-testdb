@@ -3286,7 +3286,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "225")
+      .where("ROUTE_NUMBER", isEqualTo: "3322")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -3301,7 +3301,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "225")
+      .where("ROUTE_NUMBER", isEqualTo: "3322")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {
