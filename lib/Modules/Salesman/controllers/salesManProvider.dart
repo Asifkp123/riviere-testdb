@@ -11644,6 +11644,7 @@ print("11111");
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
+        // ||fiveGallonLostFacility>0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(
