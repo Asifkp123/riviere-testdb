@@ -132,12 +132,12 @@ class HomeScreen_Driver extends StatelessWidget {
         Match? match = couponPattern.firstMatch(normalizedName);
         String? couponLetter = (match?.group(1) ?? match?.group(2))?.toLowerCase();
 
-        print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
+        // print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
         return couponLetter == type;
       }
 
-      print("Region: $region");
-      print("Folder value: '$folder'");
+      // print("Region: $region");
+      // print("Folder value: '$folder'");
 
       if (folder == 'abudhabi') {
         if (isType('a')) return 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg';

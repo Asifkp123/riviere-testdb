@@ -22,9 +22,14 @@ class TransferPreviewScreen extends StatelessWidget {
   String userRegionId;
   String userRegion;
   String userRouteId;
+  String userRoute;
+  String userDesignation;
   TransferPreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRegionId,
     required this.userRegion,
-    required this.userRouteId,});
+    required this.userRouteId,
+    required this.userRoute,
+    required this.userDesignation,
+    });
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,7 @@ class TransferPreviewScreen extends StatelessWidget {
           Navigator.pushReplacement(
               context, MaterialPageRoute(builder: (context) =>
               Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                userRoute: '', userRegionId: '', userRegion: '', userRouteId: '',)));
+                userRoute: userRoute, userRegionId: userRegionId, userRegion: userRegion, userRouteId: userRouteId, userDesignation: userDesignation,)));
         },
         height: height / 12.7,
       ),
@@ -53,7 +58,7 @@ class TransferPreviewScreen extends StatelessWidget {
           child: PrimaryButton_Widget(
             text: 'Submit',
             onPressed: () {
-              showCustomDialog(context,addedById,addedByPhone,addedByName);
+              showCustomDialog(context,addedById,addedByPhone,addedByName,userRoute,userRegionId,userRegion,userDesignation,userRouteId);
             },
             width: width / 12,
             // height: height/18.5,
@@ -138,7 +143,7 @@ class TransferPreviewScreen extends StatelessWidget {
   }
 }
 
-void showCustomDialog(BuildContext context,String addedById,String addedByPhone,String addedByName) {
+void showCustomDialog(BuildContext context,String addedById,String addedByPhone,String addedByName, String userRoute, String userRegionId, String userRegion, String userDesignation, String userRouteId) {
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   showDialog(
@@ -152,6 +157,11 @@ void showCustomDialog(BuildContext context,String addedById,String addedByPhone,
         stockTransferScreenForStoreManagerWeb: false,
         stockInventoryTransferScreenForStoreManagerWeb: false,
         addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+        userRoute: userRoute,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+        userRouteId: userRouteId,
       );
     },
   );
