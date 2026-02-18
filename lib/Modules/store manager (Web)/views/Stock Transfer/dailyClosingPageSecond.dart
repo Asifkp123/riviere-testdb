@@ -17,6 +17,7 @@ import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart'
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Operator/Widgets/dailyClosingTable.dart';
 import '../../../Store Operator/Widgets/dailyFinalClosingScreen.dart';
+import '../../../Store Operator/modals/class.dart';
 import '../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../../../Store Operator/views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 import '../../Controllers/store_manager_web_controller.dart';
@@ -559,7 +560,8 @@ class BottleTrackerTable extends StatelessWidget {
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader(
+                                    index, dbprovider.loadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -776,7 +778,8 @@ class BottleTrackerTable extends StatelessWidget {
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader(
+                                    index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -1028,6 +1031,35 @@ class BottleTrackerTable extends StatelessWidget {
     return "";
   }
 
+  String _getDynamicHeader(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
+
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route = transfer.routeNumber ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == 'SALES EXECUTIVE'){
+      final route = transfer.addedByName ?? '';
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+
+      if (type != "DRIVER" && type != 'SALES EXECUTIVE') {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
 
   String _getColumnHeader(int columnIndex) {
     switch (columnIndex) {
@@ -1992,8 +2024,9 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
-                                style: const TextStyle(
+                                _getDynamicHeader(
+                                    index, dbprovider.loadedTransfers),
+                                                         style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14.0,
@@ -2207,7 +2240,8 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader(
+                                    index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -2454,7 +2488,35 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     }
     return "";
   }
+  String _getDynamicHeader(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
 
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route = transfer.routeNumber ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == 'SALES EXECUTIVE'){
+      final route = transfer.addedByName ?? '';
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+
+      if (type != "DRIVER" && type != 'SALES EXECUTIVE') {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
   String _getColumnHeader(int columnIndex) {
     switch (columnIndex) {
       case 1:

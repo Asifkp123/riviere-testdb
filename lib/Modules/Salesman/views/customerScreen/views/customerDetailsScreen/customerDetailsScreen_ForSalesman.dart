@@ -3289,7 +3289,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
   void showRegisterComplaintDialog(
       BuildContext context, CustomerDetailsModel customerData) {
-    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final exe = Provider.of<SalesExecutiveProvider>(context, listen: false);
     String selectedBottleProductId = "";

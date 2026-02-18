@@ -644,6 +644,7 @@ class StockTransferClassForReport {
   int? emptyFiveGallonBottle;
   final Map<String, dynamic>? otherProducts;
   String? addedBy;
+  String? addedByName;
   String? addedByType;
   String? addedDate;
   String? transferTo;
@@ -671,6 +672,7 @@ class StockTransferClassForReport {
     this.emptyFiveGallonBottle,
     this.otherProducts,
     this.addedBy,
+    this.addedByName,
     this.addedByType,
     this.addedDate,
     this.transferTo,
@@ -700,6 +702,7 @@ class StockTransferClassForReport {
       emptyFiveGallonBottle: int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
       otherProducts: data.containsKey('OTHER_PRODUCTS') ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']} : null,
       addedBy: data['ADDED_BY']?.toString(),
+      addedByName: data['ADDED_BY_NAME']?.toString(),
       addedByType: data['ADDED_BY_TYPE']?.toString(),
       addedDate: data['ADDED_DATE']?.toString(),
       transferTo: data['TRANSFER_TO']?.toString(),
@@ -730,6 +733,7 @@ class StockTransferClassForReport {
       'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
       'OTHER_PRODUCTS': otherProducts?['OTHER_PRODUCTS'],
       'ADDED_BY': addedBy,
+      'ADDED_BY_NAME': addedByName,
       'ADDED_BY_TYPE': addedByType,
       'ADDED_DATE': addedDate,
       'TRANSFER_TO': transferTo,

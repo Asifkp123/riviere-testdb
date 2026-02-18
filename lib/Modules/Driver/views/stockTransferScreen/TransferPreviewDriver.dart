@@ -23,7 +23,18 @@ class TransferpreviewScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   TransferpreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRoute;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userRouteId;
+   TransferpreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,
+     required this.userRoute,
+     required this.userRegionId,
+     required this.userRegion,
+     required this.userDesignation,
+     required this.userRouteId,
+   });
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +149,7 @@ class TransferpreviewScreen extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                 store.clearControllers();
-                callNextReplacement(NavBarScreen_Driver(userName: '',userId: '',userPhone: '',userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
+                callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,userRouteNumber: userRoute, userRegionId: userRegionId, userRegion: userRegion, userDesignation: userDesignation, userRouteId: userRouteId,), context);
               },
               height: height / 12.7,
             ),
@@ -549,6 +560,11 @@ class TransferpreviewScreen extends StatelessWidget {
                             addedByPhone: addedByPhone,
                             addedById: addedById,
                             addedByName: addedByName,
+                            userRoute: userRoute,
+                            userRouteId: userRouteId,
+                            userRegion: userRegion,
+                            userRegionId: userRegionId,
+                            userDesignation: userDesignation,
                           );
                         },
                       );
@@ -730,6 +746,11 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userRoute;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userRouteId;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
@@ -739,7 +760,12 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     required this.stockTransferScreenForSalesExecutive,
     required this.stockTransferScreenForStoreManagerWeb,
     required this.stockInventoryTransferScreenForStoreManagerWeb,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,
+    required this.userRoute,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userRouteId,
   });
 
   @override
@@ -859,10 +885,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                             callNextReplacement(
                                 NavBarScreen_Driver(
-                                 userPhone: '',
-                                  userId: '',
-                                  userName: '',
-                                  userRouteNumber: "", userRegionId: '', userRegion: '', userDesignation: '', userRouteId:driverRouteId,
+                                 userPhone: addedByPhone,
+                                  userId: addedById,
+                                  userName: addedByName,
+                                  userRouteNumber: userRoute, userRegionId: userRegionId, userRegion: userRegion, userDesignation: userDesignation, userRouteId:userRouteId,
                                 ),
                                 context
                             );

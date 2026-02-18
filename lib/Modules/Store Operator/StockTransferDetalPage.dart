@@ -774,6 +774,11 @@ import 'modals/class.dart';
                           addedByPhone: addedByPhone,
                           addedById: addedById,
                           addedByName: addedByName,
+                          userRoute: '',
+                          userRegionId: '',
+                          userRegion: '',
+                          userDesignation: '',
+                          userRouteId: '',
                         );
                       },
                     );
