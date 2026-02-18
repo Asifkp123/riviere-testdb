@@ -28,6 +28,7 @@ import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_
 import 'package:riviere/Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreement_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
@@ -119,6 +120,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // ComingSoonScreen(),
 
        addSupplierScreen(),
+      UpdateAgreementScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       // ComingSoonScreen(),
       // ComingSoonScreen(),
       // BannersScreen(),

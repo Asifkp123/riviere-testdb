@@ -424,17 +424,16 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
 
-    // ✅ EXCLUDE both "coupon" and "couponbook" from proportioning
-    // → CouponBook payment is already inside CASH, so Water gets full cash share
+    // ✅ FIX: Only exclude COUPON_DETAILS rows (category "coupon")
+    //    CouponBook gets proportioned like regular products
     final double nonCouponGrandTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
-      if (cat == 'coupon' || cat == 'couponbook') return sum; // ← exclude both
+      if (cat == 'coupon') return sum; // ← only exclude COUPON_DETAILS
       return sum +
           ((p['price'] ?? 0) as num).toDouble() *
               ((p['qty'] ?? 0) as num).toDouble();
     });
 
-    // COUPON_DETAILS detection (unchanged)
     final bool hasCouponProductRows = productList.any(
           (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
     );
@@ -445,36 +444,34 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         final product = productList[i];
         final cat = (product['category'] ?? '').toString().toLowerCase();
 
-        final bool isCouponRow = cat == 'coupon';         // COUPON_DETAILS row
-        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA row ← NEW
+        final bool isCouponRow = cat == 'coupon';         // COUPON_DETAILS
+        final bool isCouponBookRow = cat == 'couponbook'; // COUPON_DATA
 
         final double productTotal =
             ((product['price'] ?? 0) as num).toDouble() *
                 ((product['qty'] ?? 0) as num).toDouble();
 
-        // ✅ CouponBook rows get 0 — their payment is already summed in CASH
+        // ✅ CouponBook now gets proportioned (only exclude COUPON_DETAILS)
         final double cashShare =
-        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
+        (!isCouponRow && nonCouponGrandTotal > 0)
             ? ((row['by cash'] ?? 0) as num).toDouble() *
             (productTotal / nonCouponGrandTotal)
             : 0.0;
 
         final double cardShare =
-        (!isCouponRow && !isCouponBookRow && nonCouponGrandTotal > 0)
+        (!isCouponRow && nonCouponGrandTotal > 0)
             ? ((row['by card'] ?? 0) as num).toDouble() *
             (productTotal / nonCouponGrandTotal)
             : 0.0;
 
-        // ✅ Coupon column:
-        //   CouponBook row  → always 0.00 (payment already in cash)
-        //   COUPON_DETAILS  → show by coupon on first non-couponbook row
+        // ✅ Coupon column: always 0 for CouponBook, shows amount for COUPON_DETAILS
         double couponColValue;
         if (isCouponBookRow) {
-          couponColValue = 0.0;
+          couponColValue = 0.0; // COUPON_DATA → cash goes to Cash column
         } else if (isCouponRow) {
-          couponColValue = productTotal;
+          couponColValue = productTotal; // legacy coupon product
         } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
-          couponColValue = byCoupon; // COUPON_DETAILS case
+          couponColValue = byCoupon; // COUPON_DETAILS → first row
         } else {
           couponColValue = 0.0;
         }
