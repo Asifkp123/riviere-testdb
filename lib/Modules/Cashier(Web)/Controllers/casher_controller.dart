@@ -6153,18 +6153,20 @@ print("couponbokcountandamountttttttttttttttt");
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
-      final fiveGallonVatAmount =
-      (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
+      // ✅ REMOVED fiveGallonVatAmount — no longer used for water
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
+      // ✅ FIX: use qty × price so amount is always consistent with unitPrice
+      double waterLineAmount = netFilled * waterPrice;
+
       totalDsrBottles += netFilled;
-      totalDsrBottlesAmount += fiveGallonVatAmount;
+      totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
       totalMfocBottles += mfoc;
 
@@ -6180,16 +6182,14 @@ print("couponbokcountandamountttttttttttttttt");
       }
 
       // ---- Add WATER details ----
-      double waterLineAmount = netFilled * waterPrice; // for unit price display
-
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount; // ✅ VAT amount
+      productMap["Water"]!['totalAmount'] += waterLineAmount; // ✅ fixed
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': fiveGallonVatAmount, // ✅ show VAT amount
+        'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
@@ -6249,14 +6249,14 @@ print("couponbokcountandamountttttttttttttttt");
 
         for (var couponEntry in couponDetailsList) {
           final Map<String, dynamic> couponMap =
-              couponEntry as Map<String, dynamic>;
+          couponEntry as Map<String, dynamic>;
 
           final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
           final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
           final double totalAmount =
-              (couponMap["total_amount"] ?? 0).toDouble();
+          (couponMap["total_amount"] ?? 0).toDouble();
           String couponName =
-              (couponMap["coupon_name"] ?? "").toString().trim();
+          (couponMap["coupon_name"] ?? "").toString().trim();
 
           if (couponName.isEmpty) couponName = "Coupon";
 
@@ -6265,7 +6265,6 @@ print("couponbokcountandamountttttttttttttttt");
 
           if (redeemedCount <= 0) continue;
 
-          // ✅ Add redeemed coupon bottles to Water count
           productMap["Water"]!['count'] += redeemedCount.toDouble();
           productMap["Water"]!['totalAmount'] += totalAmount;
           productMap["Water"]!['details'].add({
@@ -6277,7 +6276,9 @@ print("couponbokcountandamountttttttttttttttt");
             'couponName': couponName,
           });
         }
-      } // ----------------------------------------------------------
+      }
+
+      // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
       if (data['PRODUCTS'] != null) {
@@ -6292,8 +6293,7 @@ print("couponbokcountandamountttttttttttttttt");
           });
         }
 
-        print(
-            "DEBUG_ROUTE PRODUCTS keys: ${productsMapInDoc.keys.toList()}");
+        print("DEBUG_ROUTE PRODUCTS keys: ${productsMapInDoc.keys.toList()}");
 
         for (var entry in productsMapInDoc.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
@@ -6305,9 +6305,11 @@ print("couponbokcountandamountttttttttttttttt");
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount =
-              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+          (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
           print("DEBUG_ROUTE PRODUCT: name=$name, qty=$quantity, "
               "category=$category, agreement=$agreement, plan=$plan, vat=$productVatAmount");
+
           if (name.isEmpty) continue;
           if (category == "Accessories" && plan == "Facility") continue;
           if (!(agreement == "NEW" ||
@@ -6315,8 +6317,8 @@ print("couponbokcountandamountttttttttttttttt");
               agreement == "NIL")) continue;
 
           final bool isFacilityProduct =
-              (category.toLowerCase() == "facility" ||
-                  plan.toLowerCase() == "facility");
+          (category.toLowerCase() == "facility" ||
+              plan.toLowerCase() == "facility");
 
           double lineAmount = isFacilityProduct ? 0 : productVatAmount;
 
@@ -6331,11 +6333,6 @@ print("couponbokcountandamountttttttttttttttt");
             };
           }
 
-          // double lineAmount = (category.toLowerCase() == "facility" ||
-          //         plan.toLowerCase() == "facility")
-          //     ? 0
-          //     // : quantity * price;
-          //     : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
           productMap[name]!['isFacility'] = isFacilityProduct;
@@ -6355,13 +6352,13 @@ print("couponbokcountandamountttttttttttttttt");
       // ----------------------------------------------------------
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-
+        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+
         if (agreementType == "NEW" || agreementType == "EXTRA") {
           double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
-          double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-
+          double depositPrice =
+          (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
           final depositName = "Five Gallon Bottle Deposit";
 
           if (!productMap.containsKey(depositName)) {
@@ -6390,9 +6387,10 @@ print("couponbokcountandamountttttttttttttttt");
       // COUPON DATA (coupon card sales)
       // ----------------------------------------------------------
       if (data["COUPON_DATA"] is Map<String, dynamic>) {
-        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+        final couponDataMap =
+        Map<String, dynamic>.from(data["COUPON_DATA"]);
 
-        for (var entry in couponMap.entries) {
+        for (var entry in couponDataMap.entries) {
           final couponData = Map<String, dynamic>.from(entry.value);
 
           final name = (couponData["NAME"] ?? "").toString();
@@ -6413,60 +6411,55 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           productMap[name]!['count'] += quantity;
-          productMap[name]!['totalAmount'] += couponVatAmount; // ✅ VAT amount
+          productMap[name]!['totalAmount'] += couponVatAmount;
           productMap[name]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': price,
-            'amount': couponVatAmount, // ✅ VAT amount
+            'amount': couponVatAmount,
           });
         }
       }
     }
 
     // Aggregate details by unit price for each product
-// Aggregate details by unit price for each product
-// Aggregate details by unit price for each product
     productMap.forEach((key, item) {
       List details = item['details'] ?? [];
       if (details.isEmpty) return;
 
-      // Filter out zero qty rows
       final filteredDetails = aggregateDetailsByUnitPrice(details)
           .where((d) => (d['quantity'] ?? d['deposit'] ?? 0) > 0)
           .toList();
 
       item['details'] = filteredDetails;
 
-      // ✅ Recalculate totalAmount from filtered details so parent total matches sub-table
+      // ✅ Recalculate totalAmount from filtered details
       item['totalAmount'] = filteredDetails.fold(
         0.0,
             (sum, d) => sum + ((d['amount'] ?? 0.0) as num).toDouble(),
       );
     });
 
-
-    // Convert map to list (hide zeros)
     // Convert map to list (hide zeros)
     totalSalesProductsHistory = productMap.values
         .where((item) =>
-            (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+    (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
         .toList();
 
-// ✅ Add summary row AFTER recalculation
+    // ✅ Add summary row AFTER recalculation
     totalSalesProductsHistory.add({
       'name': 'Total',
-      'count': totalSalesProductsHistory.fold(0.0, (a, b) => a + (b['count'] ?? 0.0)),
-      'totalAmount': totalSalesProductsHistory.fold(0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)),
+      'count': totalSalesProductsHistory.fold(
+          0.0, (a, b) => a + (b['count'] ?? 0.0)),
+      'totalAmount': totalSalesProductsHistory.fold(
+          0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)),
       'category': 'Total',
       'details': []
     });
 
     notifyListeners();
-  }
-
-  List<Map<String, dynamic>> customersByPaymentTypeList = [];
+  }  List<Map<String, dynamic>> customersByPaymentTypeList = [];
   Future<void> fetchCustomersByPaymentType(
       String staffId, String fromWhere) async {
     customersByPaymentTypeList.clear();

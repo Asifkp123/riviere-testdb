@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customer_edit_detail_screen.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
+import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreements_listing_screen.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
-
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../models/adminModels.dart';
 
 class UpdateAgreementScreen extends StatelessWidget {
@@ -57,12 +54,12 @@ class UpdateAgreementScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       child: va.isLoadingUpdatedCustomers
                           ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: blue0DED,
-                              ),
-                            )
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
                           : const PaginationUpdatedCustomerWidget());
                 }),
               ),
@@ -188,7 +185,9 @@ class UpdateAgreementScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED",
+                            "${customer.customerPhone} | ${customer
+                                .location} | ${customer.customerPrice
+                                .toStringAsFixed(2)} AED",
                             style: GoogleFonts.poppins(fontSize: 16),
                           ),
                         ],
@@ -198,44 +197,6 @@ class UpdateAgreementScreen extends StatelessWidget {
                 ),
                 Column(
                   children: [
-                    // Edit button removed or kept? Keeping it as per "based on customers ui" request, 
-                    // but might need different action. For now, referencing same edit screen or just keeping UI.
-                    // Assuming editing might be needed or just viewing.
-                    // If no edit functionality is requested specifically for this new collection, I'll keep it but it might edit the "UPDATED_CUSTOMER" document.
-                    
-                    // Consumer<AdminProvider>(
-                    //     builder: (context, value10, child) {
-                    //       return InkWell(
-                    //           onTap: () async {
-                    //             value10.initCustomerEdit(customer);
-                    //             callNext(CustomerEditDetailScreen(customer: customer,), context);
-                    //           },
-                    //           child: Container(
-                    //             padding: const EdgeInsets.symmetric(
-                    //                 horizontal: 10, vertical: 6),
-                    //             decoration: BoxDecoration(
-                    //               color: blue8ED0,
-                    //               borderRadius: BorderRadius.circular(6),
-                    //             ),
-                    //             child: Row(
-                    //               crossAxisAlignment: CrossAxisAlignment.end,
-                    //               mainAxisSize: MainAxisSize.min,
-                    //               children: [
-                    //                 Image.asset('assets/icons/editbutton.png',
-                    //                     width: 16, height: 16, color: clFFFFFF),
-                    //                 const SizedBox(width: 4),
-                    //                 Text(
-                    //                   'Edit',
-                    //                   style: GoogleFonts.poppins(
-                    //                     color: clFFFFFF,
-                    //                     fontSize: 13,
-                    //                     fontWeight: FontWeight.w500,
-                    //                   ),
-                    //                 ),
-                    //               ],
-                    //             ),
-                    //           ));
-                    //     }),
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
@@ -306,7 +267,7 @@ class UpdateAgreementScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text_Widget(
+          const Text_Widget(
             text: "Update Agreement",
             fontweight: FontWeight.w500,
             fontSize: 22,
@@ -320,17 +281,40 @@ class UpdateAgreementScreen extends StatelessWidget {
             adminPro.fetchInitialUpdatedCustomersReport(
               queryText: adminPro.searchUpdatedCustomerController.text,
               regionQuery:
-                  adminPro.selectedCityForUpdate != "All" ? adminPro.selectedCityForUpdate : null,
+              adminPro.selectedCityForUpdate != "All" ? adminPro
+                  .selectedCityForUpdate : null,
               routeNumber: adminPro.selectedRouteNoForUpdate != "Route"
                   ? adminPro.selectedRouteNoForUpdate
                   : null,
               customerTypeQuery:
-                  adminPro.selectedCustomerTypeForUpdate != "Customer Type"
-                      ? adminPro.selectedCustomerTypeForUpdate
-                      : null,
+              adminPro.selectedCustomerTypeForUpdate != "Customer Type"
+                  ? adminPro.selectedCustomerTypeForUpdate
+                  : null,
             );
           }),
-        ],
+          SizedBox(width: 20,),
+          InkWell(
+            onTap: () {
+              callNext(UpdateAgreementsListingScreen(), context);
+            },
+
+            child: Container(
+              height: 40,
+              width: 100,
+              decoration: BoxDecoration(
+                color: blueF3FF,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child:
+                Center(child: Text('Update Agreement',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(fontSize: 13,fontWeight: FontWeight.w500,
+
+                ),))
+            ),
+          ),
+
+          ],
       ),
     );
   }
@@ -340,8 +324,10 @@ Widget buildFiltersRow(BuildContext context) {
   return Consumer<AdminProvider>(
     builder: (context, dbProvider, child) {
       List<RegionModel> regions = [
-        ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
-            r.regionName, dbProvider.selectedCityForUpdate == r.regionName)),
+        ...dbProvider.regionModelList.map((r) =>
+            RegionModel(r.regionId,
+                r.regionName,
+                dbProvider.selectedCityForUpdate == r.regionName)),
       ];
 
       return Container(
@@ -364,7 +350,8 @@ Widget buildFiltersRow(BuildContext context) {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ...regions.map((region) {
-              final isSelected = dbProvider.selectedCityForUpdate == region.regionName;
+              final isSelected = dbProvider.selectedCityForUpdate ==
+                  region.regionName;
               return ChoiceChip(
                 showCheckmark: false,
                 padding: const EdgeInsets.all(11),
@@ -378,8 +365,8 @@ Widget buildFiltersRow(BuildContext context) {
                         color: isSelected
                             ? clFFFFFF
                             : (region.regionName == "All"
-                                ? black1111
-                                : grey5454),
+                            ? black1111
+                            : grey5454),
                       ),
                     ),
                   ],
@@ -389,16 +376,16 @@ Widget buildFiltersRow(BuildContext context) {
                   dbProvider.setSelectedCityForUpdate(region.regionName);
                   await dbProvider.fetchInitialUpdatedCustomersReport(
                     regionQuery:
-                        region.regionName == "All" ? null : region.regionName,
+                    region.regionName == "All" ? null : region.regionName,
                     routeNumber:
-                        dbProvider.selectedRouteNoForUpdate != "Route"
-                            ? dbProvider.selectedRouteNoForUpdate
-                            : null,
+                    dbProvider.selectedRouteNoForUpdate != "Route"
+                        ? dbProvider.selectedRouteNoForUpdate
+                        : null,
                     queryText: dbProvider.searchUpdatedCustomerController.text,
                     customerTypeQuery:
-                        dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-                            ? dbProvider.selectedCustomerTypeForUpdate
-                            : null,
+                    dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
+                        ? dbProvider.selectedCustomerTypeForUpdate
+                        : null,
                   );
                 },
                 selectedColor: const Color(0xff2C3F9D),
@@ -435,9 +422,9 @@ Widget buildFiltersRow(BuildContext context) {
                         : null,
                     routeNumber: selection != "Route" ? selection : null,
                     customerTypeQuery:
-                        dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-                            ? dbProvider.selectedCustomerTypeForUpdate
-                            : null,
+                    dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
+                        ? dbProvider.selectedCustomerTypeForUpdate
+                        : null,
                   );
                 }
               },
@@ -463,11 +450,11 @@ Widget buildFiltersRow(BuildContext context) {
                         ? dbProvider.selectedCityForUpdate
                         : null,
                     routeNumber:
-                        dbProvider.selectedRouteNoForUpdate != "Route"
-                            ? dbProvider.selectedRouteNoForUpdate
-                            : null,
+                    dbProvider.selectedRouteNoForUpdate != "Route"
+                        ? dbProvider.selectedRouteNoForUpdate
+                        : null,
                     customerTypeQuery:
-                        selection != "Customer Type" ? selection : null,
+                    selection != "Customer Type" ? selection : null,
                   );
                 }
               },
@@ -507,24 +494,25 @@ Widget buildTableHeader() {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: headers
-            .map((header) => Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Row(
-                    children: [
-                      Image.asset(header['icon']!, width: 24),
-                      const SizedBox(width: 5),
-                      Text(
-                        header['text']!,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: cl000000,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
+            .map((header) =>
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Row(
+                children: [
+                  Image.asset(header['icon']!, width: 24),
+                  const SizedBox(width: 5),
+                  Text(
+                    header['text']!,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: cl000000,
+                    ),
                   ),
-                ))
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ))
             .toList(),
       ),
     ),
