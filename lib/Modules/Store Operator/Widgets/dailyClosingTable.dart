@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../Provider/DbProviderForStoreOperator.dart';
+import '../modals/class.dart';
 
 class BottleTrackerTable extends StatefulWidget {
   const BottleTrackerTable({Key? key}) : super(key: key);
@@ -422,27 +423,296 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
       ],
     );
   }
+  String _getDynamicHeader(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
 
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route = transfer.routeNumber ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == 'SALES EXECUTIVE'){
+      final route = transfer.addedByName ?? '';
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+
+      if (type != "DRIVER" && type != 'SALES EXECUTIVE') {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
+
+  // Widget _buildLoadSection(DbProviderForStoreOperator dbprovider) {
+  //   List<int> visibleProductIndices = _getVisibleLoadProductIndices(dbprovider);
+  //   int visibleProductCount = visibleProductIndices.length;
+  //
+  //   double headerHeight = 50;
+  //   double rowHeight = 40;
+  //   double totalHeight = headerHeight + (visibleProductCount * rowHeight);
+  //
+  //   return Container(
+  //     height: totalHeight,
+  //     child: Column(
+  //       children: [
+  //         // Header Row
+  //         Container(
+  //           height: headerHeight,
+  //           child: Row(
+  //             children: [
+  //               // Fixed "Load" header
+  //               Container(
+  //                 width: 150,
+  //                 color: const Color(0xFF0099CC),
+  //                 child: const Center(
+  //                   child: Text(
+  //                     'Load',
+  //                     style: TextStyle(
+  //                       color: Colors.white,
+  //                       fontWeight: FontWeight.bold,
+  //                       fontSize: 16.0,
+  //                     ),
+  //                   ),
+  //                 ),
+  //               ),
+  //               // Scrollable headers
+  //               Expanded(
+  //                 child: SingleChildScrollView(
+  //                   scrollDirection: Axis.horizontal,
+  //                   controller: _loadHeaderScrollController,
+  //                   child: Row(
+  //                     children: [
+  //                       // Dynamic headers
+  //                       // ...List.generate(
+  //                       //   dbprovider.loadedTransfers.length > 0
+  //                       //       ? dbprovider.loadedTransfers.length
+  //                       //       : 1,
+  //                       //       (index) => Container(
+  //                       //     width: 80,
+  //                       //     color: const Color(0xFF0099CC),
+  //                       //     child: Center(
+  //                       //       child: Text(
+  //                       //         _getColumnHeader(index + 1),
+  //                       //         style: const TextStyle(
+  //                       //           color: Colors.white,
+  //                       //           fontWeight: FontWeight.bold,
+  //                       //           fontSize: 14.0,
+  //                       //         ),
+  //                       //       ),
+  //                       //     ),
+  //                       //   ),
+  //                       // ),
+  //                       ...List.generate(
+  //                         dbprovider.loadedTransfers.length,
+  //                             (index) {
+  //                           return Container(
+  //                             width: 120,
+  //                             color: const Color(0xFF0099CC),
+  //                             padding: const EdgeInsets.all(4),
+  //                             child: Center(
+  //                               child: Text(
+  //                                 _getDynamicHeader(index, dbprovider.loadedTransfers),
+  //                                 textAlign: TextAlign.center,
+  //                                 style: const TextStyle(
+  //                                   color: Colors.white,
+  //                                   fontWeight: FontWeight.bold,
+  //                                   fontSize: 12.0,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                           );
+  //                         },
+  //                       ),
+  //
+  //
+  //                       // Fixed Total header
+  //                       Container(
+  //                         width: 80,
+  //                         color: const Color(0xFF0099CC),
+  //                         child: const Center(
+  //                           child: Text(
+  //                             'Total',
+  //                             style: TextStyle(
+  //                               color: Colors.white,
+  //                               fontWeight: FontWeight.bold,
+  //                               fontSize: 16.0,
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //         // Content
+  //         Expanded(
+  //           child: Row(
+  //             children: [
+  //               // Fixed product names column
+  //               Container(
+  //                 width: 150,
+  //                 decoration: BoxDecoration(
+  //                   border: Border.all(color: Colors.grey.shade300),
+  //                 ),
+  //                 child: Column(
+  //                   children: visibleProductIndices.map((index) {
+  //                     return Expanded(
+  //                       child: Container(
+  //                         decoration: BoxDecoration(
+  //                           color: Colors.white,
+  //                           border: Border(
+  //                             bottom: BorderSide(
+  //                                 color: Colors.grey.shade300, width: 1.0),
+  //                           ),
+  //                         ),
+  //                         child: Padding(
+  //                           padding:
+  //                           const EdgeInsets.symmetric(horizontal: 8.0),
+  //                           child: Align(
+  //                             alignment: Alignment.centerLeft,
+  //                             child: Text(
+  //                               _getLoadProductName(index, dbprovider),
+  //                               style: const TextStyle(
+  //                                 fontWeight: FontWeight.w600,
+  //                                 fontSize: 12,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     );
+  //                   }).toList(),
+  //                 ),
+  //               ),
+  //               // Scrollable data columns
+  //               Expanded(
+  //                 child: SingleChildScrollView(
+  //                   scrollDirection: Axis.horizontal,
+  //                   controller: _loadContentScrollController,
+  //                   child: Row(
+  //                     children: [
+  //                       // Data columns
+  //                       ...List.generate(
+  //                         dbprovider.loadedTransfers.length > 0
+  //                             ? dbprovider.loadedTransfers.length
+  //                             : 1,
+  //                             (columnIndex) => Container(
+  //                           width: 80,
+  //                           decoration: BoxDecoration(
+  //                             border: Border.all(color: Colors.grey.shade300),
+  //                           ),
+  //                           child: Column(
+  //                             children:
+  //                             visibleProductIndices.map((productIndex) {
+  //                               return Expanded(
+  //                                 child: Container(
+  //                                   decoration: BoxDecoration(
+  //                                     color: Colors.white,
+  //                                     border: Border(
+  //                                       bottom: BorderSide(
+  //                                           color: Colors.grey.shade300,
+  //                                           width: 1.0),
+  //                                     ),
+  //                                   ),
+  //                                   child: Center(
+  //                                     child: Text(
+  //                                       _getLoadColumnValue(productIndex,
+  //                                           columnIndex, dbprovider)
+  //                                           .toString(),
+  //                                       style: const TextStyle(
+  //                                         fontWeight: FontWeight.w600,
+  //                                         fontSize: 12,
+  //                                       ),
+  //                                     ),
+  //                                   ),
+  //                                 ),
+  //                               );
+  //                             }).toList(),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                       // Fixed Total column
+  //                       Container(
+  //                         width: 80,
+  //                         decoration: BoxDecoration(
+  //                           border: Border.all(color: Colors.grey.shade300),
+  //                         ),
+  //                         child: Column(
+  //                           children: visibleProductIndices.map((index) {
+  //                             return Expanded(
+  //                               child: Container(
+  //                                 decoration: BoxDecoration(
+  //                                   color: Colors.white,
+  //                                   border: Border(
+  //                                     bottom: BorderSide(
+  //                                         color: Colors.grey.shade300,
+  //                                         width: 1.0),
+  //                                   ),
+  //                                 ),
+  //                                 child: Center(
+  //                                   child: Text(
+  //                                     _getLoadTotalValue(index, dbprovider)
+  //                                         .toString(),
+  //                                     style: const TextStyle(
+  //                                       fontWeight: FontWeight.w900,
+  //                                       color: Color(0xff2C3F9D),
+  //                                       fontSize: 12,
+  //                                     ),
+  //                                   ),
+  //                                 ),
+  //                               ),
+  //                             );
+  //                           }).toList(),
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
   Widget _buildLoadSection(DbProviderForStoreOperator dbprovider) {
-    List<int> visibleProductIndices = _getVisibleLoadProductIndices(dbprovider);
+    List<int> visibleProductIndices =
+    _getVisibleLoadProductIndices(dbprovider);
     int visibleProductCount = visibleProductIndices.length;
 
-    double headerHeight = 50;
-    double rowHeight = 40;
+    const double headerHeight = 50;
+    const double rowHeight = 40;
+    const double leftColumnWidth = 150;
+    const double columnWidth = 100;
+
     double totalHeight = headerHeight + (visibleProductCount * rowHeight);
 
-    return Container(
+    return SizedBox(
       height: totalHeight,
       child: Column(
         children: [
-          // Header Row
-          Container(
+          /// ================= HEADER =================
+          SizedBox(
             height: headerHeight,
             child: Row(
               children: [
-                // Fixed "Load" header
+                /// Fixed "Load" header
                 Container(
-                  width: 150,
+                  width: leftColumnWidth,
                   color: const Color(0xFF0099CC),
                   child: const Center(
                     child: Text(
@@ -455,36 +725,39 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                     ),
                   ),
                 ),
-                // Scrollable headers
+
+                /// Scrollable Headers
                 Expanded(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     controller: _loadHeaderScrollController,
                     child: Row(
                       children: [
-                        // Dynamic headers
+                        /// Dynamic Headers
                         ...List.generate(
-                          dbprovider.loadedTransfers.length > 0
-                              ? dbprovider.loadedTransfers.length
-                              : 1,
+                          dbprovider.loadedTransfers.length,
                               (index) => Container(
-                            width: 80,
+                            width: columnWidth,
                             color: const Color(0xFF0099CC),
+                            padding: const EdgeInsets.all(4),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader(
+                                    index, dbprovider.loadedTransfers),
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 14.0,
+                                  fontSize: 12.0,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                        // Fixed Total header
+
+                        /// Total Header
                         Container(
-                          width: 80,
+                          width: columnWidth,
                           color: const Color(0xFF0099CC),
                           child: const Center(
                             child: Text(
@@ -492,7 +765,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16.0,
+                                fontSize: 14.0,
                               ),
                             ),
                           ),
@@ -504,13 +777,14 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
               ],
             ),
           ),
-          // Content
+
+          /// ================= CONTENT =================
           Expanded(
             child: Row(
               children: [
-                // Fixed product names column
+                /// Fixed Product Name Column
                 Container(
-                  width: 150,
+                  width: leftColumnWidth,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
                   ),
@@ -519,24 +793,19 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                       return Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
                             border: Border(
                               bottom: BorderSide(
-                                  color: Colors.grey.shade300, width: 1.0),
+                                color: Colors.grey.shade300,
+                              ),
                             ),
                           ),
-                          child: Padding(
-                            padding:
-                            const EdgeInsets.symmetric(horizontal: 8.0),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                _getLoadProductName(index, dbprovider),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                ),
-                              ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _getLoadProductName(index, dbprovider),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -544,45 +813,43 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                     }).toList(),
                   ),
                 ),
-                // Scrollable data columns
+
+                /// Scrollable Data Columns
                 Expanded(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     controller: _loadContentScrollController,
                     child: Row(
                       children: [
-                        // Data columns
+                        /// Data Columns
                         ...List.generate(
-                          dbprovider.loadedTransfers.length > 0
-                              ? dbprovider.loadedTransfers.length
-                              : 1,
+                          dbprovider.loadedTransfers.length,
                               (columnIndex) => Container(
-                            width: 80,
+                            width: columnWidth,
                             decoration: BoxDecoration(
                               border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: Column(
-                              children:
-                              visibleProductIndices.map((productIndex) {
+                              children: visibleProductIndices.map((productIndex) {
                                 return Expanded(
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
                                       border: Border(
                                         bottom: BorderSide(
-                                            color: Colors.grey.shade300,
-                                            width: 1.0),
+                                          color: Colors.grey.shade300,
+                                        ),
                                       ),
                                     ),
-                                    child: Center(
-                                      child: Text(
-                                        _getLoadColumnValue(productIndex,
-                                            columnIndex, dbprovider)
-                                            .toString(),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      _getLoadColumnValue(
+                                          productIndex,
+                                          columnIndex,
+                                          dbprovider)
+                                          .toString(),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
                                       ),
                                     ),
                                   ),
@@ -591,9 +858,10 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                             ),
                           ),
                         ),
-                        // Fixed Total column
+
+                        /// Total Column
                         Container(
-                          width: 80,
+                          width: columnWidth,
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey.shade300),
                           ),
@@ -602,22 +870,20 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               return Expanded(
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
                                     border: Border(
                                       bottom: BorderSide(
-                                          color: Colors.grey.shade300,
-                                          width: 1.0),
+                                        color: Colors.grey.shade300,
+                                      ),
                                     ),
                                   ),
-                                  child: Center(
-                                    child: Text(
-                                      _getLoadTotalValue(index, dbprovider)
-                                          .toString(),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        color: Color(0xff2C3F9D),
-                                        fontSize: 12,
-                                      ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    _getLoadTotalValue(index, dbprovider)
+                                        .toString(),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xff2C3F9D),
+                                      fontSize: 12,
                                     ),
                                   ),
                                 ),
@@ -645,6 +911,8 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
     double headerHeight = 50;
     double rowHeight = 40;
     double totalHeight = headerHeight + (visibleProductCount * rowHeight);
+    const double columnWidth = 100;
+    const double leftColumnWidth = 150;
 
     return Container(
       height: totalHeight,
@@ -657,7 +925,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
               children: [
                 // Fixed "Unload" header
                 Container(
-                  width: 150,
+                  width: leftColumnWidth,
                   color: const Color(0xFF0099CC),
                   child: const Center(
                     child: Text(
@@ -683,11 +951,12 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               ? dbprovider.unloadedTransfers.length
                               : 1,
                               (index) => Container(
-                            width: 80,
+                            width: columnWidth,
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader(
+                                    index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -699,7 +968,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                         ),
                         // Fixed Total header
                         Container(
-                          width: 80,
+                          width: columnWidth,
                           color: const Color(0xFF0099CC),
                           child: const Center(
                             child: Text(
@@ -724,7 +993,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
             child: Row(
               children: [
                 Container(
-                  width: 150,
+                  width: leftColumnWidth,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
                   ),
@@ -771,7 +1040,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               ? dbprovider.unloadedTransfers.length
                               : 1,
                               (columnIndex) => Container(
-                            width: 80,
+                            width: columnWidth,
                             decoration: BoxDecoration(
                               border: Border.all(color: Colors.grey.shade300),
                             ),
@@ -808,7 +1077,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                         ),
                         // Fixed Total column
                         Container(
-                          width: 80,
+                          width: columnWidth,
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey.shade300),
                           ),
@@ -1530,7 +1799,8 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader( index, dbprovider.loadedTransfers),
+
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -1745,7 +2015,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getColumnHeader(index + 1),
+                                _getDynamicHeader( index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -1992,7 +2262,35 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
     }
     return "";
   }
+  String _getDynamicHeader(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
 
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route = transfer.routeNumber ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == 'SALES EXECUTIVE'){
+      final route = transfer.addedByName ?? '';
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+
+      if (type != "DRIVER" && type != 'SALES EXECUTIVE') {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
   String _getColumnHeader(int columnIndex) {
     switch (columnIndex) {
       case 1:
