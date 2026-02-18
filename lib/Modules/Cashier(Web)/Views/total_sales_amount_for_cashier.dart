@@ -168,39 +168,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: wt500,
-                  color: grey5454,
-                ),
-              )
-          ),
-          sizedBoxHT3,
-          Text(
-              value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt500,
-                  color: valueColor,
-                ),
-              )
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildSalesByCardHeader() {
     return Container(
@@ -260,7 +227,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           )
               : Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
-              print("total amountttttttttt"+cashierPro.totalSalesAmount.toString());
+              print("total amountttttttttt ${cashierPro.saleByCouponAmount} "+cashierPro.totalSalesAmount.toString());
               return Text_Widget(
                 text: "${amountFormat(cashierPro.totalSalesAmount+cashierPro.saleByCouponAmount)} AED",
                 fontSize: 32,
@@ -282,20 +249,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-  BoxDecoration _buildBoxDecoration() {
-    return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          offset: const Offset(0, 4),
-          blurRadius: 10,
-          spreadRadius: -2,
-        ),
-      ],
-    );
-  }
 
   Widget _buildMainTableSection(BuildContext context) {
     return Column(
@@ -576,20 +529,4 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     );
   }
 
-  // Helper method to prepare your data list including FOC bottles
-  List<Map<String, dynamic>> _preparePaymentData(List<Map<String, dynamic>> originalData, Map<String, dynamic>? focBottlesData) {
-    List<Map<String, dynamic>> result = List.from(originalData);
-
-    // Add FOC Bottles row if FOC_BOTTLES > 0
-    if (focBottlesData != null && (focBottlesData['count'] ?? 0) > 0) {
-      result.add({
-        'name': 'FOC Bottles',
-        'count': focBottlesData['count'],
-        'totalAmount': 0, // FOC items have no amount
-        'details': focBottlesData['details'] ?? [],
-      });
-    }
-
-    return result;
-  }
 }
