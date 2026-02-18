@@ -119,17 +119,15 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                   },
                                 );
                               }
-                              final selectedSummary =
-                                  _selectedCouponName == null
-                                      ? null
-                                      : summaries.firstWhere(
-                                          (element) =>
-                                              element.couponName ==
-                                              _selectedCouponName,
-                                          orElse: () => _CouponSummary(
-                                              couponName: _selectedCouponName!,
-                                              addedBy: ''),
-                                        );
+                              final selectedSummary = _selectedCouponName == null
+                                  ? null
+                                  : summaries.firstWhere(
+                                    (element) =>
+                                element.couponName ==
+                                    _selectedCouponName,
+                                orElse: () => _CouponSummary(
+                                    couponName: _selectedCouponName!, addedBy: ''),
+                              );
 
                               return Column(
                                 children: [
@@ -390,10 +388,11 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                                             center: true,
                                                           ),
                                                           _buildSummaryCell(
-                                                            _formatNumber(summary
-                                                                .totalQuantity),
+                                                            _formatNumber(
+                                                                summary
+                                                                    .totalAmount),
                                                             flex: 1.4,
-                                                            center: true,
+                                                            right: true,
                                                           ),
                                                         ],
                                                       ),
@@ -479,13 +478,11 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
               if ((cashierPro.searchStaffName ?? '').isEmpty) {
                 return const SizedBox();
               }
-              return cashierPro.isRouteReportSelected
-                  ? SizedBox()
-                  : _buildSalesmanCard(
-                      cashierPro.searchStaffType,
-                      cashierPro.searchStaffName ?? '',
-                      Colors.black,
-                    );
+              return cashierPro.isRouteReportSelected?SizedBox():_buildSalesmanCard(
+                cashierPro.searchStaffType,
+                cashierPro.searchStaffName ?? '',
+                Colors.black,
+              );
             },
           ),
         ],
@@ -582,8 +579,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
           const SizedBox(height: 15),
           Consumer<CashierProvider>(
             builder: (context, cashierPro, child) {
-              final summaries =
-                  _buildCouponSummaries(cashierPro.couponBookSaleReportList);
+              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
               // Calculate total from summaries (includes VAT for EXCLUDING items)
               final double totalAmountWithVat = summaries.fold<double>(
                 0.0,
@@ -677,8 +673,8 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         children: [
           _buildHeaderCell('SL No.', flex: 0.6),
           _buildHeaderCell('Coupon Name', flex: 2, left: true),
-          _buildHeaderCell('Quantity', flex: 1.2),
-          _buildHeaderCell('Total Quantity', flex: 1.4, right: true),
+          _buildHeaderCell('Count', flex: 1.2),
+          _buildHeaderCell('Total Amount', flex: 1.4, right: true)
         ],
       ),
     );
