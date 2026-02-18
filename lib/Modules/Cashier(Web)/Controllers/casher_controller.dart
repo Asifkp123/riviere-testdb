@@ -5835,6 +5835,7 @@ class CashierProvider with ChangeNotifier {
       // ---- Add WATER details ----
       double waterLineAmount = netFilled * waterPrice;
 
+      productMap["Water"]!['count'] += netFilled;          // ✅ ADD THIS LINE
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
       productMap["Water"]!['details'].add({
@@ -5844,7 +5845,6 @@ class CashierProvider with ChangeNotifier {
         'unitPrice': waterPrice,
         'amount': waterLineAmount,
       });
-
 
       // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
