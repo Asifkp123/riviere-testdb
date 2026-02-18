@@ -50,8 +50,8 @@ class ExistingCustomer_Details extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: whiteF7F7,
-        body: Consumer3<CustomerCareWebMainProvider,ActivityLogsProvider,AdminProvider>(
-          builder: (context2,value,value123,adminPro,child) {
+        body: Consumer4<CustomerCareWebMainProvider,ActivityLogsProvider,AdminProvider,CustomerDetailsProvider>(
+          builder: (context2,value,value123,adminPro,careDetailsPro,child) {
             return Column(
               children: [
                  appbarWithblue(from: from,),
@@ -542,6 +542,29 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             ///serviceRequest
                                             InkWell(
                                               onTap: () {
+                                                  var inHandData = careDetailsPro.inHandProductData;
+                                                  bool hasRequiredProduct = false;
+
+                                                  if (inHandData['products'] != null && inHandData['products'] is Map) {
+                                                    Map products = inHandData['products'];
+                                                    hasRequiredProduct = products.values.any((item) =>
+                                                    item is Map &&
+                                                        (item['name'] ?? '') == "Fresh Hot & Cool Dispenser" &&
+                                                        ((item['totalCount'] ?? 0.0).toDouble() > 0)
+                                                    );
+                                                  }
+
+                                                  if (!hasRequiredProduct) {
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text('You do not have the Fresh Hot & Cool Dispenser product.'),
+                                                        backgroundColor: Colors.red,
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
                                                 String status = value.getCustomerStatus();
                                                 if(status != 'PENDING'){
                                                   value.setSelectedIndex(-1);

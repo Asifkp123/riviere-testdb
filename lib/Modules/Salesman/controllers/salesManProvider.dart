@@ -11410,6 +11410,7 @@ print("11111");
     }
   }
   Future<void> fetchCouponsStaff(String salesmanId) async {
+    print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
 
