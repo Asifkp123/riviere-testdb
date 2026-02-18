@@ -11663,8 +11663,7 @@ print("11111");
     return dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
-        // ||fiveGallonLostFacility>0;
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale")||fiveGallonLostFacility>0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(
