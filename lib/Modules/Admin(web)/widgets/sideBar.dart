@@ -36,7 +36,7 @@ class SidebarForAdmin extends StatelessWidget {
     bool _isTapped = false;
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -44,7 +44,7 @@ class SidebarForAdmin extends StatelessWidget {
             color: Colors.black.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: const Offset(0, 3), // changes position of shadow
           ),
         ],
       ),
@@ -314,51 +314,6 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.refreshUpdatedCustomerReport();
               },
             ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/zones.png",
-            //   label: 'Zone',
-            //   selected: sidebarProvider.selectedIndex == 21,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(21);
-            //     adminProvider.resetSelectionZones();
-            //     // adminProvider.getZonesForAdmin();
-            //     adminProvider.getRegionsForAdmin();
-            //   },
-            // ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/unavailable.png",
-            //   label: 'DSR CLEARANCE ',
-            //   selected: sidebarProvider.selectedIndex == 21,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(21);
-            //     adminProvider.fetchDsrStatusCounts();
-            //     adminProvider.fetchAdminRoutes();
-            //     adminProvider.fetchAllRegions();
-            //     adminProvider.fetchDsrClearanceRequestsAdmin(
-            //       "PENDING",
-            //       selectedRegion: "All",
-            //     );
-            //   },
-            // ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/bulk_change.png",
-            //   label: 'Bulk Change',
-            //   selected: sidebarProvider.selectedIndex == 23,
-            //   onTap: () => sidebarProvider.setSelectedIndex(23),
-            // ),
-
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/coupon.png",
-            //   label: 'Banners',
-            //   selected: sidebarProvider.selectedIndex == 22,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(22);
-            //     if(adminProvider.listBannersLoader){
-            //       return;
-            //     }
-            //     adminProvider.fetchBanners();
-            //   },
-            // ),
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
@@ -397,7 +352,7 @@ class IconSidebarForAdmin extends StatelessWidget {
 
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -405,7 +360,7 @@ class IconSidebarForAdmin extends StatelessWidget {
             color: Colors.black.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: const Offset(0, 3), // changes position of shadow
           ),
         ],
       ),
@@ -415,7 +370,7 @@ class IconSidebarForAdmin extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             sizedBoxHT10,
-            Row(
+            const Row(
               children: [
                 CircleAvatar(
                   radius: 20,
@@ -631,7 +586,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -639,7 +594,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
             color: Colors.black.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: const Offset(0, 3), // changes position of shadow
           ),
         ],
       ),
