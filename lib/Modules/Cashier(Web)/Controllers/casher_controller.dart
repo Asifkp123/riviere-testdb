@@ -3433,7 +3433,8 @@ class CashierProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -3858,7 +3859,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
-
+print("couponbokcountandamountttttttttttttttt");
       print(totalCouponBookSaleAmount);
       print(totalCouponBookSaleCount);
       totalCouponBookSaleCount = 0;
@@ -10334,7 +10335,8 @@ class CashierProvider with ChangeNotifier {
   // }
   Future<void> fetchCouponBookSales(
       String userOrRouteId, DateTime startDate, DateTime endDate,
-      {bool isRoute = false}) async {
+      {bool isRoute = false})
+  async {
     isLoadingCouponBookSales = true;
     notifyListeners();
     print(
@@ -10345,8 +10347,9 @@ class CashierProvider with ChangeNotifier {
         Query<Map<String, dynamic>> query = db.collection("BILLS");
 
         if (isRoute) {
-          query = query.where('ADDED_BY_DESIGNATION',
-              whereIn: ['SALESMAN', 'DRIVER']);
+          query = query
+              .where('ROUTE_NUMBER', isEqualTo: userOrRouteId)
+              .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
         } else {
           query = query.where("ADDED_BY_ID", isEqualTo: userOrRouteId);
         }

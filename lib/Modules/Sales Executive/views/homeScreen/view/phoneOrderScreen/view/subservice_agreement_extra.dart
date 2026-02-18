@@ -437,15 +437,22 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                               Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                                   builder: (context56, value,salesManPro, child) {
                                                     return InkWell(
-                                                      onTap: () async {
+                                                      onTap: salesManPro.isIncrementing
+                                                          ? null
+                                                          :() async {
 
-                                                        print("jdnfndsufnus  :${value.isShowingQRDialog}");
-                                                        salesManPro.incrementExtraAccessoriesSale(context,item);
-                                                        value.startQRScanningProcess(salesManPro.getSelectedExtraAgreementItems());
-                                                        Future.delayed(const Duration(milliseconds: 80), () {
-                                                          value.showQRDialog(context,salesManPro.getSelectedExtraAgreementItems()).then((_) {
-                                                          });
-                                                        });
+                                                        // print("jdnfndsufnus  :${value.isShowingQRDialog}");
+                                                        // salesManPro.incrementExtraAccessoriesSale(context,item,value);
+                                                        // value.startQRScanningProcess(salesManPro.getSelectedExtraAgreementItems());
+                                                        // Future.delayed(const Duration(milliseconds: 80), () {
+                                                        //   value.showQRDialog(context,salesManPro.getSelectedExtraAgreementItems()).then((_) {
+                                                        //   });
+                                                        // });
+                                                        await salesManPro.incrementExtraAccessoriesSale(
+                                                          context,
+                                                          item,
+                                                          value,
+                                                        );
 
                                                       },
                                                       child: const CircleAvatar(
