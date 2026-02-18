@@ -9,6 +9,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/widgets/coupone_section_in_customer_details.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -23,16 +24,18 @@ import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
   final CustomerDetailsModel customerData;
-  const Salesdetailsscreenforhomescreentabsalescustomers({super.key,required this.customerData});
+  const Salesdetailsscreenforhomescreentabsalescustomers(
+      {super.key, required this.customerData});
 
   @override
-  State<Salesdetailsscreenforhomescreentabsalescustomers> createState() => _SalesdetailsscreenforhomescreentabsalescustomersState();
+  State<Salesdetailsscreenforhomescreentabsalescustomers> createState() =>
+      _SalesdetailsscreenforhomescreentabsalescustomersState();
 }
 
-class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Salesdetailsscreenforhomescreentabsalescustomers> {
+class _SalesdetailsscreenforhomescreentabsalescustomersState
+    extends State<Salesdetailsscreenforhomescreentabsalescustomers> {
   @override
   void initState() {
     super.initState();
@@ -49,23 +52,23 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    
+
     // Show Delivery Note when customer is approved credit customer
-    final bool showDeliveryNote = widget.customerData.approvedCreditCustomer == "YES";
-    final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
-    final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
-    final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
-    
+    final bool showDeliveryNote =
+        widget.customerData.approvedCreditCustomer == "YES";
+    final String documentTitle =
+        showDeliveryNote ? "Delivery Note" : "Tax Invoice";
+    final String shareLabel =
+        showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
+    final String viewLabel =
+        showDeliveryNote ? "View Delivery Note" : "View Invoice";
+
     // Check if payment type is ONLY "Coupon" (case-insensitive check)
     final List<dynamic> paymentTypes = widget.customerData.paymentType;
-    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
+    final bool isOnlyCouponPayment = paymentTypes.length == 1 &&
         paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
 
-
-
     // schedule after build so provider can safely use context
-
-
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -90,8 +93,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(16),
@@ -150,49 +153,60 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           size: 12,
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.only(left: 2),
+                                          padding:
+                                              const EdgeInsets.only(left: 2),
                                           child: Text_Widget(
-                                            text: widget.customerData.classification,
+                                            text: widget
+                                                .customerData.classification,
                                             fontSize: font10,
                                             color: blue3F9D,
                                           ),
                                         ),
-
-                                        widget.customerData.customerTaxCategory!.isNotEmpty?
-                                        Container(
-                                          margin: const EdgeInsets.only(left: 10),
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 5, horizontal: 8),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12),
-                                            color: const Color.fromARGB(125, 244, 244, 245),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/tax.png",
-                                                scale:33,
-                                                color: blue3F9D,
-                                              ),
-
-                                              const SizedBox(
-                                                width: 2,
-                                              ),
-                                              Text_Widget(
-                                                text: widget.customerData.customerTaxCategory == "EXCLUDING"
-                                                    ? "EXCL VAT"
-                                                    : widget.customerData.customerTaxCategory == "INCLUDING"
-                                                    ? "INC VAT"
-                                                    : "",
-                                                fontSize: font10,
-                                                color: blue3F9D,
-
-                                              ),
-
-                                            ],
-                                          ),
-                                        ):const SizedBox.shrink(),
+                                        widget.customerData.customerTaxCategory!
+                                                .isNotEmpty
+                                            ? Container(
+                                                margin: const EdgeInsets.only(
+                                                    left: 10),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 5,
+                                                        horizontal: 8),
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  color: const Color.fromARGB(
+                                                      125, 244, 244, 245),
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceAround,
+                                                  children: [
+                                                    Image.asset(
+                                                      "assets/icons/tax.png",
+                                                      scale: 33,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 2,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: widget.customerData
+                                                                  .customerTaxCategory ==
+                                                              "EXCLUDING"
+                                                          ? "EXCL VAT"
+                                                          : widget.customerData
+                                                                      .customerTaxCategory ==
+                                                                  "INCLUDING"
+                                                              ? "INC VAT"
+                                                              : "",
+                                                      fontSize: font10,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  ],
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
                                       ],
                                     ),
                                   ),
@@ -243,15 +257,16 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                           fontSize: font10),
                                       sizedBoxHT3,
                                       Consumer<SalesExecutiveProvider>(
-                                          builder: (context32,salesEx,_) {
-                                            return Text_Widget(
-                                              text:salesEx.customerAverageConsumption.toString(),
-                                              fontSize: font16,
-                                              fontweight: wt700,
-                                              color: blue8ED0,
-                                            );
-                                          }
-                                      ),
+                                          builder: (context32, salesEx, _) {
+                                        return Text_Widget(
+                                          text: salesEx
+                                              .customerAverageConsumption
+                                              .toString(),
+                                          fontSize: font16,
+                                          fontweight: wt700,
+                                          color: blue8ED0,
+                                        );
+                                      }),
                                     ],
                                   ),
                                 ),
@@ -269,7 +284,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: widget.customerData.dsrBottles.toString(), fontSize: font14),
+                                  Text_Widget(
+                                      text: widget.customerData.dsrBottles
+                                          .toString(),
+                                      fontSize: font14),
                                 ],
                               ),
                               Expanded(
@@ -279,8 +297,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     InkWell(
                                       onTap: () {
                                         print('map Button clicked');
-                                        launchMaps(widget.customerData.latitude,widget.customerData.longitude);
-
+                                        launchMaps(widget.customerData.latitude,
+                                            widget.customerData.longitude);
                                       },
                                       child: Image.asset(
                                         'assets/mapButton.png',
@@ -290,7 +308,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        whatsappLaunch(number: widget.customerData.customerPhone, message: '');
+                                        whatsappLaunch(
+                                            number: widget
+                                                .customerData.customerPhone,
+                                            message: '');
                                       },
                                       child: Image.asset(
                                         'assets/whatsAppButton.png',
@@ -300,7 +321,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        launchUrl(Uri.parse("tel://${widget.customerData.customerPhone}"));
+                                        launchUrl(Uri.parse(
+                                            "tel://${widget.customerData.customerPhone}"));
                                       },
                                       child: Image.asset(
                                         'assets/callButton.png',
@@ -317,7 +339,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               SizedBox(
-                                width: width/2.5,
+                                width: width / 2.5,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -326,15 +348,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-
                                     Text_Widget(
-                                        text:widget.customerData.buildingName, fontSize: font14),
+                                        text: widget.customerData.buildingName,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
                               sizedBoxWT14,
                               SizedBox(
-                                width: width/2.5,
+                                width: width / 2.5,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
@@ -343,9 +365,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-
                                     Text_Widget(
-                                        text:widget.customerData.buildingNumber, fontSize: font14),
+                                        text:
+                                            widget.customerData.buildingNumber,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -364,7 +387,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: widget.customerData.region, fontSize: font14),
+                                    Text_Widget(
+                                        text: widget.customerData.region,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -378,7 +403,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: widget.customerData.route, fontSize: font14),
+                                    Text_Widget(
+                                        text: widget.customerData.route,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -392,7 +419,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: widget.customerData.floor, fontSize: font14),
+                                    Text_Widget(
+                                        text: widget.customerData.floor,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -406,7 +435,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: widget.customerData.roomNumber.isNotEmpty?widget.customerData.roomNumber:'Nil', fontSize: font14),
+                                    Text_Widget(
+                                        text: widget.customerData.roomNumber
+                                                .isNotEmpty
+                                            ? widget.customerData.roomNumber
+                                            : 'Nil',
+                                        fontSize: font14),
                                   ],
                                 ),
                               )
@@ -420,13 +454,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                               children: [
                                 Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: SizedBox(
                                         child: Column(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                              CrossAxisAlignment.start,
                                           children: [
                                             sizedBoxHT10,
                                             Text_Widget(
@@ -435,7 +469,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
+                                                text:
+                                                    "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
                                                 fontSize: font14),
                                           ],
                                         ),
@@ -445,7 +480,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                       child: SizedBox(
                                         child: Column(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                              CrossAxisAlignment.start,
                                           children: [
                                             sizedBoxHT10,
                                             Text_Widget(
@@ -454,7 +489,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: widget.customerData.customerId, fontSize: font14),
+                                                text: widget
+                                                    .customerData.customerId,
+                                                fontSize: font14),
                                           ],
                                         ),
                                       ),
@@ -463,12 +500,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                 ),
                                 Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           sizedBoxHT10,
                                           Text_Widget(
@@ -477,14 +514,16 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: widget.customerData.serviceDay, fontSize: font14),
+                                              text: widget
+                                                  .customerData.serviceDay,
+                                              fontSize: font14),
                                         ],
                                       ),
                                     ),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           sizedBoxHT10,
                                           Text_Widget(
@@ -493,7 +532,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text:widget.customerData.lastServiceDate!=null?outputDateFormat1.format(widget.customerData.lastServiceDate!.add(const Duration(days:7))):"-",
+                                              text: widget.customerData
+                                                          .lastServiceDate !=
+                                                      null
+                                                  ? outputDateFormat1.format(
+                                                      widget.customerData
+                                                          .lastServiceDate!
+                                                          .add(const Duration(
+                                                              days: 7)))
+                                                  : "-",
                                               fontSize: font14),
                                         ],
                                       ),
@@ -503,40 +550,42 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                 sizedBoxHT10,
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: widget.customerData.customerPhoneNumbers.length > 1
+                                  children: widget.customerData
+                                              .customerPhoneNumbers.length >
+                                          1
                                       ? widget.customerData.customerPhoneNumbers
-                                      .asMap()
-                                      .entries
-                                      .where((entry) => entry.key > 0)
-                                      .map((entry) {
-                                    final index = entry.key;
-                                    final number = entry.value;
-                                    final label = index == 1
-                                        ? "Second Mobile Number"
-                                        : index == 2
-                                        ? "Third Mobile Number"
-                                        : index == 3
-                                        ? "Fourth Mobile Number"
-                                        : "Mobile Number ${index + 1}";
+                                          .asMap()
+                                          .entries
+                                          .where((entry) => entry.key > 0)
+                                          .map((entry) {
+                                          final index = entry.key;
+                                          final number = entry.value;
+                                          final label = index == 1
+                                              ? "Second Mobile Number"
+                                              : index == 2
+                                                  ? "Third Mobile Number"
+                                                  : index == 3
+                                                      ? "Fourth Mobile Number"
+                                                      : "Mobile Number ${index + 1}";
 
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: label,
-                                          fontSize: font12,
-                                          color: grey9B9B,
-                                        ),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                          text: number,
-                                          fontSize: font14,
-                                        ),
-                                        sizedBoxHT10,
-                                      ],
-                                    );
-                                  })
-                                      .toList()
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                text: label,
+                                                fontSize: font12,
+                                                color: grey9B9B,
+                                              ),
+                                              sizedBoxHT5,
+                                              Text_Widget(
+                                                text: number,
+                                                fontSize: font14,
+                                              ),
+                                              sizedBoxHT10,
+                                            ],
+                                          );
+                                        }).toList()
                                       : [],
                                 ),
                                 sizedBoxHT10,
@@ -545,7 +594,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: widget.customerData.whatsappNumber, fontSize: font14),
+                                Text_Widget(
+                                    text: widget.customerData.whatsappNumber,
+                                    fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Email ID",
@@ -553,7 +604,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: widget.customerData.email.isNotEmpty?widget.customerData.email:'Nil', fontSize: font14),
+                                    text: widget.customerData.email.isNotEmpty
+                                        ? widget.customerData.email
+                                        : 'Nil',
+                                    fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Location",
@@ -561,33 +615,46 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: widget.customerData.location, fontSize: font14),
+                                    text: widget.customerData.location,
+                                    fontSize: font14),
                                 sizedBoxHT10,
-                                widget.customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
-                                    text: "TR Number",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
-                                widget.customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
-                                    text: widget.customerData.trnNumber, fontSize: font14),
-                                widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
+                                widget.customerData.trnNumber.isEmpty
+                                    ? SizedBox()
+                                    : Text_Widget(
+                                        text: "TR Number",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                widget.customerData.trnNumber.isEmpty
+                                    ? SizedBox()
+                                    : sizedBoxHT5,
+                                widget.customerData.trnNumber.isEmpty
+                                    ? SizedBox()
+                                    : Text_Widget(
+                                        text: widget.customerData.trnNumber,
+                                        fontSize: font14),
+                                widget.customerData.trnNumber.isEmpty
+                                    ? SizedBox()
+                                    : sizedBoxHT10,
                                 Text_Widget(
                                     text: "Street Name",
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: widget.customerData.streetName, fontSize: font14),
+                                    text: widget.customerData.streetName,
+                                    fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Main Road",
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: widget.customerData.mainRoad, fontSize: font14),
+                                Text_Widget(
+                                    text: widget.customerData.mainRoad,
+                                    fontSize: font14),
                                 Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     // Expanded(
                                     //   child: Column(
@@ -609,7 +676,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           sizedBoxHT10,
                                           Text_Widget(
@@ -618,7 +685,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: widget.customerData.addedByName,
+                                              text: widget
+                                                  .customerData.addedByName,
                                               fontSize: font14),
                                         ],
                                       ),
@@ -632,10 +700,16 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: widget.customerData.previousSupplier.isNotEmpty?widget.customerData.previousSupplier:'Nil', fontSize: font14),
-                                if(widget.customerData.classification=="Watchman")
+                                    text: widget.customerData.previousSupplier
+                                            .isNotEmpty
+                                        ? widget.customerData.previousSupplier
+                                        : 'Nil',
+                                    fontSize: font14),
+                                if (widget.customerData.classification ==
+                                    "Watchman")
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -647,12 +721,17 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                       //     text:widget.customerData.focBottlesCount.toString(),
                                       //     fontSize: font14),
                                       Text_Widget(
-                                        text: widget.customerData.approvedFocBottles != 0
-                                            ? widget.customerData.approvedFocBottles.toString()
-                                            : widget.customerData.focBottlesCount.toString(),
+                                        text: widget.customerData
+                                                    .approvedFocBottles !=
+                                                0
+                                            ? widget
+                                                .customerData.approvedFocBottles
+                                                .toString()
+                                            : widget
+                                                .customerData.focBottlesCount
+                                                .toString(),
                                         fontSize: font14,
                                       ),
-
                                     ],
                                   ),
                                 sizedBoxHT10,
@@ -662,63 +741,81 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: widget.customerData.remarks.isNotEmpty?widget.customerData.remarks:"Nil",
+                                    text: widget.customerData.remarks.isNotEmpty
+                                        ? widget.customerData.remarks
+                                        : "Nil",
                                     fontSize: font14),
-                                widget.customerData.classification =="Corporate Customer"?
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Credit Customer",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: widget.customerData.isCreditCustomer, fontSize: font14),
-                                  ],
-                                ):SizedBox(),
-                                widget.customerData.classification =="Corporate Customer" && widget.customerData.isCreditCustomer == "YES"?
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                            text: "Payment Mode",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: widget.customerData.paymentMode, fontSize: font14),
-                                      ],
-                                    ),
-                                    SizedBox(
-                                      child: Column(
+                                widget.customerData.classification ==
+                                        "Corporate Customer"
+                                    ? Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
+                                          sizedBoxHT10,
                                           Text_Widget(
-                                              text: "Payment Term",
+                                              text: "Credit Customer",
                                               color: grey9B9B,
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: widget.customerData.paymentTerm, fontSize: font14),
+                                              text: widget.customerData
+                                                  .isCreditCustomer,
+                                              fontSize: font14),
                                         ],
-                                      ),
-                                    ),
-                                  ],
-                                ):SizedBox(),
+                                      )
+                                    : SizedBox(),
+                                widget.customerData.classification ==
+                                            "Corporate Customer" &&
+                                        widget.customerData.isCreditCustomer ==
+                                            "YES"
+                                    ? Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                  text: "Payment Mode",
+                                                  color: grey9B9B,
+                                                  fontSize: font12),
+                                              sizedBoxHT5,
+                                              Text_Widget(
+                                                  text: widget
+                                                      .customerData.paymentMode,
+                                                  fontSize: font14),
+                                            ],
+                                          ),
+                                          SizedBox(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(
+                                                    text: "Payment Term",
+                                                    color: grey9B9B,
+                                                    fontSize: font12),
+                                                sizedBoxHT5,
+                                                Text_Widget(
+                                                    text: widget.customerData
+                                                        .paymentTerm,
+                                                    fontSize: font14),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : SizedBox(),
                               ],
                             ),
                           InkWell(
                             onTap: () {
                               value.toggle(); // Toggle function from provider
                             },
-                            child:  Container(
-                                margin: const EdgeInsets.only(top: 8,bottom: 8),
+                            child: Container(
+                                margin:
+                                    const EdgeInsets.only(top: 8, bottom: 8),
                                 padding: const EdgeInsets.all(4),
                                 // width: width / 1.1,
                                 alignment: Alignment.center,
@@ -745,7 +842,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                                     ),
                                     sizedBoxWT3,
                                     Text_Widget(
-                                      text: value.isExpanded? 'View Less' : 'View More',
+                                      text: value.isExpanded
+                                          ? 'View Less'
+                                          : 'View More',
                                       fontSize: font11,
                                       color: blue3F9D,
                                       fontweight: wt500,
@@ -759,12 +858,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                   );
                 }),
                 sizedBoxHT15,
-
-                if(widget.customerData.classification=="Watchman")
+                if (widget.customerData.classification == "Watchman")
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    margin: const EdgeInsets.only(left: 3,right: 3,bottom: 16,top: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    margin: const EdgeInsets.only(
+                        left: 3, right: 3, bottom: 16, top: 8),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(16),
@@ -786,870 +886,1264 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
                           fontweight: wt500,
                         ),
                         sizedBoxHT5,
-                        if(widget.customerData.classification=="Watchman")
+                        if (widget.customerData.classification == "Watchman")
                           Consumer<SalesExecutiveProvider>(
-                              builder: (context25,saleExPro,child) {
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(text: "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles", color: black1111, fontSize: font12),
-                                    Container(
-                                      alignment: Alignment.center,
-                                      decoration:  BoxDecoration(
-                                          color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
-                                          saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
-                                          borderRadius: const BorderRadius.all(Radius.circular(80))
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
-                                      margin: const EdgeInsets.only(right: 5,bottom: 5),
-                                      child:   Text_Widget(text: saleExPro.focRequestStatus,
-                                          color: saleExPro.focRequestStatus=="APPROVED"?Colors.black87:
-                                          saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
-                                          fontSize: font13),
-                                    )
-                                  ],
-                                );
-                              }
-                          ),
-
+                              builder: (context25, saleExPro, child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                    text:
+                                        "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles",
+                                    color: black1111,
+                                    fontSize: font12),
+                                Container(
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                      color: saleExPro.focRequestStatus ==
+                                              "APPROVED"
+                                          ? greenFFE0
+                                          : saleExPro.focRequestStatus ==
+                                                  "PENDING"
+                                              ? blue9CFE
+                                              : redEE2E0,
+                                      borderRadius: const BorderRadius.all(
+                                          Radius.circular(80))),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 9, vertical: 7),
+                                  margin: const EdgeInsets.only(
+                                      right: 5, bottom: 5),
+                                  child: Text_Widget(
+                                      text: saleExPro.focRequestStatus,
+                                      color: saleExPro.focRequestStatus ==
+                                              "APPROVED"
+                                          ? Colors.black87
+                                          : saleExPro.focRequestStatus ==
+                                                  "PENDING"
+                                              ? Colors.white
+                                              : redEE2E0,
+                                      fontSize: font13),
+                                )
+                              ],
+                            );
+                          }),
                       ],
                     ),
                   ),
-                widget.customerData.isExistingCustomer!="YES"?
-                Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 15),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: CustomerDetailsCoupons(
+                  couponsData: widget.customerData.coupons,
+                ),
+              ),
+              sizedBoxHT15,
+                widget.customerData.isExistingCustomer != "YES"
+                    ? Column(
                         children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: "New Agreement",
-                                fontSize: 15,
-                                color: blue3F9D,
-                                fontweight: wt500,
-                              ),
-                              const SizedBox(height: 10,),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Consumer<SalesExecutiveProvider>(
-                                        builder: (context32,provider,child) {
-                                          return provider.isDownloading? Container(
-                                            height: 50,
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: const SizedBox(
-                                              height: 24,
-                                              width: 24,
-                                              child: CircularProgressIndicator(strokeWidth: 2),
-                                            ),
-                                          ):
-                                          InkWell(
-                                            onTap: () async {
-                                              final prefs = await SharedPreferences.getInstance();
-                                               String? staffPhone = prefs.getString("phoneNumber");
-                                              _handleShareAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
-                                              },
-                                            child: Container(
-                                              height: height / 19,
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(color: blue3F9D, width: 0.5),
-                                                  borderRadius: BorderRadius.circular(11)),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/images/pdf_Img.png",
-                                                    scale: 2.3,
-                                                  ),
-                                                  sizedBoxWT3,
-                                                  Text_Widget(
-                                                    text: "Share Agreement",
-                                                    fontSize: 12,
-                                                    fontweight: wt500,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 11, vertical: 15),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(24)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "New Agreement",
+                                      fontSize: 15,
+                                      color: blue3F9D,
+                                      fontweight: wt500,
                                     ),
-                                  ),
-                                  const SizedBox(width: 10,),
-                                  Expanded(
-                                    child:  Consumer<SalesExecutiveProvider>(
-                                        builder: (context32,provider,child) {
-                                          // WidgetsBinding.instance.addPostFrameCallback((_) {
-                                          //   Provider.of<SalesExecutiveProvider>(context, listen: false)
-                                          //       .getCustomerAgreement(customerData);
-                                          // });
-
-                                          return InkWell(
-                                            onTap: () async {
-                                              final prefs = await SharedPreferences.getInstance();
-                                              String? staffPhone = prefs.getString("phoneNumber");
-                                              _handleViewAgreement(context, provider, widget.customerData,provider.agreementIdOfCust,staffPhone!);
-                                              },
-                                            child: Container(
-                                              height: height / 19,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: Colors.black, width: 0.5),
-                                              ),
-                                              child:
-                                              provider.viewAgreement
-                                                  ? const SizedBox(
-                                                height: 18,
-                                                width: 18,
-                                                child: CircularProgressIndicator(color: blue2C3F),
-                                              ) :
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  const Icon(Icons.remove_red_eye, color: blue3F9D),
-                                                  const SizedBox(width: 6),
-                                                  Text_Widget(
-                                                    text: "View Agreement",
-                                                    fontSize: 12,
-                                                    fontweight: wt500,
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }
+                                    const SizedBox(
+                                      height: 10,
                                     ),
-                                  ),
-                                ],
-                              )
-
-                            ],
-                          ),
-                          sizedBoxHT10,
-
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT15,
-                    // Hide invoice section when payment is only coupon
-                    if (!isOnlyCouponPayment)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 15),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: documentTitle,
-                                fontSize: 15,
-                                color: blue3F9D,
-                                fontweight: wt500,
-                              ),
-                              const SizedBox(height: 10,),
-                              Row(
-                                children: [
-                                  Consumer<SalesExecutiveProvider>(
-                                      builder: (context32,provider,child) {
-                                        return provider.isDownloadinginvoice?  Container(
-                                          height: 50,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: const SizedBox(
-                                            height: 24,
-                                            width: 24,
-                                            child: CircularProgressIndicator(strokeWidth: 2),
-                                          ),
-                                        ):
+                                    Row(
+                                      children: [
                                         Expanded(
-                                          child: InkWell(
-                                            onTap: () async {
-                                              if (provider.isDownloadinginvoice) {
-                                                showCustomSnackBar(context);
-                                                return; // Exit if already processing
-                                              }
-                                              provider.downloadInvoiceLoaderOn();
-                                              List<Map<String, dynamic>> items = [];
-
-                                              final bottle = widget.customerData.fiveGallonBottle;
-                                              final totalCount = bottle.deposit + bottle.facility;
-                                              final totalWaterPrice =  provider.waterPrice*totalCount;
-                                              items.add({
-                                                'name': 'Water',
-                                                'type': 'Sale',
-                                                'quantity': totalCount,
-                                                'rate': widget.customerData.customerPrice,
-                                                'amount': totalWaterPrice.toString(),
-                                              });
-                                              if(widget.customerData.approvedFocBottles>0){
-                                                items.add({
-                                                  'name': 'FOC Water',
-                                                  'type': 'Facility',
-                                                  'quantity': widget.customerData.approvedFocBottles,
-                                                  // 'rate': '6.5',
-                                                  'rate':'0.0',
-                                                  'amount': '0.0',
-                                                });
-                                              }
-                                              if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
-                                                items.add({
-                                                  'name': 'M-FOC Water',
-                                                  'type': 'Facility',
-                                                  'quantity': widget.customerData.approvedMarketingFocBottles,
-                                                  'rate':'0.0',
-                                                  'amount': '0.0',
-                                                });
-                                              }
-
-                                              if(widget.customerData.products.isNotEmpty){
-                                                widget.customerData.products.forEach((key, value) {
-                                                  final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                                  final amount = value.plans == 'Facility'?'0.0':value.price * value.quantity;
-                                                  final rate =value.plans == 'Facility'?'0.0' : value.price?.toString() ;
-
-                                                  if (value.productCategory == "Accessories") {
-                                                    if(value.plans == 'Sale'){
-                                                      items.add({
-                                                        'name': value.productName,
-                                                        'type': planType,
-                                                        'quantity': value.quantity,
-                                                        'rate': rate,
-                                                        'amount': amount.toString(),
-                                                      });
-                                                    }
-                                                  }else{
-                                                    items.add({
-                                                      'name': value.productName,
-                                                      'type': planType,
-                                                      'quantity': value.quantity,
-                                                      'rate': rate,
-                                                      'amount': amount.toString(),
-                                                    });
-                                                  }
-                                                });
-                                              }
-                                              if (widget.customerData.coupons.isNotEmpty) {
-                                                widget.customerData.coupons.forEach((key, value) {
-                                                  items.add({
-                                                    'name': value.name,
-                                                    'type': 'Sale',
-                                                    'quantity':1,
-                                                    'rate': value.price?.toString() ?? '0.00',
-                                                    'amount': value.price.toString(),
-                                                  });
-                                                });
-                                              }
-
-                                              double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
-                                              final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
-                                                customerName: widget.customerData.customerName,
-                                                address:
-                                                '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                                buildingName: ' ${widget.customerData.buildingName}',
-                                                buildingNumber: ' ${widget.customerData.buildingNumber}',
-                                                floorNumber: ' ${widget.customerData.floor}',
-                                                roomNumber: ' ${widget.customerData.roomNumber}',
-                                                phone: widget.customerData.customerPhone,
-                                                email: widget.customerData.email,
-                                                refNo:widget.customerData.customerId,
-                                                date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                                serviceDay:widget.customerData.serviceDay,
-                                                salesExecutive:widget.customerData.serviceDay ,
-                                                paymentType:widget.customerData.paymentType.join(','),
-                                                items: items,
-                                                totalAmount:totalAmount,
-                                                route: widget.customerData.route,billid:widget.customerData.customerId.substring(2),region: widget.customerData.region, context: context,
-                                                model: widget.customerData,
-                                                showDeliveryNote: showDeliveryNote,
-                                              );
-
-                                              // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
-
-                                              var random = Random();
-                                              int randomNumber = random.nextInt(99);
-                                              final filePrefix = showDeliveryNote ? 'DeliveryNote' : 'Invoice';
-                                              await Printing.sharePdf(bytes: pdfBytes, filename: '$filePrefix$randomNumber.pdf');
-                                            },
-                                            child: Container(
-                                              height: height / 19,
-                                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(color: blue3F9D, width: 0.5),
-                                                  borderRadius: BorderRadius.circular(11)),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/images/pdf_Img.png",
-                                                    scale: 2.3,
-                                                  ),
-                                                  sizedBoxWT3,
-                                                  Text_Widget(
-                                                    text: shareLabel,
-                                                    fontSize: 12,
-                                                    fontweight: wt500,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                  ),
-                                  const SizedBox(width: 10,),
-                                  Expanded(
-                                    child: Consumer<SalesExecutiveProvider>(
-                                        builder: (context32,provider,child) {
-                                          return InkWell(
-                                            onTap: () async {
-                                              if (provider.viewInvoice) {
-                                                showCustomSnackBar(context);
-                                                return; // Exit if already processing
-                                              }
-                                              provider.isViewInvoice(true);
-
-                                              try {
-                                                List<Map<String, dynamic>> items = [];
-
-                                                final bottle = widget.customerData.fiveGallonBottle;
-                                                final totalCount = bottle.deposit + bottle.facility;
-                                                final totalWaterPrice = provider.waterPrice * totalCount;
-                                                items.add({
-                                                  'name': 'Water',
-                                                  'type': 'Sale',
-                                                  'quantity': totalCount,
-                                                  // 'rate': '6.5',
-                                                  'rate':widget.customerData.customerPrice,
-                                                  'amount': totalWaterPrice.toString(),
-                                                });
-                                                if(widget.customerData.approvedFocBottles>0){
-                                                  items.add({
-                                                    'name': 'FOC Water',
-                                                    'type': 'Facility',
-                                                    'quantity': widget.customerData.approvedFocBottles,
-                                                    // 'rate': '6.5',
-                                                    'rate':'0.0',
-                                                    'amount': '0.0',
-                                                  });
-                                                }
-                                                if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0){
-                                                  items.add({
-                                                    'name': 'M-FOC Water',
-                                                    'type': 'Facility',
-                                                    'quantity': widget.customerData.approvedMarketingFocBottles,
-                                                    'rate':'0.0',
-                                                    'amount': '0.0',
-                                                  });
-                                                }
-
-
-                                                if (widget.customerData.products.isNotEmpty) {
-                                                  widget.customerData.products.forEach((key, value) {
-                                                    final planType = (value.plans == 'Sale' || value.plans == 'Facility')
-                                                        ? value.plans ?? ''
-                                                        : 'Sale';
-                                                    final amount = value.plans == 'Facility'
-                                                        ? '0.0'
-                                                        : (value.price * value.quantity).toString();
-                                                    final rate =
-                                                    value.plans == 'Facility' ? '0.0' : value.price?.toString();
-
-                                                    if (value.productCategory == "Accessories") {
-                                                      if (value.plans == 'Sale') {
-                                                        items.add({
-                                                          'name': value.productName,
-                                                          'type': planType,
-                                                          'quantity': value.quantity,
-                                                          'rate': rate,
-                                                          'amount': amount,
-                                                        });
-                                                      }
-                                                    } else {
-                                                      items.add({
-                                                        'name': value.productName,
-                                                        'type': planType,
-                                                        'quantity': value.quantity,
-                                                        'rate': rate,
-                                                        'amount': amount,
-                                                      });
-                                                    }
-                                                  });
-                                                }
-
-                                                if (widget.customerData.coupons.isNotEmpty) {
-                                                  widget.customerData.coupons.forEach((key, value) {
-                                                    items.add({
-                                                      'name': value.name,
-                                                      'type': 'Sale',
-                                                      'quantity': 1,
-                                                      'rate': value.price?.toString() ?? '0.00',
-                                                      'amount': value.price.toString(),
-                                                    });
-                                                  });
-                                                }
-
-                                                double totalAmount = items.fold(
-                                                  0.0,
-                                                      (price, element) => price + double.parse(element['amount']),
-                                                );
-
-                                                final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
-                                                  customerName: widget.customerData.customerName,
-                                                  address:
-                                                  '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                                  buildingName: ' ${widget.customerData.buildingName}',
-                                                  buildingNumber: ' ${widget.customerData.buildingNumber}',
-                                                  floorNumber: ' ${widget.customerData.floor}',
-                                                  roomNumber: ' ${widget.customerData.roomNumber}',
-                                                  phone: widget.customerData.customerPhone,
-                                                  email: widget.customerData.email,
-                                                  refNo: widget.customerData.customerId,
-                                                  date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                                  serviceDay: widget.customerData.serviceDay,
-                                                  salesExecutive: widget.customerData.serviceDay,
-                                                  paymentType: widget.customerData.paymentType.join(','),
-                                                  items: items,
-                                                  totalAmount: totalAmount,
-                                                  route: widget.customerData.route,
-                                                  billid: widget.customerData.customerId.substring(2),
-                                                  region: widget.customerData.region,
-                                                  context: context,
-                                                  model: widget.customerData,
-                                                  showDeliveryNote: showDeliveryNote,
-                                                );
-                                                // View PDF only (no download/share)
-                                                await Printing.layoutPdf(onLayout: (_) async => pdfBytes);
-                                              } catch (e) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
-                                                );
-                                              } finally {
-
-                                                provider.isViewInvoice(false);
-                                              }
-                                            },
-                                            child: Container(
-                                              height: height / 19,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: Colors.black, width: 0.5),
-                                              ),
-                                              child:
-                                              provider.viewInvoice
-                                                  ? const SizedBox(
-                                                height: 18,
-                                                width: 18,
-                                                child: CircularProgressIndicator(color: blue2C3F),
-                                              ) :
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  const Icon(Icons.remove_red_eye, color: blue3F9D),
-                                                  const SizedBox(width: 6),
-                                                  Text_Widget(
-                                                    text: viewLabel,
-                                                    fontSize: 12,
-                                                    fontweight: wt500,
+                                          child:
+                                              Consumer<SalesExecutiveProvider>(
+                                                  builder: (context32, provider,
+                                                      child) {
+                                            return provider.isDownloading
+                                                ? Container(
+                                                    height: 50,
+                                                    alignment: Alignment.center,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              10),
+                                                    ),
+                                                    child: const SizedBox(
+                                                      height: 24,
+                                                      width: 24,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                              strokeWidth: 2),
+                                                    ),
                                                   )
-                                                ],
+                                                : InkWell(
+                                                    onTap: () async {
+                                                      final prefs =
+                                                          await SharedPreferences
+                                                              .getInstance();
+                                                      String? staffPhone =
+                                                          prefs.getString(
+                                                              "phoneNumber");
+                                                      _handleShareAgreement(
+                                                          context,
+                                                          provider,
+                                                          widget.customerData,
+                                                          provider
+                                                              .agreementIdOfCust,
+                                                          staffPhone!);
+                                                    },
+                                                    child: Container(
+                                                      height: height / 19,
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                          border: Border.all(
+                                                              color: blue3F9D,
+                                                              width: 0.5),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                      11)),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          Image.asset(
+                                                            "assets/images/pdf_Img.png",
+                                                            scale: 2.3,
+                                                          ),
+                                                          sizedBoxWT3,
+                                                          Text_Widget(
+                                                            text:
+                                                                "Share Agreement",
+                                                            fontSize: 12,
+                                                            fontweight: wt500,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                          }),
+                                        ),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                        Expanded(
+                                          child:
+                                              Consumer<SalesExecutiveProvider>(
+                                                  builder: (context32, provider,
+                                                      child) {
+                                            // WidgetsBinding.instance.addPostFrameCallback((_) {
+                                            //   Provider.of<SalesExecutiveProvider>(context, listen: false)
+                                            //       .getCustomerAgreement(customerData);
+                                            // });
+
+                                            return InkWell(
+                                              onTap: () async {
+                                                final prefs =
+                                                    await SharedPreferences
+                                                        .getInstance();
+                                                String? staffPhone = prefs
+                                                    .getString("phoneNumber");
+                                                _handleViewAgreement(
+                                                    context,
+                                                    provider,
+                                                    widget.customerData,
+                                                    provider.agreementIdOfCust,
+                                                    staffPhone!);
+                                              },
+                                              child: Container(
+                                                height: height / 19,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: Colors.black,
+                                                      width: 0.5),
+                                                ),
+                                                child: provider.viewAgreement
+                                                    ? const SizedBox(
+                                                        height: 18,
+                                                        width: 18,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                                color:
+                                                                    blue2C3F),
+                                                      )
+                                                    : Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          const Icon(
+                                                              Icons
+                                                                  .remove_red_eye,
+                                                              color: blue3F9D),
+                                                          const SizedBox(
+                                                              width: 6),
+                                                          Text_Widget(
+                                                            text:
+                                                                "View Agreement",
+                                                            fontSize: 12,
+                                                            fontweight: wt500,
+                                                          )
+                                                        ],
+                                                      ),
                                               ),
-                                            ),
-                                          );
-                                        }
-                                    ),
-                                  ),
-
-                                ],
-                              )
-                            ],
+                                            );
+                                          }),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                              ],
+                            ),
                           ),
-                          sizedBoxHT10,
-
-                        ],
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(top: 16),
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        children: [
-                          sizedBoxHT3,
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: 'Order Summary ',
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-
-
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context, provider, child) {
-                              final deposit = widget.customerData.fiveGallonBottle!.deposit;
-                              final facility = widget.customerData.fiveGallonBottle!.facility;
-                              final totalCount = deposit + facility;
-
-                              if (totalCount == 0) return const SizedBox.shrink();
-
-                              return Column(
+                          sizedBoxHT15,
+                          // Hide invoice section when payment is only coupon
+                          if (!isOnlyCouponPayment)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 15),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(24)),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: documentTitle,
+                                        fontSize: 15,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
+                                      ),
+                                      const SizedBox(
+                                        height: 10,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Consumer<SalesExecutiveProvider>(
+                                              builder:
+                                                  (context32, provider, child) {
+                                            return provider.isDownloadinginvoice
+                                                ? Container(
+                                                    height: 50,
+                                                    alignment: Alignment.center,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              10),
+                                                    ),
+                                                    child: const SizedBox(
+                                                      height: 24,
+                                                      width: 24,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                              strokeWidth: 2),
+                                                    ),
+                                                  )
+                                                : Expanded(
+                                                    child: InkWell(
+                                                      onTap: () async {
+                                                        if (provider
+                                                            .isDownloadinginvoice) {
+                                                          showCustomSnackBar(
+                                                              context);
+                                                          return; // Exit if already processing
+                                                        }
+                                                        provider
+                                                            .downloadInvoiceLoaderOn();
+                                                        List<
+                                                                Map<String,
+                                                                    dynamic>>
+                                                            items = [];
+
+                                                        final bottle = widget
+                                                            .customerData
+                                                            .fiveGallonBottle;
+                                                        final totalCount =
+                                                            bottle.deposit +
+                                                                bottle.facility;
+                                                        final totalWaterPrice =
+                                                            provider.waterPrice *
+                                                                totalCount;
+                                                        items.add({
+                                                          'name': 'Water',
+                                                          'type': 'Sale',
+                                                          'quantity':
+                                                              totalCount,
+                                                          'rate': widget
+                                                              .customerData
+                                                              .customerPrice,
+                                                          'amount':
+                                                              totalWaterPrice
+                                                                  .toString(),
+                                                        });
+                                                        if (widget.customerData
+                                                                .approvedFocBottles >
+                                                            0) {
+                                                          items.add({
+                                                            'name': 'FOC Water',
+                                                            'type': 'Facility',
+                                                            'quantity': widget
+                                                                .customerData
+                                                                .approvedFocBottles,
+                                                            // 'rate': '6.5',
+                                                            'rate': '0.0',
+                                                            'amount': '0.0',
+                                                          });
+                                                        }
+                                                        if ((widget.customerData
+                                                                    .approvedMarketingFocBottles ??
+                                                                0) >
+                                                            0) {
+                                                          items.add({
+                                                            'name':
+                                                                'M-FOC Water',
+                                                            'type': 'Facility',
+                                                            'quantity': widget
+                                                                .customerData
+                                                                .approvedMarketingFocBottles,
+                                                            'rate': '0.0',
+                                                            'amount': '0.0',
+                                                          });
+                                                        }
+
+                                                        if (widget
+                                                            .customerData
+                                                            .products
+                                                            .isNotEmpty) {
+                                                          widget.customerData
+                                                              .products
+                                                              .forEach(
+                                                                  (key, value) {
+                                                            final planType = (value
+                                                                            .plans ==
+                                                                        'Sale' ||
+                                                                    value.plans ==
+                                                                        'Facility')
+                                                                ? value.plans ??
+                                                                    ''
+                                                                : 'Sale';
+                                                            final amount = value
+                                                                        .plans ==
+                                                                    'Facility'
+                                                                ? '0.0'
+                                                                : value.price *
+                                                                    value
+                                                                        .quantity;
+                                                            final rate = value
+                                                                        .plans ==
+                                                                    'Facility'
+                                                                ? '0.0'
+                                                                : value.price
+                                                                    ?.toString();
+
+                                                            if (value
+                                                                    .productCategory ==
+                                                                "Accessories") {
+                                                              if (value.plans ==
+                                                                  'Sale') {
+                                                                items.add({
+                                                                  'name': value
+                                                                      .productName,
+                                                                  'type':
+                                                                      planType,
+                                                                  'quantity': value
+                                                                      .quantity,
+                                                                  'rate': rate,
+                                                                  'amount': amount
+                                                                      .toString(),
+                                                                });
+                                                              }
+                                                            } else {
+                                                              items.add({
+                                                                'name': value
+                                                                    .productName,
+                                                                'type':
+                                                                    planType,
+                                                                'quantity': value
+                                                                    .quantity,
+                                                                'rate': rate,
+                                                                'amount': amount
+                                                                    .toString(),
+                                                              });
+                                                            }
+                                                          });
+                                                        }
+                                                        if (widget
+                                                            .customerData
+                                                            .coupons
+                                                            .isNotEmpty) {
+                                                          widget.customerData
+                                                              .coupons
+                                                              .forEach(
+                                                                  (key, value) {
+                                                            items.add({
+                                                              'name':
+                                                                  value.name,
+                                                              'type': 'Sale',
+                                                              'quantity': 1,
+                                                              'rate': value
+                                                                      .price
+                                                                      ?.toString() ??
+                                                                  '0.00',
+                                                              'amount': value
+                                                                  .price
+                                                                  .toString(),
+                                                            });
+                                                          });
+                                                        }
+
+                                                        double totalAmount = items.fold(
+                                                            0.0,
+                                                            (price, element) =>
+                                                                (price +
+                                                                    double.parse(
+                                                                        element[
+                                                                            'amount'])));
+                                                        final pdfBytes =
+                                                            await InvoicePDFGenerator
+                                                                .generateInvoicePDF(
+                                                          customerName: widget
+                                                              .customerData
+                                                              .customerName,
+                                                          address:
+                                                              '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                                          buildingName:
+                                                              ' ${widget.customerData.buildingName}',
+                                                          buildingNumber:
+                                                              ' ${widget.customerData.buildingNumber}',
+                                                          floorNumber:
+                                                              ' ${widget.customerData.floor}',
+                                                          roomNumber:
+                                                              ' ${widget.customerData.roomNumber}',
+                                                          phone: widget
+                                                              .customerData
+                                                              .customerPhone,
+                                                          email: widget
+                                                              .customerData
+                                                              .email,
+                                                          refNo: widget
+                                                              .customerData
+                                                              .customerId,
+                                                          date: provider
+                                                              .outputDateFormat
+                                                              .format(widget
+                                                                  .customerData
+                                                                  .createdAt!),
+                                                          serviceDay: widget
+                                                              .customerData
+                                                              .serviceDay,
+                                                          salesExecutive: widget
+                                                              .customerData
+                                                              .serviceDay,
+                                                          paymentType: widget
+                                                              .customerData
+                                                              .paymentType
+                                                              .join(','),
+                                                          items: items,
+                                                          totalAmount:
+                                                              totalAmount,
+                                                          route: widget
+                                                              .customerData
+                                                              .route,
+                                                          billid: widget
+                                                              .customerData
+                                                              .customerId
+                                                              .substring(2),
+                                                          region: widget
+                                                              .customerData
+                                                              .region,
+                                                          context: context,
+                                                          model: widget
+                                                              .customerData,
+                                                          showDeliveryNote:
+                                                              showDeliveryNote,
+                                                        );
+
+                                                        // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+
+                                                        var random = Random();
+                                                        int randomNumber =
+                                                            random.nextInt(99);
+                                                        final filePrefix =
+                                                            showDeliveryNote
+                                                                ? 'DeliveryNote'
+                                                                : 'Invoice';
+                                                        await Printing.sharePdf(
+                                                            bytes: pdfBytes,
+                                                            filename:
+                                                                '$filePrefix$randomNumber.pdf');
+                                                      },
+                                                      child: Container(
+                                                        height: height / 19,
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 11,
+                                                                vertical: 6),
+                                                        decoration: BoxDecoration(
+                                                            border: Border.all(
+                                                                color: blue3F9D,
+                                                                width: 0.5),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        11)),
+                                                        child: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          children: [
+                                                            Image.asset(
+                                                              "assets/images/pdf_Img.png",
+                                                              scale: 2.3,
+                                                            ),
+                                                            sizedBoxWT3,
+                                                            Text_Widget(
+                                                              text: shareLabel,
+                                                              fontSize: 12,
+                                                              fontweight: wt500,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                          }),
+                                          const SizedBox(
+                                            width: 10,
+                                          ),
+                                          Expanded(
+                                            child: Consumer<
+                                                    SalesExecutiveProvider>(
+                                                builder: (context32, provider,
+                                                    child) {
+                                              return InkWell(
+                                                onTap: () async {
+                                                  if (provider.viewInvoice) {
+                                                    showCustomSnackBar(context);
+                                                    return; // Exit if already processing
+                                                  }
+                                                  provider.isViewInvoice(true);
+
+                                                  try {
+                                                    List<Map<String, dynamic>>
+                                                        items = [];
+
+                                                    final bottle = widget
+                                                        .customerData
+                                                        .fiveGallonBottle;
+                                                    final totalCount =
+                                                        bottle.deposit +
+                                                            bottle.facility;
+                                                    final totalWaterPrice =
+                                                        provider.waterPrice *
+                                                            totalCount;
+                                                    items.add({
+                                                      'name': 'Water',
+                                                      'type': 'Sale',
+                                                      'quantity': totalCount,
+                                                      // 'rate': '6.5',
+                                                      'rate': widget
+                                                          .customerData
+                                                          .customerPrice,
+                                                      'amount': totalWaterPrice
+                                                          .toString(),
+                                                    });
+                                                    if (widget.customerData
+                                                            .approvedFocBottles >
+                                                        0) {
+                                                      items.add({
+                                                        'name': 'FOC Water',
+                                                        'type': 'Facility',
+                                                        'quantity': widget
+                                                            .customerData
+                                                            .approvedFocBottles,
+                                                        // 'rate': '6.5',
+                                                        'rate': '0.0',
+                                                        'amount': '0.0',
+                                                      });
+                                                    }
+                                                    if ((widget.customerData
+                                                                .approvedMarketingFocBottles ??
+                                                            0) >
+                                                        0) {
+                                                      items.add({
+                                                        'name': 'M-FOC Water',
+                                                        'type': 'Facility',
+                                                        'quantity': widget
+                                                            .customerData
+                                                            .approvedMarketingFocBottles,
+                                                        'rate': '0.0',
+                                                        'amount': '0.0',
+                                                      });
+                                                    }
+
+                                                    if (widget.customerData
+                                                        .products.isNotEmpty) {
+                                                      widget
+                                                          .customerData.products
+                                                          .forEach(
+                                                              (key, value) {
+                                                        final planType = (value
+                                                                        .plans ==
+                                                                    'Sale' ||
+                                                                value.plans ==
+                                                                    'Facility')
+                                                            ? value.plans ?? ''
+                                                            : 'Sale';
+                                                        final amount = value
+                                                                    .plans ==
+                                                                'Facility'
+                                                            ? '0.0'
+                                                            : (value.price *
+                                                                    value
+                                                                        .quantity)
+                                                                .toString();
+                                                        final rate = value
+                                                                    .plans ==
+                                                                'Facility'
+                                                            ? '0.0'
+                                                            : value.price
+                                                                ?.toString();
+
+                                                        if (value
+                                                                .productCategory ==
+                                                            "Accessories") {
+                                                          if (value.plans ==
+                                                              'Sale') {
+                                                            items.add({
+                                                              'name': value
+                                                                  .productName,
+                                                              'type': planType,
+                                                              'quantity': value
+                                                                  .quantity,
+                                                              'rate': rate,
+                                                              'amount': amount,
+                                                            });
+                                                          }
+                                                        } else {
+                                                          items.add({
+                                                            'name': value
+                                                                .productName,
+                                                            'type': planType,
+                                                            'quantity':
+                                                                value.quantity,
+                                                            'rate': rate,
+                                                            'amount': amount,
+                                                          });
+                                                        }
+                                                      });
+                                                    }
+
+                                                    if (widget.customerData
+                                                        .coupons.isNotEmpty) {
+                                                      widget
+                                                          .customerData.coupons
+                                                          .forEach(
+                                                              (key, value) {
+                                                        items.add({
+                                                          'name': value.name,
+                                                          'type': 'Sale',
+                                                          'quantity': 1,
+                                                          'rate': value.price
+                                                                  ?.toString() ??
+                                                              '0.00',
+                                                          'amount': value.price
+                                                              .toString(),
+                                                        });
+                                                      });
+                                                    }
+
+                                                    double totalAmount =
+                                                        items.fold(
+                                                      0.0,
+                                                      (price, element) =>
+                                                          price +
+                                                          double.parse(element[
+                                                              'amount']),
+                                                    );
+
+                                                    final pdfBytes =
+                                                        await InvoicePDFGenerator
+                                                            .generateInvoicePDF(
+                                                      customerName: widget
+                                                          .customerData
+                                                          .customerName,
+                                                      address:
+                                                          '${widget.customerData.region},Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                                      buildingName:
+                                                          ' ${widget.customerData.buildingName}',
+                                                      buildingNumber:
+                                                          ' ${widget.customerData.buildingNumber}',
+                                                      floorNumber:
+                                                          ' ${widget.customerData.floor}',
+                                                      roomNumber:
+                                                          ' ${widget.customerData.roomNumber}',
+                                                      phone: widget.customerData
+                                                          .customerPhone,
+                                                      email: widget
+                                                          .customerData.email,
+                                                      refNo: widget.customerData
+                                                          .customerId,
+                                                      date: provider
+                                                          .outputDateFormat
+                                                          .format(widget
+                                                              .customerData
+                                                              .createdAt!),
+                                                      serviceDay: widget
+                                                          .customerData
+                                                          .serviceDay,
+                                                      salesExecutive: widget
+                                                          .customerData
+                                                          .serviceDay,
+                                                      paymentType: widget
+                                                          .customerData
+                                                          .paymentType
+                                                          .join(','),
+                                                      items: items,
+                                                      totalAmount: totalAmount,
+                                                      route: widget
+                                                          .customerData.route,
+                                                      billid: widget
+                                                          .customerData
+                                                          .customerId
+                                                          .substring(2),
+                                                      region: widget
+                                                          .customerData.region,
+                                                      context: context,
+                                                      model:
+                                                          widget.customerData,
+                                                      showDeliveryNote:
+                                                          showDeliveryNote,
+                                                    );
+                                                    // View PDF only (no download/share)
+                                                    await Printing.layoutPdf(
+                                                        onLayout: (_) async =>
+                                                            pdfBytes);
+                                                  } catch (e) {
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                          content: Text(
+                                                              'Failed to generate PDF: ${e.toString()}')),
+                                                    );
+                                                  } finally {
+                                                    provider
+                                                        .isViewInvoice(false);
+                                                  }
+                                                },
+                                                child: Container(
+                                                  height: height / 19,
+                                                  alignment: Alignment.center,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                    border: Border.all(
+                                                        color: Colors.black,
+                                                        width: 0.5),
+                                                  ),
+                                                  child: provider.viewInvoice
+                                                      ? const SizedBox(
+                                                          height: 18,
+                                                          width: 18,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                  color:
+                                                                      blue2C3F),
+                                                        )
+                                                      : Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          children: [
+                                                            const Icon(
+                                                                Icons
+                                                                    .remove_red_eye,
+                                                                color:
+                                                                    blue3F9D),
+                                                            const SizedBox(
+                                                                width: 6),
+                                                            Text_Widget(
+                                                              text: viewLabel,
+                                                              fontSize: 12,
+                                                              fontweight: wt500,
+                                                            )
+                                                          ],
+                                                        ),
+                                                ),
+                                              );
+                                            }),
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                ],
+                              ),
+                            ),
+                          Container(
+                            margin: EdgeInsets.only(top: 16),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 13),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Column(
+                              children: [
+                                sizedBoxHT3,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Order Summary ',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context, provider, child) {
+                                    final deposit = widget
+                                        .customerData.fiveGallonBottle!.deposit;
+                                    final facility = widget.customerData
+                                        .fiveGallonBottle!.facility;
+                                    final totalCount = deposit + facility;
+
+                                    if (totalCount == 0)
+                                      return const SizedBox.shrink();
+
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 4),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text:
+                                                    'Water ($totalCount Item)',
+                                                fontSize: font14,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                    "${(widget.customerData.customerPrice * (deposit + facility)) - (provider.noOfCouponsInBills * widget.customerData.customerPrice)} AED",
+                                                // "${provider.waterPrice*(deposit+facility)} AED",
+                                                fontSize: font14,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        if (deposit != 0)
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text:
+                                                    'Five Gallon - Deposit ($deposit)',
+                                                fontSize: font14,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                    '${(deposit * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                                fontSize: font14,
+                                              ),
+                                            ],
+                                          ),
+                                        sizedBoxHT5,
+                                        if (facility != 0)
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text:
+                                                    'Five Gallon - Facility (${facility})',
+                                                fontSize: font14,
+                                              ),
+                                              Text_Widget(
+                                                text: '0.0 AED',
+                                                fontSize: font14,
+                                              ),
+                                            ],
+                                          ),
+                                        if (provider.noOfCouponsInBills != 0)
+                                          Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 5.0),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                Text_Widget(
+                                                  text:
+                                                      'Coupons (${provider.noOfCouponsInBills})',
+                                                  fontSize: font14,
+                                                ),
+                                                // Text_Widget(
+                                                //   text: '0.0 AED',
+                                                //   fontSize: font14,
+                                                // ),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+
+                                if (widget.customerData.approvedFocBottles > 0)
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: 'Water ($totalCount Item)',
+                                          text:
+                                              'FOC Water (${widget.customerData.approvedFocBottles} Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
-                                          text:
-                                          "${(widget.customerData.customerPrice*(deposit+facility))-(provider.noOfCouponsInBills*widget.customerData.customerPrice)} AED",
+                                          text: "0.0 AED",
                                           // "${provider.waterPrice*(deposit+facility)} AED",
                                           fontSize: font14,
                                         ),
                                       ],
                                     ),
                                   ),
-                                  if (deposit != 0)
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                if ((widget.customerData
+                                            .approvedMarketingFocBottles ??
+                                        0) >
+                                    0)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: 'Five Gallon - Deposit ($deposit)',
+                                          text:
+                                              'M-FOC Water (${widget.customerData.approvedMarketingFocBottles} Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
-                                          text: '${(deposit * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                          text: "0.0 AED",
                                           fontSize: font14,
                                         ),
                                       ],
                                     ),
-                                  sizedBoxHT5,
-                                  if (facility != 0)
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: 'Five Gallon - Facility (${facility})',
-                                          fontSize: font14,
-                                        ),
-                                        Text_Widget(
-                                          text: '0.0 AED',
-                                          fontSize: font14,
-                                        ),
-                                      ],
-                                    ),
-                                  if (provider.noOfCouponsInBills != 0)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 5.0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
+                                  ),
+                                sizedBoxHT5,
+                                widget.customerData.products.isNotEmpty
+                                    ? Row(
                                         children: [
-                                          Text_Widget(
-                                            text: 'Coupons (${provider.noOfCouponsInBills})',
-                                            fontSize: font14,
+                                          Container(
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius:
+                                                    BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: 'Other Items',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
                                           ),
-                                          // Text_Widget(
-                                          //   text: '0.0 AED',
-                                          //   fontSize: font14,
-                                          // ),
                                         ],
-                                      ),
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
+                                      )
+                                    : const SizedBox.shrink(),
 
-                          if(widget.customerData.approvedFocBottles>0)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'FOC Water (${widget.customerData.approvedFocBottles} Item)',
-                                    fontSize: font14,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    "0.0 AED",
-                                    // "${provider.waterPrice*(deposit+facility)} AED",
-                                    fontSize: font14,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          if((widget.customerData.approvedMarketingFocBottles ?? 0) > 0)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'M-FOC Water (${widget.customerData.approvedMarketingFocBottles} Item)',
-                                    fontSize: font14,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    "0.0 AED",
-                                    fontSize: font14,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          sizedBoxHT5,
-                          widget.customerData.products.isNotEmpty? Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(26)),
-                                child: Text_Widget(
-                                  text: 'Other Items',
-                                  fontSize: font10,
-                                  color: blue3F9D,
+                                sizedBoxHT5,
+                                ListView.builder(
+                                    shrinkWrap: true,
+                                    itemCount:
+                                        widget.customerData.products.length,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemBuilder:
+                                        (BuildContext context55, int index) {
+                                      var productsList = widget
+                                          .customerData.products.values
+                                          .toList();
+                                      var item = productsList[index];
+                                      return Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text:
+                                                    "${item.productName}-${item.plans}(${item.quantity})",
+                                                fontSize: font14,
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: item.plans == 'Facility'
+                                                  ? '0.0 AED'
+                                                  : "${item.price * item.quantity} AED",
+                                              fontSize: font14,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }),
+                                // if(widget.customerData.approvedFocBottles>0)
+                                //   Padding(
+                                //     padding: const EdgeInsets.only(bottom: 4),
+                                //     child: Row(
+                                //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //       children: [
+                                //         Text_Widget(
+                                //           text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
+                                //           fontSize: font14,
+                                //         ),
+                                //         Text_Widget(
+                                //           text:
+                                //           "0.0 AED",
+                                //           // "${provider.waterPrice*(deposit+facility)} AED",
+                                //           fontSize: font14,
+                                //         ),
+                                //       ],
+                                //     ),
+                                //   ),
+                                sizedBoxHT3,
+                                ListView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount:
+                                        widget.customerData.coupons.length,
+                                    itemBuilder:
+                                        (BuildContext context55, int index) {
+                                      var couponsList = widget
+                                          .customerData.coupons.values
+                                          .toList();
+                                      var item = couponsList[index];
+                                      return Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: "${item.name ?? ''}",
+                                                fontSize: font14,
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: "${item.price ?? '0'} AED",
+                                              fontSize: font14,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }),
+                                sizedBoxHT3,
+                                const Divider(
+                                  color: grey9B9B,
+                                  thickness: 1,
                                 ),
-                              ),
-                            ],
-                          ):const SizedBox.shrink(),
 
-                          sizedBoxHT5,
-                          ListView.builder(
-                              shrinkWrap: true,
-                              itemCount:widget.customerData.products.length,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemBuilder: (BuildContext context55,int index) {
-                                var productsList = widget.customerData.products.values.toList();
-                                var item = productsList[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: "${item.productName}-${item.plans}(${item.quantity})",
-                                          fontSize: font14,
-                                        ),
-                                      ),
+                                sizedBoxHT3,
+                                Consumer<SalesExecutiveProvider>(
+                                  builder:
+                                      (context90, salesExecutivePro, child) {
+                                    // Calculate total deposit amount (NO VAT on deposits)
+                                    // 1. Five Gallon deposits
+                                    double fiveGallonDepositAmount = widget
+                                            .customerData
+                                            .fiveGallonBottle
+                                            .deposit *
+                                        salesExecutivePro.fiveGallonBottlePrice;
 
-                                      Text_Widget(
-                                        text: item.plans == 'Facility'
-                                            ? '0.0 AED'
-                                            : "${item.price*item.quantity} AED",
-                                        fontSize: font14,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                          ),
-                          // if(widget.customerData.approvedFocBottles>0)
-                          //   Padding(
-                          //     padding: const EdgeInsets.only(bottom: 4),
-                          //     child: Row(
-                          //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          //       children: [
-                          //         Text_Widget(
-                          //           text: 'FOC Bottle (${widget.customerData.approvedFocBottles} Item)',
-                          //           fontSize: font14,
-                          //         ),
-                          //         Text_Widget(
-                          //           text:
-                          //           "0.0 AED",
-                          //           // "${provider.waterPrice*(deposit+facility)} AED",
-                          //           fontSize: font14,
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ),
-                          sizedBoxHT3,
-                          ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount:widget.customerData.coupons.length,
-                              itemBuilder: (BuildContext context55,int index) {
-                                var couponsList = widget.customerData.coupons.values.toList();
-                                var item = couponsList[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: "${item.name}",
-                                          fontSize: font14,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: "${item.price} AED",
-                                        fontSize: font14,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                          ),
-                          sizedBoxHT3,
-                          const Divider(
-                            color: grey9B9B,
-                            thickness: 1,
-                          ),
+                                    // 2. Accessories with Deposit plan
+                                    double accessoriesDepositAmount = widget
+                                        .customerData.products.values
+                                        .where(
+                                            (item) => item.plans == "Deposit")
+                                        .fold(
+                                            0.0,
+                                            (sum, item) =>
+                                                sum +
+                                                (item.price * item.quantity));
 
-                          sizedBoxHT3,
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context90, salesExecutivePro, child) {
-                              // Calculate total deposit amount (NO VAT on deposits)
-                              // 1. Five Gallon deposits
-                              double fiveGallonDepositAmount =
-                                  widget.customerData.fiveGallonBottle.deposit *
-                                      salesExecutivePro.fiveGallonBottlePrice;
+                                    // Total deposit amount (excluded from VAT)
+                                    double totalDepositAmount =
+                                        fiveGallonDepositAmount +
+                                            accessoriesDepositAmount;
 
-                              // 2. Accessories with Deposit plan
-                              double accessoriesDepositAmount = widget.customerData.products.values
-                                  .where((item) => item.plans == "Deposit")
-                                  .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // Base total
+                                    double baseTotal =
+                                        widget.customerData.totalAmount;
 
-                              // Total deposit amount (excluded from VAT)
-                              double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
+                                    // Taxable amount = Total - All deposits
+                                    double taxableAmount =
+                                        baseTotal - totalDepositAmount;
 
-                              // Base total
-                              double baseTotal = widget.customerData.totalAmount;
+                                    double vatAmount = 0.0;
+                                    double finalTotal =
+                                        baseTotal; // Default: no VAT
+                                    // Calculate VAT ONLY on taxable items (excluding deposits)
+                                    // Only for EXCLUDING customers (or empty/null tax category)
+                                    if ((widget.customerData
+                                                    .customerTaxCategory ==
+                                                "EXCLUDING" ||
+                                            (widget
+                                                    .customerData
+                                                    .customerTaxCategory
+                                                    ?.isEmpty ??
+                                                true)) &&
+                                        taxableAmount > 0) {
+                                      // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                      // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                      vatAmount = widget.customerData
+                                          .totalVatAmount; // 5% VAT on non-deposit items only
+                                      // finalTotal = baseTotal + vatAmount;
+                                    }
 
-                              // Taxable amount = Total - All deposits
-                              double taxableAmount = baseTotal - totalDepositAmount;
-
-                              double vatAmount = 0.0;
-                              double finalTotal = baseTotal; // Default: no VAT
-                              // Calculate VAT ONLY on taxable items (excluding deposits)
-                              // Only for EXCLUDING customers (or empty/null tax category)
-                              if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
-                                  (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                  taxableAmount > 0) {
-                                // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                vatAmount = widget.customerData.totalVatAmount; // 5% VAT on non-deposit items only
-                                // finalTotal = baseTotal + vatAmount;
-                              }
-
-                              return Column(
-                                children: [
-                                  // Show Subtotal and VAT breakdown ONLY for Tax Invoice (NOT Delivery Note)
-                                  // AND ONLY for EXCLUDING customers with taxable amount > 0
-                                  if (!showDeliveryNote &&
-                                      (widget.customerData.customerTaxCategory == "EXCLUDING" ||
-                                      (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                      taxableAmount > 0) ...[
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    return Column(
                                       children: [
-                                        Text_Widget(
-                                          text: 'Subtotal',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
-                                        Text_Widget(
-                                          text: '${(finalTotal-vatAmount).toStringAsFixed(2)} AED',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT5,
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: 'VAT (5%)',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
-                                        Text_Widget(
-                                          text: '${vatAmount.toStringAsFixed(2)} AED',
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                    if (totalDepositAmount > 0) ...[
-                                      sizedBoxHT5,
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: 'Deposit (No VAT)',
-                                            fontSize: font14,
-                                            fontweight: wt500,
+                                        // Show Subtotal and VAT breakdown ONLY for Tax Invoice (NOT Delivery Note)
+                                        // AND ONLY for EXCLUDING customers with taxable amount > 0
+                                        if (!showDeliveryNote &&
+                                            (widget.customerData
+                                                        .customerTaxCategory ==
+                                                    "EXCLUDING" ||
+                                                (widget
+                                                        .customerData
+                                                        .customerTaxCategory
+                                                        ?.isEmpty ??
+                                                    true)) &&
+                                            taxableAmount > 0) ...[
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: 'Subtotal',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                    '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                            ],
                                           ),
-                                          Text_Widget(
-                                            text: '${totalDepositAmount.toStringAsFixed(2)} AED',
-                                            fontSize: font14,
-                                            fontweight: wt500,
+                                          sizedBoxHT5,
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: 'VAT (5%)',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                    '${vatAmount.toStringAsFixed(2)} AED',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                            ],
                                           ),
+                                          if (totalDepositAmount > 0) ...[
+                                            sizedBoxHT5,
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: 'Deposit (No VAT)',
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
+                                                ),
+                                                Text_Widget(
+                                                  text:
+                                                      '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                          sizedBoxHT5,
                                         ],
-                                      ),
-                                    ],
-                                    sizedBoxHT5,
-                                  ],
-                                  // Total - always shown
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: 'Total',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: '${finalTotal.toStringAsFixed(2)} AED',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
+                                        // Total - always shown
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Total',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            Text_Widget(
+                                              text:
+                                                  '${finalTotal.toStringAsFixed(2)} AED',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                  ],
-                ):const SizedBox.shrink(),
+                      )
+                    : const SizedBox.shrink(),
                 sizedBoxHT20,
               ],
             ),
@@ -1658,14 +2152,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       ),
     );
   }
+
   Future<void> _handleShareAgreement(
-      BuildContext context,
-      SalesExecutiveProvider provider,
-      CustomerDetailsModel customerData,
-      String agreementId,
-      String staffPhone,
-      )
-  async {
+    BuildContext context,
+    SalesExecutiveProvider provider,
+    CustomerDetailsModel customerData,
+    String agreementId,
+    String staffPhone,
+  ) async {
     if (provider.isDownloading) {
       showCustomSnackBar(context);
       return;
@@ -1721,10 +2215,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       // }
       ///  Combine Facility + FOC + Marketing FOC
 
-      int totalFacilityBottles =
-          (bottle.facility ?? 0) +
-              (widget.customerData.approvedFocBottles ?? 0) +
-              (widget.customerData.approvedMarketingFocBottles ?? 0);
+      int totalFacilityBottles = (bottle.facility ?? 0) +
+          (widget.customerData.approvedFocBottles ?? 0) +
+          (widget.customerData.approvedMarketingFocBottles ?? 0);
 
       if (totalFacilityBottles > 0) {
         items.add({
@@ -1773,12 +2266,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       });
 
       // Calculate total amount
-      double totalAmount = items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
+      double totalAmount =
+          items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
 
       // Generate PDF
       final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
         customerName: widget.customerData.customerName,
-        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
+        address:
+            '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
         buildingName: widget.customerData.buildingName,
         buildingNumber: widget.customerData.buildingNumber,
         floorNumber: widget.customerData.floor,
@@ -1802,8 +2297,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
 
       // Share the PDF
       final randomNumber = Random().nextInt(99);
-      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
-
+      await Printing.sharePdf(
+          bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
@@ -1812,13 +2307,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       provider.downloadLoaderOff();
     }
   }
+
   Future<void> _handleViewAgreement(
-      BuildContext context,
-      SalesExecutiveProvider provider,
-      CustomerDetailsModel customerData,
-      String agreementId,
-      String staffPhone,
-      ) async {
+    BuildContext context,
+    SalesExecutiveProvider provider,
+    CustomerDetailsModel customerData,
+    String agreementId,
+    String staffPhone,
+  ) async {
     if (provider.viewAgreement) {
       showCustomSnackBar(context);
       return;
@@ -1873,10 +2369,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       // }
       /// Combine Facility + FOC + Marketing FOC
 
-      int totalFacilityBottles =
-          (bottle.facility ?? 0) +
-              (widget.customerData.approvedFocBottles ?? 0) +
-              (widget.customerData.approvedMarketingFocBottles ?? 0);
+      int totalFacilityBottles = (bottle.facility ?? 0) +
+          (widget.customerData.approvedFocBottles ?? 0) +
+          (widget.customerData.approvedMarketingFocBottles ?? 0);
 
       if (totalFacilityBottles > 0) {
         items.add({
@@ -1927,12 +2422,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       });
 
       // Calculate total amount
-      double totalAmount = items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
+      double totalAmount =
+          items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
 
       // Generate PDF bytes
       final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
         customerName: widget.customerData.customerName,
-        address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
+        address:
+            '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},',
         buildingName: widget.customerData.buildingName,
         buildingNumber: widget.customerData.buildingNumber,
         floorNumber: widget.customerData.floor,
@@ -1958,7 +2455,6 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       await Printing.layoutPdf(
         onLayout: (format) async => pdfBytes,
       );
-
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to generate PDF: ${e.toString()}')),
@@ -1967,7 +2463,4 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState extends State<Sales
       provider.isViewAgreement(false);
     }
   }
-
-
 }
-

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
 
 class CustomerDetailsCoupons extends StatefulWidget {
   final Map<String, dynamic> couponsData;
@@ -112,16 +113,34 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
 
         // Display all visible coupons
         ...couponsToShow.map((entry) {
-          // Extract directly from the raw Map data (no longer converted to CouponModel)
-          final couponData = entry.value as Map<String, dynamic>;
+          // Handle both CouponModel objects and raw Map data
+          String imageUrl = '';
+          String name = 'Unknown Coupon';
+          int leafCount = 0;
+          double price = 0;
+          int usedLeafCount = 0;
 
-          // Extract coupon fields with correct database field names
-          final imageUrl = couponData['IMAGE_URL']?.toString() ?? '';
-          log("Image URL: $imageUrl");
-          final name = couponData['NAME']?.toString() ?? 'Unknown Coupon';
-          final leafCount = couponData['LEAF_COUNT'] ?? 0;
-          final price = (couponData['PRICE'] ?? 0).toDouble();
-          final usedLeafCount = couponData['USED_LEAF_COUNT'] ?? 0;
+          final value = entry.value;
+          if (value is CouponModel) {
+            // Data comes as CouponModel (e.g. from CustomerDetailsModel)
+            imageUrl = value.imageUrl;
+            name = value.name;
+            price = value.price;
+            leafCount = value.leafCount;
+            usedLeafCount = value.usedLeafCount;
+          } else if (value is Map<String, dynamic>) {
+            // Data comes as raw Map (e.g. from Firestore directly)
+            imageUrl = value['IMAGE_URL']?.toString() ?? '';
+            name = value['NAME']?.toString() ?? 'Unknown Coupon';
+            leafCount = (value['LEAF_COUNT'] ?? 0) is int
+                ? value['LEAF_COUNT']
+                : int.tryParse(value['LEAF_COUNT'].toString()) ?? 0;
+            price = (value['PRICE'] ?? 0).toDouble();
+            usedLeafCount = (value['USED_LEAF_COUNT'] ?? 0) is int
+                ? value['USED_LEAF_COUNT']
+                : int.tryParse(value['USED_LEAF_COUNT'].toString()) ?? 0;
+          }
+
           final balance = leafCount - usedLeafCount;
 
           log("Coupon: $name, Price: $price, Leaf Count: $leafCount, Used: $usedLeafCount, Balance: $balance");

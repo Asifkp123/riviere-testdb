@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -7502,8 +7503,8 @@ class DriverProvider with ChangeNotifier {
 
     try {
       String today = DateFormat('EEEE').format(startDate);
-      print("🚀 Starting ultra-fast fetch for route: $routeNumber");
-      print("🚀 $today : $startDate");
+      log("🚀 Starting ultra-fast fetch for route: $routeNumber");
+      log("🚀 $today : $startDate");
 
       // 1. PARALLEL FETCH - DRIVER_SALES + BILLS
       final driverSalesFuture = db.collection("DRIVER_SALES")
