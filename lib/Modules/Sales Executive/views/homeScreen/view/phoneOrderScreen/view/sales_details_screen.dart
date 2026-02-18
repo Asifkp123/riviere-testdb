@@ -64,6 +64,29 @@ class SalesDetailsScreen extends StatefulWidget {
 }
 
 class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
+  Map<String, String> couponImages = {};
+  bool isLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadCoupons();
+    });
+  }
+
+  void loadCoupons() async {
+    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    for (var item in salesmanPro.couponsDataList) {
+      String path = await getCouponAssetImage(item.couponName, "");
+      couponImages[item.couponId] = path;
+    }
+    if (mounted) {
+      setState(() {
+        isLoaded = true;
+      });
+    }
+  }
   @override
 
 
@@ -1648,48 +1671,48 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Expanded(
-                                              flex: 3,
-                                              child: FutureBuilder<String>(
-                                                future: getCouponAssetImage(
-                                                  item.couponName,
-                                                  "",
-                                                ),
-                                                builder: (context, snapshot) {
-                                                  String assetPath = 'assets/coupen_Img.png';
-
-                                                  if (snapshot.connectionState == ConnectionState.done &&
-                                                      snapshot.hasData) {
-                                                    assetPath = snapshot.data!;
-                                                  }
-
-                                                  return Container(
-                                                    width: double.infinity,
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(8),
-                                                      image: DecorationImage(
-                                                        image: AssetImage(assetPath),
-                                                        fit: BoxFit.cover,
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-
                                             // Expanded(
                                             //   flex: 3,
-                                            //   child: Container(
-                                            //     width: double.infinity,
-                                            //     decoration: BoxDecoration(
-                                            //       borderRadius: BorderRadius.circular(8),
-                                            //       image: DecorationImage(
-                                            //         image: NetworkImage(item.couponImage),
-                                            //         fit: BoxFit.cover,
-                                            //       ),
+                                            //   child: FutureBuilder<String>(
+                                            //     future: getCouponAssetImage(
+                                            //       item.couponName,
+                                            //       "",
                                             //     ),
+                                            //     builder: (context, snapshot) {
+                                            //       String assetPath = 'assets/coupen_Img.png';
+                                            //
+                                            //       if (snapshot.connectionState == ConnectionState.done &&
+                                            //           snapshot.hasData) {
+                                            //         assetPath = snapshot.data!;
+                                            //       }
+                                            //
+                                            //       return Container(
+                                            //         width: double.infinity,
+                                            //         decoration: BoxDecoration(
+                                            //           borderRadius: BorderRadius.circular(8),
+                                            //           image: DecorationImage(
+                                            //             image: AssetImage(assetPath),
+                                            //             fit: BoxFit.cover,
+                                            //           ),
+                                            //         ),
+                                            //       );
+                                            //     },
                                             //   ),
                                             // ),
+
+                                            Expanded(
+                                              flex: 3,
+                                              child: Container(
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  image: DecorationImage(
+                                                    image: AssetImage(couponImages[item.couponId] ?? 'assets/coupen_Img.png'),
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
 
                                             const SizedBox(height: 3),
                                             Expanded(

@@ -10807,12 +10807,8 @@ print("11111");
         }
       }
 
-      final int actualFilledGallonStock = totalFilledGallonStock -
-          totalUnloadedFilledGallonStock -
-          totalSentFilledGallonStock;
-      final int actualEmptyGallonStock = totalEmptyGallonStock -
-          totalUnloadedEmptyGallonStock -
-          totalSentEmptyGallonStock;
+      final int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock - totalSentFilledGallonStock;
+      final int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock - totalSentEmptyGallonStock;
 
       if (kDebugMode) {
         print("filled..................$totalFilledGallonStock");
