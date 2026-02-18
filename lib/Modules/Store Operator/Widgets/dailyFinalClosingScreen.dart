@@ -55,8 +55,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
               appBar: Appbar_Widget(
                   title: "Daily Final Closing",
                   onBackPressed: () {
-                    Navigator.pop(
-                      context,
+                    Navigator.pop(context,
                     );
                   },
                   height: height / 12.7),

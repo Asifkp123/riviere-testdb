@@ -10,6 +10,7 @@ gradle-wrapper.properties
 gradle-wrapper.jar
 
 # Flutter-specific
+.dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages

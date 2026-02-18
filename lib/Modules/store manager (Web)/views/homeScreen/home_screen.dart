@@ -23,6 +23,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.da
 import '../../../../Constants/myColors.dart';
 import '../../../Store Operator/views/DashBoard/dashBoardScreen.dart';
 import '../CouponTransfer/CouponTrasnferScreen.dart';
+import '../DamageReport/DamageReportScreen.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../Inventory Transfer/inventory_warehouse_transferPreview.dart';
 import '../NotificationsScreen/NotificationsScreen.dart';
@@ -47,6 +48,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       StoreManagerNotificationScreen(),
       dashBoardScreenManager(regionId: regionId??'',),
       CouponTransferScreen(),
+      DamageReportScreen(),
     ];
   }
 

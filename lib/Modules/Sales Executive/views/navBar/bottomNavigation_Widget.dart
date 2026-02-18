@@ -150,7 +150,7 @@ class BottomNavigation extends StatelessWidget {
                                 addedById: userId,
                                 addedbyName: userName,
                                 addedbyPhone: userPhone,
-                                addedRoute: '',region: region,regionId: regionId, taskId: '', fromWhere: 'SE',
+                                addedRoute: '',region: region,regionId: regionId, taskId: '', fromWhere: 'SE',routeId: '',
                               ), context);
 
                             },

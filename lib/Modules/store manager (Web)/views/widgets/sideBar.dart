@@ -189,6 +189,19 @@ class Sidebar extends StatelessWidget {
                     value.fetchRegionCoupons();
                   },
                 ),
+                SidebarItem(
+                  unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
+                  selectedicon: "assets/storeManager/selectedinventoryreport.png",
+                  label: 'Damage Report',
+                  iconSize: 20,
+                  selected: sidebarProvider.selectedIndex == 11,
+                  onTap: () {
+                    StoreManagerNotificationProvider damageProvider = Provider.of<StoreManagerNotificationProvider>(context, listen: false);
+                    damageProvider.initialize();
+                    sidebarProvider.setSelectedIndex(11);
+                    sidebarProvider.routeVisible = false;
+                  },
+                ),
                 sizedBoxHT20,
                 InkWell(
                   onTap: () {

@@ -15,6 +15,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
+import '../modal/damgeReportModel.dart';
 import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
@@ -15327,6 +15328,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
       return false;
     }
+
   }
 
 
