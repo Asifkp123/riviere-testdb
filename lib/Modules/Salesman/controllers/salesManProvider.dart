@@ -1899,7 +1899,34 @@ class SalesManProvider extends ChangeNotifier {
           final data = phoneSnapshot.docs.first.data();
           final id = phoneSnapshot.docs.first.id;
           // debugPrint('Document data: $data'); // Log the document data for debugging
-          return CustomerDetailsModel.fromMap(data, id);
+          CustomerDetailsModel customerModel =
+              CustomerDetailsModel.fromMap(data, id);
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final customerId = customerModel.customerId;
+            if (customerId.isNotEmpty) {
+              final couponSnapshot = await db
+                  .collection('CUSTOMERS')
+                  .doc(customerId)
+                  .collection('COUPONS')
+                  .get();
+
+              if (couponSnapshot.docs.isNotEmpty) {
+                Map<String, dynamic> couponsMap = {};
+                for (var doc in couponSnapshot.docs) {
+                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+                }
+                customerModel = customerModel.copyWith(coupons: couponsMap);
+                debugPrint(
+                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              }
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
         } catch (e, stackTrace) {
           debugPrint(
               'Error parsing customer data: $e, StackTrace: $stackTrace');
@@ -3101,8 +3128,7 @@ class SalesManProvider extends ChangeNotifier {
                 couponsMap[doc.id] = CouponModel.fromJson(doc.data());
               }
               customerModel = customerModel.copyWith(coupons: couponsMap);
-              log(
-                  'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              log('Fetched ${couponSnapshot.docs.length} coupons from subcollection');
             }
           } catch (e) {
             debugPrint('Error fetching coupons subcollection: $e');
@@ -11792,9 +11818,9 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
     if (selectedCoupons.isNotEmpty) {
-      selectedCoupons.clear();  // Remove all selected coupons
-      paymentControllers["Coupon"]?.clear();  // Clear coupon field
-      numberOfCoupons = 0;  // reset internal count if used
+      selectedCoupons.clear(); // Remove all selected coupons
+      paymentControllers["Coupon"]?.clear(); // Clear coupon field
+      numberOfCoupons = 0; // reset internal count if used
     }
     notifyListeners();
   }
@@ -11888,7 +11914,8 @@ class SalesManProvider extends ChangeNotifier {
     return dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale")||fiveGallonLostFacility>0;
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
+        fiveGallonLostFacility > 0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(
@@ -14861,7 +14888,8 @@ class SalesManProvider extends ChangeNotifier {
           couponName: data['NAME'] ?? '',
           price: _parsePrice(data['COUPON_PRICE']), // 🔥 FIXED
           leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
-          leafCalculationPrice: _parsePrice(data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
+          leafCalculationPrice: _parsePrice(
+              data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
         );
       }).toList();
 
@@ -16462,12 +16490,10 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
   double calculateLeafPrice(
-      CouponPurchaseModel coupon,
-      String? taxCategory,
-      ) {
+    CouponPurchaseModel coupon,
+    String? taxCategory,
+  ) {
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");
@@ -16497,13 +16523,4 @@ class SalesManProvider extends ChangeNotifier {
       return result;
     }
   }
-
-
-
-
-
-
-
-
-
 }
